@@ -2838,3 +2838,21 @@ Use **F2** on a moving friendly pilot. The button should change from Follow to R
 Run `node --test tests/{coupling-axis,formation-heading,pilot-contact,pilot-combat-pressure,helm-clearance,serpent-passage}.test.mjs` for repeatable approaches, fitted wingtip clearance, moving contacts and damage. The fast campaign walkthrough also exercises mission state and dialogue. It skips portions of the flying and suppresses damage, so keep live combat and browser checks separate.
 
 For a frame-by-frame check of Kade’s first relay, run `uv run --with playwright python scripts/play/yard-relay.py SITE continued.json OUT`. Use a rank 14 save after the call and before the ride. The isolated browser presses **N** and **F3**, watches the lane axis and records the selected object and the cockpit instrument on the first frame of release in `OUT/lane.json`. The screenshots can follow a frame later. Check that the new bearing and distance agree in the glass and the right instrument.
+
+## Brass Spire bar and the Veil wing
+
+Use two earned Chapter 9 saves from `scripts/play/empty-chair.py` and a new output folder. The following exercises the actual bar, not an injected conversation state.
+
+```sh
+uv run --offline --with playwright python scripts/play/sunday-calls.py "$site" "$chairs" "$sunday"
+```
+
+The first pilot signs immediately. The second leaves twice. Check the recorded line clock, the dialogue strip, and the paper's top and bottom edges. Compare the cream original with the blue copy in landscape touch mode. Turn each over, reload on the call record and read the address again. A turn must not restart the line or surrender keyboard focus. Verify the photograph remark separately with a pilot who both visited the wake and chose the hearing. The two ordinary supper saves do not imply a wake visit.
+
+The last two optional inputs of `scripts/play/review-university.mjs` are that output folder and the private departure flight folder. See [the review starts](UNIVERSITY.md#three-rings-on-sunday). Test N then F4 through launch, watch for the scout to clear, then N and F3. Vary the time of the F3 request while still in formation. Check Hasumi stays beside the passage instead of seeking the pilot's new six o'clock. At the withdrawal watch the bow of Winter Chain and the stern of Switchback. Check for contact events even if the shield recharges before reaching the hole.
+
+```sh
+node --test tests/helm-approaches.test.mjs tests/formation-heading.test.mjs tests/wing-yield.test.mjs tests/veil-guidance.test.mjs tests/sunday-calls.test.mjs
+```
+
+The production gallery recipes for `spire-border-offer` and `spire-border-reoffer` must respectively show the original and the blue copy, after playing the decision. Regenerate both with the live build. Keep earned saves and review menus private.

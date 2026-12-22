@@ -396,6 +396,19 @@ function npcLanePose(lane,age){
  };
 }
 
+// On a close attack run, two allies can end up tracking the same fighter
+// from the same line. Skirt the pilot's projected position on the nearer
+// side, keeping the gun solution and the ordinary turn limit intact.
+function friendlyPassYaw(e,yaw,pace,turn){
+ const course=V.basis(yaw,e.pitch)[2];
+ const conflict=trafficConflict(flight,e,course,pace,pace+V.len(flight.vel));
+ if(!conflict?.center||conflict.time>1)return yaw;
+ const delta=V.sub(conflict.center,e.pos),bearing=Math.atan2(delta[0],delta[2]);
+ const side=normAngle(e.yaw-bearing)<0?-1:1;
+ const angle=Math.asin(Math.min(1,conflict.radius/Math.hypot(delta[0],delta[2])));
+ return normAngle(e.yaw+clamp(normAngle(bearing+side*angle-e.yaw),-turn,turn));
+}
+
 // The formation controller tracks a moving seat, so its approach vector
 // includes the leader's velocity. Limit lookahead to one steering manoeuvre
 // and collect only rocks close enough to touch during this step.

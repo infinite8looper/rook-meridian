@@ -3724,3 +3724,71 @@ button.ward-row i{right:auto;left:-11px}
  #ui.hearth-meeting.slate-counter{padding-top:min(48vw,40dvh);gap:8px;justify-content:safe center}
  #ui.slate-pass .modelbox{height:26dvh;width:100%;min-height:160px}
 }
+
+/* Bellfoundry Row. Keep the reading light on the table as the two
+   leaves rotate. Each half shows the matching half of the reverse. */
+#ui.hearth-meeting.spire-desk{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:2.5dvh 3vw;gap:1.5dvh;
+ background:linear-gradient(#09111b99,transparent 24%,transparent 70%,#060e19c4);backdrop-filter:none
+}
+.spire-desk .hearth-dialogue{justify-self:center;width:min(100%,900px)}
+.spire-desk .hearth-top{align-items:center}
+.slip-table{
+ position:relative;align-self:center;justify-self:center;perspective:75em;
+ font-size:clamp(10px,min(2.6vw,3.1dvh),23px);width:29em;height:13.2em;max-width:94vw
+}
+.slip-readable{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.slip-fold,.slip-leaf,.slip-side{position:absolute;inset:0}
+.slip-fold,.slip-leaf{transform-style:preserve-3d}
+.slip-fold{
+ transform:rotateZ(-4deg) rotateY(0deg);
+ transition:transform .72s cubic-bezier(.37,.01,.23,1)
+}
+.slip-fold.turned{transform:rotateZ(2deg) rotateY(-180deg)}
+.slip-table::before{
+ content:"";position:absolute;inset:2% 0 -4%;background:#1f0f06c9;
+ transform:rotate(-4deg);filter:blur(.35em);transition:transform .72s,filter .72s
+}
+.slip-table:has(.turned)::before{transform:rotate(2deg);filter:blur(.6em)}
+.slip-leaf{width:50.03%;transition:transform .72s}
+.slip-leaf.left{transform-origin:right;transform:rotateY(-5deg)}
+.slip-leaf.right{left:auto;transform-origin:left;transform:rotateY(4deg)}
+.turned .slip-leaf.left{transform:rotateY(3deg)}
+.turned .slip-leaf.right{transform:rotateY(-5deg)}
+.slip-side{
+ overflow:hidden;backface-visibility:hidden;transform:translateZ(.025em);
+ clip-path:polygon(0 1%,3% 0,100% .25%,100% 99.7%,6% 100%,0 98%,.3% 78%,0 61%,.5% 40%)
+}
+.slip-side.verso{transform:rotateY(180deg) translateZ(.025em)}
+.slip-leaf.right .slip-side:not(.verso),.slip-leaf.left .verso{
+ clip-path:polygon(0 .25%,76% 0,98% .4%,100% 3%,99.6% 57%,100% 84%,98% 99%,71% 100%,0 99.7%)
+}
+.slip-side .eisenmark-slip{
+ position:absolute;top:0;width:200%;height:100%;font-size:inherit;transform:none;box-shadow:inset 0 0 1em #82491936,inset 0 0 .12em #522d17a6;
+ background-color:var(--stock);background-image:
+ linear-gradient(90deg,#8b48170d,transparent 34%,#944a2310 45%,#5228074d 49.7%,#fffbedba 50.2%,#985b221a 51%,transparent 58%,#7b370913),
+ linear-gradient(178deg,transparent 47%,#7a4c2121 49%,#fff5d87a 49.8%,transparent 52%),
+ radial-gradient(ellipse at 30% 10%,#ffedcb55,transparent 65%),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='165' height='148'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.39 .72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.46' filter='url(%23grain)'/%3E%3C/svg%3E");
+ background-blend-mode:normal,normal,normal,multiply
+}
+.slip-leaf.right .slip-side:not(.verso) article,.slip-leaf.left .verso article{right:0}
+.slip-side article::after{
+ content:"";position:absolute;inset:0;background:linear-gradient(91deg,transparent 49.5%,#f6d8aa4f 50%,transparent 50.4%),
+ repeating-linear-gradient(7deg,#fff2 0,transparent 1px 4px);pointer-events:none
+}
+.slip-side .eisenmark-slip strong{letter-spacing:-.025em;text-shadow:.025em .015em #51261529}
+.slip-side .ring-tally{transform:skew(-11deg);font-size:1.2em}
+.slip-side .eisenmark-slip small{margin-top:1.1em}
+@media(prefers-reduced-motion:reduce){
+ .slip-table::before,.slip-fold,.slip-leaf{transition:none}
+}
+@media(orientation:landscape) and (max-height:590px){
+ #ui.hearth-meeting.spire-desk{grid-template-columns:55% 43%;grid-template-rows:auto 1fr;gap:2%;padding:10px}
+ .spire-desk .hearth-top{grid-column:1/-1}
+ .spire-desk .hearth-top h1{font-size:20px}
+ .spire-desk .hearth-dialogue{padding:10px 12px;max-height:100%;overflow:auto}
+ .spire-desk .hearth-dialogue p{font-size:14px;line-height:1.35;margin:.25em 0 .6em}
+ .spire-desk .actions .act{font-size:14px;min-height:42px;padding:6px 9px;width:100%}
+ .slip-table{font-size:min(1.72vw,3.3dvh)}
+}

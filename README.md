@@ -45,6 +45,8 @@ To [save or restart](#named-pilot-checkpoints), press **F1** in flight or open *
 | Toggle gun / turret mount | 1–9 / Shift+1–9, or HUD Weapons list |
 | Fire one hardpoint | Hold Numpad 1–9 or 0. On a laptop, hold the backquote key and the matching number. |
 
+**Flying with the helm.** Select a moving friendly ship and press **F2** to follow astern. Press **F4** to take a formation slot. The green lamp means the order is active. Pressing the same control again releases it. To cross with a wing, join before the leader reaches the lane. On your own, select the ring and use **F2** to line up or **F3** to request passage and cross. Check the direction of the next relay before committing.
+
 In chase view, amber marks the active maneuver on the flight-mode strip. In the cockpit, the same six commands operate labeled switches on the rail below the central instrument. A green lamp marks an engaged switch. Select a contact to enable the applicable modes, then click an icon or use its shortcut. Pressing the active **Go To**, **Dock** or **Formation** control again cancels that maneuver when cancellation is available. The amber brackets show the navigation target or formation slot. **Mouse flight** adds a steering line from the nose to the cursor.
 
 The in-game flight manual includes gamepad controls and weapon-mount bindings. The purple THRUST gauge shows afterburner reserve; flight status reports low reserve, cruise charging and cruise disruption countdowns alongside your active maneuver.
@@ -970,7 +972,7 @@ After the supper at Brass Spire, meet Hasumi and Kade in the station bar. Von Ke
 
 [Return to the table for Kade’s copy](https://infinite8looper.github.io/rook-meridian/previews/spire-border-reoffer.webp?capture=cdca632948e27686)
 
-Five strike pilots form around Rook, Hasumi and their scout on the way out of Brass Spire. You can lead or fly on Hasumi’s wing. At the Veil passage the scout breaks low and jumps first. Watch for her flash and listen for Hasumi’s clearance. [The Lintel sounding the Veil aperture](https://infinite8looper.github.io/rook-meridian/previews/veil-scout-sounding.webp?capture=da4400115c15a243)
+Five strike pilots form around Rook, Hasumi and their scout on the way out of Brass Spire. You can lead or fly on Hasumi’s wing. To join, press **N**, then **F4** once. Let the flight climb above the basalt and charge for the run to the passage. At the Veil passage the scout breaks low and jumps first. Watch for her flash and listen for Hasumi’s clearance. Press **N**, then **F3** when Orders says the scout is clear. [The Lintel sounding the Veil aperture](https://infinite8looper.github.io/rook-meridian/previews/veil-scout-sounding.webp?capture=da4400115c15a243)
 
 Veil-13 is a gas-mining system with two suns. Three trade lanes connect its two public gates with the gas yards. The eastern intakes run continuously. In the western wreck field, six old fighters still carry paired prototype guns. Radioactive debris and volatile oxygen pockets make salvage a hazardous trip. [Fly past a working intake](https://infinite8looper.github.io/rook-meridian/previews/veil-intake.webp?capture=21c942bb15c39eac) · [Enter the war graveyard](https://infinite8looper.github.io/rook-meridian/previews/veil-war-grave.webp?capture=ebbbcbb2a8d145ce)
 
