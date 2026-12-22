@@ -718,10 +718,11 @@ test('Lantern shelter, a single mentor payment, changed standings and rank-nine 
  const remembered=p.mission.refugeLine===4&&p.tobinReply==='quiet';
  while(outlawRoom())outlawRoomAction('next');outlawRoomAction('next');const title=dispatchBody();
  const completed=p.chapter===4&&!p.mission&&p.port==='Leeds'&&p.ship===boat&&p.credits===before+25000;
- const blocked=startMission('story',4)===false&&!p.mission&&title.includes('pilot rank 9');
+ const blocked=startMission('story',4)===false&&!p.mission;
+ const rankNotice=title.includes('Rank 8 → 9')&&title.includes('Grow your net worth by 10,000 cr');
  radio=null;contactFromWayfarer();const callback=radio.line===wayfarerTalk.call[1]&&p.kadeCheckedIn;
  p.credits+=10000;radio=null;contactFromWayfarer();`);
- assert.ok(run('held&&remembered&&completed&&blocked&&callback&&p.quillDispatch'));
+ for(const check of ['held','remembered','completed','blocked','rankNotice','callback','p.quillDispatch'])assert.ok(run(check),check);
  assert.equal(run("factionStanding('Lane Hackers')"),20);
  assert.equal(run("factionStanding('Liberty Navy')"),-90);
 });

@@ -129,6 +129,8 @@ globalThis.SIRIUS_ART={
   "art/golden-anchor-loading-cut.webp": "assets/art/golden-anchor-loading-cut.webp",
   "art/golden-anchor-descent.webp": "assets/art/golden-anchor-descent.webp",
   "art/university-table.webp": "assets/art/university-table.webp",
+  "art/voss-visitors.webp": "assets/art/voss-visitors.webp",
+  "art/voss-transfer.webp": "assets/art/voss-transfer.webp",
   "art/voss-docket.webp": "assets/art/voss-docket.webp",
   "art/bellwether-mine.webp": "assets/art/bellwether-mine.webp",
   "art/quill-reunion.webp": "assets/art/quill-reunion.webp",

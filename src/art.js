@@ -30,6 +30,17 @@ const Art={
   this.ventTextures[key]=canvas;return canvas;
  },
  image(path){if(!path||this.faults.has(path))return null;if(path==='wayfarer/grains')return this.meltwater??=wayfarerGrains();if(path.startsWith('paper/copper-receiver/'))return copperReceiverTexture(path);
+ if(path==='paper/voss'){
+  if(!this.images.has(path)){
+   const face=this.image('art/voss-transfer.webp'),back=this.image('art/voss-visitors.webp');
+   if(!face||!back)return null;
+   const sheet=document.createElement('canvas');sheet.width=1536;sheet.height=1800;
+   const g=sheet.getContext('2d');
+   g.drawImage(face,0,0,1536,900);g.drawImage(back,0,900,1536,900);
+   this.images.set(path,sheet);
+  }
+  return this.images.get(path);
+ }
  if(path.startsWith('paper/ashby-manifest/'))return ashbyManifestTexture(path);
  if(path==='paper/ashby-counter')return this.ashbyBench??=SlateCase.benchTexture('art/ashby-counter.webp');
  if(path.startsWith('paper/foundry/')){
