@@ -442,13 +442,22 @@ function drawFlightInstruments(w,h,g=pen,occupied){
  if(lookingBack()||compact&&(w<300||h<435))return;
  const f=flight,cx=w/2,lean=!compact&&f.view==='cockpit'?(f.consoleLean||0):0,tapeX=cx-w*.275*lean;
  const heading=((f.yaw*180/Math.PI)%360+360)%360,top=f.view==='cockpit'?Math.max(76,h*(compact?.205:.19)):76,span=compact?Math.min(w*.32,175):Math.min(w*(.22-.075*lean),260);
+ const driveSpan=w*.24,driveY=h*(h<510?.447:.55);
  // Reserve the same moving sight lines for bearing and formation captions.
  if(occupied){
   for(const y of [top-20,top,top+18])occupied.push({x:tapeX,y,half:y===top-20?54:span+12});
-  if(!compact&&f.view==='cockpit')for(const x of [cx-span,cx+span])occupied.push({x,y:h*.55,half:f.engineKill?66:48});
+  if(!compact&&f.view==='cockpit')for(const x of [cx-driveSpan,cx+driveSpan])occupied.push({x,y:driveY,half:f.engineKill?85:64});
  }
  g.save();g.strokeStyle='#9ddfd5b0';g.fillStyle='#b9eee5';g.lineWidth=1;g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.shadowColor='#031218';g.shadowBlur=3;
  g.beginPath();g.moveTo(tapeX-span,top);g.lineTo(tapeX+span,top);g.stroke();
+ if(!compact&&f.view==='cockpit'){
+  g.beginPath();
+  for(let degree=Math.ceil(heading-45);degree<=heading+45;degree++){
+   const x=tapeX+(degree-heading)*span/45,tick=degree%5?2:5;
+   g.moveTo(x,top-tick);g.lineTo(x,top+tick);
+  }
+  g.stroke();
+ }
  for(let delta=-40;delta<=40;delta+=10){const value=Math.round(heading/10)*10+delta,offset=normAngle((value-heading)*Math.PI/180)*180/Math.PI;if(Math.abs(offset)>45)continue;const x=tapeX+offset/45*span;g.beginPath();g.moveTo(x,top);g.lineTo(x,top+5);g.stroke();if(compact&&value%20)continue;projectedText(g,String((value+360)%360).padStart(3,'0'),x,top+18);}
  g.beginPath();g.moveTo(tapeX-5,top-9);g.lineTo(tapeX,top-3);g.lineTo(tapeX+5,top-9);g.stroke();projectedText(g,(compact?'':f.view==='cockpit'?'COCKPIT  ':'EXTERNAL  ')+String(Math.round(heading)%360).padStart(3,'0')+'°',tapeX,top-20);
  const chart=copiedChannelCourse();
@@ -471,10 +480,18 @@ function drawFlightInstruments(w,h,g=pen,occupied){
  }
  if(!compact&&f.view==='cockpit'){
   const drift=pilotDriftReading(f);
-  g.font='600 12px ui-monospace,monospace';
-  projectedText(g,(drift?'AXIAL ':'SPD ')+pilotSpeedReading(f)+' m/s',cx-span,h*.55);
-  if(drift)g.fillStyle='#ffcf8e';
-  projectedText(g,drift?'DRIFT '+drift:'THR '+Math.round(f.throttle*100)+'%',cx+span,h*.55);
+  const size=clamp(Math.round(w/100),11,15);
+  g.font='600 '+size+'px ui-monospace,monospace';
+  const chip=(text,x,ink)=>{
+   const r=size*.76,b=text.length*size*.31+10;
+   g.save();g.translate(x,driveY-size*.35);
+   g.beginPath();g.moveTo(-b,0);g.lineTo(6-b,-r);g.lineTo(b-6,-r);
+   g.lineTo(b,0);g.lineTo(b-6,r);g.lineTo(6-b,r);g.closePath();
+   g.fillStyle='#02192cdb';g.fill();g.strokeStyle=ink;g.stroke();
+   g.fillStyle=ink;projectedText(g,text,0,size*.35);g.restore();
+  };
+  chip((drift?'AXIAL ':'SPD ')+pilotSpeedReading(f)+' m/s',cx-driveSpan,'#d9f8ff');
+  chip(drift?'DRIFT '+drift:'THR '+Math.round(f.throttle*100)+'%',cx+driveSpan,drift?'#ffcf8e':'#d9f8ff');
  }
  g.restore();
 }

@@ -559,7 +559,58 @@
       }
     }
   }
+  function mainspringMount(m,side,paint,edge,cover){
+    body(m,side*.736,[[-.211,.080,.036,.148],[-.126,.129,.069,.148],[.052,.129,.069,.148],[.101,.065,.033,.148]],paint,edge);
+    box(m,[side*.736,.222,-.037],[.238,.019,.214],cover);
+    gun(m,side*.736,.1315,-.037);
+  }
+  // Hollis moved the motors inboard and faired over the gun shoes for the
+  // Founders' circuit. The shop Mainspring keeps its tip pods and twin fins.
+  function hollisMainspring(gold){
+    const m=mesh(),rim='#f6ca80',bronze='#985f32',soot='#513a2d',fuel='#ffbc49';
+    const fuselage=[[-1.5,.13,.14,.055],[-1.12,.27,.22,.066],[-.46,.44,.30,.075],
+      [.36,.45,.312,.072],[.94,.389,.265,.066],[1.42,.278,.216,.066],
+      [1.45,.273,.21,.066],[1.94,.126,.108,.06],[2.24,.019,.021,.055]];
+    curvedShell(m,0,fuselage,false,(j,k)=>j===5?soot:k>=12?bronze:k===0||k===11?rim:gold);
+    cockpit(m,0,.308,.725,.91,'#172e3d',true,true);
+    // Single dorsal rudder seated in a rolled spine above the aft fairing.
+    tube(m,[0,.222,-1.34],[0,.352,-.21],.05,.083,bronze,10);
+    fin(m,[[0,.34,-.46],[0,.77,-1.44],[0,.754,-1.56],[0,.164,-1.37]],.048,gold,soot);
+    for(const side of [-1,1]){
+      const x=.404*side;
+      const pod=[[-1.815,.173,.173,.05],[-1.60,.236,.236,.05],[-1.24,.269,.269,.05],
+        [-1.19,.269,.269,.05],[-.77,.267,.259,.05],[-.735,.269,.26,.05],
+        [-.24,.246,.228,.05],[.19,.18,.164,.05],[.69,.031,.036,.045]];
+      curvedShell(m,x,pod,false,(j,k)=>j===0||k>=12?soot:j===2||j===4?'seam':k===4||k===7?rim:j===1?bronze:gold);
+      engine(m,x,.05,-1.872,.166,bronze,fuel,false,true);
+      // Interrupted cooling slots on the flat section between the bands.
+      for(let i=0;i<5;i++)box(m,[x,.31,-1.135+i*.072],[.128,.018,.038],soot);
+      // The bevel and overlapping panels follow the swept, lifted wing.
+      // u measures span and v runs from the trailing to the leading edge.
+      const wing=(u,v,h=0)=>[side*(.36+u*1.365),.095+.094*u+h,
+        (-1.03-.178*u)+(1.763-1.392*u)*v];
+      const plate=(u0,u1,v0,v1,h,depth,paint,edge=bronze)=>
+        slab(m,[wing(u0,v0,h),wing(u1,v0,h),wing(u1,v1,h),wing(u0,v1,h)],depth,paint,edge);
+      plate(0,1,0,1,0,.088,soot,soot);
+      plate(.006,.993,.88,.995,.02,.024,rim,gold);
+      for(const [u,v] of [[.03,.43],[.445,.825],[.84,.98]]){
+        plate(u,v,.025,.206,.011,.014,bronze);
+        plate(u,v,.227,.864,.019,.023,gold);
+      }
+      for(const v of [.07,.93])tube(m,wing(.24,v,.018),wing(.965,v,.018),.015,.008,rim,6);
+      // Rolled tip, flush landing lamps and two hinges on the aileron.
+      tube(m,wing(1,0,-.036),wing(1,1,-.036),.043,.048,bronze,8);
+      for(const [a,b] of [[.438,.54],[.55,.62],[.882,.932]]){
+        tube(m,wing(a,1,-.035),wing(b,1,-.035),.019,.019,fuel,6,.95);
+      }
+      for(const u of [.305,.703])tube(m,wing(u,.12,.018),wing(u,.315,.018),.02,.015,'gun',6);
+      // Maintain the homologated mount datum even with the weapons removed.
+      mainspringMount(m,side,gold,bronze,soot);
+    }
+    return m;
+  }
   function mainspring(stripe='#54b8be') {
+    if(stripe==='#d6953a')return hollisMainspring(stripe);
     const m=mesh(),ivory='#d6c9a3';
     body(m,0,[[-1.64,.31,.25,0],[-1.08,.48,.32,.04],[.13,.37,.24,.09],[1.40,.23,.15,.08],[2.17,.036,.05,.07]],ivory,'steel','dark');
     cockpit(m,0,.27,.54,.84);
@@ -571,9 +622,7 @@
       fin(m,[point(1.47,.31,-.53),point(1.55,.92,-1.28),point(1.48,.79,-1.62),point(1.44,.30,-1.42)],.062,ivory,stripe);
       for(let i=0;i<4;i++)box(m,point(.79+i*.13,.19+i*.009,-.31-i*.06),[.071,.025,.32],stripe);
       // Carry the entire shoe above the sloping wing and out of the louvers.
-      body(m,side*.736,[[-.211,.080,.036,.148],[-.126,.129,.069,.148],[.052,.129,.069,.148],[.101,.065,.033,.148]],stripe,'gun');
-      box(m,point(.736,.222,-.037),[.238,.019,.214],'steel');
-      gun(m,side*.736,.1315,-.037);
+      mainspringMount(m,side,stripe,'gun','steel');
     }
     for(let i=0;i<7;i++)box(m,[0,.34,-1.18+i*.10],[.49,.035,.039],'seam');
     return m;

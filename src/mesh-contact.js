@@ -463,7 +463,7 @@ function sweepFlightSolids(from,to,dt=0,probe=null){
   const trial=e.trialGate!==undefined||e.wagerGate!==undefined||e.wagerSurveyGate!==undefined,collar=fracturedDigCollar(e);
   const wickPiece=e.wickPart!==undefined,globe=probe&&!port&&(e.kind==='planet'||e.kind==='station');
   if(!globe&&!e.plasmaBattery&&!e.lairFeed&&!e.arrayInstallation&&!e.cedarGenerator&&!e.supplyArm&&!trial&&!collar&&!wickPiece&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!derelict&&!e.wardRig&&!e.crossingMarker&&!e.weatherRelay&&!isBorderHardware(e)&&!isFreightCase(e))continue;
-  const bound=wickPiece?wickHullRadius(e):e.supplyArm?3.3*e.scale:trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:e.acousticArray||e.acousticSample||e.claimWreck||e.routeRecorder||e.exchangeRelay?e.r:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):surveyedBuiltGate(e)?e.r:ring?e.scale*2.7:rock?e.scale*1.6:globe?(e.avoidRadius||e.r):e.r+3;
+  const bound=wickPiece?wickHullRadius(e):e.supplyArm?3.3*e.scale:trial?e.scale*1.41:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:e.acousticArray||e.acousticSample||e.claimWreck||e.routeRecorder||e.exchangeRelay?e.r:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):surveyedBuiltGate(e)?e.r:ring?e.scale*2.7:rock?e.scale*1.6:globe?(e.avoidRadius||e.r):e.r+3;
   if(dist(from,e.pos)>bound+travel+pilotBound+(e.collectorFragment?V.len(e.vel)*dt:0))continue;
   if(dt>0&&!probe&&(e.bellStation||e.collectorFragment)){
    const hit=e.collectorFragment?movingCollectorContact(e,from,to,dt):bellHoistContact(e,from,to,dt,pilotBound);

@@ -844,6 +844,67 @@
     if(!nextBeat || nextBeat<now-.15) {nextBeat=now+.04;count=Math.ceil(count/theme.meter)*theme.meter;}
     while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,linerLounge:1.18,hiryuCloud:.73,donryuCloud:.88,gikkaDust:1.06,sigmaDanger:1.16,custodyField:.82,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,plasmaDanger:.74,lairChallenge:.95,lairBattle:1.36,lairRelief:.82,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
   }
+  function wagerFrame(at,position,detail,volume){
+    // An 86 m radius, on either timing course. Crossings are confirmed
+    // at the plane, so only the receding half of the flyby belongs here.
+    const speed=clamp(Number.isFinite(detail.speed)?Math.abs(detail.speed):300,100,600);
+    const pace=(speed-100)/500,x=Number.isFinite(position)?clamp(position,-1,1):0;
+    const level=volume*(voiceBusy?.69:1),miss=detail.kind==='miss';
+    if(!miss){
+      // The nearer rim passes first. Each side sweeps back toward centre
+      // as the frame falls behind. A centreline pass stays balanced.
+      for(const side of [-1,1]){
+        const near=side*x,start=at+.008*(1-near);
+        const duration=clamp(86/speed,.15,.48)*(1-.23*near);
+        const out=pan(effects,side*.87),env=gain(0,out);
+        if(out!==effects){
+          out.pan.setValueAtTime(side*.87,start);
+          out.pan.linearRampToValueAtTime(side*.23,start+duration);
+        }
+        const band=filter('bandpass',1180+1550*pace,.84,env);
+        band.frequency.setValueAtTime(1180+1550*pace,start);
+        band.frequency.exponentialRampToValueAtTime(190,start+duration);
+        const wind=ctx.createBufferSource();wind.buffer=noise;wind.loop=true;wind.connect(band);
+        // The same white-noise take on both rims would collapse to mono
+        // on a perfect centreline pass. Read them at slightly different rates.
+        wind.playbackRate.value=1+side*.031;
+        const peak=level*(.124+.038*pace)*(1+.49*near);
+        env.gain.setValueAtTime(0,start);
+        env.gain.linearRampToValueAtTime(peak,start+.09*duration);
+        env.gain.linearRampToValueAtTime(.19*peak,start+.68*duration);
+        env.gain.linearRampToValueAtTime(0,start+duration);
+        startSource(wind,start,start+duration,out===effects?[band,env]:[band,env,out]);
+      }
+      tone(effects,at,'sine',153+82*pace,49,.15+22/speed,.116*level,.011,x*.32);
+    }
+    // The transponder answers in the cockpit. Keep the note short and
+    // low under the quarter, halfway and flag calls. A miss drops toward
+    // the missed opening and never fires the successful rush or bell.
+    if(miss){
+      tone(effects,at,'triangle',444,285,.225,.139*level,.008,x*.74,1160);
+      tone(effects,at+.145,'triangle',319,194,.27,.146*level,.006,x*.83,980);
+      air(at,'bandpass',1420,530,.21,.098*level,1.35,.012,x*.75);
+    }else{
+      const bell=(time,freq,duration,amp,place)=>{
+        const start=at+time,out=pan(effects,place),env=gain(0,out);
+        const strike=oscillator('sine',freq*1.014,env);
+        strike.frequency.setValueAtTime(freq*1.014,start);
+        strike.frequency.linearRampToValueAtTime(freq,start+.036);
+        env.gain.setValueAtTime(0,start);
+        env.gain.linearRampToValueAtTime(amp*level,start+.006);
+        env.gain.linearRampToValueAtTime(.25*amp*level,start+.46*duration);
+        env.gain.linearRampToValueAtTime(0,start+duration);
+        startSource(strike,start,start+duration,out===effects?[env]:[env,out]);
+      };
+      bell(.028,587,.232,.057,x*.2);
+      bell(.083,880,.29,.051,x*.17);
+      if(detail.kind==='finish'){
+        bell(.177,1175,.32,.046,.12);
+        bell(.287,1479,.45,.034,-.12);
+        bell(.287,440,.49,.039,0);
+      }
+    }
+  }
   const explosionTakes={fighter:0,freighter:0,capital:0};
   const limits={foundryFeed:.023,laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13,'suit-valve':1.95};
   function prepareFolio(){
@@ -869,6 +930,7 @@
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(output,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p,output);
     switch(name) {
+      case 'wager-frame':wagerFrame(at,position,detail,volume);break;
       case 'platform-reeds': {
         stopGlasses();
         glassBus=gain(.83,effects);

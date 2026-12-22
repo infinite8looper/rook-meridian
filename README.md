@@ -740,6 +740,8 @@ The **Founders’ circuit** starts nearly six kilometres from the Wager. Follow 
 
 On launch, the flight computer takes you to the grid with Hollis on your wing. Four voices carry over the gallery radio. Choose **Return to flight** to take the helm. An early crossing earns a recall. A second costs you the heat. Once you acknowledge the start signal, each crossing gives you thirty seconds to reach the next gate. Hollis can send two range fighters after you if you beat him to a firing mark.
 
+**Flying the course.** Hold **W** and press **C** at the signal. On touch, tap **Engage cruise** in Orders to open the throttle and charge the drive. Take the first two rings high to leave Hollis room. The left blue arc shows speed against the course limit. The right arc shows throttle. Hold **Tab** or **Controls → Helm → Boost** if cruise cuts out. Missed a gate? Cancel cruise, steer around the rim to the purple diamond and turn back through the gold ring.
+
 | Leaving the Wager in formation | Taking the start |
 | --- | --- |
 | ![Hollis and Rook on the way to the Greenwater grid](https://infinite8looper.github.io/rook-meridian/previews/wager-formation.webp?capture=06b7218a3563751b) | ![First-heat pilot briefing at the Greenwater start line](https://infinite8looper.github.io/rook-meridian/previews/wager-start-signal.webp?capture=1ca6cdf75c36f637) |

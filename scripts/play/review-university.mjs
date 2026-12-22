@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -100,6 +100,19 @@ try{
   await cobalt(approach,'circuit','accepted','Choose the circuit','Launch on the Founders’ circuit or switch to the long course before launch.',(p,m)=>p.port==='Battleship Wager'&&m.wagerTrack==='founders'&&m.wagerRace.phase==='grid');
  }
  if(grid)await cobalt(grid,'race','grid','On the starting line','Read the rules. The clock waits until you acknowledge. Follow the first illuminated gate.',(p,m)=>!p.port&&m.wagerRace.phase==='clearance'&&m.wagerTrack==='founders'&&p.hull>90);
+ if(grid)await cobalt(grid,'starting','hold','Watch the starting grid','Watch both ships and the gate lights. Wait for the pilot briefing.',(p,m)=>m.wagerRace.phase==='countdown');
+ if(miss){
+  await cobalt(miss,'miss','diamond','Outside the first gate','Follow Orders to the purple diamond and turn back through the gold frame.',(p,m)=>m.wagerRace.missed===0);
+  await cobalt(miss,'rematch','rematch','A second chance','Watch the rematch countdown. Take the first two gates high.',(p,m)=>m.wagerRace.phase==='countdown'&&m.wagerRace.attempt>0);
+ }
+ const chart=route=>(p,m)=>p.port==='Battleship Wager'&&m.step===3&&p.oreApproach===route;
+ if(lap){
+  await cobalt(lap,'lastbend','gate-21','Two gates to go','The clock is running. Use Boost if a disruptor takes out cruise.',(p,m)=>m.wagerRace.phase==='lap'&&m.wagerRace.passed===20);
+  await cobalt(lap,'flag','payout','Past the last clock','Wait for the range wing to clear you. Dock at the Wager.',(p,m)=>m.wagerRace.phase==='won'&&m.wagerRace.passed===22);
+  await cobalt(lap,'winner','landing','Collect Hollis’s chart','Meet Hollis beside his ship. Check the four fixes and decide how to reach Quill.',(p,m)=>p.port==='Battleship Wager'&&m.step===2&&m.wagerRace.phase==='won');
+  await cobalt(lap,'survey','route','The surveyed approach','Launch for Bellwether. Follow the survey marks to the mine.',chart('survey'));
+ }
+ if(outer)await cobalt(outer,'outer','route','The five-ring ore lane','Hollis has marked the outer approach. Check the chart and launch.',chart('outer'));
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});

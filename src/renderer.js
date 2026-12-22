@@ -2099,6 +2099,33 @@ class SpaceRenderer{
     vec3 crust=atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     result=mix(crust*(.98+.02*ridges),vec3(1.,.94,.82),limb*.7);
    }
+   else if(mode==46){
+    // A polar brush keeps the tangential grain aligned across segments.
+    // Lamp spill is local to the inner edge, including the dark return.
+    float r=length(loc.xy);
+    float u=atan(loc.x,loc.y)*7.639437;
+    vec2 q=vec2(u,r*9.+3.*abs(loc.z));
+    float spots=caseGrain(q*7.4),scaleMarks=caseGrain(q*54.);
+    float wear=smoothstep(.5,.89,.38*scaleMarks+.62*spots);
+    float brushed=caseGrain(vec2(u*38.,(r+abs(loc.z))*690.));
+    float fade=1.-smoothstep(320.,860.,length(fromEye));
+    vec3 chip=mix(col,vec3(.26,.112,.041),wear*.67*fade);
+    float basin=1.-smoothstep(1.075,1.184,r);
+    vec3 bulb=tint;
+    float direct=.49+.53*max(0.,nd)+.16*max(0.,dot(nn,vec3(-.5,.64,-.56)));
+    float gleam=pow(max(0.,dot(normalize(view+light),nn)),19.);
+    float grazing=pow(1.-clamp(abs(dot(nn,view)),0.,1.),4.);
+    vec3 spec=.22*vec3(.62,.92,.84)*grazing+.48*vec3(1.,.89,.71)*gleam;
+    float edge=1.-smoothstep(.0,.029,abs(fract(u)-.5)-.45);
+    vec3 paint=chip*direct*(1.+fade*(.22*brushed+.19*scaleMarks-.23));
+    result=(paint+spec*(.52+.48*spots))*(1.-.31*edge);
+    result+=bulb*(.06+.39*basin+.20*exp(-abs(r-1.086)*66.))*(.46+.54*spots);
+    if(em>.1){
+     float mask=smoothstep(.02,.11,abs(fract(u*10.)-.5));
+     float cells=mix(1.,(.76+.27*brushed)*(.67+.33*mask),fade);
+     result=col*(.49+.68*em)*cells+bulb*.16*em;
+    }
+   }
    else if(mode==45){
     // Rough cast iron with a turned finish on the bronze edges.
     vec2 q=loc.xy+vec2(.17,.43)*loc.z;
@@ -3992,7 +4019,11 @@ class SpaceRenderer{
    const normalLength=Math.hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
    const brightness=ring||o.mode===28?1:.38+inspection+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
    let redLight=brightness,greenLight=brightness,blueLight=brightness;
-   if(o.mode===45){
+   if(o.mode===46){
+    const glow=m.e[i/3]||0;
+    const d=(nx*light[0]+ny*light[1]+nz*light[2])/normalLength;
+    redLight=greenLight=blueLight=glow>.1?.59+.62*glow:.35+.63*Math.max(0,d);
+   }else if(o.mode===45){
     const d=(-.39*nx/scale[0]+.68*ny/scale[1]-.79*nz/scale[2])/(1.112*normalLength);
     redLight=greenLight=blueLight=.33+.83*Math.max(0,d);
    }else if(o.mode===44){

@@ -1,0 +1,30 @@
+{
+  "tool": "built-in imagegen",
+  "source": [
+    "grid144/hold.jpg",
+    "assets/art/hovis.webp"
+  ],
+  "prompt": "First image is an actual rendered starting grid of Rook Meridian, second is the game's reference oil painting and our art direction target. Create a single 16:9 first-frame key for this racing cutscene, no UI, no labels, no text, no borders. Keep camera on the outbound side facing slightly down toward the two waiting ships. Preserve the spatial blocking and real scale of the FIRST screenshot (Rook 27% from the left, Hollis 76% from the left, ring centre 24% from the left at 9% of the height, opening about 54% of image width). We're behind both craft, they face the ring top left. Keep the original green gas clouds and the balance of dark deep space in that screenshot. Rebuild the nearby gate as the rich weathered industrial steel ring in the painting, battered grey titanium plates over a gunmetal triangular truss, black cable runs with thin brass rails, lit maintenance beacons, segmented twin molten amber strips deeply recessed on the inner rim, strong orange light bouncing into the frame. Aperture is empty. Intricate outer silhouette with antenna towers and sealed electrical boxes. Small cratered mineral rocks, 3D. Keep blue twin exhaust of the near ivory and teal twin nacelle Waylark; at the right-hand mark let the rival be the compact gold swept-wing interceptor in the painting seen from above and behind with a pair of narrow golden jets. Retain the precise ship silhouettes and distant silhouettes. Make the full scene a believable still from a physically lit high-budget live action movie. Gorgeous detailed warm/cool contrast, realistic metal wear and reflections. No dramatic motion or light trails yet as we are holding position for the starting signal.",
+  "size": [
+    1672,
+    941
+  ],
+  "opening": [
+    389,
+    24,
+    447
+  ],
+  "radii": {
+    "lamps": [
+      1.009,
+      1.073
+    ],
+    "armor": [
+      1.101,
+      1.206
+    ],
+    "rail": 1.245,
+    "relay": 1.294,
+    "beacons": 1.387
+  }
+}
