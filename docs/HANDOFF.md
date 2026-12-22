@@ -4,6 +4,18 @@
 
 Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-flight-reviews.mjs` from the checkout. The default is a dry run. Review the candidates before using `--apply`. A zero count only covers eligible flight PNGs. Check for retired builds and agent scratch separately. Record the pass even when nothing is safe to remove. Count file sizes separately from free space on APFS, where identical copies may already share storage.
 
+## December 22 · Through the rings to Golden Anchor
+
+**Published** main 512dbaf9 and development f7537c70 matched both remotes. [Pages](https://github.com/infinite8looper/rook-meridian/actions/runs/51104382648) pending at check. [Twelve temporary starts, reproduction and Imagegen sources](UNIVERSITY.md). Browser review [Crownwell gate](http://127.0.0.1:9222/anchor/review-starts.html?start=crossing), [docket](http://127.0.0.1:9222/anchor/review-starts.html?start=docket), [four wakes](http://127.0.0.1:9222/anchor/review-starts.html?start=fight). Server 9222 remains active.
+
+**Changes** Used the Imagegen design made from the last two actual cockpit frames to rebuild the fixed arms, coils, trusses and running lights. Gate collision uses the detailed mesh, guides and rotor stay clear. Compact and far versions. WebGL filaments and Canvas oblique projection, same travel. Limited and tapered nearby bolt trails after seeing a straight cutoff. Actual lock panel distinguishes empty rack, reloading and interlock from geometric lock. Short missile warning cut in the gap after the first sentence of the shipped voice (no decoys). Kade’s opponents now dive, peel and return using saved pass, ammunition and separation. Restored messages use the actual phase.
+
+**QA** 489 tests before finishing voice/tracer edits and 359 in the second selection, overlapping. check.mjs and all twelve fresh main menu starts verified via last103.py. Muted Chrome WebGL desktop and small landscape Canvas emulation. Yards105 and yards106 won the paper fight with and without service. yards107 from voss100phone/depart.json using service landed in 298.5 sim seconds with 100 hull and pilot-specific radio. Final main WebGL from yards101/fight-4.json reached finalfight103/arrival.json in 77.5 s, 70 hull, 27.91 m closest sampled fighter centres, correct short alert. 234 voice catalog entries still lack recordings. Physical phone, voice listening, more combat frame review pending.
+
+**Next** The Glass Anchor hail mentions a freighter queue that is absent. Check yards107/field-1-clearance.json. Western cut arrival needs new live rocky terrain and denser pad detail guided by Imagegen. Use finalfight103/arrival.json and yards107/arrival.json as real starts. Continuing chapter 5 play and visual QA, no campaign-wide sign-off.
+
+**Cleanup** Checked owner and use, dry run zero, agent removed 2.25 MB of obsolete scratch. Reusing main97 and table97 during next iteration. Preserve earned slots, released sites, reference evidence and unrelated working files.
+
 ## December 22 · The university interview and the blue copy
 
 **Published** Both origin branches matched, main c53595e6 and dev 4dc00ea2. [Pages](https://github.com/infinite8looper/rook-meridian/actions/runs/51102240519) pending. [Flight notes, eight temporary review pilots, source prompts and reproduction](UNIVERSITY.md). [Try the docket](http://127.0.0.1:9222/university/review-starts.html?start=docket). Leave server 9222 running.
