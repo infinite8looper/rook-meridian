@@ -1,0 +1,8 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "claims.webp"
+  ],
+  "source": "2c7c8943 scripts/play/story-frames.py --width 1440 --height 810 and earlier concept guides",
+  "prompt": "One 16:9 wide reference keyframe, photoreal cinematic production art for a 3D game. Municipal port records office evidence workbench in Rook Meridian. Reference image provides orange recorder cartridge design and material quality. Design a new machine. View from just above the front of this desk, looking down slightly, filling the frame. Central vintage ivory enamel witness terminal with chamfered edges, brass bolts and recessed black surround, a single widescreen dark blue green phosphor screen tilted up at us displaying EXACTLY this readable block text in crisp mint and amber: \"WITNESS READER\" then \"CROWNWELL\" then \"28 SHIPS    ONE LOT\" then \"SOLD   6 H BEFORE DEPARTURE\". Thin brass engraved borders. In the lower foreground, integrated into a double test cradle, two equal small sealed orange recorder cartridges like the one in the reference, side by side, with cream bands, gunmetal knurled fluted black end caps, brass pins, brass clamps and two short braided wires each. A lit separate confirmation lamp by each cartridge. On the right edge a large circular red wax underwriter's seal on a cream slip, on the left edge a heavy brass stamp tool standing on the workbench. Wood and brass bench, practical keys and switches, thin wear scratches. Warm side light from upper left, cool blue instrument reflections, soft contact shadows and moody workshop light. No people, no other text or lettering, no HUD, no title, no watermark or border. Preserve a little table at the bottom for future subtitles."
+}

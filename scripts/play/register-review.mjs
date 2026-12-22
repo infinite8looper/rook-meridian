@@ -7,7 +7,7 @@ import {join,resolve} from 'node:path';
 import {portableFormat} from './seed-chapter.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
-const [directory,source,repairPilot,midcourse,ward,bond,water,opening]=process.argv.slice(2);
+const [directory,source,repairPilot,midcourse,ward,bond,water,opening,recovery]=process.argv.slice(2);
 if(!directory||!source||existsSync(directory))throw Error('Supply a new review directory and the saved-pilot directory from register-escort.mjs');
 const base=resolve(directory),site=join(base,'site');
 mkdirSync(base,{recursive:true});
@@ -62,6 +62,15 @@ if(opening)starts.unshift(
  entry('tug','2-formation','Escort Second Shift','Join formation. Target the raider with R. Keep your fire clear of Vale’s tug.',opening),
  entry('crew','2-dock','File the crew statement','Use Orders to dock and inspect the salvage record. Dispatch will offer Under Seal.',opening)
 );
+if(recovery)starts.unshift(
+ entry('reader','3-scan','Under Seal','Follow the two orange memory cells from the broken buoy to the witness reader. Skip the opening for the inspection.',recovery),
+ entry('pulses','3-approach','Read the paired signal','Use Scan target in Orders and listen for the second return. Both cells must be identified before recovery.',recovery),
+ entry('pair','3-salvage','Recover both halves','Press B for both. To choose one, open Contacts, select Loot, lock Stamp or Time and press Shift+B.',recovery),
+ entry('pull','3-tow','Resume the tractor','Watch the first cell come aboard, then use Orders to collect the second.',recovery),
+ entry('half','3-one','Recover the missing half','Follow Orders for the remaining cell, then dock at Willow Reach.',recovery),
+ entry('witness','3-dock','Read the date of sale','Dock through Orders to open the sealed cells in front of witnesses.',recovery),
+ entry('bid','3-dispatch','Take the next case','Open Dispatch at Willow Reach and accept The Bidder.',recovery)
+);
 if(repairPilot)starts.push({id:'repairs',file:repairPilot,title:'Service stop',note:'Open Orders and dock at Cedar Gate, or take the gate to Rift-5.'});
 execFileSync(process.execPath,['scripts/build.mjs','--output',site],{stdio:'inherit'});
 await reviewStarts(site,starts);
@@ -69,7 +78,7 @@ const file=join(site,'review-starts.html'),html=readFileSync(file,'utf8');
 const hook="doAction('slot:'+pilot.slot);";
 if(!html.includes(hook))throw Error('Review start hook changed');
 writeFileSync(file,html.replace(hook,hook+`
-     const index={minute:0,shift:1,customs:6,ward:7,bond:8,relay:9,water:10,assembly:11,clock:12}[id];
+     const index={reader:2,minute:0,shift:1,customs:6,ward:7,bond:8,relay:9,water:10,assembly:11,clock:12}[id];
      if(Number.isInteger(index)){
       const chapter=Story[index];
       playScene(chapter.scenes,chapter,()=>playScene(chapter.outro,chapter,()=>{mode='home';location.reload()}));

@@ -472,7 +472,8 @@ function buildStage(announce=true,freshWorld=false){
    e??=enemy;
   }
  }
- if(crossingMarkerLeg(m)){
+ if(underSealLeg(m))e=deploySealField(m,st);
+ else if(crossingMarkerLeg(m)){
   const marker=placeCrossingMarker(m,st);
   if(marker)e=marker;
  }else if(longWardLeg(m))e=deployWard(m,st);
@@ -484,7 +485,7 @@ function buildStage(announce=true,freshWorld=false){
  if(waterLeg(m))deployIceField(m,st);
  if(st.kind==='salvage'&&waterLeg(m))e=deployCylinders(m,st);
  else if(st.kind==='salvage'&&bearerLeg(m))e=placeBearerSeal(m,st);
- else if(st.kind==='salvage'&&!longWardLeg(m)&&!m.hunt?.recoveryFailed){for(let i=0;i<Math.min(n,10);i++){let pod=add('salvage',st.targetName||'Mission cargo',st.livePod&&m.casePod?m.casePod.slice():forwardPoint(220+i*62,(i-1)*18,8),{r:5,scale:3,mission:true,rescuePod:!!st.livePod});
+ else if(st.kind==='salvage'&&!underSealLeg(m)&&!longWardLeg(m)&&!m.hunt?.recoveryFailed){for(let i=0;i<Math.min(n,10);i++){let pod=add('salvage',st.targetName||'Mission cargo',st.livePod&&m.casePod?m.casePod.slice():forwardPoint(220+i*62,(i-1)*18,8),{r:5,scale:3,mission:true,rescuePod:!!st.livePod});
   if(st.livePod&&Number.isFinite(m.hunt?.podHull))Object.assign(pod,{ashbyPod:true,health:m.hunt.podHull,maxHealth:ashbyPodMaxHull});
   if(st.livePod)restoreAshbyPod(pod);
   if(!e)e=pod}}
@@ -766,7 +767,7 @@ function settleMission(m,st,d){
  if(d.barPatron)residentMissionOutcome(d,'success');
  // The outro takes over the radio. A restored pickup reminder must not
  // cover the next dispatch when the pilot returns to the cockpit.
- if(bearerLeg(m)||longWardLeg(m)||waterLeg(m))radio=null;
+ if(bearerLeg(m)||longWardLeg(m)||waterLeg(m)||underSealLeg(m))radio=null;
  p.mission=null;if(st.kind==='standDown'&&m.sunwardFlight?.squadron)reliefStanding();else if(st.krellRoom==='ferry'&&p.azureSurvey&&m.krellRevision>=3)settleAzureAccord();else if(folioDelivered)settleSpireStandings('Meridian Folio delivered at Brass Spire');else if(!tidalDelivery&&st.refugeRoom!=='tobin'&&!m.spireSettlement&&!m.arrivalsPardon){const employer=m.employer||d.employer||sys().house;changeReputation(employer,factionEvent(employer,1,7),'Contract completed')};if(wasStory){p.chapter++;if(tidalDelivery)transferNightFerry();beginStoryInterval()}else p.contracts++;log('Completed · '+d.title+' · '+(st.archRoom==='home'&&!reward?'Meridian Folio recovered':num(reward+bonus-deduction)+' cr'));world=world.filter(e=>!e.mission);objectiveId=null;if(!wasStory){if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting()}sound('reward');save();
  if(m.terminalClosing)return;
  const end=()=>{
@@ -1139,6 +1140,7 @@ function interact(e=target()||obj(),auto=false){if(requestOuterLock(e))return;if
  case 'wreck':searchWreck(e);break;
  case 'beacon':
   flight.auto=null;
+  if(e.claimWreck||e.unreadSeal){scanSealField(e);break}
   if(e.crossingMarker){readCrossingMarker(e);break}
   sound('scan');if(e.wardRig==='berths'||e.wardOpen){notify(e.wardOpen?'Intake log copied · No occupied berths':'No pressure signatures · Scan the intake buoy');break}if(e.weatherRelay&&e.transmitting){notify('Public relay · Archive transmitting');break}if(e.laneJunction){notify(e.name+' · trade lane signal active');break}if(Number.isInteger(e.passageMark)){notify(e.name+' · navigation light operational');break}e.dead=true;if(e.mission&&step()?.kind==='scan')progressStage();break;
  case 'salvage':if(tractorSalvage(e)){startSalvageTractor(e);break}if(e.borderSample){takeBorderSample(e);break}if(e.arrestPod){takeArrestPod(e);break}if(e.disposalCase!==undefined){tractorDisposalCase(e);break}if(e.warrantDrum){recoverWarrantDrum(e);break}if(e.strikeEvidence){takeStrikeBook(e);break}if(e.lairCell){recoverLairCell(e);break}if(e.yardPatient){recoverYardPatient(e);break}if(e.repairSupply){recoverRepairSupply(e);break}if(Number.isInteger(e.equipmentIndex)){recoverEquipment(e);break}if(e.contraband){notify('Destruction order · fire on marked contraband');break}if(e.prisoner){recoverPrisoner(e);break}if(e.mission){if(step()?.livePod){if(!e.rescuePod||recoveringAshby()&&!finishPodRecovery())return;p.mission.prisoner=true}tractorEffect(e);e.dead=true;flight.auto=null;sound('tractor');progressStage()}else recoverCommodity(e);break;
@@ -1675,6 +1677,7 @@ function updateFlight(dt){
   const frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0)),[yd,pd]=pilotAimError(frame,to);
   yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;
   if(stationary)stop=auto.archRoute||auto.lairFix?5:auto.r+56;if(stationary&&auto.wagerGrid&&surveyedWagerStart())stop=34;if(stationary&&auto.witnessFix)stop=12;if(dock&&f.dockingWait===auto.id)stop=fieldRange(auto)-5;
+  if(stationary&&(auto.claimWreck||auto.unreadSeal))stop=fieldRange(auto)-12;
   if(stationary&&auto.riftSpike)stop=riftMineTriggerRadius(auto)+pilotModelRadius()+56;
   if(port||auto.oreAid)stop=stationary?6:0;
   // A sleeve reading needs a clear view of both rails. Do not steer
@@ -1755,6 +1758,12 @@ function updateFlight(dt){
    desiredSpeed=Math.min(desiredSpeed,aimD*.95)*smoothStep(clamp((heading-.78)/.21,0,1));
   }
   if(cityHold)desiredSpeed=Math.min(desiredSpeed,model.speed*1.55);
+  // Read the spinning claim buoy under braking. Coasting through the
+  // marker would put the wreck between the tractor and the pilot.
+  if((auto.claimWreck||auto.unreadSeal)&&!avoid&&d<550){
+   desiredSpeed=Math.min(desiredSpeed,Math.max(0,(d-fieldRange(auto)+12)*.57));
+   if(!stationary&&d<=fieldRange(auto)){desiredSpeed=f.throttle=f.charge=0;f.cruise=false}
+  }
   if(auto.witnessFix)desiredSpeed=Math.min(desiredSpeed,54);
   if(flyingPatrolCourse(auto))desiredSpeed=Math.min(desiredSpeed,patrolCruiseSpeed);
   const chargingTogether=(packetSlot||liftSlot||deliverySlot)&&(auto.cruiseCharge>0||auto.cruise);
@@ -1815,6 +1824,7 @@ function updateLocalWorld(dt,playerFrom){
  if(p.saffronPatrols?.laneHeadway)updateIronmereLaneHeadway(p.saffronPatrols.laneHeadway,dt);
  const depotCases=activeDepotState()?.cases?.some(lot=>lot.amount>0)
   ?world.filter(e=>e.coldStoreCase!=null&&!e.dead).map(e=>[e,e.pos]):null;
+ advanceSealField(dt);
  const prisonerTow=updateSalvageTractor(dt,true);
  if(depotCases)updateColdStoreCases(dt,depotCases);
  if(p.system==='Texas')updateDallasScavengers(dt);

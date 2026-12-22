@@ -963,6 +963,16 @@
       case 'hit': n(0,'bandpass',2700,340,.16,.32,1.4);t(0,'sine',104,39,.13,.18);break;
       case 'shield': t(0,'sine',470,205,.19,.14);t(.01,'triangle',745,318,.24,.14,.009,-p,1700);n(0,'bandpass',3500,660,.16,.18,2.2);break;
       case 'explosion': t(0,'sine',105,22,.88,.50);n(0,'lowpass',5200,160,.9,.69,.5);n(.10,'bandpass',1000,220,1.04,.32,1.9);break;
+      case 'sealReturn':{
+        // A faint second return sits under the first carrier's decay.
+        for(const at of [0,.83]){
+          t(at,'sine',920,846,.43,.091,.005,-.27);
+          t(at,'sine',1854,1700,.14,.024,.003,-.27);
+          t(at+.246,'sine',572,587,.32,.071,.01,.27);
+          n(at+.236,'bandpass',1520,610,.11,.025,2,.01);
+        }
+        break;
+      }
       case 'missingMinute':{
         // The two packets either side of the silence line up with the
         // amber index marks on the recorder. A second motor follows Vale.
