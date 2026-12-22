@@ -763,7 +763,7 @@
     while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,linerLounge:1.18,hiryuCloud:.73,donryuCloud:.88,gikkaDust:1.06,sigmaDanger:1.16,custodyField:.82,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,plasmaDanger:.74,lairChallenge:.95,lairBattle:1.36,lairRelief:.82,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
   }
   const explosionTakes={fighter:0,freighter:0,capital:0};
-  const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13,'suit-valve':1.95};
+  const limits={foundryFeed:.023,laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13,'suit-valve':1.95};
   function prepareFolio(){
     if(samples)samples.ready.then(()=>{
       for(const voice of ['marimba','glass','glock'])
@@ -971,6 +971,20 @@
         t(.535,'sine',991,990,.24,.046,.01,.28);
         break;
       }
+      case 'foundryTap':
+        n(0,'bandpass',2300,820,.068,.077,2.4,.002);
+        t(.004,'sine',769,740,.085,.037,.003,-.19);
+        break;
+      case 'foundryFeed':
+        n(0,'bandpass',1090,610,.032,.045,1.7,.002);
+        t(.009,'triangle',171,99,.036,.039,.002,.21);
+        break;
+      case 'foundryImpact':
+        // Band-limited playback on the receiver, beneath Kade's line.
+        n(0,'lowpass',2450,106,.66,.13,.82,.009);
+        t(.02,'sine',125,39,.94,.11,.02);
+        n(.08,'bandpass',650,171,1.06,.097,.65,.12);
+        break;
       case 'carbonReference':{
         // Three sample pips alternate across the receiving forks.
         for(const at of [.06,.46,.86]){

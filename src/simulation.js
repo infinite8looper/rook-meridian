@@ -28,6 +28,7 @@ function updateRadio(dt){
   radio.time=Math.max(AudioDeck.isSpeaking()?.25:0,radio.time-dt);
   // Record the last syllable before an environmental advisory can take
   // the empty channel on this same flight tick.
+  if(radio.patrolReturn!=null)finishPatrolReturn();
   playWardReply();
   if(radio.relayReply&&!AudioDeck.isSpeaking()){
    const next=radio.relayReply;
@@ -770,8 +771,10 @@ function playHomewardDebrief(){
  // The patrol is already paid and closed. Rebuild only its unheard lines
  // and restart the interrupted sentence, without running settlement twice.
  const {heard,index,balance,previousRank,shotAge}=p.homewardDebrief,d=ClassicStory[0];
- const calls=homewardCalls.slice(heard).map(([,speaker,line])=>({speaker,line,shot:speaker==='Ward'?'ship':'station'}));
- playScene([...calls,...d.outro],d,()=>{
+ const calls=homewardCalls.slice(heard).map(([,speaker,line])=>({speaker,line}));
+ const frames=[...calls,...d.outro].map((frame,i)=>({...frame,homeward:heard+i,shot:homewardShots[heard+i]}));
+ primeHomeward(heard);
+ playScene(frames,d,()=>{
   delete p.homewardDebrief;save();
   missionReceipt(balance,previousRank);stationPage('dispatch');
  },{index:Number.isInteger(index)&&index>0?index:0});
@@ -798,7 +801,7 @@ function settleMission(m,st,d){
  if(st.ashbyHandoff)settleAshbyBounty(m,d,bonus);
  else if(st.homeward){
   payPatrolBalance();p.homewardRecorded=true;
-  p.homewardDebrief={heard:m.patrol?.homeHeard||0,index:0,balance,previousRank};
+  p.homewardDebrief={heard:m.patrol?.homeHeard||0,index:0,balance,paid:m.balancePaid,previousRank};
   if(m.patrol?.cinderSignal)p.cinderSlip=m.patrol.cinderSignal;
  }else p.credits+=balance;
  if(d.patrolCrew)filePatrolRoll(m);

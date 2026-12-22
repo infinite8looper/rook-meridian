@@ -42,13 +42,26 @@ def capture(page, folder, campaign, errors, options):
         for kind, count in zip(('scenes', 'outro'), counts):
             if not count:
                 continue
-            page.evaluate("""([slot,i,key])=>{
+            count = page.evaluate("""([slot,i,key])=>{
                 p=newPilot(slot);p.chapter=i;
                 const chapter=allStory()[i];
                 p.system=key==='outro'?chapter.steps.at(-1).system||chapter.system:chapter.system;
                 p.port=null;spawnLocal();enterFlight();
-                playScene(chapter[key],chapter,()=>{});
+                if(slot==='classic'&&i===0&&key==='outro'){
+                    // The landing builds its own playlist, including calls
+                    // that a fast pilot has not heard on the way home.
+                    p.mission={source:'story',index:i,step:chapter.steps.findIndex(s=>s.homeward),
+                        system:p.system,n:0,advancePaid:1500,foundryRevision:3};
+                    buildStage(false);dockAt(obj());
+                    if(homewardCue()?.id!==0)throw Error('Missing Foundry return');
+                }else playScene(chapter[key],chapter,()=>{});
+                return cinema.frames.length;
             }""", [campaign, index, kind])
+            landed = campaign == 'classic' and index == 0 and kind == 'outro'
+            if landed:
+                # Let the one-time landing notification expire. The camera
+                # sampler freezes only simulation time, not CSS or timers.
+                page.wait_for_function("!document.querySelector('#toast.show')", polling=100)
             for n in range(count):
                 cue = page.evaluate("""async ([n,age])=>{
                     if(n)advanceScene(false);
@@ -58,10 +71,12 @@ def capture(page, folder, campaign, errors, options):
                         line:DisplayNames.text(f.line),shot:f.shot,system:DisplayNames.text(p.system)};
                     if(['deck','receipt'].includes(f.shot))return key;
                     cinema.age=age;cinema.shotAge=age+(cinema.index-(cinema.shotIndex||0))*5.4;
-                    const camera=cinemaCam();
-                    if(![...camera.eye,...camera.basis.flat(),camera.fov].every(Number.isFinite))
-                        throw Error('Invalid '+f.shot+' camera');
-                    renderWorld(camera,true);
+                    const home=homewardCue();
+                    function draw(){
+                        if(home)renderHomeward(home);
+                        else renderWorld(cinemaCam(),true);
+                    }
+                    draw();
                     await Promise.all([...Art.images].map(async ([key,i])=>{
                         if(!i.decode)return; // Generated canvases are already available.
                         try{await i.decode()}
@@ -69,7 +84,10 @@ def capture(page, folder, campaign, errors, options):
                     }));
                     if(Art.faults.size)throw Error('Missing images: '+[...Art.faults].join(', '));
                     await document.fonts.ready;
-                    renderWorld(camera,true);resizeOverlay();
+                    draw();resizeOverlay();
+                    const camera=renderer.cam;
+                    if(![...camera.eye,...camera.basis.flat(),camera.fov].every(Number.isFinite))
+                        throw Error('Invalid '+f.shot+' camera');
                     for(const a of document.getAnimations())if(Number.isFinite(a.effect?.getTiming()?.iterations))a.finish();
                     const sub=document.querySelector('.cinesub'),bounds=sub?.getBoundingClientRect();
                     if(!sub||bounds.bottom>innerHeight+1||bounds.left<0||bounds.right>innerWidth+1||
@@ -77,6 +95,10 @@ def capture(page, folder, campaign, errors, options):
                     return key;
                 }""", [n,options.age])
                 cue.update(chapter=index+1, section=kind, frame=n)
+                if landed:
+                    cue['source'] = 'Foundry landing'
+                elif campaign == 'classic' and index < 3:
+                    cue['source'] = 'Script study only'
                 records.append(cue)
                 if cue['shot'] in ['deck', 'receipt']:
                     cue['separateReview'] = 'Requires the active transfer mission'
@@ -127,8 +149,9 @@ def main():
         if 'image' not in item:
             continue
         name = item['image'] + '?v=' + item['code']
+        source = escape(item.get('source', 'Staged cue'))
         cards.append(f'<figure><a href="{name}"><img loading="lazy" src="{name}" alt="{escape(item["line"])}"></a>'
-                     f'<figcaption>{escape(item["title"])} · {escape(item["speaker"])} · {item["code"]}</figcaption></figure>')
+                     f'<figcaption>{source} · {escape(item["title"])} · {escape(item["speaker"])} · {item["code"]}</figcaption></figure>')
     (args.output/'index.html').write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
         '<title>Rook Meridian · Camera review</title><style>body{background:#071522;color:#e6edf2;font:16px system-ui;padding:2vw}'
         'main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:2vw}figure{margin:0}img{width:100%}</style>'

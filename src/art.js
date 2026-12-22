@@ -29,7 +29,13 @@ const Art={
   }
   this.ventTextures[key]=canvas;return canvas;
  },
- image(path){if(!path||this.faults.has(path))return null;if(path==='paper/slate-bench')return this.slateBench??=SlateCase.benchTexture();
+ image(path){if(!path||this.faults.has(path))return null;if(path.startsWith('paper/foundry/')){
+  if(!this.images.has(path)){
+   const sheet=FoundryDesk.print(path.slice('paper/foundry/'.length));
+   if(sheet)this.images.set(path,sheet);
+  }
+  return this.images.get(path);
+ }if(path==='paper/slate-bench')return this.slateBench??=SlateCase.benchTexture();
  if(path.startsWith('paper/slate-auth/')){
   if(!this.images.has(path))this.images.set(path,slateDisplayTexture(path));
   return this.images.get(path);
