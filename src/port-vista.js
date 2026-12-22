@@ -926,7 +926,12 @@ function renderPortVista(){
    }
   }
   if(climbing)renderer.projectorContacts=null;
-  else if(surfaceShot&&v.port.name==='Baden-Baden'){
+  else if(surfaceShot&&v.port.name==='Leeds'){
+   const u=clamp(flight.sequence.surfaceAge/greyhavenQuayCut,0,1);
+   v.camera.surfacePan=v.plan.pan-.29*(1-u);
+   v.camera.surfaceZoom=v.plan.zoom*(.86+.14*u);
+   document.getElementById('game').style.setProperty('--landing-crop','1');
+  }else if(surfaceShot&&v.port.name==='Baden-Baden'){
    const t=flight.sequence.surfaceAge,tracking=t>=2.75&&t<12.812;
    const u=tracking?smoothStep(emberProgress(t,2.655,14.281)):0;
    v.camera.surfacePan=clamp(v.plan.pan+(tracking?-.24+.24*u:t<2.75?.18:0),0,1);

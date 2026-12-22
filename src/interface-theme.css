@@ -622,6 +622,33 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .hearth-inspecting:has([data-action="refuge:stroke"]) .actions button{font-size:13px;min-height:44px;padding:6px}
 }
 .hearth-dialogue .lantern-slip{max-width:55ch;line-height:1.38;font-size:clamp(14px,1.1vw,17px);margin:0 0 .6rem;color:#ede2ca}
+/* Keep the private correspondence beside the spoken caption. At the
+   tin the lower left belongs to the loose tray and the latch. */
+#ui.tobin-counter{padding:clamp(12px,2vw,32px)}
+.tobin-counter .hearth-top h1{font-size:clamp(20px,2vw,28px)}
+.tobin-counter.hearth-inspecting .hearth-top>div{display:none}
+.tobin-counter.hearth-inspecting .hearth-top{justify-content:flex-end}
+.tobin-counter .hearth-dialogue:has(>.lantern-slip){
+ width:min(100%,1120px);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;column-gap:18px
+}
+.tobin-counter .hearth-dialogue>.lantern-slip{
+ grid-area:1/2/4;max-width:none;border-left:1px solid #daa26480;padding:0 0 0 16px;margin:0;color:#f1dfc8
+}
+.tobin-counter .lantern-slip .eyebrow{display:block;margin-bottom:5px;color:#e9b97e}
+@media(orientation:landscape) and (max-height:580px){
+ #ui.tobin-counter{padding:6px max(9px,env(safe-area-inset-left),env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom))}
+ .tobin-counter .hearth-top>div{display:flex;gap:9px;align-items:center;background:#071016b8;padding:3px 7px}
+ .tobin-counter .hearth-top h1{font-size:15px;margin:0}
+ .tobin-counter .eyebrow{font-size:10px}
+ .tobin-counter .hearth-dialogue{padding:7px 10px}
+ .tobin-counter .hearth-dialogue>p{font-size:clamp(14px,3.9vh,17px);line-height:1.22;margin:4px 0 6px}
+ .tobin-counter .hearth-dialogue:has(>.lantern-slip){column-gap:10px}
+ .tobin-counter .hearth-dialogue>.lantern-slip{padding-left:9px;font-size:clamp(13px,3.6vh,16px);line-height:1.24}
+ .tobin-counter .actions{gap:6px}
+ .tobin-counter .actions button{min-height:44px;padding:5px 8px;font:600 13px/1.15 var(--sans)}
+ .tobin-counter.hearth-inspecting .hearth-dialogue{display:flex;gap:8px;align-items:center}
+ .tobin-counter .hearth-inspection-readout{font-size:13px;max-width:29ch;margin:0}
+}
 .hearth-inspecting .lantern-slip{flex:1 0 100%}
 .hearth-inspecting .hearth-dialogue:has(.lantern-slip){width:min(40vw,36rem);max-height:70vh;overflow:auto}
 /* On a short flight deck keep the two routes and the return visible.

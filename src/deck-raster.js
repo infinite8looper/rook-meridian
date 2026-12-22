@@ -880,6 +880,13 @@ class DeckRaster {
     }
     if(mode===27){
      q[5]=.27+.15*Math.max(0,bounce)+Math.max(0,e[k])*1.45;
+     if(camera.tinPose&&mesh.tinPart){
+      const sheet=mesh.tinPart==='receipt',bench=mesh.tinPart==='bench'&&y<.878;
+      const side=(nx*rx[0]+ny*rx[1]+nz*rx[2])*norm;
+      const glint=Math.max(0,1-4.6*Math.abs(Math.abs(side)-.42));
+      q[5]=sheet?.79:q[5]*(bench?.76:.82)+(bench?0:.53*glint**3);
+      q[8]*=sheet?.12:bench?.47:.62;
+     }
      if(fixture&&!mapped&&e[k]<=0){
       // The fixed inspection lens sees the strip light on the shoulders
       // of the shafts. Keep that reflection in camera space as they turn.

@@ -40,6 +40,7 @@ function surfacePadDuration(s){
  return s.port.name==='Baden-Baden'?emberSeconds[s.kind]:s.kind==='launch'?copperfieldLaunchSeconds:copperfieldLandingSeconds;
 }
 function surfacePadPose(s){
+ if(s.port.name==='Leeds')return greyhavenLandingPose(s.surfaceAge);
  if(s.port.name==='Baden-Baden')return emberPadPose(s.kind==='launch',s.surfaceAge);
  return (s.kind==='launch'?copperfieldLaunchPose:copperfieldLandingPose)(s.surfaceAge);
 }
@@ -229,9 +230,10 @@ function surfacePadStage(v,s){
  const {envelope}=layout,t=s.surfaceAge,launch=s.kind==='launch';
  const ember=s.port.name==='Baden-Baden',m=surfacePadPose(s);
  const scale=clamp((envelope.hi[2]-envelope.lo[2])/30,.34,1.8);
- const pose=(ember?emberPadStaging:copperfieldPadStaging)(layout,m,t,launch,aspect,scale);
+ const stage=s.port.name==='Leeds'?greyhavenPadStaging:ember?emberPadStaging:copperfieldPadStaging;
+ const pose=stage(layout,m,t,launch,aspect,scale);
  const apron=ember&&launch?!!pose.apron:!m.wide;
- return {...pose,apron,layout,m,t,launch,ember};
+ return {...pose,apron,layout,m,t,launch,ember,greyhaven:s.port.name==='Leeds'};
 }
 function drawCopperfieldLanding(v,stage){
  const r=hangarRenderer;if(!r||!stage)return;
@@ -246,7 +248,7 @@ function drawCopperfieldLanding(v,stage){
  v.interiorKey=v.layoutKey=null;
  r.roomPlate=v.plan.plate;r.apronProbe=apronReflection(v);r.roomLight=(v.plan.mirror?-1:1)*2;
  const light=apronLightAt(v,floor);
- r.begin(camera,null,'#778998',prefs.quality,null,light?{pos:V.add(camera.eye,light),directional:true}:null,1,v.surfaceLights);
+ r.begin(camera,null,'#778998',prefs.quality,null,light?{pos:V.add(camera.eye,light),directional:true}:null,1,stage.landingLights||v.surfaceLights);
  const hull=shipMesh(ship().model),sockets=parkedGearSockets(hull);
  let stairPos;
  if(apron){
@@ -265,6 +267,8 @@ function drawCopperfieldLanding(v,stage){
  }
  drawShip(ship().model,body,pilotHullScale,heading,ship().livery||null,m.drive,r,false,false,v.elapsed,null,pilotHullFinish());
  visitPlayerEquipment({pos:body,direction:heading},r);
+ const jets=stage.greyhaven&&apron?greyhavenJets(stage,hull):null;
+ if(jets?.length)drawGreyhavenJets(r,stage,jets);
  if(m.wash>0)for(let i=0;i<12;i++){
   const phase=(t*.53+i*.37)%1,angle=i*2.39996,width=1.2+phase*3.3;
   const radius=1.4+phase*5.6,point=V.add(floor,[Math.sin(angle)*radius,.12+phase*.36,Math.cos(angle)*radius]);
@@ -272,6 +276,7 @@ function drawCopperfieldLanding(v,stage){
  }
  if(apron){
   drawHangarShadow(v.shadows,r,layout,sockets,light,{body,heading,stairPos});
+  if(jets?.length)greyhavenPadSpill(r,v.shadows,stage,jets);
  }else if(v.shadows.width!==1)v.shadows.width=1;
  r.finish();
 }

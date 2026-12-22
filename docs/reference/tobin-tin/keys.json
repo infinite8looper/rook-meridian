@@ -1,0 +1,17 @@
+{
+  "tool": "built-in imagegen",
+  "open": {
+    "sources": [
+      "Live final pose, 1440×810, before revision",
+      "assets/art/tobin-workshop.webp"
+    ],
+    "prompt": "Create a widescreen photorealistic cinematic keyframe for Rook Meridian's 3D tool-tin inspection. Image 1 is my working 3D animation. Image 2 is the shop where the inspection occurs. Match the composition, number of objects, location of hinge and screen direction of the first image precisely. Bring the camera higher so that the full bottom of the tin is visible and come a little closer so the tin and lifted-out tray almost fill the screen. Remove UI. No people, no human figures, no background visible beyond the tabletop. No tilt-shift. Make it feel as tactile and real as image 2. A worn old steel lunchbox-sized apprentice's toolbox on the RIGHT, open lid tilted back on a row of cylindrical hinges, pressed metal recessed ribs in lid, reinforcing brass straps, rolled rims, rivets, oxides, oil streaks, edge wear, heavy tarnished brass catch on left side. Attached enamel plate 'E. ROOK / APPRENTICE'. A worn cream paper pay receipt at bottom of tin 'TOBIN / SHIPWRIGHT' 'ENGINE REBUILD' 'E. ROOK' '25,000 CREDITS', ink stamps, signatures, two small green pay chits. On the LEFT the shallow removable tray with exactly three worn felt-lined compartments, brass loop handle at far left, filled with used spark plugs, bolts, driver bits and washers. Believable tight contact shadows under objects. Heavy olive herringbone mat with visible stitched edges over dark oiled hardwood, warm overhead pool of lamplight with reflected icy blue rainy daylight coming from the side. Scattered artifacts of a working shipwright at upper periphery only, including a copper oil can, bronze gears, and screwdriver. Unobstructed view of all contents, full view of tray and box at once."
+  },
+  "closed": {
+    "sources": [
+      "open.webp",
+      "Live initial pose, 1440×810, before revision"
+    ],
+    "prompt": "Generate the earlier close-up keyframe in the same scene as the first source image. Preserve every prop in the surroundings, camera direction, rich material, patina, lighting, shadow and realism of that first image. Show THIS SAME BOX but CLOSED with its tray hidden inside. Reference 2 is the exact working 3D geometry when closed, for hinge placement, direction and proportions and the two flat handles on top and on the left of the lid. Reframe to favor the box in the center of this 16:9 image. Keep the bar handle on top, three embossed ribs, riveted metal straps running front to back, brass catch on viewer's left, the small rectangular lifting loop on the left end of the lid, worn label reading 'E. ROOK / APPRENTICE' on the front right. Rolling shadows on the mottled oiled steel. No characters, text overlay or UI."
+  }
+}

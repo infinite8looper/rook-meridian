@@ -627,7 +627,7 @@ class SpaceRenderer{
     return mix(base,painted,closeness*hasRelief);
   }
   uniform bool outerPlate;
-  uniform float cityTime,wickAlarm,paneTime,boothLight,pressLoad;
+  uniform float cityTime,wickAlarm,paneTime,boothLight,pressLoad,tinPart;
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   vec3 systemDiffuse(vec3 n){
    vec3 diffuse=vec3(0.);
@@ -1543,6 +1543,67 @@ class SpaceRenderer{
       body*=1.-.53*underArm*(1.-smoothstep(14.,21.,length(bench.xz)));
       body*=.68+.32*smoothstep(-1.,14.,bench.y);
       result=mix(result*.61,body,close);
+     }
+    }
+    if(tinPart>0.){
+     // Hammered steel under the pendant, with blue side light from the
+     // quay. Tool marks are fixed to stock, including the rotating lid.
+     vec2 mm=(abs(localN.y)>.65?loc.xz:abs(localN.x)>.70?loc.zy:loc.xy)*1000.;
+     float salt=caseGrain(mm*.083),pit=caseGrain(mm*.42+salt*.77);
+     float grain=caseGrain(mm*1.35+pit*.4);
+     float scratch=caseGrain(mm*vec2(.14,2.8)+salt*2.);
+     float wear=clamp(.30*salt+.31*pit+.39*grain,0.,1.);
+     vec3 n=normalize(nn+vec3(grain-.5,.3*(scratch-.5),pit-.5)*.048);
+     vec3 ref=reflect(-view,n);
+     float edge=pow(1.-abs(clamp(dot(n,view),-1.,1.)),2.);
+     float lamp=pow(max(dot(ref,normalize(vec3(.21,.82,-.57))),0.),24.);
+     float quay=pow(max(dot(ref,normalize(vec3(-.66,.24,-.57))),0.),8.);
+     float line=pow(max(0.,1.-abs(ref.x-.14)),32.);
+     float polish=clamp(.28+wear*.78-.54*salt+.32*scratch,0.,1.);
+     bool mapped=surfaceUV.x>=0.&&atlasReady>0.;
+     bool brass=paint.r>paint.b*1.35;
+     bool mat=tinPart==1.&&loc.y<.878;
+     bool felt=tinPart==2.&&mapped&&surfaceUV.y>.5;
+     vec3 yellow=brass?vec3(1.,.73,.38):vec3(1.,.87,.72);
+     float strip=pow(max(0.,1.-abs(ref.z+.53)),17.);
+     float skyBar=pow(max(0.,1.-abs(ref.z+.83)),32.);
+     float dent=caseGrain(mm*.032);
+     float gleam=smoothstep(.42,.73,grain*.23+scratch*.19+pit*.26+.32*dent);
+     float low=pow(max(0.,1.-abs(ref.y+.34)),8.);
+     vec3 glint=yellow*(lamp*.59+edge*.48+line*.28)+vec3(.31,.50,.74)*quay*.65;
+     glint+=yellow*(strip*.29+.17*low+gleam*(.11+line*.47+.51*edge))+
+        vec3(.44,.64,.90)*skyBar*.49;
+     float fleck=smoothstep(.59,.74,pit*.21+salt*.38+grain*.11+.30*dent);
+     vec3 aged=mix(paint,vec3(.48,.24,.08),fleck*.67);
+     vec3 metal=aged*(vec3(.24,.22,.21)+max(.0,n.y)*vec3(.59,.44,.33)+.25*abs(n.x));
+     metal*=.58+wear*.42+.12*(scratch-.5)+.31*dent;
+     metal=mix(metal,metal*vec3(.99,1.12,1.24),brass?.18:.66);
+     metal+=glint*(.29*polish+.28)*(.91+.54*edge);
+     // Gleam along the little cold-rolled fillets. The wide, flat stock
+     // should keep enough contrast to read the rivets at a distance.
+     float arc=1.-pow(max(max(abs(localN.x),abs(localN.y)),abs(localN.z)),10.);
+     metal+=yellow*arc*pow(max(0.,dot(ref,normalize(vec3(.08,.84,-.54)))),7.)*.75;
+     if(tinPart==6.&&mapped){
+      result=paint*vec3(1.03,.99,.92)*(.75+.51*wear);
+     }else if(tinPart==4.){
+      // A cream sheet deep in the box. Keep the figures legible when
+      // the light catches the much brighter rolled lip.
+      float wall=min(.205-abs(loc.x),.122-abs(loc.z));
+      result=paint*vec3(1.18,1.09,.96)*(.71+.29*smoothstep(.0,.061,wall));
+     }else if(mat||felt){
+      float wood=mat&&loc.y<.875?1.:0.;
+      result=paint*(felt?vec3(.65,.53,.52):vec3(.71,.57,.43))*(.79+.43*grain);
+      result+=wood*glint*polish*.20;
+      if(wood>.5){
+       float gold=exp(-30.*abs(loc.x-.423+.018*grain));
+       float blue=exp(-14.*abs(loc.x+.121+.022*pit));
+       result+=vec3(.82,.41,.115)*gold*(.14+scratch*.52+gleam*.34)+vec3(.11,.19,.32)*blue*grain;
+      }
+     }else{
+      if(tinPart==2.)metal*=.64+.36*smoothstep(.005,.04,loc.y);
+      if(tinPart==3.&&loc.y<.141&&abs(loc.z)<.129&&abs(loc.x)<.21)
+       metal*=.53+.43*smoothstep(.012,.113,loc.y);
+      result=metal;
      }
     }
     if(hasRelief>.5&&nn.y>.35&&abs(loc.y-workSurfaceY)<.0045){
@@ -3353,6 +3414,10 @@ class SpaceRenderer{
   }
   const reliefPath=portraitFit>0?'art/hearth-bar.webp':orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
   let rel=this.tex(reliefPath);
+  if(mode===27){
+   const part=this.cam.tinPose&&obj.m.tinPart;
+   gl.uniform1f(this.loc(p,'tinPart'),!part?0:part==='bench'?1:part==='tray'?2:part==='box'?3:part==='receipt'?4:part==='nameplate'?6:5);
+  }
   if(mode===12)deckLight=obj.m.sunMap;
   // On the workbench the orbital weather unit is free. Keep the metal
   // relief bound on unit two even when the cast shadows are active.

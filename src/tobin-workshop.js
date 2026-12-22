@@ -4,7 +4,31 @@
 // The front of the tin faces the pilot. Dimensions below are in metres.
 const tobinCounterHeight=.872;
 function buildApprenticeTin(part,{mesh,box,tube,quad,join,cap}){
- const m=mesh(),steel='#969486',oxide='#57564b',brass='#a38e64',dark='#4b4435';
+ const m=mesh(),steel='#969486',oxide='#57564b',brass='#af8350',dark='#392e23';
+ m.tinPart=part;
+ const copper='#975329',aged='#694328',polish='#ddb479',edge='#ada89d';
+ // Turn each hollow collar with an actual bore. A dark disk on the end
+ // of a tube would hide the felt between the teeth and inside the washers.
+ function collar(x,y,z,r,h,bore,paint,n=24){
+   const ring=(R,H)=>Array.from({length:n},(_,i)=>[x+R*Math.cos(i*2*Math.PI/n),y+H,z+R*Math.sin(i*2*Math.PI/n)]);
+   const a=ring(r,0),b=ring(r,h*.81),c=ring(r*.94,h),d=ring(bore,h),e=ring(bore,0);
+   join(m,a,b,paint);join(m,b,c,edge);
+   for(let i=0;i<n;i++){
+    const j=(i+1)%n;
+    quad(m,c[i],c[j],d[j],d[i],paint,0,[x,y,z]);
+    quad(m,d[i],d[j],e[j],e[i],dark,0,a[i]);
+    quad(m,a[i],a[j],e[j],e[i],oxide,0,[x,y+h,z]);
+   }
+ }
+ function stud(x,y,z,r,s=1){
+   tube(m,[x,y,z],[x,y+s*.001,z],r*1.22,r*1.2,aged,10);
+   tube(m,[x,y+s*.001,z],[x,y+s*.0026,z],r,r*.71,polish,10);
+ }
+ function patina(start,slot=1){
+   mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(slot,
+    .52+1.65*x+.3*y,.49+1.68*(z-.04)+1.4*y));
+ }
+
  m.surfaceAtlas='art/greyhaven-counter-materials.webp';
  const rod=(a,b,r,c,n=12)=>tube(m,a,b,r,r,c,n);
  const cornerRing=(w,d,r,y,z=0)=>{
@@ -39,43 +63,127 @@ function buildApprenticeTin(part,{mesh,box,tube,quad,join,cap}){
  function seam(ring,color,r){
    for(let i=0;i<ring.length;i++)rod(ring[i],ring[(i+1)%ring.length],r,color,7);
  }
+ if(part==='bench'){
+   const y=tobinCounterHeight,top=y+.005;
+   // The close-up lens sees the counter and its rear shelf together.
+   // Keep the props on the far side of the lid's full sweep.
+   for(let i=-4;i<=4;i++){
+    for(const left of [-1.18,.04,1.26]){
+     const a=m.p.length;
+     box(m,[left,y-.035,.12+i*.241],[1.22,.070,.240],oxide);
+     mapSurfaceTriangles(m,a,m.p.length,(x,Y,z)=>atlasQuarter(0,.50+(x-left)*.814,.5+.076*i+(z-.12-i*.241)*.78));
+    }
+   }
+   box(m,[.235,y+.002,.031],[1.42,.004,.614],dark);
+   const a=m.p.length;
+   quad(m,[-.475,top,-.276],[.945,top,-.276],[.945,top,.338],[-.475,top,.338],dark,0,[0,y,0]);
+   mapSurfaceTriangles(m,a,m.p.length,(x,Y,z)=>atlasQuarter(2,.5+(x-.235)*.684,.5+(z-.031)*1.53));
+   for(const z of [-.274,.336]){
+    rod([-.475,top,z],[.945,top,z],.0026,aged);
+    for(let j=0;j<176;j++){
+     const X=-.474+j*.008,Z=z+(z<0?.007:-.007);
+     rod([X,top,Z],[X+.006,top,Z+.0003],.00088,polish,4);
+    }
+   }
+   for(const x of [-.473,.943])rod([x,top,-.274],[x,top,.336],.0026,aged);
+   // Oil can, rolled handle and bent spout.
+   const x=.675,z=-.346;
+   for(const [lo,hi,r,R,c] of [[0,5,53,54,aged],[5,10,54,52,polish],[10,43,52,51,copper],
+     [43,49,51,49,copper],[49,65,49,24,copper],[65,71,24,14,copper],[71,80,14,14,brass],[80,84,16,16,aged],[84,93,13,12,brass],[93,119,7,5,copper]])
+    tube(m,[x,y+lo*.001,z],[x,y+hi*.001,z],r*.001,R*.001,c,36);
+   const spout=t=>[x-.010-.094*t,y+.075+.070*t-.054*t*t,z];
+   const handle=t=>[x+.042+.032*Math.sin(t*Math.PI),y+.039+.029*Math.cos(t*Math.PI),z];
+   for(let i=0;i<16;i++)for(const curve of [spout,handle])rod(curve(i/16),curve((i+1)/16),.0035,brass,10);
+   for(const [X,Z,R,N] of [[.537,-.388,.048,28],[.579,-.317,.023,15]]){
+    collar(X,y,Z,R,.009,R*.76,brass,40);collar(X,y,Z,R*.32,.015,R*.18,aged);
+    for(let j=0;j<N;j++){
+     const angle=j*Math.PI*2/N;
+     box(m,[X+R*Math.cos(angle),y+.004,Z-R*Math.sin(angle)],[.009,.008,.0055],brass,0,angle);
+    }
+    for(let j=0;j<6;j++){
+     const a=j*Math.PI/3;
+     rod([X+R*.29*Math.cos(a),y+.004,Z+R*.29*Math.sin(a)],[X+R*.79*Math.cos(a),y+.004,Z+R*.79*Math.sin(a)],.0036,brass);
+    }
+   }
+   const driver=t=>[-.155+.22*t,y+.014,-.296-.97*t];
+   for(const [s,t,r,R,c] of [[0,.014,.007,.014,aged],[.014,.081,.014,.014,aged],[.081,.094,.014,.010,copper],[.094,.108,.011,.011,brass],[.108,.175,.004,.004,steel],[.175,.19,.004,.001,edge]])
+    tube(m,driver(s),driver(t),r,R,c,18);
+ }
  if(part==='box'){
    const [floor,,,,rim]=shell([[.421,.259,.018,.005],[.434,.267,.023,.014],[.434,.267,.023,.141],
      [.431,.265,.021,.145],[.425,.259,.020,.142]]);
    cap(m,floor,dark,0,[0,.04,0]);
+   seam(cornerRing(.434,.267,.022,.014),oxide,.0027);
+   seam(cornerRing(.434,.267,.022,.136),steel,.0024);
    const inside=cornerRing(.422,.256,.019,.141),bottom=cornerRing(.402,.242,.018,.018);
+   const wall=m.p.length;
    // Rolled sheet metal shows its tinned inside once the lid is up.
    for(let j=0;j<inside.length;j++){
      const k=(j+1)%inside.length,mid=V.mix(inside[j],bottom[k],.5);
      quad(m,inside[j],inside[k],bottom[k],bottom[j],oxide,0,V.add(mid,[mid[0]*.13,0,mid[2]*.13]));
    }
-   lip(rim,inside);cap(m,bottom,oxide,0,[0,.010,0]);seam(rim,steel,.0021);
+   lip(rim,inside);cap(m,bottom,oxide,0,[0,.010,0]);
+   patina(wall);seam(rim,edge,.0021);
+   for(const x of [-.181,.181])for(const z of [-.103,.103])
+    tube(m,[x,0,z],[x,.006,z],.012,.014,oxide,12);
    for(const s of [-1,1]){
      for(const z of [-.072,.076]){
        box(m,[s*.211,.104,z],[.006,.012,.026],oxide);
        tube(m,[s*.213,.104,z],[s*.219,.104,z],.0038,.0036,brass,12);
      }
      // The raised lands hold the shallow tray above the receipt.
-     box(m,[s*.199,.076,0],[.012,.008,.211],brass);
+     box(m,[s*.195,.079,0],[.018,.010,.211],brass);
+     for(const z of [-.091,.091])stud(s*.199,.084,z,.0027);
    }
-   for(const x of [-.17,-.11,.11,.17])tube(m,[x-.010,.144,-.133],[x+.010,.144,-.133],.005,.005,steel,14);
+   rod([-.184,.144,-.133],[.184,.144,-.133],.003,oxide);
+   for(const x of [-.165,-.109,.109,.165])rod([x-.012,.144,-.133],[x+.012,.144,-.133],.0056,brass,16);
    // The catch is on the apprentice's short end. The seated pilot can
    // reach its lip while keeping his wrist outside the closed lid.
    box(m,[.237,.110,.084],[.044,.029,.047],brass);
+   for(const y of [.097,.122])box(m,[.239,y,.084],[.044,.003,.048],polish);
    for(const z of [.068,.100])rod([.259,.110,z],[.270,.124,z],.0056,steel);
    rod([.270,.124,.062],[.270,.124,.106],.0031,brass);
  }
  if(part==='lid'){
    // Pivot at the rear piano hinge. The lid first lifts clear of the front hasp.
    const rings=shell([[.440,.272,.022,0,.134],[.442,.274,.022,.008,.134],[.432,.264,.021,.034,.134],[.415,.248,.020,.041,.134]]);
-   const start=m.p.length;cap(m,rings.at(-1),steel,0,[0,.012,.133]);cap(m,rings[0],oxide,0,[0,.020,.133]);
-   mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(1,.48+1.87*x,.43+1.54*(z-.13)));
-   seam(rings[0],oxide,.0021);
+   // The bail rises above the rim. The lid is a stamped hollow shell
+   // with 34 mm headroom, including clearance for the turned grip.
+   const well=cornerRing(.425,.255,.018,.034,.134),inside=cornerRing(.431,.265,.020,0,.134);
+   const start=m.p.length;
+   cap(m,rings.at(-1),steel,0,[0,.012,.133]);cap(m,well,oxide,0,[0,.040,.133]);
+   for(let i=0;i<well.length;i++){
+     const j=(i+1)%well.length;
+     quad(m,inside[i],inside[j],well[j],well[i],oxide,0,rings[1][i]);
+   }
+   lip(rings[0],inside);
+   mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(1,.48+1.87*x,.43+2.84*(z-.13)));
+   seam(rings[0],edge,.0021);seam(rings.at(-1),edge,.0022);
+   for(const side of [-1,1]){
+    const y=side===1?.041:.034;
+    for(const x of [-.14,.14]){
+     box(m,[x,y+side*.0014,.134],[.024,.003,.246],brass);
+     for(const z of [.029,.099,.170,.239])stud(x,y+side*.0029,z,.0039,side);
+     if(side===1)for(const k of [-1,1]){
+      box(m,[x,.018,.134+k*.137],[.024,.021,.003],brass);
+      for(let j=0;j<5;j++){
+       const t=(j+.5)/5;
+       box(m,[x,.028+.014*t,.134+k*(.137-.014*t)],[.024,.004,.005],brass);
+      }
+     }
+    }
+    for(const z of (side>0?[.168,.198,.228]:[.094,.134,.174])){
+     rod([-.114,y,z],[.114,y,z],.004,steel,16);
+     for(const k of [-1,1])tube(m,[k*.114,y,z],[k*.119,y,z],.004,.0003,steel,12);
+    }
+   }
    for(const x of [-.057,.057]){
-     box(m,[x,.044,.129],[.025,.007,.032],oxide);
+     box(m,[x,.044,.129],[.025,.007,.032],brass);
+     for(const d of [-1,1])for(const k of [-1,1])stud(x+d*.009,.0475,.129+k*.012,.0017);
      rod([x,.049,.13],[x,.078,.13],.0058,brass);
    }
-   rod([-.057,.078,.13],[.057,.078,.13],.006,brass,16);
+   rod([-.057,.078,.13],[.057,.078,.13],.006,brass,20);
+   for(const x of [-.057,.057])rod([x,.047,.13],[x,.052,.13],.007,aged,16);
    // An outboard lifting bow lets the pilot swing the cover from its
    // short end. The rigid bow and its two brazed shoes move with the lid.
    for(const z of [.128,.211]){
@@ -102,26 +210,47 @@ function buildApprenticeTin(part,{mesh,box,tube,quad,join,cap}){
      const k=(j+1)%inside.length,mid=V.mix(inside[j],floor[k],.5);
      quad(m,inside[j],inside[k],floor[k],floor[j],oxide,0,[2*mid[0],mid[1],2*mid[2]]);
    }
-   cap(m,floor,oxide,0,[0,0,0]);seam(rings[1],brass,.0023);
-   // Bail over the empty end compartment. Its pins pass through both ears.
+   const lining=m.p.length;
+   cap(m,floor,oxide,0,[0,0,0]);patina(lining,2);seam(rings[1],brass,.0023);
+   for(const x of [-.16,.16])for(const z of [-.088,.088])
+    tube(m,[x,0,z],[x,.003,z],.009,.010,aged,12);
+   // Pins and ears support the bail down to the liner, clear of the plugs.
    for(const z of [.015,.090]){
-     box(m,[.117,.046,z],[.023,.012,.015],oxide);
-     rod([.117,.044,z],[.117,.083,z],.0042,brass);
+     box(m,[.117,.009,z],[.024,.006,.022],aged);
+     rod([.117,.012,z],[.117,.083,z],.0042,brass);
+     for(const k of [-1,1])stud(.117+k*.008,.012,z,.002);
    }
-   rod([.117,.083,.015],[.117,.083,.090],.0056,brass,14);
-   for(const x of [-.08,.086])box(m,[x,.023,0],[.005,.039,.23],steel);
-   for(let i=0;i<9;i++){
-     const x=-.157+.012*(i%3),z=-.067+.036*Math.floor(i/3),y=.009;
-     tube(m,[x,y,z],[x+.035,y,z+.010],.005,.006,oxide,10);
-     tube(m,[x,y,z],[x+.006,y,z+.0017],.009,.009,brass,6);
+   rod([.117,.083,.015],[.117,.083,.090],.0056,brass,16);
+   for(const z of [.015,.084])rod([.117,.083,z],[.117,.083,z+.006],.0066,polish);
+   for(const x of [-.086,.043]){
+    const a=m.p.length;
+    box(m,[x,.026,0],[.004,.040,.220],oxide);patina(a,2);
+    rod([x,.046,-.110],[x,.046,.110],.0016,aged,8);
    }
-   for(let j=0;j<4;j++){
-     const a=[-.061+.019*j,.01,-.067],b=V.add(a,[.005,.003,.133]);
-     tube(m,a,b,.0045,.0028,steel,12);
-   }
-   for(let i=0;i<24;i++){
-     const a=i*Math.PI/12,b=(i+1)*Math.PI/12,point=t=>[.133+.031*Math.cos(t),.012,.020+.047*Math.sin(t)];
-     rod(point(a),point(b),.0036,brass,8);
+   // Axial stations on a lathe. Numbers below are in millimetres.
+   const turned=(x,y,z,angle,profile)=>{
+    const at=t=>[(x+t*Math.sin(angle))*.001,y*.001,(z+t*Math.cos(angle))*.001];
+    for(const [a,b,r,R,color,facets=12] of profile)
+     tube(m,at(a),at(b),r*.001,R*.001,color,facets);
+   };
+   const thread=(start,n,r,step)=>Array.from({length:n},(_,i)=>{
+     const t=start+i*step;return [t,t+.55*step,r,r-.56,steel,10];
+   });
+   for(const z of [-63,-11,42])turned(-160,16,z,1.52,[
+    [-18,-3,8,8,brass,6],[-3,2,5,5,oxide],[2,23,9,9,steel,6],
+    [23,26,8,4,oxide,6],[26,39,4,3,edge,6],[39,43,3,1,dark,5]]);
+   for(let i=0;i<4;i++)turned(-63+24*i,15,-80+(i%2)*5,.018*i,[
+    [-6,2,9,9,steel,6],[2,5,7,7,aged],[5,108,5.25,5.25,steel],
+    [108,146,5,5,dark],...thread(109,11,5.8,3.3),[146,148,5,4,steel]]);
+   for(const [x,z] of [[-63,85],[-37,89],[-11,82],[15,88]])collar(x*.001,.006,z*.001,.012,.004,.006,steel,18);
+   const plug=[[0,6,4,4,brass],[6,11,4,5,oxide],[11,32,8,8,'#d2ba93'],
+    ...Array.from({length:5},(_,j)=>[12+j*4,15+j*4,9,8,'#f6e5c0']),
+    [32,36,10,11,brass],[36,46,13,13,steel,6],[46,51,12,12,aged],
+    [51,54,13,13,edge],[54,78,7,7,dark],...thread(55,8,7.9,2.8),[78,83,3,3,brass]];
+   for(const [x,z,a] of [[70,-88,.25],[131,-97,-.25],[169,-82,-.13]])turned(x,19,z,a,plug);
+   for(let i=0;i<36;i++){
+     const pt=a=>[.117+.024*Math.cos(a),.009,.0525+.037*Math.sin(a)];
+     rod(pt(i*Math.PI/18),pt((i+1)*Math.PI/18),.003,brass,8);
    }
  }
  if(part==='receipt'||part==='nameplate'){
@@ -542,7 +671,8 @@ function tobinTinPose(slide,travel){
  const at=[-.27+.47*smoothStep(slide),tobinCounterHeight+.005,-.068];
  const lift=ease(travel,1.12,1.36),across=ease(travel,1.36,1.67),lower=ease(travel,1.67,1.85);
  return {at,latch:1.22*ease(travel,.10,.24),lid:1.91*ease(travel,.39,.85),
-   tray:V.add(at,[.468*across,.081+.152*lift-.233*lower,0]),lift,across,lower};
+   // Drop outside the open hasp, then slide the low tray home on the mat.
+   tray:V.add(at,[.530*across-.062*ease(travel,1.85,1.99),.081+.152*lift-.233*lower,0]),lift,across,lower};
 }
 
 function tobinCatchPose(pose){
@@ -654,7 +784,8 @@ function advanceTobinBench(dt){
  s.travel=Math.min(s.target||0,prior+dt/1.72);
  s.approach=clamp((s.approach||0)+(s.inside?1:-1)*dt/.93,0,1);
  if(prior<.19&&s.travel>=.19)AudioDeck.cue('ratchet',0);
- if(prior<2&&s.travel>=2){recordObservation('consignment','greyhaven-tool-tin','Apprentice tool tin','Tobin’s equipment shop');save()}
+ if(prior<2&&s.travel>=2)recordObservation('consignment','greyhaven-tool-tin','Apprentice tool tin','Tobin’s equipment shop');
+ if(prior<s.travel&&s.travel===s.target)save();
  if(s.inside&&prior!==s.travel)updateTobinTinReadout();
 }
 function tobinHorizon(cam,visit,clock,backDoor){
@@ -695,6 +826,80 @@ function drawTobinRoom(cam,clock,entry,backDoor,shadow,receiving=false){
  if(!receiving)r.mesh('Greyhaven shop side passage',Landmarks.tobinPassage,[0,0,0],1,up,27);
  for(const y of [-1.52,2.08,5.68])r.mesh('Greyhaven descending rain',Landmarks.tobinRain,[-2,y-fall,0],1,V.basis(Math.PI/2),27);
 }
+// Two fitted views of the same tabletop. Lift the lens ahead of the lid,
+// then open a space for the tray as the pilot takes its weight.
+// A narrow penumbra at the bottom roll, diffuse shadows farther from
+// the cloth. Both renderers sample the mat and tray in their own frames.
+let tinLiningLight,tinMatLight;
+function tobinClothMap(layer,x0,z0,w,h,density,planeY){
+ const pixels=new Uint8Array(w*h).fill(255);
+ return {layer,x0,z0,w,h,density,planeY,pixels,revision:1};
+}
+function shadeTinRect(map,x,z,width,depth,blur,opacity){
+ const {x0,z0,density,w,h,pixels}=map;
+ const u=(x-x0)*density,v=(z-z0)*density,b=blur*density,rx=width*density/2,rz=depth*density/2;
+ for(let j=Math.max(0,Math.floor(v-rz-b));j<=Math.min(h-1,v+rz+b);j++){
+  const dz=Math.max(0,Math.abs(j-v)-rz);
+  for(let i=Math.max(0,Math.floor(u-rx-b));i<=Math.min(w-1,u+rx+b);i++){
+   const dx=Math.max(0,Math.abs(i-u)-rx);
+   const a=Math.max(0,1-(dx*dx+dz*dz)/(b*b));
+   pixels[j*w+i]*=1-opacity*a*a;
+  }
+ }
+}
+function tinTrayShadows(){
+ if(tinLiningLight)return tinLiningLight;
+ const l=tinLiningLight=tobinClothMap('Parts tray',-.212,-.128,424,256,1000,.006);
+ const shade=(...args)=>shadeTinRect(l,...args);
+ for(const x of [-.190,-.086,.043,.19])shade(x,0,.003,.22,.025,.57);
+ for(const z of [-.111,.111])shade(0,z,.36,.003,.028,.82);
+ for(const z of [-.063,-.011,.042])shade(-.137,z+.004,.064,.013,.014,.62);
+ for(let i=0;i<4;i++){
+  const x=-.063+.024*i;
+  shade(x,-.006,.010,.144,.010,.58);
+  shade(x,.086,.014,.014,.009,.46);
+ }
+ for(const x of [.078,.123,.164])shade(x,-.043,.012,.077,.018,.66);
+ shade(.116,.053,.008,.080,.021,.55);
+ return l;
+}
+function tinBenchShadows(pose){
+ const m=tinMatLight??=tobinClothMap('Apprentice counter',-.35,-.55,896,512,640,.877);
+ const lift=pose.tray[1]-pose.at[1],stamp=[...pose.tray,pose.lid].map(v=>Math.round(v*640)).join('/');
+ if(m.state===stamp)return m;
+ m.state=stamp;m.pixels.fill(255);m.revision++;
+ const shade=(...args)=>shadeTinRect(m,...args);
+ shade(.2,-.059,.411,.245,.055,.59);
+ shade(.2,-.070,.391,.228,.041,.42);
+ shade(.19,-.016,.405,.23,.092,.31);
+ shade(.2,-.183,.386,.07+.18*Math.sin(pose.lid),.076,.42);
+ const [x,,z]=pose.tray;
+ shade(x,z+.007+lift*.22,.376,.216,.034+lift*.52,.86/(1+11*lift));
+ shade(x,z+.024+lift*.23,.391,.202,.06+lift*.29,.56/(1+10*lift));
+ for(const [X,Z,R] of [[.675,-.346,.054],[.537,-.388,.048],[.579,-.317,.023]])
+  shadeDeckFootprint(m,m.pixels,X,Z+.008,R*1.65,R*1.55,.98);
+ shade(-.146,-.338,.018,.086,.036,.63);
+ return m;
+}
+function tobinInspectionCamera(travel,w,h){
+ const wide=arrivalEase(travel,.12,.75),shift=arrivalEase(travel,.96,1.65);
+ const short=h<=580,ratio=w/h;
+ const at=V.mix([.217,.988,-.058],[.22+.161*shift,1,-.129],wide);
+ if(short)at[2]+=.015+.031*(1-wide);
+ const eye=V.add(at,V.mix([.242,.90,1.185],[.128,1.83,1.015],wide));
+ const lens=(.302+.060*wide-.007*shift)*Math.max(1,1.62/ratio);
+ const cam=lookAt(eye,at,lens*(short?1.115:1));
+ cam.closeupDetail=true;cam.enclosedWorkroom=true;
+ return cam;
+}
+function drawTobinBench(pose,travel,clock){
+ const r=renderer,cam=tobinInspectionCamera(travel,r.canvas?.clientWidth||globalThis.innerWidth||1440,r.canvas?.clientHeight||globalThis.innerHeight||810);
+ cam.workLamps=[[.55,1.78,-.22,1.05],[-.46,1.52,-.42,.38],[.31,1.29,.58,.15]];
+ cam.tinPose=pose;
+ r.spaceDust=null;r.fog=null;
+ r.begin(cam,null,'#251d19',prefs.quality,null,{pos:[-510,850,-1050],directional:true},1,null,clock);
+ r.mesh('Tobin inspection table',()=>Landmarks.tobinTin('bench'),[0,0,0],1,V.basis(),27,'#ffffff',null,tinBenchShadows(pose));
+}
 function renderTobinWorkshop(dt){
  const v=tobinVisit,s=p.mission?.tobinBench;if(v?.mission!==p.mission||!s)return;
  advanceTobinBench(dt);
@@ -706,12 +911,13 @@ function renderTobinWorkshop(dt){
  const eye=V.mix(V.mix([1.64,1.45,1.68],[.035,1.28,1.44],wide),[.54,1.74,.60],close);
  const aim=V.mix(V.mix([3.32,1.30,-.19],[.02,1.17,-.32],wide),[.370,.936,-.061],close);
  const cam=lookAt(eye,aim,.99-.20*close);
- drawTobinRoom(cam,s.clock,arrival,0,tobinCounterShadows(pose));
+ if(r.presentingStory)drawTobinBench(pose,s.travel,s.clock);
+ else drawTobinRoom(cam,s.clock,arrival,0,tobinCounterShadows(pose));
  for(const [part,at,basis] of [
    ['box',pose.at,up],['nameplate',pose.at,up],['receipt',pose.at,up],['tray',pose.tray,up],
    ['lid',V.add(pose.at,[0,.144,-.133]),V.basis(0,pose.lid)],
    ['latch',catchPose.at,catchPose.axes]])
-   r.mesh('Apprentice tin '+part,()=>Landmarks.tobinTin(part),at,1,basis,27);
+   r.mesh('Apprentice tin '+part,()=>Landmarks.tobinTin(part),at,1,basis,27,'#ffffff',null,part==='tray'&&r.presentingStory?tinTrayShadows():null);
  if(r.presentingStory)return r.finish(true);
  const jaw=recordedJaw(hearthSpeech[VoiceBank.key(v.spoken,v.speaker)],s.age);
  const handY=tobinCounterHeight+.026,handling=s.offered?smoothStep(s.slide):0;

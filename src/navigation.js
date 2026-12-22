@@ -877,7 +877,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
  renderBerthView(s,dt);
  if(q<1&&s.kind==='dock'&&!s.mooring)prepareArrivalDeck(s.port);
  if(q>=1){
-  if(s.kind==='dock'&&hasCopperfieldLanding(s.port)){
+  if((s.kind==='dock'&&hasCopperfieldLanding(s.port))||greyhavenLanding(s.port,s.kind)){
    s.surfaceAge=0;releaseShutters(s.port);openCopperfieldLanding(s);
   }else finishApproach();
  }

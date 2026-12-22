@@ -1499,6 +1499,12 @@ function shipLockExtent(e,x,y,w,h,radius){
 // to that point would flip aft even though the ship is still moving in.
 function berthLatchReading(e){
  const s=flight.sequence;
+ if(s?.berthRoute&&e===s.port&&e.landingRing&&greyhavenLanding(e,s.kind)){
+  // The entry fix is on the ring plane, 40 m short of the handoff.
+  // Use signed distance so passing it never sends the pilot back out.
+  const gap=V.dot(V.sub(flight.pos,e.landingRing),s.berthRoute.frame.axis);
+  if(gap<50)return {closure:clamp((50-gap)/62,0,1),caption:gap<=-12?'RING CLEAR':'RING ENTRY'};
+ }
  if(s?.iceLift&&e===s.port){
   if(s.kind==='dock'&&s.t>s.iceLift.ringTime+2.2){
    const level=V.dot(V.sub(flight.pos,s.iceLift.origin),s.iceLift.frame.axis)-s.iceLift.deck;
