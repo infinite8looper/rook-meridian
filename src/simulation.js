@@ -1320,7 +1320,7 @@ function takeHit(n,kind,shieldPower=n,contact=null,exposedBlast=null){
  }
  if(was>p.shield&&contact?.point)fieldContact(flight,contact.point,3,true);
  if(was>p.shield||hullDamage>0)flight.projectorHitAt=simTime;
- if(hullDamage>0)p.projectorIntegrity=Math.max(0,projectorIntegrity()-1.3*hullDamage/maxHull());
+ if(hullDamage>0)damageProjector(hullDamage/maxHull());
  p.hull=Math.max(0,p.hull-hullDamage);
  shake=Math.max(shake,.35);flash=Math.min(hitFlashPeak,flash+.1);flashHull=hullDamage>0;sound(was>0?'shield':'hit');
  if(p.hull===0&&!depotFailure('pilot')){flight.auto=null;mode='dead';deathPage()}
@@ -1621,6 +1621,7 @@ function steerPilot(f,yaw,pitch,bank,dt){
  f.direction=V.basis(f.yaw,f.pitch,f.roll);
 }
 function updateFlight(dt){
+ if(p.projectorIntegrity===0&&flight.projectorRestoreAt==null)primeProjector();
  ageRiftPackets(dt);
  if(p.ternPost)checkTern(dt);
  if(p.mailCrossing||mailEnds[p.system]||p.system==='Cambridge')checkLonghand(dt);

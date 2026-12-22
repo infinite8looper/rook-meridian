@@ -24,10 +24,13 @@ function stage(){
  return run;
 }
 test('the gameplay recording and baseline comparison submit the unmodified crosspin and press',()=>{
- const expected=stage()('sample(0)').get(':Lantern repair press shop').build().p;
+ const original=stage(),shop=original('sample(0)').get(':Lantern repair press shop').build().p;
+ const inspection=original('Landmarks.lanternPressShop().p');
  const vertices=points=>Buffer.from(Float64Array.from(points).buffer);
  for(const production of [true,false]){
   const {run,draw}=workshop(160,90,{}, {production});
+  const expected=production?inspection:shop;
+  const key=production?'Lantern inspection room':'Lantern repair press shop';
   // Compare the actual submission. Sampling the cached builder alone
   // misses overrides introduced by the review camera.
   const stop=new Error('captured');
@@ -35,7 +38,7 @@ test('the gameplay recording and baseline comparison submit the unmodified cross
   run(`capture=>{
    const submit=SpaceRenderer.prototype.mesh;
    SpaceRenderer.prototype.mesh=function(key,build,...rest){
-    if(key==='Lantern repair press shop')capture(build().p);
+    if(key===${JSON.stringify(key)})capture(build().p);
     return submit.call(this,key,build,...rest);
    };
   }`)(p=>{submitted=vertices(p);throw stop});

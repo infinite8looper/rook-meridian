@@ -617,7 +617,7 @@ test('a failed projector has its own visible repair path even with an intact hul
  const run=game();
  run(`AudioDeck.unlock=()=>{};mountViewer=()=>{};p.hull=maxHull();p.projectorIntegrity=0;p.credits=300;
   mode='station';p.port=sys().base;stationPage('concourse');`);
- assert.ok(run("ui.innerHTML.includes('Repair HUD')&&ui.innerHTML.includes('No sights or contact labels')"));
+ assert.ok(run("ui.innerHTML.includes('Repair HUD')&&ui.innerHTML.includes('HUD will launch on backup power')"));
  run("doAction('service')");
  assert.ok(run("ui.innerHTML.includes('Projector offline')&&supplies().repair[1]===120"));
  run("doAction('supply:repair')");
@@ -631,7 +631,36 @@ test('projector failure relights the caution lamp through an acknowledged shield
  run('p.projectorIntegrity=0');
  assert.ok(run('cockpitLamps()[2]&&!flight.cautionAcknowledged'));
  run("let warning;notify=text=>warning=text;p.shield=maxShield();flight.energy=100;pressCockpitLamp('caution')");
- assert.ok(run("cockpitLamps()[2]&&flight.cautionAcknowledged&&warning.includes('repair at port')"));
+ assert.ok(run("cockpitLamps()[2]&&flight.cautionAcknowledged&&warning.includes('Holo restarting · backup power')"));
  run("p.projectorIntegrity=1");
  assert.ok(run("!cockpitLamps()[2]&&!flight.cautionAcknowledged"));
+});
+
+test('the spare projector restores sights first and never restarts its timer under sustained hits',()=>{
+ const run=game();
+ run(`mode='flight';p.projectorIntegrity=.08;flight.projectorLaunchAt=simTime-.7;
+  p.hull=maxHull();p.shield=0;takeHit(maxHull()*.14);
+  const recovery=flight.projectorRestoreAt;
+ `);
+ assert.ok(run('projectorIntegrity()===0&&!projectorOnline()&&recovery===simTime+1.65'));
+ run('simTime+=1.6;takeHit(1)');
+ assert.ok(run('!projectorOnline()&&recovery===flight.projectorRestoreAt'));
+ run('simTime=recovery+.18');
+ assert.ok(run('projectorOnline()&&projectorIgnition().labels>0&&projectorIgnition().wires===0'));
+ run('simTime=recovery+.55;takeHit(1)');
+ assert.ok(run('projectorIgnition().labels===1&&projectorIgnition().wires>0'));
+ run('simTime=recovery+.86;takeHit(1)');
+ assert.ok(run('projectorOnline()&&projectorIgnition()===null&&projectorIntegrity()===0'));
+ run("mode='station'");
+ assert.ok(run("!projectorOnline()&&stationTabs().includes('Repair HUD')"));
+});
+
+test('a damaged launch boots all stages on backup power and a previously blind pilot can resume',()=>{
+ const run=game();
+ run("p.projectorIntegrity=0;mode='approach';startLaunchSeat(0)");
+ assert.ok(run('projectorOnline()&&!projectorIgnition().labels'));
+ assert.ok(run('simTime+=3;projectorIgnition().labels>0&&!projectorIgnition().wires'));
+ assert.ok(run('simTime+=1;projectorIgnition().wires>0'));
+ run("mode='flight';delete flight.projectorRestoreAt;flight.projectorLaunchAt=null;updateFlight(.016)");
+ assert.ok(run('projectorOnline()&&projectorIgnition()===null'));
 });

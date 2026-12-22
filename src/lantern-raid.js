@@ -126,8 +126,15 @@ function flyLanternRaid(e,s,dt){
   else if(s.engaged){const b=berthFrame(port);if(dist(e.pos,b.exit)<100)queueNpcBerth(e,port,true);else steerLanternApproach(e,b.exit,240,dt)}
   return true;
  }
+ // A hit can divert Heavy 1 before it reaches the mine. Let its normal
+ // combat pass turn on Rook immediately. Steering it to the perimeter
+ // here would carry it out of gun range while the HUD reports a duel.
+ if(victim===flight)return false;
  const prey=victim||flight;
  const radius=e.outlawFoe?1000:e.outlawRole==='kade'?Infinity:1500;
+ // A breakaway waypoint from the duel may be kilometres behind the
+ // mine approach. Discard it when the leader resumes the attack run.
+ if(e.pass&&victim===port&&dist(e.pos,port.pos)>radius)e.pass=null;
  if(dist(prey.pos,port.pos)>radius||dist(e.pos,port.pos)>radius){
   const delta=V.sub(prey.pos,port.pos),gap=V.len(delta);
   const point=gap>radius?V.add(port.pos,V.mul(delta,(radius-70)/gap)):prey.pos;

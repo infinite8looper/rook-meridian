@@ -587,9 +587,10 @@ class DeckRaster {
   const frustum=panels||this.castDetail?(this.panelVertices??=Array.from({length:3},()=>new Float64Array(12))):this.vertices;
   const invScale=scale.map(v=>1/v),near=.15;
   const material=uv?this.texture(Art.image(surfaceAtlas||obj.texture)):null;
+  const fixture=mode===27&&camera.pressReading!=null;
   const plated=mode===17&&mesh.canvasTileScale&&mesh.surfaceAtlas;
-  const cloth=mode===11,metal=mode===0||mode===5||mode===7||mode===9||!!plated;
-  const detail=cloth||metal||mode===12?this.texture(Art.image(cloth?obj.texture:plated||obj.texture||'art/material-hull.webp')):null;
+  const cloth=mode===11,metal=mode===0||mode===5||mode===7||mode===9||!!plated||fixture;
+  const detail=cloth||metal||mode===12?this.texture(Art.image(fixture?'art/hearth-motor-pool-metals.webp':cloth?obj.texture:plated||obj.texture||'art/material-hull.webp')):null;
   const [rx,ry,rz]=matrix,actor=mode===11||mode===24;
   const glass=mode===25;
   const enamel=mode===0&&mesh.caseFaces?caseEnamel():null;
@@ -650,7 +651,7 @@ class DeckRaster {
    const grain=!mapped&&!glazing&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?pod?enamel:detail:null;
    // Project in local coordinates so the plate and twill grain follow moving parts.
    const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55;
-   const repeat=plated?mesh.canvasTileScale:(cloth?2.4:mode===12?1.34:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
+   const repeat=fixture?4.2:plated?mesh.canvasTileScale:(cloth?2.4:mode===12?1.34:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
    const gloss=actor&&e[i/3]<-7.9&&lamps?.[2]?.[3]>0
     ? mesh.faceFit&&uv?.[2*i/3]>.819&&uv?.[2*i/3+1]>.51&&uv?.[2*i/3+1]<.70?128:e[i/3]<-9.5?56:e[i/3]<-8.5?40:24 : 0;
    for(let v=0;v<3;v++){
@@ -879,6 +880,14 @@ class DeckRaster {
     }
     if(mode===27){
      q[5]=.27+.15*Math.max(0,bounce)+Math.max(0,e[k])*1.45;
+     if(fixture&&!mapped&&e[k]<=0){
+      // The fixed inspection lens sees the strip light on the shoulders
+      // of the shafts. Keep that reflection in camera space as they turn.
+      const side=(nx*rx[0]+ny*rx[1]+nz*rx[2])*norm;
+      const rim=Math.max(0,1-4.6*Math.abs(Math.abs(side)-.46));
+      q[5]=q[5]*.74+.44*rim**3;
+      q[8]*=.64;
+     }
      if(camera.wetYardTime!=null){
       const X=obj.pos[0]+basis[0][0]*x*scale[0]+basis[1][0]*y*scale[1]+basis[2][0]*z*scale[2];
       const Z=obj.pos[2]+basis[0][2]*x*scale[0]+basis[1][2]*y*scale[1]+basis[2][2]*z*scale[2];

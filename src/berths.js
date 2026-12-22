@@ -230,7 +230,7 @@ function shutterLeaves(port,b,visit){
   }
   return;
  }
- const lab=usesInsetShutter(port),half=lab?.35:17.35,width=half/6,open=shutterOpening(port),mesh=port.riftPier?Landmarks.riftLeaf():Landmarks.shutterLeaf(lab);
+ const lab=usesInsetShutter(port),half=lab?.35:17.35,width=half/6,open=shutterOpening(port),mesh=port.riftPier?Landmarks.riftLeaf():port.lanternMine?Landmarks.lanternShutter():Landmarks.shutterLeaf(lab);
  for(const sign of [-1,1])for(let i=0;i<6;i++){
   const x=(i+.5)*width*(1-open)+(half+width*.51)*open;
   const z=port.riftPier?-.55-i*.78:(lab?-.038:-1.25)-i*width*.18;
@@ -253,7 +253,14 @@ function renderBerth(port,r,t){
  const collar=b.mesh===Landmarks.landingRing;
  if(collar&&dist(r.cam.eye,b.mouth)>1450)r.mesh('landing-ring-far',Landmarks.landingRingFar,b.mouth,b.scale,b.basis,9,'#ffffff');
  else if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
- if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(port.riftPier?'rift-shutter':hasSideReceivingLock(port)?'custody-shutter':port.recoveryFerry?mesh.doorKey:port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9,'#ffffff',null,0,cut));
+ const mouthRange=dist(r.cam.eye,b.mouth);
+ const shadow=!r.gl&&!cut&&hasShutters(port)&&mouthRange<Math.max(90,b.bound);
+ if(shadow&&b.mesh&&!port.digBerth)(r.canvasShutters??=[]).push({mesh:b.mesh(),pos:b.mouth,basis:b.basis,scale:b.scale});
+ if(mouthRange<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>{
+  const key=port.lanternMine?'lantern-shutter':port.riftPier?'rift-shutter':hasSideReceivingLock(port)?'custody-shutter':port.recoveryFerry?mesh.doorKey:port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter';
+  r.mesh(key,mesh,pos,scale,basis,usesInsetShutter(port)?0:9,'#ffffff',null,0,cut);
+  if(shadow)(r.canvasShutters??=[]).push({mesh,pos,basis,scale});
+ });
  const seq=flight.sequence,npc=world.find(q=>!q.dead&&q.npcPort?.port===port.id&&['approach','launch'].includes(q.npcPort.phase));
  const reserved=seq?.port===port||!!npc,outbound=seq?.port===port?seq.kind==='launch':npc?.npcPort.phase==='launch';
  const activeColor=reserved?(outbound?'#ffbf6a':'#80eed4'):'#95c6d6';

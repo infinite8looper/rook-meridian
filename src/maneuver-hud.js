@@ -98,7 +98,10 @@ function approachLabel(selection){
 }
 function pilotControlState(id,selection,active,hold=heldDockOrder()){
  const independent=id==='cruise'||id==='mouse';
- const selected=id==='mouse'?flight.mouseFlight:id==='cruise'?!!(flight.cruise||flight.charge>0):id===active;
+ // Go To and Track share F2. When an approaching ship turns hostile,
+ // the newly offered Track command is still off until the pilot asks.
+ const offerTrack=id==='goto'&&flight.autoMode==='goto'&&selection?.id===flight.auto&&canTrackContact(selection);
+ const selected=id==='mouse'?flight.mouseFlight:id==='cruise'?!!(flight.cruise||flight.charge>0):id===active&&!offerTrack;
  const locked=!!warp||!!flight.sequence||!!transit&&!transit.lane;
  let available=!locked||id==='manual'&&(!!transit?.arrivalOrder||pendingCourier());
  const cancelling=selected&&selectedManeuverTarget(id,selection,hold);
