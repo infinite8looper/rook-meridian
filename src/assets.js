@@ -120,6 +120,8 @@ globalThis.SIRIUS_ART={
   "art/cedar-receiving-corridor.webp": "assets/art/cedar-receiving-corridor.webp",
   "art/arch-audience.webp": "assets/art/arch-audience.webp",
   "art/arch-pressure-door.webp": "assets/art/arch-pressure-door.webp",
+  "art/slate-night-pass.webp": "assets/art/slate-night-pass.webp",
+  "art/slate-night-watch.webp": "assets/art/slate-night-watch.webp",
   "art/slate-noodle-counter.webp": "assets/art/slate-noodle-counter.webp",
   "art/brass-spire-hold.webp": "assets/art/brass-spire-hold.webp",
   "art/hasumi-ferry.webp": "assets/art/hasumi-ferry.webp",

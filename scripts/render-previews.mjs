@@ -105,21 +105,24 @@ function copperfieldFilm(evaluate,hz,departure,portName='Stuttgart'){
    if(departure&&!(views.length===2&&views[1].rise>views[0].rise))throw Error('No visible ascent over '+portName);
    return portName+(departure?' pad through the outbound ring, skyline samples '+views.map(v=>v.changed).join('/'):' ring clearance through touchdown')}};
 }
-function slateBrothFilm(evaluate){
- let first;
- const changed=new Set();
+function slatePassFilm(evaluate){
+ const stages=new Set();
  return {async frame(i){
-  if(i%10)return;
-  const samples=await evaluate(`portMotion?.visible?.map(p=>{
-   let hash=0;for(let k=3;k<p.frame.data.length;k+=52)hash=(hash*31+p.frame.data[k])|0;return hash;
-  })`);
-  if(!samples)return;
-  if(!first){first=samples;return}
-  samples.forEach((n,j)=>{if(n!==first[j])changed.add(j)});
+  const sample=await evaluate(`(()=>{
+   const button=ui.querySelector('[data-action="yard:turn"]');
+   if(!button||button.disabled||storyBackdrop!=='slate-night-pass'||yardLines('offer')[p.yardBookmark]!=='fired')
+    throw Error('Lost the gate pass on frame ${i}');
+   if(${i===32||i===89})button.click();
+   return {face:Math.cos(counter.heading),turning:!!counter.view?.turn,label:ui.querySelector('.vlabel')?.textContent,
+    back:!!p.yardPassBack,marks:!!p.ondaMarks};
+  })()`);
+  if(sample.turning){
+   if(Math.abs(sample.face)<.8)stages.add(sample.back?'out':'in');
+  }else if(sample.back&&sample.face<-.95&&sample.marks&&sample.label.includes('Six pencil marks'))stages.add('marks');
+  else if(!sample.back&&sample.face>.95&&sample.label.includes('06:12'))stages.add(sample.marks?'return':'front');
  },async finish(){
-  const ok=await evaluate("mode==='station'&&portMotion.art==='slate-noodle-counter'&&portMotion.frame>125");
-  if(!ok||first?.length!==2||changed.size!==2)throw Error('Both served bowls must steam during the return meeting');
-  return 'Reheated broth at the Slate Landing counter';
+  if([...stages].join()!=='front,out,marks,in,return')throw Error('Incomplete gate pass inspection: '+[...stages]);
+  return 'Onda’s 06:12 stamp, six pencil marks and return to the stamp';
  }};
 }
 async function projectorFilm(evaluate,sable){
@@ -403,7 +406,7 @@ async function capture(name,url,take){
     })()`);
     await delay(500);
    }
-   const film=scenes[name].slateBroth?slateBrothFilm(evaluate):scenes[name].ironmereMoor?await miningFilm(evaluate,scenes[name].ironmereMoor,hz):landing?copperfieldFilm(evaluate,hz,scenes[name].departure,scenes[name].port):harbor?await harborFilm(evaluate,hz,harbor==='warehouse'):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?await valveFilm(evaluate,scenes[name]):await projectorFilm(evaluate,scenes[name].sable);
+   const film=scenes[name].slatePass?slatePassFilm(evaluate):scenes[name].ironmereMoor?await miningFilm(evaluate,scenes[name].ironmereMoor,hz):landing?copperfieldFilm(evaluate,hz,scenes[name].departure,scenes[name].port):harbor?await harborFilm(evaluate,hz,harbor==='warehouse'):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?await valveFilm(evaluate,scenes[name]):await projectorFilm(evaluate,scenes[name].sable);
    const frames=film.frames??scenes[name].motion.frames;
    const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
    const first=slice?.start??0;

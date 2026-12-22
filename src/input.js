@@ -274,10 +274,12 @@ function gameLoop(now){
  if(mode==='station')updateTerminalClosing(dt);
  if(pumpMonitor)updatePumpMonitor(dt);
  if(mode==='flight'){
-  const sub=film?1:flightStepCount(dt);
+  const sub=film?1:flightStepCount(dt),wasCoupled=!!transit?.lane,selected=focusId;
   for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
   if(mode==='flight'){
-   const refresh=(hudClock+=dt)>.15;
+   // Refresh the target instrument on the same frame as the sight.
+   // A lane exit can change the bearing and name before the next HUD tick.
+   const refresh=(hudClock+=dt)>.15||wasCoupled!==!!transit?.lane||selected!==focusId;
    if(refresh)hudClock=0;
    // A new call can cover the previous scan. Mount the aft cards before
    // measuring them. Mutation observers run only after this frame returns.

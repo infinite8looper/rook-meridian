@@ -2470,7 +2470,7 @@ function pilotHoldCaption(){
  }
 }
 function flightDriveStatus(){
- const f=flight,nav=f.auto?(f.trafficHold?'YIELD · '+(getE(f.trafficHold)?.name||'CROSSING TRAFFIC'):f.dockingWait?(pilotBerthQueue()?.status||'AWAITING CLEARANCE'):f.autoMode==='formation'?(asterQueueGate(getE(f.auto))?'GATE QUEUE':'FORMATION'):f.autoMode==='dock'?'DOCKING':f.autoMode==='track'?'TRACK':f.autoMode==='goto'?'GO TO':'AUTOPILOT'):'';
+ const f=flight,nav=f.auto?(f.trafficHold?'YIELD · '+(getE(f.trafficHold)?.name||'CROSSING TRAFFIC'):f.dockingWait?(pilotBerthQueue()?.status||'AWAITING CLEARANCE'):f.autoMode==='formation'?(asterQueueGate(getE(f.auto))?'GATE QUEUE':'FORMATION'):f.autoMode==='dock'?'DOCKING':f.autoMode==='track'?'TRACK':f.autoMode==='goto'?(f.followContact===f.auto?'FOLLOW':'GO TO'):'AUTOPILOT'):'';
  let drive=f.sequence?(f.sequence.kind==='dock'?'DOCKING':'LAUNCH'):p.cruiseDisabled>0?'CRUISE OFFLINE '+Math.ceil(p.cruiseDisabled)+'s':transit?(transit.lane?'TRADE LANE':'JUMP TRANSIT'):holdingCruiseCharge(f)?'CRUISE HELD · DEBRIS':f.charge>0?'CRUISE CHARGING '+f.charge.toFixed(1)+'s':f.cruise?(flyingPatrolCourse(getE(f.auto))?'PATROL CRUISE':'CRUISE'):f.boost?'AFTERBURNER':f.engineKill?'ENGINE KILL':f.view==='turret'?'TURRET VIEW':f.mouseFlight?'MOUSE FLIGHT':'FREE AIM';
  const drift=pilotDriftReading(f);
  if(drift)drive+=' · '+drift;

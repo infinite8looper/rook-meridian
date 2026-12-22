@@ -59,6 +59,13 @@ function placeFurnaceChart(restore,arrival){
  for(const [key,position] of Object.entries(p.furnaceDiamonds||{}))spawnFurnaceDiamond(key,position);
  const home=laneRoutePort('Schutz');
  home.pos=furnacePoint([-14162,0,-15620]);home.r=home.scale=1000;home.texture='volcanic';
+ // A ring aimed straight at the station occupies its east freight socket.
+ // Keep the same orbital radius, rotated clear of both the quay and the
+ // inbound diamond run. Grandfather pilots already on the old approach.
+ if(p.furnaceEastClear||!restore||arrival||p.port||!p.loc){
+  p.furnaceEastClear=1;
+  home.landingRing=V.add(home.pos,V.mul([-.6,0,.8],home.r+80));
+ }
  const known=p.localDiscoveries?.[locationKey(home)];if(known)known.position=home.pos.slice();
  // The uninhabited world's limb skirts its flight-chart fix. The planet extends above traffic, opposite the inhabited world's southern hemisphere.
  add('planet','Tallow Crown',furnacePoint([-5634,43400,24624]),{r:38000,scale:38000,texture:'desert',uninhabited:true,polarBasis:V.basis(0,-.31,.19)});

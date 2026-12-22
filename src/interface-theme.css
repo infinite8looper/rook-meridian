@@ -3594,3 +3594,58 @@ button.ward-row i{right:auto;left:-11px}
  #ui .wager-entry p{font-size:14px}
  #ui .wager-entry button{font-size:13px;padding:5px 4px;min-height:42px;margin:0;white-space:normal}
 }
+
+/* Slate's bowls end at 77% of the painting. Keep the faces and Onda's
+   raised card above the dialogue. The reader uses its own column. */
+#backdrop:has(+ #ui.slate-counter) :is(.story-camera,.story-dissolve){
+ width:min(100vw,168dvh);inset:0 0 auto
+}
+#ui.slate-counter .hearth-dialogue p{line-height:1.36;margin:.35em 0 .6em}
+@media(orientation:landscape) and (min-height:541px){
+ #ui.hearth-meeting.slate-counter{
+  padding:1.8dvh 3vw;gap:2.4vw;align-items:end;
+  background:linear-gradient(transparent 66%,#051018 96%)
+ }
+ .slate-counter .hearth-top{width:min(23%,330px)}
+ .slate-counter .hearth-dialogue{width:min(72%,1040px);padding:1.5dvh 1.3vw}
+ .slate-counter .hearth-dialogue:not(:has(.act+.act)){
+  display:grid;grid-template-columns:1fr auto;column-gap:1vw;align-items:center
+ }
+ .slate-counter .hearth-dialogue:not(:has(.act+.act)) .actions{grid-area:1/2/3/3}
+ .slate-counter .hearth-dialogue p{font-size:clamp(15px,1.3vw,21px)}
+ #backdrop:has(+ #ui.slate-pass) :is(.story-camera,.story-dissolve){
+  width:min(63vw,135dvh);inset:0 37vw 23dvh 0
+ }
+ #ui.hearth-meeting.slate-pass{
+  display:grid;grid-template-columns:minmax(0,60fr) minmax(0,34fr);grid-template-rows:auto minmax(0,1fr) auto;
+  gap:1.6dvh 4vw;padding:3dvh 2vw;align-items:center
+ }
+ #ui.slate-pass .hearth-top{grid-area:1/2;flex-direction:row;max-width:none;width:100%;align-items:center}
+ #ui.slate-pass .modelbox{grid-area:2/2;width:100%;height:100%;min-height:0}
+ #ui.slate-pass .hearth-dialogue{grid-area:3/1/4/3;width:100%;align-self:end;display:grid;grid-template-columns:60fr 34fr;column-gap:4vw;align-items:center}
+ #ui.slate-pass .hearth-dialogue .actions{grid-area:1/2/3/3;justify-content:center}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #backdrop:has(+ #ui.slate-counter) :is(.story-camera,.story-dissolve){
+  inset:0 45vw 0 0;width:min(55vw,155dvh)
+ }
+ #ui.hearth-meeting.slate-counter{padding:8px max(9px,env(safe-area-inset-right)) 8px 56vw;gap:8px}
+ #ui.slate-counter .hearth-top{position:static;flex-direction:row;text-align:left;align-items:center;pointer-events:auto}
+ #ui.slate-counter .hearth-top h1{font-size:17px;margin:.18em 0}
+ #ui.slate-counter .hearth-top .eyebrow{font-size:10px}
+ #ui.slate-counter .hearth-dialogue p{font-size:clamp(14px,1.7vw,16px);line-height:1.25}
+ #ui.slate-counter .hearth-dialogue .actions{gap:5px}
+ #ui.slate-counter .hearth-dialogue .act{font-size:14px;padding:7px 10px}
+ #backdrop:has(+ #ui.slate-pass) :is(.story-camera,.story-dissolve){
+  inset:0 45vw auto 0;width:min(55vw,98dvh)
+ }
+ #ui.slate-pass .modelbox{
+  position:absolute;inset:auto auto 1dvh max(6px,env(safe-area-inset-left));margin:0;
+  width:calc(54vw - max(6px,env(safe-area-inset-left)));height:49dvh;min-height:0
+ }
+ #ui.slate-pass .vlabel{font-size:clamp(10px,1.35vw,13px);top:5px;left:6px}
+}
+@media(orientation:portrait){
+ #ui.hearth-meeting.slate-counter{padding-top:min(48vw,40dvh);gap:8px;justify-content:safe center}
+ #ui.slate-pass .modelbox{height:26dvh;width:100%;min-height:160px}
+}

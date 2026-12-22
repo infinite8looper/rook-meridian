@@ -899,8 +899,8 @@ function notebookModel(e,r){
   const tint=Math.round(8*Math.min(1,(badge?.loss||0)/60));
   return {key:'veil-badge-'+outside+'-'+tint,mesh:Landmarks.passageBadge(outside,tint),mode:35,desk:true,fitOrbit:true};
  }
- if(e.id==='onda-pass')return {key:'onda-pass',mesh:Landmarks.nightGatePass(),mode:36,desk:true,size:1,position:[0,0,0]};
- if(e.id==='heron-slip')return {key:'heron-slip-'+p.yardPromise,mesh:Landmarks.heronSlip(p.yardPromise==='roll'),mode:36,desk:true,size:1,position:[0,0,0]};
+ if(e.id==='onda-pass')return {key:'onda-pass',mesh:Landmarks.nightGatePass(),mode:36,desk:true,depthTest:true,size:1,position:[0,0,0]};
+ if(e.id==='heron-slip')return {key:'heron-slip-'+p.yardPromise,mesh:Landmarks.heronSlip(p.yardPromise==='roll'),mode:36,desk:true,depthTest:true,size:1,position:[0,0,0]};
  if(e.id==='night-brass')return {key:'night-brass',mesh:Landmarks.payTokens(),mode:35,desk:true,size:1.12,position:[0,0,0]};
  if(e.id==='voss-docket'){
   const tally=p.docketCustody==='tally';

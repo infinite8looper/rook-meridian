@@ -171,17 +171,25 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const packetBerth=destination.planetRing||isGasRefinery(destination)||e.walkerPacket&&hasFixedBerth(destination);
  const orbitalEntry=!entry&&(packetBerth||destination.saffronTerminal||destination.landingRing||destination.shelfBerth||isFerryBerth(destination));
  const lineUp=entry&&e.riftLine&&riftLaneApproach(e,entry);
- const waypoint=lineUp||entry?.pos||(packetBerth||destination.saffronTerminal?berthFrame(destination,e).exit:orbitalEntry?navigationPoint(destination):destination.pos);
+ // Approaching the centre traps lateral arrivals on the outside of the
+ // frame. Line up on the same entry face as the pilot before engaging.
+ const exit=entry&&(e.plannedLane?.entry===entry.id&&e.plannedLane.destination===destination.id?getE(e.plannedLane.exit):null);
+ const align=entry&&!lineUp&&!twinLaneRelay(entry)&&!e.riftLine&&entry.scale>1&&dist(entry.pos,e.pos)>24&&
+  ringIntercept(entry,e,exit||coupledExit(entry,V.sub(entry.pos,e.pos)));
+ if(align)e.relayApproach=align;
+ else delete e.relayApproach;
+ const waypoint=lineUp||align?.point||entry?.pos||(packetBerth||destination.saffronTerminal?berthFrame(destination,e).exit:orbitalEntry?navigationPoint(destination):destination.pos);
  const delta=V.sub(waypoint,e.pos),distance=V.len(delta),clearance=distance-(entry||orbitalEntry||destination.offLane?0:destination.r+90);
- if(assignedPort&&entry&&clearance<24&&!canCoupleFormation(e,entry)){
+ const atEntry=entry&&!align?.bypass&&clearance<(align?10:24);
+ if(assignedPort&&atEntry&&!canCoupleFormation(e,entry)){
   e.waitingForSlot=true;e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;return true;
  }
  e.waitingForSlot=false;
- if(!lineUp&&clearance<(entry?24:20)){
+ if(!lineUp&&(entry?atEntry:clearance<20)){
   // The route has not moved the ship this tick. Transfer that interval
   // to the new controller so a moving hull never repeats the entry pose.
   if(entry){
-   const exit=e.plannedLane?.entry===entry.id&&e.plannedLane.destination===destination.id?getE(e.plannedLane.exit):null;
+   delete e.relayApproach;
    if(startNpcLane(e,entry,exit)&&transit?.formation!==e.id)updateNpcLane(e,dt);
    return true;
   }

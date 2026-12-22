@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -169,6 +169,15 @@ try{
  }
  if(patrol)await add(patrol,'tin-roof','hostile-1','Tin Roof patrol','Press N to select the marked fighter, F2 to Track and hold J to fire. Strafe and watch the shield. Tin Roof is on your side.',(p,m)=>!p.port&&p.system==='Kyushu'&&m?.def?.title==='Tin Roof patrol',null,7);
  if(slate)await add(slate,'slate-ride','inside','Slate Landing approach','Check the forward relay marker through release. Select the station with N and dock with F3.',p=>!p.port&&p.system==='New Tokyo'&&p.yardTravel?.crossing?.entry?.index===3,null,7);
+ if(rankCall)await add(rankCall,'yard-call','continued','Kade’s call','Rank 14. Take the first lane from Willow Landing. Watch the marker after release.',(p,m)=>!m&&p.yardCalled&&p.yardCourse&&p.system==='Kyushu',null,7);
+ if(counter)await add(counter,'night-shift','arrival','The night shift','Meet Onda over noodles. Ask about the pass before committing to the operation.',(p,m)=>!m&&p.port==='Shinagawa Station','dock:yard',7);
+ if(passRead)await add(passRead,'onda-pass','stamp','The missing punch','Turn the pass and check the spacing of the pencil marks. Choose a promise or come back later.',(p,m)=>!m&&p.port==='Shinagawa Station'&&p.yardBookmark===5,'dock:yard',7);
+ if(serpent){
+  await add(serpent,'serpents','50-assemblysideReplySerpentassemblypointfalse','Serpent assembly','Let Go To finish. Check the stop as the patrol calls in. Use N and F2 if you cancelled the approach.',(p,m)=>p.system==='New Tokyo'&&m?.step===1,null,7);
+  await add(serpent,'watch-clock','231-watchyardClockNightwatchtimeclockfalse','Count the night shift','Press N to target the clock. Use O within 650 m and check for missing workers.',(p,m)=>p.yardPromise==='roll'&&m?.expeditionState?.phase==='watch',null,7);
+  await add(serpent,'north-radiator','232-watchyardClockNorthradiatorfalse','A bunk behind the radiator','Follow the extra reading with N. Use O at the north radiator to complete the roll.',(p,m)=>m?.expeditionState?.heartwaterFlight?.shortRoll,null,7);
+  await add(serpent,'yard-guard','233-assaultyardClockStarboardyardbatteryfalse','The pressure bridge','Silence the batteries while the workers cross. Use N and F2 to track, then hold J and strafe.',(p,m)=>p.yardWatchResult==='roll'&&m?.expeditionState?.phase==='assault',null,7);
+ }
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});

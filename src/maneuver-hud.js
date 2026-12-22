@@ -92,9 +92,14 @@ function canTrackContact(e){
  return !!(e?.vel&&!(e.cloak>=.99)&&sensorVisible(e)&&(
   e.kind==='rock'&&e.miningDrifter||isFlightVessel(e)&&!e.foundryWreck&&isHostile(e)));
 }
+function canFollowContact(e,holding=false){
+ return !!(e?.vel&&['traffic','escort','racer'].includes(e.kind)&&isFlightVessel(e)&&!guildMoor(e)&&!isHostile(e)&&(holding||V.len(e.vel)>3));
+}
 function approachLabel(selection){
  if(flight.autoMode==='track'&&flight.auto!=null&&(!selection||selection.id===flight.auto))return 'Release';
- return canTrackContact(selection)?'Track':'Go To';
+ if(canTrackContact(selection))return 'Track';
+ if(flight.autoMode==='goto'&&flight.auto!=null&&flight.followContact===flight.auto&&(!selection||selection.id===flight.auto))return 'Release';
+ return canFollowContact(selection)?'Follow':'Go To';
 }
 function pilotControlState(id,selection,active,hold=heldDockOrder()){
  const independent=id==='cruise'||id==='mouse';
@@ -145,7 +150,7 @@ function updateManeuverStrip(){
   if(id==='goto'){
    const label=approachLabel(selection),span=button.querySelector('span');
    if(span&&span.textContent!==label){span.textContent=label;button.setAttribute('aria-label',label)}
-   const hint=label==='Track'?(selection?.miningDrifter?'Brake and turn toward the cyan lead circle':'Follow this ship through a close pass'):label==='Release'?'Release tracking and fly manually':pilotControls[i][4];
+   const hint=label==='Track'?(selection?.miningDrifter?'Brake and turn toward the cyan lead circle':'Follow this ship through a close pass'):label==='Follow'?'Match speed and hold astern':label==='Release'?'Release the contact and fly manually':pilotControls[i][4];
    if(button.title!==hint)button.title=hint;
   }
   if(id==='wing'){
@@ -179,8 +184,12 @@ function drawSteeringCue(g,w,h){
 function drawManeuverDirector(w,h,g=pen){
  const hold=heldDockOrder(),e=transit?.e||hold?.target||(flight.auto!=null&&getE(flight.auto));if(!e||transit?.lane||jumpPresentation()?.opacity>.1)return;
  const active=currentManeuver(hold);let point=e.pos;
- if(active==='wing'){
-  const basis=V.basis(e.yaw,e.pitch);point=mountToWorld(e.evacTransport?surveyEscortOffset:leadingAlpha(e)?alphaEscortOffset:[-36,0,-54],e.pos,basis,1);
+ // Show the actual detour or moving slot rather than the centre of a
+ // hull the helm is steering around. Transit owns its own capture cue.
+ const cue=flight.director;
+ if(!transit&&!hold&&cue&&cue.id===e.id&&cue.mode===flight.autoMode)point=cue.point;
+ else if(active==='wing'){
+  const basis=V.basis(e.yaw,e.pitch,e.roll);point=mountToWorld(e.evacTransport?surveyEscortOffset:leadingAlpha(e)?alphaEscortOffset:[-36,0,-54],e.pos,basis,1);
  }else if(transit?.entry&&transit.age<transit.align)point=transit.pre;
  else point=navigationPoint(e);
  const projection=renderer.project(point);if(projection.z<1||projection.x<.04||projection.x>.96||projection.y<.1||projection.y>.9)return;

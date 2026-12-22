@@ -441,7 +441,7 @@ function releaseDisruptedLane(){
  }else flight.throttle=Math.min(1,60/ship().speed);
  say('Trade lane disrupted. Emergency release. You have the controls.','Lane control');
  if(p.system==='Leeds')divertGreyhavenEscort(t);
- if(p.system==='Kyushu'||p.yardCourse&&!p.mission)resetFlightRelayEntry(t);
+ if(p.system==='Kyushu'||p.mission?.expeditionState?.serpentFlight||p.yardCourse&&!p.mission)resetFlightRelayEntry(t);
 }
 function environmentHUD(){
  const labels=environment.labels.filter(s=>!s.endsWith(' · radiation')&&s!=='Planetary radiation shadow');

@@ -86,9 +86,10 @@ function serpentLaneRide(s,e){
  for(const role of ['onda','kade']){
   const ship=yardShip(role);if(ship&&!ship.npcLane)ship.pendingLane=escortLaneMarker(e);
  }
+ if(transit?.lane&&transit.e===e){markFlightRelayExit();save()}
 }
 function serpentLaneExit(s){
- s.serpentFlight.pilotOut=true;s.section++;selectExpedition();save();return true;
+ s.serpentFlight.pilotOut=true;s.section++;selectExpedition(target()!==obj());save();return true;
 }
 function moveSerpentPilot(e,s,dt){
  const r=s.serpentFlight;
@@ -108,13 +109,20 @@ function updateSerpentFlight(s){
   r.ondaOut=true;queueFlightOrders(r,'detour','sideRoad','sideReply');save();
  }
  if(r.ondaOut&&r.pilotOut&&!r.diverted&&r.heard.includes('detour')){
-  r.diverted=true;s.phase='assembly';selectExpedition();save();
+  r.diverted=true;s.phase='assembly';selectExpedition(target()!==obj());save();
  }
  if(r.diverted&&!r.met&&onda&&dist(onda.pos,hole.pos)<9000){
   r.met=true;queueFlightOrders(r,'serpentWatch','serpentAnswer','serpentRoster','serpentHole','serpentKade','serpentFormation');
-  s.phase='join';selectExpedition();save();
+  s.phase='join';selectExpedition(target()!==obj());save();
  }
- if(r.met&&!r.holeMarked&&r.heard.includes('serpentHole')){r.holeMarked=true;selectExpedition();save()}
+ if(r.met&&!r.holeMarked&&r.heard.includes('serpentHole')){
+  r.holeMarked=true;selectExpedition(target()!==obj());
+  // Retire the old wait point once Onda gives the next bearing. Leave a
+  // pilot who explicitly selected it or is still flying there in control.
+  const mark=world.find(e=>e.expeditionMark==='Serpent assembly point');
+  if(mark&&mark!==target()&&mark.id!==flight.auto)mark.dead=true;
+  save();
+ }
  if(r.holeMarked&&!r.atHole&&onda&&dist(onda.pos,hole.pos)<800){r.atHole=true;queueFlightOrders(r,'serpentClear');save()}
  playFlightOrders(r,yardTalk,serpentClipSeconds);
  if(r.atHole&&!r.cleared&&r.heard.includes('serpentClear')){

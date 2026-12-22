@@ -4,9 +4,9 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 
 test('steam rises from the photographed lips, widens into the leftward draft and dissipates',()=>{
  const {run}=game();
- for(const key of ['onda','returned']){
+ for(const key of [0,1]){
   const sampled=JSON.parse(run(`JSON.stringify((()=>{
-   const bowl=slateBowls.${key};
+   const bowl=watchMugs[${key}];
    const sample=h=>Array.from({length:120},(_,i)=>slateSteamColumns(bowl,h,i/10)).flat();
    const mean=(xs,f)=>xs.reduce((sum,x)=>sum+f(x),0)/xs.length;
    const low=sample(6),high=sample(bowl.height*.9);
@@ -14,23 +14,35 @@ test('steam rises from the photographed lips, widens into the leftward draft and
     empty:[...sample(0),...sample(bowl.height)].every(c=>c.density===0),
     range:Math.max(...low.map(c=>c.density))-Math.min(...low.map(c=>c.density))};
   })())`));
-  assert(sampled.spread>2);assert(sampled.drift< -9);assert(sampled.empty);assert(sampled.range>.3);
+  assert(sampled.spread>2);assert(sampled.drift< -7);assert(sampled.empty);assert(sampled.range>.18);
  }
 });
 
-test('only Onda’s bowl emits on the first visit and only the returned bowl remains in the narrow center crop',()=>{
- const {run}=game();
- run(`Art.image=()=>({});const paints=[];
- slateSteamPatch=b=>({bowl:b,el:{},left:b.x-50,width:84});
- paintSlateSteam=(patch,t)=>paints.push(patch.bowl.x);
- const scene=(w,h)=>({art:'slate-noodle-counter',camera:{clientWidth:w,clientHeight:h,style:{getPropertyValue:()=>''}},el:{style:{},appendChild(){}},t:0,frame:-1});
- p=newPilot('classic');let room=scene(1366,850);drawSlateSteam(room,.05);`);
- assert.deepEqual(Array.from(run('paints.splice(0)')),[771]);
- run('p.yardDeferred=true;room=scene(1366,850);drawSlateSteam(room,.05);drawSlateSteam(room,.001)');
- assert.deepEqual(Array.from(run('paints.splice(0)')),[771,374]);
- run('room.camera.clientWidth=390;room.camera.clientHeight=844;drawSlateSteam(room,.1)');
- assert.deepEqual(Array.from(run('paints.splice(0)')),[374]);
- run("globalThis.matchMedia=()=>({matches:true});openPaintedRoomMotion({isConnected:true},'slate-noodle-counter','',drawSlateSteam)");
+test('Onda’s gate pass turns without restarting the story or adding steam over a still',()=>{
+ const {run}=game({startFree:false});
+ run(`mountViewer=()=>{};renderPortVista=()=>{};showHome();p=newPilot('classic');
+ Object.assign(p,{chapter:7,rank:14,metHasumi:true,system:'New Tokyo',port:'Shinagawa Station'});
+ spawnLocal(true);stationPage('concourse');doAction('dock:yard');
+ const line=()=>yardLines('offer')[p.yardBookmark||0],nextYardLine=()=>doAction('yard:next')`);
+ const cue=(key,art)=>{
+  assert.equal(run('line()'),key);
+  assert.equal(run('storyBackdrop'),art);
+  assert(!run('portMotion?.drawRoom'));
+ };
+ for(const key of ['bowl','brass','law','glove','name']){
+  cue(key,['glove','name'].includes(key)?'slate-night-pass':'slate-noodle-counter');
+  run('nextYardLine()');
+ }
+ cue('fired','slate-night-pass');
+ assert(!run('p.yardPassBack||p.ondaMarks'));
+ for(const back of [true,false]){
+  run("doAction('yard:turn')");
+  cue('fired','slate-night-pass');
+  assert.equal(run('p.yardPassBack'),back);
+  assert.equal(run('p.ondaMarks'),true);
+ }
+ run('nextYardLine()');cue('ask','slate-night-watch');
+ assert.equal(run('p.yardPassBack'),undefined);
 });
 
 test('the mess follows Ward, Kade and Rook without moving either cup relative to the painting',()=>{
