@@ -18,6 +18,9 @@ function noise(x,y){
 export function assayLight(pixels,state,n){
  const {room:{camera:{eye,basis:[u,v,w]}},raster:{depth},f}=state;
  const W=1672*n,H=941*n;
+ const {source,direction,center}=state.beam??{
+  source:[-.12894,1.04406,-.11206],direction:[-.0349,-.70667,.70667],center:[-.132,.982,-.05]
+ };
  const taps=Array.from({length:24},(_,i)=>{
   const a=i*2.39996,r=(3+i*1.16)*n;
   return Math.round(r*Math.sin(a))*W+Math.round(r*Math.cos(a));
@@ -58,21 +61,22 @@ export function assayLight(pixels,state,n){
   // and a soft cone on the nearest 3-D surface, followed by a very
   // short warm bounce off the specimen onto the inspector's beard.
   if(x>-.42&&x<.063&&y>.785&&y<1.21&&a>-.31&&a<.13){
-   const dx=x+.12894,dy=y-1.04406,dz=a+.11206;
-   const along=-.0349*dx-.70667*dy+.70667*dz;
+   const dx=x-source[0],dy=y-source[1],dz=a-source[2];
+   const sx=x-center[0],sy=y-center[1],sz=a-center[2];
+   const along=direction[0]*dx+direction[1]*dy+direction[2]*dz;
    const offset=Math.sqrt(Math.max(0,dx*dx+dy*dy+dz*dz-along*along));
    const radius=.013+.62*Math.max(0,along);
    const beam=smooth(along/.006)*smooth((1.4-offset/radius)/.79)/(1+235*along*along);
-   const bounce=bell((x+.152)/.068)*bell((y-1.015)/.061)*bell((a+.095)/.065);
+   const bounce=bell((sx+.020)/.068)*bell((sy-.033)/.061)*bell((sz+.045)/.065);
    const specimen=state.raster.mineral?.[k]===z;
    const power=(specimen?.65:.78)*beam+(specimen?.076:.36)*bounce;
    r+=(277-0.59*r)*power;g+=(158-.32*g)*power;b+=(63-.09*b)*power;
    if(specimen){
-    const height=clamp(.55+11.8*(y-.982));
-    const glint=bell((y-1.014)/.008)*height;
-    const seam=(y-.982)+1.19*(x+.132)+.19*(a+.05)-.003;
+    const height=clamp(.55+11.8*sy);
+    const glint=bell((sy-.032)/.008)*height;
+    const seam=sy+1.19*sx+.19*sz-.003;
     const violet=bell(seam/.00124)+.27*bell(seam/.0062)+.14*bell(seam/.013);
-    const flare=bell((x+.138)/.0054)*bell((y-.978)/.006);
+    const flare=bell((sx+.006)/.0054)*bell((sy+.004)/.006);
     r+=29*height+31*glint+violet*123+flare*48;
     g+=17*height+28*glint+violet*75+flare*35;
     b+=22*height+23*glint+violet*196+flare*45;

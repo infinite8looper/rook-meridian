@@ -1,3 +1,4 @@
+import {grasp} from './beckford-fit-turn/grasp.mjs';
 import {shadeConstruction} from './tailor-render.mjs';
 import {vanStandingFinish} from './van-esch-standing.mjs';
 import {rise} from './van-esch-shirt.mjs';
@@ -29,7 +30,7 @@ export function rig(axes,study,posture){
   return p=>add(origin,rotate(sub(p,neck),b));
  };
  const torso=place(chest),skull=place(head);
- const joints={},arms={};
+ const joints={},arms={},frames={torso,skull};
  const orbit=study.model[0].eyes.map(o=>{
   const center=skull(mul(o,.001));
   const aim=sub([-.132,.982,-.05],center);
@@ -46,13 +47,21 @@ export function rig(axes,study,posture){
   const upper=span(sub(e,s),sub(E,S)),lower=span(sub(w,e),sub(W,E));
   const rest=basis(sub(get('hand-9'),w),sub(get('hand-5'),get('hand-17')));
   const palm=basis(target.aim,target.thumb);
+  const curl=target.curl&&grasp(get,target.curl);
+  // Keep the skin fullness correction out of the skeletal transform.
+  // The same rigid palm frame drives all twenty finger segments.
+  const palmAt=offset=>add(W,rotate(rest.map(v=>dot(v,offset)),palm));
+  const bones=frames[side]={
+   upper:p=>add(E,upper(sub(p,e))),lower:p=>add(E,lower(sub(p,e))),
+   hand:p=>palmAt(sub(p,w))
+  };
   const hand=p=>{
    const offset=sub(p,w);
    const filled=add(offset,mul([offset[0],0,offset[2]],.14*rise((.068-Math.abs(offset[1]))/.055)));
-   return add(W,rotate(rest.map(v=>dot(v,filled)),palm));
+   return palmAt(filled);
   };
-  joints[side+'-shoulder']=S;joints[side+'-elbow']=E;joints[side+'-wrist']=W;
-  for(let i=0;i<=20;i++)joints[side+'-hand-'+i]=hand(get('hand-'+i));
+  joints[side+'-shoulder']=bones.upper(s);joints[side+'-elbow']=bones.lower(e);joints[side+'-wrist']=bones.hand(w);
+  for(let i=0;i<=20;i++)joints[side+'-hand-'+i]=bones.hand(curl?curl.pivot(i):get('hand-'+i));
   arms[left?-1:1]=(p,skin)=>{
    const t=rise(((e[1]-p[1])+.052)/.104);
    // The cut on the survey coat slants along the back of the wrist.
@@ -61,8 +70,8 @@ export function rig(axes,study,posture){
    const opening=!skin?rise((.957-p[1])/.075):0;
    const bind=opening?add(w,[(p[0]-w[0])*(1-.065*opening),
      p[1]-w[1]+(.008-.18*(p[2]-w[2]))*opening,(p[2]-w[2])*(1-.109*opening)]):p;
-   const q=mix(add(E,upper(sub(bind,e))),add(E,lower(sub(bind,e))),t);
-   return skin?mix(q,hand(p),rise((w[1]+.038-p[1])/.067)):q;
+   const q=mix(bones.upper(bind),bones.lower(bind),t);
+   return skin?mix(q,hand(curl?curl.skin(p):p),rise((w[1]+.038-p[1])/.067)):q;
   };
  }
  const lift=(q,low)=>q[1]<low+.003?[q[0],low+.003*Math.exp((q[1]-low-.003)/.003),q[2]]:q;
@@ -92,7 +101,7 @@ export function rig(axes,study,posture){
   const seated=mix(q,lift(q,.821),support);
   return mix(b,seated,weight*rise((1440-y)/169));
  }
- return {pose,joints};
+ return {pose,joints,frames};
 }
 export function cameraPoint(camera,f,width,height){
  return point=>{

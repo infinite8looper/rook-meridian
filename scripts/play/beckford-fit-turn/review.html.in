@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beckford • The turn</title>
+<style>
+*{box-sizing:border-box}body{background:#12191b;color:#f0ede5;max-width:1700px;margin:auto;padding:1em;font:16px/1.45 system-ui,sans-serif}
+h1{margin:0;font:500 clamp(25px,3vw,39px) Georgia}small{color:#d0ba8c;text-transform:uppercase;letter-spacing:.17em}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:.5em;margin:1em 0}
+button,a{color:inherit;border:1px solid #597077;background:#243339;padding:.5em .75em;border-radius:.4em;cursor:pointer;font:inherit}
+button[aria-pressed=true]{background:#e6c48e;color:#171b22}
+section{display:grid;grid-template-columns:1fr 1fr;gap:.6em}figure{position:relative;margin:0}
+img{width:100%;height:auto;display:block;aspect-ratio:1672/941}figcaption{padding:.4em 0;color:#e6c48e}section.single{display:block}section.single #guide{display:none}
+p{max-width:95ch}a{padding:.2em .44em}svg{position:absolute;top:0;left:0;width:100%;aspect-ratio:1672/941;pointer-events:none}
+[hidden]{display:none!important}video{display:block;width:min(100%,1152px);aspect-ratio:16/9;background:#060809}
+</style>
+<small>Chapter 4 · Beckford Research Station · Collection laboratory</small>
+<h1>The seam stays still as Van Esch turns the stone</h1>
+<nav id="controls">
+<button data-view="compare" aria-pressed="true">Compare</button><button data-view="film" hidden>Watch turn</button><button data-view="painting">Painting</button><button data-view="before">First pose</button>
+<button data-view="frame-15">0.25 s</button><button data-view="frame-30">0.50 s</button><button data-view="frame-45">0.75 s</button>
+<button data-view="front">1.00 s · Fitted pose</button><button data-view="left">Left 17°</button>
+<button data-view="right">Right 17°</button><button data-view="over">Above the bench</button><label><input type="checkbox" id="pins"> Landmarks</label>
+</nav>
+<section>
+<figure id="guide"><img alt="Beckford reference painting" src="painting.webp"><figcaption>Second guide</figcaption></figure>
+<figure><img id="current" alt="Fitted pose" src="front.png"><svg viewBox="0 0 1672 941" aria-hidden="true"></svg><figcaption id="caption">Fitted pose</figcaption></figure>
+</section>
+<div id="motion" hidden>
+<video controls muted playsinline preload="metadata" src="turn.mp4" poster="frame-0.png" aria-label="Van Esch turns the crystal beneath his inspection lamp"></video>
+<nav aria-label="Motion controls">
+<button data-rate="1" aria-pressed="true">Normal</button><button data-rate=".5">Half speed</button><button data-rate=".25">Quarter speed</button>
+<button data-step="-1">Previous frame</button><button data-step="1">Next frame</button>
+<output></output><a href="turn.mp4">Open clip</a><a href="motion.json">Gaze and nail coverage</a>
+</nav>
+</div>
+<p id="metrics"></p>
+<p>Use the arrow keys to switch between the original painting and the fitted pose. Open an image in a new tab for full resolution. The other three cameras show the same pose from either side.</p>
+<p>The three quarter-second steps show the turn between the two poses. The last pose includes the beginning of an open vowel. This study has no dialogue playback.</p>
+<p id="reach"></p><a href="front.json">Measurements</a> <a href="contacts.json">Grip and lamp · all 61 samples</a> <a href="../index.html">First study</a>
+<script>
+const find=q=>document.querySelector(q),buttons=[...document.querySelectorAll('[data-view]')],svg=find('svg');
+const film=find('video'),filmButton=find('[data-view="film"]');
+const frame=()=>Math.min(60,Math.floor(film.currentTime*60+.0001));
+const update=()=>find('output').textContent='Frame '+frame()+' / 60';
+function ready(){
+ filmButton.hidden=false;
+ update();
+ if(location.hash==='#film')show('film');
+}
+for(const b of document.querySelectorAll('[data-rate]'))b.onclick=()=>{
+ film.playbackRate=Number(b.dataset.rate);
+ if(film.ended)film.currentTime=0;
+ film.play().catch(()=>{});
+};
+film.onratechange=()=>document.querySelectorAll('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.rate)===film.playbackRate)));
+for(const b of document.querySelectorAll('[data-step]'))b.onclick=()=>{
+ film.pause();
+ film.currentTime=(Math.max(0,Math.min(60,frame()+Number(b.dataset.step)))+.1)/60;
+};
+film.ontimeupdate=film.onseeked=update;
+let report,current='compare';
+function show(view){
+ const moving=view==='film';
+ find('section').hidden=moving;
+ find('#motion').hidden=!moving;
+ find('#metrics').hidden=moving;
+ if(!moving)film.pause();
+ else if(current!==view)film.play().catch(()=>{});
+ current=view;
+ const button=buttons.find(b=>b.dataset.view===view);
+ for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
+ find('section').classList.toggle('single',view!=='compare');
+ if(!moving)find('#current').src=view==='before'?(filmButton.hidden?'../front.png':'frame-0.png'):view==='painting'?'painting.webp':(view==='compare'?'front':view)+'.png';
+ find('#caption').textContent=view==='compare'?'Fitted pose':button.textContent;
+ find('#pins').disabled=!['compare','front'].includes(view);
+ svg.style.display=find('#pins').checked&&!find('#pins').disabled?'block':'none';
+}
+for(const b of buttons)b.onclick=()=>show(b.dataset.view);
+if(film.readyState>=1)ready();else film.onloadedmetadata=ready;
+find('#pins').onchange=()=>show(current);
+document.addEventListener('keydown',e=>{
+ if(current==='film')return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(e.key==='ArrowLeft'?'painting':'front')}
+});
+fetch('front.json').then(r=>r.json()).then(data=>{
+ report=data;
+ find('#reach').textContent='The optical axis points '+data.spot.downwardDeg.toFixed(1)+'° down. It reaches a stone facet '+data.spot.firstMM.toFixed(1)+' mm from the light source. The closest sampled hand vertices sit '+data.grip.stone.closestMM.toFixed(2)+' mm from the stone and '+data.grip.glass.closestMM.toFixed(2)+' mm from the loupe.';
+ const names={rook:'Rook',kade:'Kade',van:'Van Esch'};
+ find('#metrics').textContent='Face landmarks at 1672 × 941, root mean square error in pixels — '+Object.entries(names).map(([k,name])=>name+' '+data.fit[k].rms.toFixed(1)).join(' · ')+'. Gold marks the guide and cyan marks the model.';
+ for(const k of Object.keys(names))for(const {target:[a,b],xy:[x,y]} of Object.values(data.fit[k].marks)){
+  svg.innerHTML+='<path d="M'+a+' '+b+'L'+x+' '+y+'" stroke="white" stroke-width="2"/><circle cx="'+a+'" cy="'+b+'" r="6" stroke="#ffcb61" fill="none" stroke-width="3"/><circle cx="'+x+'" cy="'+y+'" r="3.5" fill="cyan"/>';
+ }
+ show(current);
+});
+</script>
+</html>
