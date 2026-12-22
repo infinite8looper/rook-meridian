@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -138,6 +138,13 @@ try{
   await add(tugs,'sunday','continuation','The Sunday crew','Launch with Kade. Follow her out of Greyhaven and listen for news from the tugs.',(p,m)=>p.port==='Leeds'&&m.step===1&&p.tobinPromise==='call',null,6);
  }
  if(lock)await add(lock,'shutters','continuation','Close the shop','You asked Tobin to lock the door. Check supplies, then launch with Kade.',(p,m)=>p.port==='Leeds'&&m.step===1&&p.tobinPromise==='lock',null,6);
+ if(roof)await add(roof,'roof','hail-roof','Above Greyhaven','Follow Kade out of the cloud layer. Check the heading and spacing while she banks.',(p,m)=>!p.port&&p.system==='Leeds'&&m.step===1,null,6);
+ if(ice){
+  await add(ice,'cobalt-run','greyRun-firstLane-orders-F3','Cobalt Crossing','Use the Dock order. Watch the ship align with the relay, then check its exit heading.',(p,m)=>!p.port&&m.expeditionState?.phase==='firstLane',null,6);
+  await add(ice,'drift-passage','greyRun-blockade-orders-F3','Drift passage','Queue the jump from Orders. Check which way the ship faces after the tugs pass through.',(p,m)=>!p.port&&m.expeditionState?.phase==='blockade',null,6);
+  await add(ice,'juniper-approach','relayRun-start-orders-F3','Juniper approach','Request docking. Watch the transports and the queue outside the relay.',(p,m)=>!p.port&&p.system==='Tau-29'&&m.step===3,null,6);
+  await add(ice,'juniper-relay','arrival','The relay counter','Find Anja on the concourse. Check the record left at the counter.',(p,m)=>p.port==='Shinkaku Station'&&m.step===4,null,6);
+ }
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});

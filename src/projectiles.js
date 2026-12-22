@@ -118,6 +118,11 @@ function applyProjectileImpact(b,hit,pilotFrom=null,stepFraction=1){
  if(spec?.blast)detonateGuidedRound(b,hit,pilotFrom,stepFraction);
  else if(hit)resolveProjectileContact(b,hit);
 }
+// Scale only incoming fire at impact. A round can also hit a wingmate,
+// and pilotDamageGain() is shared by collisions and environmental hazards.
+function pilotIncomingFireScale(shot){
+ return prefs.difficulty==='Pilot'&&shot.who==='enemy'&&!shot.mineBlast ? .875 : 1;
+}
 function resolveProjectileContact(b,hit){
  if(hit.player){
   // Include crossfire, rounds already in flight and their blast damage.
@@ -125,7 +130,8 @@ function resolveProjectileContact(b,hit){
   if(b.who==='enemy'&&!b.mineBlast&&p.system==='Dublin'&&wagerTrafficTruce(getE(b.source)))return;
   if(b.disrupt)disruptPlayerCruise();
   const gun=b.gunSpec||U.guns[b.weaponIndex],hullDamage=gun?.munitionHull>0?pilotHullUnits(gun.munitionHull*b.damage/gun.damage):b.damage;
-  takeHit(hullDamage,b.weaponKind,b.shieldDamage??b.damage,hit,b.exposedBlast);return
+  const scale=pilotIncomingFireScale(b);
+  takeHit(hullDamage*scale,b.weaponKind,(b.shieldDamage??b.damage)*scale,hit,b.exposedBlast);return
  }const e=hit.entity,player=b.who==='player';
  const attacker=player?'player':b.damageOwner??combatAttackerId(getE(b.source));
  if(e.coldStoreCase!=null){hitColdStoreCase(e,Math.fround(b.damage/.15));return}

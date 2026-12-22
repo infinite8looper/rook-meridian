@@ -125,6 +125,7 @@ def fly(page, args):
                 phase in ("ambush", "screen")
                 and r["foes"]
                 and r.get("host")
+                and not (r.get("action") or "").startswith("convoyhelm:cover/")
                 and not r.get("separated")
             ):
                 if not r["panel"]:

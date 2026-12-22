@@ -79,7 +79,7 @@ test('an incoming wall bolt resumes over the same remaining distance and hits th
   reload();const resumed=bolts.find(b=>b.emitterRole===e.expeditionRole),shield=p.shield;
   const matches=resumed.age===.093&&dist(position,resumed.pos)===0&&dist(velocity,resumed.vel)===0&&
    resumed.damageOwner===owner&&resumed.source===tower().id&&resumed.gunSpec===sphereTowerGuns.wall;
-  updateProjectile(resumed,.6);const loss=shield-p.shield,expected=sphereTowerGuns.wall.shieldDamage*pilotDamageGain()*shieldFactor(hardwareSpec('shield').technology,resumed.weaponKind);reload();`);
+  updateProjectile(resumed,.6);const loss=shield-p.shield,expected=sphereTowerGuns.wall.shieldDamage*pilotDamageGain()*pilotIncomingFireScale(resumed)*shieldFactor(hardwareSpec('shield').technology,resumed.weaponKind);reload();`);
  assert.ok(run('matches&&near(loss,expected)'));
  assert.equal(run('bolts.filter(b=>b.emitterRole).length'),0);
 });

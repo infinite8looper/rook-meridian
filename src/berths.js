@@ -421,7 +421,7 @@ function berthSurface(port,from,axis,limit=Infinity){
  if(entry===null||entry>distance)return casing;
  return shutterContact(port,b,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,distance))||casing;
 }
-function berthPilotContact(port,from,to,travel,sweep,includeHoists=true,holdDoors=true){
+function berthPilotContact(port,from,to,travel,sweep,includeHoists=true,holdDoors=true,reach=pilotModelRadius()){
  const b=berthFrame(port),cycle=port.shutterCycle;
  if(holdDoors&&(port.saffronTerminal||isFragmentDock(port)))for(const [index,door] of Object.entries(port.harborCycles||{})){
   if(door.until<worldClock-.15||door.until>=worldClock+.5)continue;
@@ -435,16 +435,16 @@ function berthPilotContact(port,from,to,travel,sweep,includeHoists=true,holdDoor
  if(!sweep)return null;
  const against=sweep.mesh;
  const solid=b.planet?sweep.sphere(port.pos,b.body):berthBodyContact(port,against,includeHoists);
- const hardware=port.planetRing&&dist(from,b.ringCenter)<b.bound+travel+pilotModelRadius()?planetRingSurface(port,b,against):b.mesh?against(b.mesh(),b.mouth,b.basis,b.scale):null;
+ const hardware=port.planetRing&&dist(from,b.ringCenter)<b.bound+travel+reach?planetRingSurface(port,b,against):b.mesh?against(b.mesh(),b.mouth,b.basis,b.scale):null;
  let first=hardware&&(!solid||hardware.distance<solid.distance)?hardware:solid;
  if(hasCopperWorks(port)){
   const center=copperWorksOrigin(port,b);
-  if(dist(from,center)<500+travel+pilotModelRadius()){
+  if(dist(from,center)<500+travel+reach){
    const surface=against(Landmarks.copperWorks(),center,b.basis,1);
    if(surface&&(!first||surface.distance<first.distance))first=surface;
   }
  }
- if(hasShutters(port)&&dist(from,b.mouth)<travel+25+(usesInsetShutter(port)?.48:port.prisonWard?36:port.recoveryFerry||hasSideReceivingLock(port)?28:22)*b.scale){
+ if(hasShutters(port)&&dist(from,b.mouth)<travel+Math.max(25,reach)+(usesInsetShutter(port)?.48:port.prisonWard?36:port.recoveryFerry||hasSideReceivingLock(port)?28:22)*b.scale){
   const shutters=shutterContact(port,b,against);
   if(shutters&&(!first||shutters.distance<first.distance))first=shutters;
  }

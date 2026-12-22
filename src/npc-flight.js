@@ -229,21 +229,17 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const speed=e.trafficHold?0:Math.min(clearance*.8,pace)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
  const from=e.pos;
  e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
- for(const body of flightActors()){
-  if((body.saffronTerminal&&e.claimTrain||body.newgatePrison&&(e.cedarHaul||e.newgateDuty))&&!body.dead){
-   if(dist(e.pos,body.pos)<body.r+vesselReach(e)+speed*dt){
-    const sweep=fittedShipSweep(from,e.pos,part=>visitVesselSolids(e,part)),hit=berthBodyContact(body,sweep.mesh);
-    if(hit){e.pos=V.mix(from,e.pos,clamp((hit.distance-.1)/(dist(from,e.pos)||1),0,1));e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0}
-   }
-   continue;
+ // Test the whole integration step, including inertial drift after a
+ // cruise abort. Only collect hull and weapon meshes near an obstruction.
+ const travel=dist(from,e.pos);
+ if(travel>1e-6){
+  const radius=vesselReach(e),solids=nearbyFlightScene(from,travel+radius);
+  const hit=sweepFlightSolids(from,e.pos,0,{solids,craft:e,radius,route:true});
+  if(hit){
+   e.pos=V.mix(from,e.pos,Math.max(0,(hit.distance-.1)/travel));
+   e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;
   }
-  if((isWalkerRig(body)||body.supplyArm||body.shelfBattery||isStationRemnant(body)||body.veilPart||body.veilFighter)&&!body.dead&&dist(e.pos,body.pos)<(body.supplyArm?3.3*body.scale:strikeRadius(body))+vesselReach(e)+speed*dt){
-   const sweep=fittedShipSweep(from,e.pos,part=>visitVesselSolids(e,part));
-   const hit=body.supplyArm?loadingArmContact(body,sweep.mesh):strikeContact(body,sweep.mesh);
-   if(hit){e.pos=V.mix(from,e.pos,clamp((hit.distance-.1)/(dist(from,e.pos)||1),0,1));e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0}
-   continue;
-  }
-  if(body.dead||!['station','planet','rock'].includes(body.kind))continue;const offset=V.sub(e.pos,body.pos),radius=body.r+(e.r||6)+5,d=V.len(offset);if(d<radius){e.pos=V.add(body.pos,V.mul(d?V.mul(offset,1/d):[0,1,0],radius));e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;}}
+ }
  return true;
 }
 
@@ -392,16 +388,70 @@ function npcLanePose(lane,age){
  };
 }
 
+// The formation controller tracks a moving seat, so its approach vector
+// includes the leader's velocity. Limit lookahead to one steering manoeuvre
+// and collect only rocks close enough to touch during this step.
+function wingRockCourse(ship,slot,desired,dt,power,leaderSpeed){
+  const speed=V.len(desired),pace=Math.max(speed,V.len(ship.vel));
+  if(pace<.001||dt<=0)return null;
+  const travel=pace*dt,radius=vesselReach(ship);
+  const horizon=Math.max(travel,Math.min(1000,pace*1.35+40,dist(ship.pos,slot)+leaderSpeed*1.35));
+  const padding=Math.max(ship.r||0,2.5*ship.scale)+3+Math.min(20,pace*.04);
+  let first=Infinity,rock=null,solids=null,nearby=null;
+  const forward=speed>.001?V.mul(desired,1/speed):V.unit(ship.vel);
+  for(const e of nearbyFlightScene(ship.pos,horizon+radius+padding)){
+    if(e.kind!=='rock'||e.dead)continue;
+    const reach=Math.max(e.r,e.scale*4),limit=horizon+reach+radius+padding;
+    const x=e.pos[0]-ship.pos[0],y=e.pos[1]-ship.pos[1],z=e.pos[2]-ship.pos[2];
+    const d=x*x+y*y+z*z;
+    if(d>limit*limit)continue;
+    if(d<=(travel+reach+radius)**2)(solids??=[]).push(e);
+    const along=x*forward[0]+y*forward[1]+z*forward[2],safe=e.r+padding;
+    if(along>-safe&&d<(horizon+safe)**2)(nearby??=[]).push(e);
+    if(along<=0||along>horizon+safe||d-along*along>safe*safe)continue;
+    const entry=along-Math.sqrt(Math.max(0,safe*safe-d+along*along));
+    if(entry<first){first=entry;rock=e}
+  }
+  if(!rock)return solids?{desired,solids,radius}:null;
+  const distance=dist(ship.pos,rock.pos),clear=rock.r+padding;
+  if(leaderSpeed<1&&dist(slot,rock.pos)<clear){
+    // A stopped leader can leave the assigned spot inside a boulder.
+    // Hold outside its near face until the slot opens up again.
+    const radial=V.unit(V.sub(rock.pos,ship.pos));
+    desired=V.mul(radial,clamp((distance-clear)*1.3,-speed,speed));
+  }else{
+    // Account for the remaining forward drift while applying lateral thrust.
+    const coast=Math.min(1/(3.2*power),.55*Math.max(0,distance-clear)/pace);
+    const origin=V.add(ship.pos,V.mul(ship.vel,coast));
+    const point=tangentFlightPoint(rock.pos,rock.r,origin,forward,padding,false);
+    if(nearby?.length>1&&nearby.some(e=>e!==rock&&segmentGap(origin,point,e.pos)<e.r+padding)){
+      // Only score alternate bearings for a blocked tangent. Limit the
+      // cone search, never the list of actual swept contacts.
+      const cluster=nearby.length<=12?nearby:nearby.sort((a,b)=>dist(a.pos,rock.pos)-dist(b.pos,rock.pos)).slice(0,12);
+      const pass=rockBypass(ship,rock,forward,horizon,padding,point,cluster);
+      desired=V.mul(V.unit(V.sub(pass,ship.pos)),speed);
+    }else desired=V.mul(V.unit(V.sub(point,origin)),speed);
+  }
+  return {desired,solids,radius};
+}
 function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight,frame=null,closingSpeed=180,power=1) {
   ship.slotLeader=leader===flight?'pilot':leader.id;ship.slotTime=simTime;
   const basis=frame||leader.direction||V.basis(leader.yaw,leader.pitch,leader.roll);
   const slot=mountToWorld(offset,leader.pos,basis,1);
   const delta=V.sub(slot,ship.pos),gap=V.len(delta);
   const correction=V.mul(delta,Math.min(1.3,closingSpeed/Math.max(1,gap)));
-  const desired=V.add(leader.vel,correction);
-  ship.vel=V.mix(ship.vel,desired,1-Math.exp(-dt*3.2*power));
+  const desired=V.add(leader.vel,correction),from=ship.pos;
+  const course=wingRockCourse(ship,slot,desired,dt,power,V.len(leader.vel));
+  ship.vel=V.mix(ship.vel,course?.desired||desired,1-Math.exp(-dt*3.2*power));
   ship.pos=V.add(ship.pos,V.mul(ship.vel,dt));
   alignWingSlot(ship,dt*power,gap,basis);
+  if(course?.solids){
+    const hit=sweepFlightSolids(from,ship.pos,0,{solids:course.solids,craft:ship,radius:course.radius,route:true});
+    if(hit){
+      ship.pos=V.mix(from,ship.pos,Math.max(0,(hit.distance-.1)/dist(from,ship.pos)));
+      ship.vel=V.sub(ship.vel,V.mul(hit.normal,Math.min(0,V.dot(hit.normal,ship.vel))));
+    }
+  }
 }
 function alignWingSlot(ship,dt,gap,basis){
   // At the formation slot, look along the leader's nose. Chasing the last

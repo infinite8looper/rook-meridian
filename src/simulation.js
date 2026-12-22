@@ -1724,7 +1724,8 @@ function updateFlight(dt){
  else if(relaySlot)intended=V.add(auto.pos,witnessRelayOffset);
  else if(f.autoMode==='formation'){
   const slot=patrolSlot||(auto.registerLead&&registerReceptionLeg()?[0,0,-65]:auto.claimTrain?[-94,23,-128]:flagshipSlot?[0,50,-275]:heronSlot?[-52,12,16]:testSlot?[-18,5,-90]:liftSlot?surveyEscortOffset:alphaSlot?alphaEscortOffset:[-36,0,-54]);
-  intended=mountToWorld(slot,auto.pos,V.basis(auto.yaw||0,auto.pitch||0,patrolSlot?auto.roll||0:0),1);
+  const banked=patrolSlot||(!leadSlot&&!flagshipSlot&&!heronSlot&&!auto.claimTrain);
+  intended=mountToWorld(slot,auto.pos,V.basis(auto.yaw||0,auto.pitch||0,banked?auto.roll||0:0),1);
  }
  // Best path ends with Go To. Capture the same axis as Dock so a
  // pilot accepting clearance on arrival is already looking into the ring.
@@ -1733,8 +1734,10 @@ function updateFlight(dt){
  const approach=gallery?cedarApproach(auto,f,intended):intercept?berthInterceptCourse(auto,f,intended):null;
  // Aim one second ahead of the moving slot. The vector to that point
  // gives both course and speed, including braking if we overtake Quill.
- const aim=leadSlot&&!viewing?V.add(intended,auto.vel):approach?.point||intended;
- const avoid=autopilotObstacle(auto,f,approach||flagshipSlot||heronSlot||auto.claimTrain||patrolSlot||leadSlot?aim:originalGoal);
+ const joining=f.autoMode==='trail'||(f.autoMode==='formation'&&!leadSlot&&!viewing);
+ if(joining)intended=safeWingSeat(intended,auto,f);
+ const aim=(leadSlot||joining)&&!viewing?V.add(intended,auto.vel):approach?.point||intended;
+ const avoid=autopilotObstacle(auto,f,approach||flagshipSlot||heronSlot||auto.claimTrain||patrolSlot||leadSlot||joining?aim:originalGoal);
  // A queued pilot is already stopped. Keep the nose on the doors
  // instead of steering toward a detour around passing traffic.
  const arriving=stationary&&auto.prisonWard&&!avoid&&dist(intended,f.pos)<24;
@@ -1813,12 +1816,45 @@ function updateFlight(dt){
    yawInput=clamp(yaw*2,-1.6,1.6);pitchInput=clamp(pitch*2,-1.6,1.6);
    desiredSpeed=clamp(V.dot(closing,frame[2]),-.2*fullDrive,610);
   }
+  else if(joining&&!avoid){
+   // Arrive beside the leader with matching velocity. Once within jet
+   // range, trim the remaining error without turning to face the slot.
+   const heading=V.basis(auto.yaw||0,auto.pitch||0,auto.roll||0);
+   const velocity=V.add(auto.vel,V.mul(V.sub(intended,f.pos),.95));
+   // Back into a nearby seat rather than swinging around twice when
+   // the leader brakes and the correction points straight aft.
+   const aft=V.dot(heading[2],velocity)<0;
+   const blend=smoothStep(clamp(aft?(d-85)/60:(d-25)/85,0,1));
+   const sight=V.mix(heading[2],V.unit(velocity),blend);
+   const [yaw,pitch]=pilotAimError(frame,sight);
+   yawInput=clamp(yaw*3,-1.8,1.8);pitchInput=clamp(pitch*3,-1.8,1.8);
+   desiredSpeed=clamp(V.dot(velocity,frame[2]),-.2*fullDrive,670);
+   if(d<110){
+    strafe=clamp(V.dot(velocity,frame[0])/67,-1,1);
+    lift=clamp(V.dot(velocity,frame[1])/64,-1,1);
+    if(d<45)berthUp=heading[1];
+   }
+  }
   else if(leadSlot)desiredSpeed=aimD*clamp(V.dot(frame[2],to)/Math.max(1,aimD),.12,1);
-  else if(f.autoMode==='formation'||f.autoMode==='trail'){desiredSpeed=V.len(auto.vel)+aimD*.7;if(aimD<15){if(f.cruise||V.len(auto.vel)<=model.speed*1.55)f.vel=V.mix(f.vel,auto.vel,Math.min(1,dt*4));const [yaw,pitch]=pilotAimError(frame,V.basis(auto.yaw,auto.pitch)[2]);yawInput=clamp(yaw*2,-1,1);pitchInput=clamp(pitch*2,-1,1);desiredSpeed=V.len(auto.vel)}}
   // At a surveyed wreck's stand-off point the ship is already in position. Debris
   // between this point and the centre of the hull can still obstruct the longer ray.
   const atWreck=auto.kind==='wreck'&&locationKnown(auto)&&d>=auto.r;
   let galleryReady=!gallery;
+  // Below the last hundred metres align with the actual mouth. Slew
+  // sideways under power instead of cutting across the threshold.
+  if((stationary||dock)&&!gallery&&!avoid&&!holding&&!outgoing&&d<110&&port&&hasFixedBerth(auto)){
+   const berth=berthFrame(auto,f);
+   if(dist(berth.exit,intended)<.1){
+    const inward=V.mul(berth.axis,-1),[yaw,pitch]=pilotAimError(frame,inward);
+    berthUp=berth.basis[1];
+    yawInput=clamp(yaw*3,-1.8,1.8);pitchInput=clamp(pitch*3,-1.8,1.8);
+    const error=V.sub(intended,f.pos);
+    desiredSpeed=clamp(V.dot(error,frame[2]),-.2*fullDrive,fullDrive);
+    strafe=clamp(V.dot(error,frame[0])/67,-1,1);
+    lift=clamp(V.dot(error,frame[1])/64,-1,1);
+    galleryReady=d<5&&f.speed<7&&V.dot(frame[2],inward)>.999&&V.dot(frame[1],berthUp)>.99;
+   }
+  }
   if(gallery&&approach?.final&&!avoid&&!awaitingBerth){
    // Point into the lock, then remove the lateral error with thrusters.
    // Crossing the clearance sphere on an outbound leg is not a landing.
@@ -1832,7 +1868,10 @@ function updateFlight(dt){
   if((gridAim||arriving&&holding)&&V.dot(frame[2],to)<.999995*aimD){
    desiredSpeed=0;f.throttle=0;f.cruise=false;f.charge=0;
   }else if(galleryReady&&stationary&&d<stop+18&&(!avoid||atWreck)){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
-  if(avoid&&!f.orbitalDetour)desiredSpeed=Math.min(desiredSpeed,f.trafficHold?0:170);
+  if(avoid&&!f.orbitalDetour){
+   const thrust=smoothStep(clamp((V.dot(frame[2],to)/Math.max(1,aimD)-.27)/.64,0,1));
+   desiredSpeed=f.trafficHold?0:Math.min(170,Math.max(desiredSpeed,Math.min(aimD,fullDrive)))*thrust;
+  }
   if(gallery&&!approach){
    // Never substitute a mountain-wide tangent when the fitted ship has
    // no clear leg. Stop thrust and give manual control back immediately.
@@ -2121,7 +2160,7 @@ function updateLocalWorld(dt,playerFrom){
   else if(e.kind==='mine'){if(e.mineSpec?.cartridge)retailMines.push(e);else updateMine(e,dt)}
   else if(e.kind==='decoy'){if(e.flareSpec)flyingFlares.push([e,e.pos.slice()]);updateCountermeasure(e,dt)}
   if(!transit&&e.special==='arch'&&!e.cedarRetreat&&range<900)collideArchRock(e);
-  if(!transit&&((e.kind==='station'&&!hasFixedBerth(e)&&range<e.r+3)||(e.kind==='planet'&&range<e.r))){let normal=range>0?V.mul(delta,1/range):[0,1,0];f.pos=V.add(e.pos,V.mul(normal,e.r+5));const impact=V.dot(f.vel,normal);if(impact<0){f.vel=V.sub(f.vel,V.mul(normal,impact*1.5));if(f.speed>35&&simTime-f.lastHit>1.4)takeHit(Math.min(18,f.speed*.07))}}
+  if(!transit&&((e.kind==='station'&&e.special==='arch'&&!hasFixedBerth(e)&&range<e.r+3)||(e.kind==='planet'&&range<e.r))){let normal=range>0?V.mul(delta,1/range):[0,1,0];f.pos=V.add(e.pos,V.mul(normal,e.r+5));const impact=V.dot(f.vel,normal);if(impact<0){f.vel=V.sub(f.vel,V.mul(normal,impact*1.5));if(f.speed>35&&simTime-f.lastHit>1.4)takeHit(Math.min(18,f.speed*.07))}}
  }
  ageNpcCruiseDisruptions(dt);
  if(step()?.kind==='hunt'&&p.system===p.mission.system)updateHunt(dt);
