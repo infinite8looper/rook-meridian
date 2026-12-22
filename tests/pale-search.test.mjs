@@ -18,7 +18,12 @@ for(const [lost,origin] of [[true,'Bellwether'],[false,'the lab']]){
   const run=search(lost);
   assert.equal(run("jobs()[0].paleSearch"),origin);
   assert.ok(run("jobs().slice(1).map(j=>j.title).join()===normal"));
-  run("doAction('job:0');finishApproach();read('rim');read('deep');reload();read('north')");
+  run("doAction('job:0')");
+  assert.equal(run("initialPortDisplay()"),'orders','launch before the listening posts spawn');
+  run("finishApproach()");
+  assert.equal(run("initialPortDisplay()"),'orders');
+  assert.equal(run("flight.portDisplay='ship';initialPortDisplay()"),'ship');
+  run("read('rim');read('deep');reload();read('north')");
   assert.ok(run("step().livePod&&obj().physicalPod&&dist(obj().pos,p.mission.fieldSurvey.sites.source)<50"));
   assert.equal(run('contactClass(obj())'),'Life sign');
   assert.ok(run("surveyReceiverHTML().includes('surveyplot:pod')&&surveyReceiverHTML().includes('Tractor pod')"));

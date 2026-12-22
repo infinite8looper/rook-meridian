@@ -209,7 +209,7 @@ function resumeReturnShortcut(){
   // Earlier slots and caption-only pilots have no audio cursor.
   s.calls.unshift(s.air);delete s.air;s.wait=0;
  }
- if(s?.squadron&&step()?.kind==='cruiserRun'){resumeStriderHelm(s);return}
+ if(s?.squadron&&(step()?.kind==='cruiserRun'||earlyGreyfinMeeting(s))){resumeStriderHelm(s);return}
  if(!s?.shortcut)return;
  if(step()?.captainMeeting&&s.moonDock){maneuver('dock',returnPorts().moon);return}
  if(step()?.kind!=='returnPatrol')return;
@@ -236,8 +236,8 @@ function shortcutRadio(s,dt){
  const key=s.calls.shift(),[speaker,line]=returnCalls[key]||passageDeskLines[key]||defenseCalls[key];
  s.air=key;s.wait=(shortcutSeconds[key]??striderSeconds[key]??defenseSeconds[key])+.3;say(line,speaker,1);radio.time=s.wait;radio.returnCue=key;
  if(key==='filed'||key==='kept')p.heardFreightReceipt=true;
- if((key==='transferFull'||key==='transferLoss')&&!p.mission.balancePaid){
-  const amount=key==='transferFull'?3000:2000;p.mission.balancePaid=amount;p.credits+=amount;
+ if(['transferFull','transferLoss','transferEscort'].includes(key)&&!p.mission.balancePaid){
+  const amount=key==='transferLoss'?2000:3000;p.mission.balancePaid=amount;p.credits+=amount;
   log('Pale Reach relief payment · '+num(amount)+' cr');notify('Relief payment · '+num(amount)+' credits');
  }
  save();
@@ -498,7 +498,7 @@ function returnReportNeedsPilot(s){
 }
 function returnOrders(){
  const s=sunwardFlight();
- if(step().kind==='cruiserRun'){
+ if(step().kind==='cruiserRun'||earlyGreyfinMeeting(s)){
   if(s.squadron){
    const greyfin=returnShip('cruiser0'),gap=greyfin?dist(flight.pos,greyfin.pos):Infinity;
    const following=greyfin&&flight.auto===greyfin.id&&flight.autoMode==='formation';
@@ -506,7 +506,8 @@ function returnOrders(){
    if(s.phase==='assembly'&&gap<=1000&&s.squadron.ward&&(s.air||s.calls.length))
     return ['Hold near Greyfin.','Ward is on Kade’s private frequency.'];
    if(s.phase==='recall'||gap<=1000)return ['Hold near Greyfin.','Listen on Strider’s private channel.'];
-   return ['Meet Greyfin beyond Copper Reach.','Objective (N) → Formation (F4) · close to 1 km'];
+   return [earlyGreyfinMeeting(s)?'Bring Greyfin to Pale Reach.':'Meet Greyfin beyond Copper Reach.',
+    following?'Closing on Greyfin · '+(gap/1000).toFixed(1)+' km.':'Objective (N) → Formation (F4) · close to 1 km'];
   }
   if(s.phase==='relief')return ['Escort Strider to Pale Reach Station.','Select CNS Greyfin · F4 holds formation'];
   return ['Meet Strider’s cruiser squadron.',s.phase==='recall'?'Monitor the private squadron channel.':'Fly to the Greyfin beyond the far side of Copper Reach.'];

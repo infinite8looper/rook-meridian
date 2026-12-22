@@ -17,9 +17,33 @@ test('the recall broadcast follows only Greyfin formation, frames the actual shi
   const h=V.dot(v,front)*Math.tan(cam.fov/2);
   return Math.abs(V.dot(v,right))+ship.r<=h*renderer.canvas.clientWidth/renderer.canvas.clientHeight&&Math.abs(V.dot(v,up))+ship.r<=h;
  };`);
- for(const [width,height] of [[390,844],[1440,900]]){
+ // The close-up is fitted to the vessel, not its spherical combat lock.
+ // Project every distinct vertex, including the full length of the mast.
+ run(`const hull=Models.ship(lead.model),frame=V.basis(lead.yaw,lead.pitch,lead.roll),points=new Map();
+ for(let i=0;i<hull.p.length;i+=3){
+  const xyz=hull.p.slice(i,i+3);
+  points.set(xyz.join(),mountToWorld(xyz,lead.pos,frame,lead.scale));
+ }
+ const bounds=progress=>{
+  s.wait=(1-progress)*(striderSeconds.recall+.3);
+  const shot=greyfinCamera(),[right,up,front]=shot.basis;
+  let left=1,top=1,bottom=0,end=0;
+  for(const vertex of points.values()){
+   const v=V.sub(vertex,shot.eye),h=V.dot(v,front)*Math.tan(shot.fov/2);
+   if(h<=0)throw Error('Camera entered Greyfin');
+   const x=.5+.5*V.dot(v,right)/h*renderer.canvas.clientHeight/renderer.canvas.clientWidth;
+   const y=.5-.5*V.dot(v,up)/h;
+   left=Math.min(x,left);top=Math.min(y,top);end=Math.max(x,end);bottom=Math.max(y,bottom);
+  }
+  return {left,top,end,bottom,width:end-left};
+ };`);
+ for(const [width,height] of [[390,844],[1440,900],[1280,720],[844,390],[568,320]]){
   run(`Object.assign(renderer.canvas,{clientWidth:${width},clientHeight:${height}});s.air='recall'`);
-  assert.ok(run('fits(lead,greyfinCamera())'));
+  for(const t of [0,.15,.3,.5,.75,.9,1]){
+   const b=run(`bounds(${t})`);
+   assert.ok(b.left>.05&&b.end<.95&&b.top>.10&&b.bottom<.8,JSON.stringify(b));
+   if(width===1280&&t===.5)assert.ok(b.width>.70&&b.width<.79&&Math.abs(b.left-.135)<.035);
+  }
   for(const key of ['query','yard'])assert.ok(run(`s.air='${key}';world.filter(e=>e.returnCruiser).every(e=>fits(e,greyfinCamera()))`));
  }
  assert.equal(run("s.air='mayday';greyfinCameraActive()"),false);

@@ -37,8 +37,17 @@ function buildStriderSquadron(){
  }
  return lead;
 }
+// Arriving at the lab early starts the battle, but Strider still has to
+// receive the distress call in person. Keep his waypoint until his wing
+// actually returns, even if Rook has already cleared the first wave.
+function earlyGreyfinMeeting(s=p?.mission?.sunwardFlight){
+ if(!s?.squadron?.stationAssault||step()?.kind!=='stationDefense')return false;
+ if(s.phase==='assembly'||s.phase==='recall')return true;
+ const d=p.mission.defense;
+ return s.phase==='relief'&&!!d?.marks?.player&&!d.flagOnScene&&!s.squadron.pilotAhead&&dist(flight.pos,defenseStation().pos)>3000;
+}
 function rememberStriderHelm(s){
- if(!s.squadron||!flight.striderHelm||p.port||mode!=='flight'||step()?.kind!=='cruiserRun')return;
+ if(!s.squadron||!flight.striderHelm||p.port||mode!=='flight'||step()?.kind!=='cruiserRun'&&!earlyGreyfinMeeting(s))return;
  const e=getE(flight.auto),name=e?.returnRole||(e===defenseStation()?'station':null);
  s.squadron.helm=name?{name,mode:flight.autoMode}:null;
 }
@@ -51,7 +60,7 @@ function resumeStriderHelm(s){
 // the helm for manual approaches and cut back as soon as control calls.
 function greyfinCameraActive(){
  const s=p?.mission?.sunwardFlight;
- if(!s?.squadron||s.phase!=='recall'||s.squadron.skipRecall||step()?.kind!=='cruiserRun')return false;
+ if(!s?.squadron||s.phase!=='recall'||s.squadron.skipRecall||step()?.kind!=='cruiserRun'&&!earlyGreyfinMeeting(s))return false;
  if(!['recall','query','yard'].includes(s.air)||flight.autoMode!=='formation')return false;
  const lead=getE(flight.auto);
  return lead?.returnRole==='cruiser0'&&!lead.dead&&dist(flight.pos,lead.pos)<1000;
@@ -62,12 +71,32 @@ function greyfinCamera(){
  const duration=key=>striderSeconds[key]+.3;
  if(s.air==='recall'){
   const t=smoothStep(clamp(1-s.wait/duration('recall'),0,1));
-  return frameFlightGroup(lookAt(fromHull([100+27*t,38-17*t,115-85*t]),lead.pos,.78,basis[1]),[lead]);
+  // Track aft along the gun deck. The 43 m lock sphere is much taller
+  // than the hull. Compose for the actual mast, bow and keel instead,
+  // keeping the brass lock above the subtitle and both ends in frame.
+  const aspect=renderer.canvas.clientWidth/renderer.canvas.clientHeight||16/9;
+  const lens=2*Math.atan(Math.tan(.395)*Math.max(1,16/9/aspect));
+  return {...lookAt(fromHull([48+14*t,15,54-24*t]),fromHull([0,1.2,4.8]),lens,basis[1]),greyfin:true};
  }
  const remaining=s.wait+(s.air==='query'?duration('yard'):0);
  const t=smoothStep(clamp(1-remaining/(duration('query')+duration('yard')),0,1));
  const ships=[lead,returnShip('cruiser1'),returnShip('cruiser2')].filter(Boolean);
- return frameFlightGroup(lookAt(fromHull([-315+90*t,150,195+52*t]),fromHull([0,0,-143]),.87,basis[1]),ships);
+ return {...frameFlightGroup(lookAt(fromHull([-315+90*t,150,195+52*t]),fromHull([0,0,-143]),.87,basis[1]),ships),greyfin:true};
+}
+function greyfinRelayLight(linear){
+ // Both private-channel cameras use the same exposure. Lock the key
+ // to the muster bearing so it never follows the moving camera.
+ const axes=V.basis(striderYaw,0);
+ const ray=(dir,rgb)=>({axis:V.unit(mountToWorld(dir,[0,0,0],axes,1)),rgb});
+ const lamps={ambient:[.065,.082,.122],rays:[
+  ray([.19,.77,.61],[1.96,1.22,.68]),
+  ray([.81,.26,-.55],[.17,.21,.30])
+ ]};
+ if(!linear){
+  lamps.ambient=lamps.ambient.map(Math.sqrt);
+  for(const r of lamps.rays)r.rgb=r.rgb.map(v=>Math.sqrt(v)*.74);
+ }
+ return {sample:()=>lamps};
 }
 function striderResponse(s){
  const calls=s.lost.some(role=>role.startsWith('cruiser'))?[]:['status'];

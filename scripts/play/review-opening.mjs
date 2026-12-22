@@ -140,6 +140,20 @@ async function captureCopper(){
   if(!step().captainMeeting)throw Error('Missing landing clearance');
   dockAt(moon);stationPage('concourse')`);
  await capture(captain,'stridertable','Copper Reach · Meet Strider','Compare your three patrol clocks with Strider’s story. Ask about the shoes, then decide how to answer his offer.',"atCaptainTable()&&p.greyfinTrace.readings.includes('−11:00')&&assignmentText().includes('Meet the cruiser captain')");
+ // Advance that same rehearsal through the actual meeting and autopilot.
+ // Capture before the close pass, so the player can see the entire pan.
+ captain(`captainAction('open');captainAction('next');captainAction('next');
+  captainAction('clock-'+p.greyfinTrace.readings.indexOf('−11:00'));
+  for(let i=0;i<3;i++)captainAction('next');
+  captainAction('attach');captainAction('next');captainAction('duty');
+  for(let i=0;i<4;i++)captainAction('next');
+  launch();finishApproach();missionTarget();pilotCommand('wing');
+  for(let i=0;i<2800&&sunwardFlight().air!=='privateChannel';i++)updateFlight(.05)`);
+ await capture(captain,'greyfin','Greyfin · Private channel','Resume in formation for Strider’s recall. Watch the bridge and the two sister ships. Stay on the wing for the distress call.',
+  "step().kind==='cruiserRun'&&sunwardFlight().phase==='recall'&&flight.auto===returnShip('cruiser0').id&&p.greyfinTrace.signed&&p.greyfinRecord==='scan'",['pause']);
+ captain(`for(let i=0;i<2800&&sunwardFlight().air!=='impact';i++)updateFlight(.05)`);
+ await capture(captain,'palerelief','Greyfin · Relief column','Resume on Greyfin’s wing. On arrival select an attacker, track it and fire. Protect Kade and the flagship. Ask for a berth when the channel clears.',
+  "step().kind==='cruiserRun'&&sunwardFlight().phase==='relief'&&flight.auto===returnShip('cruiser0').id&&sunwardFlight().squadron.ice",['pause']);
 }
 
 async function preparePilots(){

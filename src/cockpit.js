@@ -673,6 +673,9 @@ function initialPortDisplay(){
  // Keep the first set of flying instructions in view even when the deck
  // mounts on the launch animation, before Ward's fighter has spawned.
  if(flight.portDisplay)return flight.portDisplay;
+ // Listening posts, scans and the rescue cradle share the Orders control.
+ // The deck mounts during launch, before buildFieldSurvey creates the sites.
+ if(p?.mission&&(p.mission.fieldSurvey||step()?.kind==='fieldSurvey'))return 'orders';
  const firstChapter=p?.mission?.source==='story'&&p.mission.index===0;
  const interval=(p?.chapter===1||p?.chapter===2)&&currentStoryWork()?.target!=null&&(!p.mission||p.mission.source==='job');
  const investigation=p?.slot==='classic'&&p.mission?.source==='story'&&[1,2].includes(p.mission.index);

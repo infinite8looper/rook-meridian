@@ -66,3 +66,16 @@ test('the nearest hostile key can interrupt the bomber lock to cover Greyfin wit
  run('clearDefenseTorpedo(round)');
  assert.equal(run('target()===bomber'),true);
 });
+
+test('after the bomber pass N still finds each remaining fighter without restoring the entire tactical overlay',()=>{
+ const run=fleet();
+ run(`go(2700,2900);hurt(defenseVessel('gunboat1'),1e6);wait(62);
+ for(const e of defenseHostiles())if(e.bombRun||e.gunboat)hurt(e,1e6);
+ const escorts=()=>defenseHostiles().filter(e=>!e.bombRun&&!e.gunboat);
+ reload();missionTarget()`);
+ assert.ok(run("target()===obj()&&escorts().includes(obj())&&!escorts().some(paleBattleMarked)"));
+ assert.match(run("defenseOrders().join(' ')"),/fighters.*Objective.*Track/);
+ run("while(escorts().length>1){if(!escorts().includes(obj()))throw Error('lost the next fighter');hurt(obj(),1e6)}");
+ assert.match(run("defenseOrders()[0]"),/remaining fighter\./);
+ assert.ok(run("obj()===escorts()[0]"));
+});
