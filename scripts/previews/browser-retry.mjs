@@ -1,6 +1,9 @@
 // Setup can include a full flight, geometry uploads and two complete draws.
 // On hosted software WebGL it can cost more than a single video frame.
 export function captureDeadline(scene,take,stage){
+ // Chrome can finish submitting the motor pool before the software GPU
+ // has drawn both pilots. Reading that frame can take as long as setup.
+ if(scene?.recruit&&stage==='still readback')return 300000;
  return take||scene?.nativePixels||scene?.motion||stage?.startsWith('prepare ')?300000:90000;
 }
 
