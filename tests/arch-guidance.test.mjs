@@ -89,6 +89,18 @@ test('the ore lift, patrol recall and formation controls follow the live objecti
  assert.ok(run("flight.auto===leader.id&&flight.autoMode==='formation'"));
  run("leader.pos=V.add(flight.pos,[2100,0,0]);updateSilverBattle(s,.1)");
  assert.ok(run("archActors('advance').includes(obj())&&brief().includes('Stay within 3 km')"));
+ run("leader.pos=V.add(flight.pos,[22,0,0])");
+ assert.match(run('brief()'),/22 m to Onda/);
+});
+
+test('distant Cedar batteries stay on sensors but resolve separately on the HUD only on lock, orders or approach',()=>{
+ const run=archPilot(2);
+ run(`const feed=expeditionShip('feed0'),guard=expeditionShip('capital');
+  flight.pos=V.add(archPort().pos,[0,0,21000]);`);
+ assert.ok(run('[feed,guard].every(e=>sensorVisible(e)&&distantCedarGuard(e,false)&&!distantCedarGuard(e,true))'));
+ assert.ok(run('!distantCedarGuard(archPort(),false)&&!distantCedarGuard(expeditionShip("onda"),false)'));
+ run('flight.pos=V.add(feed.pos,[0,0,1200])');
+ assert.ok(run('!distantCedarGuard(feed,false)'));
 });
 
 test('the recorder offers the actual lift and regroup saves without nesting or charging recovery',()=>{
@@ -232,4 +244,57 @@ test('gallery helm threads the arch and lines up facing inward before requesting
  assert.ok(run("dist(flight.pos,frame.exit)<2&&V.dot(flight.direction[2],frame.axis)<-.9999"));
  run("for(let i=0;i<300&&mode==='approach';i++)approachFrame(.05)");
  assert.ok(run("mode==='station'&&p.port===port.name&&p.mission.step===3&&archRoom()==='chamber'"));
+});
+
+test('the Silver Spire count stays in the forward view at the exit and leaves the helm live',()=>{
+ const run=archPilot(1);
+ run(`s.phase='open';r.marked=true;
+  expeditionShip('onda').pos=V.add(hole.pos,[0,100,0]);
+  flight.pos=V.add(hole.pos,[0,0,90]);selectExpedition();interact(hole,true);
+  advanceUntil(()=>!transit,60);
+  const exitPoint=flight.pos.slice(),formation=()=>[expeditionShip('onda'),...archActors('first')];
+  const facing=e=>V.dot(flight.direction[2],V.unit(V.sub(e.pos,flight.pos)));
+  const onCourse=e=>V.dot(V.basis(e.yaw,e.pitch,e.roll)[2],V.unit(V.sub(laneRoutePort('Ryuku Base').pos,e.pos)));
+  advanceUntil(()=>false,4)`);
+ assert.ok(run("p.system==='Tohoku'&&flight.speed<1&&dist(exitPoint,flight.pos)<35"));
+ assert.ok(run("formation().length===4&&formation().every(e=>facing(e)>.85&&onCourse(e)>.999)"));
+ run("const before=formation().map(e=>e.pos.slice());flight.throttle=.7;resume()");
+ assert.ok(run("flight.throttle===.7&&formation().every((e,i)=>dist(e.pos,before[i])<.001)"));
+ run("advanceUntil(()=>!expeditionState().silverFlight.receiving,4)");
+ assert.ok(run("!expeditionState().silverFlight.receiving&&flight.speed>50&&!expeditionState().silverFlight.marked"));
+ assert.ok(run("formation().every((e,i)=>dist(e.pos,before[i])<10)"));
+});
+
+test('the waiting flights clear the ore lift, then climb into separate seats on departure',()=>{
+ const run=archPilot(2);
+ run(`const lift=laneRoutePort('Ryuku Base'),watch=s.silverFlight;
+   // Stopped at the end of the actual Go To leg from the aperture.
+   Object.assign(flight,{pos:V.add(lift.pos,[3,2,-219]),yaw:0,pitch:0,roll:0,direction:V.basis(),speed:0,throttle:0,vel:[0,0,0]});
+   const relief=expeditionShips().filter(e=>e.silverWing!=null);
+   watch.heard.push('silverBearing','silverChart');updateSilverApproach(s,.1);
+   let crossings=0,spacing=Infinity;
+   const surveyDeparture=()=>{
+    const prev=relief.map(e=>e.pos.slice());
+    updateFlight(1/30);
+    for(const [i,e] of relief.entries()){
+     const d=V.sub(e.pos,prev[i]);
+     if(V.len(d)>.001&&dist(prev[i],lift.pos)<250&&berthSurface(lift,prev[i],V.unit(d),V.len(d)))crossings++;
+     for(const other of relief)if(other!==e)spacing=Math.min(spacing,dist(e.pos,other.pos));
+    }
+   }`);
+ assert.ok(run("s.phase==='approach'&&relief.length===7&&relief.every(e=>e.pos[1]<lift.pos[1]-215&&dist(e.pos,silverOpenings[2].pos)<480)"));
+ run("tapHelm();tapHelm();for(let i=0;i<30*18;i++)surveyDeparture()");
+ assert.equal(run('crossings'),0);
+ assert.ok(run("watch.launched&&spacing>35&&relief.every(e=>e.slotLeader==='pilot')"),run('spacing'));
+});
+
+test('Silver reserves do not merge with the seven original relief ships',()=>{
+ const run=archPilot(2);
+ run(`const watch=s.silverFlight;
+  s.phase='patrol';watch.joined=true;watch.battle.hold=[0,0,0];buildSilverReserves();
+  const leader=expeditionShip('onda'),crews=expeditionShips().filter(e=>e.silverWing!=null||e.expeditionRole.startsWith('reserve'));
+  leader.pos=[0,0,0];leader.vel=[0,0,0];
+  crews.forEach((e,i)=>e.pos=[0,50*i,200]);
+  for(let i=0;i<400;i++)for(const e of crews)moveSilverBattleShip(e,s,1/30)`);
+ assert.ok(run('crews.length===11&&crews.every(e=>e.slotLeader===leader.id&&crews.every(other=>other===e||dist(other.pos,e.pos)>65))'));
 });

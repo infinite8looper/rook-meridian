@@ -98,6 +98,13 @@ test('only the authored academy entry can queue the relay clearance',()=>{
  run('request(end);request(interior)');assert.ok(run('!heldDockOrder()&&!transit'));
  run('request(entry);request(end);request(interior)');assert.ok(run('heldDockOrder()?.target===entry&&!transit'));
  run('request(entry)');assert.ok(run('!heldDockOrder()&&!transit'));
+ // A pilot alongside the ring can queue clearance without entering
+ // the capture line. Releasing the hold still requires an axial approach.
+ run('request(entry)');
+ assert.ok(run('heldDockOrder()?.target===entry&&flight.auto==null&&!transit'));
+ run(`const watch=escapeState();watch.age=3;
+  escapeShip('kade').pos=slateSurveyPoint(-34904,0,29594);updateAcademyRun(watch,.1)`);
+ assert.ok(run("!heldDockOrder()&&watch.academyRun.open&&!transit&&flight.auto===entry.id&&flight.autoMode==='dock'"));
 });
 
 test('changing the helm at Forge prevents Otto’s later arrival from launching the pilot',()=>{

@@ -8,6 +8,12 @@ Run `uv run --with playwright python scripts/play/spire-hold.py SITE PILOT.json 
 * Check the caption and ticket on desktop and at 667 × 375 with touch. Compare the closed case, velvet, ticket, decision and later coat board to the spoken cues. Read the back, reload, then send the code on one run and lend the original on the other. Check for clipping and early disclosure of the signature. A named recording checks the selected clip. Listen separately for performance and emphasis.
 * Reload the pilot at the bench. The original is either still with Rook or already with Hasumi. Check the notebook and the actual survivor list. Use `tests/heron-slip.test.mjs` to exercise the other witness and a one-survivor outcome.
 
+## The chart and Silver Spire
+
+Run `uv run --with playwright python scripts/play/onda-chart.py SITE PILOTS OUT` against a local game build and the two earned rank-16 saves. PILOTS contains land-4.json for the anonymous code and lend/land-4.json for the signed original. Use an empty private output directory. The script checks the dialogue, recorded speech start, deferred meeting, both ends of the paper, copy, reload, departure and flat station notebook entry. Inspect opening.jpg, passage.jpg, filed.jpg and notebook.jpg on each device. Check the transition to the bar in lend/returnChart.jpg.
+
+Use [the flight pilots](UNIVERSITY.md#ondas-chart-and-the-flight-to-silent-arch) to check the Onda mark, queued release, three pilots and Onda on arrival, the inbound bank, the relief crews and the patrol. Try manual thrust as well as a hands-off arrival. Run `node scripts/audit-mesh-culling.mjs --only Landmarks.silver` and `node --test tests/silver-lift.test.mjs tests/arch-guidance.test.mjs`. Re-record the five views with `node scripts/render-previews.mjs --only arch-reoffer,arch-yard-channel,silver-ore-lift,silver-lift-desk,silver-cloud-intercept --output OUT` and an absolute ROOK_CAPTURE_BUILD path to a fresh build. Inspect the steelwork, paper, display labels and lights against [the studies](reference/onda-chart/guide.json).
+
 ## Opening, first orders and service door
 
 Select the highlighted start in [the temporary pilot list](http://127.0.0.1:8942/carrier-678/review-starts.html?start=nightdesk), revision `b74d5b9bb2075e29`. The local build keeps the pilot in memory. Refresh for another take. For a full opening, choose The Hollow Choir on a fresh profile. Regenerate all 138 starts with the [rehearsal script](../CONTRIBUTING.md#rehearse-an-opening-or-workshop-scene). See the [continuity audit](CAMPAIGN-CONTINUITY.md).

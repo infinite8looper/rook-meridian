@@ -2303,39 +2303,67 @@
     return m;
   }
   function silverOutcrop(){
-    const m=mesh(),rings=[],segments=56,layers=22;
-    // The ore hall sits on a slate overhang with its fractured tip exposed below the lift.
+    // One closed rock for rendering and contact. Work the exposed beds
+    // across the entire outcrop, including across the UV seam. Every
+    // elevation has the same chipped lip and dark recess on each visit.
+    const m=mesh(),rings=[],segments=168,layers=72,rng=grow(57821);
+    m.materialScale=.75;
     for(let j=0;j<=layers;j++){
-      const h=j/layers,ring=[],lat=(.035+h*.93)*Math.PI;
+      const h=j/layers,row=[];
       for(let i=0;i<segments;i++){
-        const a=TAU*i/segments;
-        const fault=1+.14*Math.sin(3*a+h*2.3)+.075*Math.cos(7*a-h*5)+.035*Math.sin(17*a+h*9);
+        const a=TAU*(i+.45*(rng()-.5))/segments;
+        const v=h+(j&&j<layers?.42*(rng()-.5)/layers:0),lat=(.035+v*.93)*Math.PI;
+        const fault=1+.14*Math.sin(3*a+v*2.3)+.075*Math.cos(7*a-v*5)+.035*Math.sin(17*a+v*9);
         const band=Math.sin(lat)**.73*fault;
-        // A quarried face below the mill leaves the full hoist run open.
-        const z=20+27*h+80*band*Math.sin(a);
-        const cut=-36-.65*Math.max(0,Math.abs(z-20)-24)-.85*Math.sin(3*i+j);
-        ring.push([Math.max(cut,13+40*h+106*band*Math.cos(a)),26-222*h+4*band*Math.sin(5*a),z]);
+        const y=26-222*v+4*band*Math.sin(5*a),x=13+40*v+106*band*Math.cos(a),z=20+27*v+80*band*Math.sin(a);
+        const vein=y*.24+.087*x-.066*z+.87*Math.sin(11*a+v*14);
+        const lip=Math.tanh(3*Math.sin(vein)),split=Math.max(0,Math.cos(a*22+v*13+Math.sin(a*6+v*11)))**6;
+        const relief=(3.8*lip+1.7*Math.cos(vein*2.3+3*a)-6.5*split+3.7*(rng()-.5))*band;
+        const depth=z+relief*Math.sin(a);
+        // Leave the swept cage and the transfer deck cut out of the basalt.
+        // Clip each ray toward the core, never sideways across the
+        // adjoining ray. Sideways clipping can invert the quarried lip.
+        const cx=13+40*v,cz=20+27*v,dx=x+relief*Math.cos(a)-cx,dz=depth-cz;
+        const lipX=-34.5-2.1*rng();
+        const cut=t=>lipX-.65*Math.max(0,Math.abs(cz+t*dz-20)-24);
+        let t=1;
+        if(cx+dx<cut(1)){
+          let high=1;t=0;
+          for(let k=0;k<12;k++){
+            const mid=(high+t)*.5;
+            if(cx+dx*mid<cut(mid))high=mid;else t=mid;
+          }
+        }
+        const point=[cx+t*dx,y,cz+t*dz];
+        const ore=Math.cos(vein*.51+.38*split)>.91&&lip>.1;
+        const stone=ore?'#d48651':lip>.22?'#a3b8c8':'#56677c';
+        const light=(.76+.19*lip-.28*split+.16*rng())*(y<-120?.76:1);
+        row.push({point,tone:shade(stone,light)});
       }
-      rings.push(ring);
+      rings.push(row);
     }
-    for(let j=1;j<rings.length;j++){
-      for(let i=0;i<segments;i++){
-        const next=(i+1)%segments,a=rings[j-1][i],b=rings[j][i];
-        const seam=.5+.5*Math.cos(.15*b[1]+.055*b[0]+.7*Math.sin(.055*b[2]));
-        quad(m,a,rings[j-1][next],rings[j][next],b,shade('#8b9a9a',.69+.25*seam+.08*Math.cos(17*i+j*.9)),0,[25,-80,50]);
-      }
+    function face(a,b,c){
+      // Keep fractured normals. A shared sediment colour ties the facets
+      // together while grazing light picks out each shear plane.
+      // Use increasing longitude then descending latitude. Testing
+      // against the centre would invert the far wall of a recess.
+      tri(m,a.point,b.point,c.point,scale(add(add(a.tone,b.tone),c.tone),1/3));
     }
-    const sums=new Map(),keys=[];
-    for(let i=0;i<m.p.length;i+=3){
-      const k=m.p.slice(i,i+3).join(',');keys.push(k);sums.set(k,add(sums.get(k)||[0,0,0],m.n.slice(i,i+3)));
+    for(let j=1;j<rings.length;j++)for(let i=0;i<segments;i++){
+      const k=(i+1)%segments,a=rings[j-1][i],b=rings[j-1][k],c=rings[j][k],d=rings[j][i];
+      const ac=sub(a.point,c.point),bd=sub(b.point,d.point);
+      if(dot(ac,ac)<dot(bd,bd)){face(a,b,c);face(a,c,d)}
+      else{face(a,b,d);face(b,c,d)}
     }
-    for(let i=0;i<keys.length;i++){
-      const j=i*3,[x,y,z]=m.p.slice(j,j+3),n=unit(add(unit(sums.get(keys[i])),scale(m.n.slice(j,j+3),.16)));
-      const bed=Math.sin(y*.13+x*.034+Math.sin(z*.066)),seam=Math.max(0,bed)**6;
-      const tone=shade('#92a5a6',.75+.12*bed+.09*seam);
-      for(let k=0;k<3;k++){m.n[j+k]=n[k];m.c[j+k]=tone[k]}
+    for(const row of [rings[0],rings.at(-1)]){
+      const center={point:mean(row.map(q=>q.point)),tone:rgb('#697889')};
+      row.forEach((q,i)=>{
+        const next=row[(i+1)%segments];
+        if(row===rings[0])face(center,next,q);
+        else face(center,q,next);
+      });
     }
-    cap(m,rings[0],steel,0,[20,0,20]);cap(m,rings.at(-1),steel,0,[40,-185,50]);return m;
+    return m;
   }
   function silverLiftWorks(){
     const m=mesh(),siding='#a9ac94',paint='#a35738',iron='#393332',brass='#bf9164';
@@ -2412,6 +2440,103 @@
     box(m,[-61,53,90],[20,16,1],siding);
     for(const x of [-70,-52])for(const z of [78,89])post([x,45,z],[x,62,z],.55,titanium);
     post([31,43,20],[31,70,20],.8);tube(m,[31,70,20],[31,72,20],1,1,amber,8,.8);
+    // Rail access is on the two outer faces. Working lights are on the
+    // steel itself so the dispatch clerk still sees the moving car.
+    for(const side of [-1,1]){
+      const x=-59+19*side;
+      for(let y=-82;y<99;y+=18){
+        for(const z of [9,31]){
+          box(m,[x,y+2,z],[4.1,2.4,4.1],iron);
+          box(m,[x,y+2,z],[4.23,.47,4.23],brass);
+          for(const dx of [-1,1])box(m,[x+1.25*dx,y+2.7,z+2.1],[.42,.42,.26],titanium);
+          box(m,[x,y+1.3,z+2.22],[1.55,.61,.39],'#ff8215',.85);
+        }
+        // Cable trays, stringers, guard posts and service steps.
+        const sx=x+side*3.5;
+        box(m,[sx,y,20],[4.8,.65,26],iron);
+        for(const z of [9,15,21,27,32])post([sx+side*2,y,z],[sx+side*2,y+2.9,z],.17,brass,5);
+        box(m,[sx+side*2,y+2.9,20],[.4,.34,25],brass);
+        for(const z of [16,24])box(m,[sx,y-.45,z],[2.2,.4,2.1],'#ffd791',1.3);
+        if(y===98)continue;
+        for(const z of [9,31]){
+          const u=x-side*2.7;
+          post([u,y,z],[u,y+18,z],.29,steel,6);
+          post([u-side*.71,y,z],[u-side*.71,y+18,z],.25,brass,6);
+        }
+        for(let s=0;s<9;s++)box(m,[sx,y+1.2+s*2,12],[2.1,.28,.37],titanium);
+        for(const dx of [-1,1])box(m,[sx+dx,y+9,12],[.22,18,.24],iron);
+      }
+    }
+    // Mark every exposed roof corner and the far end of the catwalk.
+    // The same coordinates feed the pulsing lights in visitSilverSpire.
+    for(const [x,y,z] of silverBeaconSites){
+      post([x,y-4,z],[x,y-.45,z],.25,iron);
+      box(m,[x,y-.75,z],[1.3,.4,1.3],charcoal);
+      post([x,y-.5,z],[x,y+.45,z],.48,'#ff3926');
+    }
+    // Amber office slit above the shaft. The lower booth remains open
+    // on the shaft side. It houses the player's desk camera.
+    for(let i=0;i<6;i++){
+      const x=-68.5+3*i;
+      box(m,[x,55,90.6],[2.96,6.8,.7],charcoal);
+      box(m,[x,55,91],[2.52,5.7,.37],i===2?ice:'#ffb251',i===4?.22:.66);
+      box(m,[x,56.2,91.3],[2.8,.36,.22],iron);
+    }
+    for(const [x,y,z,w] of [[-38,45,86.6,64],[-59,101,37.6,46],[-61,62,91.1,21],[-59,-85,33.6,44]]){
+      const n=Math.floor(w/2);
+      box(m,[x,y,z],[w,1.96,.36],charcoal);
+      for(let j=0;j<n;j+=2){
+        const l=x-w/2+j*2;
+        quad(m,[l,y-1,z+.21],[l+1.76,y-1,z+.21],[l+3.2,y+1,z+.21],[l+1.44,y+1,z+.21],'#ffb735',.26);
+      }
+      for(let k=-1;k<=1;k++){
+        box(m,[x+k*w*.4,y-1.5,z-1],[4,.9,2.6],iron);
+        box(m,[x+k*w*.4,y-1.8,z+.36],[2.45,.61,.27],'#ff992e',.92);
+      }
+    }
+    // Ore transfer bench: the gallery enters the vein behind the
+    // loading doors. Its brackets disappear into the exposed bedrock.
+    box(m,[1,-40,109],[93,2.5,23],steel);
+    box(m,[1,-38.55,109],[93,.36,23],iron);
+    box(m,[1,-40,120.5],[94,2.4,.8],paint);
+    for(const x of [-41,-23,-5,13,31,44]){
+      post([x,-40,118],[x,-67,72],1.3,steel);
+      post([x,-40,116],[x,-46,83],.74,titanium);
+      box(m,[x,-40,121],[3,.56,.4],'#f99a34',.63);
+      for(const dx of [-3,3])post([x+dx,-38.5,119],[x+dx,-35.8,119],.14,brass,5);
+      box(m,[x,-35.9,119],[6.4,.24,.29],brass);
+    }
+    box(m,[1,-30.8,91],[24,15.5,32],charcoal);
+    for(const x of [-10,12]){
+      box(m,[x,-30.8,106],[2.4,15.1,3.8],paint);
+      box(m,[x,-31,108],[.7,12,.32],titanium);
+      box(m,[x,-26,108.6],[1.4,1.05,.85],'#ff8423',.97);
+    }
+    box(m,[1,-31.1,107.15],[19,14,.4],'#101522');
+    for(let k=0;k<7;k++)box(m,[1,-36.2+k*1.68,107.43],[17.6,1.4,.28],iron);
+    for(const x of [-7.6,1,9.6])box(m,[x,-31.4,107.65],[.47,12.5,.38],steel);
+    box(m,[1,-23.4,106],[25,1.5,7],steel);
+    for(let j=0;j<6;j++)box(m,[-24+10*j,-38.28,115],[5,.17,.44],'#e9bc71');
+    // Luffing davit, head sheave, fall and a sling over the pallet.
+    for(const x of [-35,34]){
+      const inboard=Math.sign(x);
+      post([x,-38.4,110],[x,-35,110],3.4,iron,16);
+      post([x,-35,110],[x,-33.9,110],2.9,paint,14);
+      for(const z of [109,111]){
+        post([x,-34.1,z],[x,-18,z],.74,brass);
+        post([x,-34,z],[x-10*inboard,-22,z],.81,paint);
+        post([x,-18,z],[x-10*inboard,-22,z],.17,steel);
+      }
+      const hook=x-10*inboard;
+      post([hook,-22,108.6],[hook,-22,111.4],1.23,iron,12);
+      post([hook,-23,110],[hook,-31.8,110],.11,titanium,5);
+      box(m,[hook,-36,110],[7.4,4.6,5],paint);
+      for(const dx of [-3,3]){
+        box(m,[hook+dx,-36,110],[.6,4.9,5.2],charcoal);
+        post([hook,-31.8,110],[hook+dx,-33.65,110],.14,titanium,5);
+      }
+      box(m,[x,-17.5,110],[1.3,1,2.7],'#ff7a24',.85);
+    }
     return m;
   }
   function silverLiftCar(){

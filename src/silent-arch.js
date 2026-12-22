@@ -55,9 +55,17 @@ function silverLiftHeight(t){
  const travel=phase<6?0:phase<42?smoothStep((phase-6)/36):phase<48?1:1-smoothStep((phase-48)/36);
  return p.mission?.expeditionState?.silverFlight?.liftHeight??(-73+162*travel);
 }
+const silverBeaconSites=[[-70,67,90],[-52,67,90],[-80,107,36],[-38,107,36],[-80,107,8],[-38,107,8]];
 function visitSilverSpire(port,r,basis,t=worldClock){
  r.mesh('silver-outcrop',Landmarks.silverOutcrop,port.pos,1,basis,16);
  r.mesh('silver-lift-works',Landmarks.silverLiftWorks,port.pos,1,basis,17);
+ if(r.glow){
+  const flash=Math.max(0,Math.cos(t*3.4))**8;
+  for(const site of silverBeaconSites)r.glow(mountToWorld(site,port.pos,basis,1),'#ff3824',1.3+flash*3.4);
+  for(const x of [-10,12])r.glow(mountToWorld([x,-26,109.3],port.pos,basis,1),'#ff9a37',4);
+  for(const x of [-78,-40])for(let y=-81;y<=99;y+=18)
+   r.glow(mountToWorld([x,y,33.45],port.pos,basis,1),'#ffb95f',1.9);
+ }
  const height=silverLiftHeight(t);
  r.mesh('silver-ore-lift',Landmarks.silverLiftCar,mountToWorld([-59,height,20],port.pos,basis,1),1,basis,9);
 }
@@ -191,16 +199,42 @@ function silverRollCard(entry){
   (roll.length>5?'<div><b>Later calls · Rook’s hand</b><ol start="6">'+lines(roll.slice(5))+'</ol></div>':'')+'</div>'+
   (wire?'<div class="lift-reply" tabindex="-1"><b>Yae Morita · First launch back</b><p>'+esc(wire)+'</p></div>':'')+'</article></details>';
 }
+// Keep the arriving flight inside the cleared pocket around the hole,
+// in view for the count. Throttle is released once, never on Continue.
+const silverArrivalSlots={onda:[25,26,138],first0:[-48,17,184],first1:[89,0,197],first2:[-108,-22,209]};
+function stageSilverArrival(s){
+ const r=s.silverFlight,hole=archPortal();
+ if(s.ships.onda||r.receiving||r.marked||!hole||dist(flight.pos,hole.pos)>300)return;
+ const lift=laneRoutePort('Ryuku Base');
+ if(!lift)return;
+ flight.throttle=0;
+ r.receiving=flight.pos.slice();
+ for(const [role,slot] of Object.entries(silverArrivalSlots)){
+  const e=expeditionShip(role);if(!e)continue;
+  e.pos=mountToWorld(slot,flight.pos,flight.direction,1);
+  const to=V.sub(lift.pos,e.pos);
+  Object.assign(e,{yaw:Math.atan2(to[0],to[2]),pitch:Math.atan2(to[1],Math.hypot(to[0],to[2])),roll:0,vel:[0,0,0],thrust:0});
+ }
+}
+const silverOverflight={onda:[75,155,95],first0:[-105,175,-130],first1:[140,200,-178],first2:[-175,225,-226]};
+// The idle formations are below the lowest point of the mine, still
+// inside the surveyed clearing. Line up on Cedar in the order they'll
+// occupy ahead of (relief) and behind (lift) the departing pilot.
+const silverStandby=[[-70,-245,85],[93,-245,117],[-116,-245,150],
+ [138,-250,-181],[-162,-250,-213],[185,-250,-244],[-208,-250,-276]];
 function buildSilverFlights(s){
  const run=s.silverFlight;
  copySilverRoll(s);
  for(let i=0;i<3;i++)archActor('first'+i,silverCrew['first'+i].join(' · '),11,V.add([-58829,0,17086],[(i-1)*85,i*30,-i*110]),345,{passSlot:i});
- for(let i=0;i<7;i++){
+ const lift=laneRoutePort('Ryuku Base').pos,aim=V.sub(archSites().gallery,lift);
+ const yaw=Math.atan2(aim[0],aim[2]),heading=V.basis(yaw);
+ for(let i=0;i<silverStandby.length;i++){
   const group=i<3?0:1,slot=i<3?i:i-3,role=(group?'lift':'relief')+slot;
-  const anchor=[-52440,group?-100:-300,7378],pos=V.add(anchor,[slot%2?75:-75,slot*20+8,-slot*87]);
+  const pos=mountToWorld(silverStandby[i],lift,heading,1);
   const title=silverCrew[role].join(' · ');
-  archActor(role,title,i===0?44:11,pos,310,{silverWing:i,passSlot:i,gunIndex:6,...(i===0?{hullIndex:U.ships.findIndex(h=>h.model===44)}:{})});
+  archActor(role,title,i===0?44:11,pos,310,{silverWing:i,passSlot:i,yaw,gunIndex:6,...(i===0?{hullIndex:U.ships.findIndex(h=>h.model===44)}:{})});
  }
+ stageSilverArrival(s);
  if(run.battle?.reserves)buildSilverReserves();
  for(let i=0;i<silverPatrolSites.length;i++)buildSilverPatrol(s,i);
 }
@@ -210,9 +244,30 @@ function silverContactHostile(e){
 }
 function moveSilverShip(e,s,dt){
  const run=s.silverFlight;
+ if(run.receiving&&silverArrivalSlots[e.expeditionRole]){
+  // Let a pilot who flies on ahead take the wing along immediately.
+  if(!run.marked&&dist(flight.pos,run.receiving)<90){e.thrust=0;return true}
+  delete run.receiving;
+  for(const role of Object.keys(silverArrivalSlots)){const pilot=expeditionShip(role);if(pilot)delete pilot.thrust}
+ }
  if(e.cedarDefense)return moveCedarDefender(e,s,dt);
  if(run.battle&&moveSilverBattleShip(e,s,dt))return true;
- if(e.silverWing!=null&&!run.joined){e.vel=[0,0,0];return true}
+ // Keep the inbound pilots above the ore machinery as Rook passes
+ // over it and banks back toward the berth. Preserve world up in a turn.
+ const seat=silverOverflight[e.expeditionRole];
+ if(seat&&(s.phase==='refuge'||s.phase==='approach')&&dist(flight.pos,archSites().refuge)<1200&&!archVictim(e)){
+  const offset=mountToWorld(seat,[0,0,0],V.basis(flight.yaw),1);
+  offset[1]+=Math.max(0,archSites().refuge[1]-flight.pos[1]);
+  followWingSlot(e,dt,flight.direction.map(axis=>V.dot(axis,offset)));return true;
+ }
+ if(e.silverWing!=null&&!run.launched){
+  // The pilot turns over the berth while the crews answer the desk.
+  // Wait until even the trailing seats can climb past the overhang.
+  if(!run.joined||s.phase==='approach'&&dist(flight.pos,archSites().refuge)<740){
+   e.vel=[0,0,0];return true;
+  }
+  run.launched=true;
+ }
  if(e.silverPatrol==null)return false;
  const patrol=run.patrols[e.silverPatrol];
  if(patrol.leaving!=null){steerPatrol(e,V.add(e.pos,[500,70,500]),245,dt);return true}
@@ -306,7 +361,8 @@ function buildSilverReserves(){
  const anchor=[-42532,2000,17084];
  for(let i=0;i<4;i++){
   const pos=V.add(anchor,[[0,0,0],[-72,25,-90],[72,25,-90],[0,-40,-155]][i]);
-  archActor('reserve'+i,silverCrew['reserve'+i].join(' · '),i===0?12:11,pos,335,{gunIndex:7,passSlot:i});
+  // The seven relief pilots already occupy seats 0–6 on Onda’s wing.
+  archActor('reserve'+i,silverCrew['reserve'+i].join(' · '),i===0?12:11,pos,335,{gunIndex:7,passSlot:7+i});
  }
 }
 function reportSilverLosses(s){

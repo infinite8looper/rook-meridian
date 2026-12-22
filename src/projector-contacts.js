@@ -141,6 +141,12 @@ function rockBehindLock(rock,lock,eye){
  if(range<=rock.r)return false;
  return !!vesselSurfaceContact(lock,eye,V.mul(ray,1/range),range-rock.r);
 }
+// The retreat and its individual guard ships all broadcast through
+// the cloud. Resolve the separate emplacements within scanner range,
+// or immediately on lock or orders. Leave the sensor list untouched.
+function distantCedarGuard(e,priority){
+ return !priority&&(e.cedarDefense||e.archFeed!=null)&&dist(e.pos,flight.pos)>shipContactRange+(e.r||0);
+}
 function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pass){
  const ink=!pass?.captionsOnly;
  // Only the local aircraft and harbor beacon share the pad camera.
@@ -194,7 +200,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   const q=renderer.project(e.pos),apparent=radius*h/(2*renderer.lens[1]*Math.max(1,q.z));
   if(q.z+radius<1||q.z>radius&&(Math.abs(q.x-.5)*w>w/2+apparent*1.5||Math.abs(q.y-.5)*h>h/2+apparent*1.5))continue;
   const marked=missionMarked(e),primary=e===selected||e.id===objectiveId||marked;
-  if(apparent<2&&!primary)continue;
+  if(apparent<2&&!primary||distantCedarGuard(e,primary))continue;
   if(globes.some(body=>body!==e&&segmentGap(eye,e.pos,body.pos)<body.r-radius))continue;
   const band=contactDisposition(e);
   const timing=e.wagerSurveyGate!==undefined||e.wagerGate!==undefined||e.trialGate!==undefined;

@@ -12,6 +12,7 @@ const storyCastPositions={
  'prison-ward':{'President Ivers':14,'Chancellor Vey':91},
  'spire-border-papers':{'Elias Rook':28,Hasumi:53,Kade:84},
  'cedar-receiving-corridor':{'Elias Rook':55,Onda:27},
+ 'arch-bar-chart':{'Elias Rook':26,Onda:64},
  'arch-supper-chart':{'Elias Rook':27,Onda:69},
  'hearth-border-envoy':{'Elias Rook':24,'Nami Kade':50,'Petra Ilan':78},
  'hearth-afterwatch':{'Elias Rook':23,'Nami Kade':51,'Ellis Ward':83},
@@ -60,7 +61,7 @@ function setStoryBackdrop(art){
  if(storyBackdrop===art)return;
  const previous=storyBackdrop?backdrop.style.backgroundImage:null;
  setBackdrop('dock');storyBackdrop=art;
- const shade=art==='cedar-receiving-corridor'||art.startsWith('brass-spire-')||art.startsWith('slate-night-')||art==='slate-noodle-counter'?'linear-gradient(0deg,#05101838,transparent 20%)':'linear-gradient(0deg,#051018 0%,transparent 42%)';
+ const shade=art==='arch-supper-chart'||art==='arch-bar-chart'||art==='cedar-receiving-corridor'||art.startsWith('brass-spire-')||art.startsWith('slate-night-')||art==='slate-noodle-counter'?'linear-gradient(0deg,#05101838,transparent 20%)':'linear-gradient(0deg,#051018 0%,transparent 42%)';
  backdrop.style.backgroundImage=shade+',url("'+Art.url('art/'+art+'.webp')+'")';
  const camera=document.createElement('div');camera.className='story-camera';camera.style.backgroundImage=backdrop.style.backgroundImage;backdrop.appendChild(camera);
  if(art==='hearth-private-number')camera.classList.add('booth-card');

@@ -813,6 +813,7 @@ for(const slip of ['lend','copy'])test('the last crew letter and Onda’s privat
  assert.ok(run("p.archDeferred&&!p.mission&&lastPortTab==='bar'&&p.lastPatrolCall.filed"));
  run("doAction('dock:arch')");
  assert.match(run('ui.innerHTML'),/Sumi needed the table back/);
+ assert.equal(run('storyBackdrop'),'arch-bar-chart');
  run("doAction('arch:next');doAction('arch:next');doAction('arch:sign');stationPage('bar')");
  assert.ok(run("lastPortTab==='arch'&&p.mission?.index===8&&ui.innerHTML.includes('Did you tell Kade')"));
 });
@@ -825,13 +826,23 @@ for(const copy of [false,true])test('Onda’s reading survives Continue and mark
  archRoomAction('sign');for(let i=0;i<3;i++)archRoomAction('next');
  archRoomAction('copy');`);
  assert.ok(run("!p.mission.ondaCopied&&ui.innerHTML.includes('Read the chart')"));
+ assert.equal(run('storyBackdrop'),'arch-supper-chart');
  run("archRoomAction('trace');save();startPilot('classic')");
  assert.match(run('ui.innerHTML'),/091° · 15.5 km/);
  assert.equal(run('lastPortTab'),'arch');
+ const paper=run('ui.innerHTML');
+ assert.equal(paper.match(/class="onda-leaf"/g)?.length,4);
+ assert.match(paper,/arch-channel-sheet\.webp/);
+ for(const view of ['tower','course','passage'])assert.ok(paper.includes('arch:'+view));
+ assert.equal(run('easternChart([[1,2,3],null])'),'');
  if(copy){
   run("archRoomAction('copy');archRoomAction('copy');save();startPilot('classic')");
   assert.ok(run("p.log.filter(l=>l.includes('Copied Onda')).length===1&&!ui.innerHTML.includes('arch:copy')"));
   assert.ok(run("dist(p.notebook[ondaBookKey].ondaChart[1],archPortal().pos)===0"));
+  const saved=run("easternChart(p.notebook[ondaBookKey].ondaChart)");
+  assert.match(saved,/arch-channel-sheet\.webp/);
+  assert.match(saved,/091° · 15.5 km/);
+  assert.doesNotMatch(saved,/onda-folds|arch-supper-chart|arch-bar-chart|arch:copy/);
  }
  run("archRoomAction('next');launch();finishApproach();const route=expeditionState()");
  assert.ok(run("!p.mission.ondaSheet&&route.archDeparture.heard.length===0&&!archDepartureReady()"));
