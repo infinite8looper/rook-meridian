@@ -46,6 +46,9 @@ function pilotSightName(e){
  if(e.kind==='lane'&&transit?.lane&&e.id===objectiveId&&e!==transit.e&&
     p.yardCourse&&!p.mission&&transit.e===yardApproachLane()&&transit.e.gridRings?.includes(e.id))
   return 'Lane exit · Relay '+(e.gridIndex+1);
+ if(e.kind==='lane'&&transit?.lane&&e.id===objectiveId&&e!==transit.e&&
+    p.mission?.expeditionState?.serpentFlight&&transit.e===yardLane()&&transit.e.gridRings?.includes(e.id))
+  return 'Gate line exit · Relay '+(e.gridIndex+1);
  if(e.kind==='lane'&&p.borderSurvey&&e.laneRoute===passageRoute&&Number.isInteger(e.gridIndex))
   return 'Ring '+(42+e.gridIndex)+' · Border lane';
  if(e.kind==='salvage'&&p.policeWatch?.order?.tow?.name===e.name)
@@ -65,6 +68,56 @@ function gateTravelAxis(gate,toward,fallback){
  let along=V.dot(normal,toward);
  if(Math.abs(along)<1e-7)along=V.dot(normal,fallback);
  return V.mul(normal,along<0?-1:1);
+}
+// A clearance radius also includes the outside of a ring. Approach an
+// axial fix on the entry side before giving the coupling control of motion.
+// Hold the chosen face while skirting the frame, even across its plane.
+function ringIntercept(e,f,trafficExit=null){
+ if(e.kind!=='lane'&&e.kind!=='gate'||twinLaneRelay(e)||surveyedBuiltGate(e)||e.constructionFrame||e.channelLamp||e.oreAid)return null;
+ // Marker-only relays have no aperture large enough for a physical capture.
+ if(e.scale<=1)return null;
+ const prior=f.relayApproach;
+ if(prior?.ring===e.id&&prior.axis){
+  if(prior.bypass&&dist(prior.point,f.pos)<19){prior.point=prior.bypass;delete prior.bypass}
+  return prior;
+ }
+ const basis=V.basis(e.yaw,e.pitch,e.roll),toward=V.sub(e.pos,f.pos);
+ const motion=Math.abs(V.dot(f.vel,basis[2]))>.01?f.vel:f.direction?.[2]||basis[2];
+ const face=gateTravelAxis(e,toward,motion);
+ const exit=trafficExit||e.kind==='lane'&&(plottedLaneExit(e)||coupledExit(e,e.throughRelay?face:toward));
+ if(e.kind==='lane'&&!exit)return null;
+ const axis=exit?V.unit(V.sub(exit.pos,e.pos)):face;
+ const range=fieldRange(e);
+ const depth=V.dot(toward,axis),offset=V.len(V.sub(toward,V.mul(axis,depth)));
+ // A ship already in the throat can couple without backing out again.
+ if(V.len(toward)<range&&offset<e.scale*.9&&Math.abs(depth)<e.scale*.65+8)return null;
+ const reach=trafficExit?vesselReach(f):pilotModelRadius();
+ const distance=Math.min(range*.77,Math.max(52,e.scale*1.15+24,reach+38));
+ const point=V.sub(e.pos,V.mul(axis,distance));
+ const leg={ring:e.id,axis,point,up:basis[1]};
+ // Never fly backwards through the hoop to reach the start of a lane.
+ // Pass abeam on the nearer side, then move in across the entry face.
+ if(exit&&depth<0){
+  const radial=V.sub(V.mul(axis,depth),toward);
+  const side=offset>1?V.unit(radial):lookAt([0,0,0],axis).basis[0];
+  const radius=transitFrameRadius(e)+reach+38;
+  if(segmentGap(f.pos,point,e.pos)<radius-12){
+   leg.bypass=point;
+   leg.point=V.add(e.pos,V.mul(side,radius));
+  }
+ }
+ return leg;
+}
+function alignTransit(t,f,blend,axis,roll){
+ if(blend<=0){
+  f.yaw=t.startYaw;f.pitch=t.startPitch;f.roll=t.startRoll;
+  f.direction=V.basis(f.yaw,f.pitch,f.roll);return;
+ }
+ const initial=cameraQuaternion(V.basis(t.startYaw,t.startPitch,t.startRoll));
+ const final=V.basis(Math.atan2(axis[0],axis[2]),Math.asin(clamp(axis[1],-1,1)),roll);
+ f.direction=blend>=1?final:cameraBasis(sphereFilmSlerp(initial,cameraQuaternion(final),blend));
+ const nose=f.direction[2];
+ f.yaw=Math.atan2(nose[0],nose[2]);f.pitch=Math.asin(clamp(nose[1],-1,1));f.roll=deckRoll(f.direction);
 }
 function gateRunIn(gate,axis,from){
  const relative=V.sub(from,gate.pos),depth=-V.dot(relative,axis);
@@ -380,7 +433,7 @@ function restoreSolarPassage(){
 function updateTransit(dt){const t=transit;if(!t)return false;if(t.passagePhase)return updateSolarPassage(t,dt);if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
  const withdraw=t.withdraw?.duration||0;
  const pose=t.age<withdraw?playerLanePose(t.withdraw,t.age):t.age<t.align?playerLanePose(t.entry,t.age-withdraw):playerLanePose(t.passage,t.age-t.align),blend=smoothStep(clamp(t.age/(t.align*(t.hole?1:.72)),0,1));
- f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);f.yaw=t.startYaw+normAngle(Math.atan2(d[0],d[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(d[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll+normAngle(portalRoll(t.e,d)-t.startRoll)*blend;f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=t.age>=t.align;
+ f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);alignTransit(t,f,blend,d,portalRoll(t.e,d));f.boost=t.age>=t.align;
  if(t.age>=t.align+t.duration)finishPortalTransit(t);
  return true}
 function finishPortalTransit(t){
@@ -1011,6 +1064,7 @@ function engageFlightManeuver(kind,e,keepCourse){
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
  if(flight.auto!==e.id||flight.autoMode!==kind){delete flight.builtApproach;delete flight.relayApproach;delete flight.rockPass}
+ delete flight.followContact;
  flight.auto=e.id;flight.trafficHold=null;flight.autoMode=track?'track':kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
  if(track&&e.miningDrifter)flight.throttle=0;
  if(kind==='formation'&&e.asterTrade&&e.npcLane&&catchAsterFormation(e))return true;
@@ -1020,7 +1074,7 @@ function engageFlightManeuver(kind,e,keepCourse){
   if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e)&&!e.beckford&&!e.wick){
    say(Voices.line({...sys(),base:e.name},'port','approach','neutral',Math.floor(simTime/5)),e.name);
   }
-  if(inInteractionRange(e,flight.pos)){
+  if(inInteractionRange(e,flight.pos)&&!ringIntercept(e,flight)){
    flight.auto=null;
    if(e.destination||e.kind==='lane')transitStart(e);
    else stationTransition('dock',e,()=>dockAt(e),true);
@@ -1078,6 +1132,19 @@ function tangentFlightPoint(center,radius,from,forward,padding,globe){
  const turn=globe?Math.min(.7,.85*(nearAngle+Math.acos(safe/stand))):Math.max(.28,nearAngle);
  const normal=V.add(V.mul(radial,Math.cos(turn)),V.mul(side,Math.sin(turn)));
  return V.add(center,V.mul(normal,stand));
+}
+// A rendezvous from ahead must pass outside the leader's hull before
+// settling astern. Keep the chosen side until the ship has gone by.
+function wingJoinPoint(seat,leader,craft){
+ const gap=V.sub(craft.pos,leader.pos),radius=vesselReach(leader)+pilotModelRadius()+9;
+ if(V.len(V.sub(seat,leader.pos))<radius){
+  seat=V.add(leader.pos,V.mul(V.unit(V.sub(seat,leader.pos)),radius+12));
+ }
+ if(V.len(gap)>Math.max(650,5*radius))return seat;
+ const heading=V.basis(leader.yaw,leader.pitch,leader.roll),along=V.dot(gap,heading[2]);
+ if(along<=-radius||segmentGap(craft.pos,seat,leader.pos)>radius+8)return seat;
+ const lateral=V.dot(heading[0],gap),side=Math.abs(lateral)>8?Math.sign(lateral):Math.sign(V.dot(heading[0],V.sub(seat,leader.pos)))||-1;
+ return mountToWorld([side*(radius+38),0,-radius],leader.pos,heading,1);
 }
 // A slow leader can park with the requested seat inside a rock. Hold
 // off its near face until the wing has moved clear, keeping the order.
@@ -1212,6 +1279,10 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }else if(e.cargoDepot||e.burialSerial&&e.kind==='wreck'){
    skirt(e.pos,e.r,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),
     sweep=>derelictSurface(e,sweep.mesh));
+  }else if(hullWreck(e)&&!e.foundryWreck&&e!==auto){
+   const hull=shipMesh(e.model);
+   skirt(e.pos,contactTree(hull).radius*e.scale,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),
+    sweep=>sweep.mesh(hull,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale));
   }else if(e.supplyArm){
    skirt(e.pos,3.3*e.scale,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),sweep=>loadingArmContact(e,sweep.mesh));
   }else if(hasStrikeGeometry(e)){
@@ -1267,8 +1338,8 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    const b=berthFrame(e);if(e.planetRing)skirt(b.ringCenter,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit),sweep=>planetRingSurface(e,b,sweep.mesh));
    else if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit),
     sweep=>sweep.mesh(b.mesh(),b.mouth,b.basis,b.scale));
-  }else if(e.oreAid||e.kind==='gate'||e.kind==='lane'){
-   skirt(e.pos,surveyedBuiltGate(e)?e.r:e.scale*(e.kind==='lane'?2.22:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
+  }else if(e.oreAid||e.kind==='gate'||e.kind==='lane'||e.kind==='ring'){
+   skirt(e.pos,transitFrameRadius(e),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
   }
  }
  if(rock)waypoint=rockBypass(f,rock,forward,horizon,padding,waypoint);
@@ -1305,7 +1376,8 @@ function autopilotDriveSpeed(requested,allowCruise,coast=false){
  }
  if(!allowCruise||p.cruiseDisabled>0){flight.cruise=false;flight.charge=0;return Math.min(requested,normal)}
  if(!flight.cruise&&flight.charge<=0)flight.charge=engineCruiseChargeTime;
- return Math.min(requested,flight.cruise?cruise*(flight.autoMode==='formation'?1.2:1):normal);
+ const closeWing=flight.autoMode==='formation'||flight.auto!=null&&flight.followContact===flight.auto;
+ return Math.min(requested,flight.cruise?cruise*(closeWing?1.2:1):normal);
 }
 
 
@@ -1350,10 +1422,19 @@ function coupleFormation(leader,entry){
  const basis=V.basis(Math.atan2(lane.axis[0],lane.axis[2]),Math.asin(clamp(lane.axis[1],-1,1)));
  // A four-pod carrier extends past the usual 54 m slot. Follow it
  // through the centre of the bore with room for the pilot's nose.
- const slot=leader.asterTrade==='transport'&&!leader.deliveryPort?
-  V.mul(lane.axis,-(leader.r+pilotModelRadius()+16)):
-  V.add(V.mul(basis[0],entry.gridRings?-9:-36),V.mul(basis[2],-54));
+ const slot=leader.asterTrade==='transport'&&!leader.deliveryPort||vesselReach(leader)+pilotModelRadius()+5>54?
+  V.mul(lane.axis,-(vesselReach(leader)+pilotModelRadius()+16)):
+  V.add(V.mul(basis[0],entry.gridRings||entry.scale>1&&entry.scale<36?-9:-36),V.mul(basis[2],-54));
  transit={e:entry,lane:true,formation:leader.id,path:lane,age:lane.age,startAge:lane.age,align:0,duration:lane.duration,axis:lane.axis,offset:V.sub(f.pos,leader.pos),slot,yaw:f.yaw,pitch:f.pitch,roll:f.roll};
+ // A pilot arriving abreast or ahead can otherwise interpolate through
+ // the leader. Bow the relative path out on the near side of the hull.
+ const start=transit.offset,delta=V.sub(slot,start),clearance=vesselReach(leader)+pilotModelRadius()+5;
+ if(segmentGap(start,slot,[0,0,0])<clearance){
+  const axis=V.unit(delta),near=V.sub(start,V.mul(axis,V.dot(axis,start)));
+  const side=V.len(near)>.01?V.unit(near):basis[0];
+  transit.bypass=V.mul(side,clearance+10);
+ }
+ f.controlBank=0;
  f.auto=null;f.autoMode='formation';f.cruise=false;f.charge=0;f.engineKill=false;
 }
 function updateFormationLane(dt){
@@ -1367,8 +1448,15 @@ function updateFormationLane(dt){
   offset=V.add(V.sub(offset,V.mul(side,2*delay)),V.mul(t.joinDrift,elapsed*(1-a)**2));
   drift=V.add(V.sub(drift,V.mul(side,2*rate)),V.mul(t.joinDrift,(1-a)*(1-3*a)));
  }
+ if(t.bypass&&a<1){
+  offset=V.add(offset,V.mul(t.bypass,16*a*a*(1-a)*(1-a)));
+  drift=V.add(drift,V.mul(t.bypass,32*a*(1-a)*(1-2*a)/.6));
+ }
  f.pos=V.add(pose.pos,offset);f.vel=V.add(pose.vel,drift);f.speed=V.len(f.vel);
- f.yaw=t.yaw+normAngle(pose.yaw-t.yaw)*blend;f.pitch=t.pitch+(pose.pitch-t.pitch)*blend;f.roll=t.roll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
+ // Turn toward the lane itself. The NPC's own interpolated yaw can
+ // cross the opposite bearing mid-capture and flip the pilot's view.
+ const yaw=Math.atan2(t.axis[0],t.axis[2]),pitch=Math.asin(clamp(t.axis[1],-1,1));
+ f.yaw=t.yaw+normAngle(yaw-t.yaw)*blend;f.pitch=t.pitch+(pitch-t.pitch)*blend;f.roll=t.roll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
  interruptBeringPilot(t);if(t.raidCoast)return true;
  if(t.age>=lane.duration){rememberIronmereLaneExit(t.e,getE(lane.exit));transit=null;f.boost=false;f.auto=isHostile(leader)?null:(getE(t.follow)||leader).id;f.autoMode=f.auto?'formation':null;f.throttle=clamp(f.speed/ship().speed,0,1);exitAshbyLane(t.e);finishIsarLane(t.e);exitCustodyLane(t.e);exitEscapeLane(t.e);exitExpeditionLane(t.e);exitWagerApproach(t.e);exitYardApproach(t.e,getE(lane.exit));exitBellLane(t.e);save();}
  return true;
@@ -1472,7 +1560,7 @@ function updatePlayerLane(dt){
   t.gridRide?gridLanePose(t.gridRide,t.age):playerLanePose(t,t.age);
  const blend=smoothStep(Math.min(1,t.age/align));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);
- f.yaw=t.startYaw+normAngle(Math.atan2(t.axis[0],t.axis[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(t.axis[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
+ alignTransit(t,f,blend,t.axis,0);f.boost=true;
  interruptBeringPilot(t);if(t.raidCoast)return true;
  // Lane transit returns before the normal flight autosave. Record the
  // coupled pose after alignment and every eight seconds until release.

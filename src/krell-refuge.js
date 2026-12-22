@@ -420,7 +420,8 @@ function showPortDialogue(tab,d,[actor,line],buttons,offset=0,caption=actor,insp
  $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=tab;setStoryBackdrop(d.art);frameStorySpeaker(d.art,actor);
  const cedar=d.art==='cedar-receiving-corridor';
  const roomImage=cedar?'<img class="cedar-room-frame" src="'+Art.url('art/'+d.art+'.webp')+'" alt="Onda and Rook stand beside the tagged valve in the Cedar receiving corridor.">':'';
- const layout=d.art==='juniper-radio'?'story-illustration juniper-counter':
+ const layout=tab==='yard'&&yardRoom()==='offer'?'story-illustration slate-counter'+(inspection?' slate-pass':''):
+  d.art==='juniper-radio'?'story-illustration juniper-counter':
   ['krell-guard','krell-hangar','krell-chart-room'].includes(d.art)?'story-illustration verdant-room':
   ['hasumi-ferry','hasumi-seal'].includes(d.art)?'story-illustration hasumi-room':
   d.art==='quill-reunion'||d.art==='tobin-workshop'?'story-illustration':

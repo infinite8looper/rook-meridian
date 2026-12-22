@@ -289,21 +289,25 @@ function gateRotorBasis(e,field){
  return V.basis(e.yaw,e.pitch,(e.roll||0)+angle);
 }
 function navigationFrameMesh(e){return twinLaneRelay(e)?Landmarks.texasRelay():e.choirGate?Models.choirGate():e.constructionFrame?Landmarks.constructionCoil(e.constructionStage):e.sparIndex!==undefined?Landmarks.brokenOreCoil(e.brokenVariant,e.sleeve):e.channelLamp?Landmarks.channelBeacon():e.kind==='lane'?Models.tradeLane():Models.gate();}
+function transitFrameRadius(e){
+ return surveyedBuiltGate(e)?e.r:e.scale*(e.choirGate?3.15:e.kind==='lane'?2.22:2.7);
+}
 function transitFrameContact(e,from,axis,limit=Infinity){
- const lane=e.kind==='lane',bound=surveyedBuiltGate(e)?e.r:e.scale*(e.choirGate?3.15:lane?2.22:2.7);
+ const lane=e.kind==='lane',bound=transitFrameRadius(e);
  if(volleyBounds&&!volleyBounds.has(e))rememberVolleyHull(e,bound);
  const entry=raySphere(from,axis,e.pos,bound);if(entry===null||entry>limit)return null;
  if(surveyedBuiltGate(e))return builtGateContact(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,limit));
  const basis=V.basis(e.yaw,e.pitch,e.roll);
  const frame=orientedMeshContact(navigationFrameMesh(e),e.pos,basis,e.scale,from,axis,limit);
- if(lane||e.oreAid||e.choirGate)return frame;
+ if(lane||e.kind==='ring'||e.oreAid||e.choirGate)return frame;
  const rotor=gateRotorBasis(e,gateFieldState(e,worldClock));
  return orientedMeshContact(Models.gateRotor(),e.pos,rotor,e.scale,from,axis,frame?.distance??limit)||frame;
 }
 function transitPilotContact(e,sweep){
  if(surveyedBuiltGate(e))return builtGateContact(e,sweep.mesh);
  const basis=V.basis(e.yaw,e.pitch,e.roll);
- if(e.kind==='lane'||e.oreAid||e.choirGate)return sweep.mesh(navigationFrameMesh(e),e.pos,basis,e.scale);
+ // Courier rings display a static gate frame, without a powered rotor.
+ if(e.kind==='lane'||e.kind==='ring'||e.oreAid||e.choirGate)return sweep.mesh(navigationFrameMesh(e),e.pos,basis,e.scale);
  const frame=sweep.mesh(Models.gate(),e.pos,basis,e.scale);
  const rotor=sweep.mesh(Models.gateRotor(),e.pos,gateRotorBasis(e,gateFieldState(e,worldClock)),e.scale);
  return rotor&&(!frame||rotor.distance<frame.distance)?rotor:frame;

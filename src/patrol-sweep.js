@@ -525,7 +525,19 @@ function flyCombatPass(e,destination,dt,slot){
     e.pass=V.add(e.pos,V.add(V.mul(basis[2],320),V.add(V.mul(basis[0],side*220),[0,side*80,0])));
   }
   if(e.pass&&dist(e.pos,e.pass)<55)e.pass=null;
-  const delta=V.sub(e.pass||destination,e.pos),model=npcFlightHull(e);
+  // Pilots pursuing the same contact need separate lines of approach.
+  // Preserve the side of the wing slot and aim weapons at the actual
+  // target. Trying to fly both noses to the same point stacks the hulls.
+  let course=e.pass||destination;
+  if(!e.pass&&e.saffronPatrol&&e.patrolPlace>0){
+   const leader=flightActors().find(q=>q.saffronPatrol===e.saffronPatrol&&q.patrolGroup===e.patrolGroup&&!q.patrolPlace&&!q.dead);
+   if(leader){
+    const side=e.patrolPlace%2?-1:1,rank=Math.ceil(e.patrolPlace/2);
+    const spacing=Math.max(38,vesselReach(leader)+vesselReach(e)+15)*rank;
+    course=mountToWorld([side*spacing,-side*spacing*.5,0],destination,V.basis(leader.yaw,leader.pitch),1);
+   }
+  }
+  const delta=V.sub(course,e.pos),model=npcFlightHull(e);
   const turn=model.turn*dt;
   e.yaw+=clamp(normAngle(Math.atan2(delta[0],delta[2])-e.yaw),-turn,turn);
   e.pitch+=clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2]))-e.pitch,-turn,turn);

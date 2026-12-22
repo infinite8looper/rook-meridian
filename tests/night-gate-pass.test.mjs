@@ -38,6 +38,25 @@ test('The double-sided gate pass has a clear lanyard hole, a front stamp and han
  assert.ok(run('passMesh.n.every(Number.isFinite)&&points.length===passMesh.n.length&&points.length===passMesh.c.length&&points.length===passMesh.e.length*3'));
 });
 
+test('the pass and both inspection slips retain per-pixel depth through a turn in Canvas',()=>{
+ const {run}=game();
+ const checks=run(`(()=>{
+  p=newPilot('classic');mode='station';
+  const depths=[];
+  modelRenderer={begin(){},mesh(){},finish(depthTest){depths.push(depthTest)}};
+  for(const [entry,promise] of [[nightGatePass,'warn'],[heronTag,'warn'],[heronTag,'roll']]){
+   p.yardPromise=promise;
+   counter.view={...notebookModel(entry,modelRenderer),el:{isConnected:true}};
+   counter.heading=.08;counter.tilt=.08;counter.spin=false;
+   viewerFrame(0);
+   counter.view.turn={from:.08,tilt:.08,delta:Math.PI,time:0};
+   viewerFrame(.29);viewerFrame(.29);
+  }
+  return depths;
+ })()`);
+ assert.deepEqual(Array.from(checks),Array(9).fill(true));
+});
+
 test('Slate freight stays clear of the apron, persists through a reload and leaves the orbit after an interruption',()=>{
  const {run}=game();
  run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{system:'New Tokyo',port:'Shinagawa Station'});

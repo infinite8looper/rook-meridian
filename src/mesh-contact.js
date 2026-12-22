@@ -452,7 +452,32 @@ function probePilotSweep(from,to,craft,bound,vessel=false){
   }
  };
 }
-function sweepFlightSolids(from,to,dt=0,probe=null){
+// A wing tip can brush the frame early in a turn and be clear of it
+// at the end of the tick. Subdivide only near solids. Each chord uses its
+// midpoint attitude, with the actual fittings rotated into that pose.
+function turningPilotSweep(from,to,start){
+ if(!start)return fittedPilotSweep(from,to);
+ const finish=flight.direction;
+ const chord=Math.max(...start.map((v,i)=>dist(v,finish[i])))*pilotModelRadius();
+ if(chord<.15)return fittedPilotSweep(from,to);
+ const count=Math.min(12,Math.max(2,Math.ceil(chord/.45)));
+ const a=cameraQuaternion(start),b=cameraQuaternion(finish),length=dist(from,to);
+ const steps=[];
+ function test(surface,args){
+  for(let i=0;i<count;i++){
+   if(!steps[i]){
+    const pos=V.mix(from,to,(i+1)/count);
+    const direction=cameraBasis(sphereFilmSlerp(a,b,(i+.5)/count));
+    steps[i]=fittedPilotSweep(V.mix(from,to,i/count),pos,{...flight,pos,direction});
+   }
+   const hit=steps[i][surface](...args);
+   if(hit)return {...hit,distance:i*length/count+hit.distance};
+  }
+  return null;
+ }
+ return {mesh:(...args)=>test('mesh',args),sphere:(...args)=>test('sphere',args)};
+}
+function sweepFlightSolids(from,to,dt=0,probe=null,startBasis=null){
  const travel=dist(from,to),moving=travel>1e-6,route=probe?.route;
  const pilotBound=route?probe.radius:Math.max(16,pilotModelRadius()+4,probe?.radius||0);
  let sweep=null,first=null,movingHit=null;
@@ -460,15 +485,22 @@ function sweepFlightSolids(from,to,dt=0,probe=null){
   if(e.dead||e===probe?.craft)continue;
   // Route sweeps share the flight collision surfaces, but encounter
   // moving vessels separately, in their relative frame.
-  if(route&&e.kind!=='rock'&&e.kind!=='planet'&&e.kind!=='station'&&e.kind!=='gate'&&e.kind!=='lane'&&
+  // Foundry fragments move with traffic. Registry and artifact wrecks
+  // stay solid after looting, just like their visible hull and beam target.
+  const wreck=hullWreck(e)&&!e.foundryWreck&&!e.burialSerial&&!e.cargoDepot;
+  if(route&&!wreck&&e.kind!=='ring'&&e.kind!=='rock'&&e.kind!=='planet'&&e.kind!=='station'&&e.kind!=='gate'&&e.kind!=='lane'&&
     !e.oreAid&&!e.supplyArm&&!hasStrikeGeometry(e))continue;
-  const port=hasFixedBerth(e),ring=e.oreAid||e.kind==='gate'||e.kind==='lane',rock=e.kind==='rock',slip=e.kind==='kesselFrame';
-  const strike=hasStrikeGeometry(e),receiver=e.surveySite||e.surveyRecorder,derelict=e.collectorFragment||e.cargoDepot||e.recoveryLog||e.burialSerial&&e.kind==='wreck';
+  const port=hasFixedBerth(e),ring=e.oreAid||e.kind==='gate'||e.kind==='lane'||e.kind==='ring',rock=e.kind==='rock',slip=e.kind==='kesselFrame';
+  const strike=hasStrikeGeometry(e),receiver=e.surveySite||e.surveyRecorder,derelict=wreck||e.collectorFragment||e.cargoDepot||e.recoveryLog||e.burialSerial&&e.kind==='wreck';
   const trial=e.trialGate!==undefined||e.wagerGate!==undefined||e.wagerSurveyGate!==undefined,collar=fracturedDigCollar(e);
   const wickPiece=e.wickPart!==undefined,globe=!port&&e.kind==='planet';
   const station=!port&&e.kind==='station'&&e.special!=='arch';
   if(!globe&&!station&&!e.plasmaBattery&&!e.lairFeed&&!e.arrayInstallation&&!e.cedarGenerator&&!e.supplyArm&&!trial&&!collar&&!wickPiece&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!derelict&&!e.wardRig&&!e.crossingMarker&&!e.weatherRelay&&!isBorderHardware(e)&&!isFreightCase(e))continue;
-  const bound=wickPiece?wickHullRadius(e):e.supplyArm?3.3*e.scale:trial?e.scale*1.41:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:e.acousticArray||e.acousticSample||e.claimWreck||e.routeRecorder||e.exchangeRelay?e.r:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):surveyedBuiltGate(e)?e.r:ring?e.scale*2.7:rock?Math.max(e.r||0,e.scale*4):globe?e.r:station?Math.max(e.r*1.5,5*(e.scale||1)):e.r+3;
+  const bound=wickPiece?wickHullRadius(e):e.supplyArm?3.3*e.scale:trial?e.scale*1.41:strike?strikeRadius(e):
+   (wreck||e.recoveryLog)?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:
+   (e.acousticArray||e.acousticSample||e.claimWreck||e.routeRecorder||e.exchangeRelay)?e.r:isFreightCase(e)?2*e.scale:
+   receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):ring?transitFrameRadius(e):
+   rock?Math.max(e.r||0,e.scale*4):globe?e.r:station?Math.max(e.r*1.5,5*(e.scale||1)):e.r+3;
   if(dist(from,e.pos)>bound+travel+pilotBound+(e.collectorFragment?V.len(e.vel)*dt:0))continue;
   if(dt>0&&!probe&&(e.bellStation||e.collectorFragment)){
    const hit=e.collectorFragment?movingCollectorContact(e,from,to,dt):bellHoistContact(e,from,to,dt,pilotBound);
@@ -482,7 +514,7 @@ function sweepFlightSolids(from,to,dt=0,probe=null){
    if(port)berthPilotContact(e,from,to,travel,null,dt===0,!probe);
    continue;
   }
-  sweep??=probe?probePilotSweep(from,to,probe.craft,probe.radius||pilotBound,route):fittedPilotSweep(from,to);
+  sweep??=probe?probePilotSweep(from,to,probe.craft,probe.radius||pilotBound,route):turningPilotSweep(from,to,startBasis);
   let hit;
   if(globe)hit=sweep.sphere(e.pos,bound);
   else if(trial)hit=sweep.mesh(Landmarks.wagerFrame(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);

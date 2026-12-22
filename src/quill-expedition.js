@@ -697,7 +697,7 @@ function snapshotExpedition(){
   if(s.homeFlight)s.transit.drive=pilotDriveRecord();
   // A pilot may inspect Kade, a planet or a different relay mid-ride.
   // Reuse the persistent contact keys, never a local world id.
-  if(s.azureFlight&&e===azureEntry(s))s.transit.sight=frostlineFocusKey(target());
+  if(s.azureFlight&&e===azureEntry(s)||s.serpentFlight&&e===yardLane())s.transit.sight=frostlineFocusKey(target());
  }
  else delete s.transit;
 }
@@ -762,7 +762,9 @@ function resumeExpeditionLane(){
  if(expeditionLeg()==='yardHome'&&p.mission.expeditionState?.spireArrival)resumeFieldHelm(p.mission.expeditionState.spireArrival);
  if(!state?.transit?.yardPassage&&expeditionLeg()==='yardConvoy'&&p.mission.expeditionState?.heronEscort)resumeFieldHelm(p.mission.expeditionState.heronEscort);
  if(expeditionLeg()==='yardRaid'&&p.mission.expeditionState?.heartwaterFlight)resumeFieldHelm(p.mission.expeditionState.heartwaterFlight);
- if(!state?.transit?.yardPassage&&expeditionLeg()==='yardOutbound'&&p.mission.expeditionState?.serpentFlight)resumeFieldHelm(p.mission.expeditionState.serpentFlight);
+ // A saved gate-line ride replaces the earlier Dock order. Replaying both
+ // turns the ship back to Slate Landing as soon as the lane releases it.
+ if(state?.serpentFlight&&!state.transit&&expeditionLeg()==='yardOutbound')resumeFieldHelm(state.serpentFlight);
  if(expeditionLeg()==='fleetRun'&&p.mission.expeditionState?.fieldDeparture)resumeFieldHelm(p.mission.expeditionState.fieldDeparture);
  if(expeditionLeg()==='coastRun'&&p.mission.expeditionState?.coastGuide)resumeFieldHelm(p.mission.expeditionState.coastGuide);
  const convoy=state?.driftBlockade||state?.cedarFlight||state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
@@ -782,6 +784,7 @@ function resumeExpeditionLane(){
  if(passage){restoreManualDrive(t.drive);flight.boost=transit.age>=transit.align;return}
  if(state.homeFlight)markGreyhavenExit();
  if(state.azureFlight)markAzureExit(state,t.sight);
+ if(state.serpentFlight&&transit.lane&&e===yardLane())markFlightRelayExit(t.sight);
  if(state.homeFlight&&t.drive){restoreManualDrive(t.drive);flight.boost=transit.age>0}
  // Early Drift saves captured the blockade before the ride and wing orders.
  // Rebuild those fields in place without spawning a second gate watch.
@@ -1131,7 +1134,7 @@ function markFlightRelayExit(sight){
 }
 function resetFlightRelayEntry(ride){
  const s=p.mission?.expeditionState;
- if(!ride?.lane||ride.e!==(s?.azureFlight?azureEntry(s):yardApproachLane()))return;
+ if(!ride?.lane||ride.e!==(s?.azureFlight?azureEntry(s):s?.serpentFlight?yardLane():yardApproachLane()))return;
  if(target()===obj())focusId=ride.e.id;
  objectiveId=ride.e.id;
 }

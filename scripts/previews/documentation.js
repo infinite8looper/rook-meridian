@@ -14,19 +14,20 @@ function documentationPreview(scene,pointShip){
    throw Error('The sealed second ship did not resolve its second external gun');
   return ()=>{updateHUD();renderFlightFrame(0);updateFlightConsole()};
  }
- if(scene.slateBroth){
-  p=newPilot('classic');p.chapter=7;p.system='New Tokyo';p.port='Shinagawa Station';
+ if(scene.slatePass){
+  p=newPilot('classic');Object.assign(p,{chapter:7,rank:14,metHasumi:true,system:'New Tokyo',port:'Shinagawa Station'});
   spawnLocal(true);stationPage('concourse');
   const press=action=>{
    const button=ui.querySelector('[data-action="'+action+'"]');
    if(!button)throw Error('Missing Slate Landing control '+action);button.click();
   };
   press('dock:yard');
-  for(let i=0;i<yardLines('offer').length&&!ui.querySelector('[data-action="yard:later"]');i++)
-   press(ui.querySelector('[data-action="yard:warn"]')?'yard:warn':'yard:next');
-  press('yard:later');press('dock:yard');
-  if(!p.yardDeferred||yardLines('offer')[0]!=='returnSeat'||storyBackdrop!=='slate-noodle-counter')throw Error('Slate Landing did not resume the deferred meeting');
-  return ()=>{};
+  for(const cue of ['bowl','brass','law','glove','name']){
+   if(yardLines('offer')[p.yardBookmark||0]!==cue)throw Error('Missed Slate Landing cue '+cue);
+   press('yard:next');
+  }
+  if(storyBackdrop!=='slate-night-pass'||p.yardPassBack)throw Error('Expected the clock stamp');
+  return ()=>viewerFrame(0);
  }
  if(scene.quietHollowBar){
   p=newPilot('free');p.port='Freeport 9';p.system='Omicron Theta';p.hullRegistry=4829;

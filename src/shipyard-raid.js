@@ -203,9 +203,18 @@ function heronTagFace(back){
 }
 const gatePassFace=back=>back?['Six pencil marks · the last one apart','Read the clock stamp']:['Quiet Landing · last exit 06:12','Turn the pass over'];
 const lastHoldReading=new WeakMap();
+// Select the pose by the actual cue, including a deferred visit. A bookmark
+// at index one can be Kade's first reply or Onda's answer on a later visit.
+function slateCounterFrame(key){
+ if(['bowl','brass','law','returnSeat','toast'].includes(key))return 'slate-noodle-counter';
+ if(['glove','name','fired'].includes(key))return 'slate-night-pass';
+ return 'slate-night-watch';
+}
 function showYardRoom(fromWindow=false){
  const room=yardRoom();if(!room)return;
- const keys=yardLines(room),i=p.mission?.yardLine??p.yardBookmark??0,key=keys[i],d=yardRooms[room];
+ const keys=yardLines(room),i=p.mission?.yardLine??p.yardBookmark??0,key=keys[i];
+ const d=room==='offer'?{...yardRooms.offer,art:slateCounterFrame(key)}:yardRooms[room];
+ if(room==='offer'&&keys[i+1])Art.cache('art/'+slateCounterFrame(keys[i+1])+'.webp');
  // The window leaves the current recording playing. Going straight from
  // arrivals to the gallery, however, must still play the first line.
  const resume=fromWindow&&room==='hold'&&lastHoldReading.get(p.mission)===i;
@@ -370,7 +379,12 @@ const yardLayout={
  Chugoku:{'hole:Honshu':[25400,390,-28600],'Kyoto Base':[-6700,780,17800]}
 };
 const yardScoutFix=[-20600,610,-9700],yardCloudLip=[11900,640,13200],yardRally=[-2600,490,34500];
-function yardAssemblyPoint(){return p.hoshinSurvey?[62399,0,-2021]:[36500,550,18500]}
+function yardAssemblyPoint(){
+ // Stop alongside the waiting patrol, leaving the three ships room to turn.
+ // The fix remains stationary when they form up behind Onda.
+ if(p.mission?.expeditionState?.serpentFlight)return V.add(serpentWatchPositions[1],[0,60,240]);
+ return p.hoshinSurvey?[62399,0,-2021]:[36500,550,18500];
+}
 function yardSector(){
  if(p.system==='Kyushu'&&p.azureSurvey)return;
  if(p.system==='New Tokyo'&&p.hoshinSurvey){placeHoshinSurvey();return}

@@ -1,12 +1,5 @@
 'use strict';
-// Plate coordinates at 920 px wide. Onda's photographed plume bends to the
-// left. The nearer bowl is cold on the first visit and reheated on the return.
-const slateBowls={
- onda:{x:771,y:316,height:79,spread:19,strength:.83,phase:1.73},
- returned:{x:374,y:304,height:62,spread:16,strength:.67,phase:5.24}
-};
-const slateChopsticks=[[[318.5,276],[354,307.8]],[[327,271.5],[358.4,307.6]]];
-// Same 920-wide plate space. The two tin mugs are at different depths.
+// Night Ferry mess only. The two tin mugs sit at different depths on the 920-wide plate.
 const watchMugs=[
  {x:309,y:312,height:52,spread:12,strength:.47,phase:3.8},
  {x:608,y:307,height:46,spread:11,strength:.39,phase:.6}
@@ -53,21 +46,13 @@ function paintSlateSteam(p,t){
   }
  }
  ctx.putImageData(frame,0,0);
- if(bowl===slateBowls.returned){
-  ctx.save();ctx.setTransform(scale,0,0,scale,-left*scale,-top*scale);
-  ctx.globalCompositeOperation='destination-out';ctx.lineCap='round';ctx.lineWidth=2;
-  for(const [start,end] of slateChopsticks){
-   ctx.beginPath();ctx.moveTo(...start);ctx.lineTo(...end);ctx.stroke();
-  }
-  ctx.restore();
- }
 }
 function drawSlateSteam(s,dt){
+ if(s.art!=='night-ferry-mess')return;
  s.t+=dt;const frame=Math.floor(s.t*20);if(frame===s.frame)return;
  if(!s.patches){
   if(!Art.image('art/'+s.art+'.webp'))return;
-  const bowls=s.art==='night-ferry-mess'?watchMugs:p.yardDeferred?[slateBowls.onda,slateBowls.returned]:[slateBowls.onda];
-  s.patches=bowls.map(slateSteamPatch);for(const patch of s.patches)s.el.appendChild(patch.el);
+  s.patches=watchMugs.map(slateSteamPatch);for(const patch of s.patches)s.el.appendChild(patch.el);
  }
  s.frame=frame;
  const w=s.camera.clientWidth,h=s.camera.clientHeight,scale=Math.max(w/1672,h/941);

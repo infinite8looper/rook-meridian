@@ -60,7 +60,7 @@ function setStoryBackdrop(art){
  if(storyBackdrop===art)return;
  const previous=storyBackdrop?backdrop.style.backgroundImage:null;
  setBackdrop('dock');storyBackdrop=art;
- const shade=art==='cedar-receiving-corridor'?'linear-gradient(0deg,#05101838,transparent 20%)':'linear-gradient(0deg,#051018 0%,transparent 42%)';
+ const shade=art==='cedar-receiving-corridor'||art.startsWith('slate-night-')||art==='slate-noodle-counter'?'linear-gradient(0deg,#05101838,transparent 20%)':'linear-gradient(0deg,#051018 0%,transparent 42%)';
  backdrop.style.backgroundImage=shade+',url("'+Art.url('art/'+art+'.webp')+'")';
  const camera=document.createElement('div');camera.className='story-camera';camera.style.backgroundImage=backdrop.style.backgroundImage;backdrop.appendChild(camera);
  if(art==='hearth-private-number')camera.classList.add('booth-card');
@@ -71,7 +71,7 @@ function setStoryBackdrop(art){
  }
  if(art==='juniper-runway')openPaintedRoomMotion(camera,art,shade,drawJuniperRunway,true);
  if(art==='juniper-pump')openTerraceWater(camera,shade);
- if(art==='slate-noodle-counter'||art==='night-ferry-mess')openPaintedRoomMotion(camera,art,shade,drawSlateSteam);
+ if(art==='night-ferry-mess')openPaintedRoomMotion(camera,art,shade,drawSlateSteam);
  if(previous&&backdrop.animate&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
   const still=document.createElement('div');still.className='story-dissolve';still.style.backgroundImage=previous;backdrop.appendChild(still);
   const animation=still.animate([{opacity:1},{opacity:0}],{duration:560,easing:'ease-out'});animation.onfinish=()=>still.remove();

@@ -1201,7 +1201,12 @@ function interact(e=target()||obj(),auto=false){
  if(!inInteractionRange(e,flight.pos)&&e.kind!=='traffic'&&e.kind!=='escort'&&e.kind!=='enemy'){if(!auto)navigate(e);return}
  switch(e.kind){
  case 'planet':case 'station':stationTransition('dock',e,()=>dockAt(e),auto&&flight.autoMode==='dock');break;
- case 'gate':case 'hole':case 'lane':transitStart(e);break;
+ case 'gate':case 'hole':case 'lane':
+  // A manual gate request within range already has a withdrawal and
+  // alignment curve. Let control register the clearance immediately.
+  if(!auto&&e.kind==='lane'&&ringIntercept(e,flight))maneuver('dock',e);
+  else transitStart(e);
+  break;
  case 'wreck':searchWreck(e);break;
  case 'beacon':
   flight.auto=null;
@@ -1705,9 +1710,11 @@ function updateFlight(dt){
  }else if(auto){const tracking=f.autoMode==='track',stationary=f.autoMode==='goto',dock=f.autoMode==='dock',port=guildMoor(auto)||auto.kind==='station'||auto.kind==='planet';
  const builtDock=(dock||f.autoMode==='use')&&surveyedBuiltGate(auto);
  const relayDock=(dock||f.autoMode==='use')&&twinLaneRelay(auto);
- if(!relayDock)delete f.relayApproach;
  const escortAim=(dock||stationary)&&greyhavenRelayAim(auto);
- let intended=escortAim||(relayDock?twinLaneDockPoint(auto):builtDock?builtGateApproachPoint(auto,dt):f.autoMode==='trail'?borderTrailPoint(auto):navigationPoint(auto));
+ const ringDock=!escortAim&&(dock||f.autoMode==='use')&&ringIntercept(auto,f);
+ if(ringDock)f.relayApproach=ringDock;
+ else if(!relayDock)delete f.relayApproach;
+ let intended=escortAim||ringDock?.point||(relayDock?twinLaneDockPoint(auto):builtDock?builtGateApproachPoint(auto,dt):f.autoMode==='trail'?borderTrailPoint(auto):navigationPoint(auto));
  const originalGoal=intended,flagshipSlot=f.autoMode==='formation'&&auto.returnCruiser===1&&p.mission?.sunwardFlight?.squadron;
  const heronSlot=f.autoMode==='formation'&&auto.expeditionRole==='heron'&&(p.mission?.expeditionState?.heronEscort||p.mission?.expeditionState?.spireArrival);
  const liftSlot=f.autoMode==='formation'&&auto.evacTransport;
@@ -1720,6 +1727,13 @@ function updateFlight(dt){
  const leadSlot=wickSlot||packetSlot||liftSlot||alphaSlot||testSlot||relaySlot||deliverySlot;
  const patrolSlot=f.autoMode==='formation'&&(auto.asterTrade?asterPlayerSeat(auto):auto.saffronPatrol&&currentPatrolRoute(auto.saffronPatrol)?.playerSlot);
  const viewing=patrolSlot&&asterViewingPosition(auto);
+ // Go To a moving friendly vessel follows astern. Keep that same seat
+ // through a traffic stop instead of suddenly aiming at its centre.
+ const following=stationary&&canFollowContact(auto,f.followContact===auto.id);
+ if(following){
+  f.followContact=auto.id;
+  intended=mountToWorld([-34,0,-Math.max(65,vesselReach(auto)+56)],auto.pos,V.basis(auto.yaw,auto.pitch,auto.roll),1);
+ }else delete f.followContact;
  if(viewing)intended=viewing.point;
  else if(relaySlot)intended=V.add(auto.pos,witnessRelayOffset);
  else if(f.autoMode==='formation'){
@@ -1734,7 +1748,9 @@ function updateFlight(dt){
  const approach=gallery?cedarApproach(auto,f,intended):intercept?berthInterceptCourse(auto,f,intended):null;
  // Aim one second ahead of the moving slot. The vector to that point
  // gives both course and speed, including braking if we overtake Quill.
- const joining=f.autoMode==='trail'||(f.autoMode==='formation'&&!leadSlot&&!viewing);
+ const joining=following||f.autoMode==='trail'||(f.autoMode==='formation'&&!leadSlot&&!viewing);
+ if(following||f.autoMode==='formation'&&!viewing&&!relaySlot&&!wickSlot&&!heronSlot&&!flagshipSlot&&!patrolSlot)
+  intended=wingJoinPoint(intended,auto,f);
  if(joining)intended=safeWingSeat(intended,auto,f);
  const aim=(leadSlot||joining)&&!viewing?V.add(intended,auto.vel):approach?.point||intended;
  const avoid=autopilotObstacle(auto,f,approach||flagshipSlot||heronSlot||auto.claimTrain||patrolSlot||leadSlot||joining?aim:originalGoal);
@@ -1751,7 +1767,9 @@ function updateFlight(dt){
  // the instrument brow hides ships as they pass directly below the nose.
  const sill=holding&&awaitingBerth&&isResearchBerth(auto)&&step()?.convoyStop&&
   mountToWorld([0,-.18,0],holding.mouth,holding.basis,holding.scale);
- const to=V.sub(gridAim||sill||(holding?holding.mouth:avoid||aim),f.pos),aimD=V.len(to);
+ const cue=gridAim||sill||(holding?holding.mouth:avoid||aim);
+ f.director={id:auto.id,mode:f.autoMode,point:cue};
+ const to=V.sub(cue,f.pos),aimD=V.len(to);
  if(holding)berthUp=holding.up||holding.basis[1];
  else if(viewing&&!avoid)berthUp=viewing.up;
  else if(approach&&!avoid&&d<5500)berthUp=approach.up;
@@ -1770,7 +1788,7 @@ function updateFlight(dt){
   // our bow. The pilot can engage the tractor while still slowing down.
   if(stationary&&auto.rescueBoat===2&&littleMayRequest(p.mission?.expeditionState))stop=tractorReach*.65;
   const holeDock=(dock||f.autoMode==='use')&&surveyedHolePassage(auto);
-  if(relayDock||holeDock||builtDock||f.autoMode==='formation')stop=0;
+  if(ringDock||relayDock||holeDock||builtDock||f.autoMode==='formation')stop=0;
   if(tracking)stop=auto.r+220;
   desiredSpeed=clamp(((f.autoMode==='formation'?aimD:d)-stop)*1.1,0,d>680?570:model.speed*1.55)*clamp(1-Math.abs(yd)*.42-Math.abs(pd)*.3,.15,1);
   // MoveIdea stops at 60% of the sphere and only thrusts within 20°.
@@ -1816,7 +1834,7 @@ function updateFlight(dt){
    yawInput=clamp(yaw*2,-1.6,1.6);pitchInput=clamp(pitch*2,-1.6,1.6);
    desiredSpeed=clamp(V.dot(closing,frame[2]),-.2*fullDrive,610);
   }
-  else if(joining&&!avoid){
+  else if((joining||leadSlot&&d<110)&&!avoid){
    // Arrive beside the leader with matching velocity. Once within jet
    // range, trim the remaining error without turning to face the slot.
    const heading=V.basis(auto.yaw||0,auto.pitch||0,auto.roll||0);
@@ -1839,7 +1857,22 @@ function updateFlight(dt){
   // At a surveyed wreck's stand-off point the ship is already in position. Debris
   // between this point and the centre of the hull can still obstruct the longer ray.
   const atWreck=auto.kind==='wreck'&&locationKnown(auto)&&d>=auto.r;
-  let galleryReady=!gallery;
+  // Throttle down before a reversal. The straight ray to the objective
+  // can be clear while the initial arc under forward thrust hits a rock.
+  if(!avoid&&!joining&&!leadSlot&&!viewing&&desiredSpeed>0){
+   const cosine=V.dot(frame[2],to)/Math.max(.001,aimD);
+   desiredSpeed*=smoothStep(clamp((cosine-.28)/.55,0,1));
+  }
+  let galleryReady=!gallery&&!ringDock;
+  if(ringDock&&!ringDock.bypass&&!avoid&&d<105){
+   const [yaw,pitch]=pilotAimError(frame,ringDock.axis);
+   berthUp=ringDock.up;
+   yawInput=clamp(yaw*3,-1.8,1.8);pitchInput=clamp(pitch*3,-1.8,1.8);
+   desiredSpeed=clamp(V.dot(to,frame[2]),-.2*fullDrive,fullDrive);
+   strafe=clamp(V.dot(to,frame[0])/67,-1,1);
+   lift=clamp(V.dot(to,frame[1])/64,-1,1);
+   galleryReady=d<6&&f.speed<10&&V.dot(frame[2],ringDock.axis)>.999;
+  }
   // Below the last hundred metres align with the actual mouth. Slew
   // sideways under power instead of cutting across the threshold.
   if((stationary||dock)&&!gallery&&!avoid&&!holding&&!outgoing&&d<110&&port&&hasFixedBerth(auto)){
@@ -1867,7 +1900,7 @@ function updateFlight(dt){
   }
   if((gridAim||arriving&&holding)&&V.dot(frame[2],to)<.999995*aimD){
    desiredSpeed=0;f.throttle=0;f.cruise=false;f.charge=0;
-  }else if(galleryReady&&stationary&&d<stop+18&&(!avoid||atWreck)){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
+  }else if(galleryReady&&stationary&&!following&&d<stop+18&&(!avoid||atWreck)){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
   if(avoid&&!f.orbitalDetour){
    const thrust=smoothStep(clamp((V.dot(frame[2],to)/Math.max(1,aimD)-.27)/.64,0,1));
    desiredSpeed=f.trafficHold?0:Math.min(170,Math.max(desiredSpeed,Math.min(aimD,fullDrive)))*thrust;
@@ -1900,9 +1933,9 @@ function updateFlight(dt){
   }
   if(auto.witnessFix)desiredSpeed=Math.min(desiredSpeed,54);
   if(flyingPatrolCourse(auto))desiredSpeed=Math.min(desiredSpeed,patrolCruiseSpeed);
-  const chargingTogether=(packetSlot||liftSlot||deliverySlot)&&(auto.cruiseCharge>0||auto.cruise);
+  const chargingTogether=(packetSlot||liftSlot||deliverySlot||following)&&(auto.cruiseCharge>0||auto.cruise);
   const coast=f.miningDetour&&(stationary||dock)&&d>3500&&desiredSpeed>=model.speed*.8;
-  desiredSpeed=autopilotDriveSpeed(desiredSpeed,(!avoid||f.orbitalDetour)&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&(chargingTogether||desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation')),coast);
+  desiredSpeed=autopilotDriveSpeed(desiredSpeed,(!avoid||f.orbitalDetour)&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&(chargingTogether||desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation'||following)),coast);
   if(awaitingBerth||f.autoMode==='formation'&&auto.packetPassage){desiredSpeed=0;f.charge=0;f.cruise=false}
   if(outgoing){desiredSpeed=0;f.trafficHold=outgoing.id;f.charge=0;f.cruise=false}
   if(galleryReady&&!outgoing&&!awaitingBerth&&!stationary&&f.autoMode!=='formation'&&(holeDock||builtDock||relayDock?inInteractionRange(auto,f.pos):!avoid&&(auto.recoveryFerry?nearRecoveryFerry(auto,f.pos):d<(port?48:fieldRange(auto))))&&(guildMoor(auto)||['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind))){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}
@@ -1921,7 +1954,7 @@ function updateFlight(dt){
  }
  const raceLimited=foundersSpeedLimit();
  if(raceLimited)desiredSpeed=Math.min(desiredSpeed,300);
- const rate=turn*dt*(f.cruise?.52:1);
+ const startBasis=f.direction,rate=turn*dt*(f.cruise?.52:1);
  steerPilot(f,clamp(yawInput,-1.8,1.8)*rate,clamp(pitchInput,-1.8,1.8)*rate*.85,
   clamp(-yawInput*.47-strafe*.17,-.86,.86),dt);
  if(berthUp&&f.auto!=null)levelWithBerth(f,berthUp,dt);
@@ -1939,7 +1972,7 @@ function updateFlight(dt){
  }
  f.turnThrust=clamp(yawInput,-1,1)*(f.cruise?.52:1);
  if(raceLimited&&V.len(f.vel)>300)f.vel=V.mul(V.unit(f.vel),300);
- const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepFlightSolids(oldPosition,f.pos,dt);sweepLairHull(oldPosition,f.pos,dt);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*pilotReactorRate(),0,100);
+ const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepFlightSolids(oldPosition,f.pos,dt,null,startBasis);sweepLairHull(oldPosition,f.pos,dt);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*pilotReactorRate(),0,100);
  updateShieldRecovery(dt);updatePlayerEquipment(dt);
  if(touchShot&&(simTime>=touchShot.expires||firePrimary(null,true)))touchShot=null;
  if(firePressed||mouse.fire||keys.has('KeyJ')||stick.fire){
