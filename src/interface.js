@@ -369,7 +369,14 @@ function stationPage(tab,receipt){
  if(tab==='concourse'&&p.port==="Takase's Arch"&&archPort()?.cedarRetreat)body=button('Visit the receiving gallery','dock:cedarWindow-terrace','act')+body;
  if(tab==='concourse'&&surveyedSilentArch()&&p.port==='Ryuku Base')body=button('Visit the ore lift desk','dock:silverWindow-lift','act')+body;
  if(tab==='concourse'&&chartedBrassSpire()&&p.port==='Kyoto Base')body=button('Visit the watch gallery','dock:spireWindow-quay','act')+body;
- if(tab==='concourse'&&p.port==='Bellwether Mine')body=button('Visit the weighhouse','dock:bellWindow-hoist','act')+body;
+ if(tab==='concourse'&&p.port==='Bellwether Mine'){
+  body=button('Visit the weighhouse','dock:bellWindow-hoist','act')+body;
+  if(step()?.bellFlight==='convoy'){
+   const watch=bellWatchReport();
+   body='<article class="leftcard section wager-entry"><h2>Escort the Long Measure</h2><p>'+esc(bellBrief(step()))+'</p>'+
+    (watch?'<p>'+esc(watch)+'</p>':'')+button('Check supplies','service','act')+button('Launch with Quill','launch','act primary')+'</article>'+body;
+  }
+ }
  if(tab==='concourse'&&p.port==='Battleship Wager'){
   const lamps=quayLampCard(true),heats=openHeatDesk();
   const route=atWager()&&step()?.bellFlight==='station'&&p.mission.wagerRevision>=4?

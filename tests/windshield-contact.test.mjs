@@ -120,3 +120,22 @@ test('the first sweep fits one visible hull at a time and stamps the same captio
  assert.match(run('labels[0]'),/Packet 1/);
  assert.ok(run('labels[0]===complete[0]&&!labels[1]&&complete[1]>0'));
 });
+
+test('an idle race frame keeps its contour but yields the caption to the live course or a manual lock',()=>{
+ const {run}=game();
+ run(`flight.pos=[0,0,0];renderer.cam={eye:flight.pos,basis:V.basis()};renderer.lens=[1,1];
+  renderer.project=SpaceRenderer.prototype.project;
+  const other=add('ring','Other circuit',[0,0,450],{r:60,scale:60,wagerGate:1});
+  world=[other];objectiveId=focusId=null;
+  const scanGate=()=>{
+   const labels=[];let segments=0;
+   const g=new Proxy({lineTo(){segments++},fillText(text){labels.push(text)},measureText(){return {width:120}}},
+    {get(o,k){return o[k]??(()=>{})}});
+   drawProjectorContacts(g,800,600,()=>1,{contact:q=>[q.x*800,q.y*600]},g,new Set());
+   return {segments,labels};
+  };
+  const idleGate=scanGate();focusId=other.id;const chosenGate=scanGate();
+  focusId=null;wagerFrameSignal=()=>'next';const upcomingGate=scanGate();`);
+ assert.ok(run('idleGate.segments>30&&!idleGate.labels.length'));
+ assert.ok(run("chosenGate.labels.length===1&&upcomingGate.labels.length===1&&chosenGate.labels[0].includes('Other circuit')"));
+});

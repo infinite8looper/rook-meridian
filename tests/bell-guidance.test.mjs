@@ -76,3 +76,17 @@ test('Quill can compare Kez’s receipt with the matching brake log after Contin
  run("doAction('bell:both');doAction('bell:next')");
  assert.match(run('brief()'),/Return to Quill/);
 });
+
+test('touch orders follow the actual mine control and a delayed count cannot announce a dead flight',()=>{
+ const run=chart();
+ run("navigator.maxTouchPoints=5;reach(null);doAction('launch');finishApproach()");
+ assert.ok(run("brief().includes('Orders → '+bellMineControl(step()).label)"));
+ assert.doesNotMatch(run('brief()'),/\(N\)|F2/);
+ run(`const s=bellState();setBellPhase('battle');s.weaponsFree=true;
+ radio=null;delete s.onAir;p.mission.bellCalls=['heavyThree','watchOne'];speakBell()`);
+ assert.equal(run('s.onAir'),'watchOne');
+ run("p.notebook[hollisChartKey]={watchRoll:['lost','returning','lost','berthed']}");
+ assert.equal(run('bellWatchReport()'),'Lost at the pressure doors · Tavi Moss · Ivo Page');
+ run("p.notebook[hollisChartKey].watchRoll.fill('returning')");
+ assert.match(run('bellWatchReport()'),/All four/);
+});

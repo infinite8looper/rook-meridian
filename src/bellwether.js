@@ -635,6 +635,8 @@ function speakBell(dt=0){
  while(q.length){let key=q.shift();if(key==='returnToWing'&&!s?.separated)continue;
   // A quick pilot can change the fight while another voice has the channel.
   // Finish that voice, then check who can still obey the next instruction.
+  const remaining={heavyOne:3,heavyTwo:2,heavyThree:1}[key];
+  if(remaining!=null&&bellFoes().filter(e=>!e.gunboat).length!==remaining)continue;
   if(['siege','screen','splitGuard','gunLeft'].includes(key)&&!bellShip('ambush-gun'))continue;
   if(key==='splitGuard'&&(!bellShip('pike1')||!bellShip('pike2')))continue;
   if(key==='restart'&&!bellFoes().length)key='pumpClear';
@@ -1184,7 +1186,8 @@ function bellBrief(st){
 }
 function bellLandingOrders(){
  const docking=flight.autoMode==='dock'&&getE(flight.auto)?.bellStation;
- return ['Meet Quill on the loading apron.',docking?'Docking at Bellwether Mine.':'Objective (N) → Dock (F3) at Bellwether Mine'];
+ return ['Meet Quill on the loading apron.',docking?'Docking at Bellwether Mine.':
+  navigator.maxTouchPoints>0?'Orders → '+(bellMineControl(step())?.label||'Dock at Bellwether'):'Objective (N) → Dock (F3) at Bellwether Mine'];
 }
 function bellMineControl(st){
  if(mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait||p.system!==p.mission?.system)return;
@@ -1315,7 +1318,8 @@ function bellOrders(guide=bellConvoyGuide()){
   const goal=bellObjective(),guided=goal&&flight.auto===goal.id&&flight.autoMode==='goto';
   const title=s.phase==='lamp'?'Follow the channel light past the mines.':s.phase==='approach'?'Approach Bellwether’s pressure doors.':
    innerOreCourse()?'Follow Hollis’s survey fix to Quill.':'Fly the unpowered ore lane · ring '+(s.section+1)+' of 5.';
-  return [title,guided?'Autopilot · '+goal.name:'Objective (N) → Go To (F2)'];
+  return [title,guided?'Autopilot · '+goal.name:
+   navigator.maxTouchPoints>0?'Orders → '+(bellMineControl(step())?.label||'Go To'):'Objective (N) → Go To (F2)'];
  }
  if(s.surveyConvoy&&s.phase==='ambush'&&!bellFoes().length)return ['Regroup with the Long Measure.','Listen for the convoy’s departure order.'];
  if(s.surveyConvoy&&s.phase==='ambush'&&!s.pump&&!bellFoes().some(sensorVisible))return ['Stay with the Long Measure.','Quill’s drive is down. Watch for contacts.'];

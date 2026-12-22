@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -113,6 +113,13 @@ try{
   await cobalt(lap,'survey','route','The surveyed approach','Launch for Bellwether. Follow the survey marks to the mine.',chart('survey'));
  }
  if(outer)await cobalt(outer,'outer','route','The five-ring ore lane','Hollis has marked the outer approach. Check the chart and launch.',chart('outer'));
+ if(mine){
+  await cobalt(mine,'distress','hail-mayday','Mayday from Bellwether','Approach the pressure doors and listen to Pike. The Directorate wants Quill.',(p,m)=>!p.port&&m.bellFlight.phase==='challenge');
+  await cobalt(mine,'gunboat','hostiles-5','Defend the mine','Use Combat → Track and hold Fire bank. Check the shield and nanobots between passes.',(p,m)=>!p.port&&m.bellFlight.phase==='battle'&&m.bellFlight.weaponsFree);
+  await cobalt(mine,'pressure-doors','orders-F3','After the gunboat','Select the mine and request docking. Check Pike’s shift roll in the notebook.',(p,m)=>!p.port&&m.step===4&&p.bellMineFriend);
+  await cobalt(mine,'quill-apron','apron','The loading apron','Quill expects an examiner. Explain what Senet found on the stone and arrange the escort.',(p,m)=>p.port==='Bellwether Mine'&&m.step===4);
+ }
+ if(crewDeck)await cobalt(crewDeck,'long-measure','convoy','Quill’s escort','Read the shift roll. Check supplies before launch or try the backup HUD and form up with Quill.',(p,m)=>p.port==='Bellwether Mine'&&p.quillAgreed&&m.step===5);
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});

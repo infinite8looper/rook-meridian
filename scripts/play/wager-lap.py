@@ -27,9 +27,10 @@ STATE = """()=>{
  const near=e=>e&&Math.round(dist(e.pos,f.pos));
  const active=s?.phase==='lap',follow=active&&s.passed+1<wagerGateCount&&near(g)<f.speed*.58&&wagerGate(s.passed+1);
  // Hollis cuts from port to starboard after the flag. Leave him the
- // center of the opening straight and aim high in the first two rings.
+ // center of the opening straight and hold a high line when abreast.
+ const alongside=active&&near(wagerRival())<120;
  const index=active&&s.passed+(follow?1:0);
- const to=active&&V.sub(V.add((follow||g).pos,[0,index===0?15:index===1?42:0,0]),f.pos);
+ const to=active&&V.sub(V.add((follow||g).pos,[0,index===0?15:index===1?42:alongside?24:0,0]),f.pos);
  const [x,y,z]=active?f.direction.map(v=>V.dot(to,v)):[0,0,0];
  const [vx,vy]=active?f.direction.map(v=>V.dot(f.vel,v)):[0,0];
  const lag=active?Math.min(.56,V.len(to)/Math.max(1,f.speed)*.68):0;
@@ -116,7 +117,11 @@ def race(page, args):
         mark("grid")
         action(page, "wager:start")
         page.wait_for_function("mode==='flight'")
-        if not touch:
+        if touch:
+            page.wait_for_function("!!ui.deck&&!!wagerControl()")
+            cockpit(page, page.evaluate("wagerControl().action"))
+            assert page.evaluate("flight.throttle===1&&(flight.charge>0||flight.cruise)")
+        else:
             move(0, 0)
             if not page.evaluate("flight.mouseFlight"):
                 page.keyboard.press("Space")

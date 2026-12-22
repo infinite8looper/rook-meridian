@@ -278,6 +278,12 @@ function mineWatchNotes(entry){
  return '<details class="mine-watch-roll"><summary>Pike’s shift roll</summary><dl>'+bellWatchRoster.map(({name,job,note},i)=>
   '<dt>'+name+' · '+states[entry.watchRoll[i]]+'</dt><dd>'+job+'. '+note+'</dd>').join('')+'</dl></details>';
 }
+function bellWatchReport(){
+ const roll=p.notebook?.[hollisChartKey]?.watchRoll;
+ if(!Array.isArray(roll)||roll.length!==bellWatchRoster.length)return '';
+ const missing=bellWatchRoster.filter((_,i)=>roll[i]==='lost').map(e=>e.name);
+ return missing.length?'Lost at the pressure doors · '+missing.join(' · '):'All four watch pilots survived the attack.';
+}
 function releaseMineWatch(){
  const crew=world.filter(e=>!e.dead&&e.bellRole?.startsWith('mine'));
  p.bellMineFriend=true;
