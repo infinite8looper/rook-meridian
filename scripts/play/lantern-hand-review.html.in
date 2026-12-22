@@ -9,13 +9,18 @@ nav{justify-content:space-between}h1{font-size:clamp(27px,4vw,49px);margin:.35em
 p{max-width:77ch;color:#bdcddc}main{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
 figure{margin:0}figcaption{padding:.75em 0;font-weight:600;color:#ffc980}
 img,canvas{display:block;background:#142536;width:100%;height:auto}
+canvas{cursor:crosshair}
+#feedback{padding:1em;background:#132231;border-left:3px solid #f1c888}
+#feedback label{display:flex;gap:.65em;align-items:center;flex-wrap:wrap}
+#words{flex:1;min-width:10em;background:#0b1620;color:inherit;padding:.6em;border:1px solid #466074;font:inherit}
+#feedback nav{justify-content:flex-start;margin-top:.6em}
 fieldset{border:none;padding:0;margin:1em 0}
 button{cursor:pointer;background:#16293a;border:1px solid #3b5569;border-radius:.4em;color:inherit;padding:.55em 1em;font:inherit}
 button[aria-pressed=true]{background:#a8def2;color:#0a1420}
 output{min-width:8ch}input{vertical-align:middle;accent-color:#ffc980}
 @media(max-width:700px){main{grid-template-columns:1fr}figure{max-width:500px}}
 </style>
-<nav><a href="../../motion.html">← Motion review</a><a href="../live/">In-game poses</a><a href="../">Mark the fitted frame →</a></nav>
+<nav><a href="../../motion.html">← Motion review</a><!--stroke--><a href="../live/">In-game poses</a><a href="../">Mark the fitted frame →</a></nav>
 <h1>Kade at the clamp</h1>
 <p>Follow the wrist in front of the strap. Look for three fingers coming down the near side of the cap and the thumb opposing them behind it.</p>
 <fieldset aria-label="Crop"><button aria-pressed="true">Grip</button><button>Whole arm</button><button>Full scene</button>
@@ -24,6 +29,11 @@ output{min-width:8ch}input{vertical-align:middle;accent-color:#ffc980}
 <figure><figcaption>Earlier grip</figcaption><canvas></canvas></figure>
 <figure><figcaption>Revised grip · @@TAKE@@</figcaption><canvas></canvas></figure></main>
 <p id="status" role="status">Loading the registered frames…</p>
+<section id="feedback" hidden>
+<label><strong id="where"></strong><input id="words" maxlength="300" placeholder="What should change here?" aria-label="Feedback on the marked point"></label>
+<nav><a id="pin">Link to this note</a><button id="copy">Copy link</button><button id="clear">Clear mark</button>
+<span id="result" role="status"></span></nav>
+</section>
 <h2>Check the contact</h2>
 <main>
 <figure><figcaption>From the bench</figcaption><img src="../turn/kade-main.png?v=@@TAKE@@" alt="Kade’s fingers on the front of the cap"></figure>
@@ -32,31 +42,89 @@ output{min-width:8ch}input{vertical-align:middle;accent-color:#ffc980}
 </main>
 <script type="module">
 const ranges=[[494,340,387,334],[414,121,618,568],[0,0,1672,941]];
-const buttons=[...document.querySelectorAll('button')],canvases=[...document.querySelectorAll('canvas')];
+const buttons=[...document.querySelectorAll('fieldset button')],canvases=[...document.querySelectorAll('canvas')];
 const status=document.querySelector('#status'),mix=document.querySelector('#blend');
-let index=0;
+const take='@@TAKE@@',feedback=document.querySelector('#feedback'),words=document.querySelector('#words');
+const where=document.querySelector('#where'),pin=document.querySelector('#pin'),result=document.querySelector('#result');
+const help='Click a detail in any comparison image. Write a note and share its link to identify the exact take and pixel.';
+let index=0,point=null;
+const digests=@@DIGESTS@@;
+const contains=(view,x,y)=>{
+ const [left,top,w,h]=ranges[view];
+ return x>=left&&x<left+w&&y>=top&&y<top+h;
+};
+function mark(){
+ feedback.hidden=!point;
+ if(!point)return;
+ const [source,x,y]=point;
+ where.textContent=['Guide','Earlier','Revision'][source]+' · '+x+', '+y;
+ const data=new URLSearchParams({take,source,x,y,view:contains(index,x,y)?index:2,image:digests[source].slice(0,16)});
+ if(words.value)data.set('note',words.value);
+ pin.href='#'+data;
+ result.textContent='';
+}
 try{
- const pictures=await Promise.all(['../reference.webp','prior.png','../study.png'].map(async path=>{
+ const pictures=await Promise.all(['../reference.webp','prior.png','../study.png'].map(async (path,i)=>{
   const response=await fetch(path,{cache:'no-store'});
   if(!response.ok)throw Error('Missing frame '+path);
-  return createImageBitmap(await response.blob());
+  const frame=await response.blob();
+  const digest=await crypto.subtle.digest('SHA-256',await frame.arrayBuffer());
+  const hex=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+  if(hex!==digests[i])throw Error('This comparison has changed. Rebuild the motion review before placing a note.');
+  return createImageBitmap(frame);
  }));
  function draw(){
   const [x,y,w,h]=ranges[index];
+  mark();
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   canvases.forEach((canvas,i)=>{
    canvas.width=w;canvas.height=h;
    const ctx=canvas.getContext('2d');
    const paint=image=>ctx.drawImage(image,x*image.width/1672,y*image.height/941,w*image.width/1672,h*image.height/941,0,0,w,h);
    paint(pictures[i]);
-   if(i===2){ctx.globalAlpha=mix.value/100;paint(pictures[0])}
+   if(i===2){ctx.globalAlpha=mix.value/100;paint(pictures[0]);ctx.globalAlpha=1}
+   if(point){
+    const r=Math.max(10,w/52);
+    ctx.beginPath();ctx.arc(point[1]-x,point[2]-y,r,0,Math.PI*2);
+    ctx.lineWidth=r*.29;ctx.strokeStyle='#06101b';ctx.stroke();
+    ctx.lineWidth=r*.15;ctx.strokeStyle=i===point[0]?'#ffce75':'#b7eafc';ctx.stroke();
+   }
   });
   document.querySelector('output').textContent=mix.value+'%';
  }
  buttons.forEach((b,i)=>b.onclick=()=>{index=i;draw()});
  mix.oninput=draw;
- draw();
- status.textContent='The same crop is applied to all three images. Grip and arm views use the opening frame.';
+ canvases.forEach((canvas,i)=>canvas.onclick=e=>{
+  const [x,y,w,h]=ranges[index],box=canvas.getBoundingClientRect();
+  const pixel=u=>Math.max(0,Math.min(.9999999,u));
+  point=[i,x+Math.floor(w*pixel((e.clientX-box.left)/box.width)),y+Math.floor(h*pixel((e.clientY-box.top)/box.height))];
+  status.textContent=help;draw();
+ });
+ words.oninput=mark;
+ document.querySelector('#clear').onclick=()=>{
+  history.replaceState(null,'',location.pathname);point=null;words.value='';status.textContent=help;draw();
+ };
+ document.querySelector('#copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(pin.href);result.textContent='Copied'}
+  catch{result.textContent='Use the note link to copy its address.'}
+ };
+ function reopen(){
+  point=null;words.value='';status.textContent=help;
+  if(location.hash){
+   const params=new URLSearchParams(location.hash.slice(1));
+   const [source,x,y,view]=['source','x','y','view'].map(key=>params.has(key)?Number(params.get(key)):NaN);
+   if(params.get('take')!==take)status.textContent='This note belongs to another take. Its marker is hidden.';
+   else if([source,x,y,view].every(Number.isInteger)&&source>=0&&source<3&&x>=0&&x<1672&&y>=0&&y<941&&ranges[view]){
+    if(params.has('image')&&params.get('image')!==digests[source].slice(0,16))
+     status.textContent='The image for this note has changed. Its marker is hidden.';
+    else{
+     index=contains(view,x,y)?view:2;point=[source,x,y];words.value=(params.get('note')||'').slice(0,300);
+    }
+   }else status.textContent='Invalid mark. Select a point to replace it.';
+  }
+  draw();
+ }
+ window.addEventListener('hashchange',reopen);reopen();
 }catch(error){status.textContent=error.message}
 </script>
 </html>
