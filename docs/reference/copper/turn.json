@@ -1,0 +1,8 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "sunward-briefing",
+    "copper-table"
+  ],
+  "prompt": "Edit the FIRST illustration. Preserve the first source pixel for pixel everywhere except for the center of the folded paper map, where I want to add the exact small receiver shown in the SECOND source. Essential to keep both people in the first image looking up at the television to our RIGHT, exact same gaze, heads, hair, clothing, framing, background, light and screen position as FIRST source. Keep receiver on the map at precisely the same position as in second image. No other changes."
+}

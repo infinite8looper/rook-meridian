@@ -15,7 +15,8 @@ import {reviewStarts} from './review-starts.mjs';
 const site=process.argv[2];
 const justBar=process.argv[3]==='--bar';
 const handoffs=process.argv[3]==='--handoffs';
-if(process.argv.length>4||process.argv[3]&&!justBar&&!handoffs)throw Error('Expected a build directory and optional --bar or --handoffs');
+const copper=process.argv[3]==='--copper';
+if(process.argv.length>4||process.argv[3]&&!justBar&&!handoffs&&!copper)throw Error('Expected a build directory and optional --bar, --handoffs or --copper');
 if(!site)throw Error('Supply the path to a disposable game build');
 const temporary=await mkdtemp(join(tmpdir(),'rook-rehearsal-'));
 const starts=[];
@@ -53,7 +54,60 @@ async function captureSlate(){
  await capture(slate,'slatework','Slate Reach · After the handoff','Review the receipt and the net-worth target for the next call. Visit Dispatch for work.',"p.chapter===2&&p.concordClearance&&independentBrief().includes('5,200')");
 }
 
+async function captureCopper(){
+ const sunward=rehearsal();
+ sunward(`p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,copperSurvey:1,borderSurvey:1,willardInvited:true,
+   ashbyQuestion:'windows',concordClearance:true,system:'California',port:null});
+  p.mission={source:'story',index:2,step:1,n:0,system:p.system,willardRevision:7};
+  spawnLocal();enterFlight();placeWitnessArrival('New York');updateFlight(.05)`);
+ await capture(sunward,'rellpermit','Sunward · Milo’s clearance','Resume and choose Fly alongside Milo. Watch the clearance copy and decide whether to relay it when he answers the patrol.',"rellLinkOpen(witnessState())&&initialPortDisplay()==='orders'",['pause']);
+ sunward(`doAction('rell:join');
+   for(let i=0;i<1800&&step().kind==='witness';i++){
+    if(witnessState().heard===6&&witnessState().link?.seal&&!witnessState().link.filed)doAction('rell:file');
+    updateFlight(.05);
+   }
+   if(!p.rellReceipt)throw Error('Rell did not receive the witnessed permit');
+   dockAt(obj());stationPage('concourse')`);
+ await capture(sunward,'copperbrief','Copper Reach · The witness account','Find Kade in the canteen. Check the account of the lighter and try postponing the escort.',"atWillardMeeting()&&step().willardMeeting==='moon'&&p.rellReceipt?.seal");
+ sunward(`stationPage('bar');warningAction('open');
+   for(let i=0;i<22&&p.mission.canteenPhase!=='offer';i++)warningAction('next');
+   warningAction('accept');
+   for(let i=0;i<22&&step().willardMeeting;i++)warningAction('next');`);
+ await capture(sunward,'borderlaunch','Copper Reach · Research convoy','Launch, read the flight plan and find ring 42. Check which evidence you can skip.',"borderBriefingAvailable()&&assignmentText().includes('Continue to launch')");
+ sunward(`launch();doAction('borderlaunch');finishApproach();
+   keyFlight('KeyN',{});keyFlight('F3',{});
+   for(let i=0;i<3000&&passageState().phase!=='meet';i++)updateFlight(.05);`);
+ await capture(sunward,'aldermeet','Glass Reach · Meet Alder','Resume and approach Alder before clearance expires. Try the convoy roster and look for Iona’s scan.',"passageState().phase==='meet'&&obj()===passageShip('lead')&&assignmentText().includes('2.5 km')",['pause']);
+
+ // Independent scene starts for the two outcomes that otherwise need a battle.
+ const pale=rehearsal();
+ pale(`p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,copperSurvey:1,borderSurvey:1,
+   system:'California',port:null,passageArrival:'both',passageScanned:true});
+   p.mission={source:'story',index:2,step:ClassicStory[2].steps.findIndex(st=>st.convoyStop),n:0,system:p.system,
+    willardRevision:7,passage:{phase:'hold',stationOrders:true,poses:{},lost:[],calls:[]}};
+   spawnLocal();enterFlight();dockAt(defenseStation())`);
+ await capture(pale,'paledesk','Pale Reach · The freight desk','Both crews survived. Check your pay and decide whether to countersign the scan. Launch and request a berth at Copper Reach.',"passageDeskAvailable()&&p.mission.advancePaid===3000&&assignmentText().includes('countersign')");
+ // Carry the paid manifest and actual timing strip to Strider. Fast-forward
+ // the voyage and resolve the firefight in this isolated rehearsal only.
+ const captain=pale;
+ captain(`passageDeskAction('read');passageDeskAction('continue');finishLaunch();
+  const radioTicks=n=>{for(let i=0;i<n;i++){updateRadio(.1);updateSunwardFlight(.1)}};
+  flight.pos=V.add(returnPorts().port.pos,[0,6501,0]);radioTicks(280);
+  for(const i of [2,0,1]){doAction('sync:'+i);radioTicks(21)}
+  radioTicks(160);
+  for(const e of returnFighters())hurt(e,1e5,1e5,'kinetic',false);
+  radioTicks(1);
+  if(!p.greyfinTrace||sunwardFlight().phase!=='report')throw Error('Missing patrol strip');
+  const moon=returnPorts().moon;
+  flight.pos=V.add(moon.pos,[0,4500,0]);returnShip('kade').pos=V.add(flight.pos,[100,0,0]);
+  for(let i=0;step().kind==='returnPatrol'&&i<1700;i++)radioTicks(1);
+  if(!step().captainMeeting)throw Error('Missing landing clearance');
+  dockAt(moon);stationPage('concourse')`);
+ await capture(captain,'stridertable','Copper Reach · Meet Strider','Compare your three patrol clocks with Strider’s story. Ask about the shoes, then decide how to answer his offer.',"atCaptainTable()&&p.greyfinTrace.readings.includes('−11:00')&&assignmentText().includes('Meet the cruiser captain')");
+}
+
 async function preparePilots(){
+ if(copper)return captureCopper();
  const run=rehearsal();
  run("doAction('campaigns');doAction('slot:classic');doAction('skip');if(mode==='cine')doAction('skip')");
  await capture(run,'nightdesk','Hearth · The night desk','Visit Equipment early. Return to the counter and check the pilot log.',"p.recruitment.barPlace==='entrance'");
@@ -140,44 +194,7 @@ async function preparePilots(){
  // Start the next interval through the signed handoff, with the camera
  // lead on file. The Sunward branch starts at the gate after the detour.
  await captureSlate();
- const sunward=rehearsal();
- sunward(`p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,copperSurvey:1,borderSurvey:1,willardInvited:true,
-   ashbyQuestion:'windows',concordClearance:true,system:'California',port:null});
-  p.mission={source:'story',index:2,step:1,n:0,system:p.system,willardRevision:6};
-  spawnLocal();enterFlight();placeWitnessArrival('New York');updateFlight(.05)`);
- await capture(sunward,'rellpermit','Sunward · Milo’s clearance','Resume and choose Fly alongside Milo. Watch the clearance copy and decide whether to relay it when he answers the patrol.',"rellLinkOpen(witnessState())&&initialPortDisplay()==='orders'",['pause']);
- sunward(`doAction('rell:join');
-   for(let i=0;i<1800&&step().kind==='witness';i++){
-    if(witnessState().heard===6&&witnessState().link?.seal&&!witnessState().link.filed)doAction('rell:file');
-    updateFlight(.05);
-   }
-   if(!p.rellReceipt)throw Error('Rell did not receive the witnessed permit');
-   dockAt(obj());stationPage('concourse')`);
- await capture(sunward,'copperbrief','Copper Reach · The witness account','Find Kade in the canteen. Check the account of the lighter and try postponing the escort.',"atWillardMeeting()&&step().willardMeeting==='moon'&&p.rellReceipt?.seal");
- sunward(`stationPage('bar');warningAction('open');
-   for(let i=0;i<22&&p.mission.canteenPhase!=='offer';i++)warningAction('next');
-   warningAction('accept');
-   for(let i=0;i<22&&step().willardMeeting;i++)warningAction('next');`);
- await capture(sunward,'borderlaunch','Copper Reach · Research convoy','Launch, read the flight plan and find ring 42. Check which evidence you can skip.',"borderBriefingAvailable()&&assignmentText().includes('Continue to launch')");
- sunward(`launch();doAction('borderlaunch');finishApproach();
-   keyFlight('KeyN',{});keyFlight('F3',{});
-   for(let i=0;i<3000&&passageState().phase!=='meet';i++)updateFlight(.05);`);
- await capture(sunward,'aldermeet','Glass Reach · Meet Alder','Resume and approach Alder before clearance expires. Try the convoy roster and look for Iona’s scan.',"passageState().phase==='meet'&&obj()===passageShip('lead')&&assignmentText().includes('2.5 km')",['pause']);
-
- // Independent scene starts for the two outcomes that otherwise need a battle.
- const pale=rehearsal();
- pale(`p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,copperSurvey:1,borderSurvey:1,
-   system:'California',port:null,passageArrival:'both',passageScanned:true});
-   p.mission={source:'story',index:2,step:ClassicStory[2].steps.findIndex(st=>st.convoyStop),n:0,system:p.system,
-    willardRevision:6,passage:{phase:'hold',stationOrders:true,poses:{},lost:[],calls:[]}};
-   spawnLocal();enterFlight();dockAt(defenseStation())`);
- await capture(pale,'paledesk','Pale Reach · The freight desk','Both crews survived. Check your pay and decide whether to countersign the scan. Launch and request a berth at Copper Reach.',"passageDeskAvailable()&&p.mission.advancePaid===3000&&assignmentText().includes('countersign')");
- const captain=rehearsal();
- captain(`p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,copperSurvey:1,borderSurvey:1,system:'California',port:'California Minor'});
-   p.mission={source:'story',index:2,step:ClassicStory[2].steps.findIndex(st=>st.captainMeeting),n:0,system:p.system,willardRevision:6,
-    sunwardFlight:{shortcut:true,phase:'report',age:0,line:0,poses:{},lost:[],paid:[],calls:[],visitedCanteenPort:true}};
-   spawnLocal();stationPage('concourse')`);
- await capture(captain,'stridertable','Copper Reach · Meet Strider','Kade challenged the patrol before you fired. Hear Strider’s offer, try both answers and find his flagship.',"atCaptainTable()&&assignmentText().includes('Meet the cruiser captain')");
+ await captureCopper();
  const apron=rehearsal();
  apron(`p=newPilot('classic');Object.assign(p,{chapter:3,rank:7,port:'Manhattan',system:'New York',
   striderReply:'freedom',sunwardWitness:'saved'});
@@ -424,7 +441,7 @@ async function preparePilots(){
 try{
  await preparePilots();
  await reviewStarts(site,starts);
- if(!handoffs)await reviewHearth(site);
+ if(!handoffs&&!copper)await reviewHearth(site);
  console.log('Verified '+starts.length+' temporary pilots in '+join(site,'review-starts.html'));
 }finally{
  await rm(temporary,{recursive:true,force:true});

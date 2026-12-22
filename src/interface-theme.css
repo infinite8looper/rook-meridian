@@ -232,14 +232,36 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .dialogue-stage .hearth-top h1{font-size:19px;margin:0}
  .dialogue-stage .hearth-dialogue{grid-area:2/2;padding:10px 12px}
  .dialogue-stage .hearth-dialogue p{font-size:15px;line-height:1.32;margin-bottom:8px}
- #ui.captain-table:has(.lace-sketch){grid-template-columns:minmax(0,.97fr) minmax(314px,1.03fr)}
- .captain-table:has(.lace-sketch) .hearth-top{grid-area:1/1}
- .captain-table:has(.lace-sketch) .dialogue-frame{grid-area:2/1}
- .captain-table:has(.lace-sketch) .hearth-dialogue{grid-area:1/2/3/3;max-height:calc(100dvh - 20px);overflow-y:auto}
- .captain-table:has(.lace-sketch) .hearth-dialogue p{margin:4px 0;font-size:14px}
+ #ui.captain-table:has(.lace-sketch,.timing-strip){grid-template-columns:minmax(0,.97fr) minmax(314px,1.03fr)}
+ .captain-table:has(.lace-sketch,.timing-strip) .hearth-top{grid-area:1/1}
+ .captain-table:has(.lace-sketch,.timing-strip) .dialogue-frame{grid-area:2/1}
+ .captain-table:has(.lace-sketch,.timing-strip) .hearth-dialogue{grid-area:1/2/3/3;max-height:calc(100dvh - 20px);overflow-y:auto}
+ .captain-table:has(.lace-sketch,.timing-strip) .hearth-dialogue p{margin:4px 0;font-size:14px}
+ .captain-table .timing-strip{font-size:14px;line-height:1.25;padding:5px 7px;margin-bottom:6px}
+ .captain-table .timing-strip button{padding:4px 8px}
+ .captain-table .timing-strip .actions{gap:4px}
  .captain-table .lace-sketch{font-size:13px;margin-bottom:6px;padding-block:5px}
  .captain-table .lace-sketch.marked{max-width:310px}
- .captain-table:has(.lace-sketch) .actions{margin-top:4px}
+ .captain-table:has(.lace-sketch,.timing-strip) .actions{margin-top:4px}
+}
+@media(orientation:landscape) and (min-height:521px){
+ #ui.captain-table{padding:clamp(12px,2.25vh,30px)}
+ .captain-table .hearth-top{align-items:center;gap:10px}
+ .captain-table .hearth-top>div{display:flex;align-items:center;gap:12px;padding:6px 13px;background:#091620cc}
+ .captain-table .hearth-top h1{margin:0;font-size:clamp(16px,1.35vw,25px)}
+ .captain-table .hearth-dialogue{padding:12px 18px}
+ .captain-table .hearth-dialogue p{margin:.25rem 0 .6rem;line-height:1.35;font-size:clamp(15px,1.18vw,20px)}
+ /* Rook occupies the left of the close-up and Strider the right. Keep
+    each actor in view while the player studies the paper on the table. */
+ .captain-table:has(.lace-sketch,.timing-strip) .hearth-dialogue{align-self:flex-start;width:min(46vw,554px)}
+ .captain-table:has([data-shot=rook]) .hearth-dialogue:has(.lace-sketch){align-self:flex-end}
+ .captain-table .lace-sketch{margin-bottom:8px}
+ .captain-table .timing-strip{background:#f0deb8;color:#392f24;border-left-color:#b68b55}
+ .captain-table .timing-strip button{background:#dfc18c;border:1px solid #876348;color:#352713}
+ .captain-table .timing-strip button:hover{background:#f8e5c4}
+ .captain-table:has([data-shot=canteen]) .hearth-dialogue{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 14px;width:min(100%,960px)}
+ .captain-table:has([data-shot=canteen]) .actions{grid-area:1/2/3/3;display:grid;gap:5px}
+ .captain-table:has([data-shot=canteen]) .actions button{padding:8px 12px}
 }
 .canteen-camera{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .canteen-set{position:absolute;top:0;right:0;width:max(180vw,245vh);aspect-ratio:1672/941;background-size:100% 100%}
@@ -247,7 +269,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .hearth-meeting:has(.canteen-camera) .hearth-top{flex-direction:column;align-items:flex-start;gap:4px}
 @media(max-width:600px) and (orientation:portrait){.canteen-set{top:12vh}.hearth-meeting:has(.canteen-camera){background:#09131b}.hearth-meeting:has(.canteen-camera) .hearth-top{flex-direction:row;align-items:flex-start}.hearth-meeting:has(.canteen-camera) .hearth-top nav{flex-wrap:wrap;justify-content:flex-end}}
 .canteen-wire{position:absolute;left:0;top:0;width:480px;height:280px;margin:0;transform-origin:0 0;overflow:hidden;border-radius:9px;background:#12212c;color:#eaf5f7}
-.canteen-wire-image{height:229px;position:relative;background-size:215% auto;background-position:83% 7%;filter:saturate(.57);box-shadow:inset 0 0 27px #09131aad}
+.canteen-wire-image{height:229px;position:relative;background-color:#172633;background-size:auto 117%;background-position:50% 10%;background-repeat:no-repeat;filter:saturate(.57);box-shadow:inset 0 0 27px #09131aad}
 .canteen-wire:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 2px,#0512192b 3px);pointer-events:none}
 .canteen-wire-image span{position:absolute;bottom:10px;left:11px;background:#842e27;padding:4px 9px;font:700 18px var(--mono);letter-spacing:.05em;text-transform:uppercase}
 .canteen-wire-image:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#ace3ff18,transparent) 0 -60px/100% 55px no-repeat;animation:canteen-scan 3.8s linear infinite}
@@ -255,6 +277,51 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(prefers-reduced-motion:reduce){.canteen-wire-image:after{animation:none}}
 .canteen-wire figcaption{display:flex;align-items:center;justify-content:space-between;height:51px;padding:0 13px;background:linear-gradient(100deg,#652d29,#142a36 75%);font:700 30px var(--sans)}
 .canteen-wire figcaption small{font:14px var(--mono)}
+#ui.copper-meeting{padding:clamp(12px,2.4vmin,30px);gap:8px}
+.copper-meeting .hearth-top h1{font-size:clamp(18px,2vw,32px)}
+.copper-meeting .hearth-dialogue{background:linear-gradient(125deg,#06131bf7,#0e202bf2);box-shadow:0 5px 22px #06121980;border-block:1px solid #bed4dd38;padding:13px 18px}
+.copper-meeting .hearth-dialogue p{font-size:clamp(15px,1.25vw,20px);line-height:1.35;margin:.32rem 0 .64rem}
+.copper-meeting .actions{gap:6px}
+.copper-meeting .rell-record{padding:6px 10px;margin-bottom:9px}
+.copper-meeting .rell-record p{margin:3px 0;font-size:inherit}
+@media(max-height:540px) and (orientation:landscape){
+ #ui.copper-meeting{padding:9px 12px}
+ .copper-meeting .hearth-top h1{margin:0}
+ .copper-meeting .hearth-dialogue{padding:8px 11px}
+ .copper-meeting .hearth-dialogue p,.copper-meeting .rell-record{font-size:14px;line-height:1.28}
+ .copper-meeting .hearth-dialogue h2{font-size:19px;margin:.16rem 0}
+ .copper-meeting button{padding:7px 10px;font-size:13px;min-height:36px}
+ .copper-meeting .hearth-dialogue p{margin:.2rem 0 .38rem}
+ #ui.copper-meeting.receiver-shot{display:grid;grid-template-columns:54fr 46fr;align-items:start}
+ .receiver-shot .hearth-top{flex-wrap:wrap;gap:6px}
+ .receiver-shot .hearth-dialogue{max-height:calc(100dvh - 18px);overflow-y:auto}
+ .receiver-shot .rell-record{margin-bottom:5px}
+ /* Leave both Kade's reaction and the file photograph visible above the desk. */
+ .copper-meeting .canteen-set{width:min(128vw,278vh)}
+ .copper-meeting:has(.canteen-camera) .hearth-dialogue{align-self:flex-start;width:39%;margin-top:auto}
+ .copper-meeting:has(.canteen-camera) .hearth-top{flex-direction:row;flex-wrap:wrap;max-width:44%;gap:4px}
+}
+@media(max-height:345px) and (orientation:landscape){
+ .receiver-shot .hearth-top>div{display:none}
+ .receiver-shot .hearth-dialogue{padding:6px 8px}
+ .receiver-shot .hearth-dialogue p,.receiver-shot .rell-record{font-size:13px;line-height:1.16}
+ .receiver-shot .rell-record{padding:4px 7px}
+ .receiver-shot .rell-record b{font-size:10px;margin:0}
+ #ui.receiver-shot .actions{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
+ #ui.receiver-shot .actions button{padding:3px 4px;white-space:normal;line-height:1.14;margin:0}
+ #ui.receiver-shot .actions button:nth-child(3){grid-column:span 2}
+ #ui.captain-table .timing-strip{font-size:13px}
+ #ui.captain-table .hearth-dialogue:has(.timing-strip) p{font-size:13px;margin:2px 0}
+ #ui.captain-table .timing-strip button{font-size:13px}
+ #ui.captain-table .lace-sketch{font-size:12px}
+ #ui.captain-table .hearth-dialogue:has(.lace-sketch,.timing-strip){padding:5px 9px}
+ .escort-offer .hearth-dialogue{display:grid;grid-template-columns:auto 102px;column-gap:12px}
+ .escort-offer .hearth-dialogue>*{grid-column:1}
+ .escort-offer .hearth-dialogue .actions{grid-area:1/2/6/3;display:grid;align-self:center}
+ .escort-offer .hearth-dialogue p{margin:.12rem 0;font-size:13px}
+ .escort-offer .hearth-dialogue h2{font-size:16px}
+ #ui.captain-table .hearth-dialogue:has(.lace-sketch) p{font-size:13px;line-height:1.18}
+}
 .timing-strip{margin:0 0 .7rem;padding:.55rem .8rem;border-left:2px solid var(--signal);color:#cef3eb;background:#0f353caa;font:15px/1.35 var(--sans)}
 .timing-strip .actions{margin-top:.4rem}
 .timing-strip button{font-family:var(--mono);min-height:36px}

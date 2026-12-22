@@ -275,6 +275,9 @@ function stationPage(tab,receipt){
  const atCounter=tab==='universityCounter'||tab==='bar'&&residentVisit()?.regulars;
  if(tab==='universityCounter')tab='bar';
  hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
+ if(tab!=='warning'&&p.mission?.warningOpen){
+  delete p.mission.warningOpen;copperInsert=null;AudioDeck.stopVoice();save();
+ }
  if(tab!=='case'&&p.mission?.ashby?.open){
   ashbyInsert=null;delete p.mission.ashby.open;AudioDeck.stopVoice();save();
  }

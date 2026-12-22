@@ -670,7 +670,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
   save();return;
  }
  if(d.steps[0]?.briefing==='willard'){
-  p.mission.willardRevision=p.willardBookmark?(p.willardBookmark.revision||(p.copperSurvey?4:3)):6;p.willardInvited=true;
+  p.mission.willardRevision=p.willardBookmark?(p.willardBookmark.revision||(p.copperSurvey?4:3)):7;p.willardInvited=true;
   if(p.mission.willardRevision>=6&&!p.borderSurvey){p.borderSurvey=1;p.copperSurvey=1;spawnLocal()}
   else if(p.mission.willardRevision>=4&&!p.copperSurvey){p.copperSurvey=1;spawnLocal()}
   delete p.willardCourse;
@@ -960,6 +960,7 @@ function startPilot(slot){
  if(recoveringAshby()&&p.mission.hunt.recoveryFailed){podLossPage();return}
  if(p.mission?.slateDiverted){slateDiversionPage();return}
  if(stored&&(restoreBeckfordClearance()||resumeCobaltClearance()))return;
+ if(p.mission?.warningOpen&&atWillardMeeting()){openWarningRoom();return}
  if(p.mission?.ashby?.open&&ashbyAtHearth()){showAshbyRoom();return}
  if(p.port&&wagerRoom()&&p.mission.wagerLine!=null){showWagerRoom();return}
  if(p.port&&p.evacVisit&&evacuationRoom()===p.evacVisit){showEvacuationRoom();return}
