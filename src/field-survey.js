@@ -140,16 +140,68 @@ function surveyIsolationOrders(e,s){
 function surveyOrders(full=false){
  const st=step(),s=p.mission.fieldSurvey,e=target(),sampling=flight.surveySample;
  if(!s)return [st.text,'Select the marked site and engage Go To.'];
- if(sampling&&e?.id===sampling.id)return ['Reading '+e.name,'Keep within '+surveyReach+' m · '+Math.min(99,Math.floor(100*sampling.time/surveySeconds))+'% integrated'];
- if(st.phase==='source'&&!s.acquired)return ['Fly to the carrier intersection.','Three bearings plotted · search within 1.2 km for the weather buoy.'];
- if(st.phase==='recover')return [st.text,'N → F2 · Shift+B to tractor within 1.5 km.'];
+ if(sampling&&e?.id===sampling.id)return [Math.min(99,Math.floor(100*sampling.time/surveySeconds))+'% · '+e.name,'Stay within '+surveyReach+' m'];
+ if(st.phase==='source'&&!s.acquired)return [e?.surveyFix&&flight.auto===e.id?'Closing on carrier intersection.':'Fly to the carrier intersection.','Three bearings plotted · search within 1.2 km for the weather buoy.'];
+ if(st.phase==='recover'){
+  const pod=obj();
+  if(pod?.tractor)return ['Timing recorder',pod.tractor.haul==null?'Beam extending':'Reeling in · '+displayDistance(dist(flight.pos,pod.pos))];
+  if(pod&&e===pod){
+   if(inTractorRange(pod))return ['Timing recorder in range','Shift+B · Tractor recorder'];
+   if(flight.auto===pod.id)return ['Closing on recorder','Tractor within 1.5 km'];
+  }
+  return [st.text,'N → F2 · Shift+B to tractor within 1.5 km.'];
+ }
  if(st.phase==='isolate'){
   const orders=surveyIsolationOrders(e,s);
   if(full)orders.push('Standard '+surveyClock(s,'standard')+' · West '+surveyClock(s,'west')+' · East '+surveyClock(s,'east')+'. Release the faulty recorder within '+surveyReach+' m (E).');
   return orders;
  }
  const sites=surveySamples[st.phase],read=sites.filter(key=>s.readings[key]).length;
- return [st.text,(sites.length>1?read+' / '+sites.length+' recorded · ':'')+'N → F2 · Scan within '+surveyReach+' m (O) · hold for '+surveySeconds+' s.'];
+ const selected=sites.includes(e?.surveySite)&&!s.readings[e.surveySite];
+ const count=sites.length>1?read+' / '+sites.length+' recorded · ':'';
+ if(selected&&dist(e.pos,flight.pos)<=surveyReach)return ['Scan '+e.name+' (O)',count+'Stay within '+surveyReach+' m for '+surveySeconds+' s.'];
+ const closing=selected&&flight.auto===e.id;
+ return [closing?'Closing on '+e.name:st.text,count+(closing?'':selected?'F2 · ':'N → F2 · ')+'Scan within '+surveyReach+' m (O) · hold for '+surveySeconds+' s.'];
+}
+
+// The fifths on the scale measure real seconds. A repeated scan, a pause
+// and a lost lock all follow the receiver, independent of projector refresh.
+function surveyScanDial(g,x,y,r,sample){
+ const fraction=clamp(sample.time/surveySeconds,0,1),turn=Math.PI*2;
+ const gold='#ffda8b',ice='#98ffe3',fine=r>=48;
+ g.save();g.translate(x,y);
+ function stroke(col,width,light=0){
+  g.strokeStyle=col;g.lineWidth=width;g.shadowColor=light?col:'#021119';g.shadowBlur=light||3;g.stroke();
+ }
+ // The carrier sweep is a single slender orbit. Leave the hull visible.
+ if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  g.save();g.rotate(-.44);g.scale(1,.22);
+  const a=fraction*turn*2;
+  g.beginPath();g.arc(0,0,r*.8,a-2.25,a);stroke('#ffd899af',1.5);
+  g.restore();
+  const u=Math.cos(a)*r*.8,v=Math.sin(a)*r*.176;
+  g.save();g.rotate(-.44);g.translate(u,v);
+  g.beginPath();g.moveTo(-5,0);g.lineTo(5,0);g.moveTo(0,-3);g.lineTo(0,3);stroke('#ffefbb',1,5);g.restore();
+ }
+ g.rotate(-Math.PI/2);
+ for(let i=0;i<4;i++){
+  g.rotate(turn/4);g.beginPath();g.arc(0,0,r,.08,turn/4-.08);stroke(gold,1.4);
+  g.beginPath();g.moveTo(r+6,-5);g.lineTo(r+1,0);g.lineTo(r+6,5);stroke(gold,2.5);
+ }
+ const ticks=fine?100:40;
+ g.beginPath();
+ for(let i=0;i<ticks;i++){
+  const angle=i*turn/ticks,c=Math.cos(angle),s=Math.sin(angle);
+  const major=i%(ticks/surveySeconds)===0,inner=major?r-7:r+3;
+  if(!major&&i%(ticks/4)===0)continue;
+  g.moveTo(c*inner,s*inner);g.lineTo(c*(r+5),s*(r+5));
+ }
+ stroke('#ffe3a6ce',1);
+ if(fraction>0){
+  g.beginPath();g.arc(0,0,r,0,turn*fraction);stroke(ice,3.5,6);
+  g.rotate(turn*fraction);g.beginPath();g.arc(r,0,2.7,0,turn);g.fillStyle='#eefffa';g.fill();
+ }
+ g.restore();
 }
 
 function operateSurvey(e,isolate=false){
@@ -244,8 +296,13 @@ function visitSurveyHardware(e,mesh){
 function drawSurveyReceiver(e,r,t,range){
  if(range<5000)visitSurveyHardware(e,(...part)=>r.mesh(...part));
  if(e.surveyRecorder)return;
- const lamp=V.add(e.pos,V.mul(V.basis(e.yaw,e.pitch)[1],e.scale*1.14)),reading=flight.surveySample?.id===e.id;
+ const b=V.basis(e.yaw,e.pitch),lamp=V.add(e.pos,V.mul(b[1],e.scale*1.14)),reading=flight.surveySample?.id===e.id;
  r.glow(lamp,reading?'#9dffdb':'#ffcf83',e.scale*(.4+.25*Math.sin(t*(reading?7:2))));
+ if(range<1300&&surveySamples.bearings.includes(e.surveySite)){
+  const pulse=Math.max(0,Math.cos(t*3.1))**12;
+  for(const side of [-1,1])r.glow(mountToWorld([side*2.6,1.23,.56],e.pos,b,e.scale),
+   side<0?'#ff5948':'#abebff',e.scale*(.22+.52*pulse));
+ }
 }
 function surveyHardwareContact(e,against){
  let first=null;

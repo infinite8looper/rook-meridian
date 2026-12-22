@@ -41,28 +41,61 @@ function projectedHullRows(e,shape){
 // The physical filament disappears behind the instrument coaming. Trace its
 // current length on the same shell as the cargo outline. The pulses travel
 // outward until capture, then toward the ship while the cargo comes aboard.
-function projectTractorLinks(g,optics,draw=drawSalvageTractor){
+// The physical filament lives in the world. Its moving optical trace ends at
+// the window gasket. Only the contact rings continue across hidden cargo.
+function tractorBraid(g,a,b,hauling,height){
+ if(!a||!b)return;
+ const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+ if(len<6)return;
+ const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const amp=clamp(height*.004,1.8,5),phase=reduced?0:(hauling?-1:1)*simTime*10;
+ g.save();g.translate(...a);g.rotate(Math.atan2(dy,dx));
+ g.setLineDash([]);g.lineWidth=1.05;g.strokeStyle='#beb4ff';g.shadowColor='#7655ff';g.shadowBlur=2;
+ // The projected socket may be kilometres off screen near the eye plane.
+ // Bound both the work and wavelength in display space.
+ const span=Math.min(len,height*3),segments=clamp(Math.ceil(span/6),4,120);
+ for(const side of [-1,1]){
+  g.beginPath();g.moveTo(0,0);
+  for(let i=1;i<=segments;i++){
+   const d=span*i/segments;
+   g.lineTo(d,side*amp*Math.min(1,d/16,(len-d)/16)*Math.sin(phase+d*.085));
+  }
+  g.stroke();
+ }
+ g.restore();
+}
+function drawTractorLock(g,x,y,r,haul){
+ g.save();g.translate(x,y);
+ const gap=haul==null?6:0;
+ g.lineWidth=1.6;g.strokeStyle='#eedaff';g.shadowColor='#8d65ff';g.shadowBlur=5;
+ for(let i=0;i<4;i++){
+  g.rotate(Math.PI/2);
+  g.beginPath();g.arc(0,0,r,.35,1.22);g.stroke();
+  g.beginPath();g.moveTo(r+gap-4,0);g.lineTo(r+gap+4,4);g.lineTo(r+gap+4,-4);
+  g.closePath();g.stroke();
+ }
+ g.restore();
+}
+function projectTractorLinks(g,optics,draw=drawSalvageTractor,shell=false){
  if(!flight.tractorTargets?.size&&!p.policeWatch?.order?.tow)return;
  g.save();
  draw({beam(from,to,color,width,{loot,pull=loot.tractor}){
   const line=renderer.clipBeam({from,to});if(!line)return;
   const start=renderer.project(line.from),end=renderer.project(line.to);
   const hauling=pull.haul!=null;
-  g.beginPath();
-  // Interpolate in screen space before the lens distortion. Equal distance
-  // steps in world space would skip most of the bend close to the eye.
-  let pen=false;
-  for(let i=0;i<=32;i++){
-   const t=i/32,q=optics.contact({x:end.x+(start.x-end.x)*t,y:end.y+(start.y-end.y)*t,z:1});
-   if(!q)continue;
-   g[pen?'lineTo':'moveTo'](q[0],q[1]);pen=true;
+  if(!shell){
+   const a=optics.contact(end),b=optics.contact(start);
+   if(!a||!b)return;
+   g.beginPath();g.moveTo(...a);g.lineTo(...b);
+   g.setLineDash([]);g.strokeStyle=color;g.lineWidth=6;g.globalAlpha=.21;g.stroke();
+   g.lineWidth=1.1;g.globalAlpha=.88;g.stroke();
+   g.strokeStyle='#eeffff';g.lineWidth=2;g.setLineDash([5,24]);
+   g.lineDashOffset=(hauling?-1:1)*(simTime*110%29);g.stroke();
+   if(optics.height)tractorBraid(g,a,b,hauling,optics.height);
   }
-  g.setLineDash([]);g.strokeStyle=color;g.lineWidth=6;g.globalAlpha=.21;g.stroke();
-  g.lineWidth=1.6;g.globalAlpha=.91;g.stroke();
-  g.strokeStyle='#eeffff';g.lineWidth=3.4;g.setLineDash([8,21]);
-  g.lineDashOffset=(hauling?-1:1)*(simTime*110%29);g.stroke();
-  if(hauling&&end.z>.2){
+  if(hauling&&end.z>.2&&(!optics.height||loot!==target()||shell)){
    const center=optics.contact(end);if(!center)return;
+   g.strokeStyle='#e0d2ff';
    g.setLineDash([]);g.lineWidth=1.8;
    for(let i=0;i<4;i++){
     const a=i*Math.PI/2+simTime*2;
@@ -255,9 +288,9 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
  candidates.push(...slips.values());
  if(ink){
   g.globalAlpha=.65;g.strokeStyle='#c9bc9d';
-  for(const ray of renderer.rays||[])path([ray.from,ray.to]);
+  for(const ray of renderer.rays||[])if(!ray.filament)path([ray.from,ray.to]);
   for(const bolt of bolts)path([bolt.pos,V.sub(bolt.pos,V.mul(bolt.vel,.025))]);
-  projectTractorLinks(g,optics);
+  projectTractorLinks(g,optics,drawSalvageTractor,true);
  }
  g.globalAlpha=1;g=labels;
  g.globalAlpha=.98;g.font='600 12px ui-monospace, monospace';g.textBaseline='middle';g.textAlign='left';

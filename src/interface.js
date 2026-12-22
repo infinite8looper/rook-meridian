@@ -542,8 +542,16 @@ function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDe
  if(story?.steps[0]?.briefing==='wager'&&p.hollisBookmark!=null)main='<article class="leftcard section"><span class="eyebrow">Wager race book</span><h2>Your place on the grid is open</h2><p>Hollis is holding the other berth. Return to the observation lounge when you’re ready to race.</p>'+button(atWager()?'Return to the table':'Plot a course to the Wager','acceptstory','act primary')+'</article>';
  if(waitingForHasumi())main='<article class="leftcard section"><h2>Hasumi is tracing the museum case</h2><p>Trade, fly a contract or recover salvage while Hasumi reaches his contact. Kade’s dispatch opens at pilot rank 14.</p><p>'+esc(progressionSummary())+'</p></article>';
  if(waitingForHollis())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Senet is developing the field prints</h2><p>The darkroom is set up at Tobin’s. Take local work or trade while Senet studies the stone. Kade will call at pilot rank 11.</p><p>'+esc(progressionSummary())+'</p></article>';
- if(waitingForQuill())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is looking for Quill</h2><p>Trade, take a contract or sell salvage while Kade follows the scientist’s lead. Her next dispatch opens at pilot rank 9.</p><p>'+esc(progressionSummary())+'</p></article>';
  const commissions=jobs(),postings=terminalJobs();
+ if(waitingForQuill()){
+  const fee=commissions.find(job=>job.noonCopies)?.reward,worth=pilotWorth();
+  const threshold=currentStoryWork()?.target??rankThresholds[8];
+  main='<article class="leftcard section quill-work"><span class="eyebrow">Freelance · Rank '+pilotRank()+' → 9</span>'+
+   '<h2>Kade is looking for Quill</h2><p><strong>Grow your net worth by '+num(threshold-worth)+' cr.</strong> Trade, sell salvage or take a contract. Finish any open job, then listen for Kade in flight.</p>'+
+   '<p class="small">Net worth '+num(worth)+' / '+num(threshold)+' cr · Repairs and other expenses count against the gain.</p>'+
+   (fee?'<div class="els-lead"><span>Els Venn wants to know if Van Esch left a message in his last weather report.</span>'+
+    button('Read Els’s offer · '+num(fee)+' cr','elsbrief','smallBtn')+'</div>':'')+'</article>';
+ }
  const departure=story?.steps[0]?.briefing==='departure';
  if(departure)main=departureDispatch(paleWorkLink(commissions,postings));
  const receipt=surveyReceiptBody();
@@ -1384,6 +1392,11 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='retryslatedock'){retrySlateApproach();return}
  if(terminalDeskAction(a,k))return;
  if(a==='clearhold'){sellRecoveryLot(k);return}
+ if(a==='elsbrief'){
+  const i=jobs().findIndex(job=>job.noonCopies);
+  if(i>=0)showCommissionBrief(i);
+  return;
+ }
  if(a==='commission'){showCommissionBrief(Number(k));return}
  if(a==='lairdeck'){restartLairRaid(true);return}
  if(a==='retryashbypod'){retryAshbyRecovery();return}if(a==='retrysphere'){retrySphereProgress();return}if(a==='retrygallery'){retryGalleryFlight();return}if(a==='respawn'){respawn();return}if(a==='refreshjobs'){inspectedPosting=0;boardSeed++;if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;save()}stationPage('dispatch');return}if(a==='job'){const offer=jobs()[+k];if(offer)startMission('job',0,offer);return}if(a==='abandon'){if(abandonContract())stationPage('dispatch');return}
