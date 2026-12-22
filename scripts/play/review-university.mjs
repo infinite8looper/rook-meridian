@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -27,6 +27,12 @@ try{
  await add(paper,'docket','destination','The blue copy','Read the field number, turn the docket over and check who signed in.',(p,m)=>bar(p,m)&&m.quillLine===15&&p.vossQuestion==='paper'&&!m.docketBack);
  await add(pilot,'stamps','back','Two visitor stamps','Turn the sheet back over. Compare the field number with Voss’s account.',(p,m)=>bar(p,m)&&m.quillLine===15&&p.vossQuestion==='pilot'&&m.docketBack);
  await add(paper,'departure','depart','Bound for the yards','Check Orders and supplies before launching with Kade.',(p,m)=>p.port==='Cambridge'&&m.step===1&&p.vossQuestion==='paper');
+ if(yards){
+  await add(yards,'rift','yards-2-start-orders','Out to Rift-3','Open Orders and take the gate. Watch for Kade on the other side.',(p,m)=>!p.port&&m.step===1&&m.expeditionState.route===2);
+  await add(yards,'approach','field-1-approach-orders','The landing shelf','Use Orders to approach Golden Anchor. Keep watching the ring as Kade calls down.',(p,m)=>!p.port&&m.step===2&&m.expeditionState.phase==='approach');
+  await add(yards,'fight','fight-4','Four wakes','Select a hostile with N. Aim at the lead circle and hold J to fire. G spends a repair bot. This pilot has no missiles or decoys.',(p,m)=>!p.port&&!p.cm&&!p.missiles&&m.step===2&&m.expeditionState.phase==='fight');
+ }
+ if(landing)await add(landing,'cut','arrival','The western cut','Hear Rook’s report as the two ships enter the cut. Then look for Senet.',(p,m)=>p.port==='Sprague'&&p.quillSigned&&m.step===3);
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});

@@ -80,6 +80,18 @@ function disruptPlayerCruise(){flight.cruise=false;flight.charge=0;p.cruiseDisab
 function canLockMissile(e){return isHostile(e)||customsDriveTarget(e)&&U.secondaries[p.secondary]?.kind==='disruptor'}
 function missileReadiness(target){if(!U.secondaries[p.secondary])return 'NO LAUNCHER FITTED';if(!canLockMissile(target)||!sensorVisible(target))return 'NO HOSTILE TARGET';const offset=V.sub(target.pos,flight.pos),range=V.len(offset);if(range>secondaryLockRange(U.secondaries[p.secondary]))return 'OUT OF RANGE';if(V.dot(V.unit(offset),flight.direction[2])<Math.max(.5,secondarySeekerCos(U.secondaries[p.secondary])))return 'AIM FORWARD';
  const origin=forwardPoint(9),ray=V.unit(V.sub(target.pos,origin)),distance=dist(origin,target.pos);for(const e of world){if(e===target||e.dead||!e.veilPart&&!e.veilFighter&&!['station','planet','rock','kesselFrame','kesselWreck'].includes(e.kind))continue;const hit=e.veilPart||e.veilFighter?weaponRayContact(origin,ray,e,distance)?.distance??null:entityRayHit(origin,ray,e);if(hit!==null&&hit<distance)return 'TARGET OBSCURED'}return 'MISSILE READY'}
+function incomingMissileWarning(){
+ return p.cm>0?'Incoming missile. Deploy countermeasures.':'Incoming missile.';
+}
+// Target acquisition keeps running while the physical rack reloads.
+function missilePanelStatus(contact){
+ if(!U.secondaries[p.secondary])return 'NO LAUNCHER FITTED';
+ if(!p.missiles)return 'MISSILE RACK EMPTY';
+ if(transit||warp)return 'TRANSIT INTERLOCK';
+ if(flight.cruise||flight.charge>0)return 'CRUISE INTERLOCK';
+ if(flight.missileCD>0)return 'RELOADING '+(Math.ceil(flight.missileCD*10)/10).toFixed(1)+' S';
+ return missileReadiness(contact);
+}
 function missileTarget(){const selected=target();if(canLockMissile(selected))return selected;return nearest(world.filter(e=>missileReadiness(e)==='MISSILE READY'))}
 function guideMissile(b,dt){if(!b.track)return;let prey=b.decoy?getE(b.decoy):b.who==='player'?getE(b.lock):b.victim?getE(b.victim):{pos:flight.pos};if(!prey||prey.dead){b.track=0;return}
  const delta=V.sub(prey.pos,b.pos);if(V.len(delta)<.001)return;const desired=V.unit(delta),axis=V.unit(b.vel),cos=clamp(V.dot(axis,desired),-1,1);if(cos<(b.seekerCos??-.5)){b.track=0;return}

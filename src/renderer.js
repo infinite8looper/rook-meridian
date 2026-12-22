@@ -2651,6 +2651,9 @@ class SpaceRenderer{
    varying vec3 col;varying float edge,along,filament;
    void main(){
     gl_Position=projectRelative(aP);col=aC;filament=step(1.5,aE);edge=aE;along=0.;
+    // Trail corners use -2 through -5. Interpolate age along a single
+    // bolt, never along the individual spans of a continuous beam.
+    if(aE< -1.5){edge=aE== -2.||aE== -4.?-1.:1.;along=aE< -3.5?1.:-1.;}
     // Ordinary beam edges use -1/+1. Fitted tractor diamonds use corners 2–5.
     if(filament>.5){edge=aE==3.?1.:aE==5.?-1.:0.;along=aE==2.?-1.:aE==4.?1.:0.;}
    }`,`precision mediump float;varying vec3 col;varying float edge,along,filament;
@@ -2659,7 +2662,7 @@ class SpaceRenderer{
      float light=exp(-69.*edge*edge)*(1.-smoothstep(.73,.96,abs(along)));
      gl_FragColor=vec4(col,light);return;
     }
-    float a=pow(max(0.,1.-abs(edge)),1.4);
+    float a=pow(max(0.,1.-abs(edge)),1.4)*smoothstep(-1.,-.35,along)*(1.-smoothstep(.82,1.,along));
     gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);
    }`);
   this.jetShader=program(commonGL+`attribute vec3 aP,aC;attribute vec4 profile;varying vec3 fuel;varying vec4 packet;
@@ -2762,6 +2765,24 @@ class SpaceRenderer{
       float core=exp(-r*r*136.)+.68*exp(-r*12.);
       vec3 light=vec3(.15,.86,.56)*(rim+mist)+vec3(.43,1.,.81)*spike+vec3(.97,1.,.93)*core;
       gl_FragColor=vec4(light*flicker*(.4+.6*charge)*(1.-smoothstep(.78,1.,r)),0.);return;
+     }
+     if(kind<.5){
+      // Inward-moving filaments shear against the fixed eight field poles.
+      // Light fades at the hub so the aiming sight stays legible in transit.
+      float theta=a+2.1*log(.32+r)-.22*t;
+      vec2 uv=vec2(theta/6.283185+.5,r*1.24+t*.067);
+      float mist=mix(.4,texture2D(filaments,fract(uv)).b,hasFilaments);
+      float bend=.038*sin(4.*theta+t*.42)+.019*sin(9.*theta-.79*t)+.043*(mist-.4);
+      float d=r-.849-bend;
+      float crest=exp(-abs(d)*57.)+.42*exp(-abs(d+.055*sin(5.*theta))*84.);
+      float eddies=sin(theta*3.+6.*r+.8*t)+.47*sin(7.*theta-4.*r-.52*t);
+      float strand=pow(.5+.5*cos(24.*r+8.*theta+4.8*eddies+mist*4.2+1.65*t),9.);
+      float clouds=(.42+.58*mist)*(.38+.62*strand);
+      float aperture=smoothstep(.08,.52,r)*(1.-smoothstep(.87,.975,r));
+      float haze=aperture*(.32+.82*exp(-d*d*24.));
+      float poles=.42+.58*pow(.5+.5*cos(8.*a),4.);
+      vec3 light=vec3(.035,.71,.8)*(clouds*haze*.61+crest*poles*.73)+vec3(.37,.78,1.)*crest*crest*.15;
+      gl_FragColor=vec4(light*(.71+.61*charge),(.19+.24*aperture)*(1.-smoothstep(.86,.99,r)));return;
      }
      vec3 hue=kind>2.5?vec3(.58,.93,.78):kind>.5?vec3(.09,.69,.6):vec3(.15,.43,.94);
      float swirl=kind>1.5?8.:3.,b=a+swirl*r-.28*t+.14*sin(13.*r-.68*t);
@@ -3543,7 +3564,8 @@ class SpaceRenderer{
  beam(from,to,color,width=.3,tractor=false){
   this.rays??=[];
   if(tractor?.loot){queueTractorStrand(this,from,to,color,tractor.owner,tractor.loot);return}
-  this.rays.push({from,to,color,width,tractor});
+  const pulse=!!tractor?.pulse;
+  this.rays.push({from,to,color,width,tractor:pulse?false:tractor,pulse});
  }
  clipBeam(b){const near=.21,depth=q=>V.dot(V.sub(q,this.cam.eye),this.cam.basis[2]),a=depth(b.from),z=depth(b.to);if(a<near&&z<near)return null;
   let from=b.from,to=b.to;if(a<near)from=V.mix(b.from,b.to,(near-a)/(z-a));else if(z<near)to=V.mix(b.from,b.to,(near-a)/(z-a));return {...b,from,to};
@@ -3580,7 +3602,13 @@ class SpaceRenderer{
  drawBeams(){const gl=this.gl;if(!this.rays?.length)return;const rays=this.rays.map(b=>b.filament?b:this.clipBeam(b)).filter(Boolean);if(!rays.length)return;
   if(!gl){const c=this.ctx;for(const b of rays){const a=this.project(b.from),z=this.project(b.to);
    if(b.tractor){this.drawCanvasTractor(b,a,z);continue}
-   c.save();c.globalCompositeOperation='screen';c.strokeStyle=b.color;c.shadowColor=b.color;c.shadowBlur=8;c.lineWidth=Math.max(2,b.width*5);c.beginPath();c.moveTo(a.x*this.canvas.width,a.y*this.canvas.height);c.lineTo(z.x*this.canvas.width,z.y*this.canvas.height);c.stroke();c.restore()}return}
+   c.save();c.globalCompositeOperation='screen';c.strokeStyle=b.color;
+   if(b.pulse){
+    const ramp=c.createLinearGradient(a.x*this.canvas.width,a.y*this.canvas.height,z.x*this.canvas.width,z.y*this.canvas.height);
+    ramp.addColorStop(0,'transparent');ramp.addColorStop(.33,b.color);ramp.addColorStop(.91,b.color);ramp.addColorStop(1,'transparent');
+    c.strokeStyle=ramp;
+   }
+   c.shadowColor=b.color;c.shadowBlur=8;c.lineWidth=Math.max(2,b.width*5);c.beginPath();c.moveTo(a.x*this.canvas.width,a.y*this.canvas.height);c.lineTo(z.x*this.canvas.width,z.y*this.canvas.height);c.stroke();c.restore()}return}
   const data=[];for(const b of rays){
    if(b.filament){
     const quad=tractorQuad(b,this.cam.eye,this.cam.basis[0]),tint=rgb(b.color);
@@ -3588,7 +3616,12 @@ class SpaceRenderer{
     continue;
    }
    const axis=V.unit(V.sub(b.to,b.from)),view=V.unit(V.sub(this.cam.eye,V.mix(b.from,b.to,.5)));let side=V.cross(axis,view);if(V.len(side)<.001)side=this.cam.basis[0];side=V.unit(side);const ends=[b.from,b.to],colors=rgb(b.color),vertices=[];
-   for(let i=0;i<2;i++){const width=Math.max(b.width,Math.max(.1,this.project(ends[i]).z)*this.lens[1]*2/this.canvas.height*2);for(const sign of [-1,1])vertices.push([...V.add(ends[i],V.mul(side,width*sign)),...colors,sign]);}
+   for(let i=0;i<2;i++){
+    const height=Math.max(.1,this.project(ends[i]).z)*this.lens[1]*2;
+    // A passing pulse near the eye must not grow into a solid slab.
+    const width=Math.max(b.pulse?Math.min(b.width,height*.026):b.width,height*2/this.canvas.height);
+    for(const sign of [-1,1])vertices.push([...V.add(ends[i],V.mul(side,width*sign)),...colors,b.pulse?-2-vertices.length:sign]);
+   }
    for(const i of [0,1,2,2,1,3])data.push(...vertices[i]);
   }
   this.use(this.ray);gl.bindBuffer(gl.ARRAY_BUFFER,this.rayBuf);gl.bufferData(gl.ARRAY_BUFFER,relativeVertexBuffer(data,7,this.cam.eye),gl.DYNAMIC_DRAW);this.attr(this.ray,'aP',3,28,0);this.attr(this.ray,'aC',3,28,12);this.attr(this.ray,'aE',1,28,24);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,data.length/7);gl.depthMask(true);gl.disable(gl.BLEND);
@@ -3621,7 +3654,7 @@ class SpaceRenderer{
   if(!this.fields.length)return;
   const gl=this.gl,p=this.portal;this.use(p);gl.bindBuffer(gl.ARRAY_BUFFER,this.unit);this.attr(p,'uv',2,0,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-  const material=this.fields.some(f=>f.kind==='hypergate'||f.kind==='cityDischarge'||f.kind==='folioCorona'||f.kind==='holeEye')?this.tex('art/transit-filaments.webp'):null;
+  const material=this.fields.some(f=>f.kind==='gate'||f.kind==='hypergate'||f.kind==='cityDischarge'||f.kind==='folioCorona'||f.kind==='holeEye')?this.tex('art/transit-filaments.webp'):null;
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,material||this.white);
   gl.uniform1f(this.loc(p,'hasFilaments'),material?Art.opacity('art/transit-filaments.webp'):0);
   for(const f of this.fields){

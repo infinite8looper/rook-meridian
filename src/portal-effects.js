@@ -165,7 +165,7 @@ function choirAperture(r,f,depth){
 function drawCanvasField(r,f){
  if(f.kind==='airlockRim'){drawCanvasAirlockRim(r,f);return}
  const ctx=r.ctx,w=r.canvas.width,h=r.canvas.height,center=r.project(f.pos);
- if(f.kind==='hypergate'){
+ if(f.kind==='hypergate'||f.kind==='gate'){
   const aperture=choirAperture(r,f,center.z);
   if(!aperture)return;
   ctx.save();
@@ -217,6 +217,26 @@ function drawCanvasField(r,f){
   ctx.globalAlpha=exposure;ctx.fillStyle=cloud;ctx.fillRect(-1,-1,2,2);
   for(let i=0;i<2;i++){
    ctx.save();ctx.rotate(i*Math.PI/2);ctx.scale(1,.043);ctx.fillStyle=cloud;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  ctx.restore();return;
+ }
+ if(f.kind==='gate'){
+  // Keep the blue rim inside the real projected aperture, even when
+  // approaching broadside from a trade lane. The middle stays translucent.
+  ctx.beginPath();ctx.arc(0,0,.962,0,2*Math.PI);ctx.clip();
+  const fog=ctx.createRadialGradient(0,0,0,0,0,1);
+  for(const [at,color] of [[0,'#0218202d'],[.56,'#06223068'],[.83,'#03758e84'],[.95,'#022f4930']])fog.addColorStop(at,color);
+  ctx.fillStyle=fog;ctx.fillRect(-1,-1,2,2);
+  ctx.globalCompositeOperation='screen';
+  for(let k=0;k<8;k++){
+   ctx.beginPath();
+   for(let j=0;j<=56;j++){
+    const u=j/56,a=k*Math.PI/4+u*2.83+f.phase*.17;
+    const radius=.855-.48*u*u+.038*Math.sin(4*a+f.phase*.73)+.018*Math.sin(9*a-f.phase*.84+k);
+    ctx.lineTo(radius*Math.cos(a),radius*Math.sin(a));
+   }
+   ctx.strokeStyle='#5feaf9';ctx.lineWidth=.022;ctx.globalAlpha=.064+.063*f.charge;ctx.stroke();
+   ctx.strokeStyle='#99fff5';ctx.lineWidth=.004;ctx.globalAlpha=.19+.15*f.charge;ctx.stroke();
   }
   ctx.restore();return;
  }

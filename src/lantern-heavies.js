@@ -84,7 +84,7 @@ function advanceLanternHeavy(e,target,dt){
    missileKind:spec.kind,weaponKind:'explosive',track:spec.tracking,col:'#ef9355'});
   e[stock]--;rail.delay=rail.interval;if(!torpedo)e.rackFeed=1.4;
   soundAt('missile',rack.pos,{kind:spec.kind});
-  if(target===flight){say('Incoming missile. Deploy countermeasures.','Ship computer');sound('alert')}
+  if(target===flight){say(incomingMissileWarning(),'Ship computer');sound('alert')}
  }
 }
 function saveLanternHeavyRounds(u){
