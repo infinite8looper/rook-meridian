@@ -963,6 +963,24 @@
       case 'hit': n(0,'bandpass',2700,340,.16,.32,1.4);t(0,'sine',104,39,.13,.18);break;
       case 'shield': t(0,'sine',470,205,.19,.14);t(.01,'triangle',745,318,.24,.14,.009,-p,1700);n(0,'bandpass',3500,660,.16,.18,2.2);break;
       case 'explosion': t(0,'sine',105,22,.88,.50);n(0,'lowpass',5200,160,.9,.69,.5);n(.10,'bandpass',1000,220,1.04,.32,1.9);break;
+      case 'infirmaryPlate':{
+        // A short metal rattle followed by the loose plate's B3. The
+        // slightly detuned second mode produces a slow audible beat.
+        for(const at of [0,.19]){
+          n(at,'bandpass',2200,630,.095,.045,3,.005);
+          t(at,'sine',254,246.94,.84,.079,.005);
+          t(at+.004,'sine',249,249,.67,.045,.009);
+          t(at,'sine',667,661,.34,.021,.003);
+          t(at+.02,'triangle',1290,1283,.18,.016,.004);
+        }
+        break;
+      }
+      case 'arrivalStamp':
+        n(0,'bandpass',1150,190,.12,.17,3,.005);
+        n(.12,'bandpass',2140,940,.08,.085,3,.004);
+        t(.14,'sine',740,740,.45,.082,.009);
+        t(.32,'sine',987.77,987.77,.66,.065,.011);
+        break;
       case 'scan': [0,1,2].forEach((s)=>{t(s*.11,'sine',590+s*195,655+s*200,.20,.1,.013,(s-1)*.35);});n(0,'bandpass',740,2550,.45,.075,4,.085);break;
       case 'pressureOpen':
       case 'pressureClose': {

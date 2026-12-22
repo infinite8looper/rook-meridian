@@ -444,11 +444,15 @@ function updateRadioThreat(key){
  const contacts=receiverActive()?world.filter(radioThreat):[];
  key.hidden=!contacts.length;
  if(key.hidden){key.contact=null;return}
- const e=key.contact=nearest(contacts);
+ const crossing=crossingMarkerLeg(p.mission)&&['kill','escort'].includes(step()?.kind);
+ const e=key.contact=(crossing&&nearestCombatTarget(contacts))||nearest(contacts);
  const delta=V.sub(e.pos,flight.pos),{yaw,pitch}=standbyBearing(delta,flight.direction);
  const sector=Math.abs(pitch)>55?(pitch<0?'DOWN':'UP'):Math.abs(yaw)>135?'AFT':Math.abs(yaw)<45?'FWD':yaw<0?'LEFT':'RIGHT';
  const fix=sector+' · '+displayDistance(V.len(delta));
- key.textContent=contacts.length+' HOSTILE'+(contacts.length===1?'':'S')+' · '+fix+'  ›  TRACK';
+ const required=crossing?contacts.filter(c=>c.mission&&c.kind==='enemy').length:0;
+ const count=required&&required<contacts.length?required+' REQUIRED +'+(contacts.length-required):
+  contacts.length+' HOSTILE'+(contacts.length===1?'':'S');
+ key.textContent=count+' · '+fix+'  ›  TRACK';
  key.title='Track '+e.name+' · '+fix;
 }
 function operateDeckInstrument(id){

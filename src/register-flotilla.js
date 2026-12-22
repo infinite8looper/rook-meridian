@@ -95,6 +95,7 @@ function renderReception(r,camera){
 function drawRegisterHauler(r,berth,pos,basis,scale,time,range,body=null){
   if(range<(r.gl?167:54)){
    drawShip(7,pos,scale,basis,null,body&&!V.len(body.vel)?0:.68+.065*Math.sin(time*2+berth.phase),r,false,false,time+berth.phase,null,berth.finish,0,body);
+   drawRegisterFittings(r,pos,basis,scale,time,berth);
   }else{
    r.mesh('convoy-distant',Models.convoyHauler,pos,scale,basis);
    if(!body||V.len(body.vel))for(const s of [-1,1])r.glow(mountToWorld([s*.445,.065,-2.06],pos,basis,scale),'#81deff',1.95);
@@ -112,6 +113,17 @@ function drawRegisterHauler(r,berth,pos,basis,scale,time,range,body=null){
 function registerReceptionLeg(){
  return p.slot==='register'&&p.mission?.source==='story'&&p.mission.index===12&&p.system==='Alaska';
 }
+// Preserve damage with each berth even when the lead changes from an
+// escorted vessel to an ordinary freighter after crossing the line.
+function rememberRegisterFleet(){
+ if(!registerReceptionLeg())return;
+ const hulls=p.mission.receptionHulls??={};
+ for(const e of world){
+  const seat=e.registerLead?0:e.registerHull;
+  if(seat==null||e.dead||e.health==null)continue;
+  hulls[seat]={health:e.health,maxHealth:e.maxHealth,shield:e.shield??0,damageId:e.damageId};
+ }
+}
 function musterRegister(lead){
  if(!registerReceptionLeg())return;
  const m=p.mission;
@@ -123,10 +135,12 @@ function musterRegister(lead){
   !['salvage','beacon','waypoint','hazard'].includes(e.kind)&&dist(pos,e.pos)<e.r+650);
  const drift=V.mul(forward,distance);
  const offset=(berth,side)=>V.add(V.mul(side,berth.side*49),V.mul(forward,-berth.row*36-(berth.side===1?18:24)));
- let side;
- for(let i=0;i<12;i++){
+ // A returning pilot can be close alongside a freighter. Only choose a
+ // clear lane on the initial muster. Preserve the flown axis on reload.
+ let side=lead?.registerAxis||m.reception?.side;
+ for(let i=0;!side&&i<12;i++){
   const angle=i*Math.PI/12;
-  const axis=(i===0&&(lead?.registerAxis||m.reception?.side))||V.add(V.mul(right,Math.cos(angle)),V.mul(up,Math.sin(angle)));
+  const axis=V.add(V.mul(right,Math.cos(angle)),V.mul(up,Math.sin(angle)));
   const safe=registerBerths.slice(1).every(berth=>{
    const start=V.add(pos,offset(berth,axis)),end=V.add(start,drift);
    return dist(start,flight.pos)>23&&!paths.some(e=>segmentGap(start,end,e.pos)<e.r+15);
@@ -141,6 +155,7 @@ function musterRegister(lead){
   const shift=berth.id?offset(berth,side):[0,0,0];
   add('traffic','Reception · '+String(berth.id+1).padStart(2,'0'),V.add(pos,shift),{
    registerHull:berth.id,mission:true,model:7,scale:5.2,r:13,yaw,pitch,owner:'Independent',
+   health:70,maxHealth:70,shield:30,...m.receptionHulls?.[berth.id],
    registerGuide:lead?.id,registerSlot:shift
   });
  }
@@ -161,6 +176,7 @@ function registerProtectionLeg(){
   m.system===p.system&&step()?.kind==='escort';
 }
 function snapshotRegisterCrossing(){
+ rememberRegisterFleet();
  if(!registerProtectionLeg())return;
  const lead=world.find(e=>e.registerLead&&!e.dead);
  const state=escortState();
@@ -193,4 +209,18 @@ function deployRegisterLead(lead,state){
   Object.assign(raider,saved?.raider,{registerRaider:true});
  }
  if(registerReceptionLeg())musterRegister(lead);
+}
+
+// The filing certifies 28 ships. Losing a passenger ship invalidates
+// both the crossing and its receipt, even on the approach to the yard.
+function retryRegisterFleet(e){
+ if(!registerReceptionLeg()||!world.includes(e))return;
+ const m=p.mission;
+ for(const q of world)if(q.registerHull!=null||q.registerLead||q.registerRaider)q.dead=true;
+ delete m.receptionHulls;delete m.reception;delete m.crossingMarker;delete m.escortState;
+ m.step=Story[12].steps.findIndex(s=>s.kind==='escort');m.n=0;
+ flight.auto=null;flight.autoMode=null;
+ buildStage(true);
+ notify(e.name+' lost · Crossing reset · Keep all 28 ships safe',5600);
+ save();
 }

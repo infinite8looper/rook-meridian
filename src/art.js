@@ -29,7 +29,7 @@ const Art={
   }
   this.ventTextures[key]=canvas;return canvas;
  },
- image(path){if(!path||this.faults.has(path))return null;if(path.startsWith('paper/registry-'))return registryPaper(path==='paper/registry-bond');if(path==='paper/nell-transfer')return wardOrderTexture();if(path.startsWith('paper/greyfin-')){
+ image(path){if(!path||this.faults.has(path))return null;if(path==='paper/arrival-register')return arrivalRegisterTexture();if(path.startsWith('paper/registry-'))return registryPaper(path==='paper/registry-bond');if(path==='paper/nell-transfer')return wardOrderTexture();if(path.startsWith('paper/greyfin-')){
   if(!this.images.has(path))this.images.set(path,greyfinPaper());
   return this.images.get(path);
  }if(path.startsWith('paper/shoes-')){

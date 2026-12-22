@@ -20,7 +20,7 @@ function entry(id,key,title,note,folder=source){
 }
 const starts=[
  entry('crossing','service-13-escort','Watch the crossing','Play the arrival and shipyard sequences with voices. Skip a scene to advance to the next one.'),
- entry('formation','service-13-escort','Fly with the convoy','Use Orders to join formation. Target the attacker with R and keep the lead within 500 m.'),
+ entry('formation','service-13-escort','Fly with the convoy','Join formation, then use R to target the raider. Fire clear of the freighters and stay within 500 m.'),
  entry('beacon','service-13-scan','Certify the arrivals','Find the beacon, scan it and file at Silver Harbor. Look back at the waiting ships.'),
  entry('blockade','direct-12-escort','Cover the lead','The blockade has just fallen. Keep the lead alive before the other ships come through.'),
  entry('damaged','direct-13-escort','Fly with a broken projector','Same corridor after skipping repairs. Use the instrument bearings to stay close.')
@@ -46,6 +46,13 @@ if(water)starts.unshift(
  entry('cover','11-escort','Fly with the water tender','Join formation in Orders and stay within 500 m. Press R to target the attacker.',water),
  entry('wake','11-kill','Defend the departure','Target the claims fighters with R. Check Orders for the next assignment after the reply.',water)
 );
+if(existsSync(join(source,'direct-12-scan.json')))starts.unshift(
+ entry('assembly','direct-12-scan','Dead Reckoning','Watch Yarrow’s guarantee, the receiver and the hidden convoy. Skip the opening to see the crossing.'),
+ entry('signal','direct-12-scan','Follow the loose plate','Select Scan target in Orders. Listen for the B from the infirmary launch, then break the blockade.'),
+ entry('clock','service-13-scan','In Good Order','Watch the unlit clock before the crossing, then compare the two tallies and the last handwritten entry.'),
+ entry('file','service-13-dock','File the two registers','Dock at Silver Harbor using Orders. Listen to the last transmission and check Dispatch.'),
+ entry('after','service-13-complete','After the filing','Open Dispatch at Silver Harbor, choose independent work or launch into free flight.')
+);
 if(repairPilot)starts.push({id:'repairs',file:repairPilot,title:'Service stop',note:'Open Orders and dock at Cedar Gate, or take the gate to Rift-5.'});
 execFileSync(process.execPath,['scripts/build.mjs','--output',site],{stdio:'inherit'});
 await reviewStarts(site,starts);
@@ -53,7 +60,7 @@ const file=join(site,'review-starts.html'),html=readFileSync(file,'utf8');
 const hook="doAction('slot:'+pilot.slot);";
 if(!html.includes(hook))throw Error('Review start hook changed');
 writeFileSync(file,html.replace(hook,hook+`
-     const index={customs:6,ward:7,bond:8,relay:9,water:10}[id];
+     const index={customs:6,ward:7,bond:8,relay:9,water:10,assembly:11,clock:12}[id];
      if(Number.isInteger(index)){
       const chapter=Story[index];
       playScene(chapter.scenes,chapter,()=>playScene(chapter.outro,chapter,()=>{mode='home';location.reload()}));

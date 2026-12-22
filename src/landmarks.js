@@ -13354,6 +13354,10 @@
   globalThis.Landmarks=Object.freeze({
     iceStream:()=>cache.iceStream??=buildIceStream({mesh,tri,grow}),
     driftIce:(i,distant=false)=>cache[(distant?'ice-chip-':'drift-ice-')+i]??=buildDriftIce(i,{mesh,tri,grow},distant),
+    harbourClock:part=>cache['harbour-clock-'+part]??=buildHarbourClock(part,{mesh,tube,box,tri,quad,join,cap,shade,grow}),
+    registerFittings:()=>cache.registerFittings??=buildRegisterFittings({mesh,tube,box,tri,quad,join,cap,shade,grow}),
+    assemblyBeacon:part=>cache['assembly-'+part]??=buildAssemblyBeacon(part,{mesh,box,tube,join,cap,quad,shade,grow,tri}),
+    arrivalRegister:part=>cache['arrival-register-'+part]??=buildArrivalRegister(part,{mesh,tube,box,tri,quad,join,cap,shade,grow}),
     waterTender:()=>cache.waterTender??=buildWaterTender({mesh,box,tube,join,cap,quad}),
     condenser:part=>cache['condenser-'+part]??=buildCondenser(part,{mesh,box,tube,join,cap,quad,shade,grow,tri}),
     // An immediate look aft or a contact query can beat the background

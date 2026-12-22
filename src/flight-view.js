@@ -427,8 +427,8 @@ function drawContact(e,r,camera,t){
  if(e.alborada){r.mesh('alborada',Landmarks.alborada,e.pos,1,rot,21);break}if(e.burialSerial){r.mesh('burial-hull-'+(e.podPaint?e.entry:e.model)+'-'+e.burialSerial+(strippedWreck(e)||'')+(e.podPaint||e.walkerWreck&&e.model===34?(graveState(e)?.open?'-empty':'-loaded'):''),()=>dawnWreckHull(e),e.pos,e.scale,rot,e.walkerWreck?22:0);drawWreckFittings(e,r,rot);break}if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0,r);break;
  case 'racer':case 'escort':case 'enemy':case 'traffic':
  if(e.waterTender){drawWaterTender(r,e.pos,rot,t,V.len(e.vel)>1);break}
- if(e.registerHull!=null){
-  drawRegisterHauler(r,registerBerths[e.registerHull],e.pos,rot,e.scale,t,range,e);
+ if(e.registerHull!=null||e.registerLead){
+  drawRegisterHauler(r,registerBerths[e.registerHull??0],e.pos,rot,e.scale,t,range,e);
   break;
  }
  if(foundryBreakupAge(e)!=null){visitFoundryBreakup(e,r);break}if(e.cedarGenerator){
@@ -519,6 +519,10 @@ function drawContact(e,r,camera,t){
   r.glow(mountToWorld([0,0,-.21],e.pos,rot,e.scale),'#70fefb',.46+.16*Math.cos(t*3));break;
  }
  if(e.wardRig||e.wardCase){drawWardHardware(r,e.wardRig||e.wardCase,e.pos,rot,e.scale,t,e.wardOpen);break}
+ if(e.crossingMarker){
+  const draw=e.crossingMarker==='clock'?drawHarbourClock:drawAssemblyBeacon;
+  draw(r,e.pos,rot,t,e.certified);break;
+ }
  if(e.weatherRelay){drawWeatherRelay(r,e.pos,e.scale,rot,t,e.transmitting);break}
  if(isBorderHardware(e)){drawBorderHardware(e,r,rot,t);break}if(e.arrestLead||e.strikeBearing||e.warrantRole==='lead'){r.mesh('strike-listener',Landmarks.trackingDish,e.pos,e.scale,rot);r.glow(V.add(e.pos,[0,e.scale*1.8,0]),'#93dcec',1.4);break}if(e.arrestPod){drawArrestPod(e,r,rot,t);break}if(isFreightCase(e)){
   if(e.warrantDrum)drawWarrantTow(r,e,t);
@@ -567,6 +571,7 @@ function drawFlyingRound(r,b,a=V.unit(b.vel)){
   drawRocketPlume(r,b.pos,a,body,size,b.missileKind,power,b);
 }
 function renderWorld(camera,cinematic=false,foreground=null){
+ if(cinematic&&camera.crossing)return renderCrossing(renderer,camera);
  if(cinematic&&camera.water)return renderWater(renderer,camera);
  if(cinematic&&camera.ward)return renderWard(renderer,camera);
  if(cinematic&&camera.feed)return renderRegisterFeed(renderer,camera);
@@ -691,7 +696,7 @@ function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age
   if(feed)return feed;
  }
  if(p.slot==='register'&&ci.number>=12){
-  const arrival=receptionCamera(ci,age);
+  const arrival=crossingCamera(ci,age)||receptionCamera(ci,age);
   if(arrival)return arrival;
  }
  const planet=first('planet'),hub=first('station')||flight,gate=first('gate');
@@ -841,7 +846,13 @@ function valeHelmControl(dispatch=valeDispatch()){
 function registerHint(st){
  const following=flight.auto!=null&&flight.auto===objectiveId;
  switch(st.kind){
-  case 'scan':return following&&flight.autoMode==='use'?'Approaching · Scan begins in range':'Nav → Objective (N) → Interact (E) to scan';
+  case 'scan':
+   if(obj()?.crossingMarker){
+    const clock=obj().crossingMarker==='clock';
+    const action=following&&flight.autoMode==='use'?'Approaching · Auto-scan in range':'N → E · Approach and scan';
+    return action+(clock?' · Certify 28 arrivals':' · Listen for Nell’s launch');
+   }
+   return following&&flight.autoMode==='use'?'Approaching · Scan begins in range':'Nav → Objective (N) → Interact (E) to scan';
   case 'salvage':
    if(waterLeg(p.mission))return (obj()?.tractor?'Reeling in':'N → E · Recover cylinder or B for all in range')+' · '+p.mission.n+' / 3 aboard';
    if(longWardLeg(p.mission))return (obj()?.tractor?'Reeling in':'B · Tractor all in range')+' · '+p.mission.n+' / 3 cases aboard';
@@ -852,11 +863,12 @@ function registerHint(st){
    if(p.mission?.source==='story'&&(p.mission.index===6||p.mission.index===8||p.mission.index>=10)){
     const lead=getE(objectiveId);
     const cover=lead&&world.some(e=>e.kind==='enemy'&&!e.dead&&isHostile(e)&&dist(e.pos,lead.pos)<1100);
+    if(cover&&lead.registerLead&&registerReceptionLeg())return following?'R · Target the raider · Fire clear of the convoy':'N → F4 · Join, then R to target the raider';
     if(cover)return (following?'Cover the lead':'N → F4 · Join formation')+' · R targets hostiles · Stay within 500 m';
    }
    return following&&flight.autoMode==='formation'?'Holding formation · Stay within 500 m':'Objective (N) → Formation (F4) · Stay within 500 m';
   }
-  case 'kill':return 'Nearest hostile (R) · '+p.mission.n+' / '+(st.count||1)+' cleared';
+  case 'kill':return (crossingMarkerLeg(p.mission)?'R · Target fighters · ':'Nearest hostile (R) · ')+p.mission.n+' / '+(st.count||1)+' cleared';
   default:return '';
  }
 }
