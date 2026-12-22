@@ -2,7 +2,11 @@
 
 Jeremy requested a one-scene review before a wider visual rollout. We chose the Greyhaven service door. The subject is the moment in chapter five when Mara Senet checks the service yard and tells Rook how she came back to Greyhaven. The composition reference is the original 1672 × 941 painting. [Painting](../assets/art/tobin-back-door.webp)
 
-## Reproduce the comparison
+## Current review
+
+The doorway now shows an authored illustration in gameplay. Inspect the [fitted neck turn](http://127.0.0.1:9222/doorfit/neck/) for movement. The old private movie recipe cannot certify a turn while this shot is illustrated. Use `npm run previews -- --only tobin-back-door,tobin-back-door-phone` to check the current game framing.
+
+## Historical comparison
 
 ### December 13 · The turn under the lamp
 

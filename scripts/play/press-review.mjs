@@ -1,5 +1,5 @@
 // Render unmodified production actors and tool geometry in the workshop.
-// Two diagnostic cameras inspect the same scene outside the story edit.
+// The pencil close-up is a diagnostic camera outside the story edit.
 import {once} from 'node:events';
 import {execFileSync,spawn} from 'node:child_process';
 import {mkdirSync,writeFileSync,renameSync} from 'node:fs';
@@ -16,13 +16,10 @@ renderer.begin=function(cam,...args){
  pressBegin.call(this,cam,...args);
 }`);
 const shots=[
- ['grip','Kade · Grip',[[.734,1.244,.224],[.547,1.049,-.125],.68]],
- ['profile','Kade · Profile',[[.961,1.192,-.271],[.56,1.075,-.175],.75]],
- ['room','Bench',null],
- ['pull','Mair · Start',null,0,true],
- ['load','Mair · Load',null,.31,true],
- ['stop','Mair · Stop',null,.62,true],
- ['reset','Mair · Return',null,.81,true],
+ ['pull','Press · Start',null,0,true],
+ ['load','Press · Load',null,.31,true],
+ ['stop','Press · Stop',null,.62,true],
+ ['reset','Press · Return',null,.81,true],
  ['end','Last pull',null,14.62,true],
  ['desk','Clerk · Flight board',null,0,false,9.24],
  ['pencil','Clerk · Pencil',[[-2.23,1.176,-2.25],[-2.725,.89,-1.89],.81],0,false,.48]
@@ -30,7 +27,7 @@ const shots=[
 for(const [name,,cam,stroke=0,inside=false,desk] of shots){
  const clock=desk??(2+stroke*.76);
  run(`inspection=${JSON.stringify(cam)};
- Object.assign(p.mission.seatPress,{deskApproach:${Number(desk!==undefined)},travel:${stroke/5},approach:${Number(inside)},target:3,clock:${clock},age:${clock}})`);
+ Object.assign(p.mission.seatPress,{atDesk:${desk!==undefined},inside:${inside},deskApproach:${Number(desk!==undefined)},travel:${stroke/5},approach:${Number(inside)},target:3,clock:${clock},age:${clock}})`);
  const {pixels}=draw(null);
  execFileSync('ffmpeg',['-threads','2','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgba','-video_size',width+'x'+height,'-i','pipe:0','-frames:v','1',join(out,name+'.png')],{input:pixels});
 }
@@ -66,11 +63,11 @@ nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}nav a{background:#182834
 [aria-current]{background:#f2cf91;color:#0e1920}img,video{width:100%;height:auto;max-height:70vh;object-fit:contain;display:block}
 </style><a href="../../motion.html">← Motion review</a>
 <h1>Lantern Anchor · Repair press</h1>
-<p>These are the playable models. Kade steadies the clamp as Mair advances the screw. The two Kade views and the pencil close-up move in for inspection. The rest use the game’s views. Compare the <a href="../">separate fitted study</a>.</p>
+<p>The traffic desk uses the lookout’s fitted model. The press camera follows the gauge and runner. Only the pencil close-up uses a diagnostic camera. Compare the <a href="../">separate fitted study</a>.</p>
 <nav>${shots.map(([id,name])=>'<a href="#'+id+'">'+name+'</a>').join('')}</nav>
-<img src="grip.png" alt="Kade’s grip" width="1440" height="810">
+<img src="pull.png" alt="Press mechanism" width="1440" height="810">
 <h2>Two ratchet strokes</h2>
-<p>Watch the elbow on the return and the gauge during the pull. Each turn of the screw holds while Mair resets the handle.</p>
+<p>Watch the indicator move under load and hold on the return. Each turn of the screw holds while Mair resets the handle.</p>
 <button type="button" id="rate">Quarter speed</button>
 <video muted controls playsinline loop src="press.mp4?v=${Date.now()}"></video>
 <h2 id="ledger">The sixth entry</h2>

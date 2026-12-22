@@ -459,6 +459,8 @@ function renderValveGlove(arm,axes,time,rail,hold=0){
   }
 }
 function renderDeckCrew(actor,cart,walk,time,check){
+ // The old rig is available only to offline fitting tools.
+ if(renderer.presentingStory)return;
   const {role,x,offset}=actor,z=cart[2]+actor.z,pushing=role==='medic';
   const r=renderer,medic=role==='medic',phase=(walk+offset)*Math.PI*2/1.3;
   const gait=Math.min(1,walk/.45,(13-walk)/.45),bob=.015*Math.cos(phase*2);
@@ -588,8 +590,85 @@ function drawTransferCart(r,pos,basis,scale,travel){
     r.mesh('custody-wheel',Landmarks.custodyWheel,hub,scale,wheelAxes);
   }
 }
+// The dial's original pressure markings lie above the enamel. Keep the
+// printed scale and bezel in the plane of the dial, under the raised needle.
+function custodyMeterFace(){
+  const m=Landmarks.pressureDial(),ink=[.12,.16,.18],brass=[.69,.54,.32];
+  const arc=(a,r)=>[r*Math.cos(a),r*Math.sin(a)];
+  // All face dimensions here are in millimetres. Outward is local -Z.
+  function mark(points,color,z=2.25,normal=[0,0,-1]){
+    for(const i of [0,1,2,2,3,0]){
+      const [x,y,depth=z]=points[i];
+      m.p.push(x/1000,y/1000,-depth/1000);m.n.push(...normal);m.c.push(...color);m.e.push(0);
+    }
+  }
+  function band(r,s,from,to,color,z=2.25){
+    const n=Math.ceil((to-from)*20);
+    for(let i=0;i<n;i++){
+      const a=from+(to-from)*i/n,b=from+(to-from)*(i+1)/n;
+      mark([arc(a,r),arc(b,r),arc(b,s),arc(a,s)],color,z);
+    }
+  }
+  band(72,75,0,2*Math.PI,ink);
+  band(76,79,0,2*Math.PI,brass);
+  band(68,71,.28,.825,[.77,.18,.10]);
+  band(68,71,.825,2.23,brass);
+  band(68,71,2.23,2.78,[.08,.43,.31]);
+  // Spindle and retaining screw through the central boss of the pointer.
+  for(let i=0;i<20;i++){
+    const a=Math.PI*i/10,b=Math.PI*(i+1)/10,p=arc(a,4.8),q=arc(b,4.8);
+    mark([[...p,2],[...p,13.3],[...q,13.3],[...q,2]],brass,0,[...arc((a+b)/2,1),0]);
+    if(i%2===0)mark([[0,0],arc(2*b-a,4.8),q,p],brass,13.3);
+  }
+  mark([[-3,.6],[3,.6],[3,-.6],[-3,-.6]],ink,13.5);
+  for(let i=1;i<48;i++)if(i%4){
+    const a=.32+2.42*i/48;
+    mark([arc(a-.007,62),arc(a+.007,62),arc(a+.007,66),arc(a-.007,66)],ink);
+  }
+  const glyph={
+    0:['011050616859190801'],1:['033039','0969'],2:['0210506163080969'],
+    5:['6000045465685909'],7:['006019'],k:['0009','6306','3569'],
+    P:['09005061635404'],a:['03536469','66060969'],
+    R:['09005061635404','3469'],E:['60000969','0454'],T:['0060','3039'],
+    U:['000819596860'],N:['09006960']
+  };
+  function label(text,x,y,size){
+    for(let i=0;i<text.length;i++)for(const path of glyph[text[i]]){
+      const point=j=>[x+((i-(text.length-1)/2)*9+Number(path[j])-3)*size,y+(4.5-Number(path[j+1]))*size];
+      for(let j=2;j<path.length;j+=2){
+        const a=point(j-2),b=point(j),dx=b[0]-a[0],dy=b[1]-a[1],w=.72*size/Math.hypot(dx,dy);
+        const edge=([x,y],side)=>[x+dy*w*side,y-dx*w*side];
+        mark([edge(a,-1),edge(b,-1),edge(b,1),edge(a,1)],ink);
+      }
+    }
+  }
+  label('0',43,-1,1);
+  for(let i=1;i<=3;i++)label(String(25*i),...arc(.32+2.42*i/4,39),.95);
+  label('100',-41,-1,1);
+  label('RETURN',-17,-22,.94);
+  label('kPa',30,-22,.94);
+  return m;
+}
+function renderCustodyMeter(r,z,check){
+  const cart=[0,-.01,z],origin=V.add(cart,check.dial),axes=V.basis(-.23,-.18);
+  const needle=V.basis(0,0,.32+check.pressure*2.42).map(v=>worldWeaponAxis(v,axes));
+  // Track the pod. Keep the scale above the dialogue and the handwheel off
+  // screen while the medic reaches across from outside this tight insert.
+  const camera=lookAt([.17,1.57,z-2.12],[.032,1.475,z-1.462],.312);
+  camera.closeupDetail=true;
+  r.fog=null;r.begin(camera,null,'#171f28',prefs.quality);
+  r.mesh('rescue-pod',Landmarks.rescuePod,V.add(cart,[0,1.18,0]),.91,V.basis());
+  // Plain enamel keeps the automatic hull texture off the markings. Lift
+  // the pointer clear of the tick marks as it passes over their tips.
+  r.mesh('custody-meter',custodyMeterFace,origin,1,axes,4);
+  r.mesh('custody-needle',Landmarks.pressureNeedle,V.sub(origin,V.mul(axes[2],.004)),1,needle,4);
+  r.finish(true);
+}
 function renderCustodyDeck(){
-  const r=renderer,t=cinema.deckAge||0,{z,walk}=custodyDeckPose(t);
+  const r=renderer,t=cinema.deckAge||0,{z,walk}=custodyDeckPose(t),check=custodyPressureCheck(t);
+  // Share the original deck clock, including a resume during the check.
+  // Keep the three-person tracking pass available for offline rig fitting.
+  if(r.presentingStory)return check.reach?renderCustodyMeter(r,z,check):r.storyFrame('art/slate-receiving-deck.webp');
   const follow=smoothStep(clamp((t-.65)/7.5,0,1));
   // Open down the aisle so both escorts can exchange a look across the pod.
   // Track around its starboard side as the medic moves to the instrument panel.
@@ -615,7 +694,6 @@ function renderCustodyDeck(){
   const cart=[0,-.01,z],onCart=point=>V.add(point,cart);
   drawTransferCart(r,cart,basis,1,walk);
   r.mesh('rescue-pod',Landmarks.rescuePod,onCart([0,1.18,0]),.91,V.basis());
-  const check=custodyPressureCheck(t);
   r.mesh('custody-valve',Landmarks.pressureWheel,onCart(check.valve),1,V.basis(0,0,check.turn));
   const gaugeAxes=V.basis(-.23,-.18);
   const needleAxes=V.basis(0,0,.32+check.pressure*2.42).map(v=>worldWeaponAxis(v,gaugeAxes));
@@ -646,7 +724,8 @@ function beginCustodyHandoff(){
   const lastDeck=frames.findLast(f=>f.shot==='deck');
   if(lastDeck)lastDeck.holdDeckUntil=19.25;
   const callback=ashbyHandoff[p.ashbyQuestion];if(callback)frames.push({speaker:callback[0],line:callback[1],shot:'receipt'});
-  for(const art of ['slate-receiving-deck','deck-twill','deck-heads','deck-workwear','deck-uniforms','deck-engineering','deck-bay-materials'])Art.cache('art/'+art+'.webp');
+  for(const art of ['slate-receiving-deck','deck-engineering','deck-bay-materials'])Art.cache('art/'+art+'.webp');
+  if(!renderer.presentingStory)for(const art of ['deck-twill','deck-heads','deck-workwear','deck-uniforms'])Art.cache('art/'+art+'.webp');
   playScene(frames,{...d,location:'Slate Reach Command · receiving deck three'},()=>{
     m.prisoner=false;delete m.transferDeck;progressStage();
   },deck);

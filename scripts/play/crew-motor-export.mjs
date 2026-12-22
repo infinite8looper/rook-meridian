@@ -4,6 +4,7 @@ import {fitterStandingFinish} from './fitter-standing-finish.mjs';
 import {loadStanding as loadClerkStanding} from './clerk-standing-audit.mjs';
 import {clerkStandingFinish} from './clerk-standing.mjs';
 import {clerkEase} from './clerk-head.mjs';
+import {exportLookout} from './lookout-motor-export.mjs';
 
 function group({kind,layer,control,name}){
  if(kind==='form')return null; // Blue construction surface under the clothes.
@@ -40,11 +41,11 @@ function jacket(kind,a,b,c){
 // because the strips on either side of an edge have different base colours.
 // Constant depth prevents contact shadows between unrelated atlas neighbours.
 // Preserve the canonical front glints, leaving directional light to the game.
-function sample(study,meshes,finish){
+function sample(study,meshes,finish,classify=group){
  let count=0;
  const parts=[];
  for(const [id,m] of meshes.entries()){
-  const label=group(m);
+  const label=classify(m);
   if(label===null)continue;
   if(!label||id>65535||m.nailFaces)throw Error('Unsupported crew mesh '+m.kind);
   const base=count;
@@ -95,6 +96,7 @@ function legs(m){
 
 /** Native millimetres, +X anatomical right, +Y up, +Z forward. */
 export function exportCrew(site,emit,role){
+ if(role==='lookout')return exportLookout(site,emit,sample,legs);
  if(role!=='fitter'&&role!=='clerk')throw Error('Unknown motor pool role '+role);
  const fitter=role==='fitter';
  const study=(fitter?loadFitterStanding:loadClerkStanding)(site);

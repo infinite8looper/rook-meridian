@@ -2,7 +2,7 @@
 
 [Open the local comparison](http://127.0.0.1:9222/booth/) at the quiet four-second mark. Choose a face, cup or crossed arms, then fade the painting over the fitted view. Click in any panel and copy the marked pixel link. Each link identifies one capture by the digest of the three decoded images. A different take rejects the old mark. The full frames and measurements stay on the machine that built the study.
 
-This is one upper-body keyframe for review. The game continues to use its existing bar cast. The middle frame uses the current game models in the software renderer. The right frame uses the close-up characters in the same room and camera. The weather pass is absent from both. The comparison has no audio or motion.
+This is one upper-body keyframe for review. The game uses authored bar artwork pending integration. The middle frame preserves the retired cast in the software renderer. The right frame uses the close-up characters in the same room and camera. The weather pass is absent from both. The comparison has no audio or motion.
 
 ## Rebuild
 
@@ -42,7 +42,7 @@ Each rebuild replaces the local images and report. For experiments use a separat
 
 ## Capture 91bfc04267d4
 
-| Measurement | Current game models | Fitted study |
+| Measurement | Retired game models | Fitted study |
 | --- | ---: | ---: |
 | Full frame mean absolute RGB difference, 0–255 | 39.43 | 33.39 |
 | Red channel at 255 in the upper left 190 × 475 px | 63,855 | 6,981 |

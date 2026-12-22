@@ -186,6 +186,8 @@ function boothElbow(body,shoulder,axis,pole,projection,upperLength){
  return tryRoll(hi*sign).elbow;
 }
 function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
+ // The old rig is available only to offline fitting tools.
+ if(renderer.presentingStory)return;
  const {role,pos,yaw,along=0,distance=1,phase=0,look}=actor,fit=arrivalBuilds[role];
  const scale=(actor.scale??1)*(fit?.stature??1),chest=(fit?.chest??1)*(actor.coatWidth??1);
  // Keep derived geometry out of the renderer’s production mesh cache.
@@ -511,11 +513,13 @@ function hearthApronLight(t,cart,actors){
    arrivalFloorLight=map;
  }
  const map=arrivalFloorLight,frame=Math.floor(t*24);
- if(map.frame===frame)return map;
- map.frame=frame;map.pixels.set(map.base);
+ if(map.frame===frame&&map.people===actors.length)return map;
+ map.frame=frame;map.people=actors.length;map.pixels.set(map.base);
  const shade=(...args)=>shadeDeckFootprint(map,map.pixels,...args);
- shade(-.12,cart.z+.18,.72,1.53,.56);
- for(const x of [-.338,.338])for(const dz of [-.83,.83])shade(x,cart.z+dz,.17,.24,.70);
+ if(actors.length){
+   shade(-.12,cart.z+.18,.72,1.53,.56);
+   for(const x of [-.338,.338])for(const dz of [-.83,.83])shade(x,cart.z+dz,.17,.24,.70);
+ }
  for(const actor of actors){
    const [x,,z]=actor.pos,basis=V.basis(actor.yaw),size=actor.scale||1;
    shade(x-.20,z+.15,.47*size,.71*size,.46);
@@ -547,12 +551,23 @@ function hearthAfterAdmission(clock){
    eyeTravel:turn(7,12,.18)+turn(16,23,.16),
    lookTravel:turn(7.12,12.12,.68)+turn(16.12,23.12,.56)};
 }
+// Cut on the existing arrival clock so loading halfway through the doctor's
+// question shows admissions immediately, without replaying the walk.
+function hearthArrivalStill(t){
+ if(t<21)return 'art/scene-manhattan.webp';
+ if(t<43)return 'art/hearth-footboard.webp';
+ if(t<96)return 'art/hearth-admissions.webp';
+ if(t<106)return 'art/hearth-footboard.webp';
+ return 'art/bar.webp'; // Kez points out the window overlooking the ward.
+}
 function renderHearthArrival(t,bar=null){
- const r=renderer,cart=hearthStretcherPose(t),z=cart.z,camera=bar?.camera||hearthArrivalCamera(t,z),up=V.basis();
+ const r=renderer,live=r.presentingStory;
+ if(live&&!bar)return r.storyFrame(hearthArrivalStill(t));
+ const cart=hearthStretcherPose(t),z=cart.z,camera=bar?.camera||hearthArrivalCamera(t,z),up=V.basis();
  const clock=bar?hearthApronTime(bar):0;
  // The family and Kez went inside. The porters and patient are behind
  // the closed doors and Rook is already in the selected room.
- const actors=bar?[hearthAfterAdmission(clock)]:hearthArrivalCast(t,cart);
+ const actors=live?[]:bar?[hearthAfterAdmission(clock)]:hearthArrivalCast(t,cart);
  camera.surfacePan=clamp(.47+Math.atan2(camera.basis[2][0],camera.basis[2][2])*.14,0,1);camera.surfaceZoom=.78;
  if(bar&&!bar.motorPool)camera.paneTime=clock;
  camera.workLamps=bar?.lamps||[[-1.85,3.30,3.6,.68],[1.50,3.8,6.6,.52]];
@@ -583,13 +598,17 @@ function renderHearthArrival(t,bar=null){
  }
  const opening=arrivalEase(t,103,107)*(1-arrivalEase(t,116,119));
  for(const s of [-1,1])r.mesh('Hearth ward door',Landmarks.hearthWardLeaf,[s*(1.19+2.26*opening),0,22.12],1,up,17);
- r.mesh('Hearth ambulance trolley',Landmarks.hearthStretcher,[0,0,z],1,up,17);
- r.mesh('Hearth rescue blankets',()=>Landmarks.hearthStretcher().bedding,[0,0,z],1,up,11,'#ffffff','art/deck-twill.webp');
- for(const x of [-.338,.338])for(const dz of [-.83,.83])
-   r.mesh('custody-wheel',Landmarks.custodyWheel,[x,.138,z+dz],.60,V.basis(0,-cart.travel/.138));
- // The supine patient faces the canopy, with the raised pillow under his occiput.
- r.mesh('arrival head patient',()=>Landmarks.deckHead('patient'),[0,1.008,z-.666],1,V.basis(0,Math.PI/2),24,'#ffffff','art/survivor-head-wrap.webp');
- for(const actor of actors)arrivalActor(actor,t+clock);
+ // The ward doors have closed by the time the pilot visits the bar or
+ // motor pool. Keep the original cast only for offline pose comparisons.
+ if(!live){
+   r.mesh('Hearth ambulance trolley',Landmarks.hearthStretcher,[0,0,z],1,up,17);
+   r.mesh('Hearth rescue blankets',()=>Landmarks.hearthStretcher().bedding,[0,0,z],1,up,11,'#ffffff','art/deck-twill.webp');
+   for(const x of [-.338,.338])for(const dz of [-.83,.83])
+     r.mesh('custody-wheel',Landmarks.custodyWheel,[x,.138,z+dz],.60,V.basis(0,-cart.travel/.138));
+   // The supine patient faces the canopy, with the raised pillow under his occiput.
+   r.mesh('arrival head patient',()=>Landmarks.deckHead('patient'),[0,1.008,z-.666],1,V.basis(0,Math.PI/2),24,'#ffffff','art/survivor-head-wrap.webp');
+   for(const actor of actors)arrivalActor(actor,t+clock);
+ }
  if(bar?.motorPool)drawMotorPool(bar);
  else{
    // The parked ship can be seen from the apron through both workshop doors.
@@ -598,7 +617,7 @@ function renderHearthArrival(t,bar=null){
      const entry=V.add(camera.eye,V.mul(towardBay,(79.45-camera.eye[0])/towardBay[0]));
      if(Math.abs(entry[2])<9.2&&entry[1]<8)drawParkedLoaner(parkedLoaner());
    }
-   if(bar){
+   if(bar&&!live){
      r.mesh('Hearth counter cloth',Landmarks.hearthBarTowel,[bar.rag[0],1.081,bar.rag[2]],1,up,11,'#ffffff','art/deck-twill.webp');
      for(const actor of bar.cast)arrivalActor(actor,bar.age);
    }
@@ -644,7 +663,10 @@ function beginHearthArrival(){
  if(t===hearthArrivalEnd){finish();return}
  const index=hearthArrivalFrames.findLastIndex(f=>f.at<=t);
  p.port='Manhattan';p.hearthArrival={at:t};
- for(const art of ['rook-skin','doctor-skin','family-head-wrap','survivor-head-wrap','arrival-faces','arrival-survivors','arrival-family','arrival-workwear','arrival-travelwear','hearth-apron-materials','horizon-capital','deck-heads','deck-uniforms','deck-workwear','deck-bay-materials'])Art.cache('art/'+art+'.webp');
+ if(renderer.presentingStory){
+   Art.cache(hearthArrivalStill(t));
+   for(const frame of hearthArrivalFrames)if(frame.at>t)Art.cache(hearthArrivalStill(frame.at));
+ }else for(const art of ['rook-skin','doctor-skin','family-head-wrap','survivor-head-wrap','arrival-faces','arrival-survivors','arrival-family','arrival-workwear','arrival-travelwear','hearth-apron-materials','horizon-capital','deck-heads','deck-uniforms','deck-workwear','deck-bay-materials'])Art.cache('art/'+art+'.webp');
  playScene(hearthArrivalFrames,{title:'The east apron',location:'Hearth',hearthArrival:true},finish,{index,age:t-hearthArrivalFrames[index].at});
  save();
 }

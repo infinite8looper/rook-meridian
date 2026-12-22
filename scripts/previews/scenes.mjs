@@ -216,13 +216,6 @@ export const scenes={
  'wick-observation-portrait':{kind:'wickGallery',cue:'reason',viewport:landscape}
 };
 
-// Mesh probes are captured only when named with --only. They are not part of the gallery.
-const castProbes={};
-for(const role of ['senet','rook','kade','tobin','doctor','mair','lookout','van-esch','bartender']){
- for(const view of ['front','profile','full','speech']){
-  castProbes['cast-'+role+'-'+view]={kind:'castProbe',role,view,viewport:{width:480,height:590}};
- }
-}
 // A clean frame of the normal doorway conversation at the illustration's
 // native aspect ratio. The public screenshot keeps its gameplay controls.
 const senetDoorStudy={...scenes['tobin-back-door'],cleanFrame:true,viewport:{width:1672,height:941}};
@@ -231,7 +224,7 @@ const senetCanvasStudy={...senetDoorStudy,canvas:true,losslessStill:true,viewpor
 const senetTurnStudy={...senetDoorStudy,elapsed:0,viewport:{width:1672,height:942},motion:{dialogue:true,hz:24}};
 const senetDetailTurn={...senetTurnStudy,viewport:{width:1920,height:1080,deviceScaleFactor:2},requireNativeWebGL:true,losslessFrames:true};
 const senetRoom={...senetDoorStudy,roomCamera:true};
-export const recipes={...scenes,...meshProbes,...castProbes,'study-senet-door':senetDoorStudy,'study-senet-detail':senetDetailStudy,'study-senet-detail-canvas':senetCanvasStudy,'study-senet-turn':senetTurnStudy,'study-senet-detail-turn':senetDetailTurn,
+export const recipes={...scenes,...meshProbes,'study-senet-door':senetDoorStudy,'study-senet-detail':senetDetailStudy,'study-senet-detail-canvas':senetCanvasStudy,'study-senet-turn':senetTurnStudy,'study-senet-detail-turn':senetDetailTurn,
  'study-senet-room':senetRoom,'study-senet-listeners':{...senetTurnStudy,roomCamera:true}};
 export function previewFilename(name){
  const scene=recipes[name];

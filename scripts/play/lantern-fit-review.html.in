@@ -17,7 +17,7 @@ input{flex:1;accent-color:#ffba68}p{max-width:90ch}#note{color:#ffce89}
 <nav id="views" aria-label="Picture detail"></nav>
 <section>
 <figure><figcaption>Painted guide<a href="reference.webp">Original</a></figcaption><canvas></canvas></figure>
-<figure><figcaption>Current game models<a href="game.png">Full frame</a></figcaption><canvas></canvas></figure>
+<figure><figcaption>Retired cast · historical comparison<a href="game.png">Full frame</a></figcaption><canvas></canvas></figure>
 <figure><figcaption>Fitted models<a href="study.png">Full frame</a></figcaption><canvas></canvas></figure>
 </section>
 <nav><label for="fade">Painting over fitted models</label><input id="fade" type="range" min="0" max="100" value="0"><output id="amount">0%</output></nav>

@@ -1120,7 +1120,10 @@ function showHearthBar(place,speaker='',line=''){
  // The clock belongs to this pilot. Leaving for Equipment or restoring a
  // save mid-crossing preserves the people on both sides of the glass.
  hearthBarVisit={place,speaker,line,age,lineAge:0,clock:prior?.clock||0};
- for(const name of ['kade-skin','bartender-skin','rook-skin','family-head-wrap','survivor-head-wrap','hearth-bar','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
+ if(renderer.presentingStory){
+   for(const art of ['bar','hearth-marr','hearth-bar','hearth-listen'])Art.cache('art/'+art+'.webp');
+   if(place==='booth')for(const art of ['horizon-capital','hearth-bar-materials','hearth-apron-materials'])Art.cache('art/'+art+'.webp');
+ }else for(const name of ['kade-skin','bartender-skin','rook-skin','family-head-wrap','survivor-head-wrap','hearth-bar','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
    Art.cache('art/'+name+'.webp');
  setBackdrop('');overlay.style.display='none';
  renderHearthBar(0);
@@ -1145,9 +1148,14 @@ function boothReaction(line,t,talking){
  return talking?{brow:.81*lift+.19*dip,pitch:.036*lift-.051*dip}:
    {brow:.28*dip,pitch:-.018*lift};
 }
+const hearthBoothSeat=[-13.604,0,20.702];
+function hearthBarLamps(atBooth,atCounter){
+ return [atBooth?[-12.84,1.35,21.46,1.64]:[-18.44,3.03,15.27,1.12],atBooth?[-12.52,1.87,19.69,1.43]:[-14.01,2.97,19.55,1.37],
+  atCounter?[-18.59,1.94,16.22,.52]:[hearthWindowLight.x,hearthWindowLight.y+.072,hearthWindowLight.z,.36]];
+}
 function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const atDoor=place==='entrance',atCounter=place==='counter',crossing=place==='aisle',atBooth=place==='booth';
- const door=[-16.61,0,9.41],counter=[-17.72,0,15.45],booth=[-13.604,0,20.702];
+ const door=[-16.61,0,9.41],counter=[-17.72,0,15.45],booth=hearthBoothSeat;
  const route=[counter,[-16.64,0,15.59],[-16.19,0,21.54],[-13.96,0,21.55]];
  const walking=atCounter||crossing,stops=atCounter?[door,counter]:route;
  const lengths=stops.slice(1).map((p,i)=>dist(p,stops[i])),length=lengths.reduce((a,b)=>a+b);
@@ -1304,8 +1312,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  }
  camera.enclosedWorkroom=true;
  camera.boothLight=atBooth?1:crossing?arrivalEase(t,4.25,6.6):0;
- return {cast,camera,rag,place,age:clock,lamps:[atBooth?[-12.84,1.35,21.46,1.64]:[-18.44,3.03,15.27,1.12],atBooth?[-12.52,1.87,19.69,1.43]:[-14.01,2.97,19.55,1.37],
-  atCounter?[-18.59,1.94,16.22,.52]:[hearthWindowLight.x,hearthWindowLight.y+.072,hearthWindowLight.z,.36]]};
+ return {cast,camera,rag,place,age:clock,lamps:hearthBarLamps(atBooth,atCounter)};
 }
 function syncHearthSpeech(view){
  const exchange=view.exchange;
@@ -1330,12 +1337,22 @@ function renderHearthBar(dt){
  const view=hearthBarVisit;view.age+=dt;view.lineAge+=dt;view.clock+=dt;
  syncHearthSpeech(view);
  p.recruitment.barMoment={place:view.place,age:view.age,clock:view.clock};
- const room=hearthBarParty(view.place,view.age,view.speaker,view.line,view.lineAge,view.clock);
- if(view.place==='booth'&&p.recruitment.watchingWard){
+ const lookingOut=view.place==='booth'&&p.recruitment.watchingWard;
+ // Resolve the shot after syncing audio. The question and answer share
+ // one save position and may change speakers without a page transition.
+ if(renderer.presentingStory&&!lookingOut){
+   if(view.place==='counter')return renderer.storyFrame('art/hearth-marr.webp');
+   if(view.place==='booth')return renderer.storyFrame(view.speaker==='Kade'?'art/hearth-listen.webp':'art/hearth-bar.webp');
+   return renderer.storyFrame('art/bar.webp');
+ }
+ const room=renderer.presentingStory?
+   {cast:[],place:view.place,age:view.clock,lamps:hearthBarLamps(true,false)}:
+   hearthBarParty(view.place,view.age,view.speaker,view.line,view.lineAge,view.clock);
+ if(lookingOut){
    const rook=room.cast.find(actor=>actor.role==='rook');
    // Look past the bench back along the admissions lane. Keep the
    // ward entrance in the left third, away from the stone reveal.
-   room.camera=lookAt(V.add(rook.pos,[.64,1.46,-.33]),[0,1.57,17.8],.82);
+   room.camera=lookAt(V.add(rook?.pos||hearthBoothSeat,[.64,1.46,-.33]),[0,1.57,17.8],.82);
    room.cast=room.cast.filter(actor=>actor!==rook);
  }
  renderHearthArrival(hearthArrivalEnd,room);

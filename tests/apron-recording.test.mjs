@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {captureParts} from '../scripts/previews/parts.mjs';
 import {apronRange,captureWorkers,checkApronJoin,checkApronFrames} from '../scripts/previews/apron.mjs';
-import {verifyApron} from '../scripts/previews/haven.mjs';
+import {hearthFilm,verifyApron} from '../scripts/previews/haven.mjs';
+import {game} from '../scripts/play/seed-chapter.mjs';
 import {scenes} from '../scripts/previews/scenes.mjs';
 
 test('Hearth workers cover every game frame, with one shared exposure per join',()=>{
@@ -42,15 +43,45 @@ test('a changed picture or a large displaced edge fails the overlap check',()=>{
  assert.throws(()=>checkApronJoin(dark,dark.subarray(1)),/Incompatible/);
 });
 
-test('Hearth requires the entire performance even across repeated frames',()=>{
- const takes=[
-  {start:-13,cast:[1,2,3,4],speakers:[1,2],reader:['waiting'],lines:[1,2,3,4]},
-  {stop:true,cast:[3,4,5,6],speakers:[2],reader:['waiting'],lines:[4,5,6,7,8]},
-  {end:25,door:3.5,cast:[6,7,8],speakers:[2,3],reader:['reading','signed'],lines:[8,9,10,11,12]}
- ];
+async function record(start,end){
+ const {run}=game({startFree:false});
+ run(`Object.assign(renderer,{presentingStory:true,storyFrame:SpaceRenderer.prototype.storyFrame});
+   Art.image=()=>({naturalWidth:1672,naturalHeight:941});
+   lastRender=1;p=newPilot('classic');spawnLocal();beginHearthArrival();
+   for(let i=0;i<${start};i++)updateHearthArrival(1/18,false);`);
+ const film=await hearthFilm(run);
+ assert.equal(film.radio.length,12);
+ assert.ok(film.radio.every(line=>line.path));
+ run(`for(let i=${start+1};i<${end};i++)gameLoop(lastRender+1000/18)`);
+ return {run,film};
+}
+
+test('Hearth requires decoded artwork and twelve timed calls across the three overlapping takes',async()=>{
+ const takes=[];
+ for(const worker of ['apron-1','apron-2','apron-3']){
+   const {start,end}=apronRange(worker);
+   const {film}=await record(start,end);
+   takes.push(await film.observe());
+ }
  assert.match(verifyApron(takes),/twelve/);
  assert.throws(()=>verifyApron(takes.slice(1)),/Incomplete/);
  assert.throws(()=>verifyApron(takes.toReversed()),/Incomplete/);
- assert.throws(()=>verifyApron(takes.map(s=>({...s,stop:false}))),/Incomplete/);
- assert.throws(()=>verifyApron(takes.map(s=>({...s,lines:s.lines.filter(n=>n!==6)}))),/Incomplete/);
+ for(const damage of [
+   o=>o.shots[0][1]='art/hearth-admissions.webp',
+   o=>o.shots[1][0]+=5,
+   o=>o.voices[1][2]='Kade',
+   o=>o.voices.splice(1,1)
+ ]){
+   const broken=structuredClone(takes);
+   damage(broken[1]);
+   assert.throws(()=>verifyApron(broken),/Incomplete/);
+ }
+});
+
+test('the apron cannot count an unloaded plate, a missed exposure or a retired head',async()=>{
+ const {run,film}=await record(0,2142);
+ assert.match(await film.finish(),/five authored shots/);
+ assert.throws(()=>run("renderer.mesh('arrival head patient')"),/Legacy Hearth/);
+ assert.throws(()=>run('updateHearthArrival(0)'),/capture gap/);
+ assert.throws(()=>run('Art.image=()=>null;updateHearthArrival(0)'),/Missing rendered/);
 });

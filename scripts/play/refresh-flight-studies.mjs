@@ -22,7 +22,7 @@ function digest(paths){
  return hash.digest('hex');
 }
 function sources(){
- return digest(['index.html','src','assets/art','scripts/build.mjs',
+ return digest(['index.html','src','assets/art','assets/cast','scripts/build.mjs',
   ...['refresh-flight-studies.mjs','flight-lab.mjs','maneuver-study.mjs','maneuver-study.html.in',
     'seed-chapter.mjs','hearth-study-assets.mjs','impact-projection.mjs','tractor-projection.mjs'].map(f=>'scripts/play/'+f),
   ...['waylark-strafe','flight-dart','dart-impact','tractor-contact'].map(d=>'docs/reference/'+d)]);

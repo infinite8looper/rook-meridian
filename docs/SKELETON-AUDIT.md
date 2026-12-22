@@ -40,7 +40,20 @@ Run `node --test tests/{motor-live-rig,motor-cast}.test.mjs` for the playable ca
 
 ## Lantern Anchor in the game
 
-The [playable poses and two-stroke clip](http://127.0.0.1:9222/lantern/live/) use the game cast and workshop. The fitted [three-angle comparison](http://127.0.0.1:9222/lantern/hand/) uses the separate high-detail actors. In the game Kade braces a transverse pin to keep the press steady. In the painted guide she holds a round cap. Keep the two checks separate.
+The [sixth entry](http://127.0.0.1:9222/lantern/live/#ledger) uses the lookout’s fitted 08 neutral model. The repair press currently shows the dial and the group conversation uses an illustration. The [three-angle comparison](http://127.0.0.1:9222/lantern/hand/) is a separate candidate for the clamp shot.
+
+### Current lookout
+
+1. Use the [standing study](NEUTRAL-CAST.md) for the source mesh and its own three garment charts. The runtime export separates the sleeves from the torso up to the 1,260 mm armhole and fits the stitched rows back onto the coat. Do not draw the hanging hand inside a working grasp. Each working hand includes the wrist.
+2. Bind coincident coat and sleeve corners together when diffusing shoulder weights along the sewn edges. The zip follows the jacket. The two snaps each keep a single rigid transform. Check the cuff and waist at the opening and when she looks up.
+3. Place the head from the endpoints of two measured neck links. Rotate the eyes before the neck. Make sure the dropped chin and turned nape clear the collar by comparing the actual bent triangles. Move the wrist targets from the planted palm and pencil contact, then solve each elbow with the standing segment lengths.
+4. Run `node --test tests/lantern-lookout.test.mjs`. The 637 samples include both ends of the 10.6-second cycle. The device matrices cover the limbs and two neck links, wrist limits, grip and head motion. Seven software poses check collar and skin crossings. The rigid pencil grip clears the shaft by about 0.82 mm at the sampled pose. These checks do not certify the supporting fingertips or the seated hips and feet. Inspect them from another angle.
+
+Rebuild the game asset in a temporary directory before replacing it. Use `node scripts/play/bake-motor-cast.mjs "$reviews" "$out" lookout` with the private Reviews root and `lookout-standing-08` available. Compare its study digest and inspect a freshly rendered film before publication.
+
+### Historical press rig
+
+The following grip and four-person measurements describe the older rig, retained as an offline diagnostic. Kade braces a pin there. She holds a round cap in the painted guide.
 
 * Inspect the real handle before fitting the hand. The previous game grip targeted the intersection of the hub and pin. Kade's wrist deviated about 66° sideways at the opening even though her grip target was exact. Extend the pin beyond the hub, turn it across the palm, move her feet and fit the elbow in the space between the bench and her body. The revised lateral angle is about 9°.
 * Place the supporting palms by measuring the low point of the posed surface and including each actor’s scale. The bench plane is 820 mm above the floor. Check both wrists in each actor's actual forearm frame.
@@ -55,7 +68,7 @@ Run from the checkout root with Node 22 and ffmpeg. The first command checks the
 
 ```sh
 node scripts/play/press-grip.mjs
-node --test tests/lantern-pressure.test.mjs
+node --test tests/{lantern-pressure,lantern-lookout}.test.mjs
 root="$HOME/Library/Application Support/Rook Meridian/Hearth"
 node scripts/play/press-review.mjs "$root/lantern/live"
 node scripts/play/motion-review.mjs "$root"

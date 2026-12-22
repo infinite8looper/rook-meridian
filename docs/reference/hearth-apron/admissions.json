@@ -1,0 +1,39 @@
+{
+  "purpose": "Temporary Hearth story frames until the cast and motion are fitted in game",
+  "encoding": "cwebp -q 91 -m 6",
+  "generated": {
+    "file": "assets/art/hearth-admissions.webp",
+    "sha256": "add04a9c9bf92b8a7773c6c5ec9367ca58d3d51cf316623f2c0448c5b542c01d",
+    "source": "Built-in imagegen",
+    "pngSha256": "f64932c06f546d807aa29a5a9508d93e3b3b6ffe695b2e182f762415baebab07",
+    "references": [
+      {
+        "file": "docs/reference/hearth-apron/footboard.png",
+        "sha256": "58bb7391997a26fe62c089d248ac7f5a62b4373fc1915371435073a9dbd5cc43"
+      },
+      {
+        "file": "docs/art-reference/hearth/doctor-01/face.png",
+        "sha256": "f7e2e2e81e93977c6e6ea09e42e5a868cd26fdf3d969d010f944f99a9cfdb5bf"
+      },
+      {
+        "file": "docs/art-reference/hearth/doctor-01/body.png",
+        "sha256": "a344677a69d5a473b42897ced733714733b91aed63aa5a85b9cc4bc0fbc1678f"
+      },
+      {
+        "file": "docs/art-reference/hearth/rook-01/face.png",
+        "sha256": "1f063afabfbc85658b309748e5980a28199117a9e5a7befece3f88f21a2c8703"
+      },
+      {
+        "file": "docs/art-reference/hearth/patient-01/face.png",
+        "sha256": "bf1f32c726d6e4ce0733c6335dfe9af667121171ba26e541b9211a703ef60969"
+      }
+    ],
+    "prompt": "Create one new, single full-bleed 16:9 cinematic story keyframe for the original science fiction game Rook Meridian. This is the next shot in a scene. The first image is the previous frame and defines the world, worn industrial architecture, wardrobe, medical stretcher, dusk and tungsten light. Images 2 and 3 are identity and clothing references for the doctor. Image 4 is the pilot’s identity and clothing. Image 5 is the patient's identity only, keep the rust blanket from image 1. Do not repeat any person. Naturalistic photographic realism, worn real materials, vivid skin texture and understated humane emotion, no heroic posing. The trolley has reached admissions and stopped. Frame a medium close three-person composition across the admissions counter. On camera LEFT, the same exhausted adult blond pilot Rook in weathered brown leather turns toward the doctor and listens, blue eyes meeting hers, weight forward on one forearm against a narrow metal check-in counter. On camera RIGHT, Doctor Sima Ilyan, exactly the older South Asian woman with silver streaked black hair in a low bun and deep green high collar medical uniform with ivory epaulettes from references 2 and 3, meets his gaze with calm concern. She holds a damp, folded blank slip of paper gently at waist height beside a palm-size old-fashioned brass thumb scanner with a sole frosted amber glass square set into the desk between them. No one is pressing it yet. The two speakers are most important, clearly separated, eye lines meet. In the middle distance between them, unobstructed and smaller, is Silas, lying in profile with eyes closed under the identical rust-brown blanket on his wheeled gurney, head toward the left on the same pale cream pillow. Subtle depth of field still lets us recognize him. Maintain simple believable anatomically correct hands. Place all faces within the middle 72% of width, upper middle of frame. The bottom 20% of frame shows counter and clothing and will be under game subtitles. Detail the distant sea green rolling ward shutters, concrete, pipes, caged lamps and cool blue high window light, matching image 1. No other foreground people. No text, captions, symbols except the doctor's small medical patch, watermark, montage, labels or UI. Exactly one widescreen frame."
+  },
+  "existing": {
+    "file": "assets/art/hearth-footboard.webp",
+    "sha256": "fd61bc76f089a01d34e22142db39967764ea820f57ab14957302cf654719ffab",
+    "source": "docs/reference/hearth-apron/footboard.png",
+    "sourceSha256": "58bb7391997a26fe62c089d248ac7f5a62b4373fc1915371435073a9dbd5cc43"
+  }
+}

@@ -2538,6 +2538,17 @@ class SpaceRenderer{
   this.quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);this.fxBuf=gl.createBuffer();
   this.locations=new Map();this.white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  }
+ // Dialogue without an integrated cast uses a single authored frame.
+ // Leave the room clock, sound and interaction state with the caller.
+ // Headless rig inspectors supply their own mesh collectors.
+ get presentingStory(){return true}
+ storyFrame(file){
+  this.fog=null;this.spaceDust=null;
+  const camera={eye:[0,0,0],basis:V.basis(),fov:1,surfacePan:.5,surfaceTilt:.45,closeupDetail:true};
+  this.begin(camera,file,'#273b47',prefs.quality);
+  this.finish();
+  return true;
+ }
  prepareSkyTexture(path){this.prepareTextureBytes(path,'skyJob')}
  // Gate cladding can be the first large upload directly in front of
  // the bay. Its decode must never cancel an unfinished sky or vice versa.
@@ -3145,11 +3156,11 @@ class SpaceRenderer{
    }
    if(!hands)rel=buffer.texture;
    if(buffer.map!==deckLight){
-    gl.bindTexture(gl.TEXTURE_2D,rel);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,w,h,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,null);
+    gl.bindTexture(gl.TEXTURE_2D,buffer.texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,w,h,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,null);
     buffer.map=deckLight;buffer.revision=null;buffer.channels=new Uint8Array(w*h*2);
    }
    if(buffer.revision!==revision){
-    gl.bindTexture(gl.TEXTURE_2D,rel);
+    gl.bindTexture(gl.TEXTURE_2D,buffer.texture);
     const packed=buffer.channels;
     for(let i=0;i<pixels.length;i++){packed[2*i]=pixels[i];packed[2*i+1]=deckLight.lamps?.[i]??0}
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,packed);

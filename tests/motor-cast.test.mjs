@@ -313,10 +313,12 @@ test('the finger pads meet the enamel and carry the same shadow across the slide
 test('the bench and rotated tag reuse one WebGL light upload without replacing hull relief',()=>{
  const {run,stage}=bench(),{room}=stage(1.9,4);
  const result=run(`room=>{
-  const uploads=[],views=[],bindings=[];
-  let unit=0;
+  const uploads=[],views=[],bindings=[],targets=[];
+  let unit=0,bound;
   const gl=new Proxy({TEXTURE2:2,TEXTURE3:3,activeTexture:v=>unit=v,createBuffer:()=>({}),
-   createTexture:()=>({}),texSubImage2D:()=>uploads.push(unit),bindTexture:(target,texture)=>{
+   createTexture:()=>({}),texImage2D:()=>targets.push(bound),
+   texSubImage2D:()=>{uploads.push(unit);targets.push(bound)},bindTexture:(target,texture)=>{
+    bound=texture;
     if(unit===2)bindings.push(texture)
    },uniform4f:(key,...v)=>{if(key==='deckLightUV')views.push(v)}},{get:(o,k)=>o[k]??(()=>{})});
   const r=Object.assign(Object.create(SpaceRenderer.prototype),{
@@ -328,9 +330,11 @@ test('the bench and rotated tag reuse one WebGL light upload without replacing h
   r.mesh('desk',mesh,motorPoolOrigin,1,V.basis(),17,'#ffffff',null,map);
   r.mesh('tag',mesh,room.tag,1,V.basis(.22),0,'#ffffff',null,map);
   r.mesh('other',mesh,[0,0,0],1,V.basis(),0);
-  return {uploads,views,bindings};
+  return {uploads,views,bindings,targets,expected:r.surfaceLights.get(map.layer).texture};
  }`)(room);
  assert.equal(result.uploads.join(','),'3');
+ assert.equal(result.targets.length,2);
+ for(const target of result.targets)assert.equal(target,result.expected,'shadow allocation and upload must target the contact texture');
  assert.ok(result.bindings.filter(name=>name==='art/material-hull-surface.webp').length>=2);
  const [desk,tag,other]=result.views;
  assert.ok(Math.abs(desk[0]+(room.tag[0]-90)*desk[2]-tag[0])<1e-6);
@@ -814,5 +818,29 @@ test('each motor-pool face has separate lips, a fixed upper arch and a mobile lo
    if(a*b>=0&&a*c>=0&&b*c>=0)continue;
    for(let j=0;j<3;j++)assert.ok(Math.abs(m.xyz[3*idx[i+j]]-x)>.015,role+' sealed across lip centre');
   }
+ }
+});
+
+test('Rook’s ribs stay behind the breast pocket when the shoulder reaches forward',async()=>{
+ const {crossings}=await import('../scripts/play/cast-crossings.mjs');
+ const {stage,models:{rook}}=bench();
+ const bytes=readFileSync('assets/cast/rook-17.bin'),base=8+bytes.readUInt32LE(4);
+ const {xyz,meta,mesh:{castIndex:idx,p}}=rook,triangles=[];
+ // Select the pocket in the standing model so the test follows the
+ // garment through the lean, independent of camera and texture.
+ for(let j=0;j<idx.length;j+=3){
+  const i=idx[j],x=xyz[3*i],y=xyz[3*i+1],z=xyz[3*i+2];
+  const label=meta.labels[bytes[base+10*i+9]];
+  if(x<.07||x>.154||y<1.20||y>1.37||z<.039||!['jacket','body'].includes(label))continue;
+  const tri=Array.from(idx.subarray(j,j+3));
+  tri.body=label==='body';triangles.push(tri);
+ }
+ assert.ok(triangles.some(t=>t.body)&&triangles.some(t=>!t.body));
+ for(const age of [0,1.34,1.75,2.1,2.6,3.5]){
+  stage(age,age);
+  const vertices=[];
+  for(const tri of triangles)for(const i of tri)vertices[i]??=p.subarray(3*i,3*i+3);
+  const {hits}=crossings({vertices,triangles},()=>true,(a,b)=>a.t.body!==b.t.body);
+  assert.equal(hits.length,0,'Pocket at '+age+' seconds');
  }
 });

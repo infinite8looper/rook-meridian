@@ -589,6 +589,8 @@ function lanternBenchShadows(){
 }
 let lanternWorkshopVisit;
 function beginLanternWorkshop(line,speaker,spoken){
+ motorCast.preload(['lookout']);
+ Art.cache('art/lantern-workshop.webp');
  const m=p.mission,press=m.seatPress??={};
  const age=press.line===line?press.age||0:0;
  // If the pilot listens at the bench, Mair carries on with the repair.
@@ -596,7 +598,7 @@ function beginLanternWorkshop(line,speaker,spoken){
  if(!press.inside)press.target=Math.max(press.target||0,Math.min(3,Math.max(0,line-2)));
  press.line=line;press.age=age;
  lanternWorkshopVisit={speaker,spoken};
- for(const art of ['lantern-instruments','lantern-lookout','lookout-skin','lantern-fitter','mair-skin','lantern-seat-materials','hearth-motor-pool-metals','arrival-workwear','arrival-faces','rook-skin','hearth-bar-cast','hearth-bar-workwear','kade-skin'])Art.cache('art/'+art+'.webp');
+ for(const art of ['lantern-instruments','lantern-lookout','lantern-seat-materials','hearth-motor-pool-metals'])Art.cache('art/'+art+'.webp');
  setBackdrop('');overlay.style.display='none';renderLanternWorkshop(0);
 }
 // The lookout writes on the back of the traffic tally. The inquiry records
@@ -734,14 +736,29 @@ function renderLanternWorkshop(dt){
  if(!lanternWorkshopVisit||outlawRoom()!=='lantern')return;
  const s=p.mission.seatPress,v=lanternWorkshopVisit,r=renderer,up=V.basis();
  const target=advanceLanternPress(dt);
- const travel=smoothStep(s.approach),pose=lanternPressPose(s);
+ // Cut directly from the group painting to the operating mechanism or
+ // the traffic desk. Do not pan through an empty group of workstations.
+ if(r.presentingStory&&!s.atDesk&&!s.inside)return r.storyFrame('art/lantern-workshop.webp');
+ const travel=r.presentingStory?Number(s.inside):smoothStep(s.approach),pose=lanternPressPose(s);
  let eye=V.mix([.13,1.37,1.30],[-.76,1.28,.75],travel);
  let aim=V.mix([.015,1.265,-.18],[-.53,.998,.15],travel);
- const desk=smoothStep(s.deskApproach),turn=smoothStep(clamp(desk/.52,0,1));
+ const desk=r.presentingStory?Number(s.atDesk):smoothStep(s.deskApproach),turn=smoothStep(clamp(desk/.52,0,1));
  eye=V.mix(eye,[-1.77,1.52,.94],turn);
  eye=V.mix(eye,[-1.70,1.39,-1.03],smoothStep(clamp((desk-.52)/.48,0,1)));
  aim=V.mix(aim,[-2.66,1.235,-1.95],desk);
- const cam=lookAt(eye,aim,1.04-.42*travel-.06*desk);
+ let fov=1.04-.42*travel-.06*desk;
+ if(r.presentingStory){
+  if(s.atDesk){
+   // Keep the lamps and register visible even if the local model is
+   // unavailable. Never draw the old body or an unsupported pencil.
+   eye=[-1.72,1.36,-1.115];aim=[-2.683,1.247,-1.930];fov=.911;
+   if(!motorCast.has('lookout')){eye=[-1.74,1.43,-1.20];aim=[-2.50,1.286,-2.08];fov=.984}
+  }else{
+   eye=[-.606,1.004,.706];aim=[-.492,.953,.274];fov=.386;
+  }
+ }
+ const cam=lookAt(eye,aim,fov);
+ if(r.presentingStory)cam.closeupDetail=true;
  cam.enclosedWorkroom=true;
  cam.workLamps=[[...lanternBench.lamp,.94],[-2.81,1.916,-1.91,.53]];
  r.fog=null;r.spaceDust=null;r.begin(cam,'art/sky-'+regionArt()+'.webp','#7c98ac',prefs.quality,null,{pos:[-1680,2100,-5200],directional:true});
@@ -765,7 +782,7 @@ function renderLanternWorkshop(dt){
  }
  const cycle=s.clock%38,lift=cycle<4?0:cycle<18?smoothStep((cycle-4)/14):cycle<23?1:1-smoothStep((cycle-23)/15);
  r.mesh('lantern-ore-lift',Landmarks.lanternOreLift,mountToWorld([-43,10+78*lift,-136],origin,basis,1),1,basis,17);
- r.mesh('Lantern repair press shop',Landmarks.lanternWorkshop,[0,0,0],1,up,27,'#ffffff',null,lanternBenchShadows());
+ r.mesh('Lantern repair press shop',Landmarks.lanternWorkshop,[0,0,0],1,up,27,'#ffffff',null,r.presentingStory&&s.atDesk?lanternLedgerShadow(s.clock,motorCast.has('lookout')):lanternBenchShadows());
  r.mesh('Lantern instrument faces',Landmarks.lanternInstrumentFaces,[0,0,0],1,up,27);
  r.mesh('Lantern wiping cloth',Landmarks.lanternWipingCloth,[0,0,0],1,up,27);
  r.mesh('Lantern portable crew seat',Landmarks.lanternSeat,lanternBench.seat,1,lanternBench.seatAxes,27);
@@ -794,6 +811,7 @@ function renderLanternWorkshop(dt){
    r.mesh('Lantern register '+(i>=4?'visitor':state),()=>Landmarks.lanternRegister(i>=4?'visitor':state),
      [-2.606,.830,z],1,up,27);
  }
+ if(r.presentingStory&&(!s.atDesk||!motorCast.has('lookout')))return r.finish(true);
  const pencil=lanternLedgerPencil(s.clock),pencilUp=worldWeaponAxis(V.unit([-.316,1,-.47]),V.basis(lanternDeskYaw));
  const pencilX=V.unit(V.cross(pencilUp,[0,0,1])),pencilAxes=[pencilX,pencilUp,V.cross(pencilX,pencilUp)];
  r.mesh('Lantern tally pencil',Landmarks.lanternPencil,pencil,1,pencilAxes,27);
@@ -828,7 +846,8 @@ function renderLanternWorkshop(dt){
     elbowAt:side=>side<0?[.80,1.038,-.39]:[1.225,1.007,-.35],
     grips:side=>supports[side<0?2:3],look:s.line===3?window:V.add(mair,[0,1.41,0]),jaw:v.speaker==='Elias Rook'?jaw:0}
  ];
- for(const actor of cast)arrivalActor(actor,s.clock);
+ if(r.presentingStory)motorCast.draw(cast[0],s.clock,r);
+ else for(const actor of cast)arrivalActor(actor,s.clock);
  r.finish(true);
 
 }

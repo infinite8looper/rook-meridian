@@ -70,13 +70,14 @@ function field(y){
 
 // Surface nets. A shared crossing between neighbouring cells keeps the
 // fitted armhole continuous as the two sleeve rings become one yoke.
-function jacketNet(){
+function jacketNet(adjustRow){
  const size=5,o=[-295,825,-160],nx=119,ny=139,nz=65;
  const step=[1,nx,nx*ny],n=nx*ny*nz;
  const cells=new Int32Array(n).fill(-1),samples=new Float32Array(n);
  const at=(x,y,z)=>x+nx*y+step[2]*z;
  for(let y=0;y<ny;y++){
-  const row=field(o[1]+size*y);
+  const height=o[1]+size*y,original=field(height);
+  const row=adjustRow?adjustRow(height,original):original;
   for(let z=0;z<nz;z++)for(let x=0;x<nx;x++)samples[at(x,y,z)]=row(o[0]+size*x,o[2]+size*z);
  }
  // A checkerboard face would weld two local folds at a single edge.
@@ -129,8 +130,8 @@ function jacketNet(){
  return {name:'Flight jacket',kind:'flight',layer:'jacket',vertices,triangles};
 }
 
-export function lookoutJacket(){
- let base=trimPanel(jacketNet(),(x,y,z)=>y-(abs(x)>182?wrist(x,z):hem(x,z)));
+export function lookoutJacket(adjustRow){
+ let base=trimPanel(jacketNet(adjustRow),(x,y,z)=>y-(abs(x)>182?wrist(x,z):hem(x,z)));
  base=trimPanel(base,(x,y,z)=>neck(x,z)-y);
  return rounded(base);
 }

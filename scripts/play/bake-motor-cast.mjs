@@ -162,7 +162,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  const mod=await import('./'+name+'-motor-export.mjs');
  const sample=mod.exportRook||mod.exportKade||mod.exportCrew;
  const labels=[],points=[],maps=[],faces=[],seen=new Set();
- const far=name==='crew',closeup=!far&&process.env.MOTOR_CLOSEUP==='1';
+ const far=name==='crew',closeup=!far&&process.env.MOTOR_CLOSEUP==='1',lookout=role==='lookout';
  let source=0;
  // Keep the lining, turned rim, markings and fasteners separate even
  // when several layers occupy the same simplification cell.
@@ -195,7 +195,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    }
    if(label==='wisps'&&!strands.get(part)[face[0]]){source++;return}
   }
-  const exact=label.startsWith('mouth')||label==='band'&&role==='rook'&&process.env.ROOK_LISTENING_FIST==='1'||!far&&((hair&&strands.get(part)[face[0]])||plate||/^(jacket|sleeve|equipment|shirt|hair|ear|eye|mouth|stud)$/.test(label));
+  const exact=lookout?part.exact:label.startsWith('mouth')||label==='band'&&role==='rook'&&process.env.ROOK_LISTENING_FIST==='1'||!far&&((hair&&strands.get(part)[face[0]])||plate||/^(jacket|sleeve|equipment|shirt|hair|ear|eye|mouth|stud)$/.test(label));
   if(exact&&!parts.has(part))parts.set(part,new Map());
   const map=exact?parts.get(part):maps[k],ids=[];
   source++;
@@ -205,7 +205,8 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    // sides of the material seam. Never average that ring into a cuff.
    // Keep the lip folds separate before splitting the mouth. Retain
    // the measured lids and brow ridge in the same close portrait.
-   const step=far&&label==='skin'&&y>1490&&y<1670&&z>62&&Math.abs(x)<66?(Math.abs(x)<34&&z>83&&y>1530&&y<1615?.22:.62):
+   const step=lookout?part.spacing(x,y,z):
+    far&&label==='skin'&&y>1490&&y<1670&&z>62&&Math.abs(x)<66?(Math.abs(x)<34&&z>83&&y>1530&&y<1615?.22:.62):
     !far&&label==='head'&&y>1500&&y<1650&&z>60&&Math.abs(x)<64?.25:
     role==='kade'&&label==='hand'&&process.env.KADE_TURNED_CUFF==='1'&&x>180&&y>902?.1:
     role==='kade'&&label==='arm'?.26:
@@ -233,10 +234,11 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   if(!seen.has(key)){seen.add(key);faces.push(a,b,c)}
  }
  const {joints,digits,eyes,shading}=await sample(join(root,directory(row)),(label,...data)=>{
-  // Replace the neutral mouth insert, which occludes the teeth in speech.
-  if(label!=='mouth')emit(label,...data);
+  // The silent lookout keeps her painted lining. Speaking parts use the
+  // oral rig instead, since the neutral insert would hide their teeth.
+  if(lookout||label!=='mouth')emit(label,...data);
  },far?role:{detail:true,workSleeve:role!=='rook'||process.env.ROOK_TURNED_CUFF!=='1'});
- oralCavity(role,joints,emit);
+ if(!lookout)oralCavity(role,joints,emit);
  const compact=new Map(),counts={};
  // Order by material to keep pieces that share vertices close in the
  // buffer. Support vertices must remain addressable by the wrist patch.
@@ -249,12 +251,13 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  // The normal 100 micron grid collapses thin strands and the stud
  // into lines. Localise small, self-contained pieces about the eyes
  // to retain five micron resolution with the same 16-bit layout.
- const fine=closeup?labels.map(label=>/^(locks|wisps|hair|ear|stud|eye)$/.test(label)):undefined;
- if(closeup)for(const p of points)for(let k=0;k<3;k++){
+ const fine=lookout?labels.map(label=>/^(cap|hair|wisps|eyes|brows)$/.test(label)):
+  closeup?labels.map(label=>/^(locks|wisps|hair|ear|stud|eye)$/.test(label)):undefined;
+ if(fine)for(const p of points)for(let k=0;k<3;k++){
   const mm=p[k]/p[6];
   p[k]=Math.round(fine[p[7]]?(mm-(k===1?1600:0))*200:10*mm);
  }
- if(closeup){
+ if(fine){
   // Test the exact coordinates the reader gets. Do not compact before
   // this pass or dropped facets can leave unreferenced vertices.
   let n=0;
@@ -277,7 +280,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   counts[label]=(counts[label]||0)+1;
   for(let j=0;j<3;j++){
    if(!Number.isFinite(p[j]+p[3+j]))throw Error('Invalid '+label);
-   verts.writeInt16LE(closeup?p[j]:Math.round(10*p[j]/p[6]),offset+2*j);
+   verts.writeInt16LE(fine?p[j]:Math.round(10*p[j]/p[6]),offset+2*j);
    verts[offset+6+j]=Math.max(0,Math.min(255,Math.round(p[3+j]/p[6])));
   }
   verts[offset+9]=p[7];fingers[i]=p[8];

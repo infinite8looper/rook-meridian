@@ -4,7 +4,8 @@
 const motorCast=(()=>{
  const pointing={pitch:[-.24,-.41],roll:-.56};
  const revisions={rook:17,kade:19,clerk:8,fitter:8},models=new Map(),pending=new Map();
- const path=role=>'assets/cast/'+role+'-'+revisions[role]+'.bin';
+ const revision=role=>role==='lookout'?8:revisions[role];
+ const path=role=>'assets/cast/'+role+'-'+revision(role)+'.bin';
  const ease=(n,a,b)=>smoothStep(clamp((n-a)/(b-a),0,1));
  // Unwrap the fitted mesh before articulation. A sheet is a multiplier on
  // the actor's own sampled pigments. Keep the indexed topology unchanged.
@@ -115,7 +116,7 @@ const motorCast=(()=>{
   const meta=JSON.parse(String.fromCharCode(...bytes.subarray(8,start)));
   const {vertices:size,triangles,labels,joints}=meta;
   const support=meta.support,offset=start+size*10+triangles*6;
-  if(role!==meta.role||revisions[role]!==meta.revision||size>500000||offset+8*(support?.count||0)+16*(support?.working||0)!==v.byteLength)
+  if(role!==meta.role||revision(role)!==meta.revision||size>500000||offset+8*(support?.count||0)+16*(support?.working||0)!==v.byteLength)
    throw Error('Cast file mismatch '+role);
   const xyz=new Float32Array(3*size),col=new Float32Array(3*size),index=meta.batches?new Uint32Array(3*triangles):new Uint16Array(3*triangles);
   const first=new Uint8Array(size),second=new Uint8Array(size),weight=new Float32Array(size);
@@ -192,7 +193,10 @@ const motorCast=(()=>{
    // Where the torso narrows into the shoulder, a material switch
    // must not move one side with the spine and the other with the arm.
    if(role==='rook'&&(name==='body'||name==='arm'&&y>1.255)&&y>1.18){
-    const lateral=ease(u,.083,.155),blend=ease(y,1.19,1.34);
+    // The ribs below the armhole stay under the breast pocket. Only
+    // carry the outer shoulder and clavicle forward with the upper arm.
+    const clavicle=ease(y,1.329,1.425);
+    const lateral=ease(u,.141-.058*clavicle,.19-.035*clavicle),blend=ease(y,1.19,1.34);
     from=0;to=b;t=((name==='arm'?1:0)*(1-blend)+blend*lateral)*(1-ease(y,s[1]-.10,s[1]+.095));
    }
    // The inseam follows the pelvis. Blend down either leg over the
@@ -345,7 +349,7 @@ const motorCast=(()=>{
    for(const i of vertices){first[i]=second[i]=66+side;weight[i]=0}
    return {center,radius};
   });
-  expressions(data,materials);
+  if(role!=='lookout')expressions(data,materials);
   data.handPoints=Uint32Array.from(palm.keys()).filter(i=>palm[i]).map(i=>3*i);
   if(role==='rook'||role==='kade'){
    data.press=fitPress(data);
@@ -399,11 +403,12 @@ const motorCast=(()=>{
    }
    data.support={rest,pitch:support.pitch,roll:support.roll};
   }
+  if(role==='lookout')bindLanternLookout(data,materials);
   models.set(role,data);return data;
  }
- function preload(){
+ function preload(roles=Object.keys(revisions)){
   if(typeof fetch!=='function')return;
-  for(const role of Object.keys(revisions)){
+  for(const role of roles){
    if(models.has(role)||pending.has(role))continue;
    if(role==='rook'||role==='kade')Art.cache('art/motor-'+role+'-'+revisions[role]+'.webp');
    // A study may acquire new finger poses while keeping its neutral ID.
@@ -592,6 +597,26 @@ const motorCast=(()=>{
   }
  }
  function pose(data,actor,time,device){
+  if(data.role==='lookout'){
+   const frames=poseLanternLookout(data,actor,time,{transform,segment,bend,hingedArm});
+   data.frames=frames;
+   const lid=data.lid;
+   if(device){
+    const {rows,controls}=(data.device??=bindDevice(data)).castRig;
+    for(let i=1;i<frames.length;i++)if(frames[i])rows.set(frames[i],i*12);
+    controls.set([1,0,0,lid]);
+   }else{
+    const {mesh,xyz}=data;
+    deform(data,frames,xyz,xyz,0,0,lid,null,[]);
+    accumulateNormals(data,mesh.p,mesh.n);
+    for(let i=0;i<mesh.n.length;i+=3){
+     const n=mesh.n,d=Math.hypot(n[i],n[i+1],n[i+2])||1;
+     n[i]/=d;n[i+1]/=d;n[i+2]/=d;
+    }
+    mesh.castRevision++;
+   }
+   return;
+  }
   const {mesh,bones,meta}=data;
   const xyz=data.support?.rest||data.xyz;
   const {role,phase=0,along=0,distance=1,yaw,pos,grips,restHands}=actor;
@@ -992,7 +1017,8 @@ const motorCast=(()=>{
   if(!data)return false;
   const mesh=prepared(data,actor,time,r);
   r.mesh('cast '+actor.role+' '+mesh.study,()=>mesh,actor.pos,1,V.basis(actor.yaw),24);
+  if(actor.role==='lookout')drawLanternHands(r,data);
   return true;
  }
- return {draw,handLight,preload,install,path,revisions,loading:()=>pending.size>0};
+ return {draw,handLight,preload,install,path,revisions,has:role=>models.has(role),loading:()=>pending.size>0};
 })();

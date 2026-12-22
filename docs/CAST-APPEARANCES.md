@@ -4,7 +4,27 @@ December 20 · [Review desk](http://127.0.0.1:9219/) · [Study index and restart
 
 ## Current scope
 
-The seven rooms have **32 appearances by 20 articulated people**. Each needs a separate neutral review. Keep the identity, body and hair consistent through wardrobe and pose changes. The scene renderer still uses the earlier meshes. A completed study alone does not replace those meshes or establish that movement works.
+The original seven room scripts called for **32 appearances by 20 people**. The table counts roles in the [casting list](../scripts/play/cast-scenes.mjs), including silent roles. It does not count every background face in a painting. Keep a separate neutral review for each identity.
+
+[Review 24 current game frames](http://127.0.0.1:9222/rooms/) · [Play the sixth entry](http://127.0.0.1:9222/lantern/live/#ledger)
+
+Regenerate the private gallery with `node scripts/play/room-review.mjs "$root" --canvas` where `root` is the private motion review directory. Omit `--canvas` for WebGL. Each run builds a fresh game, captures the rooms through their controls, then writes the shot index. Cite the shot title and the 12-character image code with a note so it applies only to those pixels.
+
+### What players see
+
+| Room | Original roles | Gameplay presentation |
+| --- | --- | --- |
+| Hearth arrivals | Rook, Ilyan, Kez, father, daughter, Lonner, porter, orderly | Timed artwork of Hearth, the trolley, admissions and the bar. The original apron crowd, medical team, reader hand and blanket model are out of the shot. |
+| Arrivals bar | Kade, Olin, Rook, Kez, father, daughter | Illustrated entrance, counter and booth. The view of admissions through the window is live 3D without people. |
+| Motor pool | Rook, fitter, clerk, Kade | Rook 17, Kade 19, fitter 08 and clerk 08. The clerk and Kade alternate. No patients or staff from the adjoining apron. The handover uses artwork if a model fails, with the loaner, gun and tag inspections still available. |
+| Tobin’s shop and return | Tobin, Rook, Senet, Kade | Workshop, service door and visitors shown in illustrations. Inspect the tin, panels and paper in 3D. No automatic cart crossing, walking or pen motion in the inspection shot. |
+| Lantern | Mair, lookout, Rook, Kade | Group painting, 3D runner dial and lookout 08 at the desk. Without the model the tally and lamps remain available without a pen or hands. |
+| Beckford | Van Esch, Rook, Kade | Laboratory painting. Live optical bench, lamp and stone during inspection. |
+| Slate | Medic, escort, port watch | Deck painting with a 3D return-pressure gauge insert during the check. |
+
+The game renderer routes these scenes through `presentingStory` in both WebGL and software mode. The two old figure builders also refuse to draw in a presented scene. Older geometry remains in offline tools to reproduce historical comparisons. Keep those comparisons labeled. Replacing an illustration requires a fitted cast, the scene's objects, camera and lighting matched to the guide, and review of the *rendered motion* including the transition into the next shot. A completed neutral study alone does not establish that movement works.
+
+Run `node --test tests/{hearth-story-cast,story-workshops,lantern-lookout,slate-receiving-deck}.test.mjs` to exercise the game paths. Existing offline pose tests still measure their historical subjects. The new tests check the submitted casts and objects, including cold loads and rapid dialogue advances.
 
 - In Arrivals, the doctor is Sima Ilyan. Silas Lonner is the patient. Check the blanket, splint and stretcher contact before his later recovery poses. Kez Marr and Olin Marr, the bartender, are different people.
 - The motor pool alternates between the clerk and Kade. Test both visits. At Tobin’s, check the earlier pair and the later group with Senet and Kade.

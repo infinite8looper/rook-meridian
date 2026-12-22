@@ -1,5 +1,6 @@
 // Fit in a disposable game. The live press, ice field and window share
 // their camera and depth buffer with the three fitted actors.
+import {readFileSync} from 'node:fs';
 import {arrange,lamp} from './lantern-fit-set.mjs';
 import {game} from '../game-vm.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
@@ -7,6 +8,11 @@ import {studyAssets} from './hearth-study-assets.mjs';
 export function workshop(width,height,overrides={}, {production=false}={}){
  const run=game();
  run('const Math=globalThis.Math');
+ if(production){
+  const cast=run('motorCast');
+  cast.install('lookout',readFileSync(cast.path('lookout')));
+  run('renderer.presentingStory=true');
+ }
  const textures=new Map(),{decode}=studyAssets('.',{fromSource:true,overrides});
  function texture(file){
   if(!file?.startsWith('art/'))return null;
@@ -18,7 +24,7 @@ export function workshop(width,height,overrides={}, {production=false}={}){
  const {dress,taskLight,hardware,crib,custom}=production?{}:arrange(run);
  const draw=run(`(width,height,texture,dress,lamp,taskLight,hardware,crib,custom)=>{
   p=newPilot('classic');p.system='Magellan';spawnLocal();p.port='Mactan Base';
-  p.mission={seatPress:{clock:2,age:2,line:1}};
+  p.mission={seatPress:{clock:2,age:2,line:1,inside:!!renderer.presentingStory}};
   outlawRoom=()=>'lantern';lanternWorkshopVisit={speaker:'',spoken:''};
   let fit,shopPoints,capPoints,supportPoints;
   Object.assign(renderer,{canvas:{width,height,clientWidth:width,clientHeight:height},

@@ -26,8 +26,8 @@ if(hasHand){
   .replace('<!--stroke-->',hasStroke?'<a href="../turn/">Watch the pull</a>':''));
 }
 const shots=[
- ['Lantern Anchor','Repair press','lantern/study.png','Check Kade’s knuckles, thumb and wrist at the clamp. The detailed study uses a cap. In the game she braces a crosspin while Mair works the ratchet.',
-  [...(hasHand?[['Grip comparison','lantern/hand/']]:[]),...(hasStroke?[['Loaded stroke','lantern/turn/']]:[]),['In-game poses','lantern/live/'],...(available('lantern/live/desk.mp4')?[['Clerk','lantern/live/index.html#ledger']]:[]),['Fitted scene','lantern/']]],
+ ['Lantern Anchor','Repair press','lantern/study.png','Watch the fitted clerk lift the pencil and turn toward the board. The game uses a dial close-up at the press. The separate grip study shows Kade bracing the clamp.',
+  [...(hasHand?[['Grip comparison','lantern/hand/']]:[]),...(hasStroke?[['Loaded stroke','lantern/turn/']]:[]),['Live dial','lantern/live/'],...(available('lantern/live/desk.mp4')?[['The sixth entry','lantern/live/index.html#ledger']]:[]),['Fitted scene','lantern/']]],
  ['Waylark','Steering and braking','strafe/12.png','Compare frames 12 and 28 with the paintings. Check the old jets as the opposite pair starts at 24.',
   [['Live replay','practice/practice.html#strafe'],['Compare','strafe/'],['Rear quarter','strafe/rear/']]],
  ['Flight Dart','Release and ignition','dart/12.png','Check the gap at the nozzle through ignition and the last gas clearing the lip after frame 165.',
@@ -39,7 +39,7 @@ const shots=[
  ['Beckford','Reading the stone','beckford/turn/front.png','Follow Van Esch’s eyes, fingertips and the lamp beam as he turns the stone. Check the grip in the side views.',
   [['Play','beckford/turn/index.html#film'],['Turn','beckford/turn/'],['First pose','beckford/'],['Left','beckford/turn/left.png'],['Right','beckford/turn/right.png']]],
  ['Slate','Receiving deck three','slate/stride/32.png','Watch both boots as weight shifts from heel to toe, then check the push bar and gloves against the end cap in profile.',
-  [['Game comparison','slate/live/'],['Walk','slate/stride/'],['First pose','slate/'],['Hands','slate/grips.png'],['Profile','slate/side.png']]],
+  [['Walk','slate/stride/'],['First pose','slate/'],['Hands','slate/grips.png'],['Profile','slate/side.png']]],
  ['Motor pool','Kade lets go','release/release/render.png','Watch the hand lift from the key after frame 159. Only the preceding seated handover has been accepted.',
   [['Play with voice','release/voice.mp4'],['Compare','release/release/'],['Earlier take','posture/timing.html#frame=159']]],
  ['Hearth apron','Stretcher transfer','apron/transfer/fitted.png','Follow the elbows, gloves, planted heel and trailing toe. Use the overhead view to check the apparent overlap with the blanket.',
@@ -75,6 +75,6 @@ article div{padding:1.15rem;flex:1;display:flex;flex-direction:column}nav{margin
 img{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;display:block;background:#0b131e}
 </style>
 <header><div><small>Rook Meridian · Development</small><h1>Motion review</h1>
-<p>Open a study to compare the game models with their painted guides. For feedback, include the shot, camera and frame. Practice runs the game with a temporary pilot and muted sound.</p></div>
-<a href="practice/practice.html">Fly the Waylark ↗</a></header>
+<p>The studies compare fitted models with painted guides. They include unfinished animation and explicitly marked historical comparisons. For feedback, include the shot, camera and frame. Practice runs the game with a temporary pilot and muted sound.</p></div>
+<nav>${available('rooms/')?'<a href="rooms/">Room review</a> · ':''}<a href="practice/practice.html">Fly the Waylark ↗</a></nav></header>
 <main>${cards}</main></html>`);

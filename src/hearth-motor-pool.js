@@ -389,8 +389,9 @@ function showMotorPool(speaker,line){
  const offer=hearthMeetings.outfit.length;
  const passStart=record.outfit===offer?clock-age:record.outfit>offer?prior?.passStart:undefined;
  motorPoolVisit={speaker,line,age,clock,passStart};
- for(const name of ['waylark-airframe','waylark-writ','hearth-handover','hearth-motor-pool-metals','hearth-apron-materials','deck-engineering','deck-bay-materials','rook-skin','arrival-faces','arrival-workwear','hearth-bar-workwear','hearth-bar-cast','kade-skin','horizon-capital'])
-   Art.cache('art/'+name+'.webp');
+ const art=['waylark-airframe','waylark-writ','hearth-handover','hearth-motor-pool-metals','hearth-apron-materials','deck-engineering','deck-bay-materials','horizon-capital'];
+ if(!renderer.presentingStory)art.push('rook-skin','arrival-faces','arrival-workwear','hearth-bar-workwear','hearth-bar-cast','kade-skin');
+ for(const name of art)Art.cache('art/'+name+'.webp');
  setBackdrop('');overlay.style.display='none';renderMotorPool(0);
 }
 function motorPoolParty(record,view){
@@ -541,16 +542,28 @@ function drawMotorPool(room){
  r.mesh('motor pool supply cart',()=>Landmarks.apronServiceCart('samples',0),[99.12,0,6.85],1,V.basis(.24));
  r.mesh('motor pool tag shadow',()=>Landmarks.loanerTag().shadow,room.tag,1,V.basis(.22));
  r.mesh('motor pool ignition tag',Landmarks.loanerTag,room.tag,1,V.basis(.22),0,'#ffffff',null,room.handLight);
- for(const actor of room.cast)if(!motorCast.draw(actor,room.age,r)){
+ for(const actor of room.cast)if(!motorCast.draw(actor,room.age,r)&&!r.presentingStory){
   // The emergency rigid-hand mesh has a shorter reach and a different palm axis.
   arrivalActor(actor.role==='rook'?{...actor,pos:[93.412,0,2.72],yaw:1.04}:actor,room.age);
  }
 }
 function renderMotorPool(dt){
- if(!p?.recruitment||!motorPoolVisit||motorCast.loading())return;
- const view=motorPoolVisit;view.age+=dt;view.clock+=dt;
- p.recruitment.bayMoment={age:view.age,clock:view.clock,line:view.line,passStart:view.passStart};
- renderHearthArrival(hearthArrivalEnd,motorPoolParty(p.recruitment,view));
+ if(!p?.recruitment||!motorPoolVisit)return;
+ const live=renderer.presentingStory;
+ if(!live&&motorCast.loading())return;
+ const record=p.recruitment,view=motorPoolVisit;view.age+=dt;view.clock+=dt;
+ record.bayMoment={age:view.age,clock:view.clock,line:view.line,passStart:view.passStart};
+ // Don't pause a spoken line while a fetch is pending. A failed model
+ // must not put Kade in the clerk's place or block equipment inspection.
+ const missing=live&&!['rook','fitter',p.hearthConcern?'kade':'clerk'].every(role=>motorCast.has(role));
+ if(missing&&p.hearthConcern&&['bench','pair'].includes(record.bayView||'bench'))
+   return renderer.storyFrame('art/hearth-handover.webp');
+ // Keep the key and tool cart at rest when nobody is pushing them.
+ // The view clock still advances so a late download can join mid-line.
+ const setup=missing&&!p.hearthConcern?{...record,bayView:'airframe'}:record;
+ const room=motorPoolParty(setup,missing?{clock:0,age:0}:view);
+ if(missing){room.cast=[];room.age=view.clock}
+ renderHearthArrival(hearthArrivalEnd,room);
 }
 
 function buildWorkshopHub(side,{mesh,tube}){
@@ -583,8 +596,8 @@ function motorPoolFloorLight(room){
    motorPoolFloorMap=map;
  }
  const map=motorPoolFloorMap,frame=room?Math.floor(room.age*18):-1;
- if(map.frame===frame&&map.pilot===p)return map;
- map.frame=frame;map.pilot=p;map.pixels.set(map.base);
+ if(map.frame===frame&&map.pilot===p&&map.people===room?.cast.length)return map;
+ map.frame=frame;map.pilot=p;map.people=room?.cast.length;map.pixels.set(map.base);
  const shade=(x,z,rx,rz,power)=>shadeDeckFootprint(map,map.pixels,x-90,z,rx,rz,power);
  if(room){
    const floor=[room.pos[0],0,room.pos[2]];
