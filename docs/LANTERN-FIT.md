@@ -1,6 +1,11 @@
 # Lantern Anchor repair press
 
-This is a local still study. The game and its published assets remain unchanged.
+Start with [Kade’s grip](http://127.0.0.1:9222/lantern/hand/) and the [loaded stroke](http://127.0.0.1:9222/lantern/turn/). The fitted study covers one 19-frame pull at 24 fps. Kade braces a cap while Mair turns the handle. The [game recording](http://127.0.0.1:9222/lantern/live/) uses the playable crosspin and a different cast build. See [the second guide and reconstruction](reference/lantern-fit/turn/README.md) for grip contacts, the support ledge and alternate angles. The end of Mair’s elbow path is still 24 pixels right and 65 pixels below the painted mark. The return, next stroke and conversation need separate keys.
+
+On the grip page choose a crop, click an image, type a note and use **Copy link**. Share that link explicitly. It contains the position and text in the URL fragment. No feedback is sent automatically. A pin remains associated with its take and image. If a file changes, regenerate the review index before marking the next render.
+
+## First study
+
 Inspect the [comparison](http://127.0.0.1:9222/lantern/) when the local Hearth review server is up, or open the generated `index.html` from disk. The three views show the original 1672 × 941 painting, the current game scene and the fitted take. The middle view uses the current game camera. The right view uses the fitted lens. Both use an isolated game VM at line 1 and 2.00 seconds, before the ratchet starts. Select a detail, adjust the painting overlay and click to mark a native pixel. The link carries the take ID so notes from an earlier render can be identified.
 
 ## Repeat the fit

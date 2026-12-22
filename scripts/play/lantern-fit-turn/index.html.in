@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Anchor · Loaded stroke</title>
+<style>
+*{box-sizing:border-box}body{background:#0c141a;color:#f1ebdf;font:16px/1.5 system-ui;margin:2vh auto;width:min(96vw,1690px)}
+header,nav{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:.65em 0}
+header{justify-content:space-between}h1{font-size:1.4rem;margin:0}
+a,output{color:#99e3ea}a{padding-right:.5rem}
+button,select{font:inherit;color:inherit;background:#203440;padding:.36em .75em;border:1px solid #4e6979;border-radius:.3rem}
+button[aria-pressed=true]{border-color:#ffba68;background:#614221}button:focus-visible{outline:2px solid white}
+input{flex:1;min-width:75px;accent-color:#ffba68}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+figure{margin:0}figcaption{display:flex;justify-content:space-between}
+canvas{width:100%;display:block;margin:.38em 0;cursor:crosshair}
+p{max-width:95ch}#link{color:#ffce89}#status{min-width:15em;font-variant-numeric:tabular-nums}
+@media(max-width:910px){section{display:block}}
+</style>
+<header><h1>Lantern Anchor · Loaded stroke</h1><div><a href="../">Opening pose</a><a href="turn.mp4">Silent MP4</a><a href="turn.json">Measurements</a></div></header>
+<nav aria-label="Playback">
+<button type="button" id="play" disabled>Play</button>
+<button id="prev" aria-label="Previous frame">−1</button>
+<input id="frame" type="range" min="0" max="18" value="18" aria-label="Frame">
+<button id="next" aria-label="Next frame">+1</button>
+<select id="rate" aria-label="Playback speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
+<output id="status">Loading 19 frames…</output></nav>
+<nav id="views" aria-label="Detail"></nav>
+<section>
+<figure><figcaption>3D pose <a id="original" href="press-18.png">Full frame</a></figcaption><canvas id="view"></canvas></figure>
+<figure><figcaption>Generated guide at full load <a href="loaded.png">Guide</a></figcaption><canvas id="reference"></canvas></figure>
+</section>
+<details><summary>Isolated hands and contact checks</summary>
+<nav aria-label="Kade’s brace"><strong>Kade</strong>
+<a href="kade-main.png">Front</a><a href="kade-side.png">Side</a><a href="kade-reverse.png">Reverse</a>
+<a href="kade-audit.json">Contact and depth</a><a href="kade-skeleton.json">Joints</a></nav>
+<nav aria-label="Mair’s brace"><strong>Mair</strong>
+<a href="mair-support-side.png">Side</a><a href="mair-support-reverse.png">Reverse</a>
+<a href="mair-support.json">Palm and mug clearance</a><a href="mair-skeleton.json">Joints</a></nav>
+<p>The turquoise stand supports Mair’s left palm. Tan marks the mug. These views isolate the hand mesh and omit the sleeve.</p>
+</details>
+<nav><label for="fade">Guide over 3D</label><input id="fade" type="range" min="0" max="100" value="0"><output id="amount">0%</output></nav>
+<p>Play the short pull or step one frame at a time. Click a detail and copy the marked link to flag its location in this take. <a id="link" hidden></a></p>
+<p id="note"></p>
+<script>
+const report=__REPORT__,el=id=>document.getElementById(id);
+const views={'Mair and press':[971,60,701,692],'Wrench':[997,328,430,251],'Supporting hand':[1256,474,416,248],'Face':[1163,42,449,411],'Kade’s grip':[408,357,324,284],'Rook’s arm':[0,354,434,421],'Whole frame':[0,0,1672,941]};
+const url=i=>'press-'+String(i).padStart(2,'0')+'.png';
+const load=src=>{const image=new Image();image.src=src;return image};
+const frames=Array.from({length:19},(_,i)=>load(url(i))),guide=load('loaded.png');
+let selected=0,index=18,point=null,start=null;
+function draw(){
+ const [x,y,w,h]=Object.values(views)[selected];
+ for(const [id,image] of [['reference',guide],['view',frames[index]]]){
+  const c=el(id),ctx=c.getContext('2d');c.width=w;c.height=h;
+  ctx.drawImage(image,x,y,w,h,0,0,w,h);
+  if(id==='view'){ctx.globalAlpha=+el('fade').value/100;ctx.drawImage(guide,x,y,w,h,0,0,w,h);ctx.globalAlpha=1}
+  if(point){
+   ctx.beginPath();ctx.arc(point[0]-x,point[1]-y,Math.max(7,w*.017),0,2*Math.PI);
+   ctx.lineWidth=Math.max(4,w*.005);ctx.strokeStyle='#141010';ctx.stroke();ctx.lineWidth/=2;ctx.strokeStyle='#ffba68';ctx.stroke();
+  }
+ }
+ el('amount').textContent=el('fade').value+'%';el('frame').value=index;
+ el('original').href=url(index);
+ el('status').textContent='Frame '+index+' / 18 · '+(index/report.fps).toFixed(3)+' s · '+(report.angles[index]*180/Math.PI).toFixed(1)+'°';
+ document.querySelectorAll('#views button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+ el('link').hidden=!point;
+ if(point){el('link').href='#'+[report.take,selected,index,...point].join('-');el('link').textContent='Frame '+index+' at '+point.join(', ')}
+}
+function stop(){start=null;el('play').textContent='Play'}
+function jump(i){stop();index=Math.max(0,Math.min(18,i));draw()}
+function step(now){
+ if(start===null)return;
+ const j=Math.floor((now-start)*report.fps*el('rate').value/1000);
+ if(j>18){stop();index=18;draw();return}
+ if(j!==index){index=j;draw()}
+ requestAnimationFrame(step);
+}
+function openMark(){
+ if(location.hash){
+  const [take,...numbers]=location.hash.slice(1).split('-'),[s,i,x,y]=numbers.map(Number);
+  if(take!==report.take||numbers.length!==4||!numbers.every(v=>/^\d{1,4}$/.test(v))||s>=Object.keys(views).length||i>18||x>=1672||y>=941){
+   el('note').textContent='Check the take and frame number before using this mark.';draw();return;
+  }
+  stop();selected=s;index=i;point=[x,y];
+ }
+ draw();
+}
+Promise.all([...frames,guide].map(i=>i.decode())).then(()=>{
+ el('play').disabled=false;
+ el('play').onclick=()=>{
+  if(start!==null){stop();return}
+  point=null;if(index===18)index=0;
+  start=performance.now()-1000*index/report.fps/el('rate').value;el('play').textContent='Pause';draw();requestAnimationFrame(step);
+ };
+ el('prev').onclick=()=>jump(index-1);el('next').onclick=()=>jump(index+1);
+ el('frame').oninput=e=>jump(+e.target.value);el('fade').oninput=draw;el('rate').onchange=stop;
+ Object.keys(views).forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{selected=i;draw()};el('views').append(b)});
+ for(const c of document.querySelectorAll('canvas'))c.onclick=e=>{
+  stop();const box=c.getBoundingClientRect(),[x,y,w,h]=Object.values(views)[selected];
+  point=[x+Math.min(w-1,Math.floor((e.clientX-box.left)*w/box.width)),y+Math.min(h-1,Math.floor((e.clientY-box.top)*h/box.height))];draw();
+ };
+ el('note').textContent='Take '+report.take+' · Mean distance at the other 470 detected facial landmarks after the pull is '+report.end.other.toFixed(1)+' pixels. The guide is a separate still. The clip has no dialogue or return stroke.';
+ window.onhashchange=openMark;openMark();
+}).catch(()=>{el('status').textContent='Could not load all frames'});
+</script>
+</html>

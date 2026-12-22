@@ -10,6 +10,8 @@ import {resolveHair} from './motor-fibres.mjs';
 import {supports,folded} from './lantern-fit-contact.mjs';
 import {expose,knee} from './lantern-fit-light.mjs';
 import {workshop} from './lantern-fit-stage.mjs';
+import {outrigger} from './lantern-fit-turn/mair.mjs';
+import {brace,grip,gripContact,kadeJoints,threadedCap} from './lantern-fit-turn/kade.mjs';
 import {bell} from './lantern-fit-bell.mjs';
 
 const [out,costume,mair]=process.argv.slice(2);
@@ -29,6 +31,9 @@ function save(name,rgba){
  execFileSync('ffmpeg',['-loglevel','error','-y','-f','rawvideo','-pixel_format','rgba','-video_size',W*n+'x'+H*n,'-i','pipe:0','-frames:v','1','-vf','scale=1672:941:flags=lanczos',join(out,name+'.png')],{input:rgba});
 }
 const probe=process.argv.includes('--probe');
+const turn=process.argv.includes('--turn');
+if(turn&&probe)throw Error('Use --turn --draft --frames=0 for an opening sample');
+if(turn)fit.kade.right=brace;
 if(!probe&&!process.argv.includes('--candidate'))save('game',draw(null).pixels);
 const surface=sourceSurface(wardrobe.rook),cast=[],layers=[];
 function pose(a){
@@ -42,6 +47,7 @@ function pose(a){
  const parts={[key+'L']:{start:left.clavicle.concat(0)},[key+'R']:{start:right.clavicle.concat(0)}};
  drape(a,models,wardrobe,parts,0,0,0,0,guards,0);
  if(key==='rook')crouch(a,m,wardrobe[key],V);
+ else if(turn){a.grip=grip(m);arms[1].contactPad=m.bones[1].w}
  else {grasp(m);a.maxShift=settle(a,m,V,mount)}
  fitPortrait(m,groom[key].map(x=>x*.77),key==='rook'?surface:null);
  cast.push(a);
@@ -56,7 +62,7 @@ function light(camera,faces){
 function hair(cam,raster){
  for(const layer of layers)resolveHair(layer,cam,raster,n);
 }
-const scene=draw({...fit.camera,pose,light,hair,probe});
+const scene=draw({...fit.camera,pose,light,hair,probe,turn,cap:turn?threadedCap:null,outrigger});
 const {cam,f}=scene;
 function project(p){
  const [x,y,z]=cam.basis.map(b=>V.dot(V.sub(p,cam.eye),b));
@@ -76,13 +82,20 @@ function measure(key,face,arms){
 }
 for(const a of cast){
  const {frames,meta,bones}=models[a.role],axes=V.basis(a.yaw);
- if(a.role==='kade'){
+ if(a.grip){
+  const world=p=>mount(p,a.pos,axes,1);
+  const {data,audit}=kadeJoints(models.kade,world,a.grip,19);
+  writeFileSync(join(out,'kade-skeleton.json'),JSON.stringify(data,null,1));
+  report.kade=audit;
+  const result=gripContact(models.kade,world,scene.capPoints);
+  report.clamp=result.clamp;report.contacts.kade=result.contact;
+ }else if(a.role==='kade'){
   const m=models.kade,clear=[];
   for(const j of m.handPoints)if(m.xyz[j]>0)clear.push(post(mount(m.mesh.p.subarray(j,j+3),a.pos,axes,1))*1000);
   report.clamp={nearest:Math.min(...clear),count:clear.length,pads:clear.filter(x=>x<2).length,maxShift:a.maxShift};
   console.log(report.clamp);
  }
- report.contacts[a.role]=supports(models[a.role],p=>mount(p,a.pos,axes,1),wardrobe[a.role],scene.shopPoints);
+ if(!a.grip)report.contacts[a.role]=supports(models[a.role],p=>mount(p,a.pos,axes,1),wardrobe[a.role],scene.shopPoints);
  if(!probe&&a.role==='rook')report.knee=knee(scene,n,models.rook,project,p=>mount(p,a.pos,axes,1),readFileSync(wardrobe.rook));
  if(a.role==='rook')report.contacts.rook.hands=[false,true].map(s=>folded(models.rook,p=>mount(p,a.pos,axes,1),wardrobe.rook,s));
  console.log(a.role,JSON.stringify(report.contacts[a.role]));
@@ -92,11 +105,16 @@ for(const a of cast){
   return [at(j,s),at(j,e),at(j+2,w)];
  }));
 }
-report.contacts.mair=bell(mair,fit.mair,n,scene,project,measure,V,mount,{
- p:run('Landmarks.lanternRatchet().p'),pivot:run('lanternBench.tool'),angle:fit.camera.lever,probe
-});
-console.log('Mair',report.contacts.mair);
-if(probe)process.exit();
-expose(scene,n);
-save('study',scene.pixels);
-writeFileSync(join(out,'marks.json'),JSON.stringify(report,null,1)+'\n');
+if(turn){
+ const {animate}=await import('./lantern-fit-turn/render.mjs');
+ await animate({run,fit,scene,n,mair,measure,project,V,mount,report,out,save});
+}else{
+ report.contacts.mair=bell(mair,fit.mair,n,scene,project,measure,V,mount,{
+  p:run('Landmarks.lanternRatchet().p'),pivot:run('lanternBench.tool'),angle:fit.camera.lever,probe
+ });
+ console.log('Mair',report.contacts.mair);
+ if(probe)process.exit();
+ expose(scene,n);
+ save('study',scene.pixels);
+ writeFileSync(join(out,'marks.json'),JSON.stringify(report,null,1)+'\n');
+}

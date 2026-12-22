@@ -17,6 +17,11 @@ export function arrange(run){
    if(x===.47&&y===.85)mark('stem');
    if(x===-.54&&y===.841)mark('bridge');
    if(x===.47&&z<-.15)mark('grip');
+   // Observe both generations of the handle without altering the live
+   // scene that supplies game.png.
+   if(x>.42&&x<.66&&Math.abs(y-1.027)<1e-7&&Math.abs(z+.073)<1e-7){
+    mark('grip');mark('sideHandle');
+   }
    if(x===-.52&&y===.961)mark('dial');
    if(x===.76&&y===.82)mark('sockets');
    if(x===.82&&y===.832)mark('tray');
@@ -27,7 +32,7 @@ export function arrange(run){
   };
   return proxy;
  });
- function dress(mesh){
+ function dress(mesh,custom){
   const p=mesh.p.slice();
   function move(start,end,delta){
    const a=ranges[start],b=ranges[end];
@@ -37,8 +42,20 @@ export function arrange(run){
   // A cutaway below the raised knee preserves the front fascia.
   if(!(ranges.slab<ranges.legs))throw Error('Missing bench edge');
   for(let j=ranges.slab+2;j<ranges.legs;j+=3)p[j]=.66+(p[j]-.66)*(.164/.88);
-  move('stem','bridge',[-.218,0,-.013]);
-  move('grip','dial',[-.218,0,-.013]);
+  move('stem','bridge',custom?null:[-.218,0,-.013]);
+  if(!custom&&ranges.sideHandle!==undefined){
+   // Reproduce the first pin only in the legacy study.
+   const pin=tools.mesh(),a=ranges.grip;
+   tools.tube(pin,[.47,1.067-.04,-.073-.079],[.47,1.067-.04,-.073+.079],.014,.015,'#6c7878',22);
+   mesh={...mesh};
+   for(const field of ['p','c','n','e']){
+    const target=field==='p'?p:mesh[field]=mesh[field].slice();
+    const from=field==='e'?a/3:a,to=field==='e'?ranges.dial/3:ranges.dial;
+    if(pin[field].length>to-from)throw Error('Check original press pin dimensions');
+    for(let j=from;j<to;j++)target[j]=pin[field][j-from]??0;
+   }
+  }
+  move('grip','dial',custom?null:[-.218,0,-.013]);
   for(let j=ranges.dial;j<ranges.sockets;j+=3){
    p[j]+=.136;p[j+1]-=.031;
   }
@@ -46,7 +63,7 @@ export function arrange(run){
   move('tray','mug',[-.368,0,.355]);
   move('mug','shade',[.534,0,-.034]);
   move('shade','desk',null);
-  return {...mesh,p};
+  return {...mesh,p,fixtureRanges:{cup:[ranges.mug,ranges.shade],base:[ranges.bridge,ranges.grip]}};
  }
  function taskLight(){
   const m=tools.mesh(),gold='#c18c4d',iron='#473326';
@@ -76,7 +93,7 @@ export function arrange(run){
   }
   return m;
  }
- return {dress,taskLight,hardware:()=>fittings(tools,true),crib:()=>fittings(tools,false)};
+ return {dress,custom:make=>make(tools),taskLight,hardware:()=>fittings(tools,true),crib:()=>fittings(tools,false)};
 }
 
 function fittings({mesh,tube,box},seat){

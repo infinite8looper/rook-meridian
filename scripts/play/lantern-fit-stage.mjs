@@ -13,12 +13,12 @@ export function workshop(width,height,overrides={}){
   if(!textures.has(file))textures.set(file,decode(file));
   return textures.get(file);
  }
- const {dress,taskLight,hardware,crib}=arrange(run);
- const draw=run(`(width,height,texture,dress,lamp,taskLight,hardware,crib)=>{
+ const {dress,taskLight,hardware,crib,custom}=arrange(run);
+ const draw=run(`(width,height,texture,dress,lamp,taskLight,hardware,crib,custom)=>{
   p=newPilot('classic');p.system='Magellan';spawnLocal();p.port='Mactan Base';
   p.mission={seatPress:{clock:2,age:2,line:1}};
   outlawRoom=()=>'lantern';lanternWorkshopVisit={speaker:'',spoken:''};
-  let fit,shopPoints;
+  let fit,shopPoints,capPoints,supportPoints;
   Object.assign(renderer,{canvas:{width,height,clientWidth:width,clientHeight:height},
    project:SpaceRenderer.prototype.project,prepareMesh:SpaceRenderer.prototype.prepareMesh,
    begin(cam,sky){
@@ -28,7 +28,7 @@ export function workshop(width,height,overrides={}){
    },
    mesh(key,build,pos,scale=1,basis=V.basis(),...rest){
     if(fit&&key==='Lantern repair press shop'){
-     const shop=dress(build());shopPoints=shop.p;key+=' fitted';build=()=>shop;
+     const shop=dress(build(),fit.cap);shopPoints=shop.p;key+=' fitted';build=()=>shop;
     }
     if(fit&&key==='Lantern instrument faces'){
      const dial=build(),p=dial.p.slice();
@@ -45,8 +45,9 @@ export function workshop(width,height,overrides={}){
      basis=[x,y,V.cross(x,y)];scale=[1,V.len(V.sub(end,pos)),1];
     }
     if(fit&&key==='Lantern wiping cloth')pos=[.48,0,0];
+    if(fit?.turn&&['Lantern socket wrench','Lantern pressure screw','Lantern runner indicator'].includes(key))return;
     if(fit&&key==='Lantern socket wrench')basis=V.basis(fit.lever);
-    if(fit&&key==='Lantern portable crew seat'){scale=[.84,.62,.70];basis=V.basis(-.36);pos=[.091,.828,.137];}
+    if(fit&&key==='Lantern portable crew seat'){scale=[.84,.62,.70];basis=V.basis(-.36);pos=(fit.cap?[.155,.828,.238]:[.091,.828,.137]);}
     SpaceRenderer.prototype.mesh.call(this,key,build,pos,scale,basis,...rest);
    },
    finish(){},glow(){}
@@ -65,11 +66,16 @@ export function workshop(width,height,overrides={}){
    renderLanternWorkshop(0);
    if(fit)renderer.mesh('Lantern articulated lamp',taskLight,lamp,1,V.basis(0,.164,-.129),27);
    if(fit){
-    renderer.mesh('Seat adjusters',hardware,[.091,.828,.137],[.84,.62,.70],V.basis(-.36),27);
+    renderer.mesh('Seat adjusters',hardware,(fit.cap?[.155,.828,.238]:[.091,.828,.137]),[.84,.62,.70],V.basis(-.36),27);
     renderer.mesh('Stretcher and tool crib',crib,[0,0,0],1,V.basis(),27);
    }
    const {cam,faces,sky,lens}=renderer,f=height/(2*lens[1]);
-   if(fit?.probe)return {cam,f,count:faces.length,shopPoints};
+   if(fit?.cap){
+    const part=custom(fit.cap),support=custom(fit.outrigger);capPoints=part.p;supportPoints=support.p;
+    renderer.mesh("Mair left palm support",()=>support,[0,0,0],1,V.basis(),27);
+    renderer.mesh("Kade knurled press head",()=>part,[0,0,0],1,V.basis(),27);
+   }
+   if(fit?.probe)return {cam,f,count:faces.length,supportPoints,capPoints,shopPoints};
    if(fit)fit.light(cam,faces);
    Art.image=file=>file;
    const pixels=new Uint8ClampedArray(width*height*4),depth=new Float32Array(width*height);
@@ -85,8 +91,19 @@ export function workshop(width,height,overrides={}){
    }
    for(const face of faces.sort((a,b)=>a.proj.z-b.proj.z))if(face.obj)raster.mesh(face,cam);
    if(fit)fit.hair(cam,raster);
-   return {cam,pixels,depth,f,count:faces.length,shopPoints};
+   // A turn reuses the static depth image. Draw the physical wrench,
+   // pressure screw and gauge needle in every new depth buffer.
+   function turnTool(frame,angle,point,rotation,compression){
+    renderer.faces=[];
+    const add=(key,build,p,basis)=>SpaceRenderer.prototype.mesh.call(renderer,key,build,p,1,basis,27);
+    add('Lantern pressure screw',Landmarks.lanternPressScrew,point,V.basis(rotation));
+    add('Lantern socket wrench',Landmarks.lanternRatchet,point,V.basis(angle));
+    add('Lantern runner indicator',Landmarks.lanternGauge,[-.384,.93,.307],V.basis(0,0,(.75-1.50*compression)*Math.PI));
+    raster.frame.data=frame.pixels;raster.depth=frame.depth;
+    for(const draw of renderer.faces.sort((a,b)=>a.proj.z-b.proj.z))if(draw.obj)raster.mesh(draw,cam);
+   }
+   return {cam,pixels,depth,f,count:faces.length,supportPoints,capPoints,shopPoints,turnTool};
   }
- }`)(width,height,texture,dress,lamp,taskLight,hardware,crib);
+ }`)(width,height,texture,dress,lamp,taskLight,hardware,crib,custom);
  return {draw,run};
 }
