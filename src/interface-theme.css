@@ -3323,3 +3323,53 @@ button.ward-row i{right:auto;left:-11px}
  .terminal-register .posting-actions button{font-size:15px;padding:6px 12px}
  .terminal-register [data-action=postinglist]{display:inline-block}
 }
+
+/* The three-shot needs the whole width from Rook's elbow to Voss's cuff,
+   and the top 80% of the print through the lower edge of the blue docket. */
+#ui.hearth-meeting.voss-table{
+ display:grid;grid-template-columns:minmax(200px,28%) 1fr;grid-template-rows:minmax(40%,1fr) auto;
+ gap:0;align-items:center;padding:0;background:linear-gradient(115deg,#172933,#07121b 56%,#112532)
+}
+.voss-table .pub-print{
+ container-type:size;grid-column:1/-1;align-self:stretch;overflow:hidden;
+ background:#06111a;border-bottom:1px solid #ad8d57
+}
+.pub-print>div{
+ width:min(100%,216cqh);height:100%;margin:auto;background:center 22% / cover no-repeat;
+ mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)
+}
+.voss-table .hearth-top{padding:14px 2vw}
+.voss-table .hearth-top nav{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top))}
+.voss-table .hearth-top :is(h1,h2){font:600 clamp(18px,1.7vw,30px)/1.1 var(--display);margin:4px 0;color:#fff2d9}
+.voss-table .hearth-top p{line-height:1.3;margin:5px 0}
+.voss-table .hearth-top small{color:var(--signal);font:13px var(--mono)}
+.voss-table .hearth-dialogue{
+ width:100%;padding:16px 2.4vw;display:grid;grid-template-columns:1fr auto;column-gap:2vw;align-items:center;
+ border-width:1px;background:none
+}
+.voss-table .hearth-dialogue p{margin:4px 0;grid-column:1;line-height:1.36}
+.voss-table .actions{grid-area:1/2/3;flex-direction:column}
+.voss-table button{margin:0;min-height:44px}
+@media(max-height:520px),(max-width:960px){
+ #ui.hearth-meeting.voss-table{grid-template-columns:32% 1fr}
+ .voss-table .hearth-top,.voss-table .hearth-dialogue{padding:8px 12px}
+ .voss-table .hearth-top:not(:has(h2))>div,.voss-table .hearth-top:has(h2) .eyebrow{display:none}
+ #ui.hearth-meeting.voss-table:not(:has(h2)){grid-template-columns:0 1fr}
+ .voss-table .hearth-top :is(h1,h2){font-size:16px;margin:0}
+ .voss-table .hearth-top p{font-size:13px;line-height:1.2;margin:3px 0}
+ .voss-table .hearth-top small{font-size:11px}
+ .voss-table .hearth-dialogue p{font-size:14px;line-height:1.25}
+ .voss-table .hearth-dialogue{column-gap:10px}
+ .voss-table .actions{gap:4px;max-width:27vw}
+ .voss-table button{padding:6px 9px;font-size:13px;line-height:1.2;white-space:normal}
+}
+#ui.voss-inspection{background:linear-gradient(0deg,#07131cee,transparent 48%)}
+.voss-inspection .hearth-top>div{display:none}
+.voss-inspection .hearth-top nav{margin-left:auto}
+@media(orientation:landscape) and (max-height:520px){
+ #ui.voss-inspection{background:#0b1923;padding:6px;grid-template-columns:1.05fr 1fr;gap:4px}
+ #ui.voss-inspection .hearth-top{padding-block:0}
+ #ui.voss-inspection .hearth-dialogue{align-self:center}
+ .voss-inspection .hearth-dialogue p{line-height:1.24;margin:4px 0 8px}
+ .voss-inspection button{font-size:13px;line-height:1.14;min-height:44px;padding:6px 9px;margin:0}
+}

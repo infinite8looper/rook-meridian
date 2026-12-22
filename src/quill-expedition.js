@@ -248,6 +248,7 @@ function showExpeditionRoom(){
  const missed=key==='beacon'&&p.mission.ridgeEcho,[actor,line]=quillTalk[missed?'ridge':key];
  const declining=room==='pub'&&p.mission.quillDeclining;
  if(room==='pub'&&p.mission.universityOffer)p.mission.universityAtTable=true;
+ if(room==='pub')Art.cache('paper/voss');
  const beforeVoss=room==='pub'&&(declining||i<lines.indexOf('late'));
  const art=beforeVoss?'university-table':room==='dig'&&i<3?'golden-anchor-descent':d.art;
  mode='station';page='station';lastPortTab='expedition';
@@ -258,17 +259,19 @@ function showExpeditionRoom(){
  if(key==='offer')buttons=act('Join the interview','join',true)+act('Come back later','later');
  if(key==='empty')buttons=act('Ask about the burnt docket','paper',true)+act('Ask about flying with Senet','pilot');
  const offer=room==='pub'&&key==='offer';
- const terms=offer?'<h2>Find Rowan Quill</h2><dl><dt>Lead</dt><dd>Interview Quill’s former transport pilot at the university.</dd><dt>Flight partner</dt><dd>Nami Kade</dd><dt>Proposed fee</dt><dd>Unpaid</dd></dl>':'';
+ const terms=offer?'<h2>Find Rowan Quill</h2><p>Interview Voss, the pilot who flew samples for Quill’s colleague.</p><small>With Nami Kade · Unpaid</small>':'';
  const docket=room==='pub'&&key==='destination';
  const reverse=docket&&p.mission.docketBack;
  if(docket){
   recordObservation(blueDocket.type,blueDocket.id,blueDocket.name,'At the university table with Voss');
   buttons=act(docketFace(reverse)[1],'turn')+buttons;
  }else releaseDocket();
- ui.className=offer?'hearth-meeting apron-offer':docket?'hearth-meeting golden-inspection':'hearth-meeting';
- ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(d.place)+'</span><h1>'+esc(d.title)+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
+ const table=room==='pub'&&!docket;
+ ui.className=table?'hearth-meeting voss-table':docket?'hearth-meeting golden-inspection voss-inspection':'hearth-meeting';
+ const print=table?'<div class="pub-print"><div style="background-image:url('+esc(Art.url('art/'+art+'.webp'))+')"></div></div>':'';
+ ui.innerHTML=print+'<header class="hearth-top"><div><span class="eyebrow">'+esc(d.place)+'</span>'+(terms||'<h1>'+esc(d.title)+'</h1>')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
   (docket?modelViewerControls(docketFace(reverse)[0]):'')+
-  '<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span>'+terms+'<p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+  '<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  if(docket)frameDocket(reverse);
  ensurePadFocus();AudioDeck.speak(line,actor);save();
 }
@@ -329,7 +332,7 @@ function universityBrief(){
  const m=p.mission;
  if(!p.port)return 'Kade found a pilot who knew Quill. Objective (N) → Dock (F3) at Scholar’s Reach.';
  if(!expeditionRoom())return 'Launch and head for Scholar’s Reach to meet Kade.';
- if(lastPortTab!=='expedition')return 'Kade is waiting at the university bar. On the Concourse, choose Visit University public house.';
+ if(lastPortTab!=='expedition')return 'Kade is waiting at the university bar. On the Concourse, choose Join Kade at the table.';
  const key=expeditionLines('pub')[m.quillLine||0];
  if(m.quillDeclining)return key==='later'?'Return to the concourse. When you’re ready, choose Join Kade at the table.':'Continue to hear where Kade will wait.';
  switch(key){
@@ -409,7 +412,14 @@ function quillIntervalOrders(){
      ['Collect Pip’s birthday cards at Greyhaven.','Dispatch → Four birthdays. Kade can wait.'];
    }
   }
-  if(p.system==='Cambridge'&&obj()===laneRoutePort('Cambridge'))return [title,'Objective (N) → Dock (F3) at Scholar’s Reach'];
+  const leg=obj();
+  if(leg&&(flight.auto===leg.id&&flight.autoMode==='dock'||flight.sequence?.port===leg||flight.dockingWait===leg.id)&&
+    (p.system==='Cambridge'?leg===laneRoutePort('Cambridge'):routeEnd==='Cambridge'&&leg.destination&&leg===routeTarget())){
+   const name=DisplayNames.text(leg.destination||leg.name);
+   return [leg.destination?'Jump to '+name:'Dock at '+name,
+    flight.dockingWait===leg.id?'Waiting for clearance':flight.sequence?'Port control has the helm':'Automatic approach · '+displayDistance(dist(flight.pos,contactFix(leg)))];
+  }
+  if(p.system==='Cambridge'&&leg===laneRoutePort('Cambridge'))return [title,'Objective (N) → Dock (F3) at Scholar’s Reach'];
   if(routeEnd==='Cambridge'&&obj()?.destination){
    const diversion=birthdayDiversion();
    return [title,diversion?'Optional · Controls → Nav → '+diversion.label:'Objective (N) → Dock (F3) at the marked crossing'];

@@ -904,7 +904,7 @@ function notebookModel(e,r){
  if(e.id==='night-brass')return {key:'night-brass',mesh:Landmarks.payTokens(),mode:35,desk:true,size:1.12,position:[0,0,0]};
  if(e.id==='voss-docket'){
   const tally=p.docketCustody==='tally';
-  return {key:tally?'blue-docket-tally':'blue-docket',mesh:Landmarks.vossDocket(tally),mode:33,desk:true,size:1,position:[0,0,0]};
+  return {key:tally?'blue-docket-tally':'blue-docket',mesh:Landmarks.vossDocket(tally),mode:33,desk:true,depthTest:true,fitOrbit:true,fov:.40};
  }
  if(e.sortingOffice){
   const position=[0,-.27,0],size=.09,texture='art/material-hull.webp';

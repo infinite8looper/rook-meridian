@@ -28,6 +28,19 @@ test('the marked crossing waits for the call and a press, then accepts only the 
  assert.ok(run("doAction(last);destination()===laneRoutePort('Cambridge').id&&!buttonNow()"));
 });
 
+test('the final automatic leg replaces the dock prompt until the pilot cancels',()=>{
+ const run=invited();
+ run(`listen();const crossing=obj(),engage=e=>{flight.localCourse=null;flight.auto=e.id;flight.autoMode='dock'};
+ engage(crossing)`);
+ assert.match(run("quillIntervalOrders().join(' ')"),/Jump to Crownwell Automatic approach/);
+ run("pilotCommand('manual');p.system='Cambridge';routeEnd=null;spawnLocal();enterFlight();engage(obj())");
+ assert.match(run("quillIntervalOrders()[1]"),/^Automatic approach/);
+ run('flight.dockingWait=obj().id');
+ assert.equal(run('quillIntervalOrders()[1]'),'Waiting for clearance');
+ run("pilotCommand('manual')");
+ assert.match(run('quillIntervalOrders()[1]'),/F3/);
+});
+
 test('choosing crew mail takes the player to the right counter without replacing Kade’s invitation',()=>{
  const run=invited();
  run("listen();const gate=buttonNow(),home=laneRoutePort('Leeds'),cardAction=birthdayDiversion().action");
@@ -44,4 +57,29 @@ test('choosing crew mail takes the player to the right counter without replacing
  assert.ok(run("carryingReply()&&!flight.auto&&buttonNow().startsWith('university:')"));
  assert.match(run("consoleMarkup('Nav')"),/Bring Pip’s reply/);
  assert.match(run("doAction(birthdayDiversion().action);independentBrief()"),/Bar → Give Els the reply/);
+});
+
+test('both copies of Voss’s docket use opposite atlas halves on the folded paper and keep the tally separate',()=>{
+ const {run}=game();
+ const [sheet,tally]=run('[Landmarks.vossDocket(),Landmarks.vossDocket(true)]');
+ assert.equal(sheet.surfaceAtlas,'paper/voss');
+ assert.equal(tally.surfaceAtlas,sheet.surfaceAtlas);
+ assert.ok(tally.p.length>sheet.p.length);
+ assert.deepEqual(tally.uv,sheet.uv);
+ for(const model of [sheet,tally]){
+  assert.equal(model.p.length,model.n.length);
+  for(const a of [model.p,model.n,model.uv])assert.ok(a.every(Number.isFinite));
+ }
+ const sides=[0,0];
+ for(let i=0;i<sheet.uv.length;i+=6){
+  if(sheet.uv[i]===undefined)continue; // unprinted edges
+  const side=Number(sheet.uv[i+1]>.5);
+  for(let j=i;j<i+6;j+=2){
+   assert.ok(sheet.uv[j]>0&&sheet.uv[j]<1);
+   assert.ok(sheet.uv[j+1]>side/2&&sheet.uv[j+1]<(side+1)/2);
+  }
+  sides[side]++;
+ }
+ assert.ok(sides[0]>0);
+ assert.equal(sides[0],sides[1]);
 });

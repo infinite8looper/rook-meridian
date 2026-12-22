@@ -5522,51 +5522,43 @@
     return m;
   }
   function vossDocket(tallied=false){
-    const m=mesh(),rand=grow(4716),ink='#142d44',paper='#87c1d8',chalk='#def1ed';
-    const burn=Array.from({length:33},(_,i)=>{
-      const a=TAU*i/128,r=.64+.09*rand()+.045*Math.sin(8*a);
-      return [2.2-r*Math.cos(a),1.29-r*Math.sin(a)];
-    });
-    const at=([x,y],z)=>[-x,y,z];
-    const inset=(p,d)=>[p[0]+(p[0]-2.2)*d,p[1]+(p[1]-1.29)*d];
-    for(const [z,c] of [[-.025,'#d4ac79'],[0,'#334358'],[.025,paper]]){
-      const rim=[[-2.2,-1.29],[-2.2,1.29],...burn,[2.2,-1.29]].map(p=>at(p,z));
-      const back=rim.map(p=>add(p,[0,0,-.022]));
-      join(m,back,rim,'#594333');
-      for(let i=0;i<rim.length;i++){
-        const j=(i+1)%rim.length;
-        tri(m,[0,0,z],rim[i],rim[j],c,.18);
-        tri(m,[0,0,z-.022],back[j],back[i],c,.12);
+    const m=mesh(),rand=grow(4716);
+    m.surfaceAtlas='paper/voss';
+    // Trace the surviving page in print pixels. Split the grid at the folds
+    // and drive both imprints, the charred edge and the staple from it.
+    const right=[[83,1213],[92,1304],[115,1315],[125,1298],[140,1298],[163,1331],
+      [187,1338],[225,1368],[253,1371],[272,1415],[277,1529],[301,1544],
+      [331,1546],[420,1540],[489,1547],[615,1543],[732,1548],[802,1546],[833,1537],[857,1510]];
+    const left=[100,96,93,91,90,94,91,97,93,94,96,91,86,81,80,87,83,78,84,94];
+    const crease=(x,y)=>.019*Math.abs(x)+.012*Math.abs(y)+.028*Math.exp(-Math.abs(x)*23)
+      +.048*Math.max(0,Math.abs(x)+Math.abs(y)-2.83)**2;
+    const point=(x,y,z)=>[x,y,z+crease(x,y)];
+    const sheet=(row,column,z)=>{
+      const [v,edge]=right[row],u=[left[row],144,328,480,660,810,832,855,1030,1170,edge][column];
+      const top=[6,1,-2,0,-2,0,2,0,1,0,0][column];
+      const bottom=[-5,6,2,-4,-11,-27,-29,-25,-4,1,0][column];
+      const y=v+top*Math.max(0,1-(v-83)/50)+bottom*Math.max(0,1-(857-v)/105);
+      return point((816-u)*4.4/1464,(470-y)*2.58/774,z);
+    };
+    const front=.025,back=-.047;
+    for(let j=1;j<right.length;j++)for(let i=1;i<=10;i++){
+      const cell=z=>[sheet(j-1,i-1,z),sheet(j-1,i,z),sheet(j,i,z),sheet(j,i-1,z)];
+      const f=cell(front),b=cell(back),start=m.p.length;
+      quad(m,...f,'#afc6ce',.18);
+      mapSurfaceTriangles(m,start,m.p.length,(x,y)=>[(816-x*1464/4.4)/1638,(470-y*774/2.58)/1920]);
+      quad(m,b[3],b[2],b[1],b[0],'#d4ac79',.12);
+      mapSurfaceTriangles(m,start+18,m.p.length,(x,y)=>[(818+x*1452/4.4)/1638,.5+(470-y*774/2.58)/1920]);
+      for(const k of [0,1,2,3]){
+        if(![j===1,i===10,j===right.length-1,i===1][k])continue;
+        const next=(k+1)%4;
+        quad(m,f[k],b[k],b[next],f[next],k===1&&j<=12?'#382219':'#806446');
       }
     }
-    for(const [d,b,c,z] of [[0,.38,'#82705c',.027],[0,.18,'#51372c',.029],[0,.07,'#271d23',.031]]){
-      for(let i=1;i<burn.length;i++){
-        const l=burn[i-1],r=burn[i];
-        quad(m,at(inset(l,d),z),at(inset(r,d),z),at(inset(r,b),z),at(inset(l,b),z),shade(c,.8+.3*rand()));
-      }
-    }
-    const print=(x,y,w,h,c=ink,z=.034)=>box(m,[-x,y,z],[w,h,.006],c,.14);
-    print(-.56,1,2.99,.31);
-    print(-1.72,1,.45,.095,chalk,.044);
-    for(let i=0;i<6;i++)print(-1.32+i*.134,1,.052,.17,chalk,.044);
-    for(const y of [.66,-.39,-1.04])print(0,y,3.99,.022);
-    for(let i=0;i<29;i++)print(-1.25,-1.16+.081*i,.022,.04,ink);
-    for(let i=0;i<42;i++)print(-.99+i*.039,-.72,.008+rand()*.021,.32);
-    for(let i=0;i<3;i++){
-      const y=.45-i*.24;
-      print(-1.66,y,.51,.11);
-      print(-1.66,y-.08,.51,.018,chalk);
-    }
-    // Stamped characters remain legible at a shallow viewing angle.
-    const letters={G:[15,16,16,23,17,17,14],A:[14,17,17,31,17,17,17],
-      4:[2,6,10,18,31,2,2],7:[31,1,2,4,8,8,8],1:[4,12,4,4,4,4,14],6:[14,16,16,30,17,17,14]};
-    for(const [i,ch] of [...'GA4716'].entries())for(const [row,bits] of letters[ch].entries()){
-      for(let x=0;x<5;x++)if(bits&(16>>x))print(-1.02+i*.48+x*.076+(i>=2?.11:0),.39-row*.084,.072,.081);
-    }
-    // Staple, its folded feet and a red duplicate stamp on the reverse.
-    for(const y of [.6,.36])tube(m,[2.06,y,-.057],[2.06,y,.056],.022,.022,steel,8);
-    tube(m,[2.06,.36,.056],[2.06,.6,.056],.022,.022,titanium,8);
-    for(const y of [.6,.36])tube(m,[2.06,y,-.057],[2.06,y===.6?.51:.45,-.057],.022,.022,titanium,8);
+    // Bend the staple over the same holes as the printed registration strip.
+    for(const y of [.84,1.15])tube(m,point(2.079,y,-.053),point(2.079,y,.042),.022,.022,steel,8);
+    tube(m,point(2.079,.84,.043),point(2.079,1.15,.043),.024,.024,'#bd9653',8);
+    for(const y of [.84,1.15])tube(m,point(2.079,y,-.053),point(2.079,y===.84?.95:1.04,-.053),.016,.016,titanium,8);
+    const onPaper=m.p.length;
     // Uneven ink from two separate hand stamps. Keep the grain independent
     // of the seed for the burn, signatures and pencil marks.
     const stamp=grow(8341);
@@ -5593,7 +5585,7 @@
     }
     // Nell counts the trench crew first, then the last pair off the lamps.
     if(tallied){
-      const pencil=(x,y,u,v)=>tube(m,[x,y,-.067],[u,v,-.067],.018,.016,'#264066',6);
+      const pencil=(x,y,u,v)=>tube(m,[x,y,-.058],[u,v,-.058],.018,.016,'#264066',6);
       for(const x of [-1.12,-.93,-.74,-.55,-.20,.62,.85]){
         pencil(x,-.61+.05*rand(),x+.03+.07*rand(),-.96-.05*rand());
       }
@@ -5602,15 +5594,14 @@
     // Two different hands, one below the other. Kade recognises the
     // lower signature on the flight from Glass Anchor to the survey site.
     const sign=(base,ink,points)=>{
-      const pen=([x,y])=>[x-.55,base+y+.045*x,-.069];
+      const pen=([x,y])=>[x-.55,base+y+.045*x,-.058];
       for(let i=1;i<points.length;i++)tube(m,pen(points[i-1]),pen(points[i]),.014,.012,ink,6);
     };
-    for(const y of [.86,.41])print(-.24,y,2.25,.014,'#886642',-.054);
-    sign(.88,'#39302e',[[-.12,.20],[.02,.30],[.12,-.02],[.44,.27],[.32,.04],[.40,-.01],[.51,.06],[.47,.14],[.37,.11],[.43,.05],[.69,.15],[.62,.09],[.71,.01],[.59,0],[.92,.16],[.86,.08],[.97,.02],[.79,0],[1.7,.08]]);
-    sign(.42,'#253e62',[[.08,-.02],[.35,.07],[.44,.26],[.29,.32],[.09,.24],[-.02,.05],[.07,-.01],[.23,.06],[.63,-.06],[.88,-.04]]);
-    sign(.42,'#253e62',[[.46,.07],[.57,.17],[.50,.05],[.54,.01],[.70,.15],[.65,.01],[.88,.16],[.83,.01],[.96,.08],[1.17,.34],[1.08,.31],[.98,.02],[1.13,.07],[1.39,.34],[1.31,.30],[1.18,.04],[1.26,0],[1.73,.09]]);
-    sign(.42,'#253e62',[[.90,.23],[.93,.26]]);
-    for(let i=0;i<9;i++)tube(m,[-.78-i*.12,-.72+.09*Math.sin(i*3),.044],[-.9-i*.12,-.72+.09*Math.sin((i+1)*3),.044],.012,.012,ink,6);
+    sign(.61,'#39302e',[[-.12,.20],[.02,.30],[.12,-.02],[.44,.27],[.32,.04],[.40,-.01],[.51,.06],[.47,.14],[.37,.11],[.43,.05],[.69,.15],[.62,.09],[.71,.01],[.59,0],[.92,.16],[.86,.08],[.97,.02],[.79,0],[1.7,.08]]);
+    sign(.26,'#253e62',[[.08,-.02],[.35,.07],[.44,.26],[.29,.32],[.09,.24],[-.02,.05],[.07,-.01],[.23,.06],[.63,-.06],[.88,-.04]]);
+    sign(.26,'#253e62',[[.46,.07],[.57,.17],[.50,.05],[.54,.01],[.70,.15],[.65,.01],[.88,.16],[.83,.01],[.96,.08],[1.17,.34],[1.08,.31],[.98,.02],[1.13,.07],[1.39,.34],[1.31,.30],[1.18,.04],[1.26,0],[1.73,.09]]);
+    sign(.26,'#253e62',[[.90,.23],[.93,.26]]);
+    for(let i=onPaper;i<m.p.length;i+=3)m.p[i+2]+=crease(m.p[i],m.p[i+1]);
     return m;
   }
 
