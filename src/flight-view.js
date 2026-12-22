@@ -1469,8 +1469,8 @@ function overlayFlight(){
  }else if(frame&&backupSightPower()>0)drawBackupSight(w,h,frame);
  paintPilot(w,h,frame);drawFlightFlash(w,h);
 }
-// With the sphere down the emergency collimator has one bearing, no
-// depth or contacts. It cannot light up on a routine launch.
+// The emergency sight has a local gyro and can still read the selected
+// bearing. No 3D returns or contact list until backup has synchronised.
 function backupSightPower(){
  const left=flight.projectorRestoreAt-simTime;
  return !projectorIntegrity()&&left>0&&flight.projectorLaunchAt==null?
@@ -1493,9 +1493,25 @@ function drawBackupSight(w,h,frame){
   }
   g.stroke();g.restore();
  }
- const size=clamp(w/90,11,16),x=w/2+jitter;
+ // Isolated amber chevrons retain the bearing on the real contact.
+ // Only the scan ticks skip, never the target centre.
+ const lock=target(),q=lock&&sensorVisible(lock)&&renderer.project(pilotSightFix(lock));
+ const bx=q?.x*w,by=q?.y*h;
+ const bearing=q?.z>0&&bx>22&&bx<w-22&&by>22&&by<h-22&&(!visible||visible(bx,by,21,21));
+ if(bearing){
+  g.save();g.translate(bx,by);g.beginPath();
+  for(let i=0;i<4;i++){
+   g.moveTo(14,-5);g.lineTo(18,0);g.lineTo(14,5);
+   if(!i||jitter>-.3){g.moveTo(21,0);g.lineTo(23,0)}
+   g.rotate(Math.PI/2);
+  }
+  g.strokeStyle='#231203';g.lineWidth=4;g.stroke();
+  g.strokeStyle='#ffd080';g.lineWidth=1.8;g.stroke();g.restore();
+ }
+ const size=clamp(w/86,12,17),x=w/2+jitter;
  for(const v of [.325,.435,.24]){
   const y=h*v;
+  if(bearing&&Math.abs(x-bx)<6*size&&Math.abs(y-by)<size+24)continue;
   if(visible&&!visible(x,y,6*size,size)||aim&&Math.abs(x-aim.x*w)<6*size&&Math.abs(y-aim.y*h)<size+18)continue;
   g.fillStyle='#ffcf82';g.font='bold '+size+'px ui-monospace,monospace';g.textAlign='center';
   projectedText(g,'AUX HUD  '+left.toFixed(1)+' s',x,y);
@@ -1625,8 +1641,18 @@ function drawSight(g,x,y,color,assist,progress,radius=0){
   g.globalAlpha*=.82;g.strokeStyle='#041727';g.lineWidth=2.6;g.stroke();
   g.strokeStyle=color;g.lineWidth=1.15;g.stroke();g.restore();
  }
- g.beginPath();g.arc(0,0,9,0,Math.PI*2);
- g.moveTo(-16,0);g.lineTo(-6,0);g.moveTo(6,0);g.lineTo(16,0);g.moveTo(0,-16);g.lineTo(0,-6);
+ g.beginPath();
+ if(radius>0&&!assist){
+  for(let i=0;i<4;i++){
+   g.moveTo(6,0);g.lineTo(0,6);
+   g.moveTo(14,0);g.lineTo(i%2?21:32,0);
+   g.moveTo(13*Math.cos(.48),13*Math.sin(.48));g.arc(0,0,13,.48,1.09);
+   g.rotate(Math.PI/2);
+  }
+ }else{
+  g.arc(0,0,9,0,Math.PI*2);
+  g.moveTo(-16,0);g.lineTo(-6,0);g.moveTo(6,0);g.lineTo(16,0);g.moveTo(0,-16);g.lineTo(0,-6);
+ }
  g.strokeStyle='#061521ec';g.lineWidth=4;g.stroke();
  g.strokeStyle=color;g.lineWidth=1.8;g.stroke();
  if(focus){
@@ -1671,30 +1697,49 @@ function drawRouteLock(g,x,y,rx,ry,color){
  const trace=(width,tone)=>{g.lineWidth=width;g.strokeStyle=tone;g.stroke()};
  g.beginPath();
  for(let i=0;i<4;i++){
-  g.moveTo(31*Math.cos(.21),31*Math.sin(.21));g.arc(0,0,31,.21,Math.PI/2-.21);
-  g.moveTo(28*Math.cos(.33),28*Math.sin(.33));g.arc(0,0,28,.33,Math.PI/2-.33);
-  for(let j=0;j<7;j++){
-   const a=.29+j*.165,c=Math.cos(a),s=Math.sin(a),r=j===3?27:29.5;
-   g.moveTo(r*c,r*s);g.lineTo(32*c,32*s);
+  for(const [r,start] of [[31,.17],[21,.22],[19,.34]]){
+   g.moveTo(r*Math.cos(start),r*Math.sin(start));g.arc(0,0,r,start,Math.PI/2-start);
+  }
+  for(let j=0;j<11;j++){
+   const a=.185+j*.12,c=Math.cos(a),s=Math.sin(a),r=j===5?23:26;
+   g.moveTo(r*c,r*s);g.lineTo(27*c,27*s);
   }
   g.rotate(Math.PI/2);
  }
- trace(3.2,'#101126ce');trace(1.05,'#e0bcff');
+ trace(3.2,'#140e06eb');trace(1.1,color);
  g.beginPath();
  for(let i=0;i<4;i++){
-  g.moveTo(24,0);g.quadraticCurveTo(8,10,0,24);
-  g.moveTo(24,0);g.quadraticCurveTo(13,15,0,24);
-  g.moveTo(21,0);g.lineTo(25,2);g.lineTo(34,0);g.lineTo(25,-2);g.closePath();
+  g.moveTo(17,0);g.lineTo(34,-1.5);g.lineTo(34,1.5);g.closePath();
+  g.moveTo(9,0);g.lineTo(0,9);
   g.rotate(Math.PI/2);
  }
- trace(3,'#100921df');
- g.shadowColor=color;g.shadowBlur=4;trace(1.15,color);
+ trace(4,'#1b1006e6');g.shadowColor='#ff9c16';g.shadowBlur=5;trace(1.65,color);
  g.beginPath();
  for(let i=0;i<4;i++){
-  g.moveTo(22,0);g.lineTo(32,0);g.moveTo(25,-2);g.lineTo(25,2);
+  g.moveTo(22,0);g.lineTo(32,0);g.moveTo(4,0);g.lineTo(0,4);
   g.rotate(Math.PI/2);
  }
- trace(1.4,'#fff1ff');g.restore();
+ trace(1.4,'#fffbe1');g.restore();
+}
+// Prefer a free quadrant for the range callout. Leave the straight-ahead
+// firing solution clear. On shallow glass the name carries its own range.
+function routeRangeSlot(visible,occupied,x,y,rx,ry,w){
+ if(!visible||w<960)return;
+ const side=x<w/2?-1:1;
+ for(const dir of [side,-side]){
+  const cx=x+dir*(rx+52),cy=y+ry+9;
+  if(!visible(cx,cy-4,40,13)||!visible(x+dir*(rx+6),cy,12,7))continue;
+  if(occupied.some(o=>Math.abs(cy-o.y)<(o.clearance||19)&&Math.abs(cx-o.x)<44+o.half))continue;
+  const slot={x:cx,y:cy,half:40,dir};
+  occupied.push(slot);return slot;
+ }
+}
+function drawRangeLeader(g,x,y,rx,ry,slot){
+ const d=slot.dir;
+ g.save();g.beginPath();g.moveTo(x+d*.72*rx,y+.72*ry);
+ g.lineTo(slot.x-d*36,slot.y+5);g.lineTo(slot.x+d*36,slot.y+5);
+ g.lineWidth=3.2;g.strokeStyle='#180e05d6';g.stroke();
+ g.lineWidth=1.25;g.strokeStyle='#ffc05e';g.stroke();g.restore();
 }
 // From the courier study. The outer scales drain one division per
 // second. Keep the original four corners fitted to the moving hull.
@@ -1876,7 +1921,11 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   }
  }
  if(guide?.entry)printed?.add(guide.entry.id);
- for(const e of world){
+ // Lay out the selected contact before secondary captions, even when
+ // the world inserted the survey fixes first. Keep scene order intact.
+ for(let index=lock?-1:0;index<world.length;index++){
+  const e=index<0?lock:world[index];
+  if(index>=0&&e===lock)continue;
   if(!sensorVisible(e))continue;
   if(e.kind==='rock'&&e!==lock){
    // Only trace resolved fragments that the pilot can actually pick.
@@ -1890,7 +1939,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   }
   const marked=missionMarked(e),primary=e===lock,important=e===mission||marked,hostile=isHostile(e)||e.kind==='mine';
   if(e.registerHull!=null&&!primary&&!marked)continue;
-  const masked=(primary||e===mission)&&(maskedByPlate(e)||maskedByCityField(e)),color=masked?'#ffbd68':contactMarkerColor(e,important,marked);
+  const masked=(primary||e===mission)&&(maskedByPlate(e)||maskedByCityField(e)),color=primary&&canopy&&e.kind==='waypoint'?'#ffcc70':masked?'#ffbd68':contactMarkerColor(e,important,marked);
   if(!hostile&&(e===guide?.entry||e===guide?.entity))continue;
   if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
  if(!primary&&!important&&(e.oreAid||e.oreTip||e.oreEntry||e.wagerGrid)){
@@ -1947,6 +1996,8 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  const d=dist(flight.pos,fix);
  if(e.kind==='waypoint'){
   const ring=primary&&canopy;
+  if(!primary&&canopy&&!important&&occupiedLabels.some(o=>
+    Math.abs(y-o.y)<(o.clearance||15)+6&&Math.abs(x-o.x)<o.half+8))continue;
   const {rx,ry,bottom,combined}=ring?(routeFit||routeLockFit(w,h,x,y,visible)):{rx:8,ry:8,bottom:y+20};
   if(ring){
    drawRouteLock(g,x,y,rx,ry,color);routeSight={x,y,rx,ry};
@@ -1962,12 +2013,14 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   // can cut through the range even when the complete ring fits above it.
   const title=combined?e.name+' · '+displayDistance(d):e.name;
   const name=flightCaptionSlot(visible,occupiedLabels,x,top,DisplayNames.text(title).length*size*.33+3,-1,primary||important);
-  const range=primary&&!combined&&flightCaptionSlot(visible,occupiedLabels,x,bottom,36,1);
+  const range=primary&&!combined&&(ring&&routeRangeSlot(visible,occupiedLabels,x,y,rx,ry,w)||
+   flightCaptionSlot(visible,occupiedLabels,x,bottom,36,1));
   if(primary&&visible&&(!name||(!combined&&!range))){
    moveLockToGlass(e,x,y,ry,color,d,reserved,null,displayDistance(d),rx);continue;
   }
   if(name){label(title,name.x,name.y,color,size);printed?.add(e.id)}
-  if(range)label(displayDistance(d),range.x,range.y,color,size);
+  if(range?.dir)drawRangeLeader(g,x,y,rx,ry,range);
+  if(range)label(displayDistance(d),range.x,range.y,range.dir?'#fff1ca':color,size);
   occupiedLabels.push({x,y,half:rx+1,clearance:ry+5});
   continue;
  }

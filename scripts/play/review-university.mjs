@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -120,6 +120,19 @@ try{
   await cobalt(mine,'quill-apron','apron','The loading apron','Quill expects an examiner. Explain what Senet found on the stone and arrange the escort.',(p,m)=>p.port==='Bellwether Mine'&&m.step===4);
  }
  if(crewDeck)await cobalt(crewDeck,'long-measure','convoy','Quill’s escort','Read the shift roll. Check supplies before launch or try the backup HUD and form up with Quill.',(p,m)=>p.port==='Bellwether Mine'&&p.quillAgreed&&m.step===5);
+ if(survey)await cobalt(survey,'survey-glass','approach-0','Bellwether on the glass','Look left for the pressure doors. Follow the survey fixes past the ore coils.',(p,m)=>p.oreApproach==='survey'&&!p.port&&m.bellFlight.leg==='station');
+ if(proof)await cobalt(proof,'brake-log','brake-reload','The second paper','Show Quill both papers. Listen for the detail that proves who carried the ticket.',(p,m)=>p.port==='Bellwether Mine'&&m.step===4);
+ if(convoy){
+  const receipt=p=>p.oreApproach==='survey'&&p.quillProof==='receipt';
+  await cobalt(convoy,'sphere','serviced','Light the holosphere','Launch. Watch the charge rise from the console, followed by the names and wireframes. The escort is waiting for you.',(p,m)=>receipt(p)&&p.port==='Bellwether Mine'&&m.step===5&&p.projectorIntegrity===1);
+  await cobalt(convoy,'rendezvous','continued','Rendezvous on the glass','Follow the amber range cue. Re-engage Go To from Orders and form up with Quill.',(p,m)=>receipt(p)&&!p.port&&m.bellFlight.phase==='run');
+  await cobalt(convoy,'ambush','ambush-hostiles-6','Protect the Long Measure','Open Combat, Track and hold Fire bank. Keep an eye on the transport and the three escort pilots.',(p,m)=>receipt(p)&&m.bellFlight.phase==='ambush');
+  await cobalt(convoy,'survey-home','greyhaven','One empty seat','A pilot died covering Quill. Follow Orders to the equipment shop and hear what she brought home.',(p,m)=>receipt(p)&&p.port==='Leeds'&&m.step===7&&m.lostWatch.length===1);
+ }
+ if(detour){
+  await cobalt(detour,'outer-screen','screen-hostiles-3','The last screen','Stay close to Quill at the hole. One escort is already missing.',(p,m)=>p.oreApproach==='outer'&&m.bellFlight.phase==='screen'&&m.lostWatch.length===1);
+  await cobalt(detour,'outer-home','greyhaven','Two empty seats','The outer approach cost two pilots. Check the shift roll, then go to the equipment shop.',(p,m)=>p.oreApproach==='outer'&&p.port==='Leeds'&&m.step===7&&m.lostWatch.length===2);
+ }
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});

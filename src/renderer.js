@@ -581,7 +581,7 @@ class SpaceRenderer{
                   texture2D(surfaceAtlas,uv+dy).r,texture2D(surfaceAtlas,uv-dy).r);
     return fade*dot(smoothstep(vec4(.001),vec4(.009),top-z),vec4(.25));
   }
-  uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,sleeveJoint;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform float surveySurface,meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,sleeveJoint;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault;
   ${refineryFinishGL}
@@ -2406,6 +2406,42 @@ class SpaceRenderer{
       albedo*=clamp(.19+grain*2.7,.53,1.38);
      }
     }
+    if(surveySurface==1.&&mode==0&&em==0.){
+     // Salted paint and abrasion in the direction of travel on the
+     // Sounder. Keep the sampling in hull space across removable plates.
+     vec2 coat=vec2(loc.z+.26*loc.x,.83*loc.x+loc.y);
+     float salt=caseGrain(coat*16.)*.58+caseGrain(coat*94.)*.42;
+     float scores=caseGrain(coat*vec2(31.,520.)+salt*.15);
+     float bare=smoothstep(.68,.84,salt*.58+scores*.42);
+     float stain=smoothstep(.06,.53,salt);
+     float soot=caseGrain(coat*vec2(8.,45.)+salt*.09);
+     albedo=mix(albedo*vec3(.77,.78,.84)*(.32+.45*stain+.35*soot+.22*(scores-.5)),vec3(.32,.29,.23),.65*bare);
+     rough=mix(.64-.24*salt,.27,bare);
+     n2=normalize(n2+orient*vec3(scores-.5,salt-.5,0.)*.12);
+    }
+    if(surveySurface==2.&&mode==3&&hasTex>0.){
+     // A cut exposes short, tilted shale beds. Chips perturb both their
+     // colour and the direction of the specular response on fractured lips.
+     vec3 flakes=detail(loc*2.7+.043*mat,normalize(localN));
+     vec3 fines=detail(loc*9.4+.02*flakes,normalize(localN));
+     float silt=.64*flakes.r+.36*fines.g;
+     vec2 cut=vec2(loc.x+.67*loc.z,loc.y-.62*loc.z);
+     float dent=caseGrain(cut*17.)-.5;
+     vec2 fracture=cut*vec2(39.,61.)+vec2(1.71,-1.2)*dent;
+     float chip=caseGrain(fracture),grainFace=caseGrain(fracture*3.31+chip);
+     float band=dot(loc,fault.xyz)*113.+4.*mat.r+2.4*silt+14.*dent+5.*chip;
+     float lip=sin(band);
+     float occlusion=smoothstep(-.99,.15,lip);
+     float flint=smoothstep(.48,.77,silt+.06*lip);
+     vec3 ore=mix(vec3(.51,.57,.62),vec3(1.,.92,.75),flint);
+     float ledge=smoothstep(.24,.44,chip+.24*(grainFace-.5));
+     albedo*=ore*(.67+.34*occlusion)*(.46+.57*ledge+.34*dent)*(.32+.82*silt+.55*grainFace);
+     albedo+=vec3(.09,.052,.021)*smoothstep(.81,1.,lip)*flint;
+     rough=.89-.48*flint;
+     vec3 face=vec3(flakes.r-fines.g,fines.b-flakes.g,flakes.g-fines.r);
+     vec3 lipNormal=vec3(chip-.5,grainFace-.5,dent);
+     n2=normalize(n2+orient*(.69*face+.89*lipNormal+fault.xyz*.14*cos(band)));
+    }
     if(mode==0&&em<-.5){n2=nn;rough=.085;albedo=pow(max(col,vec3(.001)),vec3(2.2));}
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
     if(cloudReflection>0.)env=pow(fogColor,vec3(2.2));
@@ -2503,6 +2539,16 @@ class SpaceRenderer{
       for(int i=0;i<${maxSystemLightRays};i++){if(i>=starCount)break;linear+=starRGB[i]*pow(max(dot(n2,normalize(starRay[i]+view)),0.),180.)*.78;}
       linear=mix(sectorGlass,linear,systemAmbient.a);
      }else linear=sectorGlass;
+     if(surveySurface==1.&&mode==0){
+      // The bridge lamps sit behind the glass. The near sill occludes
+      // the console independently as the pilot flies past Quill.
+      vec3 ray=(view*orient)/max(.34,nv);
+      vec3 sill=loc-.042*ray,deck=loc-.15*ray;
+      float shade=smoothstep(.414,.431,sill.y);
+      float lamp=exp(-abs(deck.y-.405)*47.)*smoothstep(.16,.28,fract(deck.z*14.));
+      float rail=smoothstep(.025,.044,abs(deck.x));
+      linear+=vec3(1.,.44,.123)*shade*rail*(.046+.89*lamp);
+     }
      if(mode==0&&abs(em+1.25)<.01){
       // The pressure carrier's repeater panels and rail are behind the
       // glazing. Project both depths in ship space, across adjacent panes.
@@ -3465,6 +3511,10 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
+  const surveySurface=obj.m.sounder?1:obj.m.bellRock?2:0;
+  if(surveySurface!==(this.surveySurface||0)){
+   gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
+  }
   if(finish||this.hullFinishActive){gl.uniform2f(this.loc(p,'hullFinish'),finish?.[0]||0,finish?.[1]||0);this.hullFinishActive=!!finish}
   const cases=mode===0&&!!obj.m.pressureOutlets;
   if(cases||this.caseFinishActive)gl.uniform2f(this.loc(p,'caseFinish'),cases?(finish?.[0]||1):0,cases?(finish?.[1]||0):0);

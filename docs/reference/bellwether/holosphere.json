@@ -1,0 +1,8 @@
+{
+  "tool": "built-in imagegen",
+  "source": [
+    "mine152/approach-0.jpg"
+  ],
+  "prompt": "Art direct a polished in-engine screenshot of a space pilot holographic flight instrument, a realistic sci-fi game's next art pass. Edit this EXACT gameplay screenshot. Keep this exact scene, framing, camera, text and industrial metal cockpit, windows, nebula and world unaltered. Redesign ONLY the projected light HUD. Make this incredibly beautiful, restrained, readable and distinctive: the pilot's head is INSIDE a transparent spherical projection, sweeping curved latitude lines with faint minor lines and intermittent glowing grid intersection crosses, precise luminous ice blue arc segments and tiny amber index marks, crisp white instrument typography. The arcing holographic outer rim should suggest depth with thin concentric segmented graduated rulers, broken double hairlines, tracked direction diamonds, tiny numbered indices, intermittent sapphire radiance feathering away into the metal at outer extremities. A thin bowed raster refresh travels across it. A striking small central flight vector reticle. Restyle the purple Bellwether pressure doors lock at left into a legible warm golden amber precision navigation lock, exquisite range readout with leader line avoiding overlap with nearby labels. Keep centre window clear. Crisp slightly imperfect phosphor light, precise luminous engineering graphics, analogue and tactile. Transparent, minimal, deeply immersive, no solid backgrounds or aqua tint, no extra displays, no added text outside instruments. Widescreen.",
+  "notes": "Development study. Use the live game for all documentation captures."
+}
