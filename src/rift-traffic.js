@@ -39,10 +39,31 @@ function loadRiftFreight(e){
  e.cargo=load?{[load[0]]:load[1]}:{};
  e.cargoAge={};e.cargoReleased=false;
 }
+// Commercial traffic waits outside the mouth during the border alert.
+// These are holding positions, not reservations in the active docking queue.
+const glassStandby=[
+ ['First Bell',48,14,34,[-245,72,-410],'H-Fuel',32],
+ ['Juniper Bale',49,18,62,[-625,89,-530],'Beryllium',44],
+ ['Thimble Rock',34,18,42,[-975,100,-620],'Consumer Goods',40],
+ ['Evening Ledger',47,18,61,[-1310,193,-760],'H-Fuel',64]
+];
+function placeGlassStandby(saved){
+ const st=step(),port=laneRoutePort('Freeport 1');
+ if(!port||!(st?.expedition==='field'||st?.quillRoom==='dig'))return;
+ let lead=V.add(port.pos,[0,0,-310]);
+ for(const [slot,[name,model,scale,r,offset,good,units]] of glassStandby.entries()){
+  const pos=V.add(port.pos,offset),axis=V.unit(V.sub(lead,pos)),record=saved?.[slot];
+  lead=pos;
+  if(record?.dead)continue;
+  add('traffic',name,pos,{glassStandby:slot,model,scale,r,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),
+   faction:'Universal Shipping',cargo:{[good]:units},cargoAge:{},shield:160,health:560,maxHealth:560,...record});
+ }
+}
 function placeRiftTraffic(restore,arrival){
  if(p.system!=='Omega-3'||!p.riftSurvey){delete p.riftShift;return}
  const saved=restore&&!arrival?p.riftShift:null;
  if(!saved)delete p.riftShift;
+ placeGlassStandby(saved?.standby);
  for(const e of world){
   const line=riftRuns[e.regionalSlot];
   if(!line||e.mission||e.kind!=='traffic')continue;
@@ -77,6 +98,12 @@ function saveRiftTraffic(){
   if(transit?.formation===e.id)state.ride=surveyedRideRecord();
   else if(transit||flight.auto!==e.id||!['goto','formation','track'].includes(flight.autoMode))continue;
   state.follow=slot;state.mode=flight.autoMode;state.drive=pilotDriveRecord();
+ }
+ if(step()?.expedition==='field'||step()?.quillRoom==='dig'){
+  state.standby=glassStandby.map((_,i)=>{
+   const e=world.find(e=>e.glassStandby===i&&!e.dead);
+   return e?{...combatShipSnapshot(e),cargo:{...e.cargo},cargoAge:{...e.cargoAge},aggressed:e.aggressed,retaliating:e.retaliating}:{dead:true};
+  });
  }
  p.riftShift=state;
 }

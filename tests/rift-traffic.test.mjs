@@ -106,3 +106,27 @@ test('Before restart preserves the scan, heading, live crew and the absence of a
  assert.ok(read("e.scanReport?.pilot==='Sella Dorn'&&e.scanReport.destination==='Douglas Station'&&e.scanReport.cargo['H-Fuel']===32"));
  assert.ok(read("!world.some(q=>q.riftLine==='Blue Pencil'&&!q.dead)"));
 });
+
+test('Glass Anchor holds four loaded carriers clear of the lane during Kade’s call and remembers their condition',()=>{
+ const {run}=game({storage:new Map()});
+ run(`mountViewer=renderWorld=overlayFlight=()=>{};
+ p=newPilot('classic');Object.assign(p,{chapter:4,rank:9,system:'Omega-3',port:null,riftSurvey:1,
+ mission:{source:'story',index:4,step:2,n:0,system:'Omega-3',quillRevision:1,universityOffer:true}});
+ spawnLocal();enterFlight();
+ const queue=()=>world.filter(e=>e.glassStandby!=null&&!e.dead);
+ const port=laneRoutePort('Freeport 1'),line=queue(),s=expeditionState();
+ s.route=1;s.phase='clearance';s.glassContact.open=true;s.glassContact.riding=true;
+ flight.pos=V.add(port.pos,[-2281,0,302]);flight.vel=[0,0,0];flight.throttle=0;
+ const start=line.map(e=>e.pos.slice());`);
+ assert.equal(run('line.length'),4);
+ assert.ok(run(`line.every(e=>!e.npcPort&&npcDrivePower(e)===0&&Object.keys(npcCargo(e)).length===1
+  &&dist(e.pos,port.pos)>port.r+e.r+100&&line.every(q=>q===e||dist(q.pos,e.pos)>q.r+e.r+150)
+  &&world.filter(q=>q.kind==='lane').every(q=>dist(q.pos,e.pos)>1000))`));
+ run('for(let i=0;i<90;i++)updateFlight(1/30)');
+ assert.ok(run("s.glassContact.hailed&&line.every((e,i)=>!e.npcLane&&!e.pendingLane&&dist(start[i],e.pos)<.01)"));
+ run(`line[0].health=175;line[0].cargo={'H-Fuel':16};line[2].dead=true;save();startPilot('classic')`);
+ assert.equal(run('queue().length'),3);
+ assert.ok(run("queue()[0].health===175&&npcCargo(queue()[0])['H-Fuel']===16&&queue().every(e=>e.glassStandby!==2)"));
+ run("p.mission=null;spawnLocal()");
+ assert.equal(run('queue().length'),0);
+});

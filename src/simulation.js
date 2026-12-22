@@ -1992,6 +1992,7 @@ function updateLocalWorld(dt,playerFrom){
   if(e.wagerRival||e.trialRival)continue;
   if(e.wagerPlatform!==undefined){fireWagerPlatform(e,dt);continue}
   if(e.greyhavenSurrender!=null&&moveGreyhavenWing(e,dt))continue;
+  if(e.glassStandby!=null&&!e.retaliating)continue;
   if(e.expeditionRole&&moveExpedition(e,dt))continue;
   if(e.borderRole&&moveBorderShip(e,dt))continue;
   if(e.arrestRole&&moveArrestShip(e,dt))continue;
