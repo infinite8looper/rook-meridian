@@ -171,12 +171,12 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     updateCustoms(1);
    }
   }
-  else if(objective?.wardCase||objective?.bearerSeal){
+  else if(objective?.wardCase||objective?.bearerSeal||objective?.condenser){
    if(!inTractorRange(objective))flight.pos=V.add(objective.pos,[0,0,-78]);
    focusId=objective.id;keyFlight('KeyB',{shiftKey:true});
-   if(!objective.tractor)throw Error('The courier case failed to attach');
+   if(!objective.tractor)throw Error('The mission cargo failed to attach');
    for(let i=0;i<48&&!objective.dead;i++)updateFlight(.05);
-   if(!objective.dead)throw Error('The courier case never arrived');
+   if(!objective.dead)throw Error('The mission cargo never arrived');
   }
   else if(stage.livePod){
    flight.pos=V.add(objective.pos,[0,30,0]);focusId=objective.id;keyFlight('KeyB',{shiftKey:true});

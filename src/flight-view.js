@@ -406,7 +406,7 @@ function drawContact(e,r,camera,t){
   if(e.colonyPlate){if(range<2050)r.mesh('alborada-scrap-'+e.model,()=>Landmarks.alboradaScrap(e.model),e.pos,e.scale,asteroidBasis(e),0);break}
   if(e.fieldRock&&range>(fallback?2800:8500))break;
   if((e.prisonIceCell||e.mantleCell||e.outerRockCell)&&fallback&&drawPrisonIceCard(e,r,range))break;
-  const key=(e.walkerGeology||'')+(e.siltStone?'silt-shale-':e.prisonIceCell||e.outerRockCell&&e.ice?'frostline-spike':e.mantleCell||e.organicStone?'choir fragment ':e.ice?'ice':e.verdantStone?'greenstone':e.wagerTailings?'tailings':'r')+e.model;
+  const key=(e.walkerGeology||'')+(e.waterIce?'drift-ice-':e.siltStone?'silt-shale-':e.prisonIceCell||e.outerRockCell&&e.ice?'frostline-spike':e.mantleCell||e.organicStone?'choir fragment ':e.ice?'ice':e.verdantStone?'greenstone':e.wagerTailings?'tailings':'r')+e.model;
   const gpu=!!r.gl,variant=asteroidVariant(e);
   r.mesh(gpu||!variant?key:e,gpu?()=>asteroidTemplate(e):()=>asteroidMesh(e),e.pos,e.scale,asteroidBasis(e),
    e.ice?10:e.mantleCell||e.organicStone?7:e.wagerTailings?14:3,'#ffffff',e.ice?'art/orbital-ice.webp':e.mantleCell||e.organicStone?'art/material-choir.webp':null,0,null,null,gpu?variant:null);break;
@@ -426,6 +426,7 @@ function drawContact(e,r,camera,t){
  }if(e.havenSection){if(range<14000)r.mesh('haven-remnant-'+e.havenSection,()=>havenMesh(e),e.pos,1,rot,23);break}
  if(e.alborada){r.mesh('alborada',Landmarks.alborada,e.pos,1,rot,21);break}if(e.burialSerial){r.mesh('burial-hull-'+(e.podPaint?e.entry:e.model)+'-'+e.burialSerial+(strippedWreck(e)||'')+(e.podPaint||e.walkerWreck&&e.model===34?(graveState(e)?.open?'-empty':'-loaded'):''),()=>dawnWreckHull(e),e.pos,e.scale,rot,e.walkerWreck?22:0);drawWreckFittings(e,r,rot);break}if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0,r);break;
  case 'racer':case 'escort':case 'enemy':case 'traffic':
+ if(e.waterTender){drawWaterTender(r,e.pos,rot,t,V.len(e.vel)>1);break}
  if(e.registerHull!=null){
   drawRegisterHauler(r,registerBerths[e.registerHull],e.pos,rot,e.scale,t,range,e);
   break;
@@ -512,6 +513,7 @@ function drawContact(e,r,camera,t){
   const lamp=mountToWorld([0,0,1.9],e.pos,basis,e.scale);
   r.glow(lamp,simTime<e.safeUntil?'#74cbd5':'#ff9766',.5+.25*Math.sin(t*13));break;
  }
+ if(e.condenser){drawCondenser(r,e.pos,rot,t);break}
  if(e.bearerSeal){
   r.mesh('ward-seal',()=>Landmarks.ward('seal'),e.pos,e.scale,rot);
   r.glow(mountToWorld([0,0,-.21],e.pos,rot,e.scale),'#70fefb',.46+.16*Math.cos(t*3));break;
@@ -565,6 +567,7 @@ function drawFlyingRound(r,b,a=V.unit(b.vel)){
   drawRocketPlume(r,b.pos,a,body,size,b.missileKind,power,b);
 }
 function renderWorld(camera,cinematic=false,foreground=null){
+ if(cinematic&&camera.water)return renderWater(renderer,camera);
  if(cinematic&&camera.ward)return renderWard(renderer,camera);
  if(cinematic&&camera.feed)return renderRegisterFeed(renderer,camera);
  if(cinematic&&camera.reception)return renderReception(renderer,camera);
@@ -678,6 +681,7 @@ function advanceScene(skip=false,age=0){if(mode!=='cine')return;AudioDeck.stopVo
  const changed=previous!==cinema.frames[cinema.index].shot;if(changed){cinema.shotAge=0;cinema.shotIndex=cinema.index}
  showCine();if(changed)cutPicture();if(p.mission?.transferDeck){saveCustodyDeck();save()}if(cinema.chapter?.haven||cinema.chapter?.hearthArrival)save();const f=cinema.frames[cinema.index];if(f.line)AudioDeck.speak(f.line,f.speaker,age)}
 function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.shotAge??ci.age,scene=(ci.shotIndex||0)*.7;const first=k=>world.find(e=>e.kind===k&&!e.dead&&!e.docked);
+ if(p.slot==='register'&&ci.number===11&&ci.chapter===Story[10])return waterCamera(ci,age);
  if(p.slot==='register'&&(ci.number===8||ci.number===9)&&ci.chapter===Story[ci.number-1]){
   const view=wardCamera(ci,age);
   if(view)return view;
@@ -839,12 +843,13 @@ function registerHint(st){
  switch(st.kind){
   case 'scan':return following&&flight.autoMode==='use'?'Approaching · Scan begins in range':'Nav → Objective (N) → Interact (E) to scan';
   case 'salvage':
+   if(waterLeg(p.mission))return (obj()?.tractor?'Reeling in':'N → E · Recover cylinder or B for all in range')+' · '+p.mission.n+' / 3 aboard';
    if(longWardLeg(p.mission))return (obj()?.tractor?'Reeling in':'B · Tractor all in range')+' · '+p.mission.n+' / 3 cases aboard';
    if(bearerLeg(p.mission))return obj()?.tractor?'Receiving bearer seal':'N · Select seal → E · Recover';
    return (following&&flight.autoMode==='use'?'Approaching cargo':'Objective (N) → Interact (E)')+' · '+p.mission.n+' / '+(st.count||1)+' recovered';
   case 'dock':return following&&flight.autoMode==='dock'?'Docking autopilot engaged':'Nav → Objective (N) → Dock (F3)';
   case 'escort':{
-   if(p.mission?.source==='story'&&(p.mission.index===6||p.mission.index===8||p.mission.index>=11)){
+   if(p.mission?.source==='story'&&(p.mission.index===6||p.mission.index===8||p.mission.index>=10)){
     const lead=getE(objectiveId);
     const cover=lead&&world.some(e=>e.kind==='enemy'&&!e.dead&&isHostile(e)&&dist(e.pos,lead.pos)<1100);
     if(cover)return (following?'Cover the lead':'N → F4 · Join formation')+' · R targets hostiles · Stay within 500 m';

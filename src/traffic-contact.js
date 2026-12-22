@@ -53,6 +53,7 @@ function vesselReach(e){
  return assault?.margravineRun?.fuseAt==null?bound:bound+9*Math.max(0,assault.age-assault.margravineRun.fuseAt);
 }
 function vesselHullMesh(e){
+ if(e.waterTender)return Landmarks.waterTender();
  if(e.helmstead)return Models.helmstead();
  if(e.recoveryFerry)return Models.recoveryFerry();
  if(recoveryBreachedHull(e))return recoveryCruiserHullMesh(e);

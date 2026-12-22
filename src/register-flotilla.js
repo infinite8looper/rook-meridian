@@ -154,10 +154,10 @@ function advanceRegisterHull(e){
 }
 
 // Local patrols still retaliate against Rook. Only the claims raider has
-// orders to single out a civilian lead at these two crossings.
+// orders to single out a civilian lead at these crossings.
 function registerProtectionLeg(){
  const m=p?.mission;
- return p?.slot==='register'&&m?.source==='story'&&(m.index===11||m.index===12)&&
+ return p?.slot==='register'&&m?.source==='story'&&(m.index===10||m.index===11||m.index===12)&&
   m.system===p.system&&step()?.kind==='escort';
 }
 function snapshotRegisterCrossing(){

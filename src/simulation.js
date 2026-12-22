@@ -46,7 +46,11 @@ function say(line,speaker='Flight control',priority=0,recording=null,performer=n
  if(radio?.terminalClosing)delete radio.terminalClosing.recording;
  const voice=performer||speaker;
  if(priority>=1)recordTransmission(line,voice);
+ const queued=radio?.wardQueue;
  radio={speaker,line,priority,time:Math.max(8.3,line.length*.06+1.5)};
+ // A warning can preempt the voice channel without dropping the next
+ // pilot instruction. playWardReply still verifies the current chapter.
+ if(queued)radio.wardQueue=queued;
  const offset=recording&&Number.isFinite(recording.time)&&recording.voice===VoiceBank.key(line,voice)?Math.max(0,recording.time):0;
  AudioDeck.speak(line,voice,offset);
 }
@@ -472,7 +476,9 @@ function buildStage(announce=true,freshWorld=false){
   if(st.kind==='scan')e=relay;
  }else if(st.bondedManifest){e=buildCustoms()}else if(st.kind==='scan'){e=add('beacon',st.targetName||'Signal beacon',forwardPoint(410,10,6),{r:12,scale:5,mission:true})}
  if(recoveringAshby()){buildReachConvoy();fieldWing();buildAshbyReserves()}
- if(st.kind==='salvage'&&bearerLeg(m))e=placeBearerSeal(m,st);
+ if(waterLeg(m))deployIceField(m,st);
+ if(st.kind==='salvage'&&waterLeg(m))e=deployCylinders(m,st);
+ else if(st.kind==='salvage'&&bearerLeg(m))e=placeBearerSeal(m,st);
  else if(st.kind==='salvage'&&!longWardLeg(m)&&!m.hunt?.recoveryFailed){for(let i=0;i<Math.min(n,10);i++){let pod=add('salvage',st.targetName||'Mission cargo',st.livePod&&m.casePod?m.casePod.slice():forwardPoint(220+i*62,(i-1)*18,8),{r:5,scale:3,mission:true,rescuePod:!!st.livePod});
   if(st.livePod&&Number.isFinite(m.hunt?.podHull))Object.assign(pod,{ashbyPod:true,health:m.hunt.podHull,maxHealth:ashbyPodMaxHull});
   if(st.livePod)restoreAshbyPod(pod);
@@ -483,6 +489,7 @@ function buildStage(announce=true,freshWorld=false){
    yaw:flight.yaw,pitch:flight.pitch,mission:true,health:savedEscort.health,maxHealth:150,progress:savedEscort.progress});
   e.axis=V.basis(e.yaw,e.pitch)[2];
   if(p.slot==='register'&&m.source==='story'&&m.index===6)e.sendaTender=true;
+  if(waterLeg(m))positionWaterTender(m,e,savedEscort);
   if(registerProtectionLeg())deployRegisterLead(e,savedEscort);
   else if(p.chapter>0||m.source==='job')makeEnemy(forwardPoint(310,90,35),true,1);
  }
@@ -751,7 +758,7 @@ function settleMission(m,st,d){
  if(d.barPatron)residentMissionOutcome(d,'success');
  // The outro takes over the radio. A restored pickup reminder must not
  // cover the next dispatch when the pilot returns to the cockpit.
- if(bearerLeg(m)||longWardLeg(m))radio=null;
+ if(bearerLeg(m)||longWardLeg(m)||waterLeg(m))radio=null;
  p.mission=null;if(st.kind==='standDown'&&m.sunwardFlight?.squadron)reliefStanding();else if(st.krellRoom==='ferry'&&p.azureSurvey&&m.krellRevision>=3)settleAzureAccord();else if(folioDelivered)settleSpireStandings('Meridian Folio delivered at Brass Spire');else if(!tidalDelivery&&st.refugeRoom!=='tobin'&&!m.spireSettlement&&!m.arrivalsPardon){const employer=m.employer||d.employer||sys().house;changeReputation(employer,factionEvent(employer,1,7),'Contract completed')};if(wasStory){p.chapter++;if(tidalDelivery)transferNightFerry();beginStoryInterval()}else p.contracts++;log('Completed · '+d.title+' · '+(st.archRoom==='home'&&!reward?'Meridian Folio recovered':num(reward+bonus-deduction)+' cr'));world=world.filter(e=>!e.mission);objectiveId=null;if(!wasStory){if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting()}sound('reward');save();
  if(m.terminalClosing)return;
  const end=()=>{
@@ -1828,6 +1835,7 @@ function updateLocalWorld(dt,playerFrom){
    traffic.push([e,e.pos.slice()]);
    if(e.trafficContact&&clearTrafficContact(e,dt))continue;
   }
+  if(e.waitingForWater)continue;
   if(e.registerHull!=null){advanceRegisterHull(e);continue}
   if(e.terminalSupportSlot!=null){flyTerminalSupport(e,dt);continue}
   if(e.asterVisit&&['approach','service','release'].includes(e.asterVisit.phase)){flyAsterPortVisit(e,dt);continue}
