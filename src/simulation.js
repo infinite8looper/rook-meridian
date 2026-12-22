@@ -762,6 +762,25 @@ function progressStage(arriving){const m=p.mission,st=step(),d=currentDef();if(!
  if(d.terminal&&d.terminalType){beginTerminalClosing(m);return}
  settleMission(m,st,d);
 }
+function missionReceipt(balance,previousRank,folio=false){
+ const receipt=balance?'Mission complete · '+num(balance)+' credits':folio?'Meridian Folio delivered':'Mission complete · account settled';
+ notify(previousRank&&p.rank>previousRank?receipt+' · Advanced to pilot rank '+p.rank:receipt,4500);
+}
+function playHomewardDebrief(){
+ // The patrol is already paid and closed. Rebuild only its unheard lines
+ // and restart the interrupted sentence, without running settlement twice.
+ const {heard,index,balance,previousRank,shotAge}=p.homewardDebrief,d=ClassicStory[0];
+ const calls=homewardCalls.slice(heard).map(([,speaker,line])=>({speaker,line,shot:speaker==='Ward'?'ship':'station'}));
+ playScene([...calls,...d.outro],d,()=>{
+  delete p.homewardDebrief;save();
+  missionReceipt(balance,previousRank);stationPage('dispatch');
+ },{index:Number.isInteger(index)&&index>0?index:0});
+ // One tracking shot may span several speakers. Rewind to the beginning
+ // of the saved sentence on that track, retaining its original bearing.
+ cinema.shotIndex=cinema.index;
+ while(cinema.shotIndex>0&&cinema.frames[cinema.shotIndex-1].shot===cinema.frames[cinema.index].shot)cinema.shotIndex--;
+ cinema.shotAge=Number.isFinite(shotAge)&&shotAge>0?shotAge:0;
+}
 function settleMission(m,st,d){
  const deduction=st.kind==='standDown'&&(m.defense?.lost.includes('guard')||m.sunwardFlight?.lost.some(role=>role.startsWith('cruiser')))?1000:0;
  if(m.evacRevision&&p.folioMounted){p.folioMounted=false;p.cellCustody='Hypergate'}
@@ -775,10 +794,11 @@ function settleMission(m,st,d){
  if(st.kind==='standDown'&&m.sunwardFlight?.squadron&&p.paleRepairs)recordPaleWatch(m,balance+(m.balancePaid||0),deduction);
  if(carbonLeg(m))p.carbonBearing=m.arraySite?.bearing??carbonSignal.bearing;
  if(delivery)p[delivery.receipt]=reward;
- const unheard=st.homeward?homewardCalls.slice(m.patrol?.homeHeard||0).map(([,speaker,line])=>({speaker,line,shot:speaker==='Ward'?'ship':'station'})):sealPickupCall(m,st);
+ const unheard=sealPickupCall(m,st);
  if(st.ashbyHandoff)settleAshbyBounty(m,d,bonus);
  else if(st.homeward){
   payPatrolBalance();p.homewardRecorded=true;
+  p.homewardDebrief={heard:m.patrol?.homeHeard||0,index:0,balance,previousRank};
   if(m.patrol?.cinderSignal)p.cinderSlip=m.patrol.cinderSignal;
  }else p.credits+=balance;
  if(d.patrolCrew)filePatrolRoll(m);
@@ -791,9 +811,9 @@ function settleMission(m,st,d){
  if(bearerLeg(m)||longWardLeg(m)||waterLeg(m)||underSealLeg(m)||auctionLeg(m)||carbonLeg(m))radio=null;
  p.mission=null;if(st.kind==='standDown'&&m.sunwardFlight?.squadron)reliefStanding();else if(st.krellRoom==='ferry'&&p.azureSurvey&&m.krellRevision>=3)settleAzureAccord();else if(folioDelivered)settleSpireStandings('Meridian Folio delivered at Brass Spire');else if(!tidalDelivery&&st.refugeRoom!=='tobin'&&!m.spireSettlement&&!m.arrivalsPardon){const employer=m.employer||d.employer||sys().house;changeReputation(employer,factionEvent(employer,1,7),'Contract completed')};if(wasStory){p.chapter++;if(tidalDelivery)transferNightFerry();beginStoryInterval()}else p.contracts++;log('Completed · '+d.title+' · '+(st.archRoom==='home'&&!reward?'Meridian Folio recovered':num(reward+bonus-deduction)+' cr'));world=world.filter(e=>!e.mission);objectiveId=null;if(!wasStory){if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting()}sound('reward');save();
  if(m.terminalClosing)return;
+ if(st.homeward){playHomewardDebrief();return}
  const end=()=>{
-  const receipt=balance?'Mission complete · '+num(balance)+' credits':st.archRoom==='home'?'Meridian Folio delivered':'Mission complete · account settled';
-  notify(wasStory&&p.rank>previousRank?receipt+' · Advanced to pilot rank '+p.rank:receipt,4500);
+  missionReceipt(balance,wasStory&&previousRank,st.archRoom==='home');
   if(tidalDelivery)showPresidentialRoom();else if(p.port)stationPage(d.fennFlight?'bar':st.evacRoom==='home'?'concourse':'dispatch');else if(st.kind==='boardDisposal')enterFlight(true,true,true);else if(st.kind==='standDown')enterFlight(true,true);else enterFlight()};
  if(wasStory&&d.outro?.length&&!st.ashbyHandoff&&st.kind!=='standDown')playScene([...unheard,...d.outro],d,end);else end()
 }
@@ -926,6 +946,7 @@ function startPilot(slot){
  p.launcherOwned??=p.secondary===null?[]:[p.secondary];
  if(p.shieldCases)restoreShieldCases();
  routeEnd=p.route;spawnLocal(!!stored);if(stored&&p.port)terminalPrisonerDock(true);
+ if(slot==='classic'&&p.homewardDebrief&&p.chapter===1&&p.port==='Pittsburgh'&&!p.mission){playHomewardDebrief();return}
  if(p.mission?.terminalClosing?.recording)playTerminalClosing(p.mission,p.mission.terminalClosing.recording);if(slot==='classic'&&p.hearthArrival){beginHearthArrival();return}if(slot==='classic'&&(!stored||p.havenOpening)){beginHavenOpening();return}if(!stored&&slot!=='free'){startMission('story',0);return}
  if(stored&&p.chapter===2&&p.willardInvited&&!p.willardCourse&&!p.willardBookmark&&!p.mission&&!routeEnd){
   plotKadeMeeting();save();
