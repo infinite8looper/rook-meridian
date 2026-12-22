@@ -4,12 +4,12 @@ Click the highlighted pilot on any review page. These local starts use disposabl
 
 ## Fly to the interview
 
-* [Greyhaven departure](http://127.0.0.1:9222/western-trench/review-starts.html?start=crossing) and [the turn at Crownwell](http://127.0.0.1:9222/western-trench/review-starts.html?start=gate). Open Orders to see the active leg. After each jump use the marked crossing. Orders tracks distance during the automatic approach. Cancelling returns control to the pilot.
-* [University landing](http://127.0.0.1:9222/western-trench/review-starts.html?start=ring). Watch for approach and clearance, then choose **Join Kade at the table** on the Concourse.
-* [Kade’s offer](http://127.0.0.1:9222/western-trench/review-starts.html?start=offer). Kade offers cover and a lead, with no fee. You can decline and return.
-* [Interview Voss](http://127.0.0.1:9222/western-trench/review-starts.html?start=voss). Ask about the fire or about flying for Senet. The answer carries into the next flight.
-* [Inspect the blue copy](http://127.0.0.1:9222/western-trench/review-starts.html?start=docket) or [start at the signatures](http://127.0.0.1:9222/western-trench/review-starts.html?start=stamps). Turn it over to check the field number and two red stamps. The notebook keeps the copy.
-* [Back at the pad](http://127.0.0.1:9222/western-trench/review-starts.html?start=departure). Check hull and supplies, launch and follow Kade’s lead.
+* [Greyhaven departure](http://127.0.0.1:9222/wick-survey/review-starts.html?start=crossing) and [the turn at Crownwell](http://127.0.0.1:9222/wick-survey/review-starts.html?start=gate). Open Orders to see the active leg. After each jump use the marked crossing. Orders tracks distance during the automatic approach. Cancelling returns control to the pilot.
+* [University landing](http://127.0.0.1:9222/wick-survey/review-starts.html?start=ring). Watch for approach and clearance, then choose **Join Kade at the table** on the Concourse.
+* [Kade’s offer](http://127.0.0.1:9222/wick-survey/review-starts.html?start=offer). Kade offers cover and a lead, with no fee. You can decline and return.
+* [Interview Voss](http://127.0.0.1:9222/wick-survey/review-starts.html?start=voss). Ask about the fire or about flying for Senet. The answer carries into the next flight.
+* [Inspect the blue copy](http://127.0.0.1:9222/wick-survey/review-starts.html?start=docket) or [start at the signatures](http://127.0.0.1:9222/wick-survey/review-starts.html?start=stamps). Turn it over to check the field number and two red stamps. The notebook keeps the copy.
+* [Back at the pad](http://127.0.0.1:9222/wick-survey/review-starts.html?start=departure). Check hull and supplies, launch and follow Kade’s lead.
 
 The university scenes use still paintings. The docket is a folded mesh with a traced burn, bent staple, two ink impressions and signatures. A later custody decision can add a pencil tally. The [front](reference/university/transfer.json) and [back](reference/university/visitors.json) have separate Imagegen source records. Recheck both orientations in WebGL and Canvas after editing the mesh or texture. The two sides must share the edge and the number should stay readable at 568 × 320.
 
@@ -36,20 +36,20 @@ The [Imagegen gate study](reference/university/gate.webp) uses two live cockpit 
 
 These extra starts appear after adding the onward flight folders below.
 
-* [Rift-3](http://127.0.0.1:9222/western-trench/review-starts.html?start=rift). Check Orders, pass through the gate, then listen for the Glass Anchor controller.
-* [Glass Anchor hold](http://127.0.0.1:9222/western-trench/review-starts.html?start=hold). The four freighters waiting off the station share one amber label to keep the glass clear. Select a ship to see its name. The university has special clearance to continue when the controller finishes speaking.
-* [Golden Anchor approach](http://127.0.0.1:9222/western-trench/review-starts.html?start=approach). Follow the landing ring marker. Hold while Kade calls the ground.
-* [Four wakes](http://127.0.0.1:9222/western-trench/review-starts.html?start=fight). N selects a hostile. Track the lead circle and hold J to fire. G uses a repair bot. This pilot starts with hull damage and no decoys or missiles. During reload the target panel reports the remaining time for a loaded launcher. Watch for the four fighters to separate and turn back for another pass. Once Kade rejoins, follow Orders to the pad.
-* [The western cut](http://127.0.0.1:9222/western-trench/review-starts.html?start=cut) starts above the wash. Take your time at the receiver. Cut your beacon to isolate the lower flash train, count the pulses after the gap, send your answer and track the lower light. The reply is optional. Let the approach play to see the landing or use **Skip landing** to cut to the workbench.
+* [Rift-3](http://127.0.0.1:9222/wick-survey/review-starts.html?start=rift). Check Orders, pass through the gate, then listen for the Glass Anchor controller.
+* [Glass Anchor hold](http://127.0.0.1:9222/wick-survey/review-starts.html?start=hold). The four freighters waiting off the station share one amber label to keep the glass clear. Select a ship to see its name. The university has special clearance to continue when the controller finishes speaking.
+* [Golden Anchor approach](http://127.0.0.1:9222/wick-survey/review-starts.html?start=approach). Follow the landing ring marker. Hold while Kade calls the ground.
+* [Four wakes](http://127.0.0.1:9222/wick-survey/review-starts.html?start=fight). N selects a hostile. Track the lead circle and hold J to fire. G uses a repair bot. This pilot starts with hull damage and no decoys or missiles. During reload the target panel reports the remaining time for a loaded launcher. Watch for the four fighters to separate and turn back for another pass. Once Kade rejoins, follow Orders to the pad.
+* [The western cut](http://127.0.0.1:9222/wick-survey/review-starts.html?start=cut) starts above the wash. Take your time at the receiver. Cut your beacon to isolate the lower flash train, count the pulses after the gap, send your answer and track the lower light. The reply is optional. Let the approach play to see the landing or use **Skip landing** to cut to the workbench.
 
 Compare the [first-frame design](reference/university/western-cut.webp) and [Imagegen inputs and prompt](reference/university/western-cut.json) with the two ships in flight. The ground, sun, work lights, dust and aircraft stay in the game renderer through the receiver check. The terrain uses a less detailed mesh and per-face haze when WebGL is unavailable. The trench and loading scenes still use paintings.
 
 ## Senet and the crew
 
-* [Meet Senet](http://127.0.0.1:9222/western-trench/review-starts.html?start=senet). Choose whether to show the blue copy. If you keep it, Kade answers for you.
-* [Study the two panels](http://127.0.0.1:9222/western-trench/review-starts.html?start=worklight). Lower the light. Look for the notch on the middle crescent, then the shallow stroke just inside the crescent below. Turn the stone with a drag. The actual cuts cast shadows across a [smoother stone surface](reference/university/panels.json).
-* [Check Nell’s pencil marks](http://127.0.0.1:9222/western-trench/review-starts.html?start=tally). You gave the paper to Senet and answered the lamp crew. Choose **Launch with Senet** to read the report.
-* [Compare the other report](http://127.0.0.1:9222/western-trench/review-starts.html?start=evacuate). Rook kept the copy and never answered the signal. The workers and panels still get out. **Continue to launch** begins the escape.
+* [Meet Senet](http://127.0.0.1:9222/wick-survey/review-starts.html?start=senet). Choose whether to show the blue copy. If you keep it, Kade answers for you.
+* [Study the two panels](http://127.0.0.1:9222/wick-survey/review-starts.html?start=worklight). Lower the light. Look for the notch on the middle crescent, then the shallow stroke just inside the crescent below. Turn the stone with a drag. The actual cuts cast shadows across a [smoother stone surface](reference/university/panels.json).
+* [Check Nell’s pencil marks](http://127.0.0.1:9222/wick-survey/review-starts.html?start=tally). You gave the paper to Senet and answered the lamp crew. Choose **Launch with Senet** to read the report.
+* [Compare the other report](http://127.0.0.1:9222/wick-survey/review-starts.html?start=evacuate). Rook kept the copy and never answered the signal. The workers and panels still get out. **Continue to launch** begins the escape.
 
 For a menu with all seventeen starts, run the following after collecting the earlier pilots. The second flight tests the restored fight instructions. Use a separate folder with the other question's departure save and `--service` to compare the radio call and a fully supplied run.
 
@@ -63,4 +63,21 @@ fly_anchor "$OUT/pilot/depart.json" "$OUT/other"
 uv run --with playwright python scripts/play/golden-trench.py "$URL" "$OUT/landing/arrival.json" "$OUT/give" --give --signal
 uv run --with playwright python scripts/play/golden-trench.py "$URL" "$OUT/other/arrival.json" "$OUT/keep" --phone
 node scripts/play/review-university.mjs "$SITE" "$OUT/flight" "$OUT/paper" "$OUT/pilot" "$OUT/yards" "$OUT/landing" "$OUT/give" "$OUT/keep"
+```
+
+## Escape to Wick Sound
+
+* [Launch with the tally](http://127.0.0.1:9222/wick-survey/review-starts.html?start=escape). Read the manifest and choose **Continue to launch**. The survey relay looks back at the ring. **Return to flight** hands control back immediately.
+* [The first break](http://127.0.0.1:9222/wick-survey/review-starts.html?start=fracture). Watch each seam vent and lose its lights in turn. Compare with the [orbital collar study](reference/university/orbital-collar.webp) and its [source frames and prompt](reference/university/orbital-collar.json).
+* [Lose the pursuit](http://127.0.0.1:9222/wick-survey/review-starts.html?start=pocket). Choose **Go To** for the quiet pocket in Orders. Listen for Kade to call the stop. The cockpit should keep showing the range even when several hostile bearings converge near the sill.
+* [Follow Kade through the ice](http://127.0.0.1:9222/wick-survey/review-starts.html?start=ice). Leave formation engaged. Listen for Senet to identify the abandoned station. Check the [ice study](reference/university/quiet-pocket.webp) and [source frame and prompt](reference/university/quiet-pocket.json) against the flight. The ice shelves have collision surfaces, with a clear passage between them.
+* [Dock at Wick Sound](http://127.0.0.1:9222/wick-survey/review-starts.html?start=wick). Use **Dock** in Orders. An automatic beacon brings you in.
+* [Enter the darkroom with Nell’s tally](http://127.0.0.1:9222/wick-survey/review-starts.html?start=darkroom) or [with the copy Rook kept](http://127.0.0.1:9222/wick-survey/review-starts.html?start=kept). Put the field print on the table. When Senet describes the map, compare Kez’s stone and read Rook’s note.
+
+To include all 24 starts, continue from the two receipts above. Use fresh flight folders. Each capture saves the latest pilot autosave beside the live frame. Check flight.jsonl for the moment shown in the frame. Several frames can share one autosave.
+
+```sh
+uv run --with playwright python scripts/play/golden-escape.py "$URL" "$OUT/give/receipt.json" "$OUT/escape"
+uv run --with playwright python scripts/play/golden-escape.py "$URL" "$OUT/keep/receipt.json" "$OUT/other-escape" --phone
+node scripts/play/review-university.mjs "$SITE" "$OUT/flight" "$OUT/paper" "$OUT/pilot" "$OUT/yards" "$OUT/landing" "$OUT/give" "$OUT/keep" "$OUT/escape" "$OUT/other-escape"
 ```

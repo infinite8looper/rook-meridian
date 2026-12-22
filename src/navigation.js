@@ -759,7 +759,8 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
   route.faceLock=true;
  if(dock&&berth&&!route){f.auto=null;f.throttle=0;f.cruise=false;f.charge=0;notify('Hull clearance too tight · move away from the gantry and request docking again');return;}
  if(dock&&p.policeWatch?.order)clearPoliceOrder();
- if(dock&&!silentPrison(port))say(port.kind==='planet'?VoiceBank.clearance.planet:VoiceBank.clearance.station,port.name,0,null,'Lane control');
+ if(dock&&port.wick)notify('Wick Sound · docking beacon locked');
+ else if(dock&&!silentPrison(port))say(port.kind==='planet'?VoiceBank.clearance.planet:VoiceBank.clearance.station,port.name,0,null,'Lane control');
  const near=berth?berth.inside:V.add(port.pos,V.mul(axis,port.r+18)),far=berth?berth.exit:V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
  const mooring=port.newgatePrison&&berth?.newgateSlot!=='A'?(ship().mooring==='large'?1:-1):isFragmentDock(port)&&externalBay(port,cobaltBaySlot(flight,port))?(ship().mooring==='large'?1:-1):guildMoor(port)?(ship().mooring==='large'?1:-1):0,camera=renderer.cam;
@@ -981,7 +982,7 @@ function engageFlightManeuver(kind,e,keepCourse){
  if(kind==='dock'){
   // checkDocking already issued or denied clearance. An authorized berth
   // must not broadcast the system faction's refusal over a private call.
-  if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e)&&!e.beckford){
+  if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e)&&!e.beckford&&!e.wick){
    say(Voices.line({...sys(),base:e.name},'port','approach','neutral',Math.floor(simTime/5)),e.name);
   }
   if(inInteractionRange(e,flight.pos)){

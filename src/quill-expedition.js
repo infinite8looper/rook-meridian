@@ -486,8 +486,9 @@ function fracturedDigCollar(e){return e.digQuarter!==undefined&&p.digRingLost}
 function digQuarterContact(piece,against){
  return against(Landmarks.surveyCollar(piece.digQuarter),piece.pos,V.basis(piece.yaw,piece.pitch,piece.roll),piece.scale);
 }
-function positionDigCollar(piece){
- const t=Math.min(16,p.digFractureAge||0),angle=(piece.digQuarter+.5)*Math.PI/2,basis=lookAt([0,0,0],piece.collarAxis).basis;
+function positionDigCollar(piece){placeCollarAt(piece,p.digFractureAge||0)}
+function placeCollarAt(piece,age){
+ const t=Math.min(16,age),angle=(piece.digQuarter+.5)*Math.PI/2,basis=lookAt([0,0,0],piece.collarAxis).basis;
  const outward=V.add(V.mul(basis[0],Math.cos(angle)),V.mul(basis[1],Math.sin(angle)));
  piece.pos=V.add(piece.center,V.add(V.mul(outward,t*(2.3+piece.digQuarter*.4)),[0,-t*t*.07,0]));
  piece.yaw=Math.atan2(piece.collarAxis[0],piece.collarAxis[2])+t*.012*(piece.digQuarter-1.4);
@@ -657,7 +658,7 @@ function snapshotExpedition(){
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
   ...(e.plasmaEscort?npcDriveSnapshot(e):{}),
-  ...(e.digInterdictor?{pass:e.pass,missileStock:e.missileStock,disruptorStock:e.disruptorStock}:{}),
+  ...(e.digInterdictor||e.collarPursuit?{pass:e.pass,missileStock:e.missileStock,disruptorStock:e.disruptorStock}:{}),
   ...(e.escortFit?{escortFit:JSON.parse(JSON.stringify(e.escortFit)),mountAim:e.mountAim}:{}),
   ...(e.cedarGunStates?{cedarGunScan:e.cedarGunScan,cedarGunStates:e.cedarGunStates}:{}),
   ...(e.sphereGunnery?{sphereGunnery:e.sphereGunnery}:{}),

@@ -13228,26 +13228,79 @@
   function senetPanels(){
     return buildSenetPanels({mesh,box,tube,tri,quad,join,shade});
   }
-  function surveyCollar(quarter){
-    const key='survey-collar-'+(quarter??'whole');if(cache[key])return cache[key];
-    const m=mesh(),point=(angle,radius,z)=>[radius*Math.cos(angle),radius*Math.sin(angle),z];
+  // Four pressure-isolated quadrants. The unbroken contact mesh uses the
+  // same section boundaries as the pieces that drift after the attack.
+  function surveyCollar(quarter,powered=true){
+    const key='survey-collar-'+(quarter??'whole')+(powered?'':'-dark');if(cache[key])return cache[key];
+    const m=mesh(),point=(a,r,z)=>[r*Math.cos(a),r*Math.sin(a),z];
+    const ceramic='#e5d8bd',rim='#a8977d',graphite='#32383c',rail='#6c7171',brass='#c28442',black='#171e21';
+    // Annular extrusions leave actual recesses between adjacent covers.
+    function band(a,b,r0,r1,z0,z1,color,n=1,light=0){
+      const row=u=>[point(u,r0,z0),point(u,r1,z0),point(u,r1,z1),point(u,r0,z1)];
+      let end=row(a);
+      for(let k=1;k<=n;k++){
+        const next=row(a+(b-a)*k/n),inside=midway(mean(end),mean(next));
+        if(k===1)cap(m,end,color,light,inside);
+        join(m,end,next,color,light);
+        if(k===n)cap(m,next,color,light,inside);
+        end=next;
+      }
+    }
+    const pitch=TAU/16;
     for(let i=quarter==null?0:quarter*4;i<(quarter==null?16:(quarter+1)*4);i++){
-      const a=TAU*i/16,b=TAU*(i+1)/16;
-      for(let j=0;j<4;j++){
-        const u=a+j*(b-a)/4,v=u+(b-a)/4;
-        tube(m,point(u,.993,-.014),point(v,.993,-.014),.081,.081,j%2?'#535e63':'#6d787b',8);
-        tube(m,point(u,1.061,-.04),point(v,1.061,-.04),.017,.017,'#cba47f',6);
-        tube(m,point(u,.925,.025),point(v,.925,.025),.013,.013,'#929e9e',6);
-        tube(m,point(u,1.02,-.075),point(v,.995,-.25),.011,.011,titanium,5);
-        if(j%2===0)tube(m,point(u,1.002,-.01),point(u+.012,1.002,-.01),.092,.092,'#909b9d',8);
+      const a=i*pitch,b=a+pitch,hub=i%4===0;
+      band(a,b,.928,1.036,-.084,.052,graphite,5);
+      band(a,b,.966,1.045,-.296,-.23,rail,5);
+      band(a,b,.964,1.001,-.322,-.295,ceramic,5);
+      for(let j=0;j<5;j++){
+        const u=a+pitch*j/5,v=a+pitch*(j+1)/5;
+        const coat=(i+j)%7===0?rim:(i*3+j)%5===1?'#cdbfa9':ceramic;
+        band(u+.002,v-.002,.932,1.055,.051,.076,coat);
+        band(u+.008,v-.008,1.035,1.062,-.048,.056,coat);
+        band(u+.004,v-.004,1.035,1.06,-.29,-.231,coat);
+        band(u+.003,v-.003,.916,.931,-.061,.04,(i+j)%3===1?rim:rail);
+        if((j+i)%3===0){
+          band(u+.012,v-.012,.977,1.027,.076,.078,graphite);
+          for(let f=0;f<3;f++)band(u+.015,v-.015,.982+f*.014,.987+f*.014,.078,.08,rail);
+        }
+        tube(m,point(u,.991,-.076),point(v,.991,-.249),.014,.012,brass,5);
+        tube(m,point(u,.973,-.073),point(u,.973,-.25),.009,.009,rail,5);
       }
-      if(i%4===1){
-        tube(m,point(a,1.066,-.06),point(a,1.16,-.08),.045,.029,steel,8);
-        tube(m,point(a,1.16,-.08),point(a,1.27,-.11),.006,.004,titanium,5);
+      for(const z of [-.111,-.192])band(a,b,1.031,1.048,z-.009,z+.009,brass,5);
+      band(a,b,1.014,1.033,-.151,-.139,black,5);
+      // Paired ceramic guide bars on the inner sill.
+      const mid=(a+b)/2;
+      band(mid-.038,mid+.038,.876,.929,-.033,.064,graphite);
+      for(const side of [-1,1]){
+        const t=mid+side*.014;
+        band(t-.007,t+.007,.859,.908,-.035,.078,powered?'#99e5ff':'#637176',1,powered?1.45:0);
       }
-      tube(m,point(a,1,-.29),point(b,1,-.29),.048,.048,titanium,6);
-      tube(m,point(a,1,-.29),point(b,1,0),.026,.026,amber,5);
-      box(m,point(a,.91,.06),[.065,.065,.08],ice,.9);
+      if(i%2===1){
+        band(a+.074,b-.056,1.044,1.058,-.228,-.068,black,4);
+        for(let j=0;j<11;j++){
+          const u=a+.085+j*.023;
+          band(u,u+.009,1.058,1.082,-.215,-.081,j%3?brass:rim);
+        }
+      }
+      const seam=hub?.096:.04;
+      band(a,a+seam,.892,1.088,-.309,.092,rail,2);
+      band(a+.007,a+seam-.006,.906,1.102,-.302,.098,hub?graphite:rim,2);
+      if(hub){
+        // Pressurised maintenance galleries cantilever over the joint.
+        band(a+.009,a+.089,1.093,1.153,-.257,.048,rim,2);
+        band(a+.012,a+.086,1.152,1.157,-.239,.033,black,2);
+        for(let j=0;j<5;j++)for(let k=0;k<2;k++){
+          const u=a+.019+.034*k,z=-.224+j*.05;
+          band(u,u+.025,1.157,1.159,z,z+.033,powered?'#ffd797':'#4f4840',1,powered?.95:0);
+        }
+        for(const z of [-.278,.059])band(a,a+.095,1.094,1.145,z-.012,z+.012,ceramic,2);
+      }
+      if(i===0||i===8)for(const z of [-.20,-.014]){
+        const base=point(a+.045,1.15,z),neck=point(a+.045,1.206,z);
+        tube(m,base,neck,.02,.013,graphite,7);
+        tube(m,neck,point(a+.045,1.29,z),.006,.003,titanium,6);
+        tube(m,point(a+.045,1.285,z),point(a+.045,1.3,z),.006,.006,'#ff784a',5,powered?1.1:0);
+      }
     }
     return cache[key]=m;
   }

@@ -154,7 +154,10 @@ function leaveFlightBroadcast(reason){
   delete flight.launchFeed;
   updateHUD();return;
  }
- else if(vollHailCameraActive()||wickBreakupCameraActive()||collarCameraActive()||digCameraActive()||sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
+ else if(collarCameraActive()){
+  p.mission.expeditionState.manualCamera=true;delete flight.broadcastReturn;save();updateHUD();return;
+ }
+ else if(vollHailCameraActive()||wickBreakupCameraActive()||digCameraActive()||sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
  else if(margravineChaseActive())p.mission.expeditionState.margravineRun.manual=true;
  else if(vollCameraActive()){
   const s=p.mission.expeditionState;
@@ -183,7 +186,7 @@ function flightCamera(dt){
   return exposeAmberCamera(vollHailCamera(chase),opening);
  }
  if(wickBreakupCameraActive())return wickBreakupCamera(chase);
- if(collarCameraActive())return collarCamera(chase);
+ if(collarCameraActive())return collarCamera();
  if(digCameraActive())return digCamera(chase);
  if(collector)return collectorCamera(chase,collector);
  if(departureCameraActive())return departureCamera(chase);

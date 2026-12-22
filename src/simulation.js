@@ -973,7 +973,10 @@ function startPilot(slot){
  if(p.port&&p.evacVisit&&evacuationRoom()===p.evacVisit){showEvacuationRoom();return}
  if(p.port){if(p.lairVisit&&lairRoom()===p.lairVisit){showLairRoom();return}if(p.mission?.rescueVisit&&presidentialRoom()===p.mission.rescueVisit){showPresidentialRoom();return}if(p.mission?.ondaSheet&&archRoom()==='map'){showArchRoom();return}if(p.kesselAtTable&&kesselRoom()){showKesselRoom();return}if(p.mission?.cedarVisit&&archRoom()==='chamber'&&p.mission.archLine!=null){showArchRoom();return}if(bellRoom()==='mine'){showBellRoom();return}if(expeditionRoom()==='shop'&&p.mission.shopVisit){showTobinHome();return}if(expeditionRoom()==='darkroom'&&p.mission.wickVisit){showWickScene();return}if(expeditionRoom()==='dig'&&p.mission.goldenVisit){showGoldenScene();return}if(p.mission?.universityAtTable&&expeditionRoom()==='pub'){showExpeditionRoom();return}if(greyhavenApproach()?.counter){stationPage('outfit');return}if(greyhavenApproach()?.entered){showOutlawRoom();return}if(atDeparturePad()&&p.mission.departure?.onApron){showDeparturePad();return}if(atCaptainTable()&&p.mission.captainSeated){showCaptainTable();return}if(atBeckford()){showBeckford();return}if(outlawRoom()==='lantern'&&p.mission.seatPress||outlawRoom()==='tobin'&&p.mission.tobinBench){showOutlawRoom();return}if(step()?.ashbyHandoff&&p.mission.transferDeck&&p.port===step().targetName){beginCustodyHandoff();return}const visit=residentVisit();if(visit?.regulars&&['bar','news','dispatch'].includes(visit.tab)){stationPage(visit.tab);return}stationPage('concourse');return}enterFlight();if(stored){resumeHoleApproach();if(p.paleRepairs?.dock&&p.system==='California')maneuver('dock',defenseStation());resumeFieldFlight();resumeAshbyRide();resumeCopperRide();resumeReturnShortcut();resumeWitnessFollow();resumeHomebound();resumeWatchReceiver();resumePatrolFormation();resumeSaffronFormation();resumeRiftTraffic();resumeAsterFormation();resumeCopperfieldCourse();resumePacketFormation();resumeClaimFormation();resumeBorderTrail();resumeCourierFormation();resumeBoardEscort();resumeStrikeSight();resumeFoundryFormation();resumeEscapeLane();resumeCollectorHelm();resumeIceHelm();resumeExpeditionLane();resumeTexasLaneFlight();resumeYardPassage();restoreArchRoute();resumeBellLane();restoreWagerMotion();restoreFlightDock(dockResume);restoreNewgateOrder(stored?.loc?.newgateOrder);restoreReliefContact(stored.loc?.reliefContact);restoreChartHelm(stored.loc?.chartHelm);restoreFittingSight(stored.loc?.fittingSight)}if(!stored){say('Manhattan traffic welcomes you. Dock at a station for contracts, or plot your own course.');save()}else if(p.mission&&!p.mission.terminalClosing&&!wagerIsRunning()&&!bellLeg()&&!bellLandingFlight()&&!step()?.krell&&step()?.kind!=='boardTrial'&&!p.mission.strike&&!boardEscortActive()&&!resumePassageWatch()){
   const guide=quillFlightGuide();
-  say('Flight log restored. '+(guide?guide.title+' '+guide.hint:step().text));
+  // Wick's unattended beacon has no controller. Orders keeps the live
+  // docking command, including when Continue restores an active approach.
+  if(guide&&step()?.quillRoom==='darkroom')notify('Flight log restored · Wick Sound');
+  else say('Flight log restored. '+(guide?guide.title+' '+guide.hint:step().text));
  }
 }
 function gateTravel(dest){if(warp)return;flight.auto=null;flight.cruise=false;sound('jump');warp={age:0,dur:1.25,to:dest};notify('Jump clearance · '+dest)}
@@ -1594,7 +1597,9 @@ function scanTarget(){
  if(t.kind==='wreck'&&(copyLampTrace(t)||scanOrderTrack(t)||scanBreakfastSlip(t)))return;
  if(t.foundryWreck){scanFoundryBeacon(t);return}
  if(t.havenSection){inspectHavenSection(t);return}if(t.alborada){if(dist(flight.pos,t.pos)<=t.r+700)inspectAlborada(t);else notify('Approach the colony ship to survey it.');return}if(t.recoveryLog){readRecoveryLog(t);return}if(t.surveyFix){notify('Fly within 1.2 km of the carrier intersection to acquire the buoy.');return}if(t.surveySite){operateSurvey(t);return}if(t.kind==='beacon'||t.kind==='wreck'){interact(t);return}if(hasShipManifest(t)){if(scanShip(t))sound('scan');return}if(dist(t.pos,flight.pos)>700+t.r){notify('Scan range · 700 m');return}sound('scan');if(t.kind==='rock'&&t.ore===0){notify(t.name+' · no recoverable ore');return}if(t.recoveryCase!==undefined&&t.criticalId){observeContact(t,'Seal inspection');notify(recoveryItem(step())+' · archive seal '+t.criticalId+' · bonded locker');save();return}say(t.kind==='enemy'?'Hostile transponder. Shield strength '+Math.ceil(t.shield||0)+'.':t.kind==='traffic'?'Manifest shows '+U.goods[hash(t.name)%U.goods.length].name+'.':t.kind==='rock'?'Mineral seam detected. Break the rock with your guns and tractor the fragments.':t.name+' · transponder authenticated.','Scanner')}
-function hail(){const e=target();if(!e||postHail(e)||(e.kind==='station'&&requestRiftWatch(e))||hailRiftLine(e)||hailFoundryTender(e)||hailFreightCrew(e)||hailWalkerRig(e)||hailFurnaceWatch(e)||hailBorder(e)||hailArrest(e)||readWarrantLead(e,'hail')||hailStrike(e)||hailCourier(e)||hailBoardEscort(e)||hailRecovery(e))return;if(silentPrison(e)){notify('No response from the prison');return;}const destination=e.kind==='traffic'&&!isHostile(e)&&getE(e.routeDestination);if(destination){const origin=getE(e.routePrevious);say((e.routeWait?'Holding near ':'En route to ')+destination.name+'.'+(origin?' Departed '+origin.name+'.':''),e.name);return}const role=isHostile(e)?(e.faction||localProfile.rival):e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,isHostile(e)?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
+function hail(){const e=target();
+ if(e?.wick){notify('Wick Sound · automatic beacon only');return}
+ if(!e||postHail(e)||(e.kind==='station'&&requestRiftWatch(e))||hailRiftLine(e)||hailFoundryTender(e)||hailFreightCrew(e)||hailWalkerRig(e)||hailFurnaceWatch(e)||hailBorder(e)||hailArrest(e)||readWarrantLead(e,'hail')||hailStrike(e)||hailCourier(e)||hailBoardEscort(e)||hailRecovery(e))return;if(silentPrison(e)){notify('No response from the prison');return;}const destination=e.kind==='traffic'&&!isHostile(e)&&getE(e.routeDestination);if(destination){const origin=getE(e.routePrevious);say((e.routeWait?'Holding near ':'En route to ')+destination.name+'.'+(origin?' Departed '+origin.name+'.':''),e.name);return}const role=isHostile(e)?(e.faction||localProfile.rival):e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,isHostile(e)?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
 // Steer the free-flight frame about its own axes. Euler angles are retained
 // for saves, instruments and scripted approaches; they do not limit a turn.
 function pilotAimError(frame,delta){
@@ -1706,7 +1711,8 @@ function updateFlight(dt){
  const relaySlot=f.autoMode==='formation'&&auto.witnessRole==='lighter'&&witnessAssignment()?.witness?.surveyed;
  const deliverySlot=f.autoMode==='formation'&&(auto.boardHauler||auto.riftLine||auto.deliveryPort||worksCarrier(auto)||auto.asterTrade&&['gate-entry','gate','cross','north','south'].includes(auto.asterLeg));
  const packetSlot=f.autoMode==='formation'&&!!auto.walkerPacket;
- const leadSlot=packetSlot||liftSlot||alphaSlot||testSlot||relaySlot||deliverySlot;
+ const wickSlot=f.autoMode==='formation'&&auto.expeditionRole==='kade'&&p.mission?.expeditionState?.escapeCollar?.formation;
+ const leadSlot=wickSlot||packetSlot||liftSlot||alphaSlot||testSlot||relaySlot||deliverySlot;
  const patrolSlot=f.autoMode==='formation'&&(auto.asterTrade?asterPlayerSeat(auto):auto.saffronPatrol&&currentPatrolRoute(auto.saffronPatrol)?.playerSlot);
  const viewing=patrolSlot&&asterViewingPosition(auto);
  if(viewing)intended=viewing.point;
@@ -1790,6 +1796,17 @@ function updateFlight(dt){
    desiredSpeed=clamp(V.dot(follow,frame[2]),-.2*fullDrive,fullDrive);
    strafe=clamp(V.dot(follow,frame[0])/67,-1,1);
    lift=clamp(V.dot(follow,frame[1])/64,-1,1);
+  }
+  else if(wickSlot&&!avoid){
+   // Track the moving seat as Kade brakes, but sight the gallery when
+   // the lead stops. Never follow a metre of error into a full turn.
+   const closing=V.add(auto.vel,V.mul(V.sub(intended,f.pos),.8));
+   const sight=V.sub(wickSite(),f.pos);
+   const braking=1-smoothStep(clamp((V.len(auto.vel)+d-55)/180,0,1));
+   const direction=V.mix(V.unit(closing),V.unit(sight),braking);
+   const [yaw,pitch]=pilotAimError(frame,direction);
+   yawInput=clamp(yaw*2,-1.6,1.6);pitchInput=clamp(pitch*2,-1.6,1.6);
+   desiredSpeed=clamp(V.dot(closing,frame[2]),-.2*fullDrive,610);
   }
   else if(leadSlot)desiredSpeed=aimD*clamp(V.dot(frame[2],to)/Math.max(1,aimD),.12,1);
   else if(f.autoMode==='formation'||f.autoMode==='trail'){desiredSpeed=V.len(auto.vel)+aimD*.7;if(aimD<15){if(f.cruise||V.len(auto.vel)<=model.speed*1.55)f.vel=V.mix(f.vel,auto.vel,Math.min(1,dt*4));const [yaw,pitch]=pilotAimError(frame,V.basis(auto.yaw,auto.pitch)[2]);yawInput=clamp(yaw*2,-1,1);pitchInput=clamp(pitch*2,-1,1);desiredSpeed=V.len(auto.vel)}}
