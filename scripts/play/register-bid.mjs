@@ -38,7 +38,7 @@ function pilot(){
    credits:p.credits,kills:p.kills,hull:p.hull,shield:p.shield,bots:p.bots,bats:p.bats,missiles:p.missiles,
    pilot:p.port?null:[flight.pos,flight.yaw,flight.pitch,flight.roll],
    berth:berth&&[DisplayNames.text(berth.name),Math.round(dist(berth.pos,flight.pos))],
-   target:obj()?.name,relay:relay&&[relay.pos,relay.yaw,relay.pitch],
+   target:obj()?.name,cutterLock:target()?.cutterSlot,relay:relay&&[relay.pos,relay.yaw,relay.pitch],
    wing:cutters().map(e=>[e.pos,e.vel,e.yaw,e.pitch,e.roll,e.health,e.shield,e.model]),
    receipt:loot&&[loot.pos,loot.tractor,!!flight.tractorTargets?.has(loot)],links};
  }
@@ -191,6 +191,10 @@ export function flyBid({from,out,resume=false}){
   return checkpoints.get(name).state;
  };
  const start=at('launch'),paid=at('handoff'),dock=at('dispatch');
+ assert.doesNotMatch(JSON.stringify([report.events,report.losses,report.next]),/\bundefined\b/);
+ const wing=auction.steps.find(s=>s.kind==='kill');
+ assert.deepEqual(report.losses.map(e=>e.name).sort(),
+  Array.from({length:wing.count},(_,i)=>wing.enemyName+' '+(i+1)).sort());
  for(const cue of report.voices)assert.ok(cue.reached&&cue.recorded,'Missing recording or call for '+cue.line);
  assert.deepEqual(report.cues,[4,4,4,4,4,4,5,5,5]);
  assert.equal(report.losses.length,3);

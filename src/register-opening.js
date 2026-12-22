@@ -2,13 +2,17 @@
 // A recording and an interception belong to the approach they happened
 // on. Reconstructing the traffic around a saved pilot must not reset them.
 function claimsFight(m){
- return p?.slot==='register'&&m?.source==='story'&&(m.index===0||m.index===1)&&m.system===p.system&&step()?.kind==='kill';
+ return p?.slot==='register'&&m?.source==='story'&&(m.index===0||m.index===1||auctionLeg(m))&&m.system===p.system&&step()?.kind==='kill';
 }
 function rememberClaimsFight(){
  const m=p?.mission;
  if(!claimsFight(m))return;
  const survivors=world.filter(e=>e.claimsInterceptor&&!e.dead);
- if(survivors.length)m.claimsWing=survivors.map(combatShipSnapshot);
+ if(auctionLeg(m)&&survivors.length){
+  m.exchange.objective=obj()?.cutterSlot;
+  m.exchange.focus=target()?.cutterSlot;
+ }
+ if(survivors.length)m.claimsWing=survivors.map(e=>e.cutterSlot==null?combatShipSnapshot(e):{...combatShipSnapshot(e),cutterSlot:e.cutterSlot,maxShield:e.maxShield});
 }
 function restoreClaimsFighter(e,i,m){
  e.claimsInterceptor=true;

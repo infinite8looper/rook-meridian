@@ -830,6 +830,7 @@ class SpaceRenderer{
      if(surfaceType==2)haze=${hazeColour(2)};
      if(surfaceType==3)haze=${hazeColour(3)};
      if(surfaceType==4)haze=mix(${hazeColour(4)},base,.38);
+     vec3 cityLight=vec3(0.);
      if(surfaceType==5){
        haze=${hazeColour(5)};
        vec3 weights=pow(abs(l),vec3(6.));weights/=weights.x+weights.y+weights.z;
@@ -840,11 +841,14 @@ class SpaceRenderer{
        float road=pow(max(abs(cos(grid.x*2.7+grid.y*.22)),abs(cos(grid.y*3.5-grid.x*.35))),24.);
        float lit=town*(.15+.85*road)*(.58+.42*sin(grid.y*.16+sin(grid.x*.07)));
        base=mix(base,vec3(.57,.49,.38),cloud*.31);
-       result=base*(.22+.89*max(0.,nd))+haze*rim*.46+vec3(.88,.53,.22)*lit*(1.-smoothstep(-.46,.22,nd))*(1.-cloud*.65);
+       cityLight=vec3(.88,.53,.22)*lit*(1.-cloud*.65);
+       result=base*(.22+.89*max(0.,nd))+haze*rim*.46+cityLight*(1.-smoothstep(-.46,.22,nd));
      }else result=base*(.11+.99*max(0.,nd))+haze*rim*(.25+.75*max(nd,0.));
      if(systemAmbient.a>0.){
       vec3 irradiance=systemAmbient.rgb+systemDiffuse(nn);
       result=base*irradiance+haze*rim*irradiance*.65;
+      // District lighting follows local dusk even under multiple suns.
+      result+=cityLight*(1.-smoothstep(.07,.36,dot(irradiance,vec3(.25,.6,.15))));
      }}
    else if(mode==13){
     float grazing=step(.1,tint.r-tint.b);
@@ -2343,7 +2347,7 @@ class SpaceRenderer{
    if(mode==25&&em< -1.5)alpha=.44+.33*pow(1.-clamp(dot(nn,view),0.,1.),3.);
    gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
-  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float backgroundGain,skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float backgroundGain,skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough,stellarHaze;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   uniform vec3 cloudAxis;
   uniform float greenwater;
   uniform vec2 skyOverlap;
@@ -2421,6 +2425,9 @@ class SpaceRenderer{
     sky+=vec3(.62,.21,.042)*.38*exp(-abs(radial-1.)*2.4);
    }else if(stellarColor.g>0.){
     vec3 corona=stellarColor*stellarColor;
+    // Opt-in low-orbit shots see sunlight through the upper cloud deck.
+    // Measure in solar radii so the halo follows the lens and the star.
+    if(stellarHaze>0.)sky+=stellarHaze*corona*exp(-.138*radial);
     sky+=(1.-stellarThrough)*(core*mix(stellarColor,vec3(1.),limb*.35)+glow*.30*corona+mist*exp(-radial*.30)*.22*corona);
    }else sky+=core*vec3(.77,.88,1.)+glow*vec3(.10,.19,.39)+mist*exp(-radial*.30)*vec3(.095,.15,.28);
   }
@@ -2912,6 +2919,13 @@ class SpaceRenderer{
     const point=this.project(star.pos);
     if(point.z>0){
      const x=point.x*w,y=point.y*h,radius=Math.min(w*2,star.radius*h/(2*this.lens[1]*point.z));
+     if(star.haze>0&&radius>0){
+      const halo=c.createRadialGradient(x,y,0,x,y,radius*32);
+      const color=rgb(star.color).map(a=>Math.round(255*a*a)).join(',');
+      for(const i of [0,1,3,6,10,17,32])
+       halo.addColorStop(i/32,'rgba('+color+','+(i===32?0:star.haze*Math.exp(-.138*i))+')');
+      c.save();c.globalCompositeOperation='lighter';c.fillStyle=halo;c.fillRect(0,0,w,h);c.restore();
+     }
      const light=c.createRadialGradient(x,y,0,x,y,radius*4);
      light.addColorStop(0,star.giant?'#ffbb68':star.color?'#f5fff2':'#f4faff');light.addColorStop(.236,star.color||'#e4efff');
      if(star.neutronStar||star.photosphere){
@@ -2935,6 +2949,7 @@ class SpaceRenderer{
   gl.uniform2f(this.loc(this.sky,'skyOverlap'),this.skyOverlaps?.get(sky)||0,this.skyOverlaps?.get(portal?.sky)||0);
   if(camera.cloudAxis)gl.uniform3fv(this.loc(this.sky,'cloudAxis'),camera.cloudAxis);
   gl.uniform1f(this.loc(this.sky,'giantPhase'),star?.giant?(worldClock*.00015)%1:-1);
+  gl.uniform1f(this.loc(this.sky,'stellarHaze'),star?.haze||0);
   gl.uniform1f(this.loc(this.sky,'stellarThrough'),this.fog?.veil19Sun?.depth||0);
   gl.uniform3fv(this.loc(this.sky,'stellarColor'),star?.color?rgb(star.color):[0,0,0]);
   gl.uniform3fv(this.loc(this.sky,'stellarAxis'),star?V.unit(V.sub(star.pos,camera.eye)):[0,0,1]);

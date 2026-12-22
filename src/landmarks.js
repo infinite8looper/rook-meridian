@@ -13354,6 +13354,9 @@
   globalThis.Landmarks=Object.freeze({
     iceStream:()=>cache.iceStream??=buildIceStream({mesh,tri,grow}),
     driftIce:(i,distant=false)=>cache[(distant?'ice-chip-':'drift-ice-')+i]??=buildDriftIce(i,{mesh,tri,grow},distant),
+    infirmaryLaunch:()=>cache.infirmaryLaunch??=buildInfirmaryLaunch({mesh,box,tube,tri,quad,join,cap,shade,grow}),
+    auctionExchange:part=>cache['auction-exchange-'+part]??=buildAuctionExchange(part,{mesh,box,tube,tri,quad,join,cap,shade,grow}),
+    auctionReceipt:part=>cache['auction-receipt-'+part]??=buildAuctionReceipt(part,{mesh,box,tube,tri,quad,join,cap,shade,grow}),
     claimBuoy:part=>cache['claim-buoy-'+part]??=buildClaimBuoy(part,{mesh,box,tube,tri,quad,join,cap,shade,grow}),
     witnessReader:part=>cache['witness-reader-'+part]??=buildWitnessReader(part,{mesh,tube,box,tri,quad,join,cap,shade,grow}),
     claimsDesk:part=>cache["claims-desk-"+part]??=buildClaimsDesk(part,{mesh,tube,box,tri,quad,join,cap,shade,grow}),

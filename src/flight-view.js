@@ -4,7 +4,7 @@ const ownMineColor='#ffc481';
 function contactMarkerColor(e,important=false,marked=false){const ownMine=e.kind==='mine'&&e.owner==='player',band=contactDisposition(e),hostile=band==='Hostile'||e.kind==='mine';return e.kind==='waypoint'?'#c99aff':ownMine?ownMineColor:marked?'#ffc481':hostile?'#ff7d72':band==='Friendly'?'#8be6bd':important?'#ffc481':e.kind==='salvage'||e.kind==='escort'?'#8be6bd':'#d7e0e7'}
 const overlay=$('#overlay'),pen=overlay.getContext('2d');let hudClock=0,lastRender=0,fps=60;
 
-function skinFor(e){if(e.reliefShip&&'tint' in e)return e.tint;if(e.claimTrain||e.claimEscort)return freightLivery(e);if(vollWingSlot(e)!=null)return '#72765a';return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
+function skinFor(e){if(e.cutterSlot!=null)return '#d5d6ce';if(e.reliefShip&&'tint' in e)return e.tint;if(e.claimTrain||e.claimEscort)return freightLivery(e);if(vollWingSlot(e)!=null)return '#72765a';return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
 function shipMesh(i,tint){let name=Models.names[i]||U.ships[i]?.name;return imported?.meshes?.get(name?.toLowerCase())||Models.ship(i,tint)}
 const signalSockets=new WeakMap();
 function hullSignalSockets(mesh){
@@ -514,6 +514,8 @@ function drawContact(e,r,camera,t){
   const lamp=mountToWorld([0,0,1.9],e.pos,basis,e.scale);
   r.glow(lamp,simTime<e.safeUntil?'#74cbd5':'#ff9766',.5+.25*Math.sin(t*13));break;
  }
+ if(e.exchangeRelay){drawAuctionExchange(r,e.pos,rot,t,e.bidRead);break}
+ if(e.auctionShell){drawAuctionCase(r,e.pos,rot,t);break}
  if(e.claimWreck||e.sealCell!=null){
   const site=p.mission?.sealSite;
   drawSealHardware(r,e.pos,rot,site?.elapsed??t,e.sealCell,range,site?.readAt);
@@ -579,6 +581,7 @@ function drawFlyingRound(r,b,a=V.unit(b.vel)){
   drawRocketPlume(r,b.pos,a,body,size,b.missileKind,power,b);
 }
 function renderWorld(camera,cinematic=false,foreground=null){
+ if(cinematic&&camera.bid)return renderAuction(renderer,camera);
  if(cinematic&&camera.seal)return renderSeal(renderer,camera);
  if(cinematic&&camera.openingRegister)return renderOpeningRegister(renderer,camera);
  if(cinematic&&camera.crossing)return renderCrossing(renderer,camera);
@@ -696,6 +699,7 @@ function advanceScene(skip=false,age=0){if(mode!=='cine')return;AudioDeck.stopVo
  const changed=previous!==cinema.frames[cinema.index].shot;if(changed){cinema.shotAge=0;cinema.shotIndex=cinema.index}
  showCine();if(changed)cutPicture();if(p.mission?.transferDeck){saveCustodyDeck();save()}if(cinema.chapter?.haven||cinema.chapter?.hearthArrival)save();const f=cinema.frames[cinema.index];if(f.line)AudioDeck.speak(f.line,f.speaker,age)}
 function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.shotAge??ci.age,scene=(ci.shotIndex||0)*.7;const first=k=>world.find(e=>e.kind===k&&!e.dead&&!e.docked);
+ if(p.slot==='register'&&ci.number===4&&ci.chapter===Story[3])return auctionCamera(ci,age);
  if(p.slot==='register'&&ci.number===3&&ci.chapter===Story[2])return sealCamera(ci,age);
  if(p.slot==='register'&&(ci.number===1||ci.number===2)&&ci.chapter===Story[ci.number-1])return openingRegisterCamera(ci,age);
  if(p.slot==='register'&&ci.number===11&&ci.chapter===Story[10])return waterCamera(ci,age);
@@ -776,6 +780,7 @@ function showCine(){let c=cinema,f=c.frames[c.index],portraits={'Kade':'0% 0%','
  if(f.bulletin&&!p.lonnerBulletin){p.lonnerBulletin=true;save()}
  if(f.shot==='receipt')showCustodyReceipt();
  const extra={'Elias Rook':['classic','0% 0%'],Ward:['classic','100% 0%'],Orrel:['classic','0% 100%'],'Mara Senet':['classic','100% 100%'],'Denny Hollis':['frontier','0% 0%'],'Rowan Quill':['frontier','100% 0%'],Hasumi:['frontier','0% 100%'],Onda:['frontier','100% 100%']};const face=extra[f.speaker==='Rook'?'Elias Rook':f.speaker];if(face)portraits[f.speaker]=face[1];ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(f.shot!=='receipt'&&portraits[f.speaker]?'<div class="portrait" style="'+(face?'background-image:var(--crew-'+face[0]+');':'')+'background-position:'+portraits[f.speaker]+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';
+ if(p.slot==='register'&&c.chapter===Story[3]&&!c.chapter.scenes.slice(0,2).includes(f))ui.querySelector('.cineinfo')?.remove();
  if(p.slot==='register'&&((c.chapter===Story[1]||c.chapter===Story[2])&&c.chapter.outro.includes(f)||
   c.chapter===Story[0]&&(f===Story[0].scenes[2]||c.chapter.outro.includes(f))))ui.querySelector('.cineinfo')?.remove();
  // The first two close-ups read directly from the document. A chapter
@@ -864,6 +869,7 @@ function registerHint(st){
  const following=flight.auto!=null&&flight.auto===objectiveId;
  switch(st.kind){
   case 'scan':
+   if(obj()?.exchangeRelay)return following?'Approaching · Read the outgoing bid':'N → E · Scan the exchange dish';
    if(obj()?.claimWreck)return following&&flight.autoMode==='use'?'Approaching · Listen for two pulses':'N → E · Read the paired signal';
    if(obj()?.crossingMarker==='approach')return following&&flight.autoMode==='use'?'Approaching · Scan begins in range':'Objective (N) → Interact (E) · Read the beacon clock';
    if(obj()?.crossingMarker){
@@ -873,6 +879,7 @@ function registerHint(st){
    }
    return following&&flight.autoMode==='use'?'Approaching · Scan begins in range':'Nav → Objective (N) → Interact (E) to scan';
   case 'salvage':
+   if(auctionLeg(p.mission))return obj()?.tractor?'Receipt tethered · Hold steady':'N → E · Retrieve the orange courier case';
    if(underSealLeg(p.mission))return (obj()?.tractor?'Reeling in':p.mission.n?'N → E · Recover the '+(obj()?.sealCell?'time':'stamp')+' cell':'N → E · Recover one or B for both in range')+' · '+p.mission.n+' / 2 sealed';
    if(waterLeg(p.mission))return (obj()?.tractor?'Reeling in':'N → E · Recover cylinder or B for all in range')+' · '+p.mission.n+' / 3 aboard';
    if(longWardLeg(p.mission))return (obj()?.tractor?'Reeling in':'B · Tractor all in range')+' · '+p.mission.n+' / 3 cases aboard';
@@ -888,7 +895,7 @@ function registerHint(st){
    }
    return following&&flight.autoMode==='formation'?'Holding formation · Stay within 500 m':'Objective (N) → Formation (F4) · Stay within 500 m';
   }
-  case 'kill':return (claimsFight(p.mission)?'R · Target claims ship · ':crossingMarkerLeg(p.mission)?'R · Target fighters · ':'Nearest hostile (R) · ')+p.mission.n+' / '+(st.count||1)+' cleared';
+  case 'kill':return (auctionLeg(p.mission)?'R · Clear the cutters to release the case · ':claimsFight(p.mission)?'R · Target claims ship · ':crossingMarkerLeg(p.mission)?'R · Target fighters · ':'Nearest hostile (R) · ')+p.mission.n+' / '+(st.count||1)+' cleared';
   default:return '';
  }
 }

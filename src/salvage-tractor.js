@@ -65,13 +65,13 @@ function drawNpcPull(r,owner,parcel,pull){
  r.glow(tip,'#e6e6ff',Math.min(3,gap*.13));
 }
 function wreckSalvage(e){return e?.kind==='salvage'&&Number.isInteger(e.burialSlot)}
-function tractorSalvage(e){return !!e?.bearerSeal||!!e?.condenser||!!e?.claimCase||!!e?.wardCase|| !!e?.reliefBox|| !!e?.lairCell&&inLairCore()||!!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||e?.reliefFix==='capsule'||!!e?.yardTow||!!e?.physicalPod||!!e?.surveyRecorder||!!e?.terminalPrisoner||Number.isInteger(e?.boatIndex)}
+function tractorSalvage(e){return !!e?.bearerSeal||!!e?.condenser||!!e?.bidCase||!!e?.claimCase||!!e?.wardCase|| !!e?.reliefBox|| !!e?.lairCell&&inLairCore()||!!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||e?.reliefFix==='capsule'||!!e?.yardTow||!!e?.physicalPod||!!e?.surveyRecorder||!!e?.terminalPrisoner||Number.isInteger(e?.boatIndex)}
 function inTractorRange(e){
  return tractorSalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
 }
 function tractorRoom(e){
  if(e.bearerSeal)return bearerLeg(p.mission)&&step()?.kind==='salvage';
- if(e.wardCase||e.condenser||e.claimCase)return recoveryRecord(e)?.aboard===false;
+ if(e.wardCase||e.condenser||e.claimCase||e.bidCase)return recoveryRecord(e)?.aboard===false;
  if(e.reliefBox)return p.mission?.escortRun?.phase==='case';
  if(e.lairCell)return inLairCore()&&lairState().phase==='core'&&!p.mission.cellTaken;
  if(e.artifactCase)return !p.artifacts?.[e.artifactCase]&&load()<holdSize();
@@ -102,7 +102,7 @@ function takeLooseSalvage(e,elapsed){
  if(e.bearerSeal){
   e.dead=true;flight.auto=null;sound('tractor');progressStage();return true;
  }
- if(e.wardCase||e.condenser||e.claimCase)return collectRecoveryCase(e);
+ if(e.wardCase||e.condenser||e.claimCase||e.bidCase)return collectRecoveryCase(e);
  if(e.reliefBox)return endToolbox(true);
  if(e.lairCell)return recoverLairCell(e);
  if(e.artifactCase)return collectArtifact(e);
@@ -124,7 +124,9 @@ function takeLooseSalvage(e,elapsed){
 function startSalvageTractor(e){
  if(mode!=='flight'||transit||warp||e.dead||e.tractor||e.dallasTow||!inTractorRange(e))return;
  if(demandHasParcel(e)){notify('Cargo locked to '+flight.inspector.name);return}
- if(e.claimCase&&sealTowBlocked(e,tractorOrigin())){notify('Wreck in the beam · Move around the casing and retry');return}
+ if((e.claimCase||e.bidCase)&&registerTowBlocked(e,tractorOrigin())){
+  notify(e.bidCase?'Dish in the beam · Move to the outgoing side and retry':'Wreck in the beam · Move around the casing and retry');return;
+ }
  if(e.lairCell&&!clearCoreTowSight(e,tractorOrigin())){notify('The chamber wall blocks the tractor beam');return}
  if(!tractorRoom(e)){notify(e.courierPacket?courierPickupBlock(e):e.repairSupply?'Repair stores full':wreckSalvage(e)&&e.lotKind!=='freight'?'Magazine full':'Cargo hold full');return}
  if(e.repairSupply||Number.isInteger(e.equipmentIndex))flight.auto=null;
@@ -146,7 +148,7 @@ function driftingCaseBeamTime(e,origin,reach){
 // side of the hull so its centre never comes to rest inside the ship.
 function freightClearance(e){return pilotModelRadius()+e.r+.5}
 function freightTransferPoint(e,origin){
- if(!e.claimCase&&e.lotKind!=='freight'&&!(ordinarySalvage(e)&&e.good&&(e.amount??1)>holdSize()-load()))return origin;
+ if(!e.claimCase&&!e.bidCase&&e.lotKind!=='freight'&&!(ordinarySalvage(e)&&e.good&&(e.amount??1)>holdSize()-load()))return origin;
  const delta=V.sub(e.pos,flight.pos);
  const axis=V.len(delta)>.001?V.unit(delta):flight.direction[2];
  return V.add(flight.pos,V.mul(axis,freightClearance(e)));
@@ -160,9 +162,9 @@ function updateSalvageTractor(dt,worldStep=false){
   if(!pull||e.dead||!world.includes(e)||transit||warp||distance>tractorReach||e.lairCell&&!clearCoreTowSight(e,origin)){
    targets.delete(e);delete e.tractor;continue;
   }
-  if(e.claimCase&&sealTowBlocked(e,origin)){
+  if((e.claimCase||e.bidCase)&&registerTowBlocked(e,origin)){
    targets.delete(e);delete e.tractor;
-   notify('Tether lost · Move clear of the wreck and retry');continue;
+   notify(e.bidCase?'Tether lost · Move clear of the exchange and retry':'Tether lost · Move clear of the wreck and retry');continue;
   }
   let time=dt;
   if(pull.haul===null){
