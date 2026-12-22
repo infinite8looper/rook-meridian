@@ -1,0 +1,7 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "inbound-frames/10-berth"
+  ],
+  "prompt": "Rook Meridian game production design guide. Edit this in-game shot, keeping the same exact proportions and positioning of the cockpit, HUD, landing ring at right, planet limb, camera optics and heading. Change the VIEW of the icy surface BEHIND the orbital ring only. There is a working industrial city of ice works on this blue glacial world, ~190 metres below the ring. Physically plausible aerial photo, extreme clarity and rich, realistic colors. There is a dark teal branching glacial melt channel running steeply diagonally across frame, bright ridges of white serrated pressure ice interrupted by fractures, a group of large corrugated copper and graphite heat exchanger factory buildings either side of a dark circular recessed landing platform exactly behind the golden targeting brackets, parallel rows of warm glowing honey glass greenhouses with steel ribs, mechanical pipes and lit gantries, amber-orange transit lamps, small towers, an ice blue illuminated segmented runway leading to it, small steam plumes, a sharp mix of cold ice and pockets of artificial light. Connect each group with roads, heating pipes, lattice bridges. No changes to cockpit or text. Keep perspective showing a view from above, no horizon inside this area. Painterly photoreal hard-surface engineering. Not a painting or screen hung in the ring, actual planet surface architecture. 16:9 landscape."
+}

@@ -132,7 +132,9 @@ function consoleMarkup(page,command=''){
  let controls='';
  if(page==='Helm')controls='<label class="console-power">Throttle <input type="range" min="0" max="100" data-helm-throttle aria-label="Flight console throttle"><output></output></label>';
  if(page==='Returns'){
-  const filters=receiverBands().map(name=>button(name,'liveband:'+name)).join('');
+  const roster=flight.sensorBand==='Convoy'&&passageWatch()&&surveyedBorder();
+  const filters=roster?'<output class="watch-readout" data-passage-order></output>'+button('Contacts','liveband:Important'):
+   receiverBands().map(name=>button(name,'liveband:'+name)).join('');
   const inspection=inspectionReceiver(),watch=inspection?'<output class="watch-readout"></output>':'';
   let tools;
   if(flight.sensorBand==='Convoy'){
@@ -142,7 +144,7 @@ function consoleMarkup(page,command=''){
   }
   else if(flight.sensorBand==='Loot')tools=consoleControl('Tractor target','tractorone')+consoleControl('Collect loot','KeyB');
   else tools=(inspection?consoleControl('Scan cargo','KeyO'):consoleControl('Closest enemy','KeyR'))+button('Formation','liveband:Formation');
-  controls='<section class="console-returns"><nav aria-label="Sensor filters">'+filters+'</nav><div class="live-returns" aria-label="Visible contacts"></div>'+
+  controls='<section class="console-returns"><nav aria-label="'+(roster?'Convoy orders':'Sensor filters')+'">'+filters+'</nav><div class="live-returns" aria-label="Visible contacts"></div>'+
    watch+'<div class="return-tools">'+tools+button('Schematic','console:Target')+'</div></section>';
  } else if(page==='Target'){
   const e=target(),visible=sensorVisible(e);

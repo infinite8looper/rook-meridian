@@ -87,33 +87,60 @@ function setupPassage(){
 }
 function borderEntry(){return gridRing([passageRoute,0])}
 function borderBriefingAvailable(){return surveyedBorder()&&p.port==='California Minor'&&passageState().phase==='border'}
-function borderBriefingBody(){
+// Project the actual navigation fixes, including the short dogleg between
+// Copper's landing ring and 42. The circles are relays, diamonds are buoys.
+function borderFlightChart(){
  const moon=laneRoutePort('California Minor'),border=laneRoutePort('San Diego Border Station'),lab=laneRoutePort('Willard Research Station');
- const rings=borderEntry().gridRings.map(getE),convoy=passageMark(0);
- const xy=e=>[64+(e.pos[0]-border.pos[0])*.0059,48+(e.pos[2]-moon.pos[2])*.0059];
- const poly=es=>es.map(e=>xy(e).join(',')).join(' ');
- const dot=(e,r=3)=>{const [x,y]=xy(e);return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>'};
- const label=(e,text,dx,dy,anchor='start')=>{const [x,y]=xy(e);return '<text x="'+(x+dx)+'" y="'+(y+dy)+'" text-anchor="'+anchor+'">'+esc(text)+'</text>'};
- const buoys=passageSurvey.map((_,i)=>passageMark(i));
- const line='<polyline fill="none" stroke="#8fe1d6" stroke-width="2" points="'+poly([moon,...rings,border])+'"/>';
- const freight='<polyline fill="none" stroke="#edb76d" stroke-dasharray="6 4" stroke-width="2" points="'+poly([border,...buoys,lab])+'"/>';
- const plot='<svg viewBox="0 0 500 266" role="img" aria-label="Trade lane from Copper Reach to border control, then the freight route to Pale Reach">'+
-  line+freight+'<g fill="#0b202a" stroke="#8fe1d6" stroke-width="2">'+rings.map(e=>dot(e)).join('')+'</g>'+
-  '<g fill="#8fe1d6">'+dot(moon,6)+dot(border,6)+'</g><g fill="#edb76d">'+buoys.map(e=>dot(e,e===convoy?6:3)).join('')+dot(lab,6)+'</g>'+
-  '<g fill="#ecf6f6" stroke="#091c26" stroke-width="4" paint-order="stroke" font-size="17" font-weight="600">'+
-  label(moon,DisplayNames.text(moon.name),0,-21,'end')+label(border,DisplayNames.text(border.name),-44,-49)+
-  label(lab,DisplayNames.text(lab.name),22,54,'middle')+label(convoy,'Meet Alder',-38,62)+
-  '<g fill="#8fe1d6">'+label(rings[0],'42',-5,35)+label(rings.at(-1),'51',-5,-17,'end')+'</g></g></svg>';
+ const rings=borderEntry().gridRings.map(getE),buoys=passageSurvey.map((_,i)=>passageMark(i));
+ const xy=e=>[64+(e.pos[0]-border.pos[0])*.0059,52+(e.pos[2]-moon.pos[2])*.0059].map(Math.round);
+ const pin=(e,shape)=>'<g transform="translate('+xy(e)+')">'+shape+'</g>';
+ const label=(e,text,x,y,anchor='start')=>pin(e,'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+esc(text)+'</text>');
+ const leg=(nodes,ink)=>{
+  const path='<polyline points="'+nodes.map(xy).join(' ')+'"/>';
+  return '<g fill="none" stroke="'+ink+'"><g stroke-width="8" opacity=".13">'+path+'</g><g stroke-width="2">'+path+'</g></g>';
+ };
+ const arrow=(a,b,ink)=>{
+  const [x,y]=xy(a),[u,v]=xy(b);
+  return '<path transform="translate('+[(x+u)/2,(y+v)/2]+') rotate('+Math.atan2(v-y,u-x)*180/Math.PI+')" d="M-6 -6 6 0-6 6-3 0Z" fill="'+ink+'"/>';
+ };
+ const station='<path d="M-7-4 0-8 7-4V4L0 8-7 4Z" fill="#142936" stroke="#f7ffff" stroke-width="2"/><circle r="3" fill="#f7ffff"/>';
+ const mint='#87eedc',gold='#ffbc67';
+ return '<svg viewBox="0 0 500 270" role="img" aria-label="Dock at ring 42 on departure from Copper Reach. Leave at 51 near Glass Reach, meet Alder and escort both ships to Pale Reach.">'+
+  '<g fill="none" stroke="#86c4d6" opacity=".17">'+[48,100,152,204,256,308,360].map(r=>pin(lab,'<circle r="'+r+'"/>')).join('')+'</g>'+
+  leg([moon,...rings,border],mint)+leg([border,...buoys,lab],gold)+
+  '<g stroke="'+mint+'" fill="#0a2331" stroke-width="2">'+rings.map((e,i)=>pin(e,'<circle r="'+(i===0||i===rings.length-1?6:3.5)+'"/>')).join('')+'</g>'+
+  arrow(rings[2],rings[3],mint)+arrow(rings[6],rings[7],mint)+
+  '<g fill="'+gold+'">'+buoys.map(e=>pin(e,'<path d="M0-5 5 0 0 5-5 0Z"/>')).join('')+'</g>'+
+  arrow(buoys[0],buoys[1],gold)+arrow(buoys[3],buoys[4],gold)+arrow(buoys.at(-1),lab,gold)+
+  pin(moon,'<circle r="7" fill="url(#copper-globe)"/><ellipse transform="rotate(-24)" rx="12" ry="3" stroke="#bcdaef" fill="none"/>')+
+  '<defs><radialGradient id="copper-globe" cx=".25" cy=".2" r=".8"><stop stop-color="white"/><stop offset=".5" stop-color="#7ac7f0"/><stop offset="1" stop-color="#27558b"/></radialGradient></defs>'+
+  pin(lab,station)+pin(border,station)+pin(buoys[0],'<circle r="11" fill="none" stroke="'+gold+'" stroke-width="1.5"/>')+
+  pin(rings[0],'<circle class="convoy-ping" r="13" fill="none" stroke="'+mint+'" stroke-width="2"/>')+
+  '<g fill="#eefaff" stroke="#0a1d28" stroke-width="4" paint-order="stroke" font-size="19" font-weight="600">'+
+  label(moon,DisplayNames.text(moon.name),-32,-29,'end')+label(border,DisplayNames.text(border.name),-43,-58)+
+  label(lab,DisplayNames.text(lab.name),105,64,'end')+
+  '<g fill="'+gold+'">'+label(buoys[0],'Alder',-2,41,'middle')+'</g>'+
+  '<g fill="'+mint+'">'+label(rings[0],'42',-18,53,'middle')+label(rings.at(-1),'51',-35,-21,'middle')+'</g></g>'+
+  '<g fill="none" stroke="#beecfa" opacity=".65">'+
+  pin(rings[0],'<path d="M-4 13-16 34"/>')+pin(rings.at(-1),'<path d="M-7-4-26-17"/>')+
+  pin(border,'<path d="M0-12V-47"/>')+pin(buoys[0],'<path d="M0 13V22"/>')+
+  pin(lab,'<path d="M0 12V42"/>')+'</g></svg>';
+}
+function borderBriefingBody(){
  const fitted=(p.mounts||[p.gun]).filter(Number.isInteger).length,capacity=ship().mounts;
- const prep='<p><b>'+fitted+' of '+capacity+' gun mounts fitted</b> · '+(fitted<capacity?
-  'Expect raiders. In Equipment, choose a gun → Buy to locker → Add to bank. Launch again to return here.':
-  'Expect raiders. Check your shield batteries and nanobots before launch.')+'</p>';
- const plate=foundryLarchLoss()?'<p>Yard transfer · The new Larch carries plate S42. Iona came over from second watch on the Alder. The yard gave her the old call sign. She asked for the old switch as well.</p>':'';
- return '<article class="leftcard section border-brief sable-plan"><div><span class="eyebrow">Concord Security · Flight plan</span><h2>Research convoy</h2>'+plot+'</div>'+
-  '<div class="border-orders">'+plate+
-  '<p><b>Lane 42 → 51</b> · Dock with ring 42 within 290 seconds of launch. Stay coupled to ring 51 and wait for border control.</p>'+
-  '<p><b>Meet Alder</b> · Once cleared, you have 290 seconds to get within 2.5 km. Nav → Convoy roster → Alder → Form up. Escort both ships to Pale Reach.</p>'+
-  '<p><b>Optional evidence</b> · Scan Iona’s cargo within 700&nbsp;m. Under attack, select a carrier on the roster and call for cover.</p>'+prep+'</div>'+
+ const plate=foundryLarchLoss()?'<details class="convoy-transfer"><summary>Yard transfer · S42</summary>The new Larch carries plate S42. Iona came over from second watch on the Alder. The yard gave her the old call sign. She asked for the old switch as well.</details>':'';
+ const seconds=passageClearanceSeconds;
+ const clock='<time datetime="PT'+seconds+'S" title="'+seconds+' seconds">'+Math.floor(seconds/60)+'m '+seconds%60+'s</time>';
+ const order=(name,action,deadline='')=>'<li><strong>'+name+deadline+'</strong>'+action+'</li>';
+ return '<article class="leftcard section border-brief sable-plan convoy-brief">'+
+  '<div class="convoy-chart"><span class="eyebrow">Concord Security · Flight plan</span><h2>Research convoy</h2>'+
+  borderFlightChart()+'<p>Escort Alder and Iona to Pale Reach.<span> Kade needs a witness for Ashby’s shipment.</span></p>'+plate+'</div>'+
+  '<ol class="convoy-orders">'+
+  order('After launch','Select <b>Enter ring 42</b> in Orders or use <b>Dock</b>. Ride to 51 and wait.',clock)+
+  order('After clearance','Choose <b>Go to Alder</b>. Inside 2.5 km, choose <b>Form up with Alder</b>.',clock)+
+  order('Optional evidence','Scan Iona’s cargo within 700 m. For cover, use the <b>Convoy roster</b>.')+
+  order(fitted+' of '+capacity+' gun mounts fitted',fitted<capacity?'Raiders likely. Equipment → gun → Buy to locker → Add to bank. Launch to return.':'Expect raiders. Check shield batteries and nanobots before launch.')+
+  '</ol>'+
   '<div class="actions">'+button('Continue to launch','borderlaunch','act primary')+button('Equipment','dock:outfit','act')+button('Return to concourse','dock:concourse','smallBtn')+'</div></article>';
 }
 function borderLaneHold(e){
@@ -184,6 +211,34 @@ function passageTarget(){
  if(s.phase==='fight')return world.find(e=>e.passageFoe&&!e.dead)||lead;
  if(s.stationOrders&&s.approachCall)return laneRoutePort('Willard Research Station');
  return lead;
+}
+// Use the clearance clock, not wall time. The center radio key and the
+// live roster have to agree with the missed-slot check, including on reload.
+const passageClearanceSeconds=290;
+function passageClock(s){return Math.max(0,Math.ceil(passageClearanceSeconds-s.age))}
+function resumePassageWatch(){
+ if(!surveyedBorder()||!passageWatch())return false;
+ // The chapter's generic heading still tells the pilot to enter the lane.
+ // On the far side, let the first live frame deliver Kade's existing cue.
+ const s=passageState();
+ if(s.phase==='meet'&&!s.reminded&&!s.calls.length&&!s.delay&&s.age<30){
+  s.reminded=true;
+  passageCall('find');
+ }
+ return true;
+}
+function passageRosterStatus(s){
+ const lead=passageShip('lead'),wing=passageShip('wing');
+ if(!lead)return 'Alder offline';
+ if(s.phase==='meet')return 'Reach Alder · 2.5 km · '+passageClock(s)+' s left';
+ if(s.outside)return 'Return to Alder · within '+(s.phase==='fight'?'1.5':'1.2')+' km';
+ if(s.phase==='fight')return s.convoyOrders?'Select a carrier to direct cover':'Defend the carriers';
+ if(s.phase==='hold')return 'Wait for the freight collars';
+ if(s.approachCall)return 'Request a Pale Reach berth';
+ if(!wing)return 'Iona lost · Escort Alder';
+ if(!p.passageScanned)return inInspectionRange(wing)?'Optional · Scan Iona’s manifest':'Optional scan · Close to 700 m';
+ const artifacts=wing.scanReport?.cargo?.Artifacts??wing.cargo?.Artifacts;
+ return artifacts?'Iona · '+artifacts+' artifacts on file':'Iona · Manifest filed';
 }
 function passageScanCandidate(){
  if(mode!=='flight'||!step()?.barrera||p.passageScanned||flight.sequence||transit||warp)return null;
@@ -299,6 +354,7 @@ function passageHelmControl(){
   return order(marked,'dock','F3','Enter '+ring,ring);
  }
  const lead=passageShip('lead'),wing=passageShip('wing');
+ if(s.phase==='meet'&&flight.autoMode==='formation'&&flight.auto===lead?.id)return;
  if(s.phase==='meet'&&marked===lead)return order(lead,'goto','F2','Go to Alder','Alder');
  if(s.phase==='fight'&&!s.outside){
   if(marked?.passageFoe&&!marked.dead&&!selected?.passageFoe)return cue(marked,'KeyN','Select attacker');
@@ -318,11 +374,11 @@ function passageOrders(){
   if(transit?.lane)return ['Ride to ring 51.','Stay coupled · wait for border control.'];
   const ring=passageTarget(),coupling=flight.autoMode==='dock'&&flight.auto===ring.id;
   return [(s.boarded?'Rejoin the lane at ring ':'Enter the border lane at ring ')+(42+ring.gridIndex)+'.',
-   (coupling?'Docking autopilot engaged':'Nav → Objective (N) → Dock (F3)')+(s.boarded?' · bound for 51':' · '+Math.max(0,Math.ceil(290-s.age))+' s clearance')];
+   (coupling?'Docking autopilot engaged':'Nav → Objective (N) → Dock (F3)')+(s.boarded?' · bound for 51':' · '+passageClock(s)+' s clearance')];
  }
  if(s.phase==='clearance')return ['Monitor the border-control channel.','Await the convoy transponders.'];
  if(s.phase==='border')return ['Fly with Kade to the border station.','F3 couples to the marked trade lane.'];
- if(s.phase==='meet')return ['Rendezvous with the two research carriers.',surveyedBorder()?'Alder · Objective (N) → Go To (F2) · within 2.5 km · '+Math.max(0,Math.ceil(290-s.age))+' s remaining':'Engage Go To on the transport leader.'];
+ if(s.phase==='meet')return ['Rendezvous with the two research carriers.',surveyedBorder()?'Alder · Objective (N) → Go To (F2) · within 2.5 km · '+passageClock(s)+' s remaining':'Engage Go To on the transport leader.'];
  if(s.convoyOrders&&s.outside&&lead)return ['Return to Alder’s escort radius.',(dist(flight.pos,lead.pos)/1000).toFixed(1)+' km · limit '+(s.phase==='fight'?'1.5':'1.2')+' km · '+passageJoinOrder(lead,wing)];
  if(s.phase==='fight'&&lead){
   const marked=getE(objectiveId),victim=marked?.passageFoe&&passageOpponent(marked);
@@ -766,7 +822,7 @@ function missedPassageSlot(meeting){
  say(barreraRadio[meeting?'missed':'expired'][1],'Kade',3);notify('Escort slot expired · retry from the Copper Reach launch pad',5500);save();
 }
 function passageReminders(s,meeting){
- if(s.age>=290){missedPassageSlot(meeting);return}
+ if(s.age>=passageClearanceSeconds){missedPassageSlot(meeting);return}
  if(s.age>=30&&!s.reminded){s.reminded=true;passageCall(meeting?'find':'remind')}
  if(s.age>=60*(1+(s.hurryCount||0))){s.hurryCount=(s.hurryCount||0)+1;passageCall(meeting?'waiting':'hurry')}
 }

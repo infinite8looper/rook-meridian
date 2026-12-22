@@ -317,7 +317,14 @@ class SpaceRenderer{
     float density=smoothstep(.014,.22,dot(color,vec3(.23,.59,.18)));
     return color*(1.+(filaments-.5)*1.9*density*interstellarMix);
   }
+  uniform vec3 surfaceUp;
   vec3 cloudLight(sampler2D atlas, vec3 dir, vec3 observer, vec3 tint,float sight){
+    if(dot(surfaceUp,surfaceUp)>.5){
+      float height=max(0.,dot(dir,surfaceUp));
+      float falloff=exp(-3.35*height);
+      float sun=pow(max(0.,dot(dir,normalize(vec3(-.52,.68,-.49)))),12.);
+      return mix(vec3(.18,.34,.51),tint,falloff)+vec3(.26,.19,.09)*sun;
+    }
     if(sheetEye.w>0.)return tint*(.84+.12*dir.y);
     vec3 q=normalize(dir+sin(observer*.00028)*.14);
     vec2 uv=vec2(.5+atan(q.x,q.z)/6.283185,.5-asin(clamp(q.y,-1.,1.))/3.14159);
@@ -563,6 +570,17 @@ class SpaceRenderer{
   uniform vec3 scale;
   uniform vec2 caseFinish;
   uniform vec4 blastLight;
+  uniform float siteShadow;
+  float siteShade(vec3 point){
+    vec2 uv=.5+(point.xy-point.z*vec2(.31,1.))/512.;
+    vec2 edge=abs(uv-.5);
+    float fade=1.-smoothstep(.46,.495,max(edge.x,edge.y));
+    vec2 dx=vec2(.0006,0.),dy=dx.yx;
+    float z=(point.z*2.+129.)/255.;
+    vec4 top=vec4(texture2D(surfaceAtlas,uv+dx).r,texture2D(surfaceAtlas,uv-dx).r,
+                  texture2D(surfaceAtlas,uv+dy).r,texture2D(surfaceAtlas,uv-dy).r);
+    return fade*dot(smoothstep(vec4(.001),vec4(.009),top-z),vec4(.25));
+  }
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,sleeveJoint;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault;
@@ -2163,6 +2181,28 @@ class SpaceRenderer{
      vec3 opening=abs(roomLight)>1.5?vec3(.24,.30,.35):vec3(.013,.024,.041);
      env=mix(opening,pow(room.rgb,vec3(2.2)),room.a);
     }
+    if(siteShadow>0.){
+     if(mode==3){
+      vec2 shelf=loc.xy;
+      if(abs(em-.19)<.002){
+       // Two advected scales travelling down the angled melt channel.
+       vec2 flow=vec2(.046,-.031)*siteShadow;
+       vec3 ripple=texture2D(tex,fract(.047*shelf-flow)).rgb;
+       float wave=texture2D(tex,fract(.081*shelf-flow*2.24+ripple.r*.067)).g;
+       n2=normalize(nn+orient*vec3((wave-.58)*.6,(ripple.g-.56)*.58,0.));
+       albedo*=.47+.87*wave;
+       rough=.19;
+      }else{
+       vec3 vein=detail(loc*.014+mat*.016,normalize(localN));
+       albedo*=.25+vein.r*1.07;
+       n2=normalize(n2+orient*vec3(vein.r-.55,mat.g-.55,0.)*.3);
+      }
+     }
+     float shade=siteShade(loc);
+     albedo*=mix(vec3(1.),vec3(.18,.25,.35),shade);
+     ao*=1.-shade*.33;
+     rough=mix(rough,.86,shade);
+    }
     float nl=max(dot(n2,light),0.),nv=max(dot(n2,view),.001),nh=max(dot(n2,normalize(light+view)),0.),vh=max(dot(view,normalize(light+view)),0.);
     float metal=caseMetal,a=rough*rough,a2=a*a,den=nh*nh*(a2-1.)+1.,D=a2/(3.14159*den*den),k=(rough+1.)*(rough+1.)/8.;
     float G=(nv/(nv*(1.-k)+k))*(nl/(nl*(1.-k)+k));vec3 f0=mix(vec3(.04),albedo,metal),F=f0+(1.-f0)*pow(1.-vh,5.);
@@ -2687,7 +2727,7 @@ class SpaceRenderer{
   return bindings.get(name);
  }
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
- use(p){let gl=this.gl;for(let i=0;i<8;i++)gl.disableVertexAttribArray(i);this.speechInputs=this.panelActive=false;gl.useProgram(p);if(p===this.sky||p===this.geo)bindShelfWeather(this,p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
+ use(p){let gl=this.gl;for(let i=0;i<8;i++)gl.disableVertexAttribArray(i);this.speechInputs=this.panelActive=false;gl.useProgram(p);if(p===this.sky||p===this.geo)bindShelfWeather(this,p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform3fv(this.loc(p,'surfaceUp'),this.fog?.surfaceUp||[0,0,0]);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){
   const c=this.canvas,dpr=devicePixelRatio||1;
   this.nativePixels=q==='native';
@@ -2897,7 +2937,20 @@ class SpaceRenderer{
    if(this.fog?.density){
     const path=this.fog.sheet?dustColumn(this.fog,camera.basis[2])*.65:(this.fog.skyFogPath||1200);
     const opacity=1-Math.exp(-this.fog.density*path);
-    c.save();c.fillStyle=this.fog.color;c.globalAlpha=opacity*.88*(1-filamentMix);c.fillRect(0,0,w,h);
+    c.save();c.fillStyle=this.fog.color;
+    if(this.fog.surfaceUp){
+     // Screen-space height is affine in the unnormalised camera ray.
+     const [x,y,z]=camera.basis.map(v=>V.dot(v,this.fog.surfaceUp));
+     const dx=2*x*this.lens[0]/w,dy=-2*y*this.lens[1]/h,k=1/Math.max(1e-12,dx*dx+dy*dy);
+     if(Math.abs(z)>.995)c.fillStyle=z>0?'#375d86':this.fog.color;
+     else{
+      const X=w/2-dx*k*z,Y=h/2-dy*k*z;
+      const tint=c.createLinearGradient(X,Y,X+dx*k,Y+dy*k);
+      tint.addColorStop(0,this.fog.color);tint.addColorStop(.3,'#638aa6');tint.addColorStop(1,'#375d86');
+      c.fillStyle=tint;
+     }
+    }
+    c.globalAlpha=opacity*(this.fog.surfaceUp?1:.88)*(1-filamentMix);c.fillRect(0,0,w,h);
     if(filaments&&filamentMix){
      const key=this.fog.color+'/'+!!this.fog.cloudScatter;
      if(this.fogPaint?.key!==key){
@@ -3260,6 +3313,27 @@ class SpaceRenderer{
     gl.uniform1f(this.loc(p,'cloudPhase'),(worldClock*orbital[4])%1);
     gl.uniform1f(this.loc(p,'cloudBlend'),cloudBlend);
     gl.uniform1f(this.loc(p,'cloudCover'),clouds||firstLayers?orbital[3]:0);
+   }
+  }
+  // The two local meshes share a sun-space depth field. Reuse the atlas
+  // unit and leave the texture budget for cockpit glass unchanged.
+  const shadow=obj.m.siteShadow;
+  if(shadow||this.hadSiteShadow){
+   gl.uniform1f(this.loc(p,'siteShadow'),shadow?1+(material?.siteTime||0):0);
+   this.hadSiteShadow=!!shadow;
+   if(shadow){
+    gl.activeTexture(gl.TEXTURE6);
+    this.siteTexture??=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,this.siteTexture);
+    if(this.boundSite!==shadow){
+     const {size,depth}=shadow;
+     const format=gl.R8?gl.RED:gl.LUMINANCE;
+     gl.texImage2D(gl.TEXTURE_2D,0,gl.R8||format,size,size,0,format,gl.UNSIGNED_BYTE,depth);
+     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+     this.boundSite=shadow;
+    }
+    gl.uniform1i(this.loc(p,'surfaceAtlas'),6);
    }
   }
   const atlasPath=firstLayers||obj.m.surfaceAtlas;

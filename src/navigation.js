@@ -41,6 +41,10 @@ function ambient(dt){if(inLairCore()||!localProfile||mode!=='flight'||warp||tran
 // A relay carries its route’s chart name in both directions. Keep the
 // active sight unambiguous when we’re riding the line in reverse.
 function pilotSightName(e){
+ // Ring identifiers belong to the steelwork. The lane leg suffix is
+ // identical at both ends, and a relay can be approached from either side.
+ if(e.kind==='lane'&&p.borderSurvey&&e.laneRoute===passageRoute&&Number.isInteger(e.gridIndex))
+  return 'Ring '+(42+e.gridIndex)+' · Border lane';
  if(e.kind==='salvage'&&p.policeWatch?.order?.tow?.name===e.name)
   return e.amount+' × '+e.good;
  if(e.kind==='lane'&&transit?.lane&&e.id===objectiveId&&e!==transit.e&&
@@ -675,7 +679,13 @@ function fireFrame(){if(renderer?.cam&&renderer?.project)return renderer;const b
 function muzzleWorld(frame,side){return V.add(forwardPoint(4),V.mul(flight.direction[0],side))}
 
 function approachPose(s,q){
- const f=flight,dock=s.kind==='dock',movingTime=s.duration-(s.launchDelay||0)-(s.orbitClimb?.duration||0);
+ const f=flight,dock=s.kind==='dock';
+ if(s.iceLift){
+  const {ringTime,seconds}=s.iceLift,age=q*s.duration;
+  if(dock?age>=ringTime:age<=seconds)return copperLiftPose(s,age);
+  q=clamp((age-(dock?0:seconds))/ringTime,0,1);
+ }
+ const movingTime=(s.iceLift?.ringTime??s.duration)-(s.launchDelay||0)-(s.orbitClimb?.duration||0);
  if(s.orbitClimb){
   const age=q*s.duration;
   if(age>=movingTime){
@@ -779,6 +789,7 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  // Long orbital climbs, shutter movements and mooring transfers already afford
  // enough time for the projector. Keep their surveyed departure timings.
  if(!dock)f.sequence.duration=Math.max(f.sequence.duration,projectorStartupSeconds);
+ if(berth&&hasCopperWorks(port))prepareCopperLift(f.sequence,berth);
  const surfaceLaunch=!dock&&hasCopperfieldLanding(port);
  if(!surfaceLaunch)reserveShutters(port,f.sequence.duration);
  mode='approach';page='';f.auto=null;f.cruise=false;f.charge=0;releaseInputs();

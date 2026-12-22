@@ -55,7 +55,13 @@ function directChartOrder(goal,order){
   if(order==='formation'&&goal.strikeRole==='support')return true;
   if(order==='goto'&&(goal.strikeBearing||goal.strikeRole))return true;
  }
- if(p.mission||transit||flight.sequence||flight.portRequest||goal.dead||goal.docked||goal.mission)return false;
+ if(transit||flight.sequence||flight.portRequest||goal.dead||goal.docked)return false;
+ // The last Copper lane has already released the ship when the pilot
+ // requests this landing. Restore the approach without granting a berth.
+ if(order==='dock'&&goal.kind==='planet'&&p.copperSurvey&&copperJourney()&&
+    step().willardMeeting==='moon'&&p.system===step().system&&goal===obj()&&goal.name===step().targetName)
+  return dockingAllowed(goal);
+ if(p.mission||goal.mission)return false;
  // Surveyed passages keep their approach and door timing in savedHoleDoorStates.
  if(goal.kind==='hole'||goal.kind==='gate'){
   return order==='dock'&&!surveyedBuiltGate(goal)&&!surveyedHolePassage(goal)&&canRouteToBerth(goal);
