@@ -12622,82 +12622,117 @@
     }
     return m;
   }
+  // Grid study in docs/reference/wager. Units are multiples of the clear
+  // scoring radius. Keep the segmented chords clear even on the inside
+  // surface. Both faces are working instruments (the course doubles back).
   function wagerFrame(signal,near){
-    const next=signal==='next',active=signal==='active';
-
-    const m=mesh(),point=(angle,r,z)=>[Math.sin(angle)*r,Math.cos(angle)*r,z];
-    // Each timing sector is a short hollow casting. The illuminated inner lip
-    // runs through it, with a separate braced maintenance walkway on the outside.
-    const sector=(start,end,inner,outer,back,front,color,emission=0)=>{
-      const face=angle=>[point(angle,inner,back),point(angle,outer,back),point(angle,outer,front),point(angle,inner,front)];
-      const a=face(start),b=face(end),center=midway(mean(a),mean(b));
-      join(m,a,b,color,emission);cap(m,a,color,emission,center);cap(m,b,color,emission,center);
-    };
-    const colors=['#75736a','#9c9989','#726958','#918578','#9c6d40','#686c69'];
-    for(let i=0;i<48;i++){
-      const a=TAU*i/48,b=TAU*(i+1)/48,mid=(a+b)/2;
-      sector(a,b,1.005,1.074,-.033,.033,'#3e3a35');
-      sector(a+.0015,b-.0015,1.044,1.093,-.041,.041,colors[(i*7+Math.floor(i/4))%colors.length]);
-      // Continuous amber on the live frame, dashed blue bars on the bend ahead.
-      const preview=next&&i%6<3;
-      const hot=active||preview;
-      sector(a+.004,b-.004,1.008,hot?1.062:1.035,-.044,.044,
-        active?'#f86a0a':preview?'#46c9ff':next?'#456578':'#d08336',hot?.96:.65);
-      sector(a+.007,b-.007,1.007,1.011,-.022,.022,preview?'#89f5ff':'#ffab49',.88);
-      if(hot){
-        sector(a+.006,b-.006,1.026,1.046,-.045,.045,active?'#ffcc62':'#b1faff',1);
-      }
-      if(near){
-        // Raised end plates shield the paired bus bars. Use short spans
-        // and leave slots between the casings for the truss to show through.
-        sector(a+.003,b-.003,1.063,1.077,-.048,.048,'#60391e',active?.31:.06);
-        sector(a+.006,b-.006,1.065,1.069,-.049,.049,'#f6bd79',active?.56:.16);
-        sector(a+.008,b-.008,1.081,1.103,-.046,.046,colors[(i*5+3)%6],.16);
-        sector(a-.006,a+.006,1.012,1.106,-.051,.051,'#393634',.1);
-        sector(a-.002,a+.002,1.022,1.087,-.052,.052,'#aa794b',.16);
-        if(hot){
-          sector(a+.006,b-.006,1.034,1.038,-.046,.046,active?'#c75111':'#2794c7',.86);
-          sector(a+.006,b-.006,1.016,1.019,-.046,.046,active?'#ffdf83':'#91faff',.96);
-        }
-        for(const side of [-1,1]){
-          const z=.048*side;
-          tube(m,point(a,1.118,z),point(mid,1.099,z),.003,.003,'#ceaa87',4,.14);
-          tube(m,point(a,1.118,z),point(a,1.086,z),.004,.004,'#ab9d82',5,.12);
-          tube(m,point(a,1.118,z),point(b,1.118,z),.002,.002,'#a99481',4,.15);
-          for(const t of [a+.015,b-.015]){
-            tube(m,point(t,1.092,z*.94),point(t,1.092,z*1.05),.004,.003,'#e4d5b9',5,.26);
-          }
-        }
-        if(i%3===1){
-          sector(mid-.026,mid+.026,1.079,1.127,-.053,.053,'#524f48',.09);
-          sector(mid-.019,mid+.019,1.085,1.121,-.056,.056,'#9d8771',.15);
-          for(let j=-2;j<=2;j++){
-            const v=mid+j*.007;
-            sector(v-.002,v+.002,1.096,1.116,-.057,.057,'#332c28');
-          }
-          sector(mid-.013,mid+.013,1.087,1.092,-.057,.057,preview?'#84dfff':'#ff9932',hot?.97:.45);
-        }
-      }
-      tube(m,point(a,1.129,-.046),point(b,1.129,-.046),.0035,.0035,'#b4a28a',5);
-      tube(m,point(a,1.09,-.031),point(b,1.129,-.046),.0045,.0045,'#786452',4);
-      tube(m,point(a,1.129,-.046),point(mid,1.092,.035),.005,.005,'#837361',4);
-      if(i%3===0){
-        sector(a-.005,a+.005,1.031,1.119,-.05,.05,'#4a4d4c');
-        sector(a-.002,a+.002,1.106,1.12,-.052,.052,'#c9a173');
+    const m=mesh(),fine=near===true,distant=near==='far';
+    const active=signal==='active',next=signal==='next',rnd=grow(31997);
+    const point=(a,r,z)=>[Math.sin(a)*r,Math.cos(a)*r,z];
+    const black='#191c20',iron='#353438',brass='#9c784e',silver='#b4a998';
+    const panel=['#928b7c','#908375','#aa9d8c','#636463','#746458','#886742'];
+    function casting(a,b,r,R,z,Z,c,e=0){
+      const at=t=>[point(t,r,z),point(t,R,z),point(t,R,Z),point(t,r,Z)];
+      const l=at(a),h=at(b),center=midway(mean(l),mean(h));
+      join(m,l,h,c,e);cap(m,l,c,e,center);cap(m,h,c,e,center);
+    }
+    function strip(a,b,r,R,z,c,e=0){
+      for(const side of [-1,1]){
+        const p=point(a,r,z*side);
+        quad(m,p,point(b,r,z*side),point(b,R,z*side),point(a,R,z*side),c,e,[p[0],p[1],0]);
       }
     }
-    // Eight timing heads ride on the outer rail. Leads return to the armored
-    // casing on either side of each lens, leaving the scoring aperture clear.
-    for(let i=0;i<8;i++){
-      const a=TAU*i/8;
-      sector(a-.024,a+.024,1.075,1.16,-.054,.054,'#494b49');
-      sector(a-.017,a+.017,1.13,1.166,-.059,.059,'#a4835e');
-      tube(m,point(a,1.121,-.076),point(a,1.121,.076),.016,.016,'#514d43',8);
+    function strut(a,r,z,b,R,Z,w,c,n=4,e=0){tube(m,point(a,r,z),point(b,R,Z),w,w,c,n,e)}
+    for(let i=0;i<48;i++){
+      const a=TAU*i/48,b=TAU*(i+1)/48,mid=(a+b)/2;
+      const blue=next&&i%6<3,hot=active||blue;
+      const glass=active?'#ff821b':blue?'#43bfff':next?'#244564':'#925328';
+      const core=active?'#ffcd69':blue?'#c3faff':glass;
+      const plate=panel[Math.floor(rnd()*panel.length)];
+      const covered=i%7!==2&&i%7!==3;
+      if(distant){
+        strip(a,b,1.006,1.237,.043,covered?iron:black);
+        strip(a+.004,b-.004,1.009,1.077,.052,hot?core:glass,hot?.99:.22);
+        const l=point(a,1.005,-.05),h=point(b,1.005,-.05);
+        quad(m,l,h,point(b,1.005,.05),point(a,1.005,.05),glass,hot?.94:.24,point(mid,1.06,0));
+        continue;
+      }
+      // Armoured raceway with two independent banks of lamps. Dark
+      // vertical baffles divide the chambers. Keep the bore lit on edge.
+      casting(a,b,1.005,1.097,-.048,.048,iron);
+      casting(a+.003,b-.003,1.004,1.012,-.033,.033,glass,hot?.88:.16);
+      strip(a+.004,b-.004,1.012,1.072,.049,black);
+      for(const r of [1.014,1.046]){
+        strip(a+.005,b-.005,r,r+.024,.050,glass,hot?.94:.22);
+        if(hot)strip(a+.007,b-.007,r+.006,r+.015,.051,core,1);
+      }
+      casting(a-.004,a+.004,1.009,1.103,-.06,.06,black);
+      casting(a,b,1.078,1.088,-.055,.055,brass);
+      // Open radial girders and lower spine, alternating with removable
+      // covers. The rails have real depth in profile as the pilot passes.
+      casting(a,b,1.202,1.225,-.038,.038,iron);
+      casting(a-.006,a+.006,1.094,1.231,-.047,.047,black);
+      if(covered){
+        casting(a+.003,b-.003,1.102,1.211,-.047,.047,plate);
+        strip(a+.005,b-.005,1.106,1.114,.048,'#564943');
+      }else{
+        for(const side of [-1,1]){
+          strut(a,1.2,side*.036,mid,1.098,side*.036,.009,'#81786a');
+          strut(mid,1.098,side*.036,b,1.2,side*.036,.009,'#615e54');
+        }
+      }
+      if(!fine)continue;
+      casting(a,b,1.073,1.076,-.059,.059,black);
+      casting(a,b,1.008,1.011,-.055,.055,silver);
+      strip(a-.002,a+.002,1.01,1.084,.061,brass);
+      strip(a+.003,b-.003,1.098,1.102,.049,silver);
       for(const side of [-1,1]){
-        const z=side*.077;
-        tube(m,point(a,1.121,z),point(a,1.121,z+side*.003),.011,.009,'#ffe2a3',8,.9);
-        tube(m,point(a+.011,1.135,z*.74),point(a+.055,1.083,z*.53),.004,.004,'#a98760',5);
-        sector(a-.039,a-.031,1.056,1.092,z*.55,z*.62,'#caa66b');
+        const z=side*.047;
+        strut(a,1.244,z,b,1.244,z,.0038,brass);
+        strut(a,1.219,z,a,1.244,z,.0048,silver);
+        strut(a,1.232,z*.14,mid,1.252,z*.32,.0045,black);
+        strut(mid,1.252,z*.32,b,1.232,z*.14,.0045,black);
+        strut(a,1.091,z,b,1.091,z,.0045,brass);
+      }
+      if(covered){
+        for(const t of [a+.011,b-.011])for(const r of [1.125,1.19]){
+          strip(t-.004,t+.004,r-.005,r+.005,.0483,black);
+          strip(t-.002,t+.002,r-.002,r+.002,.0486,silver);
+        }
+        if(i%4===0){
+          strip(mid-.032,mid+.032,1.123,1.175,.049,'#504338');
+          for(let j=0;j<6;j++)strip(mid-.028,mid+.028,1.128+.008*j,1.132+.008*j,.050,black);
+        }
+      }
+      if(i%3===1){
+        casting(mid-.023,mid+.023,1.181,1.248,-.065,.065,black);
+        strip(mid-.019,mid+.019,1.184,1.232,.067,plate);
+        strip(mid-.013,mid+.013,1.194,1.21,.068,glass,hot?1:.28);
+      }
+    }
+    if(!distant)for(let i=0;i<8;i++){
+      const a=i*TAU/8;
+      casting(a-.039,a+.039,1.133,1.289,-.074,.074,black);
+      strip(a-.033,a+.033,1.153,1.277,.075,'#766451');
+      strip(a-.03,a+.03,1.19,1.254,.076,iron);
+      for(let j=-1;j<=1;j++){
+        const t=a+j*.016;
+        strip(t-.005,t+.005,1.211,1.236,.077,next?'#53caff':'#ff961e',active||next?.99:.38);
+      }
+      // Two aerials and a return lead share the same weatherproof foot.
+      strut(a+.022,1.27,0,a+.022,1.387,0,.006,silver);
+      strut(a-.021,1.27,0,a-.021,1.342,0,.0035,iron);
+      strut(a+.022,1.379,0,a+.022,1.393,0,.008,'#ff5d1c',6,.98);
+      if(fine){
+        casting(a+.008,a+.036,1.285,1.315,-.028,.028,brass);
+        casting(a-.064,a-.035,1.173,1.254,-.055,.055,iron);
+        for(const side of [-1,1]){
+          const z=side*.066;
+          strut(a-.03,1.237,z,a-.08,1.277,z,.005,black);
+          strut(a-.08,1.277,z,a-.14,1.222,z,.005,black);
+          strut(a+.015,1.282,side*.01,a+.022,1.37,0,.0025,brass);
+          strut(a-.02,1.167,z,a-.02,1.167,side*.081,.009,silver,8);
+        }
       }
     }
     return m;

@@ -1216,18 +1216,38 @@ function projectorScalePoint(side,i,aft,tick=0){
 function projectorRaces(optics,aft,w,h){
  const [sx,sy]=renderer.lens,side=aft?-1:1;
  const inner=new Path2D(),outer=new Path2D(),ticks=new Path2D(),studs=new Path2D();
- const points=[],labels=[],sparks=[],tiny=h<510;
+ const points=[],labels=[],sparks=[],bands=[],tiny=h<510;
+ const reference=new Path2D(),vernier=new Path2D(),amber=new Path2D();
  const project=(x,y)=>optics.field(V.mul(V.unit([side*x*sx,y*sy,side]),projectorRadius));
  const wing=(s,y,t=0)=>project(s*(.608*Math.sqrt(1-1.4*y*y)-t),y);
- const edge=(s,t,gap=0)=>project(s*(1.035-gap)*Math.cos(t),1.43*Math.sin(t));
+ const edge=(s,t,gap=0)=>project(s*(.984-gap)*Math.cos(t),1.43*Math.sin(t));
  const trace=(path,q,move)=>{if(q)path[move?'moveTo':'lineTo'](...q)};
  const below=tiny?.22:.32,above=.505;
  for(const sign of [-1,1]){
+  const cells=[];
   for(let j=-48;j<=48;j++){
    const y=j*(j<0?below:above)/48,t=j*.0145;
    trace(inner,wing(sign,y),j===-48);trace(outer,edge(sign,t),j===-48);
-   if(!(j%4)){trace(studs,edge(sign,t),true);trace(studs,edge(sign,t,.012),false)}
+
+   trace(reference,edge(sign,t,.024),j===-48);
+   const path=j%8?studs:amber;
+   trace(path,edge(sign,t),true);trace(path,edge(sign,t,j%4?.008:j%8?.015:.029),false);
+   if(!tiny){
+    trace(vernier,edge(sign,t+.00725),true);trace(vernier,edge(sign,t+.00725,.005),false);
+   }
   }
+  for(let j=-48;j<=48;j++)trace(reference,wing(sign,j*(j<0?below:above)/48,-.012),j===-48);
+  // Store lens-space traces with the rest of the optical assembly. Only
+  // the number of lit segments changes as the drive spools up.
+  const count=tiny?20:40;
+  for(let j=0;j<=count;j++){
+   const y=-below+(above+below)*j/count;
+   cells.push(wing(sign,y,-.024));
+   if(!(j%5)){
+    trace(amber,wing(sign,y,-.034),true);trace(amber,wing(sign,y,-.044),false);
+   }
+  }
+  bands.push(cells);
   for(let degrees=-Math.floor(Math.atan(below*sy)*180/Math.PI);degrees<=Math.floor(Math.atan(above*sy)*180/Math.PI);degrees++){
    const y=Math.tan(degrees*Math.PI/180)/sy,major=degrees%5===0;
    const q=wing(sign,y),end=wing(sign,y,major?.022:.009);
@@ -1249,12 +1269,17 @@ function projectorRaces(optics,aft,w,h){
  }
  const top=optics.field(projectorScalePoint(1,75,aft));
  if(top)points.push({q:top,diamond:true});
- return {inner,outer,ticks,studs,points,labels,sparks};
+ return {inner,outer,ticks,studs,points,labels,sparks,reference,vernier,amber,bands};
+}
+function projectorDriveLevels(){
+ const speed=pilotSpeedReading();
+ const limit=foundersSpeedLimit()?300:565*(1+p.up.drive*.06);
+ return [clamp(speed/limit,-1,1),flight.engineKill?0:clamp(flight.throttle,0,1)];
 }
 function lightProjectorRaces(g,races,w,h,factor,boot,motion){
  const fine=boot?.minor??1,power=smoothStep(clamp((fine-.54)/.46,0,1));
  if(!power||w<h)return;
- const {inner,outer,ticks,studs,points,labels,sparks}=races;
+ const {inner,outer,ticks,studs,points,labels,sparks,reference,vernier,amber,bands}=races;
  const scale=clamp(h/850,.64,1.2),size=1/factor;
  g.save();g.scale(Math.round(w*factor)/w,Math.round(h*factor)/h);
  const stroke=(path,width,ink,alpha)=>{
@@ -1267,9 +1292,29 @@ function lightProjectorRaces(g,races,w,h,factor,boot,motion){
   g.save();g.translate(w/2,h/2);g.scale(1+sign*.005,1+sign*.006);g.translate(-w/2,-h/2);
   stroke(outer,1.6,sign===1?'#ffac52':'#1d8bff',.55);g.restore();
  }
- stroke(outer,1.5,'#b2edff',.8);stroke(studs,1.25,'#d6f9ff',.7);
+ stroke(outer,1.5,'#b2edff',.98);stroke(studs,1.25,'#d6f9ff',.88);
+ stroke(vernier,.88,'#9ce4ff',.76);stroke(reference,1,'#99dfff',.84);
+ stroke(amber,4,'#ff9200',.24);stroke(amber,1.68,'#ffcf72',.98);
  stroke(inner,4,'#042441',.49);stroke(inner,8,'#0b87ec',.13);
- stroke(inner,1.25,'#69d5ff',.93);stroke(ticks,1.2,'#a8eaff',.89);
+ stroke(inner,1.42,'#a4eaff',.98);stroke(ticks,1.2,'#c0f3ff',.96);
+ const levels=projectorDriveLevels();
+ for(const [side,trace] of bands.entries()){
+  const level=levels[side],lit=Math.abs(level)*(trace.length-1)*(boot?.labels??1);
+  const rail=new Path2D(),charge=new Path2D();
+  for(let i=0;i<trace.length-1;i++){
+   const a=trace[i],b=trace[i+1];
+   if(!a||!b)continue;
+   rail.moveTo(...a);rail.lineTo(...b);
+   const portion=Math.min(.87,lit-i);
+   if(portion>0){
+    charge.moveTo(...a);charge.lineTo(a[0]+portion*(b[0]-a[0]),a[1]+portion*(b[1]-a[1]));
+   }
+  }
+  const thick=clamp(w*.0045,2.5,7)*factor;
+  stroke(rail,thick+1,'#07243d',.56);
+  stroke(charge,thick+5,level<0?'#ff8030':'#00caff',.22);
+  stroke(charge,thick,level<0?'#ffb262':'#45edff',.97);
+ }
  const lit=(x,y,rad,alpha)=>{
   const pool=g.createRadialGradient(x,y,0,x,y,rad);
   pool.addColorStop(0,'#e4fbff');pool.addColorStop(.075,'#8ae6ff');
@@ -1854,11 +1899,11 @@ function drawCockpitProjector(w,h,frame,layout=false){
  }
  const striking=boot&&motion?
    smoothStep(clamp(boot.focus*3,0,1))*(1-smoothStep(boot.minor)):0;
- field.lineWidth=(1.25+.5*striking)/factor;field.strokeStyle='rgba(123,209,229,'+(.34+.43*striking)+')';
+ field.lineWidth=(1.25+.5*striking)/factor;field.strokeStyle='rgba(123,209,229,'+(.21+.52*striking)+')';
  field.stroke(projectorField.spines);
- field.lineWidth=1.05/factor;field.strokeStyle='rgba(196,236,246,.36)';field.setLineDash([4/factor,16/factor]);
+ field.lineWidth=1.28/factor;field.lineCap='round';field.strokeStyle='#c2f2ffeb';field.setLineDash([.74/factor,5.3/factor]);
  field.stroke(projectorField.spines);
- field.setLineDash([]);
+ field.setLineDash([]);field.lineCap='butt';
  // The outer windings catch grazing light. Never flood the glass. A
  // travelling pulse lights the copper taps and the next piece of the
  // circuit in sequence, taking one long lap after the startup checks.

@@ -74,7 +74,7 @@ function buildProjectorMask(im,deck,aft,make){
  // Reduce gain along the line of sight and let the outer glass carry a
  // stronger curve. The surface behind the lettering remains transparent.
  const gain=field.createRadialGradient(350,197,20,350,197,390);
- gain.addColorStop(0,'rgba(255,255,255,.20)');gain.addColorStop(.42,'rgba(255,255,255,.41)');
+ gain.addColorStop(0,'rgba(255,255,255,.35)');gain.addColorStop(.42,'rgba(255,255,255,.60)');
  gain.addColorStop(1,'rgba(255,255,255,.96)');
  field.fillStyle=gain;field.fillRect(0,0,mask.width,mask.height);
  field.globalAlpha=.76;field.drawImage(mask,0,0);

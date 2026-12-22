@@ -5,6 +5,7 @@ function contactMarkerColor(e,important=false,marked=false){const ownMine=e.kind
 const overlay=$('#overlay'),pen=overlay.getContext('2d');let hudClock=0,lastRender=0,fps=60;
 
 function skinFor(e){
+ if(e.wagerRival)return '#d6953a';
  if(isDappleMare(e))return '#4d9c85';
  if(e.model===32&&(e.passageRole==='wing'||e.paleArrivalRole==='wing'))return '#d75f1e';
  if(e.cutterSlot!=null)return '#d5d6ce';if(e.reliefShip&&'tint' in e)return e.tint;if(e.claimTrain||e.claimEscort)return freightLivery(e);if(vollWingSlot(e)!=null)return '#72765a';return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
@@ -421,21 +422,30 @@ function drawContact(e,r,camera,t){
  if(e.wagerGate!==undefined||e.wagerSurveyGate!==undefined||e.trialGate!==undefined){
   const signal=wagerFrameSignal(e),active=signal==='active',next=signal==='next';
   if(range<8500||active){
-   const near=!!r.gl&&range<e.scale*8;
-   r.mesh('wager-race-frame-'+signal+(near?'-close':''),()=>Landmarks.wagerFrame(signal,near),e.pos,e.scale,rot);
+   const ratio=range/e.scale;
+   const detail=ratio>(r.gl?17:6)?'far':!!r.gl&&ratio<8;
+   const light=active?'#ff6c08':next?'#196ba9':'#321707';
+   r.mesh('wager-race-frame-'+signal+'-'+detail,()=>Landmarks.wagerFrame(signal,detail),e.pos,e.scale,rot,46,light);
    const face=V.dot(V.sub(camera.eye,e.pos),rot[2])>=0?.08:-.08;
-   if(near&&active){
-    // Light from recessed emitters spills across the nearest lip.
+   if(detail===true&&(active||next)){
+    // Burn along both banks, leaving the gaps between the timing cells.
     for(let i=0;i<96;i++){
+     if(!active&&i%12>=6)continue;
      const a=(i+.5)*Math.PI/48;
-     r.glow(mountToWorld([Math.sin(a)*1.034,Math.cos(a)*1.034,face*.7],e.pos,rot,e.scale),[.23,.057,.008],e.scale*.21);
+     r.glow(mountToWorld([Math.sin(a)*1.04,Math.cos(a)*1.04,face*.69],e.pos,rot,e.scale),
+      active?[.32,.078,.012]:[.012,.122,.25],e.scale*.205);
     }
    }
    for(let i=0;i<8;i++){
-    const a=i*Math.PI/4,pt=mountToWorld([Math.sin(a)*1.121,Math.cos(a)*1.121,face],e.pos,rot,e.scale);
+    const a=i*Math.PI/4,pt=mountToWorld([Math.sin(a)*1.224,Math.cos(a)*1.224,face],e.pos,rot,e.scale);
     const sweep=active?Math.pow(.5+.5*Math.cos(t*3.8-a),4):0;
-    const beacon=Math.min(24,Math.max(10,range*.012));
-    r.glow(pt,active?'#ffa344':next?'#37bfff':'#ad966e',active?beacon+sweep*6:next?beacon:2.2);
+    const beacon=Math.min(24,Math.max(8,range*.012));
+    r.glow(pt,active?'#ff8425':next?'#37bfff':'#ad966e',active?beacon+sweep*6:next?beacon:2.2);
+    if(detail!=='far'){
+     const lamp=a+.022;
+     const mast=mountToWorld([Math.sin(lamp)*1.386,Math.cos(lamp)*1.386,0],e.pos,rot,e.scale);
+     r.glow(mast,'#ff4718',e.scale*(.042+.062*Math.pow(.5+.5*Math.cos(t*4.1+i*Math.PI),6)));
+    }
    }
    if(active)quayLampCue(e,r,camera.eye,range);
   }return;
@@ -2013,6 +2023,20 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   const showDial=scope&&dial<=(large?36:23)&&(!visible||visible(x,y,dial*2.5,dial*1.4));
   const height=showDial?dial*1.4:rad,width=showDial?dial*2.5:rx;
   if(showDial){drawCourierScope(g,x,y,dial,scope);courierDial={x,y,width,height}}
+  // Fit a single engraved plate above the timing frame when both lines
+  // clear the glass. A pilot can read the distance without looking down.
+  if(primary&&visible&&w>=720&&(e.wagerGate!=null||e.wagerSurveyGate!=null||e.trialGate!=null)&&!masked){
+   const top=y-height-38,half=nameHalf+11;
+   if(visible(x,top+3,half,18)&&!occupiedLabels.some(o=>Math.abs(o.y-top-3)<(o.clearance||12)+17&&Math.abs(x-o.x)<o.half+half)){
+    const detail=displayDistance(d);
+    projectLockPlate(g,x,top,color,half,detail.length*4+9);
+    g.save();g.strokeStyle=color;g.lineWidth=1.35;g.beginPath();g.moveTo(x,top+18);g.lineTo(x,y-height);g.stroke();g.restore();
+    label(pilotSightName(e),x,top,color,large?14:12);
+    label(detail,x,top+15,color,large?13:11);
+    printed.add(e.id);occupiedLabels.push({x,y:top+3,half,clearance:27},{x,y,half:width,clearance:height+10});
+    continue;
+   }
+  }
   const name=flightCaptionSlot(visible,occupiedLabels,x,y-height-7,nameHalf,-1);
   const reading=(masked?'MASKED  ':'')+displayDistance(d)+(scope?' · '+scope.text:'');
   const range=flightCaptionSlot(visible,occupiedLabels,x,y+height+14,large?reading.length*4+4:masked||scope?reading.length*3.6+4:36,1);
@@ -2230,6 +2254,14 @@ function edgeBearing(w,h,dx,dy,visible,primary,instruments=[],contacts=[]){
  }
  return fallback||last;
 }
+function projectLockPlate(g,x,y,ink,b,foot){
+ g.save();g.translate(x,y);g.beginPath();
+ g.moveTo(-b,-5);g.lineTo(7-b,-13);g.lineTo(b-7,-13);g.lineTo(b,-5);
+ g.lineTo(b-7,3);g.lineTo(foot+8,3);g.lineTo(foot,18);
+ g.lineTo(-foot,18);g.lineTo(-foot-8,3);g.lineTo(7-b,3);g.closePath();
+ g.fillStyle='#02101ed6';g.fill();g.strokeStyle=ink;
+ g.lineWidth=1.2;g.shadowColor=ink;g.shadowBlur=5;g.stroke();g.restore();
+}
 function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,height,g,passingShips=[]){
  const rows=[];
  for(const contact of contacts.sort((a,b)=>b.priority-a.priority)){
@@ -2279,6 +2311,12 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,he
    }
    if(!found)continue;
    placed.push({x,y:y+extra,half,clearance:14+extra});printed?.add(row.id);
+  }
+  // Keep the lock and range together when the canopy clips a corner.
+  // The locator stays at its actual bearing even if the plate has to move.
+  if(visible&&g&&row.detail&&row.priority===3&&width>=720){
+   const b=Math.min(half+7,x-1,width-x-1),foot=Math.min(b-9,(row.detail.length+3)*(large?4:3.4)+7);
+   projectLockPlate(g,x,y,row.color,b,foot);
   }
   label(text,x,y,row.color,large?14:row.detail?12:10);
   if(row.detail){

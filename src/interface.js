@@ -372,7 +372,9 @@ function stationPage(tab,receipt){
  if(tab==='concourse'&&p.port==='Bellwether Mine')body=button('Visit the weighhouse','dock:bellWindow-hoist','act')+body;
  if(tab==='concourse'&&p.port==='Battleship Wager'){
   const lamps=quayLampCard(true),heats=openHeatDesk();
-  body=wagerCourseDesk()+(p.quayPair?.lamps?.vote?heats+lamps:lamps+heats)+button('Visit the observation deck','dock:wagerWindow-grid','act')+body;
+  const route=atWager()&&step()?.bellFlight==='station'&&p.mission.wagerRevision>=4?
+   '<article class="leftcard section wager-entry"><h2>Hollis’s map</h2><p>'+esc(wagerBrief(step()))+'</p>'+button('Launch for Bellwether','launch','act primary')+'</article>':'';
+  body=route+wagerCourseDesk()+(p.quayPair?.lamps?.vote?heats+lamps:lamps+heats)+button('Visit the observation deck','dock:wagerWindow-grid','act')+body;
  }
  if(tab==='concourse'&&(canMeetHollis()||wagerRoom()))body='<article class="leftcard section"><h2>'+(wagerRoom()==='winner'?'Hollis is on the landing deck':'The Wager’s observation lounge')+'</h2>'+button(wagerRoom()==='winner'?'Meet Hollis beside his ship':'Visit the lounge bar','dock:wager','act primary')+'</article>'+body;
  if(tab==='concourse'&&(expeditionRoom()||canMeetVoss())){

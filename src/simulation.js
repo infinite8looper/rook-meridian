@@ -537,7 +537,7 @@ function buildStage(announce=true,freshWorld=false){
  if(st.homeward&&!m.patrol.wardDiverted)focusId=patrolActor('ward')?.id||objectiveId;
  if(announce&&st.kind!=='fennFlight'){if(m.def?.paleSearch)sound('scan');else if(st.convoy&&st.kind==='escape'&&m.convoy.hulls.some(h=>h<=0))foundryRadio('shortFlight');else if(!(st.convoyStop&&m.passage?.stationOrders||st.captainMeeting&&m.sunwardFlight?.shortcut)&&!st.evacRoom&&!st.lairRoom&&!st.rescueRoom&&!st.kesselRoom&&!st.archRoom&&!st.yardRoom&&!st.krellRoom&&!st.bellRoom&&!st.bellFlight&&st.kind!=='wagerRace'&&!st.wagerRoom&&!st.expedition&&!st.quillRoom&&!st.wayfarer&&!st.refugeRoom&&!st.escapeFlight&&!st.stationDefense&&!['returnPatrol','cruiserRun'].includes(st.kind)&&!st.custodyCrossing&&st.kind!=='custody'&&st.kind!=='witness'&&!announceRelayDefense(m,st)&&!holdWardCall(m,st))say(st.radio||st.text);
   // The freight desk and Wick launch deck already show the current order.
-  if(!atWickDeck()&&(st.kind!=='returnPatrol'||!passageDeskAvailable()))notify(st.text,3500);
+  if(!atWickDeck()&&!(atWager()&&(st.wagerRoom||st.bellFlight==='station'||st.kind==='wagerRace'))&&(st.kind!=='returnPatrol'||!passageDeskAvailable()))notify(st.text,3500);
  }
 }
 function startMission(source,index,def){const d=source==='story'?allStory()[index]:def;
@@ -1482,6 +1482,9 @@ function adjustPilotThrottle(value){
  flight.engineKill=false;
  if(flight.throttle===0){flight.charge=0;flight.cruise=false}
 }
+function foundersSpeedLimit(){
+ return (flyingOpenHeat()||wagerIsRunning()&&wagerState().phase==='lap')&&foundersRace();
+}
 function pilotSpeedReading(f=flight){
  const speed=transit?.lane||!f.direction||!f.vel?f.speed:V.dot(f.vel,f.direction[2]);
  if(Math.abs(speed)<1)return Math.abs(speed)>1e-5?Math.sign(speed):0;
@@ -1877,7 +1880,7 @@ function updateFlight(dt){
   if(f.engineKill&&!reverse)desiredSpeed=fullDrive;
   desiredSpeed+=1.5*fullDrive*thrust.speed;
  }
- const raceLimited=(flyingOpenHeat()||wagerIsRunning()&&wagerState().phase==='lap')&&foundersRace();
+ const raceLimited=foundersSpeedLimit();
  if(raceLimited)desiredSpeed=Math.min(desiredSpeed,300);
  const rate=turn*dt*(f.cruise?.52:1);
  steerPilot(f,clamp(yawInput,-1.8,1.8)*rate,clamp(pitchInput,-1.8,1.8)*rate*.85,

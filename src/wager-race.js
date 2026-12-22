@@ -421,7 +421,7 @@ function wagerFrameSignal(e){
  const race=p.mission?.wagerRace,trial=p.mission?.trial;
  if(e.trialGate!==undefined)return e.id===objectiveId?'active':'idle';
  // Show the colours named in the briefing before the clock starts.
- if(race?.phase==='clearance'&&surveyedWagerStart()){
+ if((race?.phase==='countdown'||race?.phase==='clearance')&&surveyedWagerStart()){
   return e===wagerGate(0)?'active':e===wagerGate(1)?'next':'idle';
  }
  const lap=flyingOpenHeat()?trial:race?.phase==='lap'&&wagerIsRunning()?race:null;
@@ -622,7 +622,7 @@ function missedFrame(s,gate,from){
  return true;
 }
 function clearFrameMiss(s){
- delete s.missed;delete s.missSide;
+ delete s.missed;delete s.missSide;delete s.reentry;
 }
 function frameReturn(s,gate){
  if(s?.phase!=='lap'||s.missed!==s.passed||!gate?.gateAxis)return;
@@ -642,7 +642,7 @@ function missedFrameGuide(){
 }
 function missedFrameHint(s,gate){
  if(!frameReturn(s,gate))return 'Turn back through the gold frame.';
- return (flight.cruise||flight.charge?'Cancel cruise (C) · ':'')+'Fly around the rim toward the purple diamond.';
+ return (flight.cruise||flight.charge?(navigator.maxTouchPoints>0?'Cancel cruise · ':'Cancel cruise (C) · '):'')+'Fly around the rim toward the purple diamond.';
 }
 function wagerCrossing(from,to,gate){
  const fraction=gateCrossingFraction(from,to,gate);if(fraction===null)return null;
@@ -680,9 +680,9 @@ function renderWagerStart(){
 function showWagerStart(){
  releaseInputs();renderWagerStart();
  mode='menu';page='wagerStart';ui.className='hearth-meeting wager-start';
- const drive=navigator.maxTouchPoints>0?'Tap Engage cruise in Orders. For a boost while charging, hold Boost in Controls → Helm.':
-  'Engage Cruise (C) at the signal. Hold Boost (Tab) while charging.';
- ui.innerHTML='<section class="hearth-dialogue"><span class="eyebrow">Wager race control · Pilot briefing</span><h2>Beat Hollis to the finish</h2><p>'+drive+' Hollis starts on the left. Aim through the gold frame, then turn toward blue. Cross the opening ring a second time to finish. Each gate gives you thirty seconds to reach the next one.</p><p>Hold fire and leave room for the other ship. The clock starts when you acknowledge the signal.</p><div class="actions">'+button('Acknowledge and race','wager:start','act primary')+'</div></section>';
+ const drive=navigator.maxTouchPoints>0?'Tap Engage cruise in Orders for full throttle. Hold Boost in Controls → Helm while charging or if cruise cuts out.':
+  'Hold W for full throttle and engage Cruise (C). Hold Boost (Tab) while charging or if cruise cuts out.';
+ ui.innerHTML='<section class="hearth-dialogue"><span class="eyebrow">Wager race control · Pilot briefing</span><h2>Beat Hollis to the finish</h2><p>'+drive+' Hollis starts on the left. Pass high through gold, then turn toward blue. Cross the opening ring a second time to finish. Each gate gives you thirty seconds to reach the next one.</p><p>Hold fire and leave room for the other ship. The clock starts when you acknowledge the signal.</p><div class="actions">'+button('Acknowledge and race','wager:start','act primary')+'</div></section>';
  ensurePadFocus();
 }
 function acceptWagerStart(){
@@ -734,7 +734,7 @@ function holdWagerBerth(port){
 function wagerWeaponDischarge(){interruptBoardTrial('Weapons discharge');if(wagerIsRunning()&&wagerState().phase==='lap')wagerLose(true)}
 function wagerLose(foul=false,expired=false){
  const s=wagerState();if(s.phase!=='lap')return;
- s.phase='retry';s.time=0;s.attempt++;flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
+ s.phase='retry';s.time=0;s.attempt++;delete s.touchLaunch;flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
  s.failure=expired?'expired':foul?'foul':'outrun';
  if(s.attempt===2&&surveyedWagerStart()&&s.gallery){
   const calls=expired?['expired']:foul?['foul']:['firstFlag','lose','keptSlip','pencil'];
@@ -1014,15 +1014,21 @@ function updateWagerRace(dt){
  const relativeBefore=V.sub(s.previous||flight.pos,h.pos);flyWagerRival(h,s,dt);
  const gate=wagerGate(s.passed),from=s.previous||flight.pos,fraction=gate&&wagerCrossing(from,flight.pos,gate);s.previous=flight.pos.slice();
  if(surveyedWagerStart()&&s.time-dt+(fraction??1)*dt-(s.gateStart||0)>30){wagerLose(false,true);return}
- if(s.missed===s.passed&&gate&&!frameReturn(s,gate))clearFrameMiss(s);
+ if(s.missed===s.passed&&gate&&!frameReturn(s,gate)){
+  clearFrameMiss(s);s.reentry=s.passed;
+ }
  if(gate&&fraction==null&&missedFrame(s,gate,from)){
+  sound('wager-frame',{kind:'miss',speed:Math.abs(V.dot(flight.vel,gate.gateAxis)),pan:-V.dot(s.missSide,flight.direction[0])});
   save();notify('Missed gate '+(s.passed+1)+' · '+missedFrameHint(s,gate));
  }
  if(fraction!=null){
   readQuayLamps(s,gate,from,fraction);
   if(s.lapClock)s.lapClock.rook[s.passed]=s.time-dt+fraction*dt;
-  s.passed++;s.gateStart=s.time-dt+fraction*dt;clearFrameMiss(s);sound('scan');
-  if(s.passed===wagerGateCount&&(s.rivalFinish==null||s.time-dt+fraction*dt<=s.rivalFinish)){
+  s.passed++;s.gateStart=s.time-dt+fraction*dt;clearFrameMiss(s);
+  const won=s.passed===wagerGateCount&&(s.rivalFinish==null||s.gateStart<=s.rivalFinish);
+  const offset=V.sub(V.mix(from,flight.pos,fraction),gate.pos);
+  sound('wager-frame',{kind:won?'finish':'pass',speed:Math.abs(V.dot(flight.vel,gate.gateAxis)),pan:V.dot(offset,flight.direction[0])/gate.scale});
+  if(won){
    s.phase='won';s.finish=s.time-dt+fraction*dt;s.time=0;flight.auto=null;p.hollisTime=s.finish;
    if(surveyedWagerStart())beginWagerPayout(s);else wagerClaim('win');
    selectWager();save();return;
@@ -1110,6 +1116,31 @@ function fireWagerPlatform(e,dt){
 function wagerGridCameraActive(){
  const s=p?.mission?.wagerRace;return wagerIsRunning()&&s?.phase==='countdown'&&!s.manualCamera&&(s.attempt===1?s.time<23:s.rematchFilm&&s.time<11);
 }
+function wagerStartSweep(eye){
+ // The nearer hull changes during the pass. Split the two sight lines
+ // instead of looking at the midpoint in space, which favours the far ship.
+ const rival=wagerRival(),rays=[V.sub(flight.pos,eye),V.sub(rival.pos,eye)],radii=[pilotModelRadius(),rival.r];
+ const forward=V.unit(V.add(V.unit(rays[0]),V.unit(rays[1])));
+ const right=V.unit(V.cross([0,1,0],forward)),up=V.cross(forward,right);
+ const spread=(r,a,b)=>Math.asin(Math.min(.99,r/Math.hypot(a,b)));
+ let top=-Infinity,bottom=Infinity;
+ for(const [i,ray] of rays.entries()){
+  const y=V.dot(ray,up),z=V.dot(ray,forward),angle=Math.atan2(y,z),half=spread(radii[i],y,z);
+  top=Math.max(top,angle+half);bottom=Math.min(bottom,angle-half);
+ }
+ // Put the hulls between the gallery controls and radio subtitles. Ease
+ // out of the normal lens rather than switching zoom at a hard threshold.
+ const fit=Math.tan((top-bottom)/2)/.58,normal=Math.tan(.45);
+ const lens=Math.max(normal,fit)+Math.max(0,.18-Math.abs(normal-fit))**2/.72;
+ const pitch=(top+bottom)/2-Math.atan(.09*lens);
+ const aim=V.add(forward,V.mul(up,Math.tan(pitch))),view=V.unit(aim);
+ let width=0;
+ for(const [i,ray] of rays.entries()){
+  const x=Math.abs(V.dot(ray,right)),z=V.dot(ray,view);
+  width=Math.max(width,Math.tan(Math.atan2(x,z)+spread(radii[i],x,z)));
+ }
+ return lookAt(eye,V.add(eye,aim),2*Math.atan(Math.max(lens,width*innerHeight/(.84*innerWidth))));
+}
 function wagerGridCamera(chase){
  const s=wagerState(),grid=wagerGrid(),sweep=clamp(s.time/23,0,1),target=V.mix(flight.pos,wagerRival().pos,.55);
  if(s.attempt===2){
@@ -1119,8 +1150,17 @@ function wagerGridCamera(chase){
   return blendCamera(chase,shot,smoothStep(clamp(s.time/.6,0,1))*smoothStep(clamp((11-s.time)/1.5,0,1)));
  }
  const eye=V.add(grid,[90-185*sweep,18+12*Math.sin(sweep*Math.PI),-69-30*Math.sin(sweep*Math.PI)]);
- const shot=blendCamera(s.gridCameraEntry||chase,lookAt(eye,target,.90),smoothStep(clamp(s.time/2,0,1)));
+ let view;
+ if(foundersRace()){
+  // Bow the dolly track out around Hollis as the two ships line up.
+  eye[2]-=22*Math.max(0,1-((s.time-13)/6)**2)**2;
+  view=wagerStartSweep(eye);
+ }else view=lookAt(eye,target,.90);
+ const shot=blendCamera(s.gridCameraEntry||chase,view,smoothStep(clamp(s.time/2,0,1)));
  return blendCamera(chase,shot,smoothStep(clamp((23-s.time)/2,0,1)));
+}
+function turningToWagerFrame(s,gate){
+ return s.reentry===s.passed&&gate&&V.dot(flight.direction[2],V.unit(V.sub(gate.pos,flight.pos)))<.92;
 }
 function wagerControl(){
  if(mode!=='flight'||!wagerIsRunning()||transit||warp||flight.sequence||flight.dockingWait)return;
@@ -1128,7 +1168,7 @@ function wagerControl(){
  if(!e||e.dead||s.closed)return;
  const offer=(key,label)=>({label,action:'wagerhelm:'+key+'/'+s.attempt+'/'+s.phase+'/'+e.id+(s.phase==='lap'?'/'+s.passed+(key==='KeyC'&&(flight.cruise||flight.charge)?'/cancel':''):'')});
  if(s.phase==='lap'){
-  if(s.missed===s.passed&&frameReturn(s,e)){
+  if(s.missed===s.passed&&frameReturn(s,e)||turningToWagerFrame(s,e)){
    if(flight.cruise||flight.charge)return offer('KeyC','Cancel cruise');
    if(target()!==e)return offer('KeyN','Select gate '+(s.passed+1));
    return;
@@ -1147,7 +1187,15 @@ function wagerControl(){
  return offer('F2',s.regrid?.leg==='turn'?'Go to the outside turn':'Go to the grid');
 }
 function wagerHelm(key){
- if(wagerControl()?.action==='wagerhelm:'+key)keyFlight(key.split('/')[0],{});
+ if(wagerControl()?.action!=='wagerhelm:'+key)return;
+ const command=key.split('/')[0],s=wagerState();
+ // The touch start doubles as the throttle lever. A disruption should
+ // drop the drive to normal thrust. Leave all later lever choices alone.
+ if(command==='KeyC'&&navigator.maxTouchPoints>0&&!s.passed&&s.missed==null&&s.reentry==null&&
+    !flight.throttle&&!flight.cruise&&!flight.charge&&!s.touchLaunch){
+  setCockpitThrottle(100);s.touchLaunch=true;
+ }
+ keyFlight(command,{});
 }
 // Compare only laps in progress, using the interpolated time each ship
 // crossed the same plane. Neither a predicted finish nor raw separation
@@ -1197,7 +1245,7 @@ function wagerClockButton(button,s){
 function wagerOrders(){
  const s=wagerState();
  if(s.closed)return ['Final heat closed','Hollis is returning to the Wager.'];
- if(s.phase==='lap')return ['Gate '+(s.passed+1)+' of '+wagerGateCount+' · '+(wagerAhead(s)?'Rook leads':'Hollis leads'),(s.missed===s.passed?missedFrameHint(s,wagerGate(s.passed)):s.time.toFixed(1)+' s · '+(flight.cruise?'Fly through the lit frame':navigator.maxTouchPoints>0?(flight.charge?'Charging · Helm → Boost':'Tap Engage cruise'):flight.charge?'Boost (Tab) while charging':'Cruise (C) through the lit frame'))+(surveyedWagerStart()?' · '+Math.ceil(wagerTimeLeft(s))+' s to gate':'')];
+ if(s.phase==='lap')return ['Gate '+(s.passed+1)+' of '+wagerGateCount+' · '+(wagerAhead(s)?'Rook leads':'Hollis leads'),(s.missed===s.passed||turningToWagerFrame(s,wagerGate(s.passed))?missedFrameHint(s,wagerGate(s.passed)):s.time.toFixed(1)+' s · '+(flight.cruise?'Fly through the lit frame':p.cruiseDisabled>0?(navigator.maxTouchPoints>0?'Cruise out · Helm → Boost':'Cruise out · Boost (Tab)'):navigator.maxTouchPoints>0?(flight.charge?'Charging · Helm → Boost':'Tap Engage cruise'):flight.charge?'Boost (Tab) while charging':'Cruise (C) through the lit frame'))+(surveyedWagerStart()?' · '+Math.ceil(wagerTimeLeft(s))+' s to gate':'')];
  if(s.phase==='countdown'){const {go,beat}=wagerGridCount(s);return ['Hold on the grid',s.time>=go-3*beat?String(Math.max(1,Math.ceil((go-s.time)/beat))):'Race control has the channel']}
  if(s.phase==='grid'&&s.falseStarts)return ['False start · return to the grid','A second early crossing disqualifies your ship.'];
  if(s.phase==='grid'&&s.gallery){
