@@ -35,10 +35,10 @@ test('the five Forge Vale rooms share the uncropped frame without changing paper
  assert.deepEqual(Array.from(records,r=>r[0]),['map','address','scales','slate','terrace','shop','deck']);
  for(const [room,art,classes] of records){
    assert.ok(art,room);
-   assert.equal(classes.includes('forge-story'),room!=='address',room);
+   assert.equal(classes.includes('story-illustration'),room!=='address',room);
  }
  const css=readFileSync(new URL('../src/interface-theme.css',import.meta.url),'utf8');
- const frames=[...css.matchAll(/#backdrop:has\(\+ #ui\.forge-story\) \.story-camera\{([^}]+)\}/g)].map(m=>m[1]);
+ const frames=[...css.matchAll(/#backdrop:has\(\+ #ui\.story-illustration\) :is\(\.story-camera,\.story-dissolve\)\{([^}]+)\}/g)].map(m=>m[1]);
  assert.match(frames[0],/aspect-ratio:16\/9[^}]*transform:none/);
  assert.ok(frames.some(rule=>rule.includes('60vw')),'reserve a column for dialogue on landscape phones');
 });

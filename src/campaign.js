@@ -129,7 +129,7 @@
         frame(rika, "I've sent you the recording, Captain.", "signal")
       ]),
     chapter(7, "The Third Vale", "New Tokyo", "New Tokyo customs orbit",
-      "A customs tender picked up the infirmary launch's signal. Its crew will share the onward route in exchange for safe passage.", 11500,
+      "Kojo recognizes two names on the launch papers. His own, and his sister’s. A third Vale signed in pencil. Get the customs tender through safely and its pilot will tell us where the launch went.", 11500,
       [
         frame(rika, "The tender's pilot is my brother. We haven't spoken in nine years.", "planet"),
         frame(pilot, "How did you get him to answer?", "ship"),
@@ -146,7 +146,7 @@
         frame(rika, "They had the coordinates. Nobody ever ordered a medical team.", "signal")
       ]),
     chapter(8, "The Long Ward", "Kyushu", "Quarantine anchorage",
-      "The quarantine anchorage is empty. Search the intake buoy and recover the emergency cases left by the medical crew.", 12800,
+      "The quarantine anchorage is empty. Search the intake buoy and recover the emergency cases left by the infirmary launch.", 12800,
       [
         frame(bell, "My niece's name is Nell. I don't think I've said it out loud to you.", "convoy"),
         frame(pilot, "Tell me something I'll recognize.", "ship"),
@@ -187,7 +187,7 @@
         frame(ida, "Good. Saves us sending it twice.", "signal")
       ],
       [
-        task("scan", "Scan the relay to establish an uplink.", "Ena — It'll ask for an owner. Give it the courier seal.", "Public relay"),
+        task("scan", "Scan the public relay. Your scanner sends the bearer seal automatically.", "Ena — It'll ask for an owner. Give it the courier seal.", "Public relay"),
         task("kill", "Destroy four fighters attempting to silence the relay.", "Kade — Hold the frequency open. The data's going out on ordinary freight weather.", "Relay interceptor", 4),
         task("dock", "File the relay transmission at Mannheim Station.", "Ada — Get that transmission copy into a station log where a clerk can sign for it.", "Mannheim Station")
       ],

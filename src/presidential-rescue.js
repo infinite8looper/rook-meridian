@@ -497,6 +497,7 @@ function showPresidentialRoom(closing=false){
  const latching=closing&&key==='curtain';
  if(latching)AudioDeck.stopVoice();
  showPortDialogue('president',scene,rescueTalk[key],actions,latching?null:offset,undefined,null,key==='offer'?ferryPreflight():'');
+ if(!scene.paper)ui.classList.add('story-illustration');
  if(scene.art==='prison-shutter'){
   const camera=backdrop.querySelector('.story-camera');
   if(camera){

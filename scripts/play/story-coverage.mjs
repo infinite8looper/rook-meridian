@@ -215,7 +215,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  }
  if(values.json)console.log(JSON.stringify(report,null,2));
  else{
-  console.log('Slot | Chapter | Dispatch gain (cr) | Orders | Berths | WebPs | Enlarged at 1440×900 | Fitted roles | Script cues mapped | Browser rows matched');
+  console.log('Slot | Chapter | Dispatch gain (cr) | Orders | Berths | WebPs | Would enlarge at full-screen cover (1440×900) | Fitted roles | Script cues mapped | Browser rows matched');
   for(const c of report.chapters){
    const roles=[...c.roles,...(c.seated?.actors||[]).map(a=>'seated '+a.role)];
    const browser=c.browser;

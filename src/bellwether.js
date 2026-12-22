@@ -209,7 +209,7 @@ function showBellRoom(reframe=false){
  if(key==='stop')buttons=act('Describe the field print','print',true)+(carriesKezTicket()?button('Examine the half-ticket','ticket:open','act')+act('Show the lift receipt','receipt'):'');
  if(room==='home'&&key==='next')buttons=act('Hear Kade’s plan','next',true);
  if(room==='mine')buttons+=button('Visit the weighhouse','dock:bellWindow-hoist','act');
- ui.className='hearth-meeting'+(ticket||proof||brake?' golden-inspection':'');
+ ui.className='hearth-meeting'+(ticket||proof||brake?' golden-inspection':' story-illustration');
  const note=room==='home'&&['lostPike','lostWing','losses','anger','knock','leave'].includes(key)?bellHomeBrief():room==='mine'&&['question','answer','stop','sure'].includes(key)&&!ticket?bellBrief(step()):'';
  ui.innerHTML='<header class="hearth-top hearth-brief"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1>'+(note?'<p>'+esc(note)+'</p>':'')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
   (proof?modelViewerControls('Haven  ·  Lift 04'):'')+

@@ -166,7 +166,7 @@ function drawLanternHands(renderer,data){
  for(const {side,pos,scale,axes} of data.hands){
   const writing=side>0;
   renderer.mesh(writing?'lookout 08 pencil grip':'lookout 08 ledger palm',
-   ()=>writing?lanternPressureHand(side,true):Landmarks.restingCrewHand(side),
+   ()=>lanternPressureHand(side,writing,!writing),
    pos,scale,axes,24,'#c2aeaa','art/lantern-lookout.webp');
  }
 }
@@ -188,8 +188,14 @@ function lanternLedgerShadow(t,occupied){
  if(occupied){
   const [x,y,z]=lanternLedgerPencil(t),h=y-lanternGraphiteY;
   const shade=(...args)=>shadeDeckFootprint(map,map.pixels,...args);
-  shade(-2.58,-1.68,.127,.074,.56);
-  shade(-2.518,-1.702,.069,.057,.63);
+  shade(-2.547,-1.700,.127,.074,.56);
+  shade(-2.485,-1.722,.069,.057,.63);
+  // The five low points of the supported hand, measured on the fitted
+  // skin. The finger pads sit between the raised rules on the book.
+  for(const [px,pz] of [[-2.5631,-1.7654],[-2.4901,-1.7538],[-2.4727,-1.7174],[-2.4728,-1.6847],[-2.5023,-1.6562]]){
+   shade(px-.006,pz,.026,.015,.44);
+   shade(px,pz,.011,.009,.74);
+  }
   shade(x-.046,z-.038,.133,.103,.50-7*h);
   shade(x-.012,z-.007,.069,.054,.50-9*h);
   shade(x,z,.008+h,.009+h,.85-27*h);

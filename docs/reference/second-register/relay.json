@@ -1,0 +1,8 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "register-10-scenes-2.jpg"
+  ],
+  "source": "3688ee45 scripts/play/story-frames.py --width 1440 --height 810",
+  "prompt": "Create a widescreen 16:9 cinematic 3D space game composition and model design reference. Match the supplied sky palette and blue planet texture only. Remove ALL text, overlays, people, rings, portals and gates. Frame a single finely built public weather relay satellite against that sky, in orbit over the curve of a blue planet in the lower third. Center a distinctive, readable compact deep space satellite with a large shallow ivory parabolic dish angled up and slightly toward viewer, antenna feed on 4 black struts; a stout cylindrical blue-gray service body, gold foil tanks, raised little aerials and a bank of glowing amber indicator windows; a pair of long rigid gridded cobalt photovoltaic wings extending horizontally left and right on crossbraced beams. Three quarter view looking slightly down on the relay. Golden key from upper left and cool light reflected from ocean below. Crisp dimensionality, panel seams, mechanical details, natural metals, hard shadows, physically grounded believable construction for a working orbital weather network. No streaks, UI or magic. Whole craft in shot including wing tips, 65% width of picture. Keep upper left and bottom fifth clear for future titles. No other ships."
+}

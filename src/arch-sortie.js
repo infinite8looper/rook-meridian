@@ -277,8 +277,10 @@ function showOndaSheet(fixes){
 function showArchRoom(){
  const room=archRoom();if(!room)return;
  const keys=archLines(room),i=p.mission?.archLine??p.archBookmark??0,key=keys[i],d=archRooms[room];
- if(room==='home'&&i<p.mission.archRecalled?.length)
-  return showApproachRecording('arch',d,archTalk[key],i,p.mission.archRecalled.length);
+ if(room==='home'&&i<p.mission.archRecalled?.length){
+  showApproachRecording('arch',d,archTalk[key],i,p.mission.archRecalled.length);
+  ui.classList.add('story-illustration');return;
+ }
  const act=(label,action,primary=false)=>button(label,'arch:'+action,primary?'act primary':'act');
  let buttons=act(i===keys.length-1?(room==='chamber'?'Escape to the landing deck':'Return to the port'):'Continue','next',true);
  if(key==='glass')buttons=act('Inspect the museum seal','next',true);
@@ -294,7 +296,8 @@ function showArchRoom(){
  if(room==='home'&&key==='names'){
   const wire=silverRescueWire();
   if(wire&&p.mission.readSilverWire){
-   showPortDialogue('arch',d,['Yae Morita',wire],act('Fold the reply into the chart','next',true),null,'Lift desk · Written reply from Yae Morita');return;
+   showPortDialogue('arch',d,['Yae Morita',wire],act('Fold the reply into the chart','next',true),null,'Lift desk · Written reply from Yae Morita');
+   ui.classList.add('story-illustration');return;
   }
   if(wire)buttons=act('Read the lift desk reply','wire',true)+act('File it with the chart','next');
  }
@@ -311,6 +314,8 @@ function showArchRoom(){
  }
  const roomArt=room==='chamber'&&i>=keys.indexOf('take')?{...d,art:'arch-pressure-door'}:d;
  showPortDialogue('arch',roomArt,archTalk[key],buttons);
+ ui.classList.add('story-illustration');
+ if(roomArt.art==='arch-audience')ui.classList.add('arch-audience');
 }
 function archRoomAction(action){
  const room=archRoom();if(!room||mode!=='station'||lastPortTab!=='arch')return;

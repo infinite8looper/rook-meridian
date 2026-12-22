@@ -7,12 +7,12 @@ import {join,resolve} from 'node:path';
 import {portableFormat} from './seed-chapter.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
-const [directory,source,repairPilot]=process.argv.slice(2);
+const [directory,source,repairPilot,midcourse]=process.argv.slice(2);
 if(!directory||!source||existsSync(directory))throw Error('Supply a new review directory and the saved-pilot directory from register-escort.mjs');
 const base=resolve(directory),site=join(base,'site');
 mkdirSync(base,{recursive:true});
-function entry(id,key,title,note){
- const pilot=JSON.parse(readFileSync(join(source,key+'.json'),'utf8'));
+function entry(id,key,title,note,folder=source){
+ const pilot=JSON.parse(readFileSync(join(folder,key+'.json'),'utf8'));
  if(pilot.slot!=='register')throw Error('Not a Register pilot');
  const file=join(base,id+'.json');
  writeFileSync(file,JSON.stringify({format:portableFormat,pilot}),{flag:'wx'});
@@ -25,6 +25,12 @@ const starts=[
  entry('blockade','direct-12-escort','Cover the lead','The blockade has just fallen. Keep the lead alive before the other ships come through.'),
  entry('damaged','direct-13-escort','Fly with a broken projector','Same corridor after skipping repairs. Use the instrument bearings to stay close.')
 ];
+if(midcourse)starts.unshift(
+ entry('customs','7-escort','The Third Vale','Watch both transmissions. Look for the two short flashes and the third after a pause.',midcourse),
+ entry('relay','10-scan','Proof of Life','Watch the relay before the uplink and again when the replies arrive.',midcourse),
+ entry('tender','7-escort','Protect the customs tender','Use Orders to join formation. Stay close and use R to target the raider.',midcourse),
+ entry('uplink','10-scan','Send the seal','Select Scan target in Orders. Defend the relay while it sends the archive.',midcourse)
+);
 if(repairPilot)starts.push({id:'repairs',file:repairPilot,title:'Service stop',note:'Open Orders and dock at Cedar Gate, or take the gate to Rift-5.'});
 execFileSync(process.execPath,['scripts/build.mjs','--output',site],{stdio:'inherit'});
 await reviewStarts(site,starts);
@@ -32,6 +38,10 @@ const file=join(site,'review-starts.html'),html=readFileSync(file,'utf8');
 const hook="doAction('slot:'+pilot.slot);";
 if(!html.includes(hook))throw Error('Review start hook changed');
 writeFileSync(file,html.replace(hook,hook+`
+     if(id==='customs'||id==='relay'){
+      const chapter=Story[id==='customs'?6:9];
+      playScene(chapter.scenes,chapter,()=>playScene(chapter.outro,chapter,()=>{mode='home';location.reload()}));
+     }
      if(id==='crossing'){
       const last=Story[12],approach=Story[11];
       playScene(approach.outro,approach,()=>playScene(last.scenes,last,()=>
