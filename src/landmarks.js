@@ -11989,22 +11989,54 @@
   }
   function fieldReceiver(type){
     const m=mesh(),weather=type==='weather',listener=type==='listener';
-    const foil=weather?'#96734c':listener?'#708690':'#a98253';
-    disc(m,-.72,-.52,.49,.68,charcoal,16);disc(m,-.52,.72,.68,.62,foil,16);
-    for(const y of [-.51,-.28,.36,.69])ring(m,.665,.027,y,24,titanium);
+    const foil=weather?'#d3883b':listener?'#dbae59':'#a98253',tile=weather?'#ae5633':listener?'#dad8c6':'#6c99ac';
+    disc(m,-.72,-.52,.49,.68,dark,32);disc(m,-.52,.72,.68,.62,charcoal,32);
+    // Pinched foil around the batteries. A continuous shared edge at
+    // every seam prevents pinholes in grazing light.
+    const rand=grow(weather?134:listener?97:53);
+    for(const [lo,hi] of [[-.51,-.28],[.36,.69]]){
+      let row;
+      for(let j=0;j<=4;j++){
+        const y=lo+(hi-lo)*j/4;
+        const next=Array.from({length:48},(_,i)=>radial(TAU*i/48,
+          .666-.05*y+(j>0&&j<4?rand()*.021:0),y));
+        if(row)for(let i=0;i<48;i++){
+          const k=(i+1)%48;
+          quad(m,row[i],next[i],next[k],row[k],shade(foil,.7+.52*rand()),.08,[0,0,0]);
+        }
+        row=next;
+      }
+    }
+    for(const y of [-.51,-.28,.36,.69])ring(m,.669-.05*y,.025,y,32,titanium);
+    // Concentric inspection hatch and connector on the formerly blank end.
+    disc(m,-.746,-.715,.44,.48,steel,24);
+    disc(m,-.77,-.74,.3,.32,dark,24);
+    disc(m,-.787,-.763,.21,.22,tile,16,.08);
+    ring(m,.34,.019,-.751,24,foil);
+    for(let i=0;i<8;i++)box(m,radial(i*TAU/8,.404,-.758),[.045,.04,.055],titanium,0,-i*TAU/8);
     // Instrument bays sit between the external ribs and the radiator fins.
     for(let i=0;i<8;i++){
       const a=TAU*i/8;
       tube(m,radial(a,.69,-.54),radial(a,.63,.73),.031,.026,steel,8);
-      for(let j=0;j<4;j++)
-        box(m,radial(a,.665,-.18+.11*j),[.032,.045,.29],i%2?charcoal:titanium,0,-a);
+      if(i%2){
+        box(m,radial(a,.642,.04),[.076,.54,.38],tile,.07,-a);
+        box(m,radial(a,.684,-.095),[.016,.15,.16],dark,0,-a);
+        box(m,radial(a,.697,-.095),[.018,.076,.08],ice,.32,-a);
+        for(const side of [-1,1])box(m,radial(a,.682,.23,.125*side),[.024,.04,.04],steel,0,-a);
+      }else for(let j=0;j<5;j++)
+        box(m,radial(a,.665,-.18+.11*j),[.048,.045,.29],i%4?charcoal:titanium,0,-a);
     }
     const panels=listener?1:weather?3:2;
     for(const side of [-1,1]){
       tube(m,[side*.52,.1,0],[side*(1+panels*.62),.1,0],.065,.05,titanium);
       for(let i=0;i<panels;i++){
         const x=side*(1.12+i*.62);
-        box(m,[x,.13,0],[.59,.055,1.17],steel);
+        box(m,[x,.13,0],[.59,.055,1.17],dark);
+        for(const edge of [-1,1]){
+          box(m,[x,.13,edge*.571],[.61,.089,.036],titanium);
+          box(m,[x+edge*.29,.13,0],[.028,.092,1.14],foil);
+        }
+        for(let j=-4;j<=4;j++)box(m,[x+j*.06,.085,0],[.015,.045,1.1],j%4?steel:foil);
         for(let cell=0;cell<5;cell++)for(const half of [-1,1]){
           const z=(cell-2)*.219;
           box(m,[x+half*.137,.166,z],[.252,.014,.195],['#314861','#49617a','#405875'][(i+cell)%3]);
@@ -12012,7 +12044,10 @@
       }
       const tip=[side*(listener?2.6:1.1),listener?1.23:-1.08,.50];
       tube(m,[side*.43,-.36,.28],tip,.048,.018,titanium);
-      if(listener)tube(m,[tip[0],tip[1],-.56],tip,.024,.024,amber);
+      if(listener){
+        tube(m,[tip[0],tip[1],-.56],tip,.024,.024,amber);
+        tube(m,tip,add(tip,[0,0,.09]),.046,.041,side<0?'#ff6450':ice,8,.8);
+      }
       if(weather)tube(m,tip,[tip[0],tip[1]-.35,.72],.10,.08,steel,12);
     }
     // The dish pivots at 1.47 above the drum. Keep its spindle seated

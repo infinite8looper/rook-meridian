@@ -177,7 +177,7 @@ function anchorBarBody(person,talk,service){
  const tip=local?localBarRumor(owner):discoveryRumor();
  return '<div class="anchor-bar">'+talk+
   '<div class="leftcard">'+service+(tip?'<p>'+esc(tip)+'</p>':'')+
-  '<div class="actions">'+(local?button('Hear another rumor','rumor','act'):tip&&discoveryRumor(barIndex+1)!==tip?button('Hear another lead','rumor','act'):'')+barRoundButton()+'</div>'+
+  '<div class="actions">'+(local?wreckLeadButton(tip)+button('Hear another rumor','rumor','act'):tip&&discoveryRumor(barIndex+1)!==tip?button('Hear another lead','rumor','act'):'')+barRoundButton()+'</div>'+
   '<p class="small">Standing with '+esc(portOwner(p.port))+' · '+standingText(factionStanding(portOwner(p.port)))+'</p></div></div>'+
   brokerBody()+chartBrokerBody();
 }

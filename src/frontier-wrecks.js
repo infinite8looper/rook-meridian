@@ -224,8 +224,10 @@ registerNativeWrecks('Galileo',{
 // of the traffic plane. A pilot can follow these leads between story orders.
 registerNativeWrecks('Leeds',{needs:'greyhavenSurvey',solarAttitude:true,campaignWrecks:true,individualFittings:true,wreckFuseDamage:retailGunDamage(10).damage},[
  {name:'Walking Wages',strippedWings:true,hull:'Dagger',pos:[-25288,-500,47727],angles:[-5,-16,60],gun:'Dragoon Type 2',turret:['Dragoon Type 1 Turret',1],
+  search:{landmark:'West smog watch',start:[-22200,-500,48000],end:[-28100,-500,48000],bearing:'West sweep',
+   record:'Westbound, 500 m below the lanes. Look for a weak hull return.'},
   interference:{pos:[-25288,-500,47728],r:1000,loss:.7},
-  rumor:'“Look between the two folds in the west smog, half a kilometre below their plane. When the receiver goes quiet, start looking out the glass.”',
+  rumor:'“We lost Walking Wages in the west smog, half a kilometre below the lanes. Scan the watch mark for her last heading. Her guns are yours if you find her.”',
   note:'A brass pay token hangs from the empty throttle grip. The number stamped through its middle matches the number on both gun sleeves.'},
  {name:'Borrowed Sunday',strippedWings:true,hull:'Dagger',pos:[-38188,700,-70465],angles:[-27,-12,-5],gun:'Pyros Type 2',turret:['Dragoon Type 1 Turret',1],cargo:['Cardamine',20],
   interference:{pos:[-38713,0,-67918],r:8000,loss:.7},

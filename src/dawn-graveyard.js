@@ -387,6 +387,40 @@ function derelictSurface(e,against){
 function bareWreckFreighter(wreck){
  return wreck.podPaint?(wreckTransportPlan(wreck)?.mesh(true)||Models.wreckTransport(wreck.model,wreck.podPaint,true)):Models.wreckTrain(false);
 }
+// The bow lamp follows a confirmed search contact. Its light comes from
+// the ship even in an external camera. The wreck itself stays unpowered.
+function dawnWreckBeam(wreck){
+ if(!wreck.outerWreck||mode!=='flight'||target()!==wreck||!wreckSurveySite(wreck)?.search||
+    !locationKnown(wreck)||!sensorVisible(wreck))return null;
+ const delta=V.sub(wreck.pos,flight.pos),range=V.len(delta);
+ if(range<1||range>=300)return null;
+ const axis=V.mul(delta,1/range),forward=V.dot(axis,flight.direction[2]);
+ if(forward<=.88)return null;
+ // Check only to the near edge of the wreck. The lamp cannot shine
+ // through a crossing hull or a piece of the surrounding debris field.
+ const reach=range-wreck.r;
+ for(const e of world){
+  if(e===wreck||e.dead||e.docked||!e.r||e.kind==='waypoint'&&!e.oreAid||e.kind==='hole')continue;
+  if(e.kind!=='planet'&&dist(e.pos,flight.pos)>range+Math.max(160,2*e.r))continue;
+  if(weaponRayContact(flight.pos,axis,e,reach))return null;
+ }
+ const beam=smoothStep(clamp((forward-.88)/.10,0,1))*smoothStep(clamp((300-range)/150,0,1));
+ return {axis:V.mul(axis,-1),power:beam/(1+(range/135)**2)};
+}
+function drawDawnWreck(e,r,rot){
+ const beam=dawnWreckBeam(e),sector=r.systemLighting;
+ // Light the stripped fuselage and the guns still bolted to it together.
+ // WebGL consumes linear irradiance, Canvas uses display-space gains.
+ if(beam)r.systemLighting={sample(pos,linear){
+  const sky=sector?.sample(pos,linear);
+  const lamp={axis:beam.axis,rgb:V.mul(linear?[4.2,4.9,5.6]:[2.35,2.75,3.1],beam.power)};
+  return {ambient:sky?.ambient||[.24,.26,.29],rays:[...(sky?.rays||[]),lamp],weight:sky?1:Math.min(1,2*beam.power)};
+ }};
+ try{
+  r.mesh('burial-hull-'+(e.podPaint?e.entry:e.model)+'-'+e.burialSerial+(strippedWreck(e)||'')+(e.podPaint||e.walkerWreck&&e.model===34?(graveState(e)?.open?'-empty':'-loaded'):''),()=>dawnWreckHull(e),e.pos,e.scale,rot,e.walkerWreck?22:0);
+  drawWreckFittings(e,r,rot);
+ }finally{if(beam)r.systemLighting=sector}
+}
 function dawnWreckHull(wreck){
  const hull=wreck.podPaint||wreckTrainPods(wreck)?bareWreckFreighter(wreck):wreckContactMesh(wreck),serial=wreck.burialSerial;
  let variants=burialHullCache.get(hull);

@@ -88,6 +88,10 @@ function morningPreflight(job){
   'Tractor nearby salvage (B) to build net worth.</p>'+
   (warning?button('Check gun mounts','armtab:guns','smallBtn'):'')+'</aside>';
 }
+function postingStanding(name){
+ const value=factionStanding(name);
+ return '<dd class="posting-standing">Standing '+standingText(value)+' · '+factionDisposition(value)+'</dd>';
+}
 function terminalDeskBody(offers){
  const desk=dispatchVendorRows[p.port];
  if((!p.dispatchRevision&&!p.arrivalStandings)||!desk?.[1])return '';
@@ -102,27 +106,36 @@ function terminalDeskBody(offers){
  const fix=selected.patrolFix,spec=selected.steps[0].terminalSupport;
  const allies=selected.patrolCrew?spec.count+' '+(spec.arrivals.length===3?'per wave · ':spec.count===1?'ship · ':'ships · ')+patrolArrival(spec):selected.backup?selected.employer+' wing':'Fly independently';
  const course=fix?fix.km+' km from berth · '+fix.offset+' km from '+fix.mark:route;
- const rows=offers.map((offer,i)=>'<button type="button" class="posting-row" data-action="readposting:'+i+'" aria-pressed="'+(i===index)+'">'+
+ const rows=offers.map((offer,i)=>'<button type="button" class="posting-row" data-action="readposting:'+i+'" aria-pressed="'+(i===index)+'" aria-controls="posting-detail">'+
   '<span class="posting-issuer">'+esc(offer.employer)+'</span><span class="posting-title">'+esc(offer.title)+'<small>'+esc(offer.targetFaction)+(offer.patrolFix?' · '+esc(offer.patrolFix.km)+' km':'')+'</small></span>'+
   '<span class="posting-level" aria-label="Difficulty '+offer.difficultyLevel+'">'+offer.difficultyLevel+'</span>'+
   '<span class="posting-pay">'+num(offer.reward)+' cr</span></button>').join('');
- return '<section class="terminal-register" aria-label="Mission terminal"><div class="terminal-list"><h2>Mission terminal</h2>'+
+ const pay=num(selected.reward)+' cr';
+ return '<section class="terminal-register" aria-label="Mission terminal"><div class="terminal-list"><div class="posting-heading"><h2>Mission terminal</h2>'+
+  '<span>'+offers.length+' available · Select to review</span></div>'+
   '<div class="posting-columns" aria-hidden="true"><span>Issuer</span><span>Assignment</span><span>Level</span><span>Payment</span></div>'+
-  '<div class="posting-scroll">'+rows+'</div></div><article class="posting-detail" aria-label="Selected assignment">'+
-  '<span class="eyebrow">'+esc(selected.kind)+' · '+esc(selected.system)+'</span><h3>'+esc(selected.title)+'</h3>'+
-  '<p>'+esc(selected.brief)+'</p><dl><div><dt>Employer</dt><dd data-posting-issuer>'+esc(selected.employer)+'</dd></div>'+
-  '<div><dt>Target faction</dt><dd>'+esc(selected.targetFaction)+'</dd></div>'+
-  '<div><dt>Difficulty</dt><dd>'+selected.difficultyLevel+'</dd></div>'+
-  '<div><dt>Payment</dt><dd class="posting-amount" data-posting-pay>'+num(selected.reward)+' cr</dd></div>'+
+  '<div class="posting-scroll">'+rows+'</div></div><article class="posting-detail" id="posting-detail" aria-labelledby="posting-name" tabindex="-1">'+
+  '<span class="eyebrow">'+esc(selected.kind)+' · '+esc(selected.system)+'</span><h3 id="posting-name">'+esc(selected.title)+'</h3>'+
+  '<p>'+esc(selected.brief)+'</p><dl><div><dt>Employer</dt><dd data-posting-issuer>'+esc(selected.employer)+'</dd>'+postingStanding(selected.employer)+'</div>'+
+  '<div><dt>Target faction</dt><dd>'+esc(selected.targetFaction)+'</dd>'+postingStanding(selected.targetFaction)+'</div>'+
+  '<div><dt>Job difficulty</dt><dd>Level '+selected.difficultyLevel+'</dd></div>'+
+  '<div><dt>Payment</dt><dd class="posting-amount" data-posting-pay>'+pay+'</dd></div>'+
   '<div><dt>Route</dt><dd>'+esc(course)+'</dd></div><div><dt>Support</dt><dd>'+esc(allies)+'</dd></div></dl>'+
-  postingLaneHint(selected)+button('Accept assignment','takeposting:'+index,'act primary','Accept '+selected.title)+
+  postingLaneHint(selected)+'<div class="posting-actions">'+
+  button('Accept assignment · '+pay,'takeposting:'+index,'act primary','Accept '+DisplayNames.text(selected.title)+' · '+pay)+
+  button('Back to list','postinglist','act')+'</div>'+
   '</article>'+morningPreflight(selected)+'</section>';
 }
 
 function terminalDeskAction(action,key){
  const ferry=action==='reviewferry';
- if(!ferry&&action!=='readposting'&&action!=='takeposting')return false;
+ if(!ferry&&action!=='readposting'&&action!=='takeposting'&&action!=='postinglist')return false;
  if(mode!=='station'||lastPortTab!=='dispatch'||p.mission)return true;
+ if(action==='postinglist'){
+  const row=ui.querySelector('.posting-row[aria-pressed="true"]');
+  row?.focus?.({preventScroll:true});row?.scrollIntoView?.({block:'center'});
+  return true;
+ }
  const index=Number(key),offers=terminalJobs();
  if(!Number.isInteger(index)||!offers[index]||ferry&&!offers[index].patrolCall?.ward)return true;
  if(action==='takeposting')startMission('job',0,offers[index]);
@@ -132,8 +145,16 @@ function terminalDeskAction(action,key){
   refreshStation();
   const list=ui.querySelector('.posting-scroll');
   if(list)list.scrollTop=scroll;
-  setFocusAction('readposting:'+index,true);
-  if(ferry)ui.querySelector('.posting-detail')?.scrollIntoView?.({block:'nearest'});
+  // Stacked displays put the briefing beyond the visible list. Open it
+  // immediately and return to the same row when the pilot backs out.
+  const detail=ui.querySelector('.posting-detail');
+  if(detail?.querySelector('[data-action="postinglist"]')?.offsetWidth){
+   detail.focus({preventScroll:true});
+   detail.scrollIntoView({block:'start'});
+  }else{
+   setFocusAction('readposting:'+index,true);
+   detail?.scrollIntoView?.({block:'nearest'});
+  }
  }
  return true;
 }
