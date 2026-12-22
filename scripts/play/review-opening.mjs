@@ -95,6 +95,26 @@ async function captureCopper(){
  await capture(sunward,'depotwatch','Sable Passage · The second buoy','Resume in formation. When Iona calls out the mine, open Convoy, select a carrier and call for cover. Mark an attacker and break formation to pursue.',
    "p.passageScanned&&passageState().mark===4&&passageState().phase==='travel'&&flight.autoMode==='formation'&&getE(flight.auto)===passageShip('lead')",['pause']);
 
+ // Independent close approach for inspecting the flight path, traffic and
+ // shutter timing. Only the continuous depotwatch run tests the actual fight.
+ const inbound=rehearsal();
+ inbound(`p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,copperSurvey:1,borderSurvey:1,
+   system:'California',port:null,passageScanned:true});
+  p.mission={source:'story',index:2,step:ClassicStory[2].steps.findIndex(st=>st.barrera),n:0,system:p.system,
+   willardRevision:7,passage:{phase:'travel',mark:6,age:70,convoyOrders:true,entrance:true,fourthBuoy:true,
+    mineSet:true,mineGone:true,stationOrders:true,thanked:true,poses:{},lost:[],calls:[],delay:0}};
+  spawnLocal();enterFlight();
+  const axis=V.unit(V.sub(passageMark(5).pos,defenseStation().pos)),front=V.add(defenseStation().pos,V.mul(axis,4500));
+  const yaw=Math.atan2(-axis[0],-axis[2]),basis=V.basis(yaw,0);
+  for(const [role,offset] of Object.entries({lead:[0,0,0],wing:passageWingSlots.wing,kade:passageWingSlots.kade})){
+   Object.assign(passageShip(role),{pos:mountToWorld(offset,front,basis,1),yaw});
+  }
+  passageShip('lead').health=276;p.hull=maxHull()*.76;
+  flight.pos=mountToWorld([-36,0,-54],front,basis,1);flight.yaw=yaw;
+  maneuver('formation',passageShip('lead'))`);
+ await capture(inbound,'palefinal','Pale Reach · Freight approach','Resume in formation. Request a berth when the patrol calls. Watch the two carriers dock and check the repairs estimate on the station.',
+   "passageState().mark===6&&flight.auto===passageShip('lead').id&&p.passageScanned",['pause']);
+
  // Independent scene starts for the two outcomes that otherwise need a battle.
  const pale=rehearsal();
  pale(`p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,copperSurvey:1,borderSurvey:1,

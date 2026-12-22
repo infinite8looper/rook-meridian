@@ -227,6 +227,13 @@ function updateNpcPort(e,dt){
  // Keep the booked departure available while a pilot reads the desk.
  // The timer has to stay still too, including on Continue.
  if(s.phase==='docked'&&e.cedarHaul?.shift&&p.port===port.name&&shiftWaitsAtDesk(e,port))return true;
+ // These crews have to unload, sign for the freight and speak to Rook.
+ // Keep their ships off the outbound rail until Rook leaves with Kade.
+ if(e.paleArrivalRole&&['lead','wing','kade'].includes(e.paleArrivalRole)&&
+    (s.phase==='docked'||s.phase==='launchqueue')&&isResearchBerth(port)&&
+    (step()?.convoyStop||p.port===port.name||flight.sequence?.port===port)){
+  s.phase='docked';s.age=0;return true;
+ }
  if((s.phase==='docked'||s.phase==='launchqueue')&&reachTrafficClosed()&&reachLocalTraffic(e)&&port===watchPort())return true;
  if(s.phase==='queue'){
   const decay=Math.exp(-dt*5),travel=V.mul(e.vel||[0,0,0],(1-decay)/5);e.pos=V.add(e.pos,travel);e.vel=V.mul(e.vel||[0,0,0],decay);

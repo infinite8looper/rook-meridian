@@ -98,10 +98,14 @@ test('Canvas draws the research berth lining through its open mouth and its shea
  for(const [i,eye] of [[0,[1.2,0,4]],[1,[0,-.8,4]],[2,[-1.2,0,4]],[3,[0,.8,4]]]){
   const plate=wall(i);view(lab,eye,[0,0,.8]);seen.push(shows(between(between(plate[0],plate[3],.43),between(plate[1],plate[2],.43),i%2?.25:.5),plate));
  }
- view(lab,[0,0,4],[0,0,.8]);seen.push(shows([.055,.02,.485],end));
+ // The pressure panel now covers the old centre sample. Check both its
+ // visible face and the exposed backing plate above the gallery roof.
+ view(lab,[0,0,4],[0,0,.8]);
+ const panel=[[.006,-.003],[.098,-.003],[.098,.051],[.006,.051]].map(([x,y])=>[x,y,.498]);
+ seen.push(shows([.055,.02,.498],panel),shows([.055,.18,.485],end));
  // The notebook turns this mesh without its rock: the sheath still closes it from behind.
  view(lab,[0,0,-4],[0,0,.8]);seen.push(shows([0,0,.48],endWall));view(lab,[-4,0,.8],[0,0,.8]);seen.push(shows([-.34,0,.82],[mouth[0],mouth[1],endWall[1],endWall[0]]));`);
- assert.equal(run('seen.join()'),'true,true,true,true,true,true,true');
+ assert.equal(run('seen.join()'),'true,true,true,true,true,true,true,true');
 });
 test('Canvas paints the meshes of one body as a single far-to-near list, so a wing hides the gun beneath it',()=>{
  const run=game();run(canvasPlateProbe+`

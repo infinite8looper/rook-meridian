@@ -753,6 +753,10 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  clearPortRequest();flight.controlBank=0;
  const f=flight,berth=hasFixedBerth(port)?berthFrame(port):null,axis=berth?berth.axis:V.len(V.sub(f.pos,port.pos))>1?V.unit(V.sub(f.pos,port.pos)):[0,0,-1],dock=kind==='dock';
  const route=dock&&berth?dockingRoute(port,f):null;
+ // This short, offset transfer uses lateral jets. Keep the lock in
+ // view while sliding from the waiting position to the centreline.
+ if(route&&isResearchBerth(port)&&route.angle<1&&route.radius<340)
+  route.faceLock=true;
  if(dock&&berth&&!route){f.auto=null;f.throttle=0;f.cruise=false;f.charge=0;notify('Hull clearance too tight · move away from the gantry and request docking again');return;}
  if(dock&&p.policeWatch?.order)clearPoliceOrder();
  if(dock&&!silentPrison(port))say(port.kind==='planet'?VoiceBank.clearance.planet:VoiceBank.clearance.station,port.name,0,null,'Lane control');

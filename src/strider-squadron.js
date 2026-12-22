@@ -44,7 +44,6 @@ function rememberStriderHelm(s){
 }
 function resumeStriderHelm(s){
  flight.striderHelm=true;
- if(s.air){s.calls.unshift(s.air);s.air=null;s.wait=0}
  const helm=s.squadron.helm;
  if(helm){const e=helm.name==='station'?defenseStation():returnShip(helm.name);if(e)maneuver(helm.mode,e)}
 }

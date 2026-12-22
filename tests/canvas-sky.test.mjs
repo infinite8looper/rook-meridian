@@ -151,6 +151,24 @@ test('a quarter roll rotates the whole panorama clockwise, including the longitu
  }
 });
 
+test('the Canvas nebula captures one aligned sky pattern and drops it on leaving the bank',()=>{
+ const {run}=game();
+ const result=run(`(()=>{
+  const r=Object.create(SpaceRenderer.prototype),calls=[],sky={};
+  r.canvas={clientWidth:400,clientHeight:300,width:400,height:300};
+  r.ctx={fillRect(){},save(){},restore(){},createPattern(canvas,repeat){calls.push(canvas===r.canvas,repeat);return sky}};
+  r.tex=()=>null;
+  const cam={eye:[0,0,0],basis:V.basis(),fov:1};
+  for(const fog of [{density:.002277},{density:.002277,orbitalColumn:150},null]){
+   r.fog=fog;
+   r.begin(cam,'art/sky-omicron.webp','#111');
+   calls.push(r.orbitalFogSky===sky);
+  }
+  return calls;
+ })()`);
+ assert.deepEqual(Array.from(result),[true,'no-repeat',true,false,false]);
+});
+
 test('the Canvas aperture clips its own orbital source and authored camera plates use their original crop',()=>{
  const {run}=game();
  const paths=run(`(()=>{

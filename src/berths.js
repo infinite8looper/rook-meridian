@@ -141,6 +141,13 @@ function navigationPoint(e){
  // Maintenance traffic stops off the ring and above the construction rails.
  if(e.constructionFrame)return mountToWorld([3.2,3.4,7],e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
  if(e.channelLamp)return V.add(e.pos,[0,70,0]);
+ // The freighters sweep in from negative X and cross the usual exit fix.
+ // Keep the waiting pilot on the far shoulder of the approach. The last
+ // turn still uses the actual centreline and pressure door in dockingRoute.
+ if(isResearchBerth(e)&&p?.mission?.passage?.stationOrders&&step()?.convoyStop){
+  const b=berthFrame(e);
+  return mountToWorld([98,48,130],b.mouth,b.basis,1);
+ }
  if(hasFixedBerth(e))return berthFrame(e).exit;
  // Legacy campaign carriers receive ships above their advertised hull radius.
  if(e.kind==='station')return mountToWorld([0,0,-e.r-145],e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
@@ -572,7 +579,9 @@ function dockingAttitude(route,age,startYaw,startPitch,startRoll){
  const initial=V.basis(startYaw,startPitch,startRoll),arc=t=>smoothStep(clamp(t,0,1));
  const lookAhead=.14;
  const forward=dockingRoutePose(s,Math.min(s.duration,age+lookAhead)).vel;
- const moving=V.len(forward)>.1?lookAt([0,0,0],forward).basis:initial;
+ const moving=s.faceLock&&age<s.brake+s.hold+s.arcTime?
+  lookAt(dockingRoutePose(s,age).pos,s.frame.inside).basis:
+  V.len(forward)>.1?lookAt([0,0,0],forward).basis:initial;
  const rotate=(a,b,t)=>blendCamera({eye:[0,0,0],basis:a,fov:1},{eye:[0,0,0],basis:b,fov:1},t).basis;
  // The incoming and orbital tangents can be almost opposite at the
  // braking point. Start the turn when the look-ahead reaches the arc,

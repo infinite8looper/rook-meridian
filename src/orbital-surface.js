@@ -375,6 +375,13 @@ function drawCanvasGlobe(renderer,o){
   points.forEach((v,i)=>{const p=renderer.project(v);bounds[0]=Math.min(bounds[0],p.x*w);bounds[1]=Math.min(bounds[1],p.y*h);bounds[2]=Math.max(bounds[2],p.x*w);bounds[3]=Math.max(bounds[3],p.y*h);ctx[i?'lineTo':'moveTo'](p.x*w,p.y*h)});ctx.closePath();
  }else ctx.arc(x,y,projected,0,2*Math.PI);
  ctx.clip();
+ const haze=renderer.orbitalFogSky;
+ if(haze&&(distance-radius)*renderer.fog.density*.65>Math.log(510)){
+  // Even the closest point transmits less than half a colour level. Paint
+  // the sky once to hide farther bodies without leaving a solid-colour rim.
+  ctx.fillStyle=haze;ctx.fillRect(0,0,w,h);
+  ctx.restore();return;
+ }
  const cloud=renderer.fog?.density&&renderer.fog.shelfWeather&&renderer.shelfSky;
  if(cloud&&!renderer.fog.sheet&&!renderer.fog.voidRadius&&
    (distance-radius)*renderer.fog.density*.65>Math.log(510)&&distance-radius>=orbitalShelfRange(renderer.fog.shelfWeather)){
@@ -410,7 +417,7 @@ function drawCanvasGlobe(renderer,o){
   let pathLength=Math.max(0,distance-radius);
   if(renderer.fog.sheet)pathLength=Math.min(pathLength,dustColumn(renderer.fog,V.mul(delta,1/distance)));
   const column=Math.min(.65*pathLength,renderer.fog.orbitalColumn??Infinity);
-  ctx.fillStyle=renderer.fog.color;ctx.globalAlpha=1-Math.exp(-renderer.fog.density*column);
+  ctx.fillStyle=haze||renderer.fog.color;ctx.globalAlpha=1-Math.exp(-renderer.fog.density*column);
   ctx.fillRect(0,0,w,h);
  }
  ctx.restore();

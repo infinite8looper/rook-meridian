@@ -471,7 +471,8 @@ function resumeCopperRide(){
  }
  const m=copperJourney()||(surveyedBorder()?p.mission:null);if(!m)return;
  if(surveyedBorder()&&m.passage?.pendingBerth){
-  if(m.passage.phase==='travel'&&m.passage.approachCall)followPassageBerth(defenseStation());
+  if(m.passage.approachCall&&!m.passage.holdingStill&&['travel','hold'].includes(m.passage.phase))followPassageBerth(defenseStation());
+  else if(m.passage.holdingStill)flight.throttle=0;
   flight.berthQueued=true;return;
  }
  if(passageWatch()){

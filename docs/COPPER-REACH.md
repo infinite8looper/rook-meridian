@@ -2,6 +2,8 @@
 
 See [Through Sable Passage](SABLE-PASSAGE.md) for the connected escort, both transport studies, the depot ambush and the freight record on Greyfin.
 
+See [Pale Reach arrival](PALE-REACH.md) to inspect the station, fly the freight queue, check repairs and test Kade’s recorded replies.
+
 ## Follow the evidence
 
 Start at **The witness account**. Open the canteen and meet Kade. Give her a signed account or leave the only copy aboard. Check the log. You can postpone the discussion, refuse the contract and come back to the same table. The news about Lonner only airs after you commit to the escort.

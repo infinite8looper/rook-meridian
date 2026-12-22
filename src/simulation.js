@@ -534,7 +534,11 @@ function buildStage(announce=true,freshWorld=false){
   focusId=world.find(q=>q.cutterSlot===m.exchange.focus&&!q.dead)?.id??focusId;
  if(st.stationDefense&&m.sunwardFlight?.squadron)restorePaleBattleFocus(m.defense);
  if(st.homeward&&!m.patrol.wardDiverted)focusId=patrolActor('ward')?.id||objectiveId;
- if(announce&&st.kind!=='fennFlight'){if(m.def?.paleSearch)sound('scan');else if(st.convoy&&st.kind==='escape'&&m.convoy.hulls.some(h=>h<=0))foundryRadio('shortFlight');else if(!(st.convoyStop&&m.passage?.stationOrders||st.captainMeeting&&m.sunwardFlight?.shortcut)&&!st.evacRoom&&!st.lairRoom&&!st.rescueRoom&&!st.kesselRoom&&!st.archRoom&&!st.yardRoom&&!st.krellRoom&&!st.bellRoom&&!st.bellFlight&&st.kind!=='wagerRace'&&!st.wagerRoom&&!st.expedition&&!st.quillRoom&&!st.wayfarer&&!st.refugeRoom&&!st.escapeFlight&&!st.stationDefense&&!['returnPatrol','cruiserRun'].includes(st.kind)&&!st.custodyCrossing&&st.kind!=='custody'&&st.kind!=='witness'&&!announceRelayDefense(m,st)&&!holdWardCall(m,st))say(st.radio||st.text);notify(st.text,3500)}
+ if(announce&&st.kind!=='fennFlight'){if(m.def?.paleSearch)sound('scan');else if(st.convoy&&st.kind==='escape'&&m.convoy.hulls.some(h=>h<=0))foundryRadio('shortFlight');else if(!(st.convoyStop&&m.passage?.stationOrders||st.captainMeeting&&m.sunwardFlight?.shortcut)&&!st.evacRoom&&!st.lairRoom&&!st.rescueRoom&&!st.kesselRoom&&!st.archRoom&&!st.yardRoom&&!st.krellRoom&&!st.bellRoom&&!st.bellFlight&&st.kind!=='wagerRace'&&!st.wagerRoom&&!st.expedition&&!st.quillRoom&&!st.wayfarer&&!st.refugeRoom&&!st.escapeFlight&&!st.stationDefense&&!['returnPatrol','cruiserRun'].includes(st.kind)&&!st.custodyCrossing&&st.kind!=='custody'&&st.kind!=='witness'&&!announceRelayDefense(m,st)&&!holdWardCall(m,st))say(st.radio||st.text);
+  // The freight desk has a persistent launch order. A second copy
+  // floats over the station tabs on the short landscape layout.
+  if(st.kind!=='returnPatrol'||!passageDeskAvailable())notify(st.text,3500);
+ }
 }
 function startMission(source,index,def){const d=source==='story'?allStory()[index]:def;
  if(source==='story'&&index===2&&p.copperWork){
@@ -735,7 +739,7 @@ function progressStage(arriving){const m=p.mission,st=step(),d=currentDef();if(!
  if(st.convoyStop&&m.willardRevision>=5&&!m.advancePaid){
   m.advancePaid=3000;p.credits+=m.advancePaid;log('Pale Reach · Convoy delivered. Escort payment received, 3,000 cr.');
  }
- if(st.convoyStop&&m.passage){delete m.passage.landingRadio;delete m.passage.berthShips;delete m.passage.resumeDock}
+ if(st.convoyStop&&m.passage){delete m.passage.landingRadio;delete m.passage.berthShips;delete m.passage.resumeDock;delete m.passage.labShutters}
  if(st.landingBrief){
   if(st.landingBrief==='alder'){updateFoundryBounty(true);finishPittsburghCargo();p.foundrySearch=foundrySearchOrders()}
   m.landingBrief=st.landingBrief;
@@ -828,7 +832,7 @@ function enterFlight(keepCamera=false,preserveManeuver=false,continuousInput=fal
  // between the last frame on the rail and the first frame under pilot control.
  if(fromSeat){ui.classList.remove('approaching');updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
  else showHUD();
- if(fromFlightMenu){resumeWitnessCall(true);resumeCopperCall(true)}
+ if(fromFlightMenu){resumeWitnessCall(true);resumeCopperCall(true);resumeReturnTake(true)}
 }
 function startPilot(slot){
  // An in-flight order belongs to the previous pilot's mission object.
@@ -1724,7 +1728,11 @@ function updateFlight(dt){
  const d=dist(intended,f.pos);
  const outgoing=dock&&port&&!awaitingBerth&&finalBerthTraffic(auto,intended,d);
  const gridAim=stationary&&auto.trialGrid&&!avoid&&d<auto.r+74&&p.mission?.trial?.phase==='grid'&&p.mission.trial.gates[0].pos;
- const to=V.sub(gridAim||(holding?holding.mouth:avoid||aim),f.pos),aimD=V.len(to);
+ // Sight the lower sill from the high freight holding point. Otherwise
+ // the instrument brow hides ships as they pass directly below the nose.
+ const sill=holding&&awaitingBerth&&isResearchBerth(auto)&&step()?.convoyStop&&
+  mountToWorld([0,-.18,0],holding.mouth,holding.basis,holding.scale);
+ const to=V.sub(gridAim||sill||(holding?holding.mouth:avoid||aim),f.pos),aimD=V.len(to);
  if(holding)berthUp=holding.up||holding.basis[1];
  else if(viewing&&!avoid)berthUp=viewing.up;
  else if(approach&&!avoid&&d<5500)berthUp=approach.up;

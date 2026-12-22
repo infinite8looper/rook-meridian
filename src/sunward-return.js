@@ -86,6 +86,7 @@ function returnPorts(){
 function flightOfStrider(){return ['returnPatrol','cruiserRun'].includes(step()?.kind)||step()?.captainMeeting||step()?.stationDefense}
 function rememberReturnShips(){
  const s=p?.mission?.sunwardFlight;if(!s||p.system!=='California')return;
+ if(mode==='flight'||mode==='approach')rememberReturnTake(s);
  rememberStriderHelm(s);
  if(s.shortcut&&step()?.kind==='returnPatrol'&&!p.port&&mode==='flight'&&flight.shortcutHelm){
   s.onCourse=flight.auto===returnPorts().moon.id;s.dockRequested=!!flight.berthQueued;
@@ -177,15 +178,42 @@ function startReturnShortcut(s,receipt){
  if(receipt)s.calls.push(p.passageStatement==='read'?'filed':'kept');
  s.calls.push('launch','commander','charge','missing','ward','answer');
 }
+// The dispatch timer may run out while a slow device is still playing a
+// recording. Save the media cursor independently of that timer. Replaying a
+// dispatch via the queue would repeat orders and restart the camera move.
+function rememberReturnTake(s){
+ if(!s.air||radio?.returnCue!==s.air){delete s.take;return}
+ const voice=VoiceBank.key(radio.line,radio.speaker),time=AudioDeck.recordedTime?.(voice);
+ if(Number.isFinite(time))s.take={key:s.air,voice,time};
+ else if(s.take?.key===s.air&&!AudioDeck.isSpeaking())s.take.finished=true;
+}
+function resumeReturnTake(fromMenu=false){
+ const s=p?.mission?.sunwardFlight,take=s?.take;
+ if(!s?.air||take?.key!==s.air||!flightOfStrider())return false;
+ const [speaker,line]=returnCalls[s.air]||passageDeskLines[s.air]||defenseCalls[s.air]||[];
+ if(!line||take.voice!==VoiceBank.key(line,speaker)||!Number.isFinite(take.time))return false;
+ if(fromMenu){
+  if(!take.finished&&radio?.returnCue===s.air&&!AudioDeck.isSpeaking())AudioDeck.speak(line,speaker,take.time);
+ }else{
+  // Playback can finish before the dispatch clock. Keep that last caption
+  // and its identity through another save without voicing the line twice.
+  if(take.finished)radio={speaker,line,priority:1};
+  else say(line,speaker,1,take);
+  radio.returnCue=s.air;radio.time=Math.max(.25,s.wait);
+ }
+ return true;
+}
 function resumeReturnShortcut(){
  const s=p?.mission?.sunwardFlight;
+ if(s?.air&&(s.squadron||s.shortcut&&step()?.kind==='returnPatrol')&&!resumeReturnTake()){
+  // Earlier slots and caption-only pilots have no audio cursor.
+  s.calls.unshift(s.air);delete s.air;s.wait=0;
+ }
  if(s?.squadron&&step()?.kind==='cruiserRun'){resumeStriderHelm(s);return}
- if(s?.squadron&&step()?.stationDefense&&s.air){s.calls.unshift(s.air);s.air=null;s.wait=0}
  if(!s?.shortcut)return;
  if(step()?.captainMeeting&&s.moonDock){maneuver('dock',returnPorts().moon);return}
  if(step()?.kind!=='returnPatrol')return;
  flight.shortcutHelm=true;
- if(s.air){s.calls.unshift(s.air);delete s.air;s.wait=0}
  if(s.onCourse&&['report','crossing'].includes(s.phase))maneuver('goto',returnPorts().moon);
  if(s.dockRequested)flight.berthQueued=true;
 }
@@ -196,7 +224,7 @@ function shortcutRadio(s,dt){
   s.routeGiven=true;const moon=returnPorts().moon;objectiveId=moon.id;
   if(!focusId||focusId===returnShip('kade')?.id)focusId=moon.id;
  }
- delete s.air;
+ delete s.air;delete s.take;
  if(!s.calls.length||radio?.priority>1&&radio.time>0)return;
  // Leave the channel clear for the intercept. A pilot who loiters can hear
  // the whole conversation here. A pilot who presses on hears the rest later.
@@ -206,7 +234,7 @@ function shortcutRadio(s,dt){
   if(V.len(radial)>=6500||V.len(V.add(radial,V.mul(flight.vel,duration)))>=6500)return;
  }
  const key=s.calls.shift(),[speaker,line]=returnCalls[key]||passageDeskLines[key]||defenseCalls[key];
- s.air=key;s.wait=(shortcutSeconds[key]??striderSeconds[key]??defenseSeconds[key])+.3;say(line,speaker,1);radio.time=s.wait;
+ s.air=key;s.wait=(shortcutSeconds[key]??striderSeconds[key]??defenseSeconds[key])+.3;say(line,speaker,1);radio.time=s.wait;radio.returnCue=key;
  if(key==='filed'||key==='kept')p.heardFreightReceipt=true;
  if((key==='transferFull'||key==='transferLoss')&&!p.mission.balancePaid){
   const amount=key==='transferFull'?3000:2000;p.mission.balancePaid=amount;p.credits+=amount;
