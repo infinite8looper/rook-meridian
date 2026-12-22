@@ -103,14 +103,35 @@ function placeHoshinFields(){
  slateCraneQueue();
 }
 
+// Save physical ring numbers, not local entity ids. A mid-line relay
+// can take either bore. The entrance alone cannot specify a course.
+function yardLanePlan(destination){
+ const plan=npcLanePlan({pos:flight.pos},{pos:navigationPoint(destination)},true);
+ return plan.entries.map((id,i)=>{
+  const entry=getE(id),exit=getE(plan.exits[i]);
+  return [entry.laneRoute,entry.gridIndex,exit.gridIndex];
+ });
+}
+function yardLaneMark(){
+ const route=p.system==='Kyushu'?p.yardCoastRoute:p.system==='New Tokyo'?p.yardHoshinRoute:null;
+ return route?.[p.yardLaneLegs?.[p.system]||0];
+}
+function yardLaneExit(entry){
+ if(!p.yardCourse||p.mission||entry!==yardApproachLane())return null;
+ const leg=yardLaneMark();
+ return leg?.[2]!=null?gridRing([leg[0],leg[2]]):getE(entry.mate);
+}
+function markYardExit(sight){
+ if(!transit?.lane||flight.localCourse||transit.e!==yardApproachLane())return;
+ markFlightRelayExit(sight);
+}
 function plotHoshinLanes(arrival){
  // Kade can call at the end of a distant patrol. The coast terminal
  // is only the first relay when leaving from the ferry port itself.
  if(p.system==='Kyushu'&&p.azureSurvey&&p.yardCourse&&!p.mission&&p.yardRoute?.at(-2)==='Kyushu'){
   const gate=laneRoutePort('gate:New Tokyo');
   if(!gate)return;
-  const plan=npcLanePlan({pos:flight.pos},{pos:navigationPoint(gate)});
-  p.yardCoastRoute=plan.entries.map(id=>{const e=getE(id);return [e.laneRoute,e.gridIndex]});
+  p.yardCoastRoute=yardLanePlan(gate);
   (p.yardLaneLegs??={}).Kyushu=0;
   return;
  }
@@ -118,8 +139,7 @@ function plotHoshinLanes(arrival){
  if(arrival?.previous==='Kyushu'&&arrival.e.kind==='gate')p.yardHoshinRoute=hoshinInbound;
  else{
   const port=laneRoutePort('Shinagawa Station');
-  const path=npcLanePlan({pos:flight.pos},{pos:navigationPoint(port)});
-  p.yardHoshinRoute=path.entries.map(id=>{const e=getE(id);return [e.laneRoute,e.gridIndex]});
+  p.yardHoshinRoute=yardLanePlan(port);
  }
  (p.yardLaneLegs??={})['New Tokyo']=0;
 }
@@ -131,6 +151,7 @@ function saveYardPassage(){
  if(transit&&!transit.formation){
   const {e,gate,...motion}=transit;
   travel.crossing={motion,entry:e.kind==='lane'?escortLaneMarker(e):{kind:e.kind,destination:e.destination}};
+  if(e.kind==='lane'&&e===yardApproachLane()&&!flight.localCourse)travel.crossing.sight=frostlineFocusKey(target());
  }else if(!transit)saveFieldHelm(travel);
  p.yardTravel=travel;
 }
@@ -140,6 +161,18 @@ function resumeYardPassage(){
  if(travel.crossing){
   const {entry,motion}=travel.crossing;
   const e=entry.kind?expeditionPortal(entry.kind,entry.destination):resolveEscortLane(entry);
-  if(e){transit={...motion,e,gate:e.id};focusId=e.id}
- }else resumeFieldHelm(travel);
+  if(e){transit={...motion,e,gate:e.id};focusId=e.id;markYardExit(travel.crossing.sight)}
+ }else{
+  // Older pilots sometimes boarded toward the wrong terminus and then
+  // doubled back on the same line. Replot only uncommitted reversals.
+  const leg=yardLaneMark(),entry=yardApproachLane();
+  const route=p.system==='Kyushu'?p.yardCoastRoute:p.yardHoshinRoute;
+  if(entry&&leg?.length===2&&!travel.helm?.mode&&route?.[(p.yardLaneLegs?.[p.system]||0)+1]?.[0]===leg[0]){
+   const select=target()===entry;
+   plotHoshinLanes();
+   objectiveId=(routeTarget()||invitedPort())?.id;
+   if(select)focusId=objectiveId;
+  }
+  resumeFieldHelm(travel);
+ }
 }

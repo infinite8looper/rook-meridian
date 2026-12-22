@@ -43,6 +43,9 @@ function ambient(dt){if(inLairCore()||!localProfile||mode!=='flight'||warp||tran
 function pilotSightName(e){
  // Ring identifiers belong to the steelwork. The lane leg suffix is
  // identical at both ends, and a relay can be approached from either side.
+ if(e.kind==='lane'&&transit?.lane&&e.id===objectiveId&&e!==transit.e&&
+    p.yardCourse&&!p.mission&&transit.e===yardApproachLane()&&transit.e.gridRings?.includes(e.id))
+  return 'Lane exit · Relay '+(e.gridIndex+1);
  if(e.kind==='lane'&&p.borderSurvey&&e.laneRoute===passageRoute&&Number.isInteger(e.gridIndex))
   return 'Ring '+(42+e.gridIndex)+' · Border lane';
  if(e.kind==='salvage'&&p.policeWatch?.order?.tow?.name===e.name)
@@ -92,7 +95,7 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
  const from=flight.pos.slice(),to=lane&&mate?(twinLaneRelay(e)?texasLaneBore(mate,d):mate.pos):e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:gateRunIn(e,d,from)));
  transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
  // Boarding may save immediately. Give all lane users a complete trajectory.
- if(lane){prepareLaneMotion(transit);boardExpeditionLane(e,mate);boardBellLane(e);followEscapeLane(e);markGreyhavenExit()}
+ if(lane){prepareLaneMotion(transit);boardExpeditionLane(e,mate);boardBellLane(e);followEscapeLane(e);markGreyhavenExit();if(p.yardCourse&&!p.mission)markYardExit()}
  if(lane){enterBorderLane(e);startBeringLaneRaid(e,mate);populateAsterLaneEnd(e,mate);populateHudsonLaneExit(e,mate);populateIronmereLaneExit(e,mate)}
  if(surveyedHolePassage(e)||surveyedBuiltGate(e)){
   Art.cache('art/transit-filaments.webp');
@@ -1044,7 +1047,7 @@ function manualFlight(announce=true){
  if(transit?.lane&&state?.serpentFlight&&transit.e.laneRoute===serpentGateLine){notify('Heartwater line coupled · manual flight at the gate relay');return}
  if(wagerIsRunning()&&wagerState().regrid)wagerState().regrid.manual=true;
  if(transit?.lane&&expeditionLeg()==='homeward'&&p.mission.expeditionState?.homeFlight&&transit.e===greyhavenEscortRing(false)){notify('Planetary lane coupled · manual control at relay one');return}if(transit?.lane&&p.mission?.escapeFlight?.academyRun&&step()?.escapeFlight&&escapeRoutes.includes(transit.e.laneRoute)){notify('Escort flight coupled · manual control at the exit ring');return}if(surveyedBorder()&&passageState().phase==='border'&&transit?.e.laneRoute===passageRoute){notify('Coupled to border control · release at ring 51');return}if(transit&&!transit.lane)return;
- if(state?.azureFlight)resetAzureEntry(transit);
+ if(state?.azureFlight||p.yardCourse&&!p.mission)resetFlightRelayEntry(transit);
  if(hold)delete hold.record[hold.key];
  if(p.system==='Kepler'&&p.asterCrossing)delete p.asterCrossing;
  else if(p.asterCrossing?.back)delete p.asterCrossing.back;
@@ -1353,7 +1356,7 @@ function updateFormationLane(dt){
  f.pos=V.add(pose.pos,offset);f.vel=V.add(pose.vel,drift);f.speed=V.len(f.vel);
  f.yaw=t.yaw+normAngle(pose.yaw-t.yaw)*blend;f.pitch=t.pitch+(pose.pitch-t.pitch)*blend;f.roll=t.roll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
  interruptBeringPilot(t);if(t.raidCoast)return true;
- if(t.age>=lane.duration){rememberIronmereLaneExit(t.e,getE(lane.exit));transit=null;f.boost=false;f.auto=isHostile(leader)?null:(getE(t.follow)||leader).id;f.autoMode=f.auto?'formation':null;f.throttle=clamp(f.speed/ship().speed,0,1);exitAshbyLane(t.e);finishIsarLane(t.e);exitCustodyLane(t.e);exitEscapeLane(t.e);exitExpeditionLane(t.e);exitWagerApproach(t.e);exitYardApproach(t.e);exitBellLane(t.e);save();}
+ if(t.age>=lane.duration){rememberIronmereLaneExit(t.e,getE(lane.exit));transit=null;f.boost=false;f.auto=isHostile(leader)?null:(getE(t.follow)||leader).id;f.autoMode=f.auto?'formation':null;f.throttle=clamp(f.speed/ship().speed,0,1);exitAshbyLane(t.e);finishIsarLane(t.e);exitCustodyLane(t.e);exitEscapeLane(t.e);exitExpeditionLane(t.e);exitWagerApproach(t.e);exitYardApproach(t.e,getE(lane.exit));exitBellLane(t.e);save();}
  return true;
 }
 
@@ -1400,7 +1403,7 @@ function plotLocalCourse(destination,requestDock=false){
 function plottedLaneExit(entry){
  const course=flight.localCourse;
  if(course?.nextLane===entry.id)return getE(course.exits?.[0])||null;
- return wagerConnectionExit(entry);
+ return yardLaneExit(entry)||wagerConnectionExit(entry);
 }
 function advanceLocalCourse(){
  const course=flight.localCourse;if(!course)return false;const destination=getE(course.destination);
@@ -1459,8 +1462,8 @@ function updatePlayerLane(dt){
  interruptBeringPilot(t);if(t.raidCoast)return true;
  // Lane transit returns before the normal flight autosave. Record the
  // coupled pose after alignment and every eight seconds until release.
- if(t===transit&&t.age<t.duration&&p.wagerCourse&&!p.mission&&
-    Math.floor((previous-.75)/8)!==Math.floor((t.age-.75)/8)&&t.e===wagerApproachLane())save();
+ if(t===transit&&t.age<t.duration&&!p.mission&&Math.floor((previous-.75)/8)!==Math.floor((t.age-.75)/8)&&
+    (p.wagerCourse&&t.e===wagerApproachLane()||p.yardCourse&&!f.localCourse&&t.e===yardApproachLane()))save();
  if(foundryJammedAhead(t.e,t.axis,f.pos)){releaseDisruptedLane();return true}
  if(step()?.krell&&expeditionLeg()==='iceRun'&&expeditionState().phase==='divert'&&t.e===krellLane()&&cedarLaneBreak(t)){interruptKrellLane(t.e);return true}
  if(t.age>=t.duration){
@@ -1469,7 +1472,7 @@ function updatePlayerLane(dt){
   if(exitBorderLane(t.e))return true;
   if(f.localCourse)f.localCourse.used.push(t.e.id,f.localCourse.exits?.[0]??t.e.mate);
   save();
-  if(exitAshbyLane(t.e)||finishIsarLane(t.e)||exitCustodyLane(t.e)||exitEscapeLane(t.e)||exitExpeditionLane(t.e)||exitWagerApproach(t.e)||exitYardApproach(t.e)||exitBellLane(t.e))return true;
+  if(exitAshbyLane(t.e)||finishIsarLane(t.e)||exitCustodyLane(t.e)||exitEscapeLane(t.e)||exitExpeditionLane(t.e)||exitWagerApproach(t.e)||exitYardApproach(t.e,p.yardCourse&&!p.mission&&t.axis?coupledExit(t.e,t.axis):null)||exitBellLane(t.e))return true;
   if(f.localCourse)advanceLocalCourse();
   else say('Lane release confirmed. You have the controls.','Lane control');
  }
