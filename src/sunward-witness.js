@@ -18,6 +18,14 @@ const witnessSeconds={hail:8.8,lists:7.36,meet:8,sighted:5.2,arrest:7.84,plea:7.
 // The replacement plea ends 80 ms earlier. Keep the original radio slot
 // for both the clearance deadline and the seek point in existing saves.
 function witnessSlotSeconds(key){return key==='plea'?7.27:witnessSeconds[key]+.15}
+// A cold cockpit can delay audio decoding past the nominal slot. Allow the
+// matching take to finish, without changing a decision deadline or waiting
+// indefinitely for a stalled player. The plea already has a two-second gap.
+function witnessVoiceInProgress(s){
+  if(!s.lastCall||s.lastCall==='plea'||s.age>=s.voiceUntil+1)return false;
+  const [speaker,line]=witnessRadio[s.lastCall];
+  return AudioDeck.recordedTime?.(VoiceBank.key(line,speaker))!=null;
+}
 function witnessCall(s,key){
   const [speaker,line]=witnessRadio[key];
   // Shear One's take opens with 309 ms below -60 dB. Leave a short
@@ -68,6 +76,16 @@ function surveyedWitnessMove(e,dt,s){
     return;
   }
   if(e.witnessRole==='lighter'){
+    // Once ordered to shut down, bleed off the final approach velocity
+    // with the braking jets. Preserve the actual velocity on Continue.
+    if(s.heard>=5){
+      const v=V.len(e.vel),brake=Math.min(dt,v/4);
+      if(v>0){
+        e.pos=V.add(e.pos,V.mul(e.vel,brake*(1-2*brake/v)));
+        e.vel=V.mul(e.vel,Math.max(0,1-4*brake/v));
+      }
+      return;
+    }
     const leg=s.freightLeg||0;
     const target=leg===0?witnessPoint(...witnessTurn):leg===1?witnessPoint(58838,-231,-42150):witnessGate().pos;
     const gap=dist(e.pos,target)-(leg===0?30:leg===1?50:850);
@@ -94,12 +112,21 @@ function resumeWitnessFollow(){
   const s=witnessAssignment()?.witness;if(!s)return;
   const fix=witnessFollowFix();if(s.following&&fix)maneuver('goto',fix);
   if(s.link?.wing&&witnessShip('lighter'))maneuver('formation',witnessShip('lighter'));
+  resumeWitnessCall();
+}
+function resumeWitnessCall(fromMenu=false){
+  const s=witnessAssignment()?.witness;
   // Replaying the entire plea would also extend the pilot's deadline.
   // Resume the recorded take without changing the saved mission clock.
-  if(s.lastCall&&s.age<s.voiceUntil){
+  if(s?.lastCall&&s.age<s.voiceUntil){
     const [speaker,line]=witnessRadio[s.lastCall];
     const time=(s.cue||0)+witnessSlotSeconds(s.lastCall)-(s.voiceUntil-s.age);
-    if(time<witnessSeconds[s.lastCall])say(line,speaker,2,{voice:VoiceBank.key(line,speaker),time});
+    if(time>=witnessSeconds[s.lastCall])return;
+    // The menu only stopped playback. Leave the existing subtitle clock,
+    // transcript and any higher-priority transmission alone when returning.
+    if(fromMenu){
+      if(radio?.speaker===speaker&&radio.line===line&&!AudioDeck.isSpeaking())AudioDeck.speak(line,speaker,time);
+    }else say(line,speaker,2,{voice:VoiceBank.key(line,speaker),time});
   }
 }
 function witnessActor(role,name,model,offset){
@@ -110,7 +137,8 @@ function witnessActor(role,name,model,offset){
   const civilian=role==='lighter',health=civilian?95:175;
   return add('traffic',name,pos,{mission:witnessAssignment()===p.mission,witnessRole:role,model,scale:civilian?4.1:2.8,r:civilian?12:7,
     faction:civilian?'Universal Shipping':'Liberty Navy',vesselClass:civilian?'Civilian lighter':'Naval interception flight',health,maxHealth:health,shield:civilian?24:60,
-    yaw:Math.atan2(axis[0],axis[2]),fire:0,...s.ships[role]});
+    yaw:civilian&&s.surveyed?Math.atan2(witnessRelayTrack[0],witnessRelayTrack[2]):Math.atan2(axis[0],axis[2]),
+    pitch:civilian&&s.surveyed?Math.asin(witnessRelayTrack[1]):0,fire:0,...s.ships[role]});
 }
 function buildWitness(){
   const s=witnessState();
@@ -160,13 +188,17 @@ function witnessLoss(e,playerCredit){
   }
   if(e.witnessRole==='navy0')dropRellTurret(e);
   const s=witnessState();s.lost.push(e.witnessRole);delete s.ships[e.witnessRole];
-  if(e.witnessRole==='lighter'){s.ending='silence';s.lastPosition=e.pos.slice();s.endAge=0}
+  if(e.witnessRole==='lighter'){
+    s.ending='silence';s.lastPosition=e.pos.slice();s.endAge=0;
+    if(s.surveyed)s.breakup={yaw:e.yaw,pitch:e.pitch,roll:e.roll||0,vel:e.vel.slice(),scale:e.scale};
+  }
   else if(s.lost.filter(role=>role.startsWith('navy')).length===3&&!s.ending){s.ending='saved';s.endAge=0}
   save();return true;
 }
 function releaseWitnessShips(s){
   for(const e of world.filter(q=>q.witnessRole&&!q.dead)){
     const role=e.witnessRole;
+    if(role==='lighter')e.rellLighter=true;
     delete e.witnessRole;e.mission=false;
     if(!s.surveyed||role==='lighter'){
       e.routeDestination=world.find(port=>port.name==='Los Angeles')?.id;continue;
@@ -223,7 +255,8 @@ function launchWitnessMissile(role,lighter,pos,vel,age=0,track=3){
 function witnessVolley(lighter){
   for(const e of world.filter(q=>q.witnessRole?.startsWith('navy')&&!q.dead)){
     const axis=V.unit(V.sub(lighter.pos,e.pos));
-    launchWitnessMissile(e.witnessRole,lighter,V.add(e.pos,V.mul(axis,e.r+4)),V.mul(axis,115));
+    const origin=witnessState().surveyed?shearMuzzle(e):V.add(e.pos,V.mul(axis,e.r+4));
+    launchWitnessMissile(e.witnessRole,lighter,origin,V.mul(V.unit(V.sub(lighter.pos,origin)),115));
   }
 }
 function updateWitness(dt){
@@ -245,7 +278,7 @@ function updateWitness(dt){
     }
     s.endAge+=dt;
     if(s.surveyed){
-      if(s.age<s.voiceUntil)return;
+      if(s.age<s.voiceUntil||witnessVoiceInProgress(s))return;
       if(s.lastCall==='mayday'){witnessCall(s,'silence');save();return}
     }else if(s.endAge<9)return;
     p.sunwardWitness=s.ending;
@@ -267,7 +300,7 @@ function updateWitness(dt){
     const patrol=witnessShip('navy0')||witnessShip('navy1')||witnessShip('navy2');
     if(s.contactAge==null&&patrol&&contact&&dist(patrol.pos,contact.pos)<=500)s.contactAge=s.age;
     const lines=['hail','lists','meet','sighted','arrest','plea','order'];
-    if(s.age<witnessCallEnd(s))return;
+    if(s.age<witnessCallEnd(s)||witnessVoiceInProgress(s))return;
     if(s.heard<lines.length){
       if(s.heard>=3&&s.contactAge==null)return;
       if(lines[s.heard]==='order'&&s.link?.filed){
@@ -322,6 +355,9 @@ function rellLinkAction(key){
   }
   save();
 }
+function rellCopyExpired(s){
+  return s.heard===6&&!s.link?.seal&&witnessCallEnd(s)-s.age<=rellSampleTime-(s.link?.seconds||0);
+}
 function witnessOrders(){
  const s=p.mission.witness;
  if(!s?.surveyed)return ['Answer the lighter near the Meridian gate.',s?.started?
@@ -338,6 +374,7 @@ function witnessOrders(){
  if(link?.filed)return [title,'Permit witnessed · No passenger names sent'];
  if(link?.private)return [title,'Private copy kept · Traffic has no record'];
  if(!rellLinkOpen(s))return [title,'Monitor the civilian and naval channels.'];
+ if(rellCopyExpired(s))return [title,'Too late to copy clearance. Monitor the patrol.'];
  if(!link)return [title,'Choose Fly alongside Milo to copy his clearance.'];
  const ship=witnessShip('lighter');
  if(!ship||dist(flight.pos,ship.pos)>rellLinkRange)return [title,'Close to '+rellLinkRange+' m · Rejoin Milo’s formation'];
@@ -350,7 +387,8 @@ function rellLinkBody(s,contact){
   if(!contact||!rellLinkOpen(s))return '';
   const l=s.link;
   const deadline=s.heard===6?' <span data-rell-clock></span>':'';
-  if(!l)return (deadline?'<b>Rell · Relay closes in'+deadline+'</b>':'')+button('Fly alongside Milo · Copy clearance','rell:join','smallBtn');
+  if(rellCopyExpired(s))return '<b>Rell · Copy window closed</b><small>Monitor the patrol. A permit takes six seconds to copy.</small>';
+  if(!l)return (deadline?'<b>Rell · Relay window ·'+deadline+'</b>':'')+button('Fly alongside Milo · Copy clearance','rell:join','smallBtn');
   if(l.private)return '<b>Private copy only · Control has no record</b>';
   if(l.filed)return '<b>Sunward traffic · Clearance witnessed</b><small>Passenger list withheld. Shear flight recalled.</small>';
   const gap=dist(flight.pos,contact.pos),near=gap<=rellLinkRange;
@@ -362,7 +400,7 @@ function rellLinkBody(s,contact){
     return head+'<small>Close to '+rellLinkRange+' m to '+(l.seal?'relay the permit.':'copy the clearance.')+'</small><div>'+join+keep+'</div>';
   }
   if(!l.seal)return head+'<small>Stay within '+rellLinkRange+' m for '+rellSampleTime+' s to copy.</small><progress aria-label="Clearance copied" data-rell-copy max="'+rellSampleTime+'"></progress>';
-  if(s.heard<6)return head+'<small>Hold position. Relay the permit when Milo answers the patrol.</small>';
+  if(s.heard<6)return head+'<small>Stay in formation. Relay the permit when Milo answers the patrol.</small>';
   return head+'<small>Relay to stop the patrol. No names sent.</small><div>'+
     button('Relay permit','rell:file','smallBtn')+button('Keep private','rell:keep','smallBtn')+'</div>';
 }
@@ -381,7 +419,7 @@ function updateRellLink(){
     return;
   }
   const copy=panel.querySelector('[data-rell-copy]');
-  if(copy)copy.value=s.link.seconds;
+  if(copy&&s.link)copy.value=s.link.seconds;
   const clock=panel.querySelector('[data-rell-clock]');
   if(clock){
     const seconds=Math.ceil(Math.max(0,witnessCallEnd(s)-s.age));
@@ -402,24 +440,12 @@ function witnessCameraActive(){
 }
 function witnessCamera(chase){
   const s=witnessState(),position=witnessShip('lighter')?.pos||s.lastPosition,{side,axis}=witnessFlightPath();
-  const shotAge=s.age-(s.surveyed?0:28);
+  if(s.surveyed)return sunwardShot(s,position,chase);
+  const shotAge=s.age-28;
   const sweep=clamp(shotAge/32,0,1);
   const eye=V.add(position,V.add(V.mul(axis,-45+7*sweep),V.add(V.mul(side,28+6*sweep),[0,12+sweep*3,0])));
-  let shot=lookAt(eye,V.add(position,V.mul(axis,22)),.90);
-  const lead=s.surveyed&&s.cameraCut!=null&&(witnessShip('navy0')||witnessShip('navy1')||witnessShip('navy2'));
-  if(lead&&s.age>s.cameraCut){
-    const aim=V.unit(V.sub(position,lead.pos)),right=V.unit(V.cross([0,1,0],aim));
-    // Stay on the same side of the line of action. Cut from the flight to
-    // the lighter on the order, without sweeping the camera through either.
-    if(s.heard>=7){
-      const close=V.add(position,V.add(V.mul(aim,-32),V.add(V.mul(right,-22),[0,8,0])));
-      shot=lookAt(close,V.add(position,V.mul(aim,5)),.78);
-    }else{
-      const aft=V.add(lead.pos,V.add(V.mul(aim,-82),V.add(V.mul(right,-5),[0,17,0])));
-      shot=lookAt(aft,position,.9);
-    }
-  }
-  const enter=smoothStep(clamp(shotAge/2.4,0,1)),leave=s.surveyed?(s.ending&&s.lastCall===s.ending?smoothStep(clamp((s.voiceUntil-s.age)/2.4,0,1)):1):s.ending?smoothStep(clamp((9-s.endAge)/2.4,0,1)):1;
+  const shot=lookAt(eye,V.add(position,V.mul(axis,22)),.90);
+  const enter=smoothStep(clamp(shotAge/2.4,0,1)),leave=s.ending?smoothStep(clamp((9-s.endAge)/2.4,0,1)):1;
   return blendCamera(chase,shot,enter*leave);
 }
 
