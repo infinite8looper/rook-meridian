@@ -299,8 +299,17 @@ function verdantBrief(room,opening=false){
  if(line===4)return 'Ask Krell about the people who disappeared or the pilots who got you out.';
  if(line>=9)return 'Hasumi can get you closer to the Meridian Folio. Kade and Rook will take the request to Azure Coast.';
  if(line>=8)return 'The missing instruction is in the Meridian Folio. Find out who can open the museum case.';
+ if(line===7)return 'Find out what Quill still needs to read the stone.';
  if(line>=5)return p.krellQuestion==='debt'?'Find out who helped the scientists escape.':'Find out whose names are still unaccounted for.';
  return 'Find a safe place for the stone and learn why Krell was expecting the scientists.';
+}
+function ferryBrief(opening=false){
+ if(!opening&&lastPortTab!=='krell')return 'Concourse → Meet Lord Hasumi in the ferry bar. Ask him to trace the Meridian Folio.';
+ const key=krellLines('ferry')[p.mission.krellLine||0];
+ if(key==='later')return 'Return to the port. Hasumi needs time to reach his contact.';
+ if(key==='memory')return 'The museum case and register page are missing. Find out who else can help.';
+ if(key==='case')return 'Ask what happened to the titanium case that held the Folio.';
+ return 'Stay with Kade. Hasumi knew her father and may know where the Folio went.';
 }
 function krellDepartureBrief(st){
  if(['refuge','archive'].includes(st.krellRoom))return verdantBrief(st.krellRoom);
@@ -320,13 +329,7 @@ function krellDepartureBrief(st){
   return krellOrders().join(' ');
  }
  if(st.krellRoom==='ferry'){
-  if(krellRoom()){
-   if(lastPortTab!=='krell')return 'Concourse → Meet Lord Hasumi in the ferry bar. Ask him to trace the Meridian Folio.';
-   const line=p.mission.krellLine||0;
-   if(line>=4)return 'Return to the port. Hasumi needs time to reach his contact.';
-   if(line>=3)return 'The museum case and register page are missing. Find out who else can help.';
-   return 'Stay with Kade. Hasumi knew her father and may know where the Folio went.';
-  }
+  if(krellRoom())return ferryBrief();
   if(p.port)return 'Launch and return to Azure Coast to meet Hasumi.';
   if(mode==='approach'||flight?.autoMode==='dock'&&getE(flight.auto)?.name===st.targetName)return 'Landing at Azure Coast. Meet Hasumi in the ferry bar.';
   return 'The harbour watch cleared both ships. Objective (N) → Dock (F3) at Azure Coast to meet Hasumi.';
@@ -399,8 +402,12 @@ function showKrellRoom(visit=false){
  // Keep the landing guard in frame until Krell reaches the line. The
  // saved dialogue key determines which side of the handoff we resume.
  const guard=room==='refuge'&&['mask','halt','stand'].includes(key);
- const shot=reunion?{...d,art:'quill-reunion',title:'Krell’s address'}:guard?{...d,art:'krell-guard'}:d;
- showPortDialogue(visit?'krellVisit':'krell',shot,[actor,line],buttons,0,caption,null,room==='farewell'?krellFarewellBrief(true):room==='relay'?krellRelayBrief(true):['refuge','archive'].includes(room)?verdantBrief(room,true):'');
+ const seal=room==='ferry'&&['case','memory','later'].includes(key);
+ const shot=reunion?{...d,art:'quill-reunion',title:'Krell’s address'}:
+  guard?{...d,art:'krell-guard'}:seal?{...d,art:'hasumi-seal'}:d;
+ const note=room==='farewell'?krellFarewellBrief(true):room==='relay'?krellRelayBrief(true):
+  room==='ferry'?ferryBrief(true):['refuge','archive'].includes(room)?verdantBrief(room,true):'';
+ showPortDialogue(visit?'krellVisit':'krell',shot,[actor,line],buttons,0,caption,null,note);
 }
 // Arrival can interrupt the last calls on approach. Play them in order
 // from the flight log without presenting them as speech in the room.
@@ -415,6 +422,7 @@ function showPortDialogue(tab,d,[actor,line],buttons,offset=0,caption=actor,insp
  const roomImage=cedar?'<img class="cedar-room-frame" src="'+Art.url('art/'+d.art+'.webp')+'" alt="Onda and Rook stand beside the tagged valve in the Cedar receiving corridor.">':'';
  const layout=d.art==='juniper-radio'?'story-illustration juniper-counter':
   ['krell-guard','krell-hangar','krell-chart-room'].includes(d.art)?'story-illustration verdant-room':
+  ['hasumi-ferry','hasumi-seal'].includes(d.art)?'story-illustration hasumi-room':
   d.art==='quill-reunion'||d.art==='tobin-workshop'?'story-illustration':
   d.paper?'address-reading':cedar?'cedar-corridor':inspection?'golden-inspection':'';
  ui.className=layout?'hearth-meeting '+layout:'hearth-meeting';
@@ -456,7 +464,10 @@ function krellRoomAction(action){
   }
  }
  if(room==='archive'){p.krellShelter=true;log('Verdant Gate · Krell gave the scientists both keys to the chart room.')}
- if(room==='ferry'){p.metHasumi=true;p.hasumiWorth=pilotWorth()+(m.legacyReward??currentDef().reward);p.rank=Math.max(13,p.rank);log('Azure Coast · Hasumi knows who ordered the museum case removed.')}
+ if(room==='ferry'){
+  p.metHasumi=true;p.hasumiWorth=pilotWorth()+(m.legacyReward??currentDef().reward);p.rank=Math.max(13,p.rank);
+  log('Azure Coast · Someone used Governor Takase’s seal to take the Folio case. The register page is gone. Hasumi will ask his contact.');
+ }
  progressStage();stationPage('concourse');save();
 }
 function routeToKrellOffer(){
@@ -637,6 +648,14 @@ function krellPhase(name,point){
 }
 function krellArrived(point,range){
  return dist(flight.pos,point)<range&&['quill','senet'].every(role=>{const ship=expeditionShip(role);return ship&&dist(ship.pos,point)<range+780});
+}
+function finishKrellApproach(port,run){
+ // Clearance can arrive while Dock is still flying to the berth, before
+ // the ship joins the queue. Advancing the objective clears its helm target.
+ const waiting=run.waiting,inbound=flight.auto===port.id&&flight.autoMode==='dock';
+ delete run.waiting;finishExpeditionLeg();
+ if(waiting)maneuver('dock',port);
+ else if(inbound)flight.auto=port.id;
 }
 function exitKrellLane(e){
  const s=expeditionState();if(e!==krellLane())return false;

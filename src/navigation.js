@@ -48,6 +48,9 @@ function pilotSightName(e){
  if(e.kind==='salvage'&&p.policeWatch?.order?.tow?.name===e.name)
   return e.amount+' × '+e.good;
  if(e.kind==='lane'&&transit?.lane&&e.id===objectiveId&&e!==transit.e&&
+    p.mission?.expeditionState?.azureFlight&&transit.e.gridRings?.includes(e.id))
+  return (p.mission.expeditionState.route?'Azure Coast':'Willow Landing')+' exit · Relay '+(e.gridIndex+1);
+ if(e.kind==='lane'&&transit?.lane&&e.id===objectiveId&&e!==transit.e&&
     p.system==='Leeds'&&p.greyhavenSurvey&&(greyhavenReturn(true)||greyhavenReturn(false))&&
     transit.e.gridRings?.includes(e.id))return 'Greyhaven exit · Relay '+(e.gridIndex+1);
  return e.name;
@@ -1041,6 +1044,7 @@ function manualFlight(announce=true){
  if(transit?.lane&&state?.serpentFlight&&transit.e.laneRoute===serpentGateLine){notify('Heartwater line coupled · manual flight at the gate relay');return}
  if(wagerIsRunning()&&wagerState().regrid)wagerState().regrid.manual=true;
  if(transit?.lane&&expeditionLeg()==='homeward'&&p.mission.expeditionState?.homeFlight&&transit.e===greyhavenEscortRing(false)){notify('Planetary lane coupled · manual control at relay one');return}if(transit?.lane&&p.mission?.escapeFlight?.academyRun&&step()?.escapeFlight&&escapeRoutes.includes(transit.e.laneRoute)){notify('Escort flight coupled · manual control at the exit ring');return}if(surveyedBorder()&&passageState().phase==='border'&&transit?.e.laneRoute===passageRoute){notify('Coupled to border control · release at ring 51');return}if(transit&&!transit.lane)return;
+ if(state?.azureFlight)resetAzureEntry(transit);
  if(hold)delete hold.record[hold.key];
  if(p.system==='Kepler'&&p.asterCrossing)delete p.asterCrossing;
  else if(p.asterCrossing?.back)delete p.asterCrossing.back;

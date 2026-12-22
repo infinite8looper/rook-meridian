@@ -437,6 +437,10 @@ function berthPilotContact(port,from,to,travel,sweep,includeHoists=true,holdDoor
  const solid=b.planet?sweep.sphere(port.pos,b.body):berthBodyContact(port,against,includeHoists);
  const hardware=port.planetRing&&dist(from,b.ringCenter)<b.bound+travel+reach?planetRingSurface(port,b,against):b.mesh?against(b.mesh(),b.mouth,b.basis,b.scale):null;
  let first=hardware&&(!solid||hardware.distance<solid.distance)?hardware:solid;
+ if(port.azureHarbour&&segmentGap(from,to,port.pos)<port.r+azureRidgeHeight+reach){
+  const shore=azureIslandContact(port,against);
+  if(shore&&(!first||shore.distance<first.distance))first=shore;
+ }
  if(hasCopperWorks(port)){
   const center=copperWorksOrigin(port,b);
   if(dist(from,center)<500+travel+reach){

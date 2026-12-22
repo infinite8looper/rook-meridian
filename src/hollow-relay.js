@@ -112,8 +112,7 @@ function updateHollowApproach(s){
  }
  if(!run.landing&&run.heard.includes('hollowClear')){run.landing=true;save()}
  if(run.docked&&run.landing){
-  const wait=run.waiting;rememberHollowOrbit();delete s.hollowCheckpoint;finishExpeditionLeg();
-  if(wait)maneuver('dock',port);
+  rememberHollowOrbit();delete s.hollowCheckpoint;finishKrellApproach(port,run);
  }
 }
 function holdHollowBerth(e){

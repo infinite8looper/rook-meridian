@@ -695,6 +695,9 @@ function snapshotExpedition(){
  }else if(transit?.lane&&!transit.formation){
   const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)};
   if(s.homeFlight)s.transit.drive=pilotDriveRecord();
+  // A pilot may inspect Kade, a planet or a different relay mid-ride.
+  // Reuse the persistent contact keys, never a local world id.
+  if(s.azureFlight&&e===azureEntry(s))s.transit.sight=frostlineFocusKey(target());
  }
  else delete s.transit;
 }
@@ -778,6 +781,7 @@ function resumeExpeditionLane(){
  transit={...t.motion,e,gate:e.id};
  if(passage){restoreManualDrive(t.drive);flight.boost=transit.age>=transit.align;return}
  if(state.homeFlight)markGreyhavenExit();
+ if(state.azureFlight)markAzureExit(state,t.sight);
  if(state.homeFlight&&t.drive){restoreManualDrive(t.drive);flight.boost=transit.age>0}
  // Early Drift saves captured the blockade before the ride and wing orders.
  // Rebuild those fields in place without spawning a second gate watch.
@@ -883,6 +887,9 @@ function expeditionObjective(){
 }
 function selectExpedition(keepTarget=false){
  const e=expeditionObjective(),current=target();
+ const s=p.mission?.expeditionState;
+ // At release the next order changes, but a manual sight stays on its contact.
+ if(s?.azureFlight&&s.route>0&&obj()?.laneRoute===azureRelayCourses[s.route-1]&&current!==obj())keepTarget=true;
  if(frostlineTargeting()&&current&&current.id!==objectiveId)keepTarget=true;
  if(current?.yardTow&&!current.dead&&currentPressFlight())keepTarget=true;
  objectiveId=e?.id;
@@ -1109,6 +1116,22 @@ function holdExpedition(e){
  }
  return false;
 }
+// The entry owns the coupling and wing orders. Only move the markers.
+function markAzureExit(s,sight){
+ if(!transit?.lane||transit.e!==azureEntry(s))return;
+ const exit=coupledExit(transit.e,transit.axis);
+ if(!exit||!transit.to||dist(exit.pos,transit.to)>1)return;
+ objectiveId=exit.id;
+ if(sight===null){focusId=null;return}
+ const selected=sight?world.find(e=>!e.dead&&!e.docked&&frostlineFocusKey(e)===sight):target();
+ focusId=!selected||selected===transit.e?exit.id:selected.id;
+}
+function resetAzureEntry(ride){
+ const s=p.mission?.expeditionState;
+ if(!s?.azureFlight||!ride?.lane||ride.e!==azureEntry(s))return;
+ if(target()===obj())focusId=ride.e.id;
+ objectiveId=ride.e.id;
+}
 function boardExpeditionLane(e,exit){
  if(e.texasRing&&p.mission?.expeditionState?.vigilDeparture){queueTexasWingLane(e,exit);return}
  if(!expeditionLeg()||e!==expeditionEntrance())return;
@@ -1130,6 +1153,7 @@ function boardExpeditionLane(e,exit){
   else queueFlightOrders(s.departure,'embargo');
  }
  assignExpeditionLane(s,e);
+ if(s.azureFlight)markAzureExit(s);
  if(s.cedarFlight||s.azureFlight||s.examinerFlight&&(s.phase==='firstLane'||s.phase==='secondLane'))save();
 }
 function assignExpeditionLane(s,e){

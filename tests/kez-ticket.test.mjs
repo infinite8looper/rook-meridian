@@ -92,6 +92,23 @@ function lastCarPilot(evidence){
  return run;
 }
 
+test('the Azure Coast concourse leads with Hasumi’s next step above a matched waybill',()=>{
+ const run=lastCarPilot('ladder');
+ assert.match(run('lastCarPost()'),/pick out the last car/);
+ run(`doAction('lastcar:open');doAction('lastcar:1');
+  Object.assign(p,{chapter:7,rank:13,port:'Kyushu',system:'Kyushu',azureSurvey:1,metHasumi:true,
+   storyWork:{chapter:7,target:pilotWorth()+36000}});
+  save();startPilot('classic')`);
+ const html=run('ui.innerHTML');
+ assert.match(html,/Earn 36,000 cr more[\s\S]*Visit dispatch[\s\S]*You found the waybill for Lift 04[\s\S]*Who gets the original/);
+ assert.doesNotMatch(html,/pick out the last car/);
+ assert.equal(html.match(/>Visit dispatch</g)?.length,1);
+ run("doAction('lastcar:open')");
+ assert.ok(run("notebookChoice===copy&&lastCarContents().includes('lastcar:crew')&&!p.lastCar.sent"));
+ run("p.credits+=36000;stationPage('concourse')");
+ assert.doesNotMatch(run('ui.innerHTML'),/cobalt-desk/);
+});
+
 for(const evidence of ['ticket','ladder'])for(const recipient of ['family','crew']){
  test('Haven lift record · '+evidence+' to '+recipient+' survives reload and a change of port',()=>{
   const run=lastCarPilot(evidence);

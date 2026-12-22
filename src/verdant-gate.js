@@ -71,7 +71,7 @@ function updateVerdantApproach(s){
  if(!run.cleared&&run.heard.includes('verdantPermit')){run.cleared=true;save()}
  if(!run.landing&&run.heard.includes('verdantBerth')){run.landing=true;save()}
  if(!run.docked)return;
- const waiting=run.waiting;delete s.verdantCheckpoint;finishExpeditionLeg();if(waiting)maneuver('dock',port);
+ delete s.verdantCheckpoint;finishKrellApproach(port,run);
 }
 function holdVerdantBerth(port){
  if(!inInteractionRange(port,flight.pos))return false;
