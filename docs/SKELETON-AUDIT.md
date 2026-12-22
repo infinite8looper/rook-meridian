@@ -35,3 +35,25 @@ node --test tests/{skeleton-audit,slate-fit-live}.test.mjs
 ```
 
 The first complete pass measured 8 limb segments on each actor over 181 frames. Maximum length errors were 3.61 × 10⁻¹⁶ m for Kade and 1.67 × 10⁻¹⁶ m for Rook. Maximum attachment gaps were below 7.4 × 10⁻¹⁶ m. This audit covers shoulders to wrists and hips to ankles. It does not certify the finger, head or spine motion, or the shape of the dressed mesh. [Slate](SLATE-FIT.md#production-checks) uses an independent production mesh test.
+
+## Lantern Anchor in the game
+
+The [playable poses and two-stroke clip](http://127.0.0.1:9222/lantern/live/) use the game cast and workshop. The fitted [three-angle comparison](http://127.0.0.1:9222/lantern/hand/) uses the separate high-detail actors. In the game Kade braces a transverse pin to keep the press steady. In the painted guide she holds a round cap. Keep the two checks separate.
+
+* Inspect the real handle before fitting the hand. The previous game grip targeted the intersection of the hub and pin. Kade's wrist deviated about 66° sideways at the opening even though her grip target was exact. Extend the pin beyond the hub, turn it across the palm, move her feet and fit the elbow in the space between the bench and her body. The revised lateral angle is about 9°.
+* Place the supporting palms by measuring the low point of the posed surface and including each actor’s scale. The bench plane is 820 mm above the floor. Check both wrists in each actor's actual forearm frame.
+* Derive the clamp and lever grasps separately from the CC0 hand joint chains. Rotate each link towards its prescribed direction at fixed rest length. Blend the surface around the resulting joints. Screen the skin for self-intersections before baking. Use the existing hand nail masks and recalculate smooth area-weighted normals. Each finished grip is rigid in the hand frame for the whole operation. There is no animated finger release in this shot.
+* For Mair, the shaft turns 54° per stroke. The elbow moves with it while the hand rolls about the shaft. The loaded part of the cycle takes 62% of the time and eases into resistance. The screw holds its advance during the lighter return. The pawl advances with the return angle.
+* Sample the actual draw transforms on frames 0 through 684 at 60 Hz. The test covers both arms and legs of Kade, Mair and Rook, both working hands including 15 finger links per hand, all six wrist cones, elbow ranges, joint attachment, handle centre and shaft alignment. Test mesh contact on the stationary brace, four lever poses and all four supports. The background clerk, clothing, head, spine and other finger joints still require separate checks. Sampled contact does not establish continuous clearance for every triangle.
+
+Run from the checkout root with Node 22 and ffmpeg. The first command checks the baked poses. Only use its `--write` option to regenerate after editing the grip authoring data.
+
+```sh
+node scripts/play/press-grip.mjs
+node --test tests/lantern-pressure.test.mjs
+root="$HOME/Library/Application Support/Rook Meridian/Hearth"
+node scripts/play/press-review.mjs "$root/lantern/live"
+node scripts/play/motion-review.mjs "$root"
+```
+
+The fitted comparison requires the previous reviewed PNG saved at `lantern/hand/prior.png` and the current review files. It is omitted when no distinct prior image is available. Preserve each earlier take before regenerating. Mark feedback against the displayed take ID.

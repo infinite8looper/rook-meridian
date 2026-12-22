@@ -442,8 +442,14 @@ function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
    else if(cup)r.mesh('booth cup grip',Landmarks.boothCupHand,world(wrist),scale,worldAxes(palmBasis),{mode:24,poseWeight:cup.bend},'#ffffff',portrait);
    else if(actor.boothPortrait&&!actor.restHands)r.mesh('booth walking hand '+side,()=>Landmarks.boothHand(side),world(wrist),scale,worldAxes(palmBasis),24,'#ffffff',portrait);
    else if(actor.crossed)r.mesh('resting hand crossed '+side,()=>Landmarks.crossedHand(side),world(wrist),scale,worldAxes(palmBasis),24,'#ffffff',portrait);
-   else if(actor.restHands)r.mesh((writing?'ledger writing hand ':tool?'tool grip ':role==='bartender'?'Marr hand ':actor.tableEdge?'resting hand oak ':'resting hand ')+side,()=>writing?Landmarks.ledgerWritingHand(side):tool?Landmarks.lanternToolHand(side):actor.tableEdge?Landmarks.boothHand(side):Landmarks.restingCrewHand(side,role==='bartender'),world(wrist),scale,
-     worldAxes(palmBasis),24,'#ffffff',portrait);
+   else if(actor.restHands){
+     const key=writing?'ledger writing hand ':tool?(actor.pressGrip?'tool grip press ':'tool grip '):
+       role==='bartender'?'Marr hand ':actor.tableEdge?'resting hand oak ':'resting hand ';
+     const shape=()=>writing?Landmarks.ledgerWritingHand(side):
+       tool?(actor.pressGrip?lanternPressureHand(side):Landmarks.lanternToolHand(side)):
+       actor.tableEdge?Landmarks.boothHand(side):Landmarks.restingCrewHand(side,role==='bartender');
+     r.mesh(key+side,shape,world(wrist),scale,worldAxes(palmBasis),24,'#ffffff',portrait);
+   }
    else if(role==='rook'&&side<0)arrivalThumb(world(elbow),worldAxes(forearm),actor.hand?.weight||0);
  }
  aim.bodyYaw=yaw+torsoYaw;

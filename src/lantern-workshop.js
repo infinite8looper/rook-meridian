@@ -2,7 +2,7 @@
 
 // Workshop locations are in metres. The seat is bolted into a portable jig
 // on the bench. Its forward axis points across the room and slightly outwards.
-const lanternBench={seat:[.06,.828,.055],tool:[-.54,1.033,.067],clamp:[.47,1.067,-.073],
+const lanternBench={seat:[.06,.828,.055],tool:[-.54,1.033,.067],clamp:[.58,1.067,-.073],
  window:[-1.03,1.78,-2.46],lamp:[.08,1.98,.44],seatAxes:V.basis(-.51)};
 function buildLanternSeat({mesh,tube,box,quad,join,cap,panel}){
  const m=mesh(),steel='#7d837a',iron='#393b39',leather='#743d28',brass='#a19069';
@@ -137,7 +137,7 @@ function buildLanternRatchet({mesh,tube,join,cap}){
  const start=m.p.length;
  for(const [x,y,w,h] of [[.047,.028,.017,.010],[.065,.027,.013,.008],[.092,.025,.010,.006],[.143,.026,.009,.006],
    [.169,.030,.010,.007],[.181,.031,.013,.011],[.193,.031,.014,.013],[.263,.031,.015,.014],
-   [.278,.031,.0155,.0145],[.285,.031,.013,.012],[.287,.031,.008,.008]]){
+   [.302,.031,.015,.014],[.310,.031,.013,.012],[.313,.031,.008,.008]]){
    const ring=Array.from({length:24},(_,i)=>{const a=i*Math.PI/12;return [x,y+h*Math.cos(a),w*Math.sin(a)]});
    if(last)join(m,last,ring,x<.181?steel:dark);else cap(m,ring,steel,0,[x+.01,y,0]);
    last=ring;
@@ -149,7 +149,7 @@ function buildLanternRatchet({mesh,tube,join,cap}){
    let old;
    for(let i=0;i<=16;i++){
      const t=i/16,a=j*Math.PI/3+winding*t*2*Math.PI,r=.0131+.0012*t;
-     const q=[.196+.078*t,.031+r*Math.cos(a),(r+.0011)*Math.sin(a)];
+     const q=[.196+.10*t,.031+r*Math.cos(a),(r+.0011)*Math.sin(a)];
      if(old)tube(m,old,q,.00065,.00065,'#777a70',5);old=q;
    }
  }
@@ -390,7 +390,11 @@ function buildLanternWorkshop({mesh,box,tube,quad,panel}){
      quad(m,threaded(r,y,a),threaded(r,y,b),threaded(R,Y,b),threaded(R,Y,a),bronze,0,inside);
  }
  const [bx,by,bz]=lanternBench.clamp;
- tube(m,[bx,by-.04,bz-.079],[bx,by-.04,bz+.079],.014,.015,steel,22);
+ // Run the crosspin through the hub and out past the spindle. Leave a
+ // full hand's breadth of unobstructed grip between hub and end stop.
+ tube(m,[.437,by-.04,bz],[.652,by-.04,bz],.014,.014,steel,22);
+ tube(m,[bx-.056,by-.04,bz],[bx+.056,by-.04,bz],.015,.015,iron,24);
+ for(const x of [.437,.641])tube(m,[x,by-.04,bz],[x+.011,by-.04,bz],.019,.019,bronze,24);
  // Bench dial has a sloping surround, an ivory face and physical graduations.
  const dial=[-.52,.961,.301];
  tube(m,V.add(dial,[0,0,-.032]),dial,.058,.060,iron,40);
@@ -550,6 +554,10 @@ function lanternLedgerPencil(t){
  return [-2.614+.029*write*(1-move),.831+.002*Math.sin(write*Math.PI*5)**2+.024*lift,z+.002*Math.sin(write*Math.PI*4)];
 }
 let lanternTableMap;
+// At this palm pitch the lowest pad lies 26.67 mm below the
+// support point. Keep 0.04 mm above the 820 mm bench for depth precision.
+const lanternSupports=()=>[[-.361,-.103],[.244,-.143],[.844,-.097],[1.205,-.065]].map(([x,z],i)=>
+ [x,.82004+.02667*(i===1?arrivalBuilds.kade.stature:1),z]);
 function lanternBenchShadows(){
  if(lanternTableMap)return lanternTableMap;
  const density=152,w=460,h=139,base=new Uint8Array(w*h).fill(255);
@@ -566,7 +574,7 @@ function lanternBenchShadows(){
  shade(-.52,.293,.088,.042,.68);shade(.82,.204,.221,.122,.65);
  shade(-1.18,.47,.067,.071,.75);shade(-.783,.56,.18,.128,.57);
  for(let j=0;j<7;j++)shade(.76+j*.046,.402+(j%2)*.044,.029,.030,.60);
- for(const [x,z] of [[-.51,-.150],[.226,-.141],[.871,-.114],[1.151,-.072]])shade(x,z,.062,.081,.56);
+ for(const [x,,z] of lanternSupports())shade(x,z,.062,.081,.56);
  return lanternTableMap=map;
 }
 let lanternWorkshopVisit;
@@ -674,14 +682,22 @@ function updateLanternReadout(){
    if(label&&move.textContent!==label)move.textContent=label;
  }
 }
+// Come to rest with zero angular speed and acceleration at both
+// reversals. The loaded pull gathers pace early, then eases into the
+// resisting screw. The lighter return carries only the free handle.
+function lanternStroke(travel){
+ const cycles=5*(travel||0),strokes=Math.floor(cycles),phase=cycles-strokes;
+ const motion=t=>t*t*t*(10+t*(6*t-15));
+ const u=Math.min(1,phase/.62),load=motion(u)+2*(u*(1-u))**3;
+ const reset=motion(Math.max(0,(phase-.62)/.38));
+ return {strokes,load,reset,swing:load-reset};
+}
 function lanternPressPose(s){
- const cycles=5*(s.travel||0),strokes=Math.floor(cycles),phase=cycles-strokes;
- const load=smoothStep(clamp(phase/.65,0,1));
- const swing=phase<.65?load:1-smoothStep((phase-.65)/.35);
+ const {strokes,load,swing}=lanternStroke(s.travel);
  // Five loaded sweeps of 54 degrees turn the coarse screw three quarters
  // of a revolution. The return stroke resets the handle on its pawl.
  const compression=(strokes+load)/15,rotation=(strokes+load)*Math.PI*.30;
- const angle=3.32+Math.PI*.30*swing,axis=[Math.cos(angle),0,Math.sin(angle)],up=[0,1,0];
+ const angle=2.16+Math.PI*.30*swing,axis=[Math.cos(angle),0,Math.sin(angle)],up=[0,1,0];
  const basis=[axis,up,V.cross(axis,up)],pivot=V.add(lanternBench.tool,[0,-.018*compression,0]);
  return {pivot,basis,hand:mountToWorld([.244,.031,0],pivot,basis,1),angle,compression,rotation,swing};
 
@@ -693,7 +709,10 @@ function advanceLanternPress(dt){
  s.deskApproach=clamp((s.deskApproach||0)+(s.atDesk?1:-1)*dt/1.6,0,1);
  s.approach=clamp((s.approach||0)+(s.inside?1:-1)*dt/.82,0,1);
  // The pawl ticks on the free return, followed by a return to load.
- const clickIndex=v=>Math.floor(v*5)*4+Math.floor(4*clamp(((v*5)%1-.65)/.35,0,.9999));
+ const clickIndex=v=>{
+   const {strokes,reset}=lanternStroke(v);
+   return strokes*4+Math.floor(4*reset);
+ };
  if(clickIndex(s.travel)>clickIndex(prior))AudioDeck.cue('ratchet',-.23);
  if(s.inside&&prior!==s.travel)updateLanternReadout();
  if(s.travel===3&&prior<3){
@@ -768,23 +787,57 @@ function renderLanternWorkshop(dt){
  const pencil=lanternLedgerPencil(s.clock),pencilUp=V.unit([-.73,.68,-.046]);
  const pencilX=V.unit(V.cross(pencilUp,[0,0,1])),pencilAxes=[pencilX,pencilUp,V.cross(pencilX,pencilUp)];
  r.mesh('Lantern tally pencil',Landmarks.lanternPencil,pencil,1,pencilAxes,27);
- const wrist=pose.hand,clampGrip=V.add(lanternBench.clamp,[0,-.04,0]),mair=[-.81,0,-.40];
- const clampAxes=[[0,0,1],[0,1,0],[-1,0,0]];
+ const supports=lanternSupports(),wrist=pose.hand,clampGrip=V.add(lanternBench.clamp,[0,-.04,0]),mair=[-.723,0,-.479];
+ // Match the transverse knuckle axis to the actual handle. As the
+ // wrench comes back, the elbow follows it and the forearm turns with it.
+ const leverAxes=V.basis(Math.PI-pose.angle,-.099+.297*pose.swing);
+ const clampAxes=V.basis(0,.171);
  const jaw=recordedJaw(hearthSpeech[VoiceBank.key(v.spoken,v.speaker)],s.age);
  const cast=[
    {role:'lookout',pos:[-2.95,0,-1.80],yaw:Math.PI*.48,phase:.21,seated:1,seatLean:-.19,restHands:true,writingHand:1,
     grips:side=>side>0?V.add(pencil,V.mul(pencilUp,.044)):[-2.58,.856,-1.68],
     look:s.clock%8<6?V.add(pencil,[0,0,.006]):[-2.40,1.64,-2.31],jaw:0},
-   {role:'mair',pos:mair,yaw:.47,phase:.42,seatLean:-.32,restHands:true,
-    grips:side=>side<0?wrist:[-.51,.846,-.150],toolHands:side=>side<0?pose.basis:null,
+   {role:'mair',pos:mair,yaw:.522,phase:.42,seatLean:-.624,stance:[.285,-.142],restHands:true,
+    pressGrip:true,fixedToolRoll:true,palmPitch:()=>-.11,palmYaw:()=>.114,
+    elbowAt:side=>side<0?V.mix([-1.077,1.163,-.211],[-.824,1.053,-.174],pose.swing):[-.373,1.036,-.428],
+    grips:side=>side<0?wrist:supports[0],toolHands:side=>side<0?leverAxes:null,
     look:V.mix(lanternBench.tool,[.45,1.45,-.34],s.travel<target||!s.line?0:smoothStep(clamp((s.age+.35)/1.35,0,1))),jaw:v.speaker==='Mair Bell'?jaw:0},
-   {role:'kade',pos:[.41,0,-.423],yaw:-.24,phase:.71,seatLean:-.27,restHands:true,
-    grips:side=>side>0?clampGrip:[.226,.846,-.141],toolHands:side=>side>0?clampAxes:null,
+   {role:'kade',pos:[.441,0,-.571],yaw:-.436,phase:.71,seatLean:-.39,stance:[.401,-.20],restHands:true,
+    pressGrip:true,fixedToolRoll:true,palmPitch:()=>-.11,palmYaw:()=>.147,
+    elbowAt:side=>side>0?[.633,.94,-.454]:[.179,.966,-.405],
+    grips:side=>side>0?clampGrip:supports[1],toolHands:side=>side>0?clampAxes:null,
     look:s.line===1?V.add(mair,[0,1.47,0]):clampGrip,jaw:v.speaker==='Kade'?jaw:0},
-   {role:'rook',pos:[1.04,0,-.37],yaw:-.53,phase:.31,seatLean:-.29,restHands:true,
-    grips:side=>[1.011+.14*side,.846,-.093+.021*side],look:s.line===3?window:V.add(mair,[0,1.41,0]),jaw:v.speaker==='Elias Rook'?jaw:0}
+   {role:'rook',pos:[1.046,0,-.633],yaw:-.256,phase:.31,seatLean:-.468,stance:[.42,-.21],restHands:true,
+    palmPitch:()=>-.11,palmYaw:side=>side<0?.101:-.072,
+    elbowAt:side=>side<0?[.80,1.038,-.39]:[1.225,1.007,-.35],
+    grips:side=>supports[side<0?2:3],look:s.line===3?window:V.add(mair,[0,1.41,0]),jaw:v.speaker==='Elias Rook'?jaw:0}
  ];
  for(const actor of cast)arrivalActor(actor,s.clock);
  r.finish(true);
 
+}
+
+// One rigid grasp per operator. Cache separately from the wrench used
+// at Tobin's door, which has a different handle and palm orientation.
+const lanternPressureHands=new Map();
+function lanternPressureHand(side){
+ if(lanternPressureHands.has(side))return lanternPressureHands.get(side);
+ const data=pressGripVertices[side>0?1:0],base=Landmarks.restingCrewHand(side);
+ const m={p:[],c:[],n:[],uv:base.uv,e:base.e};
+ const point=i=>[side*data[i*3],data[i*3+1],data[i*3+2]].map(c=>c*.00001);
+ const normals=Array.from({length:data.length/3},()=>[0,0,0]);
+ const ids=crewHandFaces.map((_,i)=>crewHandFaces[side<0&&i%3?i+(i%3===1?1:-1):i]);
+ for(let i=0;i<ids.length;i+=3){
+  const a=point(ids[i]),b=point(ids[i+1]),c=point(ids[i+2]);
+  const n=V.cross(V.sub(b,a),V.sub(c,a));
+  for(let j=i;j<i+3;j++)normals[ids[j]]=V.add(normals[ids[j]],n);
+ }
+ for(const i of ids){
+  m.p.push(...point(i));m.n.push(...V.unit(normals[i]));
+  const nail=crewNails[i*2]/255,edge=crewNails[i*2+1]/255;
+  const tone=V.mix([.73,.54,.43],[.91,.72,.62],nail);
+  m.c.push(...V.mul(tone,1-.18*edge));
+ }
+ lanternPressureHands.set(side,m);
+ return m;
 }
