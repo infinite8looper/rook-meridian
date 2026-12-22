@@ -155,7 +155,7 @@ def main():
 def gallery(site, folder, digest, rows):
     media = site / "patrol"
     media.mkdir(exist_ok=True)
-    markup = (root / "scripts/play/cordon-review.html").read_text()
+    markup = (root / "scripts/play/cordon-review.html.in").read_text()
     for key in ("webgl", "canvas"):
         frames = []
         for i, shot in enumerate(rows[key]):
