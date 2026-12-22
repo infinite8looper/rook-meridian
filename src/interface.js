@@ -745,6 +745,11 @@ function barBody(){
  const line=rumor.includes('“')?rumor:'“'+rumor+'”';
  const rep=factionStanding(owner);return '<article class="leftcard"><span class="eyebrow">'+place+' / local channel</span><h2>'+esc(['Dock mechanic','Off-duty pilot','Freight captain','Market broker'][barIndex%4])+'</h2><p>'+esc(line)+'</p><div class="actions">'+button('Job board','dock:dispatch','act')+wreckLeadButton(rumor)+button('Hear another rumor','rumor','act primary')+barRoundButton()+'</div><p class="small">Standing with '+esc(owner)+' · '+standingText(rep)+'</p></article>'+brokerBody()+chartBrokerBody()}
 let recorderOffset=0,recorderLines;
+// The cockpit and recorder identify the caller. Keep the original performer
+// on the transmission so saved clip IDs and mid-sentence offsets still match.
+function transmissionCaption(speaker,line){
+ return speaker===krellTalk.sail[0]&&line===krellTalk.sail[1]?'Anja · Relay operator':speaker;
+}
 function recordTransmission(line,speaker){
  if(!p)return;
  const file=VoiceBank.clips[VoiceBank.key(line,speaker)];if(!file)return;
@@ -787,7 +792,7 @@ function recorderPage(){
  let rows='';
  for(let i=entries.length-1-recorderOffset;i>=Math.max(0,entries.length-recorderOffset-limit);i--){
   const clip=recorderEntry(i);if(!clip)continue;
-  rows+='<article class="card"><span class="eyebrow">'+esc(DisplayNames.text(entries[i][1]))+'</span><h3>'+esc(clip[0])+'</h3><p>'+esc(DisplayNames.text(clip[1]))+'</p>'+button('Play recording','playcomm:'+i,'act')+'</article>';
+  rows+='<article class="card"><span class="eyebrow">'+esc(DisplayNames.text(entries[i][1]))+'</span><h3>'+esc(transmissionCaption(clip[0],clip[1]))+'</h3><p>'+esc(DisplayNames.text(clip[1]))+'</p>'+button('Play recording','playcomm:'+i,'act')+'</article>';
  }
  const foot=(recorderOffset?button('Newer calls','commnew','act'):'')+(entries.length>recorderOffset+limit?button('Older calls','commold','act'):'');
  shell('Pilot log','Radio recordings',(recorderOffset?'':wickRecordings())+'<div class="cards">'+rows+'</div>',foot);

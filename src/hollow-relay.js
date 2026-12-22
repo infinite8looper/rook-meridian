@@ -34,6 +34,22 @@ function visitHollowRelay(port,r,basis,t=worldClock){
  const dishBasis=V.basis(azimuth,tilt,0).map(axis=>worldWeaponAxis(axis,basis));
  r.mesh('juniper-wire-dish',Landmarks.hollowTrackingDish,mast,12,dishBasis,9);
 }
+// Only the drawing pass owns light spill. Inspection and contact use
+// the same underlying fittings without generating any glow sprites.
+function juniperWorkLights(port,r,basis,t){
+ const eye=V.sub(r.cam.eye,port.pos);
+ if(V.len(eye)>1800||V.dot(eye,basis[2])>-122)return;
+ const light=(pos,color,radius)=>r.glow(mountToWorld(pos,port.pos,basis,1),color,radius);
+ const pulse=Math.max(0,Math.cos(t*3.15))**8;
+ light([0,11.55,-121.6],'#ffb953',6);
+ for(const s of [-1,1]){
+  for(const x of [30,74])light([s*x,14.55,-84],'#ff3124',2.8+3.9*pulse);
+  if(V.dot(eye,basis[2])<-156)light([s*52,-15.15,-89.5],'#ffaa44',3.3);
+  if(Math.abs(V.dot(eye,basis[0]))<Math.abs(V.dot(eye,basis[2])+117)*.24){
+   for(let i=0;i<4;i++)light([s*15.1,2.4,-114+i*7],'#60baff',2.1+1.1*Math.sin(t*5-i));
+  }
+ }
+}
 function hollowFleetFix(){return p.hollowSurvey?[-22214,-5,-17148]:krellFleetFix}
 function hollowRallyFix(){return p.hollowSurvey?[-11975,0,-22860]:krellRally}
 // A box spans a lane or buoy chain, a cylinder follows a mining approach,
