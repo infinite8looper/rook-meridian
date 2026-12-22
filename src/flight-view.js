@@ -417,7 +417,7 @@ function drawContact(e,r,camera,t){
  if(e.brassSpire){visitBrassSpire(e,r,rot);return}
  if(e.verdantGate){visitVerdantGate(e,r,rot);return}
  if(e.slateLanding){visitSlateLanding(e,r,rot);return}
- if(e.hollowRelay){visitHollowRelay(e,r,rot);return}
+ if(e.hollowRelay){visitHollowRelay(e,r,rot);juniperWorkLights(e,r,rot,t);return}
  if(e.bellStation){visitBellHardware(e,r,rot);bellApronLights(e,r,rot,t);return}
  if(e.wagerGate!==undefined||e.wagerSurveyGate!==undefined||e.trialGate!==undefined){
   const signal=wagerFrameSignal(e),active=signal==='active',next=signal==='next';
@@ -1311,7 +1311,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   const boat=downriverRadio(p.mission?.expeditionState);
   cm.classList.remove('hidden');
   // Keep the same glyphs and scroll position while a transmission plays.
-  const markup='<span class="minilabel">'+(boat?'':'COMMS / ')+esc(message.speaker)+
+  const markup='<span class="minilabel">'+(boat?'':'COMMS / ')+esc(transmissionCaption(message.speaker,message.line))+
    (boat?' <span class="boat-call">· '+esc(boat)+'</span>':'')+'</span>'+esc(message.line);
   if(cm.lastCallMarkup!==markup){
    cm.innerHTML=markup;cm.lastCallMarkup=markup;

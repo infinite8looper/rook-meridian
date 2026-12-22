@@ -2739,6 +2739,184 @@
     }
     return m;
   }
+  // The Juniper approach study is seen looking down local +Z. Two
+  // strapped water vessels sit ahead of the existing heat exchanger
+  // galleries. Keep the octagonal throat and the cargo stop untouched.
+  function juniperApron(m){
+    const blue='#172c45',rim='#506277',metal='#94a0a5',white='#d4d1bd',
+      oxide='#b7602e',copper='#bf7952',yellow='#eda745',shadow='#111b25';
+    const strut=(a,b,r=.22,c=metal)=>tube(m,a,b,r,r,c,6);
+    const lamp=(p,s,c=amber)=>box(m,p,s,c,1);
+    // Raised pressure seal wraps the existing gallery's lip at -120.
+    const section=(w,h,c,z)=>[[-w+c,-h],[w-c,-h],[w,-h+c],[w,h-c],[w-c,h],[-w+c,h],[-w,h-c],[-w,-h+c]].map(([x,y])=>[x,y,z]);
+    const back=section(22.3,14.9,4,-86),outer=section(22.3,14.9,4,-119);
+    const edge=section(21.6,14.3,3.8,-120.1),inner=section(18.1,10.7,3.6,-120.2);
+    join(m,back,outer,blue);
+    join(m,outer,edge,metal);
+    for(let k=0;k<8;k++){
+      const j=(k+1)%8;
+      quad(m,edge[k],inner[k],inner[j],edge[j],k===3||k===5?white:k%2?rim:blue);
+    }
+    for(const s of [-1,1]){
+      box(m,[s*20.1,4.1,-120.28],[3.2,5.6,.19],white);
+      for(let k=0;k<3;k++){
+        const y=1.3-k*2;
+        quad(m,[s*18.5,y,-120.43],[s*21.65,y+2.4,-120.43],[s*21.65,y+3.4,-120.43],[s*18.5,y+1,-120.43],yellow,0,[0,0,-115]);
+      }
+      for(let j=0;j<4;j++){
+        const z=-114+j*7;
+        lamp([s*15.32,2.4,z],[.35,.46,1.1],ice);
+        lamp([s*13.2,-8.65,z],[.44,.32,2.3],ice);
+      }
+      for(let k=0;k<7;k++)box(m,[s*(3+k*2),13.2,-120.38],[1.87,1.1,.32],k%2?metal:white);
+      for(const y of [-5.4,5.4])for(const x of [18.8,21])tube(m,[s*x,y,-120.22],[s*x,y,-120.58],.23,.23,rim,6);
+    }
+    box(m,[0,11.6,-120.5],[10,2.15,1.6],shadow);
+    lamp([0,11.6,-121.4],[4.6,.7,.24]);
+    box(m,[0,-12.8,-120.4],[23,1.2,1.2],metal);
+    for(const s of [-1,1]){
+      const at=(x,y,z)=>[s*x,y,z];
+      // Shadowed pressure bay, cradle and four steel tension straps.
+      box(m,at(48,-6,-72),[43,23,3.6],shadow);
+      box(m,at(48,-16.4,-81),[44,2,20],rim);
+      for(const x of [30,40,57,66]){
+        box(m,at(x,-13,-81),[1.8,7,10],metal);
+        strut(at(x,-15,-90),at(x,-8,-83),.56,white);
+      }
+      const tank=(a,b,r,q,color)=>tube(m,at(a,-5,-81.6),at(b,-5,-81.6),r,q,color,24);
+      for(const [a,b,r,q,c] of [[29,30,1.5,4.3,rim],[30,32,4.3,6,white],[32,35,6,6.6,white],
+        [35,42,6.6,6.6,white],[42,54,6.6,6.6,blue],[54,61,6.6,6.6,white],
+        [61,64,6.6,6,white],[64,66,6,4.3,white],[66,67,4.3,1.5,rim]])tank(a,b,r,q,c);
+      for(const x of [35.7,41,55,60.3]){
+        tank(x-.66,x+.66,6.84,6.84,shadow);
+        tank(x-.35,x+.35,7.06,7.06,metal);
+        box(m,at(x,-5.1,-88.7),[1.2,1.7,.48],rim);
+        for(const y of [-4.6,-5.6])box(m,at(x,y,-89),[.51,.42,.22],white);
+      }
+      // Enamel water mark on the dark centre band.
+      const drop=[[0,2.6],[1.6,0],[1.6,-.9],[.8,-1.7],[0,-1.9],[-.8,-1.7],[-1.6,-.9],[-1.6,0]];
+      cap(m,drop.map(([x,y])=>at(48+x,-5+y,-88.3)),white,.18,at(48,-5,-80));
+      // Recessed blue centre of the station's water mark.
+      cap(m,drop.map(([x,y])=>at(48+x*.58,-5.16+y*.64,-88.38)),blue,0,at(48,-5,-80));
+      for(const x of [27,69]){
+        const z=-84;
+        // Supply and return with flanged bends and isolation valves.
+        const points=[at(x===27?30:66,-5,-81.6),at(x,-5,-81.6),at(x,-6,z),at(x,-12,z),
+          at(x-1,-13,z),at(x-3,-13,z),at(x-4,-13,z+1),at(x-4,-13,-70)];
+        for(let j=1;j<points.length;j++)strut(points[j-1],points[j],.82,copper);
+        for(const y of [-6.5,-10.8])strut(at(x,y,z),at(x,y+.7,z),1.1,metal);
+        tube(m,at(x,-8,z),at(x,-8,z-1.4),.78,.57,oxide,10);
+      }
+      box(m,at(49,3,-82),[45,1.4,9],blue);
+      strut(at(29,2.2,-86),at(65,2.2,-86),.58,copper);
+      for(const x of [32,45,58,64])strut(at(x,2.2,-86),at(x,3.8,-86),.33,metal);
+      // Open radiator trusses are silhouetted against the sky.
+      for(const y of [9,16.5])for(const z of [-71,-66])strut(at(34,y,z),at(61,y,z),.42,metal);
+      for(let i=0;i<4;i++){
+        const x=34+9*i;
+        strut(at(x,6,-71),at(x,16.5,-71),.46,rim);
+        strut(at(x,16.5,-71),at(x,16.5,-66));
+        strut(at(x,16.5,-66),at(x,8,-66),.34,rim);
+        if(i===3)continue;
+        strut(at(x,9,-71),at(x+9,16.5,-71),.27,white);
+        strut(at(x,16.5,-71),at(x+9,9,-71),.27,white);
+        for(let j=0;j<5;j++)box(m,at(x+4.5,10+j*1.26,-66),[8.5,.83,2.6],blue);
+      }
+      for(const x of [30,74]){
+        strut(at(x,x===30?5.5:11.5,-84),at(x,13.8,-84),.35,metal);
+        box(m,at(x,13.6,-84),[1.6,1.1,1.6],blue);
+        lamp(at(x,14.55,-84),[1,.95,1],'#ff4936');
+      }
+      for(const x of [33,52,65]){
+        lamp(at(x,-15.35,-89),[2.3,.44,.6]);
+        box(m,at(x,6.4,-88.62),[2.4,.87,.32],blue);
+      }
+    }
+    // Carry the load from the protruding collar back to the central keel.
+    for(const s of [-1,1]){
+      const bay=(x,y,z)=>[s*x,y,z];
+      for(const x of [8,15]){
+        strut(bay(x,-14,-113),bay(x,-20,-49),.94,rim);
+        strut(bay(x,-14,-113),bay(x,-14,-49),.64,copper);
+        for(let k=0;k<5;k++)strut(bay(x,-14,-102+k*11),bay(x,-16-k,-99+k*11),.6,metal);
+      }
+      for(let i=0;i<4;i++){
+        const z=-114+8*i;
+        box(m,bay(21,0,z),[3.5,18,1],rim);
+        box(m,bay(20,13,z),[2.4,3.6,1.3],rim);
+        box(m,bay(9,14.9,z),[18,.72,1.3],metal);
+      }
+      for(const y of [-7.7,6.5]){
+        strut(bay(23.7,y,-117),bay(23.7,y,-76),.68,copper);
+        for(const z of [-117,-76])strut(bay(23.7,y,z),bay(z===-117?21:13,y,z),.68,copper);
+        for(let i=0;i<5;i++)strut(bay(23.7,y,-116+8*i),bay(23.7,y,-115+8*i),.98,metal);
+      }
+      // Traverse and ventilated panels under the handling deck.
+      for(const x of [36,56,68]){
+        box(m,bay(x,-18.9,-22),[1.8,2.7,95],rim);
+        strut(bay(x,-20.5,-69),bay(x,-20.5,23),.6,oxide);
+        for(let i=0;i<6;i++)box(m,bay(x,-20,-63+16*i),[2.7,3,2.8],metal);
+      }
+      for(let i=0;i<5;i++){
+        const z=-57+16*i;
+        box(m,bay(46,-18.74,z),[16,.55,13],blue);
+        for(let j=0;j<6;j++)box(m,bay(46,-19.2,z-5+j*2),[13,.6,.68],rim);
+        box(m,bay(62,-18.9,z),[8,1,11],i%2?rim:metal);
+      }
+      // Thermal panels in the top of the crane bed.
+      for(let j=0;j<2;j++){
+        const x=33+34*j,y=8.6+3*j;
+        for(let k=0;k<4;k++){
+          const z=-55+k*9.5;
+          box(m,bay(x,y,z),[23,.4,8.2],blue);
+          for(let i=0;i<6;i++)box(m,bay(x,y+.32,z-3+i*1.2),[21,.5,.57],rim);
+        }
+        strut(bay(x-12,y+.6,-83),bay(x-12,y+.6,-22),.45,copper);
+        for(const z of [-82,-77,-62,-50,-27]){
+          box(m,bay(x-12,y+.5,z),[1.55,1.3,1.5],metal);
+        }
+      }
+      // The feed runs along the reveal, below the antenna traverse.
+      const ends=[bay(18,15,-94),bay(18,17,-94),bay(16,19,-94),bay(12,19,-94),bay(10,19,-92),bay(10,19,-25),bay(10,17,-23),bay(10,9,-23)];
+      for(let i=1;i<ends.length;i++)strut(ends[i-1],ends[i],.96,copper);
+      for(const z of [-88,-67,-45,-27]){
+        const low=z<-79?14.8:z<-53?10:9.9;
+        box(m,bay(10,(19+low)/2,z),[1.9,19-low,1.7],rim);
+        strut(bay(10,19,z-1),bay(10,19,z+1),1.25,metal);
+      }
+      for(const x of [28,32])for(const z of [-73,-54,-38])
+        strut(bay(x,3,z),bay(x,10,z),.66,blue);
+    }
+    // The port watch can see the lock from two decks above the pipe chase.
+    box(m,[-78,-6,-69],[17.4,19,23],rim);
+    for(const y of [-15,-6,3])box(m,[-78,y,-70],[19.6,.9,24],white);
+    box(m,[-78,-1.6,-80.8],[15,5.6,1.1],shadow);
+    for(let i=0;i<6;i++){
+      const x=-84+i*2.4;
+      box(m,[x,-1.3,-81.44],[2.1,3.2,.3],i===3?blue:'#efbe7c',i===3?0:.53);
+      box(m,[x,-2.67,-81.65],[2.1,.66,.3],rim);
+    }
+    box(m,[-75,-10.5,-80.8],[4.8,7,.92],blue);
+    lamp([-75,-7.3,-81.4],[3.3,.45,.6]);
+    for(let i=0;i<7;i++)box(m,[-82,-8-i,-81.1],[4.2,.5,.95],shadow);
+    for(const x of [-86,-82,-78,-74,-70])strut([x,3,-81],[x,5.7,-81],.14,yellow);
+    strut([-86,5.6,-81],[-70,5.6,-81],.14,yellow);
+    // Tobin identifies this receiving gallery by the yellow steps
+    // beneath its two rows of lamps. Leave the freight axis clear.
+    box(m,[-78,-14.15,-82.5],[17,1,4.2],rim);
+    for(let i=0;i<7;i++){
+      const y=-13.9-i*.49,z=-84.5-i*.93;
+      box(m,[-75,y,z],[4.65,.42,1.1],yellow);
+      box(m,[-75,y+.22,z+.12],[4.3,.12,.67],shadow);
+      if(i%3===0)for(const x of [-77.25,-72.75])strut([x,y,z],[x,y+1.8,z],.105,yellow);
+    }
+    for(const x of [-77.25,-72.75]){
+      strut([x,-12.1,-84.5],[x,-15.04,-90.1],.12,yellow);
+      strut([x,-14.15,-84.5],[x,-17.09,-90.1],.26,rim);
+    }
+    box(m,[-72,-17.52,-90.4],[11.2,.74,2.1],rim);
+    for(const x of [-84,-81,-78,-75,-72])for(const y of [-3.8,.8])lamp([x,y,-81.8],[1.3,.25,.48]);
+  }
   function hollowProcessingWorks(){
     const m=mesh(),shell='#64777b',rust='#975c3c',bronze='#bc9763',cream='#bcb8a4',navy='#343f4a';
     // The receiving tunnel seats in the front wall at z=-80. The wing
@@ -2782,6 +2960,10 @@
       tube(m,[-x,22,z],[x*.48,39,7+(z-7)*.48],.52,.45,bronze,6);
     }
     tube(m,[0,40,7],[0,43,7],5,4,navy,16);
+    juniperApron(m);
+    // The port trusses cross the pipe runs in projection. Sorting faces
+    // by centre hides the forward half of a pipe on oblique approaches.
+    m.canvasDepth=m.canvasAssembly=m.canvasLitHull=true;m.canvasTileScale=.042;
     return m;
   }
   function berthGallery(site){
