@@ -681,9 +681,23 @@ function animatePort(dt){if(mode!=='station'||!portMotion)return;let c=portMotio
  if(beacon>.02){g.globalAlpha=beacon*.78;let light=Art.glow('#ffb771');for(let i=0;i<3;i++){let x=w*(.65+i*.081),y=h*(.74-i*.018);g.drawImage(light,x-11,y-9,22,18)}g.globalAlpha=1}
 }
 function portOverlay(){const old=$('#portTraffic');if(old)old.remove();if(mode!=='station')return;let c=document.createElement('canvas');c.id='portTraffic';backdrop.appendChild(c);portMotion={el:c,t:0,seed:(hash(p.port)%103)/103}}
+// With Track engaged, the keyboard bank has no pointing device. Use the
+// selected lead as on the cockpit trigger. Right-click, touch, free aim
+// and the individual gun keys keep the pilot's own sight.
+function keyboardTrackSight(){
+ if(!prefs.assist||!keys.has('KeyJ')||flight.autoMode!=='track'||flight.auto==null||
+    flight.auto!==focusId||mouse.fire||stick.fire||touchShot||lookingBack())return null;
+ const contact=target();
+ return contact&&isHostile(contact)&&canTrackContact(contact)?contact:null;
+}
 function aimAt(frame,spec,origin){
  const b=frame.cam.basis,l=frame.lens,center=stick.active||!mouse.inside,raw=touchShot?[touchShot.x,touchShot.y]:[center?0:mouse.x,center?0:mouse.y];let x=raw[0],y=raw[1],focus=target(),solution=aimSolution(focus,spec.projectileSpeed||600,origin,!!spec.beam);
  const near=focus?frame.project(focus.pos):null,look=solution&&frame.project(solution);
+ if(keyboardTrackSight()){
+  if(!look||look.z<=0||dist(origin,solution)>spec.range)
+   return {hit:forwardPoint(spec.range||800),x:.5,y:.5,assist:false,blind:true};
+  return {hit:solution,x:look.x,y:look.y,assist:true};
+ }
  if(!touchShot&&flight.consoleSight&&focus&&(isHostile(focus)||focus.miningDrifter)&&!(look?.z>0)){
   return {hit:forwardPoint(spec.range||800),x:.5,y:.5,assist:false,blind:true};
  }

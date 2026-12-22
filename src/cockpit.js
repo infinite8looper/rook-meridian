@@ -105,7 +105,12 @@ function reliefTelemetry(){
  }
  if(!crew||!m.bounty?.active)return '';
  const {sent,lost}=patrolRoll(m);
- if(!sent)return crew.name+' · '+patrolArrival(m.def.steps[0].terminalSupport);
+ if(!sent){
+  const schedule=m.def.steps[0].terminalSupport;
+  const remaining=60-(m.bounty.support?.elapsed||0);
+  const eta=schedule.arrivals[0]===60?'in '+Math.max(0,Math.ceil(remaining))+' s':patrolArrival(schedule);
+  return 'Allies · '+crew.name+' '+eta;
+ }
  let weakest=null,fraction=1;
  for(const e of world){
   if(e.terminalSupportSlot==null||e.dead||e.docked||!e.maxHealth)continue;
@@ -113,7 +118,7 @@ function reliefTelemetry(){
   if(hull<fraction){weakest=e;fraction=hull}
  }
  if(weakest&&fraction<=.6)return weakest.name+' · Cover requested · '+Math.ceil(fraction*100)+'% hull';
- return crew.name+' · '+(sent-lost.length)+'/'+sent+' flying'+(lost.length?' · Lost '+lost.join(', '):weakest?' · Min hull '+Math.ceil(fraction*100)+'%':' · Hulls intact');
+ return 'Allies · '+crew.name+' · '+(sent-lost.length)+'/'+sent+' flying'+(lost.length?' · Lost '+lost.join(', '):weakest?' · Min hull '+Math.ceil(fraction*100)+'%':' · Hulls intact');
 }
 function depotBridges(){
  const s=p?.mission?.passage;

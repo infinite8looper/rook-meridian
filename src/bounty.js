@@ -366,7 +366,9 @@ function bountyOrders(){
   const support=sent?(sent-lost.length)+' of '+sent+' still flying':patrolArrival(st.terminalSupport);
   const extra=st.reserve&&!s.relief?' · '+st.reserve+' in reserve':'';
   const status=call?.ward?call.ship+(s.warned?' warned':' turned back')+' · ':'';
-  return ['Clear the marked flight · '+remaining+' remaining',status+crew.name+' · '+support+extra];
+  // Enemy reserves belong with the hostile count, never on the allied roll.
+  return ['Clear the marked flight · '+remaining+' hostile'+(remaining===1?'':'s')+extra,
+   status+'Allies · '+crew.name+' · '+support];
  }
  const hint=call?(s.warned?call.ship+' warned · '+(s.relief?'second flight on station':st.reserve+' inbound'):
   s.relief?call.ship+' turned back':'Scan a marked ship to warn '+call.ship+' before reinforcements arrive'):st.site+' · '+p.mission.def.targetFaction;

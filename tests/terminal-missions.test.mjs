@@ -330,6 +330,20 @@ function assistedFlight(firstDelay){
  const resumePilot=()=>{save();doAction('slot:classic')};`);
  return g;
 }
+test('patrol orders keep hostile reserves separate from the allied roll',()=>{
+ const {run}=assistedFlight(60);
+ run("const before=bountyOrders();updateBounty(24)");
+ assert.match(run('reliefTelemetry()'),/^Allies · .* in 36 s$/);
+ run("updateBounty(36);const joined=bountyOrders()");
+ assert.match(run('reliefTelemetry()'),/^Allies · /);
+ assert.match(run('before[0]'),/hostiles? · \d+ in reserve/);
+ assert.ok(run("joined[1].includes('Allies · '+p.mission.def.patrolCrew.name)&&joined[1].includes('still flying')"));
+ assert.doesNotMatch(run('joined[1]'),/in reserve/);
+ run('leaveOne();updateBounty(45)');
+ assert.ok(run('state().relief'));
+ assert.doesNotMatch(run('bountyOrders().join(" ")'),/in reserve/);
+});
+
 test('one-second employer group precedes the reserve even after a pre-arrival kill, with an all-dead shortcut',()=>{
  for(const wipe of [false,true]){
   const {run}=assistedFlight(1);

@@ -1942,7 +1942,10 @@ function updateFlight(dt){
  const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepFlightSolids(oldPosition,f.pos,dt);sweepLairHull(oldPosition,f.pos,dt);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*pilotReactorRate(),0,100);
  updateShieldRecovery(dt);updatePlayerEquipment(dt);
  if(touchShot&&(simTime>=touchShot.expires||firePrimary(null,true)))touchShot=null;
- if(firePressed||mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();
+ if(firePressed||mouse.fire||keys.has('KeyJ')||stick.fire){
+  const tracked=keyboardTrackSight();
+  firePrimary(null,!!tracked,tracked);
+ }
  fireConsoleTriggers();
  for(const code of keys){const mount=triggerNumber(code);if(mount!==null)firePrimary(mount)}
  updateLocalWorld(dt,oldPosition);if(mode!=='flight')return;
