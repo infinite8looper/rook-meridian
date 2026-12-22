@@ -581,6 +581,7 @@ class SpaceRenderer{
                   texture2D(surfaceAtlas,uv+dy).r,texture2D(surfaceAtlas,uv-dy).r);
     return fade*dot(smoothstep(vec4(.001),vec4(.009),top-z),vec4(.25));
   }
+  uniform vec4 harbourChart;
   uniform float surveySurface,meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,sleeveJoint;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault;
@@ -827,7 +828,7 @@ class SpaceRenderer{
       light=ray/max(.000001,length(ray));nd=dot(nn,light);
      }else if(stellarOffset.w>0.){light=normalize(stellarOffset.xyz+fromEye);nd=dot(nn,light);}
      vec3 l=normalize(loc);vec2 uv=vec2(atan(l.x,l.z)/6.283185+.5,.5-asin(clamp(l.y,-1.,1.))/3.14159);vec3 coarse=atlasReady>0.?firstOrbitSample(uv,0.).rgb:tint;vec3 base=mix(coarse,sphereSample(tex,uv).rgb,hasTex);float nearSurface=1.-smoothstep(.18,1.9,length(fromEye)/max(surfaceRadius,1.));
-     if(nearSurface>0.&&hasRelief>0.)base=lowOrbit(base,l,nearSurface,light);
+     if(surfaceType!=7&&nearSurface>0.&&hasRelief>0.)base=lowOrbit(base,l,nearSurface,light);
      if(cloudCover>0.){
        vec2 wind=vec2(cloudPhase+.014*sin(6.283185*cloudPhase+uv.y*11.),0.);
        vec2 cloudUV=uv+wind;
@@ -899,7 +900,46 @@ class SpaceRenderer{
       float air=nearSurface*smoothstep(-.24,.36,nd);
       result=mix(result,vec3(.30,.59,.85),air*rim*.57);
       result+=air*rim*rim*vec3(.14,.33,.43);
-     }}
+     }
+     if(surfaceType==7&&l.y>.78&&hasRelief>0.){
+       // The harbour sun is below the local horizon. Short, blue scattered
+       // light reaches the cloud deck while the low roads are still lit.
+       vec2 xy=l.xz*surfaceRadius,dc=xy-harbourChart.xy;
+       vec2 cell=vec2(-dc.x,dc.y-.23*dc.x)/harbourChart.zw;
+       float seaRadius=length(l.xz);
+       float influence=hasRelief*(1.-smoothstep(.27,.60,seaRadius));
+       vec2 sampleUV=clamp(cell+.5,0.,1.);
+       vec3 ferry=texture2D(relief,sampleUV).rgb;
+       float edge=1.-smoothstep(.484,.50,max(abs(cell.x),abs(cell.y)));
+       float water=smoothstep(.0,.14,ferry.b-ferry.g);
+       float iridescence=weatherReady*texture2D(weatherMap,xy/947.+vec2(.002,-.012)*weatherPhase).b;
+       float shelves=smoothstep(.07,.31,ferry.g);
+       vec3 ocean=vec3(.017,.088,.175)*(.67+.65*iridescence)+vec3(.012,.022,.024)*shelves;
+       vec3 shore=mix(ocean,ferry*vec3(.79,.90,.97),edge);
+       shore=mix(shore,ocean,.62*water*(1.-shelves));
+       float beacon=smoothstep(.40,.78,ferry.r)*smoothstep(.06,.46,ferry.r-ferry.b);
+       float wink=.88+.12*sin(weatherPhase*187.+dot(xy,vec2(.124,-.127)));
+       shore+=edge*beacon*vec3(.57,.29,.064)*wink;
+       // Intersect the sightline with two weather layers upwind of
+       // the ridge. Ground shadows use the same moving pattern.
+       vec3 toEye=view*orient;
+       vec2 slip=toEye.xz/max(.14,dot(l,toEye));
+       vec2 wind=vec2(.21,-.067)*weatherPhase;
+       vec2 bank=xy+slip*max(0.,201.-(length(loc)-1.)*surfaceRadius);
+       vec3 billow=texture2D(weatherMap,bank/3140.+wind).rgb;
+       float tuft=texture2D(weatherMap,(xy+slip*258.)/498.+1.49*wind).g;
+       float lee=texture2D(weatherMap,(xy+vec2(-80.,37.))/3140.+wind).g;
+       float ridge=exp(-pow(abs((bank.y-harbourChart.y-.28*(bank.x-harbourChart.x))/248.),2.));
+       float dens=smoothstep(.71,.96,.79*billow.g+.21*tuft+.155*ridge);
+       shore*=1.-.36*smoothstep(.65,.91,lee);
+       vec3 cloud=vec3(.82,.90,1.)*(.04+.12*tuft+.76*billow.r);
+       shore=mix(shore,cloud,dens*(.72+.22*ridge)*weatherReady);
+       float glance=clamp(dot(nn,view),0.,1.);
+       float air=exp(-glance*6.8),limb=exp(-glance*38.);
+       shore=mix(shore,vec3(.108,.35,.64),air*1.15)+limb*vec3(.24,.42,.64);
+       result=mix(result,shore,influence);
+     }
+   }
    else if(mode==13){
     float grazing=step(.1,tint.r-tint.b);
     vec3 lamp=normalize(mix(vec3(.10,1.,.65),vec3(-.95,.05,.46),grazing));
@@ -3726,7 +3766,9 @@ class SpaceRenderer{
   if(orbital){
    const cloudBlend=orbital[2]?Art.opacity(orbital[2]):1;
    if(worldMaps.has(texture)&&(Art.opacity(texture)<1||cloudBlend<1))firstLayers=texture+'/layers'+firstOrbitalSuffix;
-   gl.uniform1i(this.loc(p,'surfaceType'),orbital[1]);gl.uniform1f(this.loc(p,'surfaceRadius'),scale[0]);
+   const harbour=orbital[0]===azureTopo;
+   if(harbour)gl.uniform4fv(this.loc(p,'harbourChart'),azureChart);
+   gl.uniform1i(this.loc(p,'surfaceType'),harbour?7:orbital[1]);gl.uniform1f(this.loc(p,'surfaceRadius'),scale[0]);
    gl.uniform1f(this.loc(p,'weatherPhase'),worldClock*.008);
    gl.activeTexture(gl.TEXTURE3);
    const weather=orbital[1]===0||orbital[1]===5?this.tex('art/orbital-weather.webp'):null;

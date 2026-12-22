@@ -173,7 +173,9 @@ function lastCarPost(){
  const id=lastCarEvidence(),file=p.lastCar;
  if(!id||p.mission||(file?.sent?(!file.reply||file.read):file?.later))return '';
  const title=file?.reply?'Private post · Tobin Vale':'Optional · Haven Seven';
- const line=file?.reply||'One of Mara’s students used to sort freight claims. She found three waybills in the salvage register under the same number. Help me pick out the last car Kez brought down. — Tobin';
+ const line=file?.reply||(file?.matched?
+  'You found the waybill for Lift 04. Kez’s sister and the lift crews both want his brake log. Who gets the original? — Tobin':
+  'One of Mara’s students used to sort freight claims. She found three waybills in the salvage register under the same number. Help me pick out the last car Kez brought down. — Tobin');
  return '<article class="leftcard section"><span class="eyebrow">'+title+'</span><h3>The last car</h3><p>'+esc(line)+'</p>'+
    (file?.reply?lastCarReplyControls()+button('Keep with the waybill','lastcar:file','smallBtn'):
     button(file?.matched?'Return to the brake log':id===kezTicket.id?'Compare Kez’s ticket':'Compare the shuttle account','lastcar:open','smallBtn')+

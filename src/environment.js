@@ -441,6 +441,7 @@ function releaseDisruptedLane(){
  }else flight.throttle=Math.min(1,60/ship().speed);
  say('Trade lane disrupted. Emergency release. You have the controls.','Lane control');
  if(p.system==='Leeds')divertGreyhavenEscort(t);
+ if(p.system==='Kyushu')resetAzureEntry(t);
 }
 function environmentHUD(){
  const labels=environment.labels.filter(s=>!s.endsWith(' · radiation')&&s!=='Planetary radiation shadow');

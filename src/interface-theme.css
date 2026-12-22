@@ -584,9 +584,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(orientation:landscape) and (min-height:541px){
  /* The faces span the full upper frame at Verdant Gate. Keep the brief
     steady when a short reply replaces a longer one, below the handoff. */
- .verdant-room .hearth-top{width:min(31%,400px)}
- .verdant-room .hearth-dialogue{padding:1.4dvh 1.5vw}
- .verdant-room .hearth-dialogue p{margin:.35em 0 .65em;line-height:1.34}
+ :is(.verdant-room,.hasumi-room) .hearth-top{width:min(31%,400px)}
+ :is(.verdant-room,.hasumi-room) .hearth-dialogue{padding:1.4dvh 1.5vw}
+ :is(.verdant-room,.hasumi-room) .hearth-dialogue p{margin:.35em 0 .65em;line-height:1.34}
+ /* Hasumi's ticket lies low on the table. Put the single action beside
+    his reply so the longer lines still leave the ticket in view. */
+ .hasumi-room .hearth-dialogue{display:grid;grid-template-columns:1fr auto;column-gap:1vw}
+ .hasumi-room .hearth-dialogue .actions{grid-area:1/2/3/3;align-self:center}
  .juniper-counter .hearth-top{position:absolute;inset:3.4dvh 3vw auto;flex-direction:row;max-width:none;align-items:center}
  .juniper-counter .hearth-top>div{display:grid;align-items:center;column-gap:2vw}
  .juniper-counter .hearth-top h1{grid-column:1;margin:.12em 0 0}

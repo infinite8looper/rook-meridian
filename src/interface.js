@@ -339,9 +339,10 @@ function stationPage(tab,receipt){
   const shift=showShift?nightShiftCard():'',car=lastCarPost();
   const post=orderLanding()+chairDesk(receipt)+asterLandingCard()+quayOffice()+tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);
   const desk='<div class="card"><span class="eyebrow">Mission desk</span><h2>'+esc(next)+'</h2><p>'+esc(detail)+'</p>'+button('Visit dispatch','dock:dispatch','smallBtn')+'</div>';
-  // Voss's lead has closed. Keep the rank objective above optional mail
-  // until Kade calls, even on a short landscape display.
-  const nextJob=p.port===pumpPort&&p.shiftSettled&&!p.mission&&waitingForHollis();
+  // After Voss or Hasumi, keep the rank objective above optional mail
+  // until the next dispatch, even on a short landscape display.
+  const nextJob=!p.mission&&(p.port===pumpPort&&p.shiftSettled&&waitingForHollis()||
+   p.system==='Kyushu'&&p.port==='Kyushu'&&waitingForHasumi());
   body=(nextJob?'<div class="dockgrid cobalt-desk">'+desk+'</div>':'')+post+(watch?plasmaDeckNote()+nightListInvitation():silverDepartureDesk()?silverDepartureNote():post&&!notice?'':welcome)+'<div class="dockgrid">'+
    '<div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+
    button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+'</div>'+

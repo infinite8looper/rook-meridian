@@ -361,6 +361,20 @@ function distantContactOutside(e,camera,lens){
  const delta=V.sub(e.pos,camera.eye);
  return V.dot(delta,delta)>1500*1500&&beyondFlightView(camera,lens,delta,radius);
 }
+function drawCoastPilotLight(e,r,rot,range,t){
+ const s=p.mission?.expeditionState;
+ if(s?.leg!=='coastRun'||!s.coastGuide||p.system!=='Tau-23'||e.destination!=='Kyushu'||range>13000)return;
+ // Starboard of the opening as seen from Verdant Gate. Anchor to the passage
+ // plane, clear of the busy centreline and the moving cloud in front of it.
+ const unit=e.scale/25,lamp=mountToWorld([69,24,14],e.pos,rot,unit);
+ if(range<1500)r.mesh('coast-pilot-light',Landmarks.coastPilotLight,lamp,unit,rot);
+ // A double flash over a steady amber core. Keep the flare legible on
+ // approach without washing out the fixture when stopped beside it.
+ const phase=t*Math.PI,flash=Math.max(0,Math.cos(phase),Math.cos(phase-1.28))**16;
+ const size=(unit*(5+flash*14)+range*(.009+flash*.023))*(r.gl?1:1.55);
+ r.glow(lamp,'#ff841e',size);
+ r.glow(lamp,'#ffe785',size*.38);
+}
 function drawContact(e,r,camera,t){
  if(!r.gl&&(e.coreChamber||e.lairCell&&inLairCore()))r.canvasBody=coreFieldOrigin;
  if(e.dead||e.docked||e.beckfordFix)return;
@@ -485,7 +499,10 @@ function drawContact(e,r,camera,t){
  }if(e.gammaStar){drawGammaStar(r,e.gammaStar,e.pos,e.r);break}if(e.texasSun){r.mesh('Cinder Reach photosphere',texasPhotosphere,e.pos,e.r,V.basis(),28);break}if(e.neutronStar){drawRift41Star(r,e.pos,e.r,t);break}if(e.gasGiant)drawVesperRings(e,r);
   const large=r.gl&&e.r>10000,daily=V.basis(e.spin+t*(e.spinRate??.001));
   const globe=e.polarBasis?daily.map(axis=>mountToWorld(axis,[0,0,0],e.polarBasis,1)):daily;
-  r.mesh(large?'large-planet':'sphere',large?()=>sphereMesh(144,96):r.sphere,e.pos,e.scale,globe,1,sys().color||'#5e839e',planetSurfacePath(e,p.system));break}
+  const island=large&&e.azureHarbour&&Art.image(azureTopo);
+  const key=island?'azure-headlands':large?'large-planet':'sphere';
+  const build=island?()=>azureTerrainMesh(island):large?()=>sphereMesh(144,96):r.sphere;
+  r.mesh(key,build,e.pos,e.scale,globe,1,sys().color||'#5e839e',planetSurfacePath(e,p.system));break}
  case 'torpedo':r.mesh('flying-missile-torpedo',()=>missileBody('torpedo'),e.pos,e.scale,rot);r.glow(V.sub(e.pos,V.mul(rot[2],2.7)),'#ffab62',3.4);break;
  case 'beckfordDebris':r.mesh('beckford-fragment-'+e.part,()=>Landmarks.collectionStation(e.part),e.fragmentOrigin||e.pos,e.scale,rot);break;
  case 'station':if(e.newgatePrison){r.mesh('golden harbor custody',Landmarks.newgateStation,e.pos,1,rot,17);visitNewgateHatch(e,(...part)=>r.mesh(...part));break}if(e.saffronTerminal){visitSaffronTerminal(e,r);break}if(e.lanternMine){visitLanternMine(e,r,rot);break}if(e.prisonWard){r.mesh('prison-ward',Landmarks.prisonWard,e.pos,e.scale,rot);break}if(e.yardGantry){drawYardGantry(e,r,rot,t);break}if(e.beckford){r.mesh('beckford-collectors',()=>Landmarks.collectionStation(),e.pos,e.r*.82,rot);if(e.collectorBattery)drawDefenseBattery(e,r,t);if(e.reachDamage)drawCollectorTrauma(e,r,rot,range);break}if(e.name==='Willard Research Station'){r.mesh('pale-reach-asteroid',()=>Landmarks.researchLab(true),e.pos,e.r*.68,rot,3);r.mesh('pale-reach-lab',()=>Landmarks.researchLab(false),e.pos,e.r*.68,rot);if(e.reachDamage!=null)drawReachFires(r,e,t);break}if(e.wagerShip){drawShip(e.model,e.pos,e.scale,rot,'#6c655c',0,r);r.mesh('wager-gallery',Landmarks.wagerGallery,e.pos,e.scale,rot);break}if(e.carrier){
@@ -506,7 +523,7 @@ function drawContact(e,r,camera,t){
  if(e.driftBreach)drawDriftBreach(r,e,rot,t);
  const car=galleryCarPose(e,t);if(car)r.mesh('gallery-car',Models.galleryCar,car.pos,car.scale,car.basis);
  if(e.reachDamage!=null&&range<2800)drawReachFires(r,e,t);break;
- case 'hole':renderGateField(e,r,t);break;
+ case 'hole':renderGateField(e,r,t);drawCoastPilotLight(e,r,rot,range,t);break;
  case 'gate':case 'ring':case 'lane':{
  if(surveyedBuiltGate(e)){drawBuiltGate(e,r,t);break}
  if(twinLaneRelay(e)){drawTexasRelay(e,r,t);break}

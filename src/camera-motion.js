@@ -120,6 +120,7 @@ function flightBroadcastName(){
  if(archCameraActive())return 'Serpent flight · gallery approach';
  if(heronCameraActive())return 'Quiet Landing · cradle release';
  if(examinerCameraActive())return 'Greyhaven departure · Kade’s flight';
+ if(azureHarbourActive())return 'Kade · Ferry approach';
  if(shearCameraActive())return 'Shear flight · Sundial broadside';
  if(vollCameraActive())return 'Greyhaven approach · Voll’s torpedo run';
  if(greyfinCameraActive())return 'Greyfin · private channel';
@@ -161,7 +162,7 @@ function leaveFlightBroadcast(reason){
  else if(collarCameraActive()||wickBreakupCameraActive()){
   p.mission.expeditionState.manualCamera=true;delete flight.broadcastReturn;save();updateHUD();return;
  }
- else if(vollHailCameraActive()||digCameraActive()||sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
+ else if(vollHailCameraActive()||digCameraActive()||sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive()||azureHarbourActive())p.mission.expeditionState.manualCamera=true;
  else if(margravineSurveyActive()||margravineChaseActive()){
   p.mission.expeditionState.margravineRun.manual=true;
   delete flight.broadcastReturn;save();updateHUD();return;
@@ -215,6 +216,7 @@ function flightCamera(dt){
  if(archCameraActive())return archCamera(chase);
  if(heronCameraActive())return heronCamera(chase);
  if(examinerCameraActive())return examinerCamera(chase);
+ if(azureHarbourActive())return azureHarbourCamera();
  if(shearCameraActive())return shearCamera(chase);
  if(vollCameraActive())return vollCamera(chase);
  if(isarBroadcast())return isarExteriorCamera(chase);

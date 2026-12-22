@@ -190,9 +190,11 @@ function worldAtlasPainter(identity,kind,weather,width,height,profile=null){
     const bank=unit((Math.max(front*.89,stormBank)+stormBank*(.16+.13*ridge))*(1-.91*clearEye));
     const light=unit(.40+.32*bank+.18*hill+.10*fine);
     for(let channel=0;channel<3;channel++)pixels[index+channel]=cloudTint[channel]*(.79+.21*light)+10*light;
-    pixels[index+3]=255*bank*bank;continue;
+    const clear=profile?.id==='azure-archipelago'?smooth(unit((.963-y)/.10)):1;
+    pixels[index+3]=255*bank*bank*clear;continue;
    }
    let h=.5+seaLevel+.55*plate+relief;
+   if(profile?.id==='azure-archipelago')h=blend(h,.144+.045*grain,smooth(unit((y-.84)/.087)));
    if(impacts){
     const maria=smooth(unit((-.07-plate+.16*hill)*4));
     h=.55+.15*plate-.18*maria+relief*(.68-.38*maria)+ejecta[i]*(1-.52*maria);

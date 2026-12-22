@@ -15,7 +15,7 @@ const planetWeatherOpacity={terran:.65,ocean:.66,ice:.35,desert:.24,volcanic:.23
 const worldMaps=new Map(),activeWorldArt=new Set();
 function planetSurfacePath(body,system){
  const kind=body.texture||'terran',identity=JSON.stringify([system,body.name]);
- const profile=copperfieldSurfaceProfile(body,system);
+ const profile=azureSurfaceProfile(body,system)||copperfieldSurfaceProfile(body,system);
  const root='art/worlds/generated/'+encodeURIComponent(kind)+'/'+encodeURIComponent(identity)+(profile?'/'+profile.id:'');
  const surface=root+'/terrain',airless=['crater','redMoon','blueMoon','whiteStar','redStar','blueStar','yellowStar'].includes(kind),weather=airless?null:root+'/weather';
  if(!worldMaps.has(surface)){
@@ -255,6 +255,7 @@ function paintOrbitalLightMap(renderer,o,box){
  const sun=inCamera(star?V.sub(star.lightPos||star.pos,cam.eye):[-.52,.68,-.49]);
  const gasBands=type===4&&renderer.orbitalPaints?.get(o.texture)?.hazeBands;
  const local=gasBands&&o.basis.map(inCamera);
+ const harbour=orbitalMaterials[o.texture]?.[0]===azureTopo&&inCamera(o.basis[1]);
  for(let row=0;row<rows;row++){
   const dy=(1-2*(y0+(row+.5)*height/rows)/h)*lens[1];
   for(let col=0;col<cols;col++){
@@ -274,6 +275,7 @@ function paintOrbitalLightMap(renderer,o,box){
    const rim=(1-clamp(root/(radius*Math.sqrt(norm)),0,1))**3;
    const sx=sun[0]-(pointLight?t*dx:0),sy=sun[1]-(pointLight?t*dy:0),sz=sun[2]-(pointLight?t:0);
    const diffuse=Math.max(0,(nx*sx+ny*sy+nz*sz)/(length*(Math.hypot(sx,sy,sz)||1)));
+   const polar=harbour?smoothStep(clamp(((nx*harbour[0]+ny*harbour[1]+nz*harbour[2])/length-.8)/.16,0,1)):0;
    const strength=rim*(type===5?.46:.25+.75*diffuse);
    let band=0;
    if(gasBands){
@@ -288,7 +290,8 @@ function paintOrbitalLightMap(renderer,o,box){
     if(air){
      const colour=gasBands ? .62*haze[k]+.38*gasBands[band+k]/255 : haze[k];
      const dust=type===5?.08*rim+.42*rim**8:0;
-     air.image.data[at+k]=255*colour*((lights ? rim*.65*channel : strength)+dust);
+     const sky=colour*((lights ? rim*.65*channel : strength)+dust);
+     air.image.data[at+k]=255*(sky*(1-polar)+polar*haze[k]*(.08+.78*rim*rim+.72*rim**10));
     }
    }
    if(surface)surface.image.data[at+3]=255;
@@ -422,6 +425,7 @@ function drawCanvasGlobe(renderer,o){
  }
  drawCanvasPlanetSurface(renderer,o);
  paintOrbitalLightMap(renderer,o,bounds);
+ if(orbitalMaterials[o.texture]?.[0]===azureTopo)paintAzureHarbour(renderer,o);
  if(cloud){
   paintOrbitalCloud(renderer,o,bounds);
  }else if(renderer.fog?.density){
@@ -443,7 +447,7 @@ function drawCanvasPlanetSurface(renderer,o){
  // At long range the named surface and clouds still move. Only the close
  // detail uses mirrored tiles, which are expensive to build on first sight.
  const detail=smoothStep(clamp((2.65-ratio)/1.05,0,1));
- const terrain=detail>0?orbitalPaint(renderer,mat[0],true):null;
+ const terrain=detail>0&&mat[0]!==azureTopo?orbitalPaint(renderer,mat[0],true):null;
  const weather=terrain&&(mat[1]===0||mat[1]===5)?orbitalPaint(renderer,'art/orbital-weather.webp',true):null;
  const repeats=Math.max(10,radius/1050);
  const cloudAlpha=mat[2]?Art.opacity(mat[2]):0;
