@@ -1,0 +1,9 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "clock.webp",
+    "register-01-outro-2.jpg"
+  ],
+  "source": "17d6bfeb scripts/play/story-frames.py --width 1440 --height 810 and earlier concept guides",
+  "prompt": "Wide landscape cinematic 16:9 orbital exterior still, photoreal art reference for a new 3D cutscene in the original game Rook Meridian. Reference 1 establishes the miniature detail and material palette of the game's industrial harbour clock, reference 2 is the old generic container ship and Earth-like blue planet. Design a rugged, distinctive 43-year-old civilian salvage tug named SECOND SHIFT instead of a container ship. Emphasize tug, camera at left front three-quarter looking slightly down with nose pointing RIGHT toward the viewer and engine plumes streaming away to left. The tug fills 70 percent of frame width, clean silhouette with room below for subtitles, all of ship visible. Practical 30 m length, 13 m beam. Forward raised yellow bridge with a faceted, smoky-glazed wraparound wheelhouse with warm amber light and antenna. Two chunky forward pushing bumpers in weathered rubber, cream hull with a worn ochre yellow belt, grime along seams, inset steel mechanical spine, exposed winch drums and steel lattice, cable conduits, stowed red crane along the side, two big stern engine bells trailing short blue-white exhaust. No cargo boxes, no fighter wings. A few distant working haulers descending into darkness follow. Background black scattered stars and curved blue cloud-marbled horizon along the bottom. Narrow warm raking sunlight from upper right with cool blue earthshine lifting shadow detail. Crisp, richly textured. No HUD, no captions, no borders, no other foreground object."
+}

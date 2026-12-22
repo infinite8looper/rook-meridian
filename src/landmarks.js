@@ -13354,6 +13354,8 @@
   globalThis.Landmarks=Object.freeze({
     iceStream:()=>cache.iceStream??=buildIceStream({mesh,tri,grow}),
     driftIce:(i,distant=false)=>cache[(distant?'ice-chip-':'drift-ice-')+i]??=buildDriftIce(i,{mesh,tri,grow},distant),
+    claimsDesk:part=>cache["claims-desk-"+part]??=buildClaimsDesk(part,{mesh,tube,box,tri,quad,join,cap,shade,grow}),
+    valeTug:()=>cache.valeTug??=buildValeTug({mesh,tube,box,tri,quad,join,cap,shade,grow}),
     harbourClock:part=>cache['harbour-clock-'+part]??=buildHarbourClock(part,{mesh,tube,box,tri,quad,join,cap,shade,grow}),
     registerFittings:()=>cache.registerFittings??=buildRegisterFittings({mesh,tube,box,tri,quad,join,cap,shade,grow}),
     assemblyBeacon:part=>cache['assembly-'+part]??=buildAssemblyBeacon(part,{mesh,box,tube,join,cap,quad,shade,grow,tri}),

@@ -156,7 +156,7 @@ function updatePortDeparture(dt){
   else if(!advanceBerthTraffic(npc,port,dt)&&(mine||spire||silver)&&npc.kind==='traffic'&&!npc.mission&&!npc.structure&&!updateNpcLane(npc,dt))updateNpcRoute(npc,dt);
  }
  ageNpcCruiseDisruptions(dt);
- if(request&&!portCorridorBusy(port))stationTransition('launch',port,finishLaunch);
+ if(request&&!portCorridorBusy(port))stationTransition('launch',port,request.done||finishLaunch);
  else if(request&&Math.floor(worldClock*5)!==Math.floor((worldClock-dt)*5))showLaunchQueue();
 }
 function setNpcBerthRoute(e,port,s){

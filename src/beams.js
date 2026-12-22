@@ -54,7 +54,7 @@ function weaponRayContact(from,axis,e,limit,margin=0){
   const entry=raySphere(from,axis,e.pos,strikeRadius(e));if(entry===null||entry>limit)return null;
   return strikeContact(e,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,from,axis,limit));
  }
- if(e.crossingMarker)return orientedMeshContact(crossingMarkerMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),1,from,axis,limit);
+ if(e.crossingMarker)return orientedMeshContact(crossingMarkerMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(e.wardRig)return orientedMeshContact(Landmarks.ward(e.wardRig),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(e.weatherRelay)return orientedMeshContact(Landmarks.freightWeatherRelay(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(isBorderHardware(e))return orientedMeshContact(borderHardwareMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);

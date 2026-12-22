@@ -485,7 +485,7 @@ function sweepFlightSolids(from,to,dt=0,probe=null){
   else if(strike)hit=strikeContact(e,sweep.mesh);
   else if(port)hit=berthPilotContact(e,from,to,travel,sweep,dt===0,!probe);
   else if(ring)hit=transitPilotContact(e,sweep);
-  else if(e.crossingMarker)hit=sweep.mesh(crossingMarkerMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
+  else if(e.crossingMarker)hit=sweep.mesh(crossingMarkerMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(e.wardRig)hit=sweep.mesh(Landmarks.ward(e.wardRig),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(e.weatherRelay)hit=sweep.mesh(Landmarks.freightWeatherRelay(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(isBorderHardware(e))hit=sweep.mesh(borderHardwareMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);

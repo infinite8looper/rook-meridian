@@ -728,6 +728,11 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
    if(flight.dockingWait!==port.id)notify('Docking corridor occupied · holding for clearance');
    flight.dockingWait=port.id;flight.auto=port.id;flight.autoMode='dock';
   }else{
+   // A briefing has already cleared cinema before calling its departure.
+   // Keep the ticket and the mission's launch callback together, and give
+   // the station loop a live room in which to advance and cancel the queue.
+   flight.portRequest.done=done;
+   if(mode==='cine'&&!cinema)stationPage('dispatch');
    for(const button of ui.querySelectorAll('[data-action="launch"]')){
     button.dataset.launchLabel??=button.textContent;button.textContent='Cancel launch request';
    }
