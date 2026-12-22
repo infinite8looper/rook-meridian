@@ -48,7 +48,15 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
   if(index===6&&role?.startsWith('navy'))drawShearFlight(r,body,pos,scale,basis,clock,cached);
  }
  if(dist(r.cam.eye,pos)<scale*340){
-  for(const lamp of signal?hullSignalSockets(cached):cached.runningLights||[]){
+  // Amber double flash on the actual freight sockets, staggered down the line.
+  if(body?.glassStandby!=null&&!body.retaliating){
+   const phase=(clock+3-body.glassStandby*.34)%3;
+   const flash=Math.exp(-180*(phase-.16)**2)+Math.exp(-180*(phase-.43)**2);
+   for(const lamp of cached.runningLights||[]){
+    const point=mountToWorld(lamp.pos,pos,basis,scale);
+    r.glow(point,'#ffad51',Math.min(scale*.34,dist(r.cam.eye,point)*.003)*(.58+.60*flash));
+   }
+  }else for(const lamp of signal?hullSignalSockets(cached):cached.runningLights||[]){
    const cycle=((clock+(index%7)*.13)%2.4),strobe=!body?.cedarHaul?.signal&&(cycle<.08||cycle>.18&&cycle<.24);
    r.glow(mountToWorld(lamp.pos,pos,basis,scale),signal?'#fff2ca':lamp.color||(lamp.side>0?'#67e4ab':'#ff7663'),scale*(signal?.9:strobe?.24:.065));
   }
@@ -280,6 +288,7 @@ function drawFreightLeak(r,e,basis,camera,s){
  }
 }
 function npcDrivePower(e){
+ if(e.glassStandby!=null&&!e.retaliating)return 0;
  if(e.reliefShip&&['locate','transfer','brake','case','hold'].includes(p.mission?.escortRun?.phase))return 0;
  if(e.driveOut||e.claimTrain&&['unload','load'].includes(e.claimVisit?.phase))return 0;
  const visit=e.npcPort,speed=V.len(e.vel||[0,0,0]);
@@ -1912,9 +1921,33 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  if(edgeContacts.length)drawEdgeContactLabels(edgeContacts,w,label,visible,occupiedLabels,printed,h,g,passingShips);
  drawCourseGuide(w,h,g,guide,occupiedLabels,visible,printed);drawManeuverDirector(w,h,g);
  // Give nearby neutral tracks whatever room remains after mission and lock cues.
+ // Glass Anchor's standby berths share a single clearance. Mark the
+ // individual ships without crowding out the controller or Kade's tag.
+ const waiting=tracks.filter(q=>q.e.glassStandby!=null&&!q.e.retaliating&&q.d>360);
+ if(waiting.length>1){
+  const gold='#ffcd85',size=h<480?10:12;
+  let high=Infinity,left=w,right=0;
+  for(const {x,y,clearance} of waiting){
+   const span=clamp(clearance*1.6,10,31);
+   high=Math.min(high,y-11);left=Math.min(left,x);right=Math.max(right,x);
+   g.save();g.globalAlpha*=.83;
+   g.beginPath();
+   for(const side of [-1,1]){
+    g.moveTo(x+side*(span-4),y-7);g.lineTo(x+side*span,y-7);
+    g.lineTo(x+side*span,y+7);g.lineTo(x+side*(span-4),y+7);
+   }
+   g.strokeStyle=gold;g.lineWidth=1.15;g.stroke();g.restore();
+   occupiedLabels.push({x,y,half:span+1,clearance:11});
+  }
+  const title='FREIGHT QUEUE';
+  const slot=flightCaptionSlot(visible,occupiedLabels,(left+right)/2,high-7,title.length*size*.33+4,-1,false);
+  if(slot)label(title,slot.x,slot.y,gold,size);
+ }
  let spare=w<720?1:3,rocks=w<720?1:2;
  tracks.sort((a,b)=>Number(!!a.radius)-Number(!!b.radius)||a.d-b.d);
- for(const {e,x,y,d,color,radius,clearance} of tracks){
+ for(const track of tracks){
+  if(waiting.length>1&&waiting.includes(track))continue;
+  const {e,x,y,d,color,radius,clearance}=track;
   if(radius){
    if(!spare||!rocks||printed?.has(e.id))continue;
    const tag='Rock  '+displayDistance(d),half=tag.length*3.5+4;

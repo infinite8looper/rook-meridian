@@ -29,6 +29,7 @@ try{
  await add(paper,'departure','depart','Bound for the yards','Check Orders and supplies before launching with Kade.',(p,m)=>p.port==='Cambridge'&&m.step===1&&p.vossQuestion==='paper');
  if(yards){
   await add(yards,'rift','yards-2-start-orders','Out to Rift-3','Open Orders and take the gate. Watch for Kade on the other side.',(p,m)=>!p.port&&m.step===1&&m.expeditionState.route===2);
+  await add(yards,'hold','field-1-clearance','Glass Anchor hold','Watch the amber brackets as Kade asks why the freighters are waiting. Keep the channel open for landing instructions.',(p,m)=>!p.port&&m.step===2&&m.expeditionState.phase==='clearance');
   await add(yards,'approach','field-1-approach-orders','The landing shelf','Use Orders to approach Golden Anchor. Keep watching the ring as Kade calls down.',(p,m)=>!p.port&&m.step===2&&m.expeditionState.phase==='approach');
   await add(yards,'fight','fight-4','Four wakes','Select a hostile with N. Aim at the lead circle and hold J to fire. G spends a repair bot. This pilot has no missiles or decoys.',(p,m)=>!p.port&&!p.cm&&!p.missiles&&m.step===2&&m.expeditionState.phase==='fight');
  }
