@@ -38154,6 +38154,23 @@
     }
   },
   {
+    "key": "Kade\nRook, I’ve sent the remaining three thousand.",
+    "line": "Rook, I’ve sent the remaining three thousand.",
+    "speaker": "Kade",
+    "text": "Rook, I’ve sent the remaining three thousand.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Kade\nThe rescue office kept a thousand for the missing crew. I’ve sent you the two thousand that cleared. I wish I had better news.",
     "line": "The rescue office kept a thousand for the missing crew. I’ve sent you the two thousand that cleared. I wish I had better news.",
     "speaker": "Kade",

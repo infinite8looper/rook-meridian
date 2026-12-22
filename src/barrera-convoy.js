@@ -355,7 +355,7 @@ function passageHelmControl(){
  const m=p?.mission,s=m?.passage,st=step();
  if(p?.slot!=='classic'||m?.source!=='story'||m.index!==2||m.system!==p.system||!p.borderSurvey||
     mode!=='flight'||p.port||warp||transit||flight.sequence||flight.dockingWait||flight.gateQueued||flight.berthQueued||heldDockOrder())return;
- const joining=st?.kind==='cruiserRun',returning=st?.kind==='returnPatrol'||st?.captainMeeting||joining;
+ const joining=st?.kind==='cruiserRun'||earlyGreyfinMeeting(),returning=st?.kind==='returnPatrol'||st?.captainMeeting||joining;
  const leg=returning?m.sunwardFlight:s;
  if(!returning&&!st?.convoyStop&&(!surveyedBorder()||!s))return;
  const marked=obj(),selected=target(),active=currentManeuver();

@@ -3594,7 +3594,7 @@ class SpaceRenderer{
   }
   // A long, oblique wall can hide its own glazing when sorted by face
   // centres. Keep the normal scene order and depth-test just this hull.
-  if(m.canvasDepth&&extent>=50&&!body&&!lighting&&(o.opacity??1)===1&&o.revealZ==null){
+  if(m.canvasDepth&&extent>=50&&!body&&(!lighting||m.canvasLitHull&&assembly)&&(o.opacity??1)===1&&o.revealZ==null){
    const ratio=Math.min(1,1440/w,900/h),tw=Math.round(w*ratio),th=Math.round(h*ratio);
    if(!this.hullRaster||this.hullRaster.width!==tw||this.hullRaster.height!==th)this.hullRaster=new DeckRaster(tw,th);
    this.hullRaster.drawSolid(this,o,light,haze,extent,offset,assembly,lamp);
@@ -3909,7 +3909,7 @@ class SpaceRenderer{
   // A transport's fittings must share the door skins' depth test. Drawing
   // the emblem or equipment separately would show the far side through it.
   const hull=members.find(o=>o.obj?.m.canvasAssembly);
-  if(hull&&members.every(o=>o.obj&&!o.lights&&o.revealZ==null&&(o.opacity??1)===1)
+  if(hull&&members.every(o=>o.obj&&(!o.lights||hull.obj.m.canvasLitHull&&(o.mode===0||o.mode===7)&&(o.lights.weight??1)===1)&&o.revealZ==null&&(o.opacity??1)===1)
      &&this.drawCanvasMesh(hull,null,members))return;
   const body={phase:1,total:0,at:0,positive:true,pictures:[],parts:[],stale:[]},direct=[];let count=0;
   for(const o of members){

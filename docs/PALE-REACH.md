@@ -55,3 +55,5 @@ Run either flight on the fresh site above. Chrome uses a new private pilot, real
 uv run --with playwright python scripts/play/crossing-flight.py "$study/site" "$study/crossing"
 uv run --with playwright python scripts/play/crossing-flight.py "$study/site" "$study/crossing-canvas" --canvas
 ```
+
+Continue to [Greyfin’s recall, the relief battle and A borrowed suit](GREYFIN.md).

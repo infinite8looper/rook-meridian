@@ -2261,6 +2261,7 @@ Object.assign(VoiceBank.clips,{
   "Kade\nOne of Strider\u2019s cruisers just went dark. I see escape pods. Keep the firing lane clear of them.": "assets/voices/10dfa90176e81777ff27.mp3",
   "Kade\nGreyfin is the last cruiser on my board. Rook, stay with her.": "assets/voices/1b248623b22d436f1e7d.mp3",
   "Kade\nRook, I\u2019ve sent the remaining three thousand. Both cruisers and the guard ship checked in. That\u2019s every hull on the relief order.": "assets/voices/1f9256141977e8b6cf02.mp3",
+  "Kade\nRook, I\u2019ve sent the remaining three thousand.": "assets/voices/00a9f7df9c37586c4ab5.mp3",
   "Kade\nThe rescue office kept a thousand for the missing crew. I\u2019ve sent you the two thousand that cleared. I wish I had better news.": "assets/voices/71cd6671be8c6b8b15f0.mp3",
   "Kade\nWe got no identification. Rook fired before they answered the second hail. I want that on the record too.": "assets/voices/898c36e2138b7d87170e.mp3",
   "Lane control\nIndependent escort, Pale Reach Control. You\u2019re clear to launch. Kade is waiting off the outer collar.": "assets/voices/0d2e2ce4313dce5a2f6b.mp3",

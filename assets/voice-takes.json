@@ -35700,5 +35700,20 @@
     "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
     "device": "cpu"
+  },
+  "00a9f7df9c37586c4ab5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 529683988,
+    "speaker": "Nami Kade",
+    "text": "Rook, I\u2019ve sent the remaining three thousand.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "excerpt_of": "1f9256141977e8b6cf02.mp3",
+    "excerpt_start_seconds": 0,
+    "excerpt_end_seconds": 2.52,
+    "fade_tail_seconds": 0.03,
+    "pad_tail_seconds": 0.12
   }
 }

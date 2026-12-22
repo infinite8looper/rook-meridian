@@ -560,6 +560,11 @@ class DeckRaster {
   const relative=V.sub(obj.pos,camera.eye),off=camera.basis.map(axis=>V.dot(axis,relative));
   const matrix=camera.basis.map(axis=>basis.map((b,i)=>V.dot(axis,b)*scale[i]));
   const key=sun||basis.map((axis,i)=>V.dot(axis,[-.49,.73,-.47])/scale[i]);
+  // Opaque flight assemblies may carry the same directional light samples
+  // as the ordinary Canvas hull pass. Transform them once per fitting.
+  const rig=sun&&obj.lights;
+  const rays=rig&&rig.rays.map(ray=>({axis:basis.map((b,i)=>V.dot(b,ray.axis)/scale[i]),rgb:ray.rgb}));
+  const plate=rig&&[0,0,0];
   const fill=basis.map((axis,i)=>V.dot(axis,[.75,.24,.61])/scale[i]);
   const sky=basis.map((axis,i)=>axis[1]/scale[i]);
   const burst=camera.blastLight,flashLocal=burst&&mode===0?basis.map(axis=>V.dot(axis,V.sub(burst.pos,obj.pos))):null;
@@ -928,6 +933,18 @@ class DeckRaster {
    }
    const tag=obj.finish&&mesh.wearFaces?.[i/9];
    let tone=tag?hullFinishTones[hullPlateTone(tag,obj.finish)]:null;
+   if(rig){
+    const nx=n[i],ny=n[i+1],nz=n[i+2],emission=Math.max(0,e[i/3]||0);
+    const length=Math.sqrt((nx*invScale[0])**2+(ny*invScale[1])**2+(nz*invScale[2])**2)||1;
+    for(let ch=0;ch<3;ch++)plate[ch]=rig.ambient[ch]+emission;
+    for(const {axis,rgb} of rays){
+     const incidence=Math.max(0,(nx*axis[0]+ny*axis[1]+nz*axis[2])/length);
+     for(let ch=0;ch<3;ch++)plate[ch]+=incidence*rgb[ch];
+    }
+    if(tone)for(let ch=0;ch<3;ch++)plate[ch]*=tone[ch];
+    tone=plate;
+    for(const vertex of frustum)vertex[5]=1;
+   }
    if(flashLocal){
     const k=blastOnTriangle(flashLocal,burst.reach,p,i,scale,n[i],n[i+1],n[i+2]);
     if(k>0)tone=[(tone?.[0]??1)*(1+2.3*k),(tone?.[1]??1)*(1+.91*k),(tone?.[2]??1)*(1+.23*k)];

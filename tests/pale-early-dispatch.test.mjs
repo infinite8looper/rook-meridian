@@ -53,3 +53,31 @@ test('a pre-arrival death restores the exterior and each attacker to the saved l
  sunwardFlight().phase='relief';updateSunwardFlight(.04);updateDefense(.04);defenseImpact(lab(),1e8)`);
  assert.ok(run("dormant&&defenseState().phase==='inbound'&&defenseState().hull===halfway"));
 });
+
+test('an early pilot can find Greyfin, even after all twelve attackers have fallen, and keep the formation through Continue',()=>{
+ const run=launch();
+ run(`approach(2900);updateSunwardFlight(.1);updateDefense(.1);focusId=null`);
+ assert.ok(run("step().kind==='stationDefense'&&obj()===flag()&&defenseHostiles().length===12"));
+ assert.match(run("assignmentText()"),/Greyfin.*Formation/);
+ assert.equal(run('passageHelmControl()?.label'),'Select Greyfin');
+ run("for(const foe of defenseHostiles())hurt(foe,1e6,1e6);recall();missionTarget()");
+ assert.ok(run("!defenseHostiles().length&&obj()===flag()&&target()===flag()"));
+ assert.equal(run("passageHelmControl()?.label"),'Form up with Greyfin');
+ run("doAction(passageHelmControl().action);updateDefense(.05);recall()");
+ assert.ok(run("flight.auto===flag().id&&flight.autoMode==='formation'"));
+ run(`flight.pos=V.add(flag().pos,[0,300,0]);
+ for(let i=0;i<300&&sunwardFlight().air!=='recall';i++){updateRadio(.2);updateDefense(.2)}`);
+ assert.ok(run("greyfinCameraActive()&&obj()===flag()&&defenseOrders()[0].includes('Greyfin')"));
+ run("for(let i=0;i<320&&sunwardFlight().phase!=='relief';i++){updateRadio(.2);updateDefense(.2)}");
+ assert.ok(run("sunwardFlight().phase==='relief'&&obj()===flag()&&defenseOrders()[0].includes('Strider')"));
+ run("flag().pos=V.add(lab().pos,[0,2800,0]);updateDefense(.02)");
+ assert.ok(run("defenseState().flagOnScene&&obj()!==flag()&&!greyfinCameraActive()"));
+});
+
+test('relief hands N back to the live fight without stealing the pilot’s selected target',()=>{
+ const run=launch();
+ run(`approach(2900);updateSunwardFlight(.1);updateDefense(.1);
+ const picked=defenseVessel('fighter3');focusId=picked.id;
+ sunwardFlight().phase='relief';updateDefense(.1)`);
+ assert.ok(run('obj()?.defenseFoe&&target()===picked'));
+});
