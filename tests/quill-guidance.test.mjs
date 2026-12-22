@@ -59,7 +59,9 @@ test('a flight on the Orders controls reaches the dig, with the four combat outc
  const run=interview();
  run(`followVoss(null);launch();finishApproach();
  const controls=[],reports=new Set();let cleared=0;
- for(let i=0;i<440&&mode==='flight';i++){
+ // Preserve the pilot and flight clock across bounded VM evaluations.
+ const flySegment=()=>{
+ for(let i=0;i<22&&mode==='flight';i++){
   const tap=helmButton();
   reports.add($('#objectivebox').innerHTML);
   if(!tap.hidden){
@@ -71,7 +73,9 @@ test('a flight on the Orders controls reaches the dig, with the four combat outc
    for(const e of expeditionHostiles()){hurt(e,1e6,1e6,'pulse',false);cleared++}
   }
  }
- if(mode==='approach')finishApproach();`);
+ };`);
+ for(let i=0;i<20;i++)run('flySegment()');
+ run(` if(mode==='approach')finishApproach();`);
  assert.equal(run('cleared'),4);
  assert.ok(run("['Commercial traffic is grounded.','Wait for Kade to rejoin you.'].every(text=>[...reports].some(html=>html.includes(text)))"));
  assert.equal(run("controls.filter(s=>s!=='Select objective').join('|')"),
@@ -103,7 +107,9 @@ test('the ice escape and darkroom keep the print, ticket and crew straight throu
  p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(st=>st.expedition==='ice'),n:0,system:p.system,quillRevision:1,escapeCollar:true};
  spawnLocal();launch();finishApproach();
  const taps=[],reports=new Set();
- for(let i=0;i<220&&mode==='flight';i++){
+ // Preserve the pilot and flight clock across bounded VM evaluations.
+ const flySegment=()=>{
+ for(let i=0;i<22&&mode==='flight';i++){
   const tap=helmButton();reports.add(brief());
   if(!tap.hidden){
    taps.push(tap.textContent);
@@ -111,7 +117,9 @@ test('the ice escape and darkroom keep the print, ticket and crew straight throu
   }
   for(let j=0;j<20&&mode==='flight';j++)updateFlight(.05);
  }
- if(mode==='approach')finishApproach();`);
+ };`);
+ for(let i=0;i<10;i++)run('flySegment()');
+ run(` if(mode==='approach')finishApproach();`);
  assert.equal(run("taps.filter(x=>x!=='Select objective').join('|')"),'Go To Quiet pocket|Dock at Wick Sound');
  for(const state of ['Evade','Hold in the Quiet pocket','Formation engaged','confirm the berth'])
   assert.ok(run("[...reports].some(t=>t.includes('"+state+"'))"),state);

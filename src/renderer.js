@@ -2099,6 +2099,17 @@ class SpaceRenderer{
     vec3 crust=atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     result=mix(crust*(.98+.02*ridges),vec3(1.,.94,.82),limb*.7);
    }
+   else if(mode==44){
+    // A diffuse inspection lamp reveals slate fractures. Only the inlay
+    // returns a sharp reflection as the specimen turns in the hand.
+    vec3 face=atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
+    vec3 lamp=normalize(vec3(.38,.70,.82));
+    float gold=smoothstep(.08,.31,face.r-face.b)*smoothstep(.29,.64,face.r);
+    float gloss=pow(max(0.,dot(nn,normalize(lamp+view))),36.);
+    float flash=caseGrain(160.*loc.xy+loc.z*vec2(71.,83.));
+    result=face*(.66+.48*max(0.,dot(nn,lamp))+.20*max(0.,dot(view,nn)));
+    result+=vec3(1.,.79,.40)*gold*(.09+.54*gloss)+vec3(.11,.12,.13)*flash*flash*gloss;
+   }
    else if(mode==43){
     // The customs case carries the fixed light from the hangar. Resolve
     // the two narrow work lights again as the camera passes the brass.
@@ -2558,6 +2569,20 @@ class SpaceRenderer{
     }
     if(mode==34&&abs(loc.y+.0325)<.0001&&localN.y>.5){
      vec2 uv=deckLightUV.xy+loc.xz*deckLightUV.zw;
+     // Mirror the paired roof strips on the flight line. Work in bay
+     // metres so the highlights travel with the eye across the apron.
+     vec3 ray=refl*orient;
+     vec2 floorXZ=(loc.xz-vec2(1.09,.92))*48.;
+     vec2 roof=floorXZ+ray.xz*(11.63/max(ray.y,.045));
+     float spread=rough*rough*(1.6+1.2*(1.-nv));
+     vec2 gap=vec2(max(0.,abs(abs(abs(roof.x)-11.5)-5.5)-2.34),
+                   abs(roof.y-8.6*clamp(floor(roof.y/8.6+.5),-4.,4.)));
+     vec2 d=gap/(vec2(.24,.42)+spread);
+     float gleam=(1.-smoothstep(0.,1.,dot(d,d)*.12))/(1.+dot(d,d));
+     float wear=clamp((.79-rough)*2.2,.04,1.);
+     linear+=vec3(.32,.235,.18)*gleam*wear*(.45+pow(1.-nv,2.));
+     float spill=abs(abs(floorXZ.x+7.3)-13.5);
+     linear+=vec3(.32,.017,.004)*wickAlarm*wear*exp(-1.2*spill-.12*abs(floorXZ.y-29.));
      linear*=.09+.91*texture2D(relief,uv).r;
     }
     vec3 mapped=clamp((linear*(2.51*linear+.03))/(linear*(2.43*linear+.59)+.14),0.,1.);result=pow(mapped,vec3(1./2.2));
@@ -3944,7 +3969,10 @@ class SpaceRenderer{
    const normalLength=Math.hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
    const brightness=ring||o.mode===28?1:.38+inspection+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
    let redLight=brightness,greenLight=brightness,blueLight=brightness;
-   if(lamps){
+   if(o.mode===44){
+    const facet=(.38*nx/scale[0]+.70*ny/scale[1]+.82*nz/scale[2])/(1.143*normalLength);
+    redLight=greenLight=blueLight=.76+.56*Math.max(0,facet);
+   }else if(lamps){
     const x=(p[i]+p[i+3]+p[i+6])*scale[0]/3,y=(p[i+1]+p[i+4]+p[i+7])*scale[1]/3,z=(p[i+2]+p[i+5]+p[i+8])*scale[2]/3;
     const dx=eye[0]-x,dy=eye[1]-y,dz=eye[2]-z,d2=dx*dx+dy*dy+dz*dz;
     const facing=Math.max(0,(nx*dx+ny*dy+nz*dz)/(normalLength*Math.sqrt(Math.max(.001,d2))));

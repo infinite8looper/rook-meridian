@@ -71,9 +71,11 @@ for(const custody of ['tally','rook'])test('Senet’s '+custody+' copy remains r
   spawnLocal();showExpeditionRoom();`);
  for(const key of run('tobinHomeLines')){
   assert.equal(run('p.mission.shopVisit.key'),key);
+  if(key==='shopWait')assert.match(run('quillHomeBrief(step())'),/Wait for Senet/);
   if(key!=='shopRack'){
    if(key==='notes')for(const dt of [.3,.9,.4,.6,1,1])run(`renderTobinHome(${dt})`);
-   const art=key==='shopClear'?'tobin-back-door':run('(p.mission.quillLine||0)<5')?'tobin-workshop':'tobin-visitors';
+   const art=key==='shopClear'?'tobin-back-door':run('(p.mission.quillLine||0)<5')?'tobin-workshop':
+    ['shopCoat','shopJoke','shopLast'].includes(key)?'tobin-visitors':'tobin-introduction';
    assert.ok(run(`framed('${art}')`),key);
    run(`expeditionRoomAction('next')`);
    continue;
@@ -92,7 +94,7 @@ for(const custody of ['tally','rook'])test('Senet’s '+custody+' copy remains r
   }
   assert.ok(run(`ui.innerHTML.includes('expedition:receipt')`));
   run(`expeditionRoomAction('receipt')`);
-  assert.ok(run(`p.senetPanels==='delivered'&&p.mission.shopVisit.key==='notes'&&framed('tobin-visitors')`));
+  assert.ok(run(`p.senetPanels==='delivered'&&p.mission.shopVisit.key==='notes'&&framed('tobin-introduction')`));
  }
  assert.ok(run('p.senetSheltered&&p.chapter===5&&!p.mission'));
 });

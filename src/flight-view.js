@@ -1220,9 +1220,10 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
    hint=offer.need+' · Service stop';
   }
  }
- $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
- const helm=$('#pump-helm');
  const shift=!p.mission&&nightShiftApproach(),wagerLeg=!p.mission&&wagerCourseControl();
+ const compactOrders=escort||shift||freight||quill&&(st.expedition==='breakout'||st.expedition==='defectors');
+ $('#objectivebox').innerHTML='<span class="minilabel'+(compactOrders?' compact-orders':'')+'">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
+ const helm=$('#pump-helm');
  const control=escort?.control||
   (convoyOrders&&text===convoyOrders[0]&&hint===convoyOrders[1]&&convoyOrders[2])||
   (letter&&text===letter.title&&hint===letter.hint&&letter.control)||

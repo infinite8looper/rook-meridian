@@ -303,6 +303,10 @@ function radarPosition(e){
 }
 function sensorVisible(e){
  if(!e||e.dead||e.docked||e.kind==='decoy'||e.outerBattery!=null||e.plasmaBattery)return false;
+ if(e.margravineGuard||e.expeditionRole==='flag'){
+  const s=p.mission?.expeditionState;
+  if(s?.margravineSurvey&&s.leg==='defectors'&&s.phase==='guide')return false;
+ }
  // Senet identifies the survey station once the pursuit passes. Until
  // then the ice masks its beacon, but earlier surveys remain available.
  if(e.wick&&expeditionLeg()==='ice'&&p.mission.expeditionState?.phase!=='shelter'&&

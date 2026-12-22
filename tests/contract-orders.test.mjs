@@ -109,3 +109,11 @@ test('Payroll offers let the pilot prepare before signing and distinguish a cros
  assert.match(run('custodyGuide().hint'),/Crossing to/);
  assert.ok(run('!helmText()'));
 });
+
+test('the new rank goal and pump lead precede the older survey payout at Greyhaven',()=>{
+ const run=pilot();
+ run(`p.lastFieldReport={port:p.port,system:p.system,reward:3100,title:'Telemetry sweep',line:'Record corrected.'};
+ stationPage('dispatch');const homeDesk=dispatchBody();`);
+ assert.match(run('homeDesk'),/Senet is developing.*Gain .* cr in net worth.*Kade will call.*Night shift.*shiftchart.*Telemetry sweep/s);
+ assert.equal(run("homeDesk.split('shiftchart').length"),2);
+});

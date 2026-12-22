@@ -1,7 +1,6 @@
 'use strict';
 
 // Offsets are on Wick Sound's own model. The ten-second fuse uses the survey station's original event times.
-const wickFuseMounts=[[1.12,.22,.04],[.12,.18,-.27],[-.77,.72,0],[.49,-.04,.33],[1.58,-.03,.51],[-.39,.06,.18],[.92,.25,-.13],[.1,-.27,.19]];
 const wickFuseCues=[
  [0,0,36],[1.96,1,52],[2.96,2,46],[4.2,3,0],[4.84,3,46],[4.84,4,43],
  [5,5,65],[5,6,76],[6,0,0],[6.6,0,0],[7,0,0],[7.5,0,0],[8,0,0],
@@ -12,27 +11,33 @@ function wickBreakupCameraActive(){
  // The deck and the outgoing berth sequence still belong to the pilot.
  return !!(s?.wickAssault&&s.leg==='breakout'&&s.phase==='start'&&!flight.sequence&&s.age<11&&!s.manualCamera&&p.mission.system===p.system);
 }
-function wickBreakupCamera(chase){
- const center=wickSite(),age=expeditionState().age,ratio=renderer.canvas.clientWidth/renderer.canvas.clientHeight||1.6;
+function wickBreakupCamera(){
+ const center=wickSite(),age=expeditionState().age,{clientWidth,clientHeight}=renderer.canvas;
+ const ratio=clientWidth/clientHeight||1.6;
  const travel=smoothStep(clamp(age/10,0,1));
- // Cut directly to the perimeter lens. The departing pilot is looking
- // away from the blast. Keep the final rupture in frame before returning.
- const eye=V.add(center,V.mul([-57-travel*51,46+travel*12,141+travel*30],1/Math.min(1,ratio+.12)));
- return blendCamera(chase,lookAt(eye,V.add(center,[11,4,10]),.94),smoothStep(clamp((11-age)/.69,0,1)));
+ // This is a fixed perimeter feed. The cockpit faces the other way, so
+ // cut back at eleven seconds instead of spinning across the wreck.
+ // Keep the dish clear of the return button and the landing gear above
+ // the two-line radio caption on a 568 x 320 screen.
+ const inset=.24*clamp((410-(clientHeight||410))/90,0,1);
+ const distance=Math.max(1+inset*(1-travel),(16/9)/ratio);
+ const eye=V.add(center,V.mul([-57-travel*51,46+travel*12,141+travel*30],distance));
+ return lookAt(eye,V.add(center,[11,4,10]),.94);
 }
 
 // Use the same local coordinates on the assembled station and the moving
 // sections. The fuse and fracture clocks survive a reload between impacts.
 const wickBreaches=[
- // time, section, outlet, direction, jet length in metres
- [0,1,[.98,.37,.277],[-.32,.57,1],22],
- [1.96,0,[.09,.3,-.18],[.15,1,-.38],34],
- [2.96,2,[-.83,.70,.06],[-1,.32,.45],29],
- [4.84,1,[.49,-.03,.34],[-.55,.69,.14],19],
- [4.84,1,[1.58,-.03,.51],[.72,.48,.38],24],
- [5,0,[-.39,.06,.18],[-1,.1,.62],38],
- [5,1,[.92,.40,-.13],[.4,1,-.4],25],
- [9.95,0,[.12,-.45,.19],[.31,-1,.16],49]
+ // Time, section, outlet, direction, jet length in metres. Cast back
+ // down each jet to the first exposed triangle, then stand off 2 mm.
+ [0,1,[.961463,.403019,.334928],[-.32,.57,1],22],
+ [1.96,0,[.094356,.329037,-.191034],[.15,1,-.38],34],
+ [2.96,2,[-.772287,.681532,.034029],[-1,.32,.45],29],
+ [4.84,1,[.470808,-.005924,.344885],[-.55,.69,.14],19],
+ [4.84,1,[1.709197,.056131,.578187],[.72,.48,.38],24],
+ [5,0,[-.370575,.058057,.167956],[-1,.1,.62],38],
+ [5,1,[.922014,.405035,-.132014],[.4,1,-.4],25],
+ [9.95,0,[.123112,-.460038,.191606],[.31,-1,.16],49]
 ];
 function drawWickBreaches(r,e,rot,part){
  const state=p.mission?.expeditionState;
@@ -54,7 +59,7 @@ function drawWickBreaches(r,e,rot,part){
    const path=V.add(V.mul(axis,length*u),V.mul([Math.cos(phase),Math.sin(phase),Math.sin(phase*3)],spread));
    const pt=V.add(origin,path),a=pressure*(1-u)**1.6;
    if(k%4===0){
-    if(a>.1)r.beam(pt,V.sub(pt,V.mul(axis,1.7*a)),a>.52?'#ffbd65':'#ac4925',.17);
+    if(a>.1)r.beam(pt,V.sub(pt,V.mul(axis,Math.min(1.7*a,length*u))),a>.52?'#ffbd65':'#ac4925',.17);
    }else{
     const hot=heat*(1-u)**8;
     r.glow(pt,[.13*a+.46*hot,.16*a+.14*hot,.19*a],2+u*length*.27);
@@ -81,7 +86,7 @@ function updateWickFuse(s){
  if(!port||p.wickDestroyed)return;
  while(run.cue<wickFuseCues.length&&s.age>=wickFuseCues[run.cue][0]){
   const [time,mount,size]=wickFuseCues[run.cue++];
-  const pos=wickGalleryPoint(port,wickFuseMounts[mount]);
+  const pos=wickGalleryPoint(port,wickBreaches[mount][2]);
   if(size){effect3D('detonation',pos,size);burst(pos,'#ffab71',Math.round(size/4),size*.7)}
   soundAt('explosion',pos,{size:size||34+time*5});
  }
@@ -96,8 +101,11 @@ function wickRouteGuide(s,e,note,navigate){
  const run=s.wickAssault||s.wickReturn;
  const defend=()=>{
   const count=expeditionHostiles().length;
-  return count?note('Protect the Dapple Mare · '+count+' left.','Stay near Kade. R selects the nearest hostile.'):
-   note('Stay with the Dapple Mare.','Hold for Kade’s report.');
+  if(count){
+   const select=globalThis.navigator?.maxTouchPoints>0?'Combat → Nearest hostile.':'R targets a hostile.';
+   return note('Protect the Dapple Mare · '+count+(count===1?' attacker.':' attackers.'),'Stay near Kade. '+select);
+  }
+  return note('Stay with the Dapple Mare.','Hold for Kade’s report.');
  };
  if(s.wickAssault){
   if(s.phase==='start')return defend();
@@ -108,7 +116,7 @@ function wickRouteGuide(s,e,note,navigate){
     return note('Follow Kade to the survey hole.','Formation engaged. Stay on her wing.');
    return navigate('Close to 2.5 km of the survey hole.','Go To survey hole',true);
   }
-  if(run.calls&&!run.released)return note('Hold at the survey hole.','Wait for Kade to send you through first.');
+  if(run.calls&&!run.released)return note('Hold at the survey hole.','Wait for Kade’s clearance.');
   return navigate('Cross to Scholar’s Reach first.','Dock with survey hole');
  }
  if(s.phase==='start'){

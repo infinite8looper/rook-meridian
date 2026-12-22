@@ -93,6 +93,10 @@ function flightBroadcastName(){
  const ferry=morningChannel();
  if(ferry)return ferry.early?'Morning Rounds · clearance confirmed':'Morning Rounds · returning to Pale Reach';
  if(activeSphereFilm())return 'Choir city · Hypergate';
+ if(margravineSurveyActive()){
+  const s=p.mission.expeditionState,run=s.margravineRun;
+  return run.runAt!=null&&s.age-run.runAt>=5?'Greyhaven approach · Voll’s wing':'Greyhaven approach · battleship contact';
+ }
  if(margravineChaseActive())return 'Greyhaven approach · cloaked intercept';
  if(vollHailCameraActive())return p.mission.expeditionState.wickReturn.heard.includes('defect')?'Amber Crossing · Hanne Voll':'Amber Crossing · unidentified flight';
  if(wickBreakupCameraActive())return 'Wick Sound · perimeter camera';
@@ -154,16 +158,22 @@ function leaveFlightBroadcast(reason){
   delete flight.launchFeed;
   updateHUD();return;
  }
- else if(collarCameraActive()){
+ else if(collarCameraActive()||wickBreakupCameraActive()){
   p.mission.expeditionState.manualCamera=true;delete flight.broadcastReturn;save();updateHUD();return;
  }
- else if(vollHailCameraActive()||wickBreakupCameraActive()||digCameraActive()||sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
- else if(margravineChaseActive())p.mission.expeditionState.margravineRun.manual=true;
+ else if(vollHailCameraActive()||digCameraActive()||sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
+ else if(margravineSurveyActive()||margravineChaseActive()){
+  p.mission.expeditionState.margravineRun.manual=true;
+  delete flight.broadcastReturn;save();updateHUD();return;
+ }
  else if(vollCameraActive()){
   const s=p.mission.expeditionState;
   s.pass.manual=true;
-  if(reason==='hit'&&s.margravineRun&&s.margravineRun.fuseAt==null)
+  // The final escort rounds can land after the fuse starts. Allow
+  // two quiet seconds before the six-second camera return deadline.
+  if(reason==='hit'&&s.margravineRun&&(s.margravineRun.fuseAt==null||s.age-s.margravineRun.fuseAt<=4))
    s.pass.interruption={pos:flight.pos.slice(),nose:flight.direction[2].slice()};
+  delete flight.broadcastReturn;save();updateHUD();return;
  }
  else if(greyfinCameraActive())p.mission.sunwardFlight.squadron.skipRecall=true;
  else if(returnCameraActive())p.mission.sunwardFlight.manualCamera=true;
@@ -180,6 +190,7 @@ function leaveFlightBroadcast(reason){
 }
 function flightCamera(dt){
  const chase=chaseCam(dt),collector=collectorCameraShot(p?.mission?.outlaw);
+ if(margravineSurveyActive())return margravineSurveyCamera();
  if(margravineChaseActive())return margravineChaseCamera(chase);
  if(vollHailCameraActive()){
   const s=expeditionState(),opening=s.phase==='decloak'?smoothStep(clamp(s.age/.8,0,1)):1;

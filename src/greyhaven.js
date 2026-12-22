@@ -505,6 +505,8 @@ function quillHomeBrief(st){
  if(!p.port){
   const run=p.mission.expeditionState?.homeFlight;
   const landing=st.quillRoom==='shop';
+  if(landing&&flight.sequence?.kind==='dock'&&flight.sequence.port?.name==='Leeds')
+   return 'Landing at Greyhaven. Visit Tobin’s equipment shop on the Concourse after landing.';
   if(!landing&&!run)return null;
   const reason=landing||run.heard.includes('homeTobin')?'Tobin can give Senet a safe place to read the panels. ':
    run.heard.includes('surrender')?'Voll is taking her flight record to the Crown. ':'';
@@ -526,7 +528,7 @@ function quillHomeBrief(st){
  }
  if(visit.key==='shopLast')return 'Senet has the panels. Return to the concourse and find paying work for the crew.';
  if(p.senetPanels==='delivered')return 'Senet signed for both panels. Stay to hear what she and Kade need next.';
- if(p.mission.quillLine<tobinHomeLines.indexOf('shopClear'))return 'Wait for Senet at the service door. She is seeing the crew off the apron.';
+ if((p.mission.quillLine??0)<tobinHomeLines.indexOf('shopClear'))return 'Wait for Senet at the service door. She is seeing the crew off the apron.';
  return 'The crew made it to the tram. Introduce Senet to Tobin and bring her the panel rack.';
 }
 function showTobinHome(reframe=false){
@@ -537,7 +539,7 @@ function showTobinHome(reframe=false){
  for(const art of ['senet-fieldwork','senet-skin','hearth-bar-cast','hearth-bar-workwear','kade-skin','tobin-panel-docket','golden-anchor-sample'])Art.cache('art/'+art+'.webp');
  if(visit.key!==key){visit.age=0;visit.key=key;delete visit.speechLead}
  if(panel){counter.heading=visit.heading??-.16;counter.tilt=visit.tilt??.33;counter.zoom=visit.zoom??1;counter.spin=visit.spin??false;}
- ui.className='hearth-meeting motor-pool-visit tobin-visit'+(panel?' tobin-inspection':'');
+ ui.className='hearth-meeting motor-pool-visit tobin-visit'+((m.quillLine||0)>5&&!panel?' tobin-group':'')+(panel?' tobin-inspection':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Greyhaven</span><h1>Tobin’s equipment shop</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
   (panel&&!reading?modelViewerControls(''):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+(reading?'Rook’s notebook · GA 4716':esc(actor))+'</span><p>'+esc(reading?shopCopyNote():line)+'</p><div class="actions">'+
   (copy?button(reading?'Back to the rack':'Check GA 4716','expedition:copy','act'):'')+
@@ -612,7 +614,7 @@ function nightShiftCard(offers){
   lead==='recording'?'Receiving kept the pump room line open for Voss. You can listen together at Dispatch.':
   (p.vossQuestion?'Before I flew Mara home, I worked the outer pump. ':'I worked the outer pump once. ')+
   'The bearings are gone. There’s a crank for that, but try turning it from midnight to six. The spares were aboard Low Water. Ask for “Lost consignment” at Dispatch. — Voss';
- return '<article class="leftcard section"><span class="eyebrow">Optional · '+esc(port)+'</span><h3>Night shift</h3><p>'+esc(detail)+'</p>'+
+ return '<article class="leftcard section shift-lead"><span class="eyebrow">Optional · '+esc(port)+'</span><h3>Night shift</h3><p>'+esc(detail)+'</p>'+
   (dest?button('Show '+port+' on chart','shiftchart','smallBtn'):
    index>=0?button('Read '+offers[index].title,'commission:'+index,'smallBtn'):
    here&&lastPortTab==='concourse'&&mode==='station'?button('Visit dispatch','dock:dispatch','smallBtn'):'')+'</article>';

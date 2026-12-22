@@ -55,7 +55,6 @@ function updateMargravineContact(s){
    }
    if(run.revealed&&s.age>=run.nearAt+7&&elapsed>=29)queueFlightOrders(run,'margravineAlarm');
    if(run.revealed&&(run.heard.includes('margravineAlarm')||radio?.orderBook===run&&radio.flightOrder==='margravineAlarm')){
-    if(margravineChaseActive())flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};
     run.flybyDelay=Math.max(0,run.runAt+39-s.age);
     expeditionPhase('attack');return;
    }
@@ -86,18 +85,44 @@ function moveMargravineContact(e,s,dt){
  const dest=V.add(margravineFix,V.add(V.mul(axis,run.revealed?390:560),wing?[-45,0,14]:[0,0,0]));
  steerPatrol(e,dest,distance>1200?310:132,dt);return true;
 }
+// The transponder resolves while the pilots are still kilometres out.
+// Hold the remote view through the contact call, then follow the wing.
+function margravineSurveyActive(){
+ const s=p?.mission?.expeditionState,run=s?.margravineRun;
+ return !!(s?.leg==='defectors'&&s.phase==='intercept'&&s.margravineSurvey&&run&&!run.manual&&
+  (run.runAt==null||s.age-run.runAt<9)&&p.system===p.mission.system&&expeditionShip('flag'));
+}
+function margravineSurveyCamera(){
+ const flag=expeditionShip('flag'),basis=V.basis(flag.yaw,flag.pitch,flag.roll);
+ const aspect=renderer.canvas.clientWidth/renderer.canvas.clientHeight||1.6;
+ const s=expeditionState(),run=s.margravineRun;
+ if(run.runAt!=null&&s.age-run.runAt>=5)return margravineChaseCamera();
+ const angle=.44-.32*Math.tanh(s.age/14);
+ const offset=[Math.cos(angle)*178,43,Math.sin(angle)*178];
+ const eye=mountToWorld(offset,flag.pos,basis,1/Math.min(1,aspect/1.6));
+ return lookAt(eye,mountToWorld([0,0,3],flag.pos,basis,1),.78);
+}
 function margravineChaseActive(){
  const s=p?.mission?.expeditionState,run=s?.margravineRun;
  return !!(s?.phase==='intercept'&&s.leg==='defectors'&&run?.runAt!=null&&s.age-run.runAt>=9&&!run.manual&&p.mission.system===p.system);
 }
 function margravineChaseCamera(chase){
  const s=expeditionState(),run=s.margravineRun,wing=expeditionShip('defector1');
- if(!wing)return chase;
+ if(!wing)return chase||chaseCam(0);
+ // Follow the wing through the edge of the screen. During radio
+ // silence cut to the sentries facing the incoming survey flight.
+ const guard=expeditionShip('fighter0');
+ if(guard&&!run.revealed&&s.age-run.runAt>=10.1){
+  const t=Math.tanh((s.age-run.runAt-10.1)/12);
+  const basis=V.basis(guard.yaw,guard.pitch,guard.roll);
+  const eye=mountToWorld([18-21*t,6.6,35],guard.pos,basis,1);
+  return lookAt(eye,guard.pos,.68);
+ }
  const flag=margravineFix,axes=lookAt(wing.pos,flag).basis;
  const aspect=renderer.canvas.clientWidth/renderer.canvas.clientHeight||1.6;
- const offset=V.add(V.mul(axes[2],-100/Math.min(1,aspect+.05)),V.add(V.mul(axes[0],34),[0,18,0]));
- const eye=V.add(wing.pos,offset),aim=V.add(wing.pos,V.mul(axes[2],Math.min(dist(wing.pos,flag),270)));
- return blendCamera(chase,lookAt(eye,aim,.88),smoothStep(clamp((s.age-run.runAt-9)/1.3,0,1)));
+ const offset=V.add(V.mul(axes[2],-38/Math.min(1,aspect+.05)),V.add(V.mul(axes[0],12),[0,5,0]));
+ const eye=V.add(wing.pos,offset),aim=V.add(wing.pos,V.mul(axes[2],Math.min(dist(wing.pos,flag),65)));
+ return lookAt(eye,aim,.88);
 }
 
 // Seconds from the body fuse. The root fuse starts six seconds in and lasts another fifteen.
@@ -159,7 +184,6 @@ function updateMargravineAttack(s,dt){
   effect3D('detonation',pos,size);burst(pos,'#ffa55b',Math.round(size*.34),size*.9);soundAt('explosion',pos,{size});
  }
  if(age<21)return;
- if(vollCameraActive())flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};
  flag.dead=true;s.lost.push('flag');delete s.ships.flag;
  effect3D('detonation',flag.pos,140);log('IDS Margravine destroyed at the Greyhaven hole.');
  releaseMargravineWing(s);

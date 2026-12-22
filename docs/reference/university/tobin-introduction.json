@@ -1,0 +1,8 @@
+{
+  "source": [
+    "assets/art/tobin-visitors.webp"
+  ],
+  "tool": "built-in imagegen",
+  "target": "assets/art/tobin-introduction.webp",
+  "prompt": "Edit this existing game painting to show an earlier moment in the same scene. Widescreen 16:9 high fidelity, richly detailed painterly photorealism. Preserve exactly these four adult people, their faces, hair, clothing, body scales, rainy harbor through arched window, lamps, weathered shipwright workshop, work counter and all camera and lighting design. Keep all four heads visible. Crucial change: There is NO COAT, NO brown bundle and NO item exchanged between the middle woman and the older male shopkeeper. They are first being introduced. The young man leaning on the rail speaks, looking at the older shopkeeper. The older shopkeeper on the right leans across his counter and listens with one forearm resting naturally on the tabletop, fingers gently curved, his other hand hidden on his side of the counter. His gaze follows the young man. The young woman in black armor in the middle stands comfortably, her forearm lowered by her side, other arm naturally hidden, taking in the shop. Clear space between her and the shopkeeper above the counter. The surveyor at left is straightening up from a case of photographs, looking up at the shopkeeper. No lettering, captions, type, UI, frames or watermarks. Preserve detail throughout. Anatomy correct, practical and natural. Avoid introducing additional hands. Keep fine weathering, metal reflections and amber-blue color grade. One continuous full bleed image."
+}

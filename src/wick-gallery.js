@@ -97,13 +97,28 @@ function renderWickGlass(dt){
 // Coordinates on the 900 × 506 light table plate. Leave the retaining clip,
 // the lower ledge and Senet's pointing hand in front of the glass.
 function wickLightTable(empty){
- const film=empty?'<path d="M513 178 L557 175 L556 184 L579 183 L580 174 L639 170 L599 365 L468 359Z" fill="url(#wick-frost)"/>'+
-   '<path d="M520 191 L521 189 L627 183 M485 335 L485 348 L589 353" stroke="#effaf9" stroke-opacity=".55" fill="none"/>':
+ const film='<path d="M513 178 L557 175 L556 184 L579 183 L580 174 L639 170 L599 365 L468 359Z" fill="url(#wick-frost)"/>'+
+   '<path d="M520 191 L521 189 L627 183 M485 335 L485 348 L589 353" stroke="#effaf9" stroke-opacity=".55" fill="none"/>';
+ const print=empty?'':'<g transform="matrix(1 -.022 -.23 1 513 190)" style="mix-blend-mode:multiply" opacity=".76">'+
+   wickNegative(121,151)+'</g>'+
    '<g transform="translate(478 354) rotate(2.2) skewX(-14)"><rect y="-10" width="115" height="13" fill="#dfd5b9"/>'+
    '<text y="0" x="4" fill="#252725" font-size="10" font-family="Georgia,serif" font-style="italic">14 Mar · Pryce · M. Senet</text></g>';
  return '<svg class="wick-plate" aria-hidden="true" viewBox="0 0 900 506" preserveAspectRatio="none">'+
   '<defs><linearGradient id="wick-frost" x2=".6" y2="1"><stop stop-color="#a6bacb"/><stop offset=".42" stop-color="#e2edf5"/><stop offset="1" stop-color="#c4d4df"/></linearGradient></defs>'+
-  film+'</svg>';
+  film+print+'</svg>';
+}
+// The optical print is the left exposure. The independently turnable
+// specimen uses only the right exposure as a material on its cut face.
+function wickNegative(w,h){
+ return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 887 887" overflow="hidden">'+
+  '<image width="1774" height="887" href="'+Art.url(kezAtlas)+'"/></svg>';
+}
+function wickComparisonDesk(){
+ return '<section class="wick-pair" aria-label="Compare the gold stripe at the chipped edge">'+
+  '<div class="wick-proof"><strong>Senet’s print</strong><strong>Kez’s stone</strong></div>'+
+  '<div class="wick-samples"><div class="wick-negative" role="img" aria-label="The stripe in the field print ends in the chip">'+
+   wickNegative('100%','100%')+'</div>'+modelViewerControls('Kez’s stone')+'</div>'+
+  '<span class="wick-date">14 Mar · Pryce · M. Senet</span></section>';
 }
 function wickPrintNote(){
  const border=p.docketCustody==='tally'?'I laid Nell’s count beside it. Eight people made it here. I’d have signed for the weight of that box and never known what I’d left behind.':
@@ -124,19 +139,19 @@ function showWickScene(reframe=false){
  const compare=key==='map'&&s.compare,ticket=key==='map'&&carriesKezTicket()&&m.ticketSide;
  if(!compare&&!ticket)releaseDocket();
  const alarm=s.alarm?' wick-alarm':'';
- ui.className='hearth-meeting wick-visit'+alarm+(compare||ticket?' golden-inspection':'');backdrop.className='wick-room'+alarm;
+ ui.className='hearth-meeting wick-visit'+alarm+(compare||ticket?' golden-inspection':'')+(compare&&!ticket?' wick-compare':'');backdrop.className='wick-room'+alarm;
  const action=wickActions[key]||['Continue','next'];
  const control=key==='photo'||key==='still'?button('◎','expedition:'+action[1],'wick-control wick-'+action[1],action[0]):'';
  const instrument='<div class="wick-instruments">'+(gallery?'':wickLightTable(key==='photo'))+control+'</div>';
- const note=compare?modelViewerControls('Pryce · 14 March · survey weight'):'';
+ const note=compare?wickComparisonDesk():'';
  const inspect=key==='map'?button(compare?'Put the stone away':'Compare Kez’s stone','expedition:compare','act')+
    (carriesKezTicket()?button('Examine the half-ticket','ticket:open','act'):''):'';
  ui.innerHTML=instrument+'<header class="hearth-top"><div><span class="eyebrow">Wick Sound Survey Station</span><h1>'+(gallery?'Observation gallery':'Survey darkroom')+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
   (ticket?ticketViewer():note+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(compare?'Rook’s notebook · Kez’s stone':actor)+'</span><p>'+esc(compare?wickPrintNote():quillTalk[key][1])+'</p><div class="actions">'+inspect+button(action[0],'expedition:'+action[1],'act primary')+'</div></section>');
  if(ticket)mountKezTicket();
  else if(compare){
-  frameFieldObject({type:'artifact',id:'kez-stone',name:'Kez Marr’s stone'},.12,.91);
-  if(counter.view){counter.view.desk=true;viewerFrame(0)}
+  frameFieldObject({type:'artifact',id:'kez-stone',name:'Kez Marr’s stone'},0,1.02);
+  if(counter.view){counter.tilt=0;counter.view.desk=true;viewerFrame(0)}
  }
  ensurePadFocus();renderWickGlass(0);
  if(!reframe&&!compare&&!ticket)AudioDeck.speak(quillTalk[key][1],actor);
@@ -218,6 +233,8 @@ function wickContactLight(){
  const shade=(x,z,rx,rz,opacity)=>shadeDeckFootprint(map,pixels,x,z,rx,rz,opacity);
  for(const x of [-20,-10])for(const z of [17,21])shade(x,z,1.5,1.6,.88);
  for(const z of [5.8,9.4,13])shade(-13.5,z,1.94,3.6,.91);
+ for(const [x,z,rx,rz] of [[-24,12,3.2,6],[-20.5,5.35,3.1,2.4],[-14.1,1.65,1.9,2.4],
+  [6.6,14.8,2,2.8],[8.8,18.5,2.5,2.2],[8.8,23.5,1.9,2.1]])shade(x,z,rx,rz,.9);
  shade(4.4,26,5.4,3.6,.95);
  for(const x of [-23.9,16.8])shade(x,33,x<0?7:17,5.5,.84);
  for(const x of [-28,28])shade(x,0,4,56,.87);
@@ -238,12 +255,12 @@ function wickContactLight(){
 function renderWickDeck(dt){
  const port=laneRoutePort('Wick Sound Survey Station');if(!port)return;
  worldClock+=dt;
- const sweep=.032*Math.sin(worldClock*.22);
- const eye=wickGalleryPoint(port,[1.21+sweep,.076,.81+sweep*.6]),aim=wickGalleryPoint(port,[1.04,-.002,1.07]);
+ const sweep=.017*Math.sin(worldClock*.16);
+ const eye=wickGalleryPoint(port,[1.205+sweep,.052,.773+sweep*.6]),aim=wickGalleryPoint(port,[1.04,.022,1.07]);
  const {basis,pos,floor,clearance}=wickDeckPose(port);
  const camera=lookAt(eye,aim,1.07);camera.interiorPort=port;camera.opaqueDeck=true;
  camera.wickAlarm=Math.max(0,Math.cos(worldClock*5))**4;
- camera.workLamps=[[-12,4.64,16.77],[4.4,3.445,24.19],[-6,11.54,8.6]].map(([x,y,z])=>wickGalleryPoint(port,[1.09+x/48,-.0325+y/48,.92+z/48]));
+ camera.workLamps=[[-12,4.64,16.77],[7.1,4.25,13.05],[-6,11.54,8.6]].map(([x,y,z])=>wickGalleryPoint(port,[1.09+x/48,-.0325+y/48,.92+z/48]));
  renderWorld(camera,true,r=>{
   drawWickSurvey(port,r,V.basis(port.yaw,port.pitch,port.roll),worldClock,wickContactLight());
   const sockets=parkedGearSockets(shipMesh(ship().model));
