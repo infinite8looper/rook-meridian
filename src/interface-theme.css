@@ -2988,3 +2988,27 @@ button.ward-row i{right:auto;left:-11px}
 .gun-trial :is(th,td){padding:.3rem .15rem;border-top:1px solid var(--edge)}
 .gun-trial th:first-child{text-align:left}
 .gun-trial tbody tr:first-child{color:#93e5db;background:#4b908b22}
+
+/* Keep the flight controls away from faces, the case lamp and the marked row. */
+#ui.ashby-meeting{padding:clamp(14px,2vw,34px) max(3vw,env(safe-area-inset-right)) max(2.6vh,env(safe-area-inset-bottom)) max(3vw,env(safe-area-inset-left))}
+.ashby-meeting .hearth-top{position:relative;z-index:1}
+.ashby-meeting summary{cursor:pointer}
+.ashby-meeting .hearth-dialogue{width:min(95%,1080px);display:grid;grid-template-columns:1fr auto;column-gap:18px;align-items:center;padding:13px 18px;background:linear-gradient(105deg,#071420fa,#081824ed);box-shadow:0 6px 24px #0007}
+.ashby-meeting .hearth-dialogue .actions{grid-area:1/2/3/3;max-width:24vw;margin:0}
+.ashby-meeting .hearth-dialogue p{margin:.32em 0 0;line-height:1.35}
+.ashby-meeting .hearth-dialogue .actions:has(button+button){flex-direction:column;align-items:stretch}
+@media(min-height:561px) and (min-width:871px){
+ .ashby-meeting details[open] summary{display:none}
+}
+@media(max-height:560px),(max-width:870px){
+ #ui.ashby-meeting{padding:7px max(12px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ .ashby-meeting .hearth-top>div{display:none}
+ .ashby-meeting .hearth-top{justify-content:flex-end}
+ .ashby-meeting .hearth-top nav{position:absolute;top:100%;right:0;display:grid;gap:6px;padding:9px;background:#061420f7;border:1px solid #547084}
+ .ashby-meeting .hearth-dialogue{width:100%;gap:0 10px;padding:8px 12px}
+ .ashby-meeting .hearth-dialogue p{font-size:clamp(13px,1.75vw,16px);line-height:1.23;margin:.24em 0 0}
+ .ashby-meeting .hearth-dialogue button{font-size:13px;line-height:1.14;padding:7px 10px;white-space:normal;min-height:42px}
+ .ashby-meeting .hearth-dialogue .actions{max-width:29vw;gap:5px}
+}
+#backdrop.ashby-plate{background-color:#051018;background-position:center top;background-repeat:no-repeat;background-size:cover,min(100vw,205vh) auto}
+@media(max-aspect-ratio:3/2){#backdrop.ashby-plate{background-size:cover,auto 85%;background-position:center top,center 12%}}

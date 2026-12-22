@@ -99,3 +99,11 @@ test('both trailing freighters stay clear of the lead ship and the lower caption
   }
  }
 });
+
+test('the closing camera stays on the surveyed planet and follows a legacy pilot to the old ring',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();const flown=laneRoutePort('Pittsburgh')`);
+ assert.ok(run("homewardPlanet()===flown&&flown.r===234&&flown.texture==='ice'"));
+ run("startMission('story',0)");
+ assert.ok(run("homewardPlanet()===laneRoutePort('Pittsburgh')&&homewardPlanet().r===1500&&homewardPlanet().texture==='desert'"));
+});

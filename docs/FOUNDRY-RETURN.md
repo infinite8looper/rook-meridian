@@ -40,3 +40,17 @@ node --test tests/homeward-*.test.mjs tests/foundry-return-diversion.test.mjs
 ~~~
 
 The browser checks use a muted, isolated profile. They verify that each expected recording ends, transfer the autosave into a fresh document, compare the callback line and camera, then Skip and verify settlement. Check voice acting and mix by ear separately. The gallery captures the real landing playlist but stages its timestamps. Opening script studies are labeled separately. Keep the current reference frames and logs, then remove the disposable site once review is complete.
+
+## Check the flight before touchdown
+
+Use the disposable site above. The [patrol rehearsal](../scripts/play/patrol-return.py) accepts the opening mission, stages the depot checkpoint, and starts the live pilot at Foundry's inbound ring. It verifies the surveyed desert planet before running. A legacy save can instead have the small ice world. Its closing shots follow that save's destination.
+
+~~~sh
+uv run --with playwright python scripts/play/patrol-return.py "$review/site" "$review/early" --early --phone --canvas
+uv run --with playwright python scripts/play/patrol-return.py "$review/site" "$review/payment"
+uv run --with playwright python scripts/play/patrol-return.py "$review/site" "$review/detour" --detour
+uv run --with playwright python scripts/play/patrol-return.py "$review/site" "$review/taps" --switches
+uv run --with playwright python scripts/play/patrol-return.py "$review/site" "$review/fallback" --switches --canvas
+~~~
+
+The first two runs call for clearance during Ward's first transmission and his payment call. The third waits for all nine calls and Ward's stop at Fort Bush. Compare the survey, cockpit, displayed cash and radio after each landing. The touch runs check the two switch banks on the cockpit sill at five sizes. Follow this with [the next briefing at Hearth](ASHBY-HEARTH.md).

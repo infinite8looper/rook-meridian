@@ -129,8 +129,16 @@ function renderHomewardConvoy(cue){
  r.fog=null;r.spaceDust=null;r.projectorContacts=null;r.projectorContact=null;
  r.canvasBody=null;r.riftDetail=null;
  r.begin(camera,'art/sky-liberty.webp','#88a6d1',prefs.quality,null,sun,.57,{sample:pos=>pos===planet?terrain:warm});
- const earth=planetSurfacePath({name:'Pittsburgh',texture:'desert'},'New York');
- r.mesh('large-planet',()=>sphereMesh(144,96),planet,1500,V.basis(1.295647+.001*t),1,'#aed1eb',earth);
+ const body=homewardPlanet(),earth=planetSurfacePath(body,'New York');
+ const radius=body.r||1500;
+ if(radius!==1500){
+  if(cue.id===8&&body.landingRing)planet[2]=dist(body.pos,body.landingRing);
+  else{
+   const ratio=radius/1500;
+   for(const pos of [planet,ring])if(pos)for(let i=0;i<3;i++)pos[i]*=ratio;
+  }
+ }
+ r.mesh('large-planet',()=>sphereMesh(144,96),planet,radius,V.basis(1.295647+.001*t),1,'#aed1eb',earth);
  if(ring)homewardCollar(r,ring,planet,t);
  for(const v of ships)drawHomewardVessel(r,v,t);
  r.finish();

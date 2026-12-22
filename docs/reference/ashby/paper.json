@@ -1,0 +1,7 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "manifest"
+  ],
+  "prompt": "Create a texture for use on a physical prop. Show only the face of the paper sheet in the reference, filling the entire canvas out to all edges. Square aspect ratio, straight-on orthographic scan, no environment, no background, no shadow around sheet, no borders, no people. Preserve the light cream, slightly damp, well-handled thin, worn stock, with its subtly darker imperfections and ragged abrasions, one light crease vertically down the center and two fairly strong horizontal creases dividing it into thirds. Completely blank paper with absolutely no printing, handwriting, text, marks or lines."
+}

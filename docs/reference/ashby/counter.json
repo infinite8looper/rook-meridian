@@ -1,0 +1,7 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "issue"
+  ],
+  "prompt": "Edit this image only by removing the whole open box, lock, all shadows of the box and the brass key. Leave the empty, wet, reflective dark wooden bar top with soft parallax reflections of amber lantern light at left and blue rain light at right. Small coffee mug at very top right edge of image. No people. Preserve framing, perspective and beautiful light. Widescreen 16:9."
+}

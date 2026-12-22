@@ -8,10 +8,16 @@ function homewardCue(ci=cinema){
  const id=ci.frames[ci.index]?.homeward;
  return Number.isInteger(id)?{id,age:ci.age,elapsed:ci.shotAge}:null;
 }
+// Older pilots may still be flying the original short patrol. Match
+// the surface of their actual destination through landing and Continue.
+function homewardPlanet(){
+ return world.find(body=>body.kind==='planet'&&body.name==='Pittsburgh')||
+   {name:'Pittsburgh',texture:'desert',r:1500};
+}
 function primeHomeward(heard){
  if(heard<8)Art.cache('art/foundry-receiver.webp');
  for(const path of ['art/foundry-printer.webp','art/sky-liberty.webp','art/fx-detonation.webp'])Art.cache(path);
- for(const body of [{name:'Pittsburgh',texture:'desert'},{name:'Manhattan',texture:'terran'}]){
+ for(const body of [homewardPlanet(),{name:'Manhattan',texture:'terran'}]){
   const path=planetSurfacePath(body,'New York'),[detail,,weather]=orbitalMaterials[path];
   for(const item of [path,detail,weather])Art.cache(item);
  }
