@@ -34,7 +34,9 @@ node scripts/play/skeleton-audit.mjs "$out/bone-check/"*-skeleton.json
 node --test tests/{skeleton-audit,slate-fit-live}.test.mjs
 ```
 
-The first complete pass measured 8 limb segments on each actor over 181 frames. Maximum length errors were 3.61 × 10⁻¹⁶ m for Kade and 1.67 × 10⁻¹⁶ m for Rook. Maximum attachment gaps were below 7.4 × 10⁻¹⁶ m. This audit covers shoulders to wrists and hips to ankles. It does not certify the finger, head or spine motion, or the shape of the dressed mesh. [Slate](SLATE-FIT.md#production-checks) uses an independent production mesh test.
+The fitted handover now checks ten segments per actor over 181 frames. Both collarbones pivot at measured offsets from the sternum. Check each end against the torso and arm frames, including the first and last sections of the twisting forearm. The largest length error was 3.61 × 10⁻¹⁶ m and the largest attachment gap was below 7.4 × 10⁻¹⁶ m. This does not certify finger, head or spine motion, or the shape of the dressed mesh. [Slate](SLATE-FIT.md#production-checks) uses an independent production mesh test.
+
+Run `node --test tests/{motor-live-rig,motor-cast}.test.mjs` for the playable cast. A separate 757-sample pass at 60 Hz covers both story branches and all four actors. Previously the load and breathing offsets translated the pilots’ shoulders, changing Kade’s collarbone length by as much as 3.07 mm. They now define the rotation at the sternum before solving for elbow position. In the planted pose the pilots use matrices 3 and 9 for their shoulder yokes and 68–100 and 101–133 for the forearms. Check the hinge against 68 and 101, and verify every section at both the elbow and wrist. The fitter and clerk retain single forearm frames.
 
 ## Lantern Anchor in the game
 

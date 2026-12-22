@@ -509,12 +509,17 @@ test('measured joints stay connected, bracing hands stay planted and both sleeve
    previous[role]=dir;
    for(const {side,s,e,w,k,a} of bones){
     const arm=side<0?2:8;
-    for(const [id,landmark] of [[arm,e],[arm+1,w],[arm+3,k],[arm+4,a]]){
-     const error=gap(point(frames[id],landmark),point(frames[id+1],landmark));
+    // With planted hands, 3 and 9 are now the rotating clavicles.
+    // The first of the 33 forearm sections carries the elbow hinge.
+    const forearm=actor.restHands&&models[role].press?(side<0?68:101):arm+1;
+    const shared=[[arm,forearm,e],[forearm,arm+2,w],[arm+3,arm+4,k],[arm+4,arm+5,a]];
+    if(forearm!==arm+1)shared.push([arm+1,arm,s]);
+    for(const [id,neighbor,landmark] of shared){
+     const error=gap(point(frames[id],landmark),point(frames[neighbor],landmark));
      assert.ok(error<.0001,role+' joint '+id+' at '+age+' gap '+error);
     }
     if(!actor.restHands)continue;
-    const upper=frames[arm],lower=frames[arm+1];
+    const upper=frames[arm],lower=frames[forearm];
     const origin=point(upper,s),joint=point(upper,e),tip=point(lower,w);
     const hinge=V.unit(V.cross(V.sub(tip,joint),V.sub(joint,origin)));
     const rotate=(m,v)=>V.sub(point(m,v),point(m,[0,0,0]));

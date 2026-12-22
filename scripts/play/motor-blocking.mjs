@@ -414,11 +414,11 @@ function take(t){
  return frame('pair',time,4.2+time);
 }
 if(process.argv.includes('--audit-bones')){
- const {castTrace}=await import('./cast-bone-audit.mjs');
+ const {anchoredCastTrace}=await import('./cast-bone-audit.mjs');
  take(0);
  const cast=run('motorCast');
  const suite=run("age=>motorPoolParty(p.recruitment,{clock:age+4.2,age,speaker:'Kade',line:hearthConcerns.lonner.returnLine})");
- const body=['kade','rook'].map(name=>castTrace(models[name],name,60));
+ const body=['kade','rook'].map(name=>anchoredCastTrace(models[name],name,60));
  for(let i=0;i<=lastFrame;i++){
   const age=i/60,r=suite(age);
   time=age;pose(r,fit,age);cast.handLight(r);

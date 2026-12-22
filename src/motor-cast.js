@@ -419,13 +419,15 @@ const motorCast=(()=>{
   const [a,b,c]=basis,p=V.sub(at,mountToWorld(origin,[0,0,0],basis,1));
   return [a[0],b[0],c[0],p[0],a[1],b[1],c[1],p[1],a[2],b[2],c[2],p[2]];
  }
- function segment(a,b,c,d,rest=V.basis()){
+ function boneRotation(a,b,c,d,rest){
   const f=V.unit(worldWeaponAxis(V.sub(b,a),rest)),g=V.unit(V.sub(d,c)),axis=V.cross(f,g),cos=V.dot(f,g);
-  const basis=rest.map(v=>{
+  return rest.map(v=>{
    const q=V.cross(axis,v);
    return V.add(V.add(v,q),V.mul(V.cross(axis,q),1/Math.max(1e-5,1+cos)));
   });
-  return transform(a,c,basis);
+ }
+ function segment(a,b,c,d,rest=V.basis()){
+  return transform(a,c,boneRotation(a,b,c,d,rest));
  }
  // Orient both halves of an arm from the bend plane, not from
  // independent shortest arcs. In the hanging study the crease faces
@@ -672,13 +674,13 @@ const motorCast=(()=>{
    let shoulder=chest(s);
    // Let the collarbone pivot about the sternum before solving the
    // elbow. The length of the clavicle, humerus and radius is fixed.
+   const sternum=[.021*side,s[1]-.022,s[2]+.072];
    let socket=torso;
    if(target?.clavicle){
     const [forward,lift]=target.clavicle;
-    const pivot=[.021*side,s[1]-.022,s[2]+.072];
     const motion=V.basis(-side*forward,0,side*lift);
     socket=motion.map(axis=>worldWeaponAxis(axis,torso));
-    shoulder=mountToWorld(V.sub(s,pivot),chest(pivot),socket,1);
+    shoulder=mountToWorld(V.sub(s,sternum),chest(sternum),socket,1);
    }
    // Let the ribs move under the planted shoulder.
    if(!marks&&active&&rook)shoulder[1]-=breath;
@@ -688,6 +690,14 @@ const motorCast=(()=>{
     // Once the cuff settles, let the shoulder girdle absorb the
     // small breathing displacement while the sleeve bears weight.
     shoulder[1]-=.011*lead+settle*(breath-.0021);
+   }
+   if(!marks&&press){
+    // Breathing and the load on the planted elbow specify a direction.
+    // Pivot the clavicle at the sternum before solving the arm to the
+    // tool. Translating the shoulder directly shortens the bone.
+    const anchor=chest(sternum);
+    socket=boneRotation(sternum,s,anchor,shoulder,torso);
+    shoulder=mountToWorld(V.sub(s,sternum),anchor,socket,1);
    }
    let wrist=chest(w),hand=torso;
    if(grips){
@@ -799,10 +809,10 @@ const motorCast=(()=>{
    matrices[j+5]=transform(a,ankle,V.basis());
    // In the cloth study the two former forearm slots carry the
    // shoulder yokes. Forearm vertices already use the twist sections.
-   if(target?.clavicle)matrices[j+1]=transform(s,shoulder,socket);
+   if(target?.clavicle||(!marks&&press))matrices[j+1]=transform(s,shoulder,socket);
    // One rigid frame for the ceramic shell and all its attachments.
    if(role==='kade'){
-    const relaxed=target?.clavicle?mountToWorld(V.sub(e,s),shoulder,socket,1):chest(e);
+    const relaxed=target?.clavicle||(!marks&&press)?mountToWorld(V.sub(e,s),shoulder,socket,1):chest(e);
     matrices[side<0?14:15]=segment(s,e,shoulder,V.mix(relaxed,elbow,.34),socket);
    }
   }
