@@ -343,12 +343,25 @@ function yardApproachLane(){
  const route=p.system==='Kyushu'&&p.yardRoute?.includes('New Tokyo')?'Kyushu → gate:New Tokyo':p.system==='New Tokyo'&&p.yardRoute?.at(-2)==='Kyushu'?'gate:Kyushu → Shinagawa Station':null;
  return route?escapeLane(route,p.yardLaneLegs?.[p.system]||0):null;
 }
-function exitYardApproach(e){
+function exitYardApproach(e,arrived){
  if(!e||e!==yardApproachLane())return false;
+ // Sharing the entrance does not mean a local course or a formation
+ // delivered us to the planned end. Recompute from the actual release.
+ const planned=arrived&&yardLaneExit(e);
+ if(planned&&arrived!==planned){
+  plotHoshinLanes();
+  objectiveId=(routeTarget()||invitedPort())?.id;
+  save();return false;
+ }
  (p.yardLaneLegs??={})[p.system]=(p.yardLaneLegs[p.system]||0)+1;
  // A player-plotted detour may share this relay. Keep the local helm in charge.
  if(flight.localCourse){objectiveId=(routeTarget()||invitedPort())?.id;save();return false}
- const next=routeTarget()||invitedPort();if(next)focusId=objectiveId=next.id;save();return true;
+ const next=routeTarget()||invitedPort();
+ if(next){
+  if(target()===obj()||target()===e)focusId=next.id;
+  objectiveId=next.id;
+ }
+ save();return true;
 }
 const yardLayout={
  Kyushu:{'gate:New Tokyo':[41200,620,-21700]},

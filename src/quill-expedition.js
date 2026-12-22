@@ -1119,6 +1119,9 @@ function holdExpedition(e){
 // The entry owns the coupling and wing orders. Only move the markers.
 function markAzureExit(s,sight){
  if(!transit?.lane||transit.e!==azureEntry(s))return;
+ markFlightRelayExit(sight);
+}
+function markFlightRelayExit(sight){
  const exit=coupledExit(transit.e,transit.axis);
  if(!exit||!transit.to||dist(exit.pos,transit.to)>1)return;
  objectiveId=exit.id;
@@ -1126,9 +1129,9 @@ function markAzureExit(s,sight){
  const selected=sight?world.find(e=>!e.dead&&!e.docked&&frostlineFocusKey(e)===sight):target();
  focusId=!selected||selected===transit.e?exit.id:selected.id;
 }
-function resetAzureEntry(ride){
+function resetFlightRelayEntry(ride){
  const s=p.mission?.expeditionState;
- if(!s?.azureFlight||!ride?.lane||ride.e!==azureEntry(s))return;
+ if(!ride?.lane||ride.e!==(s?.azureFlight?azureEntry(s):yardApproachLane()))return;
  if(target()===obj())focusId=ride.e.id;
  objectiveId=ride.e.id;
 }
