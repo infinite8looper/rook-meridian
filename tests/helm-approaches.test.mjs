@@ -101,3 +101,23 @@ test('a course change at cruise clears the hangar on the old heading before resu
  for(const args of ['0,290,20','60,290,20','105,380,20','-60,290,60','60,290,60'])
   assert.ok(run('pass('+args+')'),args+' impacts '+run('hits'));
 });
+
+test('braking between two rocks keeps the escape path over the entire cluster',()=>{
+ const run=course();
+ run(`const fix=add('waypoint','Beacon',[0,0,2500],{r:6});
+  const field=[[-14,-11,485,130],[70,78,367,56],[16,-62,397,72],[-36,5,875,128],[-102,38,395,109]]
+   .map(([x,y,z,r])=>add('rock','Stone',[x,y,z],{r,scale:r,model:0}));
+  function cross(hz){
+   start([0,0,0],0,565);maneuver('goto',fix);flight.cruise=true;
+   let gap=Infinity;
+   for(let i=0;i<30*hz&&flight.auto;i++){
+    const from=flight.pos;fly(1/hz);
+    for(const e of field)gap=Math.min(gap,segmentGap(from,flight.pos,e.pos)-e.r);
+   }
+   return {gap,hits,arrived:!flight.auto&&dist(flight.pos,fix.pos)<85};
+  }`);
+ for(const hz of [20,60,120]){
+  const result=run(`cross(${hz})`);
+  assert.ok(result.arrived&&!result.hits&&result.gap>20,JSON.stringify(result));
+ }
+});
