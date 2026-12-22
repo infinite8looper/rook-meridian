@@ -243,6 +243,29 @@ function archLines(room){
  if(room==='chamber')return ['hall','father','glass','hiss','waking','aloneNow','chair','demand','trade','wound','order','still','host','take','stay','hand','gauge','end','shut','silence'];
  return [...(p.mission?.archRecalled||[]),'table','tell','listen','choose',p.ondaAccount||'handle','names',...(p.cedarTagChoice?[p.cedarTagPhoto?'cedarPrint':'cedarDirections']:[]),'fury','debt','read','contact','lead'];
 }
+// The shorter, older visit omits the valve decision and the lift. Resolve
+// from the saved cue so neither branch shifts the reveal of Hasumi.
+const cedarGallery=[
+ {art:'cedar-receiving-corridor',title:'The test mark',place:'Cedar Spire · receiving deck',
+  cues:['hall','father','cedarDesk'],alt:'Onda stops by the heating valve. Rook looks past the empty desk toward the museum.'},
+ {art:'cedar-valve-mark',title:'The test mark',place:'Cedar Spire · receiving deck',
+  cues:['cedarTag','cedarMark','cedarPhotograph','cedarLeaveTag'],alt:'Three uneven holes pierce the white tag hanging from the brass valve.'},
+ {art:'cedar-sealed-folio',title:'The museum seal',
+  cues:['glass','hiss'],alt:'Silver drops glint below the sealed Folio case. Onda lifts his scarf over his mouth.'},
+ {art:'arch-audience',
+  cues:['waking','aloneNow','chair','demand','trade'],alt:'Rook wakes beside a glass of water. Onda faces Governor Takase across the closed Folio.'},
+ {art:'cedar-wound',
+  cues:['wound'],alt:'Takase grips Onda by the shoulder. Rook catches him as he buckles.'},
+ {art:'cedar-intervention',
+  cues:['order'],alt:'Hasumi aims at Takase from the gallery. Takase holds the Folio while Rook supports the wounded Onda.'},
+ {art:'cedar-host',
+  cues:['still','host'],alt:'Two points of blue light shine beneath the skin above Takase’s collar.'},
+ {art:'arch-pressure-door',title:'The pressure door',
+  cues:['take','stay','hand'],alt:'Onda stays at the pressure door as Rook takes the Folio.'},
+ {art:'cedar-frost',title:'The pressure door',
+  cues:['gauge','end','shut','silence'],alt:'The needle rests near zero. Through the frosted porthole, two figures lie still by the desk and the valve.'}
+];
+function cedarGalleryFrame(cue){return cedarGallery.find(frame=>frame.cues.includes(cue))}
 const ondaBookKey=JSON.stringify(['station',['Chugoku','Kyoto Base']]);
 function easternChannel(){
  const home=yardPort(),hole=archPortal();
@@ -321,17 +344,22 @@ function showArchRoom(){
   if(key==='cedarDesk')buttons=act('Open the museum door','galleryDoor',true);
   if(key==='shut')buttons=act('Take the service lift to the deck','backLift',true);
   if(key==='cedarRestraint')buttons=act('Latch the Folio and launch','release',true);
-  const location=p.mission.cedarVisit.location;
-  if(location==='deck'){showCedarEscapeDeck(key,buttons);return}
-  if(location==='corridor'){
-   showPortDialogue('arch',{place:'Cedar Spire · receiving deck',title:'The test mark',art:'cedar-receiving-corridor'},archTalk[key],buttons);return;
+  if(p.mission.cedarVisit.location==='deck'){showCedarEscapeDeck(key,buttons);return}
+ }
+ if(room==='chamber'){
+  const frame=cedarGalleryFrame(key);
+  showPortDialogue('arch',{...d,...frame,unshaded:true,layout:'story-illustration cedar-gallery'+(frame.art==='arch-audience'?' arch-audience':'')},archTalk[key],buttons);
+  // Warm the next distinct painting, even on a mid-conversation reload.
+  for(let j=i+1;j<keys.length;j++){
+   const next=cedarGalleryFrame(keys[j]);
+   if(next&&next!==frame){Art.cache('art/'+next.art+'.webp');break}
   }
+  return;
  }
  if(room==='map'&&key==='offer')Art.cache('art/arch-channel-sheet.webp');
- const roomArt=room==='map'?{...d,art:ondaChartRoom()}:room==='chamber'&&i>=keys.indexOf('take')?{...d,art:'arch-pressure-door'}:d;
+ const roomArt=room==='map'?{...d,art:ondaChartRoom()}:d;
  showPortDialogue('arch',roomArt,archTalk[key],buttons);
  ui.classList.add('story-illustration');
- if(roomArt.art==='arch-audience')ui.classList.add('arch-audience');
 }
 function archRoomAction(action){
  const room=archRoom();if(!room||mode!=='station'||lastPortTab!=='arch')return;

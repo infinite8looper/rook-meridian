@@ -452,20 +452,21 @@ function probePilotSweep(from,to,craft,bound,vessel=false){
   }
  };
 }
-// In a stationary turn every vertex follows a circular arc. The arc lies
+// A turning vertex follows a circular arc plus the center’s drift. Linear
+// motion shifts the chord but adds no curvature. The arc stays
 // within r * angle² / 8 of its chord. Reject separated intervals, then
 // bisect only those whose swept faces could touch. Unlike checking poses
 // at fixed times, this also catches a tip passing through a thin plate.
-function firstTurnContact(face,axis,angle,possible,limit){
+function firstTurnContact(face,axis,angle,possible,limit,delta,travel){
  const reach=Math.max(V.len(face[0]),V.len(face[1]),V.len(face[2]));
  const turn=t=>{
-  const c=Math.cos(angle*t),s=Math.sin(angle*t);
-  return face.map(p=>V.add(V.add(V.mul(p,c),V.mul(V.cross(axis,p),s)),V.mul(axis,(1-c)*V.dot(axis,p))));
+  const c=Math.cos(angle*t),s=Math.sin(angle*t),shift=V.mul(delta,t);
+  return face.map(p=>V.add(V.add(V.mul(p,c),V.mul(V.cross(axis,p),s)),V.add(shift,V.mul(axis,(1-c)*V.dot(axis,p)))));
  };
  function visit(lo,hi,a,b){
   const span=angle*(hi-lo);
   if(!possible(a,b,reach*span*span/8))return null;
-  if(reach*span<.00002)return lo;
+  if(reach*span+travel*(hi-lo)<.00002)return lo;
   const mid=(lo+hi)/2,m=turn(mid);
   return visit(lo,mid,a,m)??visit(mid,hi,m,b);
  }
@@ -501,7 +502,8 @@ function turnProjection(part,axis){
  return {min:node=>Math.min(a(node.hi,node.lo),b(node.hi,node.lo)),max:node=>Math.max(a(node.lo,node.hi),b(node.lo,node.hi))};
 }
 
-function stationaryPilotSweep(center,start){
+function pivotPilotSweep(center,start,end=center){
+ const delta=V.sub(end,center),travel=V.len(delta);
  const a=cameraQuaternion(start),b=cameraQuaternion(flight.direction);
  const q=sphereFilmQuatProduct(b,[-a[0],-a[1],-a[2],a[3]]);
  const sin=Math.hypot(q[0],q[1],q[2]),angle=2*Math.atan2(sin,Math.abs(q[3]));
@@ -511,7 +513,7 @@ function stationaryPilotSweep(center,start){
  const rotate=v=>mountToWorld(start.map(dir=>V.dot(v,dir)),[0,0,0],flight.direction,1);
  for(const part of parts){
   part.offset=V.sub(part.start,center);
-  part.turned=rotate(part.offset);part.axes=part.basis.map(rotate);
+  part.turned=V.add(delta,rotate(part.offset));part.axes=part.basis.map(rotate);
  }
  function test(part,lo,hi,accept,overlap,possible,limit){
   let first=null;
@@ -522,7 +524,7 @@ function stationaryPilotSweep(center,start){
    if(V.dot(normal,normal)<1e-16)return;
    // A pilot loaded across a surface must be able to back out. Ignore
    // the initial overlap only for this fitted part and obstacle.
-   const fraction=firstTurnContact(tri,axis,angle,possible,first??limit);
+   const fraction=firstTurnContact(tri,axis,angle,possible,first??limit,delta,travel);
    if(fraction===0&&overlap(tri))return true;
    if(fraction!==null)first=fraction;
   },accept);
@@ -532,7 +534,7 @@ function stationaryPilotSweep(center,start){
   mesh(mesh,pos,basis,scale){
    const origin=V.sub(pos,center),local=basis.map(v=>-V.dot(origin,v)/scale);
    const tree=contactTree(mesh);
-   if(!segmentNearBounds(local,[0,0,0],tree,radius/scale,1))return null;
+   if(!segmentNearBounds(local,basis.map(v=>V.dot(v,delta)/scale),tree,radius/scale,1))return null;
    let first=null;
    for(const part of parts){
     const body=contactTree(part.mesh),lo=[],hi=[],bounds=[];
@@ -559,11 +561,16 @@ function stationaryPilotSweep(center,start){
      if(V.dot(normal,normal)<1e-16)return;
      const support=turnProjection(part,normal),plane=V.dot(normal,fixed[0]),pad=sag*V.len(normal);
      const accept=node=>support.max(node)>=plane-pad&&support.min(node)<=plane+pad;
-     const min=[],max=[],margin=Math.max(...fixed.map(V.len))*angle*angle/8;
+     // In the pilot frame the obstacle translates as the axes turn.
+     // Bound the second derivative of R(t)^T * (point - t * delta),
+     // including the cross term from translation and angular velocity.
+     const reach=Math.max(...fixed.map(V.len))+travel;
+     const min=[],max=[],margin=(reach*angle+2*travel)*angle/8;
      for(let i=0;i<3;i++){
       const a=part.basis[i],b=part.axes[i],o=V.dot(a,part.offset);
       const x=V.dot(a,fixed[0]),y=V.dot(a,fixed[1]),z=V.dot(a,fixed[2]);
-      const u=V.dot(b,fixed[0]),v=V.dot(b,fixed[1]),w=V.dot(b,fixed[2]);
+      const shift=V.dot(b,delta);
+      const u=V.dot(b,fixed[0])-shift,v=V.dot(b,fixed[1])-shift,w=V.dot(b,fixed[2])-shift;
       min.push((Math.min(x,y,z,u,v,w)-o-margin)/part.scale);
       max.push((Math.max(x,y,z,u,v,w)-o+margin)/part.scale);
      }
@@ -573,10 +580,10 @@ function stationaryPilotSweep(center,start){
     },node=>shares(node,body));
     if(!embedded)first=candidate;
    }
-   return first===null?null:{distance:first*arc};
+   return first===null?null:{distance:first*(travel||arc)};
   },
   sphere(pos,r){
-   if(dist(center,pos)>r+radius)return null;
+   if(segmentGap(center,end,pos)>r+radius)return null;
    const origin=V.sub(pos,center),normal=V.unit(origin),distance=V.len(origin)-r-sag;
    const possible=(a,b,pad)=>{
     const normal=V.unit(V.sub(closestMineTriangle(origin,a),origin));
@@ -585,18 +592,22 @@ function stationaryPilotSweep(center,start){
    };
    let first=null;
    for(const part of parts){
-    const local=part.basis.map(v=>V.dot(V.sub(origin,part.offset),v)/part.scale),reach=(r+arc)/part.scale;
+    const local=part.basis.map(v=>V.dot(V.sub(origin,part.offset),v)/part.scale),reach=(r+arc+travel)/part.scale;
     const support=turnProjection(part,normal);
     const time=test(part,local.map(x=>x-reach),local.map(x=>x+reach),
      node=>support.max(node)>=distance,
      tri=>dist(closestMineTriangle(origin,tri),origin)<=r,possible,first??1);
+    // An overlapping wing may turn away. If the ship is also drifting
+    // deeper into the planet, let the translation sweep push it out.
+    if(time===-1&&V.dot(delta,origin)>0)return {distance:0};
     if(time!==null&&time>=0)first=time;
    }
-   return first===null?null:{distance:first*arc};
+   return first===null?null:{distance:first*(travel||arc)};
   },
   stop(distance){
    // No translational impulse or hull damage when the helm reaches a stop.
-   const orientation=cameraBasis(sphereFilmSlerp(a,b,Math.max(0,distance-.001)/arc));
+   const fraction=Math.max(0,distance/(travel||arc)-.001/(travel+arc));
+   const orientation=cameraBasis(sphereFilmSlerp(a,b,fraction));
    // The steerPilot bank is relative to the unbanked right axis. Retain
    // only the attained bank or holding the key winds up a phantom roll.
    const bank=flight.controlBank;
@@ -608,6 +619,7 @@ function stationaryPilotSweep(center,start){
    const [x,y,z]=orientation[2];
    flight.yaw=Math.atan2(x,z);flight.pitch=Math.atan2(y,Math.hypot(x,z));
    flight.roll=deckRoll(orientation);flight.direction=orientation;
+   return fraction;
   }
  };
 }
@@ -639,7 +651,10 @@ function turningPilotSweep(from,to,start){
 }
 function sweepFlightSolids(from,to,dt=0,probe=null,startBasis=null){
  const travel=dist(from,to),moving=travel>1e-6,route=probe?.route;
- const turning=!moving&&!probe&&startBasis?.some((v,i)=>dist(v,flight.direction[i])>1e-9);
+ // A ship coasting against a rim can move centimetres while a wing
+ // swings decimetres. Midpoint attitudes alone miss those contacts.
+ const turnThreshold=!probe&&startBasis?Math.max(1e-9,travel/(2*pilotModelRadius())):Infinity;
+ const turning=startBasis?.some((v,i)=>dist(v,flight.direction[i])>turnThreshold);
  const pilotBound=route?probe.radius:Math.max(16,pilotModelRadius()+4,probe?.radius||0);
  let sweep=null,first=null,movingHit=null;
  for(const e of probe?.solids||world){
@@ -674,7 +689,7 @@ function sweepFlightSolids(from,to,dt=0,probe=null,startBasis=null){
    continue;
   }
   sweep??=probe?probePilotSweep(from,to,probe.craft,probe.radius||pilotBound,route):
-   turning?stationaryPilotSweep(to,startBasis):turningPilotSweep(from,to,startBasis);
+   turning?pivotPilotSweep(from,startBasis,to):turningPilotSweep(from,to,startBasis);
   let hit;
   if(globe)hit=sweep.sphere(e.pos,bound);
   else if(trial)hit=sweep.mesh(Landmarks.wagerFrame(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
@@ -704,7 +719,14 @@ function sweepFlightSolids(from,to,dt=0,probe=null,startBasis=null){
  }
  if(route)return first;
  if(probe)return false;
- if(turning&&first){sweep.stop(first.distance);first=null}
+ if(turning&&first&&(!moving||!movingHit||first.distance<=movingHit.fraction*travel)){
+  const fraction=sweep.stop(first.distance);
+  // Hold the attained attitude and finish the remaining translation.
+  // A glancing turn can slide past. A continuing inward velocity still
+  // meets the normal swept impact, including fitting and damage checks.
+  if(moving)return sweepFlightSolids(V.mix(from,to,fraction),to,dt*(1-fraction));
+  first=null;
+ }
  if(movingHit&&(!first||movingHit.fraction*travel<first.distance)){
   flight.vel=V.sub(flight.vel,movingHit.velocity);
   resolveHullImpact(movingHit.start,V.unit(V.sub(to,movingHit.start)),movingHit.hit);

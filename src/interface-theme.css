@@ -598,7 +598,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .juniper-counter .hearth-dialogue{width:min(74vw,900px);padding:1.4dvh 1.5vw}
  .juniper-counter .hearth-dialogue p{margin:.3em 0 .6em;line-height:1.34}
 }
-#backdrop:has(+ #ui.arch-audience) :is(.story-camera,.story-dissolve){aspect-ratio:2}
 #backdrop:has(+ #ui.story-illustration) .story-dissolve{background-size:contain;background-position:center top;background-repeat:no-repeat;background-color:#051018}
 /* Give the rules and the chart their own column when reading at the Wager.
    These panels can occupy more than half the display on their own. */
@@ -1521,28 +1520,55 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 .apron-craft{filter:brightness(var(--hangar-exposure,.85))}
 
-.cedar-room-frame{display:none}
-@media(min-width:850px) and (min-height:521px) and (orientation:landscape){
- .cedar-corridor .hearth-top,.cedar-corridor .hearth-dialogue{width:min(36%,530px);align-self:flex-end}
- .cedar-corridor .hearth-top{gap:.5rem;flex-wrap:wrap}
+/* The three punch marks and the silver drops sit low in the frame.
+   Give both sides of the dissolve the same unobstructed picture area. */
+#game:has(> #ui.cedar-gallery){display:grid;grid-template-rows:minmax(0,1fr) auto}
+#backdrop:has(+ #ui.cedar-gallery),#ui.hearth-meeting.cedar-gallery{
+ position:relative;inset:auto;width:auto;height:auto;min-width:0;min-height:0
 }
-
-@media(orientation:portrait),(max-width:849px) and (orientation:landscape),(max-height:520px) and (orientation:landscape){
- #ui.cedar-corridor{display:grid;grid-template-rows:auto minmax(110px,1fr) auto;gap:10px;padding:clamp(10px,3vmin,24px);background:#0b1117}
- .cedar-corridor .hearth-top{flex-wrap:wrap}
- .cedar-corridor .cedar-room-frame{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
- .cedar-corridor .hearth-dialogue{width:100%;padding:12px 14px}
+#backdrop:has(+ #ui.cedar-gallery) :is(.story-camera,.story-dissolve){
+ inset:0;width:100%;height:100%;aspect-ratio:auto;background-size:contain;background-position:center;background-repeat:no-repeat
+}
+#ui.hearth-meeting.cedar-gallery{
+ align-items:center;gap:2vw;padding:clamp(10px,1.5dvh,22px) 3vw;
+ border-top:1px solid #be955a69;background:linear-gradient(110deg,#101d26,#071017 80%)
+}
+.cedar-gallery .hearth-top{flex:0 0 24%;max-width:340px;gap:5px}
+.cedar-gallery .hearth-top h1{font-size:clamp(19px,1.8vw,32px);margin:.15em 0;text-wrap:balance}
+.cedar-gallery .hearth-top .eyebrow{color:var(--signal)}
+.cedar-gallery .hearth-dialogue{
+ align-self:center;width:min(74%,1050px);padding:6px 0 6px 2vw;background:none;
+ display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:2vw;border-inline-start:2px solid var(--navigation)
+}
+.cedar-gallery .hearth-dialogue p{margin:.3em 0 0;line-height:1.35;font-size:clamp(17px,1.32vw,22px);text-wrap:pretty}
+.cedar-gallery .actions{grid-area:1/2/3/3;align-self:center;display:grid;gap:6px}
+.cedar-gallery .act{min-width:9em;min-height:44px;text-align:center}
+@media(orientation:landscape) and (min-width:921px) and (min-height:541px){
+ /* Leave room for both tag choices without resizing the painting. */
+ #ui.hearth-meeting.cedar-gallery{min-height:clamp(136px,15.5dvh,170px)}
+}
+@media(orientation:landscape) and (max-width:920px),(orientation:landscape) and (max-height:540px){
+ #game:has(> #ui.cedar-gallery){grid-template-rows:100%;grid-template-columns:minmax(0,1fr) max(44%,265px)}
+ #ui.hearth-meeting.cedar-gallery{
+  flex-direction:column;align-items:stretch;justify-content:safe center;gap:12px;
+  padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) 12px;
+  border-top:none;border-left:1px solid #be955a69
+ }
+ #ui.cedar-gallery .hearth-top{
+  position:static;flex:0 0 auto;flex-direction:row;align-items:center;max-width:none;text-align:left
+ }
+ .cedar-gallery .hearth-top h1{font-size:18px}
+ .cedar-gallery .hearth-top .eyebrow{font-size:10px;letter-spacing:.1em}
+ .cedar-gallery .hearth-top .smallBtn{min-height:44px;text-align:center}
+ .cedar-gallery .hearth-dialogue{display:block;width:100%;padding:0 0 0 11px}
+ .cedar-gallery .hearth-dialogue p{font-size:15px;line-height:1.32;margin:.3em 0 .7em}
+ .cedar-gallery .act{font-size:14px;padding:6px}
 }
 @media(orientation:portrait){
- .cedar-corridor .cedar-room-frame{align-self:center;max-height:88vw;object-fit:cover;object-position:12% center}
-}
-@media(max-width:849px) and (orientation:landscape),(max-height:520px) and (orientation:landscape){
- #ui.cedar-corridor{grid-template-columns:minmax(0,1.4fr) minmax(230px,1fr);grid-template-rows:auto 1fr;align-items:center}
- .cedar-corridor .cedar-room-frame{grid-area:1/1/3/2}
- .cedar-corridor .hearth-top{grid-area:1/2;gap:5px}
- .cedar-corridor .hearth-top h1{font-size:20px;margin:0}
- .cedar-corridor .hearth-dialogue{grid-area:2/2}
- .cedar-corridor .hearth-dialogue p{font-size:15px;line-height:1.3}
+ #ui.hearth-meeting.cedar-gallery{gap:12px;align-items:stretch;padding:14px;max-height:60dvh;justify-content:start}
+ .cedar-gallery .hearth-top{flex:auto;max-width:none}
+ .cedar-gallery .hearth-dialogue{display:block;width:100%;padding:0 0 0 12px}
+ .cedar-gallery .hearth-dialogue p{margin-bottom:.7em}
 }
 
 /* The board is held up by the hatch. Keep Orrel visible above the dialogue. */

@@ -1699,7 +1699,7 @@ function updateFlight(dt){
  if(awaitingBerth&&!portCorridorBusy(auto)){
   stationTransition('dock',auto,()=>dockAt(auto));if(mode!=='flight')return;
  }
- let berthUp;
+ let berthUp,braking=false;
  // The prospecting sight turns the seat without chasing the fragment.
  // Any closing speed bleeds off under the ordinary engine brakes.
  if(auto?.miningDrifter&&f.autoMode==='track'){
@@ -1711,7 +1711,7 @@ function updateFlight(dt){
  const builtDock=(dock||f.autoMode==='use')&&surveyedBuiltGate(auto);
  const relayDock=(dock||f.autoMode==='use')&&twinLaneRelay(auto);
  const escortAim=(dock||stationary)&&greyhavenRelayAim(auto);
- const ringDock=!escortAim&&(dock||f.autoMode==='use')&&ringIntercept(auto,f);
+ const ringDock=!escortAim&&(stationary||dock||f.autoMode==='use')&&ringIntercept(auto,f);
  if(ringDock)f.relayApproach=ringDock;
  else if(!relayDock)delete f.relayApproach;
  let intended=escortAim||ringDock?.point||(relayDock?twinLaneDockPoint(auto):builtDock?builtGateApproachPoint(auto,dt):f.autoMode==='trail'?borderTrailPoint(auto):navigationPoint(auto));
@@ -1749,10 +1749,14 @@ function updateFlight(dt){
  // Aim one second ahead of the moving slot. The vector to that point
  // gives both course and speed, including braking if we overtake Quill.
  const joining=following||f.autoMode==='trail'||(f.autoMode==='formation'&&!leadSlot&&!viewing);
+ const assignedSeat=intended;
  if(following||f.autoMode==='formation'&&!viewing&&!relaySlot&&!wickSlot&&!heronSlot&&!flagshipSlot&&!patrolSlot)
   intended=wingJoinPoint(intended,auto,f);
  if(joining)intended=safeWingSeat(intended,auto,f);
- const aim=(leadSlot||joining)&&!viewing?V.add(intended,auto.vel):approach?.point||intended;
+ const trim=(following||f.autoMode==='formation')&&intended===assignedSeat&&!viewing&&!relaySlot&&!wickSlot&&dist(f.pos,intended)<110;
+ if(!trim)delete f.wingOffset;
+ const seatVelocity=trim?wingSeatVelocity(f,auto,intended,dt):auto.vel;
+ const aim=(leadSlot||joining)&&!viewing?V.add(intended,seatVelocity):approach?.point||intended;
  const avoid=autopilotObstacle(auto,f,approach||flagshipSlot||heronSlot||auto.claimTrain||patrolSlot||leadSlot||joining?aim:originalGoal);
  // A queued pilot is already stopped. Keep the nose on the doors
  // instead of steering toward a detour around passing traffic.
@@ -1838,7 +1842,7 @@ function updateFlight(dt){
    // Arrive beside the leader with matching velocity. Once within jet
    // range, trim the remaining error without turning to face the slot.
    const heading=V.basis(auto.yaw||0,auto.pitch||0,auto.roll||0);
-   const velocity=V.add(auto.vel,V.mul(V.sub(intended,f.pos),.95));
+   const velocity=V.add(seatVelocity,V.mul(V.sub(intended,f.pos),.95));
    // Back into a nearby seat rather than swinging around twice when
    // the leader brakes and the correction points straight aft.
    const aft=V.dot(heading[2],velocity)<0;
@@ -1871,7 +1875,7 @@ function updateFlight(dt){
    desiredSpeed=clamp(V.dot(to,frame[2]),-.2*fullDrive,fullDrive);
    strafe=clamp(V.dot(to,frame[0])/67,-1,1);
    lift=clamp(V.dot(to,frame[1])/64,-1,1);
-   galleryReady=d<6&&f.speed<10&&V.dot(frame[2],ringDock.axis)>.999;
+   galleryReady=d<4&&f.speed<7&&V.dot(frame[2],ringDock.axis)>.999&&V.dot(frame[1],berthUp)>.998;
   }
   // Below the last hundred metres align with the actual mouth. Slew
   // sideways under power instead of cutting across the threshold.
@@ -1945,6 +1949,10 @@ function updateFlight(dt){
   desiredSpeed=autopilotDriveSpeed(desiredSpeed,(!avoid||f.orbitalDetour)&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&(chargingTogether||desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation'||following)),coast);
   if(awaitingBerth||f.autoMode==='formation'&&auto.packetPassage){desiredSpeed=0;f.charge=0;f.cruise=false}
   if(outgoing){desiredSpeed=0;f.trafficHold=outgoing.id;f.charge=0;f.cruise=false}
+  if(f.auto!=null&&helmBrakeRequired(f,desiredSpeed)){
+   braking=true;f.cruise=false;f.charge=0;
+   desiredSpeed=0;
+  }
   if(galleryReady&&!outgoing&&!awaitingBerth&&!stationary&&f.autoMode!=='formation'&&(holeDock||builtDock||relayDock?inInteractionRange(auto,f.pos):!avoid&&(auto.recoveryFerry?nearRecoveryFerry(auto,f.pos):d<(port?48:fieldRange(auto))))&&(guildMoor(auto)||['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind))){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}
  }else if(f.cruise)desiredSpeed=565*(1+p.up.drive*.06);
  const thrust=hardwareSpec('thruster'),boostCommand=pilotHeld('Tab')||keys.has('ShiftLeft')||keys.has('ShiftRight')||stick.boost;
@@ -1970,7 +1978,9 @@ function updateFlight(dt){
  const mass=model.flightMass;
  if(!f.engineKill||auto||boosting||reverse){
   f.sideThrust=clamp(V.dot(V.sub(wish,f.vel),b[0])/67,-1,1);
-  const response=f.cruise?1.7:auto?2.4:600/mass;
+  // Full counterthrust on imminent impact. Keep lateral jets and steering
+  // live so the pilot can still clear the obstruction and resume the order.
+  const response=braking?4.8:f.cruise?1.7:auto?2.4:600/mass;
   f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*response));
  }else{
   // Killing the engine removes its 599 drag. The hull retains one unit of drag.

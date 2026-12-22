@@ -11,7 +11,6 @@ const storyCastPositions={
  'prison-rescue':{'President Ivers':32,Kade:68},
  'prison-ward':{'President Ivers':14,'Chancellor Vey':91},
  'spire-border-papers':{'Elias Rook':28,Hasumi:53,Kade:84},
- 'cedar-receiving-corridor':{'Elias Rook':55,Onda:27},
  'arch-bar-chart':{'Elias Rook':26,Onda:64},
  'arch-supper-chart':{'Elias Rook':27,Onda:69},
  'hearth-border-envoy':{'Elias Rook':24,'Nami Kade':50,'Petra Ilan':78},
@@ -38,7 +37,7 @@ function frameStorySpeaker(art,speaker){
  if(art==='night-ferry-mess')speaker=({'Ellis Ward':'Ward','Elias Rook':'Rook','Nami Kade':'Kade'})[speaker]||speaker;
  const cast=storyCastPositions[art],focus=cast?.[speaker],crop=storyPortraitPositions[art];
  shot.style.setProperty('--subject',(focus??50)+'%');
- shot.style.setProperty('--framing',art==='cedar-receiving-corridor'?1.01:focus!=null?1.10:1.035);
+ shot.style.setProperty('--framing',focus!=null?1.10:1.035);
  if(crop)shot.style.setProperty('--portrait-focus',(crop[speaker]??crop.listener)+'%');
 }
 function showPortWindow(prefix,view,labels,place,title,returnLabel,returnTab,visit=''){
@@ -57,13 +56,14 @@ function openPaintedRoomMotion(camera,art,shade,drawRoom,keepProps=false){
  camera.style.backgroundImage='url("'+Art.url('art/'+art+'.webp')+'")';camera.appendChild(tint);
  portMotion={el,camera,art,t:0,frame:-1,drawRoom,still};drawRoom(portMotion,0);
 }
-function setStoryBackdrop(art){
+function setStoryBackdrop(art,{alt,unshaded}={}){
  if(storyBackdrop===art)return;
  const previous=storyBackdrop?backdrop.style.backgroundImage:null;
  setBackdrop('dock');storyBackdrop=art;
- const shade=art==='arch-supper-chart'||art==='arch-bar-chart'||art==='cedar-receiving-corridor'||art.startsWith('brass-spire-')||art.startsWith('slate-night-')||art==='slate-noodle-counter'?'linear-gradient(0deg,#05101838,transparent 20%)':'linear-gradient(0deg,#051018 0%,transparent 42%)';
- backdrop.style.backgroundImage=shade+',url("'+Art.url('art/'+art+'.webp')+'")';
+ const shade=art==='arch-supper-chart'||art==='arch-bar-chart'||art.startsWith('brass-spire-')||art.startsWith('slate-night-')||art==='slate-noodle-counter'?'linear-gradient(0deg,#05101838,transparent 20%)':'linear-gradient(0deg,#051018 0%,transparent 42%)';
+ backdrop.style.backgroundImage=(unshaded?'':shade+',')+'url("'+Art.url('art/'+art+'.webp')+'")';
  const camera=document.createElement('div');camera.className='story-camera';camera.style.backgroundImage=backdrop.style.backgroundImage;backdrop.appendChild(camera);
+ if(alt){camera.setAttribute('role','img');camera.setAttribute('aria-label',alt)}
  if(art==='hearth-private-number')camera.classList.add('booth-card');
  if(art==='folio-network')lightFolioNetwork(camera);
  if(art==='juniper-evacuation'){

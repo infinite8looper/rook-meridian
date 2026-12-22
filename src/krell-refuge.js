@@ -417,17 +417,15 @@ function showApproachRecording(tab,room,talk,index,count,offset=0,extra=''){
  showPortDialogue(tab,room,talk,button(next,tab+':next','act primary')+extra,offset,caption);
 }
 function showPortDialogue(tab,d,[actor,line],buttons,offset=0,caption=actor,inspection=null,note=''){
- $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=tab;setStoryBackdrop(d.art);frameStorySpeaker(d.art,actor);
- const cedar=d.art==='cedar-receiving-corridor';
- const roomImage=cedar?'<img class="cedar-room-frame" src="'+Art.url('art/'+d.art+'.webp')+'" alt="Onda and Rook stand beside the tagged valve in the Cedar receiving corridor.">':'';
- const layout=tab==='yard'||d.art==='brass-spire-pegs'||d.art==='arch-supper-chart'||d.art==='arch-bar-chart'?'story-illustration slate-counter'+(inspection?' slate-pass':''):
+ $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=tab;setStoryBackdrop(d.art,d);frameStorySpeaker(d.art,actor);
+ const layout=d.layout||(tab==='yard'||d.art==='brass-spire-pegs'||d.art==='arch-supper-chart'||d.art==='arch-bar-chart'?'story-illustration slate-counter'+(inspection?' slate-pass':''):
   d.art==='juniper-radio'?'story-illustration juniper-counter':
   ['krell-guard','krell-hangar','krell-chart-room'].includes(d.art)?'story-illustration verdant-room':
   ['hasumi-ferry','hasumi-seal'].includes(d.art)?'story-illustration hasumi-room':
   d.art==='quill-reunion'||d.art==='tobin-workshop'?'story-illustration':
-  d.paper?'address-reading':cedar?'cedar-corridor':inspection?'golden-inspection':'';
+  d.paper?'address-reading':inspection?'golden-inspection':'');
  ui.className=layout?'hearth-meeting '+layout:'hearth-meeting';
- ui.innerHTML='<header class="hearth-top'+(note?' hearth-brief':'')+'"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1>'+(note?'<p>'+esc(note)+'</p>':'')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+roomImage+(d.paper||'')+(inspection?modelViewerControls(inspection.label):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(caption)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ ui.innerHTML='<header class="hearth-top'+(note?' hearth-brief':'')+'"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1>'+(note?'<p>'+esc(note)+'</p>':'')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+(d.paper||'')+(inspection?modelViewerControls(inspection.label):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(caption)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  if(inspection)frameFieldObject(inspection.entry,inspection.heading,1);
  ensurePadFocus();if(offset!==null)AudioDeck.speak(line,actor,offset);save();
 }

@@ -58,7 +58,7 @@ test('a loaded launcher crosses a thin plate midway through a turn, even with bo
  run(`const plate={p:[-1.312,-1.012,1.04, -1.288,-1.012,1.04, -1.3,-.988,1.04]};
  const crossing=(from,to)=>{
   flight.direction=V.basis(to);
-  return stationaryPilotSweep(center,V.basis(from)).mesh(plate,center,base,1);
+  return pivotPilotSweep(center,V.basis(from)).mesh(plate,center,base,1);
  };
  const forward=crossing(0,.23),reverse=crossing(.23,0);
  const left=crossing(0,.07),right=crossing(.16,.23);
@@ -82,4 +82,47 @@ test('no fitted mesh builds for a stationary turn away from solids or a motionle
  for(let i=0;i<200;i++)turn(i*.01,(i+1)*.01);
  rock.pos=[4,0,0];turn(0,0);`);
  assert.equal(run('builds'),0);
+});
+
+test('residual drift cannot turn a fitted wing through the courier rim and still slides along it',()=>{
+ const run=pilot();
+ run(`add('ring','Courier',center,{scale:18,r:32,courierGate:true});
+  flight.pos=[-29.6,0,0];flight.vel=[0,0,.8];flight.speed=.8;
+  const reached=steer('ArrowRight',6),held=steer('ArrowRight',34);
+  const stored=V.basis(flight.yaw,flight.pitch,flight.roll);`);
+ assert.ok(run('reached>.04&&held>.04&&held<.05'));
+ assert.ok(run('stored.every((v,i)=>dist(flight.direction[i],v)<1e-8)'));
+ assert.ok(run('flight.pos[2]>.1&&Math.abs(flight.pos[0]+29.6)<1e-8&&flight.vel[2]>0&&p.shield===shield'));
+ assert.ok(run("steer('ArrowLeft',4)<0"));
+});
+
+test('off-axis drift stops on the rim at the same local angle, but keeps the full tangential travel',()=>{
+ const run=pilot();
+ run(`const site=[25974,4850,-9155],frame=V.basis(1.7,.4,.2);
+  add('ring','Courier',site,{scale:18,r:32,courierGate:true,yaw:1.7,pitch:.4,roll:.2});
+  const start=mountToWorld([-29.6,0,0],site,frame,1);
+  const cross=d=>{
+   const end=V.add(start,V.mul(frame[1],d));
+   flight.pos=end;flight.vel=V.mul(frame[1],d*30);
+   flight.direction=V.basis(.08).map(v=>mountToWorld(v,center,frame,1));
+   sweepFlightSolids(start,end,1/30,null,frame);
+   const angle=Math.asin(V.dot(flight.direction[2],frame[0]));
+   return angle>.04&&angle<.05&&dist(flight.pos,end)<1e-8;
+  };`);
+ assert.ok(run('[.0005,.01,.1,.5].every(cross)'));
+});
+
+test('turning near a globe protects the wing without cancelling a climb or losing inward impact response',()=>{
+ const run=pilot();
+ run(`add('planet','Haze',[-1004,0,0],{gasGiant:true,r:1000,scale:1000});
+  const drift=(x,a,b)=>{
+   flight.pos=[x,0,0];flight.vel=[x*30,0,0];
+   flight.direction=V.basis(b);flight.yaw=b;
+   sweepFlightSolids(center,flight.pos,1/30,null,V.basis(a));
+  };`);
+ assert.ok(run('drift(.02,0,.08);flight.yaw>.035&&flight.yaw<.045&&flight.pos[0]===.02'));
+ assert.ok(run('drift(.2,0,.08);flight.yaw===.08&&flight.pos[0]===.2'));
+ assert.ok(run('drift(-.02,0,.08);flight.pos[0]>0&&flight.vel[0]>0'));
+ assert.ok(run('drift(-.02,.08,0);flight.pos[0]>0&&flight.vel[0]>0'));
+ assert.ok(run('drift(.02,.08,0);flight.yaw===0&&flight.pos[0]===.02'));
 });

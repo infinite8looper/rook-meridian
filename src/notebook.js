@@ -343,6 +343,16 @@ function notebookHoleDestination(e){
 function notebookNote(e){
  return observationNote(e)+(e.pumpNote?' '+e.pumpNote:'')+(e.payrollNote?' '+e.payrollNote:'');
 }
+function hasCedarPrint(e){
+ return e.cedarRetreat&&p.cedarTagChoice==='photograph'&&p.cedarTagPhoto===true;
+}
+function cedarNotebookPrint(e){
+ if(e.type!=='station'||!hasCedarPrint(e))return '';
+ const frame=cedarGalleryFrame('cedarMark');
+ return '<figure style="margin:12px 0"><img src="'+esc(Art.url('art/'+frame.art+'.webp'))+'" alt="'+esc(frame.alt)+'" '+
+  'width="1672" height="941" style="display:block;width:100%;height:auto;object-fit:contain">'+
+  '<figcaption><p>Cedar Spire · Return valve by the steward’s desk. Look just below 08·14. The middle punch sits a little higher than the other two.</p></figcaption></figure>';
+}
 function observationNote(e){
  if(e.id===quayCheckId)return quayCheckNote(e);
  const beam=yardBellRecord(e);
@@ -460,7 +470,8 @@ function observationNote(e){
  if(e.gasGiant)return 'Kade calls it the tide clock. From the ferry lane, the planet’s shadow eats a wedge out of its ice rings. Her father taught her which side to watch.';
  if(e.name==='Blue Lantern'&&e.uninhabited)return 'A blue ice moon at the head of the southern line. In the sunlight you can see fractures running clear across the cap.';
  if(e.slateLanding)return 'That line of windows above arrivals is the concourse. You can hear the freight trolley pass under your feet while you wait for a bowl.';
- if(e.cedarRetreat&&p.cedarTagChoice)return p.cedarTagPhoto?'Three punch marks on a heating valve, under the enamel. Onda showed me where his father left them. I kept the photograph for Sumi.':'Onda found his father’s mark on the receiving-deck valve. Third pipe past the desk. I promised myself I would remember the way.';
+ if(hasCedarPrint(e))return 'Onda showed me his father’s mark on the white tag. I kept the photograph for Sumi.';
+ if(e.cedarRetreat&&p.cedarTagChoice)return 'Onda found his father’s mark on the receiving-deck valve. Third pipe past the desk. I promised myself I would remember the way.';
  if(e.cedarRetreat)return 'Onda remembered the old heating pipes. From the pilot seat they look like handrails, right up to the point where a whole fighter fits underneath one.';
  if(e.ironRig)return 'The cutting heads follow the darker seams in the ice. The separator cages turn under the railings. I could see the vapour bleed from the freight deck.';
  if(e.greyRig)return e.greyRig===2?'Two red lamps over the engines let me pick out the parked transfer hull. The yard is off its bow. It carries the same ten guns as the working excavator.':'The survey clock puts this cut 260 metres high. Two arms press the rock just below the bow. I could see the ore screens from the deck camera.';
@@ -828,7 +839,7 @@ function notebookPage(){
  (drawing?button('Turn the drawing over','bellmail:turn-chart','act')+
  '<details class="mine-watch-roll"><summary>Read the inscription</summary><p>'+salInscription().join(' ')+'</p></details>':'')+(e.id===watchCard.id&&hasWatchCard()?'<section id="watch-card-actions">'+watchCardActions()+'</section>':'')+(e.id===kezTicket.id?button('Turn the ticket over','ticket:turn','smallBtn'):e.id===lastCarLog.id?button('Turn the log over','lastcar:turn','smallBtn'):'')+
  '<h3>Rook’s notes</h3><p'+(e.id===shoeDrawingId?' id="shoe-note" aria-live="polite"':e.id===reliefStubId?' id="fare-note" aria-live="polite"':e.id===willowScaleId?' id="brass-note"':e.id===greyfinProofId?' id="flyleaf-note" aria-live="polite"':e.id===kezTicket.id?' id="ticket-note" aria-live="polite"':e.id===schoolModelId?' id="school-note"':e.id==='bunk-hook'?' id="hook-note" aria-live="polite"':'')+'>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
- shipRecordButton(e)+recoveryNotebook(e)+watchNotebook(e)+
+ cedarNotebookPrint(e)+shipRecordButton(e)+recoveryNotebook(e)+watchNotebook(e)+
  (e.type==='artifact'&&(e.id===lastCarEvidence()||e.id===lastCarLog.id&&p.lastCar?.matched)?'<section id="last-car">'+lastCarContents()+'</section>':'')+
  (e.id===watchCard.id&&hasWatchCard()?bellLandingCard()+bellMailArchive():'')+
  (e.id==='night-cylinder'&&cylinderState()?cylinderPanel(cylinderState()):'')+

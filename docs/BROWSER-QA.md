@@ -1,5 +1,17 @@
 # Local browser verification
 
+## Helm and Cedar Spire
+
+Run `node --test tests/helm-*.test.mjs tests/formation-heading.test.mjs tests/stationary-pilot-contact.test.mjs tests/pilot-combat-pressure.test.mjs` for the close approaches. Check the swept hull as well as final position. A ship can finish at the right coordinates having hit the berth en route. Test both banks and both travel directions, and the heading through the stop. The scripted leader tests use the real pilot controls with a prescribed leader path.
+
+Use [the private review starts](UNIVERSITY.md#cedar-spire) to fly the live ridge and service shaft. Verify the cockpit bearing and target labels and that the lock lines up before docking. Enter the gallery on foot. From a Chapter 8 pilot saved at the receiving deck before the first conversation, run the following command.
+
+```sh
+uv run --with playwright python scripts/play/cedar-gallery.py SITE BOARDING.json OUT
+```
+
+Both routes start from that save in separate muted Chrome contexts. Check every caption and recorded clip clock, reload after taking the book, and continue through the deck to departure. Inspect the paired desktop and touch-landscape frames under `photograph` and `remember`. A running clock cannot establish voice quality. Check on an actual phone separately. Keep pilot saves and browser captures out of the public site.
+
 ## Crossing to Brass Spire
 
 Run `uv run --with playwright python scripts/play/spire-hold.py SITE PILOT.json OUT` with a local build directory and a private Chapter 7 pilot cleared for the western aperture. A concourse save at Brass Spire skips the flight. Keep the output outside the repository. The script uses isolated, muted Chrome contexts.
