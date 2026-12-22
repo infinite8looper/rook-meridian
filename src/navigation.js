@@ -996,6 +996,9 @@ function engageFlightManeuver(kind,e,keepCourse){
  return true;
 }
 function manualFlight(announce=true){
+ // The inspection wing turns away at combat speed. Keep the current
+ // velocity, but don't leave the pilot accelerating out of the escort.
+ const breakingEscort=flight.autoMode==='formation'&&collectorFormationRisk(getE(flight.auto));
  const leaving=pendingCourier();
  if(p.mailRejoin)delete p.mailRejoin;
  if(p.walkerTraffic)delete p.walkerTraffic.rejoin;
@@ -1025,7 +1028,7 @@ function manualFlight(announce=true){
  if(p.system==='Kepler'&&p.asterCrossing)delete p.asterCrossing;
  else if(p.asterCrossing?.back)delete p.asterCrossing.back;
  if(cancelLock){delete outer.dockRequested;delete outer.lock}
- flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);if(cancelLock||hold)save();if(announce)notify('Manual flight')}
+ flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=breakingEscort?0:clamp(flight.speed/(ship().speed||90),0,1);if(cancelLock||hold)save();if(announce)notify('Manual flight')}
 // Place a flight fix on the near limb. The whole segment to the fix must
 // clear the surface, including when the ship starts only metres above it.
 function tangentFlightPoint(center,radius,from,forward,padding,globe){

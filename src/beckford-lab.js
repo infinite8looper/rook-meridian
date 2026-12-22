@@ -2,7 +2,7 @@
 
 // Bench heights and all operating clearances are in metres. The hatch glass
 // looks out from the collector's inhabited drum along the third intake arm.
-const beckfordBench={stone:[.19,.946,.03],port:[-.54,1.76,-2.16],lamp:[.86,1.63,-.26]};
+const beckfordBench={stone:[.19,.946,.03],inspectEye:[.30,1.217,.281],port:[-.54,1.76,-2.16],lamp:[.86,1.63,-.26]};
 function buildBeckfordLab({mesh,box,tube,quad,join,cap,panel}){
  const m=mesh(),steel='#64716f',iron='#333d3e',nickel='#a7aaa0',bronze='#927960',ivory='#dad1b6';
  m.surfaceAtlas='art/beckford-mineral-materials.webp';m.closedSolids=true;
@@ -60,6 +60,26 @@ function buildBeckfordLab({mesh,box,tube,quad,join,cap,panel}){
    for(const y of [.51,.65]){
      box(m,[x,y,.668],[.57,.127,.03],'#747e76');
      bar([x-.107,y,.703],[x+.107,y,.703],.011,iron);
+   }
+ }
+ // Raised, bolted backstop keeps the drill cores from rolling off the bench.
+ // Carry the left and right rails past the pedestal at the edge of the loupe.
+ sheet([0,.835,-.176],[.74,.030,.026],iron,2);
+ bar([-.37,.852,-.176],[.37,.852,-.176],.007,bronze,16);
+ bar([-.37,.824,-.161],[.37,.824,-.161],.003,nickel,12);
+ for(const x of [-.37,.37]){
+   box(m,[x,.838,-.172],[.011,.036,.036],iron);
+   tube(m,[x,.838,-.154],[x,.838,-.152],.003,.003,nickel,8);
+ }
+ for(let j=-3;j<=3;j++){
+   const x=.112*j;
+   sheet([x,.841,-.158],[.020,.037,.009],iron,1);
+   tube(m,[x,.841,-.154],[x,.841,-.151],.005,.004,nickel,10);
+   bar([x-.002,.839,-.151],[x+.002,.843,-.151],.0007,iron,6);
+   if(j===3)continue;
+   for(let i=1;i<=9;i++){
+     const u=x+.0112*i;
+     bar([u,.840,-.1625],[u,i===5?.828:.834,-.1625],.00055,ivory,5);
    }
  }
  // The brass instrument foot, knurled rotation wheel and three independent
@@ -199,7 +219,7 @@ function buildBeckfordBulkhead({mesh,box,tube,panel}){
 
 function buildBeckfordStage({mesh,tube}){
  const m=mesh();m.surfaceAtlas='art/beckford-mineral-materials.webp';
- const brass='#a68c63',iron='#544d48',y=.946;
+ const brass='#a68c63',iron='#544d48',y=beckfordBench.stone[1];
  function drum(low,high,r0,r1,tone){
    const first=m.p.length;
    tube(m,[0,low-y,0],[0,high-y,0],r0,r1,tone,64);
@@ -212,13 +232,64 @@ function buildBeckfordStage({mesh,tube}){
    tube(m,pt(.096,.865),pt(.096,.875,a+.025),.0011,.0011,iron,6);
    tube(m,pt(.087,.878),pt(j%6===0?.077:.082,.880),.0007,.0007,'#e0ceaa',6);
  }
- for(const a of [-.75,1.344,3.439]){
-   const pt=(r,h,t=a)=>[r*Math.sin(t),h-y,r*Math.cos(t)];
-   tube(m,pt(.070,.885),pt(.044,.911),.006,.005,brass,12);
-   tube(m,pt(.044,.911),pt(.035,.925),.006,.005,iron,12);
-   tube(m,pt(.064,.887),pt(.064,.895),.004,.003,brass,8);
+ // A recessed black field gives the lamp a baffled surround. The short
+ // ticks denote 7.5 degrees, six to each commanded turn of the stage.
+ const dark=(low,high,r,tint,scale)=>{
+   const first=m.p.length;
+   tube(m,[0,low-y,0],[0,high-y,0],r,r,tint,72);
+   mapSurfaceTriangles(m,first,m.p.length,(x,h,z)=>atlasQuarter(2,.51+scale*x,.49+scale*z));
+ };
+ dark(.887,.8878,.081,'#413a36',5.5);
+ drum(.8878,.8883,.069,.068,brass);
+ dark(.8883,.889,.066,'#211f24',4.8);
+ // Matte central trap and turned trim, below the lower tip of the crystal.
+ drum(.889,.8894,.045,.044,brass);
+ tube(m,[0,.8894-y,0],[0,.8899-y,0],.043,.042,'#242125',64);
+ tube(m,[0,.8899-y,0],[0,.8903-y,0],.038,.037,'#19191c',64);
+ for(let j=0;j<4;j++){
+   const h=.8903+j*.00032,r=.034-j*.004;
+   tube(m,[0,h-y,0],[0,h+.00032-y,0],r,r-.0006,j%2?'#16141b':'#25222b',64);
+ }
+ const pt=(a,r,h)=>[r*Math.sin(a),h-y,r*Math.cos(a)];
+ for(let i=0;i<48;i++){
+   const a=i*Math.PI/24,major=i%6===0,r=major?.070:.075;
+   tube(m,pt(a,r,.8879),pt(a,.080,.8879),major?.0007:.00035,.00034,major?'#f1bd74':'#c0ab86',5);
+ }
+ // Each sprung shoe bears on one measured face. The edge of the soft
+ // gasket overlaps the cut by 0.6 mm to keep contact between detents.
+ for(const face of beckfordJawFaces){
+   const {seat,normal}=beckfordJawSeat(face),a=Math.atan2(seat[0],seat[2]);
+   const shoe=d=>V.add(seat,V.mul(normal,d));
+   const foot=pt(a,.060,.894),elbow=pt(a,.051,.907);
+   tube(m,pt(a,.060,.886),pt(a,.060,.890),.011,.011,'#211d20',24);
+   tube(m,pt(a,.060,.890),foot,.010,.008,iron,20);
+   tube(m,foot,elbow,.0074,.0061,brass,20);
+   for(const u of [.18,.28,.38])tube(m,V.mix(foot,elbow,u),V.mix(foot,elbow,u+.045),.00745,.00745,iron,18);
+   const joint=shoe(.008),collar=V.mix(elbow,joint,.39);
+   tube(m,elbow,collar,.0055,.0055,iron,18);
+   tube(m,collar,joint,.0049,.0047,'#9e9a8a',18);
+   tube(m,V.mix(elbow,joint,.28),collar,.006,.006,'#938067',18);
+   tube(m,shoe(.013),joint,.0046,.006,iron,18);
+   tube(m,shoe(.0105),shoe(.008),.006,.006,iron,20);
+   tube(m,shoe(.008),shoe(.006),.006,.008,brass,24);
+   tube(m,shoe(.006),shoe(.004),.008,.008,'#b7976f',24);
+   tube(m,shoe(.004),shoe(-.0006),.0073,.0076,'#353134',24);
+   // Slotted pivot screws and a hardened bearing sleeve straddle each elbow.
+   const pin=t=>V.add(elbow,[t*Math.cos(a),0,-t*Math.sin(a)]);
+   tube(m,pin(-.008),pin(.008),.0068,.0068,'#78614a',16);
+   for(const side of [-1,1]){
+     tube(m,pin(side*.008),pin(side*.009),.0042,.0038,'#bbb29a',12);
+     const tip=pin(side*.009),end=[.0014*Math.sin(a),.0024,.0014*Math.cos(a)];
+     tube(m,V.add(tip,end),V.sub(tip,end),.00055,.00055,'#292622',6);
+   }
  }
  return m;
+}
+const beckfordJawFaces=[3,0,6];
+function beckfordJawSeat(i){
+ const a=beckfordStoneFacet(0,1,i),b=beckfordStoneFacet(0,1,i+1),c=beckfordStoneFacet(0,2,i+1);
+ const seat=V.mix(V.mix(a,b,.42),c,.26),n=V.unit(V.cross(V.sub(b,a),V.sub(c,a)));
+ return {seat,normal:V.dot(n,seat)<0?V.mul(n,-1):n};
 }
 function buildBeckfordBulb(lit,{mesh,tube}){
  const m=mesh(),glass=lit?'#ffe4ad':'#b5b5a4',glow=lit?.77:0;
@@ -242,39 +313,86 @@ function beckfordStoneFacet(angle,ring,index){
 function buildBeckfordStone(stop,lit,{mesh,tri}){
  const m=mesh(),angle=stop*2*Math.PI/beckfordStoneStops;
  m.surfaceAtlas='art/beckford-mineral-materials.webp';
- // The inclusion stays aligned with the lamp even as the exterior turns.
- // Clip the visible band to each actual facet. A small optical displacement
- // at a change in facet normal gives the inner edge its apparent depth.
- const cut=(points,dist,level,sign)=>{
+ // Model the inclusion as a fixed plane through the centre of the stone.
+ // Its edge points up and right in the loupe. It does not belong to the
+ // rotating lattice. All facets meet this plane without an offset at a join.
+ const [right,up,forward]=lookAt(beckfordBench.inspectEye,beckfordBench.stone).basis;
+ const plane=V.unit(V.sub(up,V.mul(right,1.26))),dist=p=>V.dot(plane,p);
+ const ca=Math.cos(angle),sa=Math.sin(angle);
+ const local=([x,y,z])=>[x*ca-z*sa,y,x*sa+z*ca];
+ const lamp=V.unit(V.sub(beckfordBench.lamp,beckfordBench.stone));
+ // Clip the actual triangle rather than laying a stripe above its surface.
+ const cut=(points,level,sign)=>{
    const out=[];
    for(let i=0;i<points.length;i++){
      const a=points[i],b=points[(i+1)%points.length],d=dist(a)-level,e=dist(b)-level;
      if(sign*d>=0)out.push(a);
-     if((d>0)!==(e>0))out.push(V.mix(a,b,d/(d-e)));
+     if(d*e<0)out.push(V.mix(a,b,d/(d-e)));
    }
    return out;
  };
+ const levels=[-Infinity,-.0021,-.00089,-.00046,.00046,.0008,.00146,Infinity];
+ const rim=lit?[[.17,.10,.19],[.46,.20,.78],[.93,.78,1],[.48,.24,.70],[.32,.15,.51],[.20,.10,.25]]:
+   [[.22,.17,.21],[.48,.39,.49],[.62,.50,.63],[.55,.42,.56],[.50,.39,.51],[.32,.25,.32]];
  function facet(a,b,c,idx){
    const n=V.unit(V.cross(V.sub(b,a),V.sub(c,a))),normal=V.dot(n,a)<0?V.mul(n,-1):n;
-   const dist=p=>p[1]-.77*p[0]+.19*p[2]-.0045+.0028*normal[0]-.0021*normal[2];
-   const tones=lit?['#473d50','#695268','#94757d','#5c5666','#837066']:['#383742','#514953','#665b61','#403f4b','#5f554f'];
-   const pigment=tones[idx%tones.length];
-   const widths=[-Infinity,-.0041,-.0012,.0015,.0028,Infinity];
-   const colors=[pigment,lit?'#705080':'#443d4b',lit?'#302138':'#29262b',lit?'#c794da':'#6c586e',pigment];
-   for(let j=0;j<colors.length;j++){
-     let patch=[a,b,c];
-     if(j)patch=cut(patch,dist,widths[j],1);
-     if(j+1<colors.length)patch=cut(patch,dist,widths[j+1],-1);
-     const first=m.p.length;
-     for(let k=1;k+1<patch.length;k++)tri(m,patch[0],patch[k],patch[k+1],colors[j],lit&&j===3?.43:0,[0,0,0]);
-     if(j===0||j===4)mapSurfaceTriangles(m,first,m.p.length,(x,y,z)=>{
-       const u=x*Math.cos(angle)-z*Math.sin(angle),v=x*Math.sin(angle)+z*Math.cos(angle);
-       return atlasQuarter(0,.50+6.4*u+2.3*v+.04*normal[0],.51-7.7*y+.08*normal[2]);
-     });
+   // Project the mineral along the dominant axis of the unturned facet.
+   // Top cuts need X/Z coordinates; a single vertical map smears the crown.
+   const [nx,ny,nz]=local(normal).map(Math.abs);
+   const uv=(x,y,z)=>{
+     const [u,v,w]=local([x,y,z]);
+     const [s,t]=ny>=nx&&ny>=nz?[u,w]:nx>nz?[w,v]:[u,v];
+     return atlasQuarter(0,.50+8.7*s+.052*Math.sin(idx),.51-8.7*t+.032*Math.cos(idx));
+   };
+   const shine=Math.max(0,V.dot(normal,lamp));
+   const pigment=['#473d50','#695268','#94757d','#5c5666','#837066'][idx%5];
+   const base=[a,b,c],values=base.map(dist),low=Math.min(...values),high=Math.max(...values);
+   for(let j=0;j<levels.length-1;j++){
+     const l=levels[j],r=levels[j+1];
+     if(l>=high||r<=low)continue;
+     let patch=base;
+     if(l>low)patch=cut(patch,l,1);
+     if(r<high)patch=cut(patch,r,-1);
+     const stone=!j||j===6,edge=j===3,first=m.p.length;
+     const glow=lit?.42+.53*shine+.37*Math.abs(normal[0]):.10;
+     for(let k=1;k+1<patch.length;k++)
+       tri(m,patch[0],patch[k],patch[k+1],stone?pigment:edge?"#100e16":rim[j-1],stone?(lit?.22*shine**3:0):edge?0:glow,[0,0,0]);
+     if(stone)mapSurfaceTriangles(m,first,m.p.length,uv);
+     else if(!edge){
+       // The inner edge is opaque in both lamp states. Violet scatter
+       // falls away continuously on each side of it.
+       for(let i=first;i<m.p.length;i+=3){
+         const point=m.p.slice(i,i+3),f=clamp((dist(point)-l)/(r-l),0,1);
+         const path=clamp(-V.dot(point,forward)/.038,0,1);
+         const ramp=j===1?f*f:j===5?1-(1-f)**2:f;
+         const col=V.mix(rim[j-1],rim[j],ramp);
+         for(let h=0;h<3;h++)m.c[i+h]=col[h];
+         m.e[i/3]=glow*(.19+.81*path)*(j===1?f*.55:j===2?.55+.45*f:j===4?.43-.30*f:.13*(1-f));
+       }
+     }
+   }
+ }
+ // Hairline chips only along the girdle and crown ridges. A tiny chamfer
+ // catches the warm lamp at a different angle from the polished face.
+ function highlight(a,b,index){
+   const rim=V.unit(V.add(a,b)),gloss=Math.max(0,V.dot(lamp,rim));
+   const direction=V.unit(V.cross(V.sub(b,a),rim)),offset=V.mul(rim,.00013);
+   const corners=(u,r)=>V.add(V.add(V.mix(a,b,u),offset),V.mul(direction,r));
+   for(let j=0;j<3;j++){
+     const start=j/3+.018,end=start+.12+.18*Math.abs(Math.cos(index*2.7+j*.9));
+     const r=.00009+.00010*Math.abs(Math.sin(index*2.2+j*5.7));
+     const warm=lit?gloss**2*(j===1?.42:.14):0;
+     const color=lit&&gloss>.38?'#b99979':'#705669';
+     const p=corners(start,-r),q=corners(end,-r),s=corners(end,r),t=corners(start,r);
+     if(Math.sign(dist(p))!==Math.sign(dist(q))||Math.min(Math.abs(dist(p)),Math.abs(dist(q)))<.0011)continue;
+     tri(m,p,q,s,color,warm,[0,0,0]);tri(m,p,s,t,color,warm,[0,0,0]);
    }
  }
  for(let i=0;i<9;i++){
    const next=(i+1)%9,p=(r,j)=>beckfordStoneFacet(angle,r,j);
+   highlight(p(3,i),p(3,next),i);
+   highlight(p(2,i),p(3,i),i+9);
+   highlight(p(2,i),p(2,next),i+18);
    for(let j=0;j<3;j++){
      facet(p(j,i),p(j,next),p(j+1,next),i+j);
      facet(p(j,i),p(j+1,next),p(j+1,i),i+j+2);
@@ -325,10 +443,22 @@ function beckfordTableLight(travel,visible){
  return map;
 }
 let beckfordVisit=null;
+function beckfordPlate(i){
+ if(i<beckfordTalk.door.length)return 'art/beckford-arrival.webp';
+ if(i>beckfordTalk.door.length+beckfordTalk.stone.length)return 'art/beckford-alarm.webp';
+ return 'art/beckford-lab.webp';
+}
 function beginBeckfordView(i,speaker,line){
- Art.cache('art/beckford-lab.webp');
+ Art.cache(beckfordPlate(i));
+ Art.cache(beckfordPlate(i+1));
  const prior=p.mission.labMoment,age=prior?.line===i?prior.age:0;
- beckfordVisit={i,speaker,line,age:age||0,clock:prior?.clock||0};
+ const first=beckfordTalk.door.length;
+ // Warm the silent cutaway while Rook tells Van Esch about Kez. The
+ // conversation, including saved pilots, never waits for a decoder.
+ const previous=beckfordVisit?.insert;
+ previous?.pause();
+ const insert=i===first||i===first+1?previous||beckfordFilm():null;
+ beckfordVisit={i,speaker,line,age:age||0,clock:prior?.clock||0,insert,elapsed:0};
  for(const art of ['beckford-mineral-materials','hearth-motor-pool-metals','beckford-warrant-screen'])
    Art.cache('art/'+art+'.webp');
  setBackdrop('');overlay.style.display='none';renderBeckfordLab(0);
@@ -400,10 +530,13 @@ function renderBeckfordLab(dt){
  const v=beckfordVisit,stone=beckfordBench.stone;
  const {turn,stop,lit,travel:zoom}=advanceBeckfordBench(dt);
  const mouth=v.call?wardMeter(v.call,dt):recordedJaw(hearthSpeech[VoiceBank.key(v.line,v.speaker)],v.age);
- if(renderer.presentingStory&&!(p.mission.labBench?.inspecting&&v.i>=beckfordTalk.door.length))
-  return renderer.storyFrame('art/beckford-lab.webp');
+ if(renderer.presentingStory){
+  if(v.insert&&v.i===beckfordTalk.door.length+1)beckfordScreening(v,dt);
+  if(!(p.mission.labBench?.inspecting&&v.i>=beckfordTalk.door.length))
+   return renderer.storyFrame(beckfordPlate(v.i));
+ }
  const travel=renderer.presentingStory?1:zoom;
- const camera=lookAt(V.mix([.22,1.34,1.28],[.30,1.217,.281],travel),
+ const camera=lookAt(V.mix([.22,1.34,1.28],beckfordBench.inspectEye,travel),
    V.mix([.03,1.205,-.50],stone,travel),.96-.45*travel);
  camera.enclosedWorkroom=true;camera.workLamps=[[...beckfordBench.lamp,lit?1.12:.03],[-1.56,2.18,.22,.55]];
  const r=renderer,up=V.basis(),loc=laneRoutePort('Beckford Research Station');
@@ -442,4 +575,44 @@ function renderBeckfordLab(dt){
  ];
  for(const actor of people)arrivalActor(actor,v.clock);
  r.finish(true);
+}
+
+// The shot is silent. Van Esch's existing performance supplies the timing
+// for the jaw rig in the render and the playback clock in the lab.
+const beckfordInsert={start:3.89,fps:25,frames:61};
+function beckfordFilm(){
+ if(typeof HTMLVideoElement==='undefined'||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return null;
+ const film=document.createElement('video');
+ film.className='beckford-turn';film.setAttribute('aria-hidden','true');
+ film.muted=true;film.playsInline=true;film.preload='auto';
+ film.src='assets/cast/beckford-turn.mp4';
+ return film;
+}
+function beckfordScreening(v,dt){
+ const film=v.insert,{start,frames,fps}=beckfordInsert;
+ // A resumed line plays from the top. Never seek from the cumulative
+ // room clock, which also includes time on the switchboard.
+ const audio=AudioDeck.recordedTime?.(VoiceBank.key(v.line,v.speaker));
+ v.elapsed=audio??(v.elapsed+dt);
+ const t=v.elapsed-start;
+ if(t<0||t>=frames/fps||v.call||p.mission.labBench?.inspecting||document.hidden||film.error||v.declined){
+  if(!film.paused)film.pause();
+  if(film.isConnected)film.remove();
+  return;
+ }
+ if(film.readyState<2||film.seeking)return;
+ if(Math.abs(film.currentTime-t)>.12){film.currentTime=t;return}
+ if(!film.isConnected)ui.prepend(film);
+ if(film.paused&&!film.ended){
+  film.play().catch(()=>{if(film.isConnected){film.remove();v.declined=true}});
+ }
+}
+function beckfordJawAt(index){
+ const [speaker,line]=beckfordTalk.stone[1],take=hearthSpeech[VoiceBank.key(line,speaker)];
+ if(!take||take.seconds!==11.04)throw Error('Check the new Van Esch recording before rendering the turn');
+ const time=beckfordInsert.start+index/beckfordInsert.fps;
+ // Anticipate the vowel slightly. The lower face and beard follow the
+ // mandible over several samples rather than tracking every glottal pulse.
+ const open=offset=>recordedJaw(take,time+offset);
+ return .098*(.16*open(-.048)+.33*open(0)+.32*open(.04)+.19*open(.08));
 }

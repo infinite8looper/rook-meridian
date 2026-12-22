@@ -105,7 +105,7 @@ test('Beckford keeps the infirmary call, lit and dim examination, alarm and depa
   spawnLocal();showBeckford();`);
  for(const key of ['phone','advance','advance','warm','again','quiet','advance','advance','advance','advance']){
   run(`beckfordAction('${key}');renderBeckfordLab(.15)`);
-  assert.ok(run(`framed('beckford-lab')`),key);
+  assert.ok(run(`framed('beckford-arrival')`),key);
  }
  assert.ok(run('p.wardLaunch.sent&&!p.mission.wardOpen'));
  const total=run('beckfordLines().length'),first=run('beckfordTalk.door.length'),end=total-run('beckfordTalk.alarm.length');
@@ -124,7 +124,7 @@ test('Beckford keeps the infirmary call, lit and dim examination, alarm and depa
    }
    run(`beckfordAction('bench')`);
   }
-  assert.ok(run(`framed('beckford-lab')`));
+  const expected=i<first?'arrival':i>=end?'alarm':'lab';assert.ok(run(`framed('beckford-${expected}')`),expected);
   run(`beckfordAction('next')`);
  }
  assert.ok(run(`p.beckfordReferral&&p.mission.collectorSurvey&&mode==='approach'`));

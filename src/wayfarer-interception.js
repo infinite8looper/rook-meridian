@@ -8,7 +8,7 @@ const iceWings=[
 // Caption-only flights leave time for the recorded line and the channel handoff.
 const iceLineSeconds={
  wake:4.5,bound:6,shadows:4.4,bounty:6.8,answerWrit:6.7,driveOrder:5.9,beware:4.8,shelter:8.3,
- decline:5.6,join:5.4,receipt:7,clearWrit:1.2,hiddenShaft:8.32,invite:7.8,owe:3.6,lanternChart:9.3,mineLight:4.8,mineClear:7.5
+ decline:5.04,join:5.4,receipt:6.58,clearWrit:1.2,hiddenShaft:8.32,invite:7.8,owe:3.6,lanternChart:9.3,mineLight:4.8,mineClear:7.5
 };
 const writNames=['Writ Seven','Writ Three','Writ Eight','Writ Nine','Writ Four','Writ Six','Writ Two','Writ Five'];
 const lanternPilots=['Mair Bell','Lantern Two','Lantern Three','Lantern Four'];

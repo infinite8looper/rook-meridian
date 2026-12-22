@@ -24120,10 +24120,10 @@
     }
   },
   {
-    "key": "Writ Seven\nKeep that receipt handy, Bell. I’ll be asking for the names of everyone who flew with you today.",
-    "line": "Keep that receipt handy, Bell. I’ll be asking for the names of everyone who flew with you today.",
+    "key": "Writ Seven\nKeep that receipt handy. I’ll be asking for the names of everyone who flew with you today.",
+    "line": "Keep that receipt handy. I’ll be asking for the names of everyone who flew with you today.",
     "speaker": "Writ Seven",
-    "text": "Keep that receipt handy, Vale. I’ll be asking for the names of everyone who flew with you today.",
+    "text": "Keep that receipt handy. I’ll be asking for the names of everyone who flew with you today.",
     "profile": {
       "names": [
         "Tessa"
@@ -24285,10 +24285,10 @@
     }
   },
   {
-    "key": "Writ Seven\nYou have my receipt for that pilot, Bell. There’s money here for both of us if you stand aside.",
-    "line": "You have my receipt for that pilot, Bell. There’s money here for both of us if you stand aside.",
+    "key": "Writ Seven\nYou have my receipt for that pilot. There’s money here for both of us if you stand aside.",
+    "line": "You have my receipt for that pilot. There’s money here for both of us if you stand aside.",
     "speaker": "Writ Seven",
-    "text": "You have my receipt for that pilot, Vale. There’s money here for both of us if you stand aside.",
+    "text": "You have my receipt for that pilot. There’s money here for both of us if you stand aside.",
     "profile": {
       "names": [
         "Tessa"
@@ -24729,10 +24729,10 @@
     }
   },
   {
-    "key": "Kade\nDirectorate fighters. They were over Pale Reach, too. Keep them off Bell’s people.",
-    "line": "Directorate fighters. They were over Pale Reach, too. Keep them off Bell’s people.",
+    "key": "Kade\nDirectorate fighters. They were over Pale Reach, too. Keep them off her people.",
+    "line": "Directorate fighters. They were over Pale Reach, too. Keep them off her people.",
     "speaker": "Kade",
-    "text": "Directorate fighters. They were over Pale Reach, too. Keep them off Vale’s people.",
+    "text": "Directorate fighters. They were over Pale Reach, too. Keep them off her people.",
     "profile": {
       "names": [
         "Samantha",
@@ -24762,10 +24762,10 @@
     }
   },
   {
-    "key": "Kade\nI’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything Bell did for us.",
-    "line": "I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything Bell did for us.",
+    "key": "Kade\nI’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
+    "line": "I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
     "speaker": "Kade",
-    "text": "I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything Vale did for us.",
+    "text": "I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
     "profile": {
       "names": [
         "Samantha",

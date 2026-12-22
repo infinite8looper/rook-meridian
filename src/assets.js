@@ -144,6 +144,8 @@ globalThis.SIRIUS_ART={
   "art/tobin-workshop.webp": "assets/art/tobin-workshop.webp",
   "art/lantern-workshop.webp": "assets/art/lantern-workshop.webp",
   "art/beckford-lab.webp": "assets/art/beckford-lab.webp",
+  "art/beckford-arrival.webp": "assets/art/beckford-arrival.webp",
+  "art/beckford-alarm.webp": "assets/art/beckford-alarm.webp",
   "art/hearth-artifact.webp": "assets/art/hearth-artifact.webp",
   "art/hearth-casualty-roll.webp": "assets/art/hearth-casualty-roll.webp",
   "art/hearth-pad-standoff.webp": "assets/art/hearth-pad-standoff.webp",
