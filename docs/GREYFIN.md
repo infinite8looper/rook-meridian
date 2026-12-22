@@ -17,6 +17,8 @@ On Dispatch take the search for Suit 16. The pilot who owns it is standing at th
 
 On the left instrument, follow **Orders** to each listening post. Scan within 420 m and stay in range until the reading finishes. After three bearings, fly to the fix, tractor the pod, and return to Pale Reach. Open Dispatch. Try filing the printed name first and listen to Mina. Cut the stitches and read the disc before reporting the survivor safe. Check for one 4,600-credit payment and Mina’s call after Continue. If you still need rank 7, scroll down to **Review ferry patrol**. Read the conflicting clearances for Morning Rounds, the hospital ferry taking Jori home. To warn the ferry, scan one of the first three ships before reinforcements arrive.
 
+Continue to [Morning Rounds and the return to Hearth](MORNING-ROUNDS.md) to fly both outcomes and hear from Jori.
+
 ## Reproduce the checks
 
 Run from the repository root using Node 22, uv and Chrome. The gallery builds the game, starts isolated pilots, and records six moments in each renderer. Both sets must have the same game bundle digest as the page. The illustration is only the comparison layer. Drag the divider or switch renderers. The flight checks use muted Chrome.

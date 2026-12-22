@@ -222,9 +222,17 @@ function oltGreeting(){
  if(['wash','pie','ferry'].includes(greeting))return greeting;
  return !ferry?'wash':ferry.early?'pie':'ferry';
 }
-function oltLetter(){
+function oltLetter(greeting=oltGreeting()){
  const jori=oltLines['Jori Olt'];
- return [jori[oltGreeting()],jori.signal,jori.cradle];
+ return [jori[greeting],jori.signal,jori.cradle];
+}
+function archivedOltLetter(){
+ const w=p.paleWatch;
+ if(!w?.rescue||w.transfer)return;
+ // A message already heard is correspondence, even if Rook left the
+ // cradle alone. Older saves only kept the take chosen when tuning.
+ if(w.receiver)return oltLetter();
+ if(['wash','pie','ferry'].includes(w.openedGreeting))return oltLetter(w.openedGreeting);
 }
 function replayOltMessage(key){
  const w=p.paleWatch;
@@ -234,7 +242,10 @@ function replayOltMessage(key){
   const receipt=mode==='station'&&lastPortTab==='dispatch'&&atPaleWatch()&&p.lastFieldReport?.line===oltLines['Mina Olt'].phone;
   if(receipt||inBook)AudioDeck.playConversation('Mina Olt',[oltLines['Mina Olt'].phone]);
  }
- if(key==='mail'&&inBook&&w.receiver)AudioDeck.playConversation('Jori Olt',oltLetter());
+ if(key==='mail'&&inBook){
+  const letter=archivedOltLetter();
+  if(letter)AudioDeck.playConversation('Jori Olt',letter);
+ }
 }
 function oltMessage(){
  const strip=suitTaps.map(t=>{
@@ -291,7 +302,10 @@ function showDeparturePad(){
  ensurePadFocus();
  if(offer){
   AudioDeck.stopVoice();
-  if(mail&&s.message)AudioDeck.playConversation('Jori Olt',oltLetter());
+  if(mail&&s.message){
+   p.paleWatch.openedGreeting=oltGreeting();
+   AudioDeck.playConversation('Jori Olt',oltLetter());
+  }
  }else AudioDeck.speak(line,speaker);
  save();
 }
@@ -322,6 +336,7 @@ function departureAction(key){
    if(key==='tune'){
     playSuitValve();
     p.paleWatch.greeting=oltGreeting();
+    delete p.paleWatch.openedGreeting;
     p.paleWatch.receiver=true;
     log('Suit 16 · Tuned my rescue cradle to Jori’s valve signal. Shift + N or Controls → Nav to locate a lifeboat.');
    }

@@ -58,6 +58,9 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
   r.glow(mountToWorld([1.28,.535,.15],pos,basis,scale),plume>0?'#83d4ec':'#ff9362',scale*(.08+.14*reading));
  }
  if(cached.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cached,pos,scale,basis,plume,portDriveOut);
+ drawDriveExhaust(r,cached,pos,scale,basis,plume,index,portDriveOut,clock,socketPower,body,jumpDrive);
+}
+function drawDriveExhaust(r,cached,pos,scale,basis,plume,index,portDriveOut,clock,socketPower,body,jumpDrive){
  const cooling=plume<=0;
  if(cooling&&!coolingDrives(r,body,clock))return;
  const sockets=cached.exhaust?.length?cached.exhaust:[{x:-.55,y:0,z:-1.7,r:.12},{x:.55,y:0,z:-1.7,r:.12}];
@@ -739,6 +742,7 @@ function renderWorld(camera,cinematic=false,foreground=null){
   drawContact(e,r,camera,t);
  }
  r.projectorContact=null;r.canvasBody=null;
+ if(camera.morning)drawMorningRounds(r,camera.morning);
  if(p.system==='California')drawSunwardBreakup(r);
  if(chartedVeil())r.glow(veilSuns[1].pos,'#d3f4ff',veilSuns[1].radius*2.8);
  if(p.system==='Kyushu'&&p.azureSurvey){const companion=azureSuns[1];r.glow(companion.pos,'#ffe6c0',companion.radius*2.8)}

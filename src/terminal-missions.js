@@ -525,6 +525,7 @@ function beginTerminalClosing(m,reason=null,speaker=null){
  if(m.terminalClosing)return;
  m.terminalClosing=reason?{age:0,reason,speaker}:{age:0,callAt:m.def.successCallAt??terminalSuccessDelay(m.def.terminalType,seeded(m.def.key+'/success'))};
  if(m.bounty)m.bounty.active=false;
+ if(m.def.patrolCall?.ward)openMorningChannel(m);
  if(m.prisoner)delete m.prisoner;
  world=world.filter(e=>!e.mission);
  objectiveId=null;if(!target())focusId=null;

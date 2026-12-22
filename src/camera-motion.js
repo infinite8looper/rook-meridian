@@ -68,6 +68,8 @@ function departureRelay(){
  return '';
 }
 function flightBroadcastName(){
+ const ferry=morningChannel();
+ if(ferry)return ferry.early?'Morning Rounds · clearance confirmed':'Morning Rounds · returning to Pale Reach';
  if(activeSphereFilm())return 'Choir city · Hypergate';
  if(margravineChaseActive())return 'Greyhaven approach · cloaked intercept';
  if(vollHailCameraActive())return p.mission.expeditionState.wickReturn.heard.includes('defect')?'Amber Crossing · Hanne Voll':'Amber Crossing · unidentified flight';
@@ -101,6 +103,9 @@ function flightBroadcastName(){
  return isarBroadcast()?'Waystation Nine · approach channel':'';
 }
 function leaveFlightBroadcast(reason){
+ // A local control input cuts the downrange feed instantly. Never blend
+ // the pilot camera across kilometres of intervening objects.
+ if(morningChannel()){delete p.oltRelay;delete flight.broadcastReturn;save();updateHUD();return}
  const film=activeSphereFilm();if(film){finishSphereFilm(film);return}
  if(isarBroadcast()){leaveIsarBroadcast();return}
  const collector=collectorCameraShot(p?.mission?.outlaw);
@@ -177,6 +182,7 @@ function flightCamera(dt){
  if(shearCameraActive())return shearCamera(chase);
  if(vollCameraActive())return vollCamera(chase);
  if(isarBroadcast())return isarExteriorCamera(chase);
+ if(morningChannel())return morningCamera(morningChannel());
  if(greyfinCameraActive())return greyfinCamera();
  if(returnCameraActive())return returnCamera(chase);
  if(witnessCameraActive())return witnessCamera(chase);

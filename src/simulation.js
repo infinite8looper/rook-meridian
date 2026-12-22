@@ -23,6 +23,7 @@ const maxHull=()=>ship().hull*(1+.22*p.up.armor),maxShield=()=>{const spec=hardw
 const getE=id=>world.find(e=>e.id===id&&!e.dead&&!e.docked),target=()=>getE(focusId),obj=()=>getE(objectiveId),nearest=(arr,from=flight.pos)=>arr.slice().sort((a,b)=>dist(a.pos,from)-dist(b.pos,from))[0];
 function notify(text,time=2600){if(flight?.view==='cockpit')flight.deckNotice={text:DisplayNames.text(text),until:Date.now()+time};let e=$('#toast');e.textContent=DisplayNames.text(text);e.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>e.classList.remove('show'),time)}
 function updateRadio(dt){
+ updateMorningChannel(dt);
  updateTerminalClosing(dt);
  if(radio){
   radio.time=Math.max(AudioDeck.isSpeaking()?.25:0,radio.time-dt);
