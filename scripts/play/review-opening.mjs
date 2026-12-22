@@ -14,7 +14,8 @@ import {reviewStarts} from './review-starts.mjs';
 
 const site=process.argv[2];
 const justBar=process.argv[3]==='--bar';
-if(process.argv.length>4||process.argv[3]&&!justBar)throw Error('Expected a build directory and optional --bar');
+const handoffs=process.argv[3]==='--handoffs';
+if(process.argv.length>4||process.argv[3]&&!justBar&&!handoffs)throw Error('Expected a build directory and optional --bar or --handoffs');
 if(!site)throw Error('Supply the path to a disposable game build');
 const temporary=await mkdtemp(join(tmpdir(),'rook-rehearsal-'));
 const starts=[];
@@ -25,6 +26,7 @@ function rehearsal(){
  return run;
 }
 async function capture(run,id,title,note,expected,action=[]){
+ if(handoffs&&!['homeward','freework','slatedeck','slatesign','slatework'].includes(id))return;
  if(starts.some(start=>start.id===id))throw Error('Duplicate review pilot '+id+' at '+title);
  run('save()');
  const pilot=JSON.parse(run('JSON.stringify(p)'));
@@ -36,6 +38,19 @@ async function capture(run,id,title,note,expected,action=[]){
  const file=join(temporary,id+'.json');
  await writeFile(file,JSON.stringify({format:portableFormat,pilot}));
  starts.push({file,id,title,note,action});
+}
+
+async function captureSlate(){
+ const slate=rehearsal();
+ slate(`p=newPilot('classic');Object.assign(p,{chapter:1,port:null,system:'New York',ashbyQuestion:'windows',ashbyClearance:true});
+   p.mission={source:'story',index:1,step:ClassicStory[1].steps.length-1,system:p.system,n:0,ashbyRevision:9,
+    prisoner:true,slateDispatch:true,transport:{reports:['dispatch','leave']}};
+   spawnLocal();enterFlight();dockAt(receivingShip());`);
+ await capture(slate,'slatedeck','Slate Reach · Receiving deck','Watch the pressure check, then follow the custody transfer through to the escort bonus.',"mode==='cine'&&cinema.frames[cinema.index].shot==='deck'&&p.mission.prisoner");
+ slate('while(!cinema.frames[cinema.index].signsCustody&&cinema.index<cinema.frames.length-1)advanceScene()');
+ await capture(slate,'slatesign','Slate Reach · Sign for Ashby','The bounty has just cleared. Listen for the escort bonus and check the gate codes after the handoff.',"mode==='cine'&&cinema.frames[cinema.index].signsCustody&&p.mission.custodySigned&&p.concordClearance");
+ slate('advanceScene(true)');
+ await capture(slate,'slatework','Slate Reach · After the handoff','Review the receipt and the net-worth target for the next call. Visit Dispatch for work.',"p.chapter===2&&p.concordClearance&&independentBrief().includes('5,200')");
 }
 
 async function preparePilots(){
@@ -66,8 +81,11 @@ async function preparePilots(){
    p.mission.step=stages.findIndex(s=>s.prison);buildStage(false);`);
  await capture(run,'cinder','Foundry · Cinder 19','Check the change from closing on the transport to protecting it. Compare Orders with the pilot log.',"mode==='flight'&&step().prison&&initialPortDisplay()==='orders'&&!p.mission.rescueEngaged&&assignmentText().includes('Intercept Cinder')",['pause']);
  // Skip the remaining patrol, then use the real landing and dispatch gates.
- run(`p.mission.step=stages.findIndex(s=>s.homeward);buildStage(false);dockAt(obj());advanceScene(true);stationPage('concourse')`);
+ run(`p.mission.step=stages.findIndex(s=>s.homeward);buildStage(false);dockAt(obj())`);
+ await capture(run,'homeward','Foundry · The last call','Listen for Lena’s name and the news from Hearth. The patrol is already paid. Check Dispatch when the call ends.',"mode==='cine'&&p.homewardDebrief&&cinema.index===0&&p.chapter===1&&!p.mission");
+ run("advanceScene(true);stationPage('concourse')");
  await capture(run,'freework','Foundry · Between assignments','Find the net-worth requirement, take local work and check the balance again.',"p.port==='Pittsburgh'&&awaitingAshby()&&initialPortDisplay()==='orders'&&ashbyIntervalBrief().includes('3,500')");
+ if(handoffs)return captureSlate();
  // Exercise the actual independent-work gate. Fast-forward the encounters
  // through the normal handlers, leaving payment to the contract desk.
  run(`stationPage('dispatch');
@@ -118,12 +136,7 @@ async function preparePilots(){
  await capture(run,'grayescort','Red Mesa · The third ship','A freighter is selected. Compare the selection with Orders, then use Objective and try scanning before and after closing the distance.',"inspectionReceiver()&&target()===watchShip('tools')&&obj()===watchShip('survey')",['pause']);
  // Start the next interval through the signed handoff, with the camera
  // lead on file. The Sunward branch starts at the gate after the detour.
- const slate=rehearsal();
- slate(`p=newPilot('classic');Object.assign(p,{chapter:1,port:null,system:'New York',ashbyQuestion:'windows',ashbyClearance:true});
-   p.mission={source:'story',index:1,step:ClassicStory[1].steps.length-1,system:p.system,n:0,ashbyRevision:9,
-    prisoner:true,slateDispatch:true,transport:{reports:['dispatch','leave']}};
-   spawnLocal();enterFlight();dockAt(receivingShip());advanceScene(true);`);
- await capture(slate,'slatework','Slate Reach · After the handoff','Review the receipt and the net-worth target for the next call. Visit Dispatch for work.',"p.chapter===2&&p.concordClearance&&independentBrief().includes('5,200')");
+ await captureSlate();
  const sunward=rehearsal();
  sunward(`p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,copperSurvey:1,borderSurvey:1,willardInvited:true,
    ashbyQuestion:'windows',concordClearance:true,system:'California',port:null});
@@ -408,7 +421,7 @@ async function preparePilots(){
 try{
  await preparePilots();
  await reviewStarts(site,starts);
- await reviewHearth(site);
+ if(!handoffs)await reviewHearth(site);
  console.log('Verified '+starts.length+' temporary pilots in '+join(site,'review-starts.html'));
 }finally{
  await rm(temporary,{recursive:true,force:true});
