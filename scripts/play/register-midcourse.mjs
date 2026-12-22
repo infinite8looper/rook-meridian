@@ -1,6 +1,6 @@
 // Stage only the pilot's starting point and loadout. Combat aims at the
-// projected lead as in register-escort.mjs. The Long Ward and Bearer Bond
-// continue through the next briefing, stopping before the first crossing.
+// projected lead as in register-escort.mjs. Handoff checks continue
+// through the next briefing, stopping before the first crossing.
 import assert from 'node:assert/strict';
 import {statSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -12,8 +12,9 @@ function pilot(chapter,previous,resumeAfter){
  Math.random=seeded('Vale / '+chapter);
  renderer.project=SpaceRenderer.prototype.project;
  const index=chapter-1,story=Story[index],events=[],views=[];
+ const handoff={8:'ward',9:'bond',11:'water'}[chapter];
  const tap=code=>keyFlight(code,{});
- let time=0,tick=0,last='',resets=0,received=0,leadHull,seal;
+ let time=0,tick=0,last='',resets=0,received=0,leadHull,seal,pull;
  const towed=new Set(),beams=new Set(),retrievals=[];
  p=newPilot('register');p.chapter=index;p.system=Story[index-(previous?1:0)].system;p.port=null;
  p.ship=U.ships.findIndex(s=>s.name==='Kingfisher');
@@ -25,7 +26,7 @@ function pilot(chapter,previous,resumeAfter){
  // The Azure Coast chart origin lies inside the primary's atmosphere.
  // A local pilot accepts the job at a real berth and launches from there.
  if(chapter===8&&!previous)p.port='Nansei Research Complex';
- if(chapter===9&&previous)p.port=Story[7].steps.at(-1).targetName;
+ if(previous&&[9,11].includes(chapter))p.port=Story[index-1].steps.at(-1).targetName;
  spawnLocal();
  if(p.port){stationPage('dispatch');doAction('acceptstory')}
  else{enterFlight();startMission('story',index)}
@@ -52,16 +53,29 @@ function pilot(chapter,previous,resumeAfter){
   const e=obj();
   events.push({event,seconds:+time.toFixed(2),system:DisplayNames.text(p.system),kind:step()?.kind,port:DisplayNames.text(p.port),
    target:DisplayNames.text(e?.name),distance:e?Math.round(dist(e.pos,flight.pos)):undefined,
-   hull:Math.floor(p.hull),kills:p.kills,step:p.mission?.step});
+   hull:Math.floor(p.hull),kills:p.kills,credits:p.credits,step:p.mission?.step});
  }
  function checkpoint(kind){
   save();exportStage(kind,localStorage.getItem(slotKey('register')));
  }
  const cases=()=>world.filter(e=>e.kind==='salvage'&&e.mission&&!e.dead);
  function recordRecovery(){
-  for(const e of cases())if(e.tractor)towed.add(e);
+  for(const e of cases())if(e.tractor){
+   towed.add(received);
+   if(chapter===11&&!pull&&e.tractor.haul>0&&e.tractor.haul<.7){
+    pull={name:e.name,pos:e.pos.slice(),reach:e.tractor.reach,haul:e.tractor.haul,beams:0};
+    checkpoint('tow');
+    startPilot('register');
+    const item=obj();
+    if(item?.name!==pull.name||!item.tractor||dist(item.pos,pull.pos)>1e-6||
+       item.tractor.reach!==pull.reach||item.tractor.haul!==pull.haul||
+       !flight.tractorTargets?.has(item))throw Error('Module tether changed during restore');
+    drawSalvageTractor({beam(){pull.beams++}});
+    record('tether restored');
+   }
+  }
   for(const b of beamShots)if(b.tractor)beams.add(b);
-  const count=step()?.kind==='dock'?3:p.mission.n;
+  const count=step()?.kind==='salvage'?p.mission.n:3;
   if(count===received)return;
   received=count;
   const before=cases().map(e=>e.pos.slice());
@@ -115,7 +129,7 @@ function pilot(chapter,previous,resumeAfter){
   const dt=local?1/30:.1;
   updateFlight(dt);time+=dt;
   if(local&&st.kind==='salvage'){
-   if(chapter===8)recordRecovery();
+   if(chapter!==9)recordRecovery();
    else for(const item of cases()){
     if(!item.tractor)continue;
     towed.add(item);
@@ -163,15 +177,15 @@ function pilot(chapter,previous,resumeAfter){
   if(mode==='approach')finishApproach();
   if(mode!=='flight'||p.mission?.index!==chapter||step()?.kind!==Story[chapter].steps[0].kind)
    throw Error('Failed to launch for '+next.title+' / '+mode);
-  checkpoint(chapter===8?'bond':'proof');
+  checkpoint({8:'bond',9:'proof',11:'blockade'}[chapter]);
   const common={dispatch:next.hint,firstOrder:valeHelmControl()?.label,route:DisplayNames.text(p.mission.system),credits:p.credits,tows:towed.size};
-  return chapter===9?{...common,orders,port,leadHull,seal,handoffSeconds:+elapsed.toFixed(2)}
-   :{...common,resumeAfter,retrievals,beamEffects:beams.size};
+  if(chapter!==8)Object.assign(common,{orders,port,leadHull,handoffSeconds:+elapsed.toFixed(2)});
+  return chapter===9?{...common,seal}:{...common,resumeAfter,retrievals,beamEffects:beams.size,pull};
  }
  function result(){
   record('end');
   return JSON.stringify({chapter,previous,done:done(),resets,events,views,
-   ward:chapter===8&&done()?dispatch():undefined,bond:chapter===9&&done()?dispatch():undefined,
+   ...(handoff&&done()?{[handoff]:dispatch()}:{}),
    cueLines:[...story.scenes,...story.outro,...story.steps.map(s=>{
     const [speaker,line]=s.radio.split(' — ');return {speaker,line};
    })].map(({speaker,line})=>({speaker,line,clip:VoiceBank.clips[VoiceBank.key(line,speaker)]}))});
@@ -236,7 +250,7 @@ function pendingSeal(json,seal){
 }
 
 export function flyMidcourse(chapter,previous=false,out,resumeAfter=1){
- assert.ok([7,8,9,10].includes(chapter),'Use 7, 8, 9 or 10');
+ assert.ok([7,8,9,10,11].includes(chapter),'Use chapter 7 through 11');
  assert.ok([1,2].includes(resumeAfter),'Use --resume-after=1 or --resume-after=2');
  const spoken=[],{run,context}=game({spoken});
  let recovery,tow;
@@ -261,15 +275,18 @@ export function flyMidcourse(chapter,previous=false,out,resumeAfter=1){
  assert.equal(end.kills,chapter===7?3:chapter===8?0:4);
  assert.equal(report.views.length,6);
  const expected={7:['kill','escort','dock'],8:['scan','salvage','dock'],
-  9:['escort','kill','salvage'],10:['scan','kill','dock']}[chapter];
+  9:['escort','kill','salvage'],10:['scan','kill','dock'],11:['salvage','escort','kill']}[chapter];
  assert.deepEqual(report.events.filter(e=>e.event==='enter'&&e.system===end.system).map(e=>e.kind),expected);
- if(chapter===8){
-  assert.deepEqual(report.ward.retrievals.map(r=>[r.received,r.remaining]),[[1,2],[2,1],[3,0]]);
-  assert.equal(report.ward.retrievals[resumeAfter-1].maxDrift,0);
-  assert.equal(report.ward.tows,3);
+ if(chapter===8||chapter===11){
+  const collection=report.ward||report.water;
+  assert.deepEqual(collection.retrievals.map(r=>[r.received,r.remaining]),[[1,2],[2,1],[3,0]]);
+  assert.equal(collection.retrievals[resumeAfter-1].maxDrift,0);
+  assert.equal(collection.tows,3);
   assert.equal(report.events.filter(e=>e.event==='Recover cargo').length,3);
-  assert.ok(report.ward.firstOrder);
-  assert.equal(report.ward.route,run('DisplayNames.text(Story[8].system)'));
+  assert.ok(collection.firstOrder);
+  assert.equal(collection.route,run('DisplayNames.text(Story['+chapter+'].system)'));
+ }
+ if(chapter===8){
   assert.equal(report.ward.credits,45000+run('Story[7].reward'));
   report.ward.selected=pendingPulls(recovery,true);
   report.ward.area=pendingPulls(recovery,false);
@@ -284,8 +301,16 @@ export function flyMidcourse(chapter,previous=false,out,resumeAfter=1){
   assert.equal(report.bond.credits,report.bond.seal.credits+run('Story[8].reward'));
   assert.equal(report.bond.route,run('DisplayNames.text(Story[9].system)'));
   assert.ok(report.bond.firstOrder);
+ }else if(chapter===11){
+  assert.equal(end.port,'');
+  assert.ok(tow&&report.water.pull);
+  assert.equal(report.water.pull.beams,1);
+  assert.ok(report.water.leadHull>0);
+  const bounties=end.kills*(85+(chapter-1)*12);
+  assert.equal(end.credits-report.events[0].credits-bounties,run('Story[10].reward'));
+  assert.equal(report.water.credits,end.credits);
  }else assert.equal(end.port,run('DisplayNames.text(Story['+(chapter-1)+'].steps.at(-1).targetName)'));
- assert.ok(report.events.some(e=>e.event===([7,9].includes(chapter)?'Join formation':'Scan target')));
+ assert.ok(report.events.some(e=>e.event===(expected.includes('escort')?'Join formation':'Scan target')));
  return report;
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){

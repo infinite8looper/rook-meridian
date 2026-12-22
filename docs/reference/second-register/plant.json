@@ -1,0 +1,8 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "water.webp"
+  ],
+  "source": "053729ad scripts/play/story-frames.py --width 1440 --height 810",
+  "prompt": "Design a closing cinematic game art reference for the same story, wide 16:9 realistic 3D space industrial setting. The astronauts have retrieved all three of these small ribbed condensers. Show a tight nearly front-on, slightly oblique closeup of the working repaired water recovery plant bolted into the outside of the same navy blue hull. Set in the center, a row of exactly three identical VERTICAL ribbed pressure cylinders like the little one in lower left of the reference. Same brushed steel with bright orange wide collars and graphite running rails. Each one sits clamped between upper and lower connectors with a tiny emerald green active lamp on its top. Copper pipes with elbows run along the bottom to a clear upright narrow sight glass to the right partly full of luminous turquoise water with little bubbles. Bolted layers of dark naval equipment, braces, pipe insulation, worn edges, tiny hatches and ventilation slots, amber work lights, three green status lights. The ship's equipment bay fills most of the image, a thin sliver of the stars, red nebula and ice on right. No separate ship visible, no floating cylinders. A warm grazing key light from above left on the fittings against deep blue black shadows. No text, no people, no lettering, no HUD, single shot."
+}

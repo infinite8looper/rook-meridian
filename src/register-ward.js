@@ -27,18 +27,23 @@ function deployWard(m,st){
   {...base,wardRig:'intake',scale:1,r:16,wardOpen:st.kind!=='scan'});
  if(st.kind==='scan')return intake;
  if(st.kind!=='salvage')return;
+ return deployRecoveryCases(site,st,'wardCase',i=>({
+  ...base,r:3.3,scale:2.5,yaw:yaw+.48-i*.35,pitch:pitch+.21,roll:(i-1)*.19
+ }));
+}
+function deployRecoveryCases(site,st,tag,pose){
  const parcels=[];
  for(const [i,record] of site.cases.entries()){
   if(record.aboard)continue;
   const e=add('salvage',st.targetName+' '+(i+1),record.pos.slice(),
-   {...base,wardCase:i+1,r:3.3,scale:2.5,yaw:yaw+.48-i*.35,pitch:pitch+.21,roll:(i-1)*.19});
+   {...pose(i),mission:true,[tag]:i+1});
   if(!p.port)restoreTractorPull(e,record.tractor);
   delete record.tractor;
   parcels.push(e);
  }
- return parcels.find(e=>e.wardCase===site.selected)||nearest(parcels);
+ return parcels.find(e=>e[tag]===site.selected)||nearest(parcels);
 }
-function saveWardCases(){
+function saveRegisterCases(){
  const m=p?.mission;
  if(bearerLeg(m)&&m.bearerDrop&&p.system===m.system){
   const e=world.find(q=>q.bearerSeal&&!q.dead);
@@ -47,23 +52,31 @@ function saveWardCases(){
    m.bearerDrop.tractor=e.tractor&&!p.port&&!warp&&!transit?{...e.tractor}:null;
   }
  }
- if(!longWardLeg(m)||!m.wardSite||p.system!==m.system)return;
+ if(!m||p.system!==m.system)return;
+ const site=registerRecoverySite(m);
+ if(!site)return;
  for(const e of world){
-  if(e.dead||!e.wardCase)continue;
-  const record=m.wardSite.cases[e.wardCase-1];
+  const id=e.wardCase||e.condenser;
+  if(e.dead||!id)continue;
+  const record=site.cases[id-1];
   record.pos=e.pos.slice();
   record.tractor=e.tractor&&!p.port&&!warp&&!transit?{...e.tractor}:null;
-  if(e.id===objectiveId)m.wardSite.selected=e.wardCase;
+  if(e.id===objectiveId)site.selected=id;
  }
 }
-function wardCaseAvailable(e){
- const m=p.mission;
- return longWardLeg(m)&&m.system===p.system&&step()?.kind==='salvage'&&
-  m.wardSite?.cases[e.wardCase-1]?.aboard===false;
+function registerRecoverySite(m){
+ if(longWardLeg(m))return m.wardSite;
+ if(waterLeg(m))return m.waterSite;
 }
-function collectWardCase(e){
- if(e.dead||!wardCaseAvailable(e))return;
- p.mission.wardSite.cases[e.wardCase-1].aboard=true;
+function recoveryRecord(e){
+ const m=p.mission;
+ if(m&&m.system===p.system&&step()?.kind==='salvage')
+  return registerRecoverySite(m)?.cases[(e.wardCase||e.condenser)-1];
+}
+function collectRecoveryCase(e){
+ const record=recoveryRecord(e);
+ if(e.dead||!record||record.aboard)return;
+ record.aboard=true;
  e.dead=true;
  if(flight.auto===e.id)flight.auto=null;
  sound('tractor');progressStage();
@@ -71,18 +84,20 @@ function collectWardCase(e){
 // A nearby pilot can recover all three records in one tractor cycle.
 // Keep the dock instruction behind the yellow-handle identification.
 function holdWardCall(m,st){
- if(!longWardLeg(m)||!radio||!AudioDeck.isSpeaking())return false;
- const index=Story[7].steps.findIndex(q=>q.radio===radio.speaker+' — '+radio.line);
- if(index<0||index>=m.step)return false;
+ if(!registerRecoverySite(m)||!radio||!AudioDeck.isSpeaking())return false;
+ const index=Story[m.index].steps.findIndex(q=>q.radio===radio.speaker+' — '+radio.line);
+ if((index<0&&!radio.wardQueue)||index>=m.step)return false;
+ if(waterLeg(m))radio.wardQueue=[]; // Fighter orders supersede escort directions.
  const queue=radio.wardQueue??=[];
  if(!queue.includes(st.radio))queue.push(st.radio);
  return true;
 }
 function playWardReply(){
- if(!radio?.wardQueue?.length||AudioDeck.isSpeaking())return;
+ if(!radio?.wardQueue?.length||AudioDeck.isSpeaking()||radio.priority>0&&radio.time>0)return;
  const queue=radio.wardQueue;
  delete radio.wardQueue;
- if(!longWardLeg(p.mission)||p.mission.system!==p.system)return;
+ if(!registerRecoverySite(p.mission)||p.mission.system!==p.system)return;
+ if(waterLeg(p.mission)&&queue[0]!==step()?.radio)return;
  say(queue.shift());
  if(queue.length)radio.wardQueue=queue;
 }

@@ -1,8 +1,8 @@
-# Second Register flight checks for Chapters 7–10
+# Second Register flight checks for Chapters 7–11
 
 ## Repeat the check
 
-Run `node scripts/play/register-midcourse.mjs 7` from the repository root. Substitute `8`, `9` or `10` for the other chapters. Add `--previous` to begin in the preceding system. Optionally append an empty directory to export a new raw pilot file for each local objective. Use the [browser driver](../scripts/play-driver.mjs) with `play.loadSave` to replay these checkpoints separately. The script refuses to overwrite saves.
+Run `node scripts/play/register-midcourse.mjs 7` from the repository root. Substitute `8`, `9`, `10` or `11` for the other chapters. Add `--previous` to begin in the preceding system. Optionally append an empty directory to export a new raw pilot file for each local objective. Use the [browser driver](../scripts/play-driver.mjs) with `play.loadSave` to replay these checkpoints separately. The script refuses to overwrite saves.
 
 Each run starts an independent Kingfisher with four Tuned Hooktooths, armor and shield at level one and full repair supplies. It calls the real mission, flight, damage, Orders, scan, formation and route handlers. It steers toward the projected lead point and uses the guns and missiles. It evaluates the camera on each dialogue cut, advances the lines immediately and skips accepted docking animations. It records calls to the voice system without playing sound. A previous-system start omits earlier campaign history.
 
@@ -94,17 +94,33 @@ In separate Chrome checks, **Join formation** took the courier through to the fi
 
 Restoring at the seal substitutes a flight-log message. In a separate muted Chrome check, the tester reannounced Ada's pickup instruction and clicked **Recover cargo**. Her recording advanced from 1.04 seconds in flight through 1.44 to 3.46 seconds in the closing scene without restarting. The next sample showed Ena's reply at 0.08 seconds. Listen through the fight to judge delivery and emphasis.
 
-## Local review
-
-Generate all four sets of local pilots. For a smaller menu, omit both the ward and bond folders. These examples use new output directories and require the existing final escort checkpoints described in [register-review.mjs](../scripts/play/register-review.mjs).
+## Borrowed Water and the handoff to Dead Reckoning
 
 ```sh
-mkdir midcourse ward bond
+node scripts/play/register-midcourse.mjs 11
+node scripts/play/register-midcourse.mjs 11 --previous --resume-after=2
+```
+
+The local pilot starts in Hollow Dawn. The second starts at Brass Rest Station, the Chapter 10 destination, and flies via Veil-13, Veil-17 and Hollow Lantern. Both reloaded during the first pull, retained the live tether and restored the remaining modules with zero drift after one or two pickups. The tender arrived with 150/150 and 95/150 hull respectively. Both pilots destroyed four fighters, earned 820 credits in bounties and 18,500 for delivery, then accepted Dead Reckoning at Willow Hollow Station. The routes took 30.73 and 222.77 flight seconds before the handoff.
+
+For a front view of the tractor beam, give the browser driver the previous-system saves. An example input folder is `$HOME/Library/Caches/Rook Meridian/shoulder/route16/previous`. Start with `11-salvage.json`. The local field initially lies behind the pilot. Use `11-tow.json` for a pull in progress, `11-escort.json` for the tender, `11-handoff.json` for the invitation and `11-blockade.json` for departure. After a flight reload choose **Join formation** again.
+
+All nine authored lines reached the VM voice handler. An early Chrome run lost Vale's queued escort call when a missile warning interrupted Ada. The channel now keeps the queued instruction, and drops it if the player has already cleared the ice. A muted browser run recorded Vale starting 4.32 seconds after Ada. The warning regression test injects a priority alert. Listen separately for emphasis and timing under fire.
+
+The [ice field guide](reference/second-register/water.webp) uses the previous opening capture as a location reference. Compare the [prompt](reference/second-register/water.json) with the physical ship. Measure length and nozzle positions first, then set the wheelhouse, twin tanks and straps against the foreground cylinder in the wide shot. The [plant study](reference/second-register/plant.webp) and [its prompt](reference/second-register/plant.json) carry the cylinder design into the ending. The same model appears three times under the couplings. Check the moving waterline and bubbles on the last line. The lighting and weathering still need attention, especially ice translucency, the tender's joins and the narrow strips on the glass in Canvas.
+
+## Local review
+
+Generate the five sets of pilots. For a smaller menu, omit the optional ward, bond and water folders. These examples use new output directories and require the existing final escort checkpoints described in [register-review.mjs](../scripts/play/register-review.mjs).
+
+```sh
+mkdir midcourse ward bond water
 node scripts/play/register-midcourse.mjs 7 midcourse
 node scripts/play/register-midcourse.mjs 10 midcourse
 node scripts/play/register-midcourse.mjs 8 ward
 node scripts/play/register-midcourse.mjs 9 bond
-node scripts/play/register-review.mjs review "$ESCORT_PILOTS" "" midcourse ward bond
+node scripts/play/register-midcourse.mjs 11 water --previous --resume-after=2
+node scripts/play/register-review.mjs review "$ESCORT_PILOTS" "" midcourse ward bond water
 python3 -m http.server 8128 --bind 127.0.0.1 --directory review/site
 ```
 

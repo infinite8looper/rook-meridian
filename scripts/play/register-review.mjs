@@ -7,7 +7,7 @@ import {join,resolve} from 'node:path';
 import {portableFormat} from './seed-chapter.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
-const [directory,source,repairPilot,midcourse,ward,bond]=process.argv.slice(2);
+const [directory,source,repairPilot,midcourse,ward,bond,water]=process.argv.slice(2);
 if(!directory||!source||existsSync(directory))throw Error('Supply a new review directory and the saved-pilot directory from register-escort.mjs');
 const base=resolve(directory),site=join(base,'site');
 mkdirSync(base,{recursive:true});
@@ -39,6 +39,13 @@ if(ward&&bond)starts.unshift(
  entry('courier','9-escort','Protect the bond courier','Join formation and use R to target the raider. Four claims fighters follow.',bond),
  entry('seal','9-salvage','Take custody of the seal','Use Recover cargo in Orders. The seal opens the archive.',bond)
 );
+if(water)starts.unshift(
+ entry('water','11-salvage','Borrowed Water','Watch the search, then look for the three cylinders in the working water plant.',water),
+ entry('ice','11-salvage','Collect the condensers','Recover cargo in Orders brings you in range. Press B to bring in nearby modules.',water),
+ entry('tow','11-tow','Resume a live tow','Watch the first cylinder come aboard. Use B for the other two once in range.',water),
+ entry('cover','11-escort','Fly with the water tender','Join formation in Orders and stay within 500 m. Press R to target the attacker.',water),
+ entry('wake','11-kill','Defend the departure','Target the claims fighters with R. Check Orders for the next assignment after the reply.',water)
+);
 if(repairPilot)starts.push({id:'repairs',file:repairPilot,title:'Service stop',note:'Open Orders and dock at Cedar Gate, or take the gate to Rift-5.'});
 execFileSync(process.execPath,['scripts/build.mjs','--output',site],{stdio:'inherit'});
 await reviewStarts(site,starts);
@@ -46,7 +53,7 @@ const file=join(site,'review-starts.html'),html=readFileSync(file,'utf8');
 const hook="doAction('slot:'+pilot.slot);";
 if(!html.includes(hook))throw Error('Review start hook changed');
 writeFileSync(file,html.replace(hook,hook+`
-     const index={customs:6,ward:7,bond:8,relay:9}[id];
+     const index={customs:6,ward:7,bond:8,relay:9,water:10}[id];
      if(Number.isInteger(index)){
       const chapter=Story[index];
       playScene(chapter.scenes,chapter,()=>playScene(chapter.outro,chapter,()=>{mode='home';location.reload()}));
