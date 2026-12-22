@@ -1,0 +1,109 @@
+/* Copper Reach flight desk. Keep dispatch controls above the bottom bezel.
+   The active trip and armed escort use the same two inks as the route. */
+.panel:has(.panelmain>.convoy-brief) .panelmain{
+ display:flex;flex-direction:column;overflow:auto;min-height:0;flex:1;
+}
+.leftcard.sable-plan.convoy-brief{
+ --lane:#87eedc;--escort:#ffbc67;
+ position:relative;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
+ max-height:100%;width:min(100%,1100px);margin:0;flex:none;
+ padding:clamp(14px,1.6vw,24px);gap:16px 28px;
+ border:1px solid #8bb9c679;border-top:2px solid #86dece;
+ background:linear-gradient(128deg,#132c39f5,#061722ed 76%),#09212b91;
+ box-shadow:inset 0 1px 28px #89dced0e,0 16px 44px #07131d60;
+ grid-template-rows:minmax(0,1fr) auto;
+}
+.convoy-chart,.convoy-orders{
+ min-height:0;max-height:100%;overflow:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:#6895a4 transparent;
+}
+.convoy-chart h2{font-size:clamp(24px,2.2vw,34px);margin:4px 0 12px}
+.convoy-chart .eyebrow{color:var(--lane)}
+.convoy-brief .convoy-chart svg{
+ background:linear-gradient(90deg,#83ccdb16 1px,transparent 1px) 50% 50%/6% 100%,
+ linear-gradient(#83ccdb16 1px,transparent 1px) 50% 50%/100% 11.11%,
+ radial-gradient(ellipse at 76% 38%,#164557,#061722 78%);
+ box-shadow:inset 0 0 30px #0004;
+}
+.convoy-chart p,.convoy-orders li,.convoy-brief .convoy-transfer{
+ color:#c8d9e1;font:normal 16px/1.38 var(--sans);margin:0;
+}
+.convoy-chart p{margin-top:10px}
+.convoy-orders{list-style:none;counter-reset:dispatch;margin:0;padding:0}
+.convoy-orders li{
+ --leg:var(--escort);position:relative;padding-left:38px;counter-increment:dispatch;
+}
+.convoy-orders li:first-child{--leg:var(--lane)}
+.convoy-orders li:last-child{--leg:#cce4f4}
+.convoy-orders li::before{
+ content:counter(dispatch,decimal-leading-zero);position:absolute;inset:1px auto auto 0;
+ color:var(--leg);font:600 12px/20px var(--mono);text-align:center;width:26px;
+ border:1px solid currentColor;border-radius:3px;
+}
+.convoy-orders li+li{margin-top:14px}
+.convoy-orders strong{display:flex;align-items:center;justify-content:space-between;font-size:18px;color:var(--leg);margin-bottom:2px}
+.convoy-orders b{color:#fff}
+.convoy-orders time{
+ color:var(--leg);font:600 13px/1.1 var(--mono);letter-spacing:.05em;
+}
+.convoy-orders time::before{content:"◷ ";font-family:system-ui}
+.convoy-brief .convoy-transfer{color:#ffe7bd;margin-top:6px}
+.convoy-transfer summary{cursor:pointer}
+.convoy-brief .actions{
+ margin:0;padding-top:12px;border-top:1px solid #80bacc48;align-items:center;
+}
+.convoy-brief .actions .smallBtn{margin-left:auto}
+@media(prefers-reduced-motion:no-preference){
+ .convoy-ping{animation:convoy-ping 2.4s ease-out infinite}
+ @keyframes convoy-ping{0%,100%{opacity:.22}40%{opacity:1}}
+}
+@media(max-height:700px),(max-width:930px){
+ .panel:has(.panelmain>.convoy-brief) .viewhead{display:none}
+ .leftcard.sable-plan.convoy-brief{padding:12px;gap:10px 16px;margin:auto;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+ .convoy-chart h2{font-size:23px;margin:3px 0 7px}
+ .convoy-chart .eyebrow{font-size:10px}
+ .convoy-chart p{margin-top:6px}
+ .convoy-chart p span{display:none}
+ .convoy-chart p,.convoy-orders li,.convoy-brief .convoy-transfer{font:normal 14px/1.26 var(--sans)}
+ .convoy-orders li{padding-left:0}
+ .convoy-orders li::before{display:none}
+ .convoy-orders li+li{margin-top:7px}
+ .convoy-orders strong{font-size:15px;margin-bottom:1px}
+ .convoy-brief .actions{padding-top:8px;gap:6px}
+ .convoy-brief .actions button{min-height:44px;padding:6px 10px}
+}
+@media(orientation:landscape) and (max-height:420px){
+ .panel:has(.panelmain>.convoy-brief){padding: max(5px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ .leftcard.sable-plan.convoy-brief{gap:7px 14px;padding:8px 12px}
+ .convoy-brief .actions{padding-top:6px}
+ .convoy-brief.sable-plan .convoy-chart svg{max-height:calc(100dvh - 198px)}
+}
+@media(max-width:700px){
+ .convoy-brief .actions .act,.convoy-brief .actions .smallBtn{font-size:13px;padding:6px}
+ .convoy-chart .eyebrow{font-size:9px;letter-spacing:.08em}
+ .convoy-chart h2{font-size:20px}
+ .convoy-chart p,.convoy-orders li,.convoy-brief .convoy-transfer{font-size:13px;line-height:1.17}
+ .convoy-orders strong{font-size:14px}
+ .convoy-orders li+li{margin-top:6px}
+ .convoy-brief.sable-plan .convoy-chart svg{max-height:calc(100dvh - 202px)}
+}
+@media(orientation:portrait) and (max-width:600px){
+ .leftcard.sable-plan.convoy-brief{grid-template-columns:minmax(0,1fr);max-height:none}
+ .convoy-brief .actions{flex-wrap:wrap}
+}
+
+/* Sable’s roster uses the filter row to show the current order while
+   keeping all three bridge keys and the Contacts return on the glass. */
+.console-returns [data-passage-order]{
+ display:flex;align-items:center;flex:3;min-width:0;padding-inline:7px;
+ color:#b8f1df;background:linear-gradient(90deg,#18473ea6,#12232320);
+ border-inline-start:3px solid #6ecca6;letter-spacing:0;
+}
+.console-returns [data-passage-order=urgent]{color:#ffdc9b;border-color:#ffbd70;background:#5734175c}
+.console-returns [data-passage-order]+button{min-width:6em}
+@media(max-height:540px){
+ #ui.flight .deck-radio:has(.deck-convoy[data-sable=true]:not([hidden])) .comms:not(.hidden){
+  font:17px/1.14 var(--sans);padding-block:2px;
+ }
+ .deck-radio:has(.deck-convoy[data-sable=true]) .comms .minilabel{display:inline;margin-right:6px}
+}

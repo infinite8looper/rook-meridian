@@ -93,6 +93,7 @@ function reliefTelemetry(){
  }
  if(passageWatch()){
   const lead=passageShip('lead'),wing=passageShip('wing');
+  if(lead&&m.passage.phase==='meet'&&surveyedBorder())return 'Alder <2.5 km · '+passageClock(m.passage)+' s left';
   if(lead)return 'Alder '+convoyHull(lead)+'% · Iona '+(wing?convoyHull(wing)+'%':'lost');
  }
  if(longMeasureWatch()){
@@ -840,7 +841,7 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  updateBridgeKeys(deck,bridges);
  if(wing!==deck.lastWing||deck.convoy.hidden===convoy){
   deck.convoy.hidden=!convoy;
-  if(convoy)deck.convoy.textContent=wing+' ›';
+  if(convoy){deck.convoy.textContent=wing+' ›';deck.convoy.dataset.sable=String(!!surveyedBorder())}
   if(wing&&!convoy)deck.receiverRoll.dataset.wing=wing;
   else delete deck.receiverRoll.dataset.wing;
   deck.lastWing=wing;

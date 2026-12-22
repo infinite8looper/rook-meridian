@@ -394,6 +394,39 @@ function copperTravelOrders(e){
  return [goal,control?.key==='course'?control.label+' or use Objective (N) → Dock (F3).':'Objective (N) → Dock (F3) at '+name+'.'];
 }
 
+// The last lane carries Rook from Kade’s outer hail to the landing ring
+// in about nine seconds. Record playback separately from the caption clock.
+function rememberCopperCall(s){
+ const key=s?.queue[0];
+ if(!key||radio?.copper!==key)return;
+ const voice=VoiceBank.key(radio.line,radio.speaker),time=AudioDeck.recordedTime?.(voice);
+ if(Number.isFinite(time))radio.copperVoiced=true;
+ if(radio.copperVoiced?time==null&&!AudioDeck.isSpeaking():radio.time<=0){
+  radio.time=0;delete s.recording;s.heard.push(s.queue.shift());
+  return true;
+ }
+ const rec=s.recording??={key};
+ rec.remaining=radio.time;
+ if(Number.isFinite(time)){rec.voice=voice;rec.time=time}
+}
+function playCopperCall(s){
+ const key=s.queue[0],rec=s.recording;
+ const [speaker,line]=copperRoadRadio[key];
+ say(line,speaker,2,rec);
+ radio.copper=key;
+ if(Number.isFinite(rec?.remaining))radio.time=clamp(rec.remaining,0,radio.time);
+ rememberCopperCall(s);
+}
+function resumeCopperCall(fromMenu=false){
+ const m=copperJourney()||p.copperWork,s=m?.copperComms,rec=s?.recording,key=s?.queue[0];
+ if(!key||m.witness?.started&&!step()?.willardMeeting)return;
+ if(fromMenu){
+  // The menu stops speech but keeps the caption. Don't replace a warning
+  // or replay a line already finished before the menu opened.
+  if(rec?.key===key&&radio?.copper===key&&rec.voice===VoiceBank.key(radio.line,radio.speaker)&&!AudioDeck.isSpeaking())
+   AudioDeck.speak(radio.line,radio.speaker,rec.time);
+ }else if(!radio?.time&&(rec?.key===key||key==='outer'||key==='inner'))copperComms(m);
+}
 function copperComms(m){
  const s=m.copperComms??={heard:[],queue:[]};
  const answer=m.copperOnContract?['move','docket','hold']:['move','apron','private'];
@@ -404,13 +437,16 @@ function copperComms(m){
  }
  const key=s.queue[0];if(!key)return;
  if(radio?.copper===key){
-  if(radio.time>0)return;
-  s.queue.shift();s.heard.push(key);save();return;
+  if(rememberCopperCall(s))save();
+  return;
  }
  if(radio?.time>0)return;
- const [speaker,line]=copperRoadRadio[key];say(line,speaker,2);radio.copper=key;
+ if(s.recording?.key!==key)delete s.recording;
+ playCopperCall(s);
 }
 function rememberCopperRide(){
+ if((mode==='flight'||mode==='approach')&&radio?.copper)
+  rememberCopperCall((copperJourney()||p.copperWork)?.copperComms);
  const m=copperJourney()||(surveyedBorder()?p.mission:null);if(!m||p.port)return;
  const t=transit,c=flight.localCourse,dest=c&&getE(c.destination);
  if(dest)m.copperCourse={system:p.system,name:dest.name,used:c.used.map(id=>escortLaneKey(getE(id))).filter(Boolean)};
@@ -422,6 +458,7 @@ function rememberCopperRide(){
  else delete m.copperRide;
 }
 function resumeCopperRide(){
+ resumeCopperCall();
  if(step()?.convoyStop&&p.mission.passage?.resumeDock){
   // enterFlight clears old requests after restorePaleTraffic has
   // reassigned the tickets. Rejoin before checking a nearby corridor.

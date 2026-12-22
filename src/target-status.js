@@ -308,6 +308,13 @@ function updateLiveReturns(host){
  const list=host.querySelector('.live-returns'),band=flight.sensorBand||'Important';
  const contact=target(),selected=contact?.id;
  if(band==='Convoy'){
+  const orders=host.querySelector('[data-passage-order]');
+  if(orders){
+   const s=passageState(),note=passageRosterStatus(s);
+   const urgency=s.outside||s.phase==='meet'&&passageClock(s)<=60?'urgent':'normal';
+   if(orders.dataset.passageOrder!==urgency)orders.dataset.passageOrder=urgency;
+   if(orders.textContent!==note)orders.textContent=note;
+  }
   const join=host.querySelector('[data-action="flightcmd:convoywing"]');
   const attached=contact&&flight.auto===contact.id&&flight.autoMode==='formation';
   const refusal=passageRefusal(contact);
@@ -353,7 +360,10 @@ function updateLiveReturns(host){
    scan.disabled=!eligible||!canScanShip(contact)||!inInspectionRange(contact);
   }
  }
- if(list.band===band&&list.selected===selected&&worldClock-list.lastUpdate<.4)return;
+ // At approach speed the carrier can cross the scan threshold between
+ // regular sensor sweeps. Keep its displayed range in step with the switch.
+ const refresh=band==='Convoy'&&passageWatch() ? .1 : .4;
+ if(list.band===band&&list.selected===selected&&worldClock-list.lastUpdate<refresh)return;
  list.lastUpdate=worldClock;list.band=band;list.selected=selected;
  for(const tab of host.querySelectorAll('[data-action^="liveband:"]'))tab.setAttribute('aria-pressed',String(tab.dataset.action==='liveband:'+band));
  if(band==='Loot'){

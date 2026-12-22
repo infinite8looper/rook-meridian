@@ -614,6 +614,7 @@ function renderWorld(camera,cinematic=false,foreground=null){
  if(cinematic&&camera.reception)return renderReception(renderer,camera);
  const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);
  else if(outerSphereActive())r.fog=outerSphereViewFog(camera.eye,r.fog);
+ else if(p.system==='California'&&p.copperSurvey)r.fog=copperSurfaceAir(camera.eye,r.fog);
  const flash=detonationLight(eventsFX,camera.eye);
  if(flash)camera={...camera,blastLight:flash};
  const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
@@ -1390,6 +1391,13 @@ function shipLockExtent(e,x,y,w,h,radius){
 // to that point would flip aft even though the ship is still moving in.
 function berthLatchReading(e){
  const s=flight.sequence;
+ if(s?.iceLift&&e===s.port){
+  if(s.kind==='dock'&&s.t>s.iceLift.ringTime+2.2){
+   const level=V.dot(V.sub(flight.pos,s.iceLift.origin),s.iceLift.frame.axis)-s.iceLift.deck;
+   return {closure:clamp(1-level/140,0,1),caption:level<.6?'PAD SECURE':'PAD  '+Math.ceil(level)+' m'};
+  }
+  if(s.kind==='launch'&&s.t<s.iceLift.seconds*.63)return {closure:s.t/(s.iceLift.seconds*.63),caption:'PAD LIFT'};
+ }
  if(s?.kind!=='dock'||!s.mooring||!s.berthRoute||e!==s.port)return null;
  const remaining=s.berthRoute.duration-s.t;
  if(remaining>0&&dist(flight.pos,s.berthRoute.frame.inside)>6)return null;

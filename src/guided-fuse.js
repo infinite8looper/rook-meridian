@@ -43,6 +43,7 @@ function visitGuidedFuseBody(e,mesh,sphere){
  else if(hasFixedBerth(e)){
   const berth=berthFrame(e);
   if(berth.planet)sphere(e.pos,berth.body);else berthBodyContact(e,mesh);
+  if(hasCopperWorks(e))mesh(Landmarks.copperWorks(),copperWorksOrigin(e,berth),berth.basis,1);
   if(e.planetRing)planetRingParts(e,berth,(key,build,pos,basis,scale)=>mesh(build(),pos,basis,scale));
   else if(berth.mesh)mesh(berth.mesh(),berth.mouth,berth.basis,berth.scale);
   if(hasShutters(e))shutterContact(e,berth,mesh);

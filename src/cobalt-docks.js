@@ -133,7 +133,7 @@ function savedLanternApproach(port,sequence){
 function saveCobaltClearance(){
  const port=flight.sequence?.port||getE(flight.portRequest?.port??flight.auto);
  const lantern=savedLanternApproach(port,flight.sequence);
- if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry&&!port?.newgatePrison&&!guildMoor(port)&&!lantern){delete p.cobaltClearance;return}
+ if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry&&!port?.newgatePrison&&!guildMoor(port)&&!lantern&&!flight.sequence?.iceLift){delete p.cobaltClearance;return}
  const s=flight.sequence?.port===port?flight.sequence:null,r=flight.portRequest?.port===port.id?flight.portRequest:null;
  if(!s&&!r&&(port.newgatePrison||!(flight.auto===port.id&&flight.autoMode==='dock'))){delete p.cobaltClearance;return}
  const record={system:p.system,portName:port.name,bay:port.planetRing?planetRingSlot(port):isFragmentDock(port)?cobaltBaySlot(flight,port):undefined,kind:s?.kind||r?.kind||'dock',pos:flight.pos.slice(),vel:flight.vel.slice(),
@@ -143,6 +143,7 @@ function saveCobaltClearance(){
  }
  if(s){
   const {port,done,berthRoute,...sequence}=s;
+  if(s.iceLift)sequence.iceLift={...s.iceLift,frame:undefined};
   record.sequence={...sequence,berthRoute:berthRoute?{...berthRoute,frame:undefined}:undefined};
  }
  p.cobaltClearance=record;
@@ -150,7 +151,7 @@ function saveCobaltClearance(){
 function resumeCobaltClearance(){
  const r=p.cobaltClearance,port=r&&(!r.system||r.system===p.system)&&(laneRoutePort(r.portName||'Nome Base')||world.find(e=>guildMoor(e)&&e.name===r.portName));
  const lantern=savedLanternApproach(port,r?.sequence);
- if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry&&!port?.newgatePrison&&!guildMoor(port)&&!lantern)return false;
+ if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry&&!port?.newgatePrison&&!guildMoor(port)&&!lantern&&!(r?.sequence?.iceLift&&port&&hasCopperWorks(port)))return false;
  if(port.planetRing)p.planetRingBay=r.bay===1?1:0;
  if(isFragmentDock(port))p.cobaltBay=r.bay;
  if((port.recoveryFerry||port.newgatePrison||lantern)&&r.shutter)port.shutterCycle={from:r.shutter.from,start:worldClock+r.shutter.start,until:worldClock+r.shutter.until};
@@ -159,6 +160,10 @@ function resumeCobaltClearance(){
  if(r.sequence){
   const s=r.sequence,berthRoute=s.berthRoute?{...s.berthRoute,frame:berthFrame(port)}:undefined;
   flight.sequence={...s,berthRoute,port,done:r.kind==='dock'?()=>dockAt(port):finishLaunch};
+  if(s.iceLift){
+   flight.sequence.iceLift={...s.iceLift,frame:berthFrame(port)};
+   approachPose(flight.sequence,s.t/s.duration);
+  }
   mode='approach';page='';focusId=port.id;
   if(s.kind==='launch'&&s.surfaceAge==null){
    // Older saves may be partway through a reverse departure.

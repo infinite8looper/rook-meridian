@@ -101,11 +101,15 @@ function contactFix(e){return e.cedarRetreat?cedarLock(e):e.landingRing||e.pos}
 // Keep the survey, discovery and traffic coordinates fixed. Only the pilot's
 // sight follows a docking assignment, including a bay allocated by traffic.
 function pilotSightFix(e){
- if(e.kind!=='station')return contactFix(e);
+ if(e.kind!=='station'&&!(flight.sequence?.iceLift&&flight.sequence.port===e))return contactFix(e);
  const s=flight.sequence;
  if(s?.kind==='dock'&&s.port.id===e.id&&s.berthRoute){
   // Lead the sight smoothly down the lock before the mouth passes the eye.
   const {mouth,inside}=s.berthRoute.frame;
+  if(s.iceLift){
+   const pad=mountToWorld([copperPadX,0,5.56],s.iceLift.origin,s.iceLift.frame.basis,1);
+   return V.mix(mouth,pad,smoothStep(clamp((s.t/s.iceLift.ringTime-.33)/.39,0,1)));
+  }
   const t=smoothStep(clamp(1-dist(flight.pos,inside)/Math.max(1,3*dist(mouth,inside)),0,1));
   return V.add(mouth,V.mul(V.sub(inside,mouth),t));
  }
@@ -238,6 +242,7 @@ function renderBerth(port,r,t){
  if(port.digBerth&&p.digRingLost)return;
  if(dist(r.cam.eye,b.mouth)>6500)return;
  const cut=ferryCloakPlane(port);if(cut?.fraction===1)return;
+ if(hasCopperWorks(port))drawCopperWorks(port,b,r,t);
  const collar=b.mesh===Landmarks.landingRing;
  if(collar&&dist(r.cam.eye,b.mouth)>1450)r.mesh('landing-ring-far',Landmarks.landingRingFar,b.mouth,b.scale,b.basis,9,'#ffffff');
  else if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
@@ -391,6 +396,11 @@ function berthSurface(port,from,axis,limit=Infinity){
    solid={distance:bound,normal:V.unit(V.sub(point,port.pos))};
   }else solid=berthBodyContact(port,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,limit));
  }
+ if(hasCopperWorks(port)){
+  const center=copperWorksOrigin(port,b),reach=solid?.distance??limit;
+  const near=raySphere(from,axis,center,490);
+  if(near!=null&&near<=reach)solid=orientedMeshContact(Landmarks.copperWorks(),center,b.basis,1,from,axis,reach)||solid;
+ }
  const casing=berthHardwareContact(port,b,from,axis,solid?.distance??limit)||solid;
  if(port.planetRing||!hasShutters(port))return casing;
  const distance=casing?.distance??limit,entry=raySphere(from,axis,b.mouth,(usesInsetShutter(port)?.48:port.prisonWard?36:port.recoveryFerry||hasSideReceivingLock(port)?28:22)*b.scale);
@@ -413,6 +423,13 @@ function berthPilotContact(port,from,to,travel,sweep,includeHoists=true,holdDoor
  const solid=b.planet?sweep.sphere(port.pos,b.body):berthBodyContact(port,against,includeHoists);
  const hardware=port.planetRing&&dist(from,b.ringCenter)<b.bound+travel+pilotModelRadius()?planetRingSurface(port,b,against):b.mesh?against(b.mesh(),b.mouth,b.basis,b.scale):null;
  let first=hardware&&(!solid||hardware.distance<solid.distance)?hardware:solid;
+ if(hasCopperWorks(port)){
+  const center=copperWorksOrigin(port,b);
+  if(dist(from,center)<500+travel+pilotModelRadius()){
+   const surface=against(Landmarks.copperWorks(),center,b.basis,1);
+   if(surface&&(!first||surface.distance<first.distance))first=surface;
+  }
+ }
  if(hasShutters(port)&&dist(from,b.mouth)<travel+25+(usesInsetShutter(port)?.48:port.prisonWard?36:port.recoveryFerry||hasSideReceivingLock(port)?28:22)*b.scale){
   const shutters=shutterContact(port,b,against);
   if(shutters&&(!first||shutters.distance<first.distance))first=shutters;

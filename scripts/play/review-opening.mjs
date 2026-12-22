@@ -66,8 +66,16 @@ async function captureCopper(){
     if(witnessState().heard===6&&witnessState().link?.seal&&!witnessState().link.filed)doAction('rell:file');
     updateFlight(.05);
    }
-   if(!p.rellReceipt)throw Error('Rell did not receive the witnessed permit');
-   dockAt(obj());stationPage('concourse')`);
+   if(!p.rellReceipt)throw Error('Rell did not receive the witnessed permit');`);
+ await capture(sunward,'copperinbound','Copper Reach · Northern ice works','Resume, plot a course to Copper Reach, then choose Dock when the lane ends. Listen for Kade and look for the canteen.',"p.rellReceipt?.seal&&step()?.willardMeeting==='moon'&&copperHelmControl()?.key==='course'",['pause']);
+ const final=rehearsal();
+ final(`const arrivalPilot=${sunward('JSON.stringify(p)')};
+  localStorage.setItem(slotKey('classic'),JSON.stringify(arrivalPilot));doAction('slot:classic');
+  doAction(copperHelmControl().action);
+  for(let tick=0;tick<2400&&!copperHelmControl();tick++)updateFlight(.05);
+  if(copperHelmControl()?.key!=='F3')throw Error('Missing landing clearance');`);
+ await capture(final,'iceworks','Copper Reach · Landing ring','Resume and choose Dock at Copper Reach. Watch the heat exchangers and look for the canteen on arrival.',"copperHelmControl()?.key==='F3'&&p.rellReceipt?.seal",['pause']);
+ sunward("dockAt(obj());stationPage('concourse')");
  await capture(sunward,'copperbrief','Copper Reach · The witness account','Find Kade in the canteen. Check the account of the lighter and try postponing the escort.',"atWillardMeeting()&&step().willardMeeting==='moon'&&p.rellReceipt?.seal");
  sunward(`stationPage('bar');warningAction('open');
    for(let i=0;i<22&&p.mission.canteenPhase!=='offer';i++)warningAction('next');
