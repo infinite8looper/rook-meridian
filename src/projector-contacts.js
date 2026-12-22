@@ -242,6 +242,10 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   const joined=e.digQuarter!=null&&!fracturedDigCollar(e);
   if(joined&&printed?.has(e.id))collarPrinted=true;
   if(!anchors.length||printed?.has(e.id))continue;
+  // Keep the physical wire for every obstruction. Only name the active
+  // and preview gates or a pilot's explicit lock. The neighboring circuit
+  // also crosses the scope on the back turn and during the ore flight.
+  if(timing&&!primary&&frame==='idle')continue;
   // A resolved fragment can slip from the glass onto a pillar or the
   // console. Keep the same range cue there, after navigational contacts.
   if(e.kind==='rock'&&!primary){
