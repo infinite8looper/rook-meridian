@@ -468,7 +468,7 @@ async function capture(name,url,take){
   const selector=scenes[name].clip;
   const clip=selector&&await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:Math.floor(r.left)-14,y:Math.floor(r.top)-12,width:Math.ceil(r.width)+28,height:Math.ceil(r.height)+24,scale:1}})()`);
   const stillFormat=scenes[name].losslessStill?{format:'png'}:{format:'webp',quality:90};
-  const shot=await send('Page.captureScreenshot',{...stillFormat,...(clip?{clip}:{})});
+  const shot=await send('Page.captureScreenshot',{...stillFormat,...(clip?{clip}:{})},'still readback');
   const pixels=Buffer.from(shot.data,'base64');
   const framePath=path.join(drafts,previewFilename(name));await writeFile(framePath,pixels);
   const sample=execFileSync('ffmpeg',['-nostdin','-loglevel','error','-threads','1','-i',framePath,'-vf','scale=32:20','-frames:v','1','-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:15000});
