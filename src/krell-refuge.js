@@ -396,7 +396,10 @@ function showKrellRoom(visit=false){
  // Kade and Quill are still at the counter through the offer, including
  // when Rook returns from errands. Cut to Tobin only when Rook turns to him.
  const reunion=room==='farewell'&&['decide','address','offer'].includes(key);
- const shot=reunion?{...d,art:'quill-reunion',title:'Krell’s address'}:d;
+ // Keep the landing guard in frame until Krell reaches the line. The
+ // saved dialogue key determines which side of the handoff we resume.
+ const guard=room==='refuge'&&['mask','halt','stand'].includes(key);
+ const shot=reunion?{...d,art:'quill-reunion',title:'Krell’s address'}:guard?{...d,art:'krell-guard'}:d;
  showPortDialogue(visit?'krellVisit':'krell',shot,[actor,line],buttons,0,caption,null,room==='farewell'?krellFarewellBrief(true):room==='relay'?krellRelayBrief(true):['refuge','archive'].includes(room)?verdantBrief(room,true):'');
 }
 // Arrival can interrupt the last calls on approach. Play them in order
@@ -410,7 +413,12 @@ function showPortDialogue(tab,d,[actor,line],buttons,offset=0,caption=actor,insp
  $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=tab;setStoryBackdrop(d.art);frameStorySpeaker(d.art,actor);
  const cedar=d.art==='cedar-receiving-corridor';
  const roomImage=cedar?'<img class="cedar-room-frame" src="'+Art.url('art/'+d.art+'.webp')+'" alt="Onda and Rook stand beside the tagged valve in the Cedar receiving corridor.">':'';
- ui.className=d.art==='juniper-radio'?'hearth-meeting story-illustration juniper-counter':d.art==='quill-reunion'||d.art==='tobin-workshop'?'hearth-meeting story-illustration':d.paper?'hearth-meeting address-reading':cedar?'hearth-meeting cedar-corridor':inspection?'hearth-meeting golden-inspection':'hearth-meeting';ui.innerHTML='<header class="hearth-top'+(note?' hearth-brief':'')+'"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1>'+(note?'<p>'+esc(note)+'</p>':'')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+roomImage+(d.paper||'')+(inspection?modelViewerControls(inspection.label):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(caption)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ const layout=d.art==='juniper-radio'?'story-illustration juniper-counter':
+  ['krell-guard','krell-hangar','krell-chart-room'].includes(d.art)?'story-illustration verdant-room':
+  d.art==='quill-reunion'||d.art==='tobin-workshop'?'story-illustration':
+  d.paper?'address-reading':cedar?'cedar-corridor':inspection?'golden-inspection':'';
+ ui.className=layout?'hearth-meeting '+layout:'hearth-meeting';
+ ui.innerHTML='<header class="hearth-top'+(note?' hearth-brief':'')+'"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1>'+(note?'<p>'+esc(note)+'</p>':'')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+roomImage+(d.paper||'')+(inspection?modelViewerControls(inspection.label):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(caption)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  if(inspection)frameFieldObject(inspection.entry,inspection.heading,1);
  ensurePadFocus();if(offset!==null)AudioDeck.speak(line,actor,offset);save();
 }
@@ -850,7 +858,7 @@ function updateKrellFlight(dt){
 }
 function shearCameraActive(){
  const s=p?.mission?.expeditionState;
- return !!(s?.leg==='fleetRun'&&s.phase==='fleet'&&(s.fieldDeparture?(!s.fieldDeparture.battle||s.age<s.fieldDeparture.battleAt+1.9):s.age<9)&&!s.manualCamera&&p.mission.system===p.system&&expeditionShip('sundial'));
+ return !!(s?.leg==='fleetRun'&&s.phase==='fleet'&&(s.fieldDeparture?!s.fieldDeparture.battle:s.age<9)&&!s.manualCamera&&p.mission.system===p.system&&expeditionShip('sundial'));
 }
 function shearCamera(chase){
  const s=expeditionState(),flag=expeditionShip('sundial'),t=clamp(s.age/9,0,1);
@@ -1010,7 +1018,7 @@ function krellFlightGuide(){
   if(!v.marked)return order('Stay with Shear One.','Wait for his bearing through the belt.');
   if(v.waiting)return order('Berth queued at Verdant Gate.',v.landing?'The Long Measure is going in first.':'Hold for the landing watch.');
   if(auto==='dock')return order('Approaching Verdant Gate.',v.hailed?'Stand by while Shear calls the landing watch.':'Stay with the transports through the three lookouts.');
-  return order('Escort the scientists to Verdant Gate.','Objective (N) → Dock (F3) at the station inside the rock.','F3','Dock at Verdant Gate');
+  return order('Escort Quill and Senet.','N → Dock (F3) inside the rock.','F3','Dock at Verdant Gate');
  }
  if(field&&phase!=='start')return fieldOrders(s,e,auto,order);
  if(field){

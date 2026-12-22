@@ -2585,7 +2585,30 @@ class SpaceRenderer{
       float clear=smoothstep(.265,.318,rail.y);
       linear=linear*vec3(.86,.92,.96)+vec3(.98,.48,.135)*clear*console*(.08+.87*keys);
      }
-     if(mode==0&&abs(em+1.25)<.01){
+     if(mode==0&&abs(em+1.375)<.01){
+      // Sundial's frosted observation deck. Reproject the bulkheads,
+      // ceiling lamps and safety rail at separate depths behind the glass.
+      vec3 ray=(view*orient)/max(nv,.25);
+      vec3 wall=loc-.075*ray;
+      float along=(wall.z+2.355)/.12;
+      float u=fract(along),y=(wall.y-.0035)/.113;
+      float bank=fract(along*.25);
+      float recess=smoothstep(.05,.095,bank)*(1.-smoothstep(.86,.94,bank));
+      float door=1.-smoothstep(.185,.207,abs(u-.5));
+      float frame=1.-smoothstep(.014,.038,abs(abs(u-.5)-.224));
+      float wash=.27+.46*recess+.16*door-.16*frame;
+      wash*=.38+.68*smoothstep(-.12,.8,y);
+      float light=1.-smoothstep(.012,.048,abs(y-.814));
+      float spots=smoothstep(.08,.17,u)*(1.-smoothstep(.83,.92,u));
+      vec3 room=pow(col,vec3(2.2))*(wash+1.4*light*spots);
+      room+=vec3(.67,.33,.13)*spots*light;
+      float rail=1.-smoothstep(.001,.002,abs(loc.y-.014*ray.y-.033));
+      float sidePost=1.-smoothstep(.01,.026,abs(fract((loc.z-.014*ray.z)/.088)-.5));
+      room*=1.-.78*max(rail,sidePost*step(loc.y-.014*ray.y,.033));
+      float fade=smoothstep(1.2,5.,length(fromEye)/scale.x);
+      linear=.085*linear+mix(room,1.09*pow(col,vec3(2.2)),fade);
+    }
+    if(mode==0&&abs(em+1.25)<.01){
       // The pressure carrier's repeater panels and rail are behind the
       // glazing. Project both depths in ship space, across adjacent panes.
       vec3 ray=view*orient;

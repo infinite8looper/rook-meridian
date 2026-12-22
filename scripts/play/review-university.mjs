@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -145,6 +145,18 @@ try{
   await add(ice,'juniper-approach','relayRun-start-orders-F3','Juniper approach','Request docking. Watch the transports and the queue outside the relay.',(p,m)=>!p.port&&p.system==='Tau-29'&&m.step===3,null,6);
   await add(ice,'receiving','hail-hollowFirst','Juniper receiving gallery','Look for the two water tanks and the gallery lights while Quill goes in first.',(p,m)=>!p.port&&p.system==='Tau-29'&&m.step===3&&m.expeditionState?.hollowFlight?.waiting,null,6);
   await add(ice,'juniper-relay','arrival','The relay counter','Find Anja on the concourse. Check the record left at the counter.',(p,m)=>p.port==='Shinkaku Station'&&m.step===4,null,6);
+ }
+ if(dial){
+  const atFleet=(p,m)=>!p.port&&p.system==='Tau-29'&&m.step===5&&m.expeditionState?.phase==='fleet';
+  await add(dial,'sundial','fieldShadow','The Sundial','Listen to Quill as the ship comes into view. Watch for movement behind the windows.',(p,m)=>!p.port&&m.step===5&&m.expeditionState?.phase==='start',null,6);
+  await add(dial,'shear','fleet23','Shear flight','Watch the four boats take up their attack positions.',atFleet,null,6);
+  await add(dial,'salvo','fleet65','The torpedo run','Follow the round from Shear Two’s rail to the damage above the gallery.',(p,m)=>atFleet(p,m)&&!m.expeditionState.fieldDeparture.firing,null,6);
+  await add(dial,'sundial-fight','battle','Protect the transports','Take the controls. Track the next hostile from Orders and cover both transports.',(p,m)=>atFleet(p,m)&&m.expeditionState.fieldDeparture.battle,null,6);
+ }
+ if(refuge){
+  await add(refuge,'drift-jump','fleetRun-open-orders-F3','Through the oxygen ice','Queue the jump from Orders. Wait for both scientists and for clearance from Shear.',(p,m)=>!p.port&&m.step===5&&m.expeditionState?.phase==='open',null,6);
+  await add(refuge,'verdant-approach','refugeRun-start-orders-F3','Verdant Gate approach','Request docking and follow the clearance into Verdant Gate.',(p,m)=>!p.port&&p.system==='Tau-23'&&m.step===6,null,6);
+  await add(refuge,'refuge','arrival','Behind the yellow line','Listen to Kade on the landing deck. Continue to the chart room.',(p,m)=>p.port==='Cali Base'&&m.step===7,'dock:krell',6);
  }
  await reviewStarts(resolve(site),starts);
 }finally{

@@ -94,3 +94,22 @@ test('the helm holds off a buried seat and rejoins when the leader moves on',()=
  run('for(let n=0;n<350;n++)watch(Math.min(400,n*2),n<200?40:0)');
  assert.ok(run('gap>pilotModelRadius()&&flight.lastHit<0&&flight.auto===leader.id&&dist(flight.pos,[0,0,400])<1'));
 });
+
+test('the helm clears a corner of the docking hood that slips between the five sight lines',()=>{
+ const run=space();
+ run(`const port=add('station','Cove',[0,0,0],{r:68,scale:55,yaw:0,pitch:0,roll:0}),b=berthFrame(port);
+ const fix=add('waypoint','Beacon',[0,0,0],{r:6});
+ Object.assign(flight,{yaw:Math.PI/2,direction:V.basis(Math.PI/2,0,0)});
+ function cross(y,z){
+  flight.pos=[-64,y,b.mouth[2]-z];fix.pos=[480,y,b.mouth[2]-z];
+  const straight=fittedPilotSweep(flight.pos,fix.pos,{...flight,pos:fix.pos});
+  const contact=straight.mesh(b.mesh(),b.mouth,b.basis,b.scale);
+  return [!!contact,!!autopilotObstacle(fix,flight)].join(',');
+ }`);
+ assert.equal(run('cross(22,22)'),'false,false');
+ for(const [y,z] of [[12.5,8.5],[13,8.5],[13.5,8.5],[13,9]])
+  assert.equal(run(`cross(${y},${z})`),'true,true');
+ run(`maneuver('goto',fix);
+ for(let n=0;n<650&&flight.auto;n++)tick();`);
+ assert.ok(run('flight.lastHit<0&&!flight.auto&&dist(flight.pos,fix.pos)<85'));
+});

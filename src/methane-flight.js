@@ -21,7 +21,7 @@ function buildSundialScreen(s){
  hull('sundial','IDS Sundial','flag',0,formation(sundialPosition),[0,0,0]);
  const flagship=expeditionShip('sundial');
  if(flagship)for(const shot of Object.values(s.salvo||{})){
-  shot.plate??=sundialScar(flagship,shot);
+  if(!shot.plate?.gallery)shot.plate=sundialScar(flagship,shot);
   if(shot.hit)shot.struckAt??=s.fieldDeparture.hitAt??s.age;
  }
  for(const group of sundialGroups){
@@ -111,11 +111,21 @@ function buildFieldShear(s){
 }
 function shearRack(e){return portableRackFrame(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true,.69,{kind:'torpedo'},.52)}
 function shearImpactPoint(flag,slot){return mountToWorld([-.79,.18,.88-slot*.36],flag.pos,V.basis(flag.yaw,flag.pitch,flag.roll),flag.scale)}
+// Two and Three call their own releases. Give each round the flight
+// time to arrive in the same broadside as the captain's warning ends.
+// The timestamps live in the flight record so a reload keeps cadence.
+const shearRelease=[2.55,.86,1.03,3.75],shearArrival=[1.18,0,.65,1.8];
+function shearReleaseReady(s,i){
+ const r=s.fieldDeparture;
+ if(!r.leadRail)return s.age-r.interceptAt>=1.4*i; // existing flights already under way
+ if(i!==1&&r.secondCallAt==null)return false;
+ return s.age-(i===1?r.interceptAt:r.secondCallAt)>=shearRelease[i];
+}
 function fieldSalvo(s,dt){
  const r=s.fieldDeparture,flag=expeditionShip('sundial');s.salvo??={};
  if(r.firing&&flag)for(let i=0;i<4;i++){
   const key='shear'+i,boat=expeditionShip(key);
-  if(!boat||s.salvo[key]||s.age-r.interceptAt<1.4*i||dist(boat.pos,flag.pos)>1600)continue;
+  if(!boat||s.salvo[key]||!shearReleaseReady(s,i)||dist(boat.pos,flag.pos)>1600)continue;
   const aim=shearImpactPoint(flag,i);
   const rack=shearRack(boat),from=rack.pos;
   const axis=rack.basis[2];
@@ -123,7 +133,9 @@ function fieldSalvo(s,dt){
   const hit=orientedMeshContact(vesselHullMesh(flag),flag.pos,V.basis(flag.yaw,flag.pitch,flag.roll),flag.scale,from,axis,2000);
   if(!hit)continue;
   const to=V.add(from,V.mul(axis,hit.distance));
-  s.salvo[key]={from,to,t:0,bodyScale:.52,duration:Math.max(1.5,hit.distance/205)};
+  const countdown=fieldClipSeconds.shearTwo+fieldClipSeconds.shearThree+fieldClipSeconds.fleetMiss;
+  const timeToHit=r.leadRail?r.interceptAt+countdown+shearArrival[i]-s.age:0;
+  s.salvo[key]={from,to,t:0,bodyScale:.52,duration:Math.max(1.5,hit.distance/205,timeToHit)};
   s.salvo[key].plate=sundialScar(flag,s.salvo[key],hit.normal);
   soundAt('missile',from,{kind:'torpedo'});
  }
@@ -134,13 +146,30 @@ function fieldSalvo(s,dt){
  }
 }
 function sundialScar(flag,shot,normal){
- const b=V.basis(flag.yaw,flag.pitch,flag.roll),delta=V.sub(shot.to,flag.pos);
- // Older flight records have the exact endpoints but no surface normal.
+ const b=V.basis(flag.yaw,flag.pitch,flag.roll);
+ // Older records describe the shallower hull. Intersect the original
+ // firing line with the rebuilt plate without replaying damage or
+ // restarting the missile's clock.
  if(!normal){
   const path=V.unit(V.sub(shot.to,shot.from));
-  normal=orientedMeshContact(Landmarks.sundial(),flag.pos,b,flag.scale,shot.from,path)?.normal||V.mul(path,-1);
+  const hit=orientedMeshContact(Landmarks.sundial(),flag.pos,b,flag.scale,shot.from,path);
+  if(hit){
+   shot.to=V.add(shot.from,V.mul(path,hit.distance));
+   normal=hit.normal;
+  }else normal=V.mul(path,-1);
  }
- return {at:b.map(axis=>V.dot(axis,delta)/flag.scale),normal:b.map(axis=>V.dot(axis,normal))};
+ const offset=V.sub(shot.to,flag.pos);
+ return {gallery:true,at:b.map(axis=>V.dot(axis,offset)/flag.scale),normal:b.map(axis=>V.dot(axis,normal))};
+}
+function drawSundialLights(s,flag,r,b,range){
+ if(range>2300)return;
+ const local=point=>mountToWorld(point,flag.pos,b,flag.scale);
+ for(const x of [-.69,.69])r.glow(local([x,-.08,-3.58]),'#ff9c43',flag.scale*.42);
+ if(!s||range>250||s.fieldDeparture?.hitAt!=null)return;
+ // Sweep across the actual panes behind the mullions. A deck is
+ // thirty metres per local unit, so this is a 1.45 m/s walk.
+ const z=-1.09+.048*(s.age-6);
+ if(z<.46)r.mesh('sundial-watch',Landmarks.sundialShadow,local([-1.509,.011+.001*Math.sin(11*s.age),z]),flag.scale,b);
 }
 function drawSundialScars(s,flag,r,b,range){
  if(!s?.salvo||s.fieldDeparture?.hitAt==null||range>2600)return;
@@ -194,7 +223,20 @@ function fieldOrders(s,e,auto,order){
   if(transit?.hole)return order('Crossing to Drift-23.','Shear One will meet you on the far side.');
   if(r.waiting&&inInteractionRange(e,flight.pos))return order('Jump queued at Drift-23.',r.jumpCleared?'Wait for both science boats to catch up.':'Wait for Shear to clear the crossing.');
   if(auto==='dock')return order('Approaching the Drift-23 hole.',r.jumpCleared?'Shear cleared the crossing. Stay with the science boats.':'The jump will wait for Shear’s signal.');
-  return order(r.jumpCleared?'Take the Drift-23 hole.':'Follow Shear to the Drift-23 hole.','Objective (N) → Dock (F3). '+(r.jumpCleared?'Shear cleared the crossing.':'The jump waits for clearance.'),'F3',r.jumpCleared?'Take jump hole':'Queue jump');
+  return order(r.jumpCleared?'Enter Drift-23.':'Follow Shear to Drift-23.','N → Dock (F3). '+(r.jumpCleared?'Cleared by Shear.':'Await clearance.'),'F3',r.jumpCleared?'Take jump hole':'Queue jump');
+ }
+}
+// The break releases combat before the pilots finish calling their targets.
+// Check the queue again after a restore. Let a call already on air finish,
+// and keep the capital ships' evacuation calls, which follow their loss.
+const fieldAttackCalls={fleetRails:'cruiser',armor:'kade',shearFree:'shear1',shearHigh:'shear2'};
+function trimFieldAttackCalls(s,r){
+ for(let i=r.calls.length-1;i>=0;i--){
+  const key=r.calls[i],role=fieldAttackCalls[key];
+  if(!role||!r.victory&&!s.lost.includes(role))continue;
+  if(radio?.orderBook===r&&radio.flightOrder===key)continue;
+  if(r.orderRecording?.key===key)delete r.orderRecording;
+  r.calls.splice(i,1);
  }
 }
 function fieldFight(s,dt){
@@ -205,7 +247,10 @@ function fieldFight(s,dt){
    r.shear=true;r.shearAt=s.age;buildFieldShear(s);
    queueFlightOrders(r,p.krellWire==='ink'?'shearDial':'shearCall','shearKnow','shearLow','fleetTurn','fleetGlass','shearPicket','shearArmed','shearTwo','shearThree','fleetMiss','fleetVents');save();
   }
-  if(!r.firing&&r.heard.includes('shearPicket')){r.firing=true;r.interceptAt=s.age;save()}
+  if(!r.firing&&r.heard.includes('shearArmed')){
+   r.firing=true;r.leadRail='shear1';r.interceptAt=s.age;save();
+  }
+  if(r.leadRail&&r.secondCallAt==null&&r.heard.includes('shearTwo'))r.secondCallAt=s.age;
   if(r.firing)fieldSalvo(s,dt);
   if(!r.running&&r.heard.includes('shearBreach')){r.running=true;save()}
   if(!r.battle&&r.heard.includes('shearBreak')){
@@ -220,6 +265,7 @@ function fieldFight(s,dt){
     if(!r.victory){r.victory=true;repairKrellConvoy();queueFlightOrders(r,'fieldSafe','meet');save()}
     if(r.heard.includes('meet'))krellPhase('rally');
    }
+   if(r.calls.length)trimFieldAttackCalls(s,r);
   }
  }else if(s.phase==='rally'){
   const quill=expeditionShip('quill'),leader=expeditionShip('shear0');
@@ -269,7 +315,11 @@ function moveFieldShip(e,s,dt){
   const side=e.passSlot%2?-1:1,slot=[side*(780+e.passSlot*40),160+e.passSlot*23,-430+e.passSlot*50];
   const station=V.add(flag.pos,slot);
   if(s.salvo?.[role]){
-   const away=V.add(station,[side*780,420,280]);steerPatrol(e,away,190,dt);
+   const away=V.add(station,[side*780,420,280]);
+   // Accelerate out of the stationary firing position on the saved
+   // release clock, including when Continue starts halfway into the turn.
+   const thrust=smoothStep(clamp(s.salvo[role].t/1.6,0,1));
+   steerPatrol(e,away,190*thrust,dt);
   }else if(dist(e.pos,station)>8)steerPatrol(e,station,235,dt);
   else{
    const dir=V.unit(V.sub(shearImpactPoint(flag,e.passSlot),shearRack(e).pos)),blend=1-Math.exp(-dt*2.3);
@@ -317,32 +367,55 @@ function drawCloakBand(e,r,b,hull,cut,cloak,edge,highlight){
   if(i%4===0)r.glow(a,edge,e.scale*(.045+.11*strength));
  }
 }
+function sundialRailView(track,round,axis,side,u=0,brake=0){
+ // Start below the rail, outside the bomber's turn as it peels away.
+ const ray=lookAt(track,V.add(track,axis)).basis,clear=smoothStep(clamp(u/.22,0,1));
+ const offset=V.mix([side*4,-7.2,-15],[side*(6+1.6*Math.sin(u*Math.PI)),5*u-3,-10],clear);
+ const eye=mountToWorld(offset,track,ray,1);
+ const aim=V.add(round,V.mul(ray[2],(7-3*clear)*(1-brake)));
+ return lookAt(eye,aim,.92);
+}
+function sundialRoundCamera(s,shot,flag,axes){
+ // Follow the release ray, never the banking bomber. Ease off in the
+ // last few metres so the round runs ahead and the lens stops outside.
+ const u=clamp(shot.t/shot.duration,0,1),brake=clamp((u-.96)/.04,0,1);
+ const axis=V.unit(V.sub(shot.to,shot.from)),side=Math.sign(shot.plate.at[0])||1;
+ const round=V.mix(shot.from,shot.to,u),track=V.mix(shot.from,shot.to,u-.02*brake*brake);
+ const view=sundialRailView(track,round,axis,side,u,brake);
+ if(!shot.hit)return view;
+ // Both sides take hits. Follow the actual leading wound even on a
+ // restored flight where Shear One, rather than Two, launched first.
+ const elapsed=Math.max(0,s.age-(shot.struckAt??s.fieldDeparture.hitAt??s.age));
+ const pull=smoothStep(clamp(elapsed/6,0,1)),drift=1-Math.exp(-elapsed/22);
+ const wound=mountToWorld(shot.plate.at,flag.pos,axes,flag.scale);
+ const wide=mountToWorld([side*(4.7+1.85*drift),1.7+drift,-2.3+5*drift],flag.pos,axes,flag.scale);
+ return lookAt(V.mix(view.eye,wide,pull),wound,.92);
+}
 function sundialCamera(s,chase){
  const r=s.fieldDeparture,flag=expeditionShip('sundial');if(!flag)return chase;
- const axis=V.basis(flag.yaw,flag.pitch,flag.roll);
- const wake=mountToWorld([-6.5,1.75,3.8],flag.pos,axis,flag.scale),stern=mountToWorld([-5.6,2.25,-2.4],flag.pos,axis,flag.scale);
- const towards=V.mix(wake,stern,smoothStep(clamp(s.age/24,0,1)));
- let cut=lookAt(towards,flag.pos,.91);
- const leader=expeditionShip('shear0');
- if(r.shear&&leader){
-  const b=V.basis(leader.yaw,leader.pitch,leader.roll),eye=mountToWorld([-42,17,-55],leader.pos,b,1);
-  cut=blendCamera(cut,lookAt(eye,V.add(leader.pos,V.mul(b[2],78)),1),smoothStep(clamp((s.age-r.shearAt)/3.2,0,1)));
+ const axes=V.basis(flag.yaw,flag.pitch,flag.roll),local=point=>mountToWorld(point,flag.pos,axes,flag.scale);
+ // Cut on the radio cues. Interpolating these eyes would cross kilometres
+ // of empty space and put both subjects behind the camera mid-transition.
+ const shot=s.salvo?.[r.leadRail||'shear0'];
+ if(shot)return sundialRoundCamera(s,shot,flag,axes);
+ const escort=r.shear&&expeditionShip(r.leadRail||(r.firing?'shear0':'shear1'));
+ if(escort){
+  // Keep the flagship in the background while the wing turns onto its
+  // attack heading. Move down from the canopy to the loaded rail.
+  const age=s.age-r.shearAt,t=1-Math.exp(-age/24),basis=lookAt(escort.pos,flag.pos).basis;
+  const eye=mountToWorld([-19+10*t,10-16*t,-32+19*t],escort.pos,basis,1);
+  const approach=lookAt(eye,V.add(escort.pos,V.mul(basis[2],16-9*t)),.92);
+  if(age<=28)return approach;
+  const rack=shearRack(escort),side=escort.expeditionRole==='shear0'?1:-1;
+  return blendCamera(approach,sundialRailView(rack.pos,rack.pos,rack.basis[2],side),smoothStep(clamp((age-28)/13,0,1)));
  }
- const torpedo=s.salvo?.shear0;
- if(torpedo){
-  const path=V.unit(V.sub(torpedo.to,torpedo.from)),axes=lookAt(torpedo.from,torpedo.to).basis;
-  const round=V.mix(torpedo.from,torpedo.to,clamp(torpedo.t/torpedo.duration,0,1));
-  const eye=mountToWorld([6.5,2.0,-7.5],round,axes,1);
-  cut=blendCamera(cut,lookAt(eye,V.add(round,V.mul(path,3.2)),.92),smoothStep(clamp(torpedo.t/.85,0,1)));
+ // Let the cloak clear before following the windows Quill points out.
+ if(s.age>=3.6&&s.age<8.4){
+  const z=-.715-(s.age-6)*.215;
+  return lookAt(local([-2.18,.12,z]),local([-1.5,.06,z-.38]),.76,axes[1]);
  }
- if(r.hitAt!=null){
-  const drift=smoothStep(clamp((s.age-r.hitAt)/34,0,1));
-  const vent=mountToWorld([-1.29,.31,.16-drift*.42],flag.pos,axis,flag.scale);
-  const eye=mountToWorld([-4.1+.65*drift,1.1+.54*drift,2.3-3.1*drift],flag.pos,axis,flag.scale);
-  cut=blendCamera(cut,lookAt(eye,vent,.93),smoothStep(clamp((s.age-r.hitAt)/2.4,0,1)));
- }
- const enter=smoothStep(clamp(s.age/1.35,0,1)),leave=r.battle?smoothStep(clamp(1-(s.age-r.battleAt)/1.9,0,1)):1;
- return blendCamera(chase,cut,enter*leave);
+ const drift=smoothStep(clamp(s.age/34,0,1));
+ return lookAt(local([-6.45+.75*drift,1.55+.7*drift,3.7-6.8*drift]),local([0,.22,0]),.91,axes[1]);
 }
 
 function holdFieldPassage(s,hole){

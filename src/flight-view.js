@@ -607,8 +607,10 @@ function drawContact(e,r,camera,t){
     if(age<3.2&&range<2300)drawDefenseBattery(e,r,t);break;
    }
    r.mesh(e.krellFlag?'sundial-battleship':'ids-margravine',e.krellFlag?Landmarks.sundial:Landmarks.margravine,e.pos,e.scale,rot);
-   if(e.krellFlag)drawSundialScars(p.mission?.expeditionState,e,r,rot,range);
-   for(const x of [-.69,.69])r.glow(mountToWorld([x,-.13,-3.57],e.pos,rot,e.scale),'#efac65',e.scale*.45);
+   if(e.krellFlag){
+     drawSundialLights(p.mission?.expeditionState,e,r,rot,range);
+     drawSundialScars(p.mission?.expeditionState,e,r,rot,range);
+   }else for(const x of [-.69,.69])r.glow(mountToWorld([x,-.13,-3.57],e.pos,rot,e.scale),'#efac65',e.scale*.45);
    if(range<2300)drawDefenseBattery(e,r,t);break;
  }if(e.gunboat){
    r.mesh('directorate-gunboat-'+e.name,()=>Landmarks.directorateGunboat(e.name),e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');

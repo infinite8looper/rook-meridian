@@ -38,8 +38,8 @@ function placeVerdantSurvey(){
   add('waypoint','Drift relay works '+(i+1),[x,0,z],{constructionFrame:'Drift '+(i+1),constructionStage:'gantry',oreAid:true,scale:20,r:48,yaw:-85*Math.PI/180});
  }
 }
-const verdantClipSeconds={verdantBearing:7.2,verdantKade:4.4,verdantCodes:3.76,verdantWatch:5.6,hail:7.6,verdantPermit:5.92,verdantBerth:6.48,
- guide:7.9,coastTable:5.44,coastLead:6.48,callBack:7.9,coastAnswer:4.64,coastTurn:7.28,coastClear:4.8};
+const verdantClipSeconds={verdantBearing:7.2,verdantKade:4.4,verdantCodes:3.76,verdantWatch:5.6,hail:6.0,verdantPermit:5.92,verdantBerth:6.48,
+ guide:7.9,coastTable:5.44,coastLead:6.48,callBack:9.28,coastAnswer:4.64,coastTurn:7.28,coastClear:4.8};
 function rememberShearCrossing(){
  const escort={};
  for(const e of expeditionShips())if(!e.expeditionFoe){
