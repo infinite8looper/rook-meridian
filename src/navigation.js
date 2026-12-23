@@ -41,6 +41,12 @@ function ambient(dt){if(inLairCore()||!localProfile||mode!=='flight'||warp||tran
 // A relay carries its route’s chart name in both directions. Keep the
 // active sight unambiguous when we’re riding the line in reverse.
 function pilotSightName(e){
+ // Give the combat glass short, unique callsigns. Keep the full names
+ // in Contacts, on the scanner and in the discovery log.
+ if(Number.isInteger(e.innerCrystal))return 'Crystal '+(e.innerCrystal+1);
+ if(Number.isInteger(e.cityGun))return 'Battery '+(e.cityGun+1);
+ if(Number.isInteger(e.innerRaid)&&Number.isInteger(e.passSlot))
+  return 'Interceptor '+(e.innerRaid+1)+'-'+(e.passSlot+1);
  // Ring identifiers belong to the steelwork. The lane leg suffix is
  // identical at both ends, and a relay can be approached from either side.
  if(e.kind==='lane'&&transit?.lane&&e.id===objectiveId&&e!==transit.e&&

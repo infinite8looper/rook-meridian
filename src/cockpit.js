@@ -683,6 +683,10 @@ function initialPortDisplay(){
  // Orders carries the actual interception and race controls. A pilot
  // who selects Ship manually keeps it until the next departure.
  const m=p?.mission;
+ // These controls live inside the port terminal. Mount Orders before
+ // the first launch frame, when the helm button is still warming up.
+ if(!m&&(p?.secondCopy?.course||p?.secondCopy?.berth||routeEnd&&(p?.slot==='free'||p?.chapter>=13)))return 'orders';
+ if(m?.source==='story'&&(step()?.evac||step()?.sphere))return 'orders';
  if(m?.arrest||m?.strike||m?.recovery||(!m&&p?.wagerCourse)||
     m&&['boardPrisoner','boardStrike','freightRecovery','wagerRace'].includes(step()?.kind))return 'orders';
  // The convoy's formation, crossing and berth controls live here.

@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,lab,ridge,wall,city,locker]=process.argv.slice(2);
+const [site,lab,ridge,wall,city,locker,home]=process.argv.slice(2);
 if(!locker||resolve(site)===process.cwd())throw Error('Supply the private site and lab, ridge, wall, city and locker directories.');
 const root=await mkdtemp(join(tmpdir(),'rook-city-')),starts=[];
 try{
@@ -29,15 +29,24 @@ try{
   ['film','Open the gate',city,'remember-film',7],
   ['chase','The last pursuit',city,'photograph-chase',7],
   ['delivery','Carry the core',city,'remember-couple',7],
-  ['home','The ceasefire',city,'remember-home',8]
+  ['home','The ceasefire',city,'remember-home',8],
+  ...home?[
+   ['terms','Orrel’s number',home,'remember-keep-terms',8],
+   ['free','First day back',home,'photograph-later-free',null],
+   ['pale','Best path to Pale Reach',home,'dispatch-remember',null],
+   ['nine','Best path to Waystation Nine',home,'dispatch-photograph',null]
+  ]:[]
  ]){
   const pilot=JSON.parse(await readFile(join(folder,name+'.json'),'utf8'));
   if((id==='jackal'&&pilot.mounts?.filter(Number.isInteger).length!==6)||pilot.slot!=='classic'||(pilot.mission?.step??null)!==step||
-     pilot.chapter!==(folder===lab&&step===4?11:12)||
+     pilot.chapter!==(folder===home&&step==null?13:folder===lab&&step===4?11:12)||
+     (folder===home&&!pilot.pardonGranted)||
+     (id==='pale'&&pilot.secondCopy?.course!=='desk')||
+     (id==='nine'&&pilot.secondCopy?.course!=='relay')||
      step===7&&!pilot.mission?.expeditionState?.innerFlight)throw Error('Unexpected checkpoint for '+id);
   const file=join(root,id+'.json');
   await writeFile(file,JSON.stringify({pilot}));
-  starts.push({file,id,title,note:(folder===city?'Choir Heart':'Flight review')+' · '+title,action:null});
+  starts.push({file,id,title,note:(folder===home?'Hearth':folder===city?'Choir Heart':'Flight review')+' · '+title,action:null});
  }
  await reviewStarts(resolve(site),starts);
 }finally{

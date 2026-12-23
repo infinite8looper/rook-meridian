@@ -52,10 +52,9 @@ export default async function afterWatch(play){
    await play.shot(port+'-departure-'+leg);
    if(port==='Willard Research Station'&&!leg){
     await click('console:Helm');await click('console:Nav');await click('console:Larch');
-    await click('larch:check');await play.shot('torn-edge');
-    assert.equal(await read('p.secondCopy.missed'),true);
-    const slide=route==='service'?'larch:left':'larch:right';
-    await click(slide);await click(slide);await click('larch:check');
+    await play.shot('torn-edge');
+    assert.ok(!await read('p.secondCopy.matched'));
+    await click('larch:scan');
     await play.shot('matched');
     assert.ok(await read("p.secondCopy.matched&&flight.autoMode==='dock'"));
     await click('console:close');

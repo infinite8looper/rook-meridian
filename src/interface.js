@@ -1053,8 +1053,10 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  }
  if(a==='copycourse'){plotSecondCopy();return}
  if(a==='copyhelm'){
-  const control=secondCopyGuide()?.control;
-  if(control?.action===action)keyFlight(control.key,{});
+  const guide=secondCopyGuide(),control=guide?.control;
+  if(control?.action!==action)return;
+  if(control.key==='route')plotLocalCourse(guide.goal,true);
+  else keyFlight(control.key,{});
   return;
  }
  if(a==='swim'){swimAction(k);return}

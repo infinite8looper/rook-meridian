@@ -156,15 +156,15 @@ for(const channel of ['civil','service'])test('compare the two halves of the per
  else run("send('call')");
  run("send('permit');doAction('copycourse');launch();finishApproach()");
  assert.ok(run("consoleMarkup('Nav').includes('Larch tally')"));
- run("doAction('larch:check')");
- assert.equal(run('p.secondCopy.missed'),undefined);
- run("doAction('console:Larch');doAction('larch:check')");
- assert.ok(run("p.secondCopy.missed&&!p.secondCopy.matched&&larchReader().includes('gold notches')"));
- const move=channel==='service'?'left':'right';
- run("arrive('California');maneuver('dock',laneRoutePort('Willard Research Station'));doAction('console:Larch');doAction('larch:"+move+"');startPilot('classic')");
- assert.equal(run('Math.abs(larchOffset(p.secondCopy))'),1);
+ run("doAction('larch:scan')");
+ assert.ok(run("!p.secondCopy.matched"));
+ run("arrive('California');maneuver('dock',laneRoutePort('Willard Research Station'));p.secondCopy.offset=-1;p.secondCopy.missed=true;save();startPilot('classic')");
+ assert.equal(run('larchOffset(p.secondCopy)'),-1);
  assert.ok(run("flight.autoMode==='dock'&&getE(flight.auto)===laneRoutePort('Willard Research Station')"));
- run("doAction('console:Larch');doAction('larch:"+move+"');doAction('larch:check');doAction('larch:right')");
+ run("doAction('console:Larch')");
+ assert.ok(run("larchReader().includes('larch:scan')&&!larchReader().includes('larch:left')"));
+ run("doAction('larch:scan');doAction('larch:scan')");
+ assert.ok(run("p.secondCopy.matched&&!p.secondCopy.missed&&larchOffset(p.secondCopy)===0"));
  assert.ok(run("p.secondCopy.matched&&p.secondCopy.offset===0&&p.secondCopy.step==='drawer'"));
  assert.equal(run('p.secondCopy.course'),undefined);
  assert.match(run('secondCopyLog()'),/Twenty-seven/);
@@ -226,17 +226,18 @@ test('the plotted letter guides both helm inputs through the gate and on to the 
  run("keyFlight('KeyN',{});doAction(helm())");
  assert.ok(run("flight.auto===target().id&&flight.autoMode==='dock'&&!helm()"));
  run("dockAt(target());readMail();send('permit');doAction('copycourse');launch();finishApproach()");
- assert.match(run('orders()'),/Pale Reach.*cross to Sunward/);
+ assert.match(run('orders()'),/Pale Reach.*F3 direct.*Gate to Sunward/);
  run("doAction(helm())");
- assert.equal(run("getE(flight.auto)?.destination"),'California');
- assert.equal(run('helm()'),'console:Larch');
- run("doAction(helm());doAction('larch:right');doAction('larch:right');doAction('larch:check');doAction('console:close')");
- assert.ok(run("p.secondCopy.matched&&!helm()&&getE(flight.auto)?.destination==='California'"));
+ assert.ok(run("flight.localCourse?.itinerary.length>0&&getE(flight.localCourse.destination)?.destination==='California'"));
+ assert.match(run('orders()'),/Pale Reach.*Gate to Sunward.*lane leg/);
+ assert.ok(run("!helm()&&consoleMarkup('Nav').includes('Larch tally')"));
+ run("doAction('console:Larch');doAction('larch:scan');doAction('console:close')");
+ assert.ok(run("p.secondCopy.matched&&!helm()&&getE(flight.localCourse.destination)?.destination==='California'"));
  run("arrive('California');save();startPilot('classic');focusId=null");
  assert.match(run('orders()'),/Pale Reach.*bar/);
  run("doAction(helm());doAction(helm())");
- assert.equal(run("getE(flight.auto)?.name"),'Willard Research Station');
- run("dockAt(target());launch();finishApproach()");
+ assert.equal(run("getE(flight.localCourse?.destination||flight.auto)?.name"),'Willard Research Station');
+ run("const port=getE(flight.localCourse?.destination||flight.auto);dockAt(port);launch();finishApproach()");
  assert.ok(run("!secondCopyGuide()&&!p.secondCopy.berth"));
 });
 
@@ -248,4 +249,16 @@ test('mail directions require an explicit plot and yield to new work or a change
  assert.ok(run("secondCopyGuide()?.control"));
  run("const stale=secondCopyGuide().control.action;cancelMailCourses();doAction(stale)");
  assert.ok(run("!secondCopyGuide()&&!flight.auto"));
+});
+
+test('direct F3 keeps the address in view and ignores a stale best path command',()=>{
+ const run=pilot(true,'both','read');
+ run("p.visited=['New York','California'];readMail();send('call');send('permit');doAction('copycourse');launch();finishApproach();keyFlight('KeyN',{})");
+ assert.equal(run('initialPortDisplay()'),'orders');
+ assert.equal(run("flight.portDisplay='ship';initialPortDisplay()"),'ship');
+ assert.match(run("secondCopyGuide().hint"),/F3 direct/);
+ run("const earlier=secondCopyGuide().control.action;keyFlight('F3',{});doAction(earlier)");
+ assert.ok(run("!flight.localCourse&&getE(flight.auto)?.destination==='California'"));
+ assert.match(run("secondCopyGuide().hint"),/Crossing to Sunward/);
+ assert.ok(run("!secondCopyGuide().control&&!p.secondCopy.matched"));
 });

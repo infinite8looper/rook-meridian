@@ -50,7 +50,7 @@ function goldenBrief(){
  if(key==='beacon')return (s?.ridge||p.mission.ridgeEcho?'The ridge light is a reflection. ':'The entrance is under the shelf. ')+'Track the light below the shelf to descend.';
  if(!s)return key==='away'?'Evacuate the excavation with Senet.':'Continue with Kade and Senet at the dig.';
  if(key==='dig'&&broughtBlueCopy())return 'Senet wants the field number. Hand Senet the blue copy or let Kade answer to keep it.';
- if(key==='panelCut')return s.rakingLight?'The light catches a second cut. Choose Trace the shallow correction.':'Ask Senet to read the cut or lower the work light to inspect it.';
+ if(key==='panelCut')return s.rakingLight?'The light catches a second cut. Choose Trace the shallow correction.':'Ask Senet to read the cut. To inspect it yourself, choose Lower the work light.';
  if(key==='rackCall')return 'Open the hatch for the panel rack. It fits on the service rails even with a full hold.';
  if(key==='rackRelease')return 'The panels are secure. Choose Launch with Senet to review the evacuation plan.';
  if(goldenStops[key])return goldenStops[key][0]+'.';

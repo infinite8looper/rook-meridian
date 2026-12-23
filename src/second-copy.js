@@ -27,10 +27,9 @@ function larchReader(){
  if(!larchReaderAvailable())return '';
  const r=p.secondCopy,x=larchOffset(r),done=r.matched;
  const punches='<i></i>'.repeat(9);
- const text=done?'27 cases · Copy saved for Pale Reach':r.missed?'Torn edge. Match the gold notches.':x?'Slide the seals to match the notches.':'Edges meet. Check the tally.';
+ const text=done?'27 cases · Copy saved for Pale Reach':'Check whether both cargo slips share a permit.';
  const keys=done?button('Return to flight','console:close'):
-  button('◀ Left','larch:left','act','Slide sealed cases left',x===-2)+button('Compare','larch:check')+
-  button('Right ▶','larch:right','act','Slide sealed cases right',x===2);
+  button('Scan both slips','larch:scan','act primary');
  return '<section class="larch-reader"><header>Larch · '+(r.channel==='service'?'Duty book':'Carbon index')+'</header>'+
   '<div class="larch-paper" role="img" aria-label="18 loose cases. 9 seals. '+(x?Math.abs(x)+' columns '+(x<0?'left':'right')+' of the notch':'Aligned notches')+'">'+
   '<span>18 loose</span><div>'+punches+punches+'</div><span>9 sealed</span><div style="--shift:'+x+'">'+punches+'</div></div>'+
@@ -38,17 +37,12 @@ function larchReader(){
 }
 function larchAction(key){
  if(mode!=='flight'||flight.consolePage!=='Larch'||!larchReaderAvailable()||p.secondCopy.matched)return;
- const r=p.secondCopy,x=larchOffset(r);
- if(key==='check'){
-  if(x)r.missed=true;
-  else{
-   r.matched=true;
-   log('Larch · I lined up the torn edges. All 27 cases went through on one permit.');
-  }
- }else if(key==='left'||key==='right'){
-  r.offset=clamp(x+(key==='left'?-1:1),-2,2);delete r.missed;
- }else return;
- AudioDeck.cue('lamp-switch',x*.15);
+ if(key!=='scan')return;
+ // Older in-flight saves can have either slip offset or a failed check.
+ const r=p.secondCopy;
+ r.offset=0;r.matched=true;delete r.missed;
+ log('Larch · The scan matched both halves of the stamp. All 27 cases went through on one permit.');
+ AudioDeck.cue('lamp-switch',0);
  updateFlightConsole();save();
 }
 function secondCopyPage(){
@@ -143,7 +137,7 @@ function secondCopyBody(tab){
   const chart=page&&!p.mission?button('Plot next port','copycourse','act'):'';
   return '<article class="leftcard section green-copy"><div class="eyebrow">The second copy · '+(page?'Forwarding address':'Signed receipt')+'</div>'+
    (page?'<h2>'+esc(copyAddress(page.stop))+'</h2><p>'+esc(page.title)+' · Ask at the bar.</p>':'<p>'+esc(secondCopyOutcome())+'</p>')+
-   (larchReaderAvailable()&&!p.secondCopy.matched?'<p>In flight, open Controls › Nav › Larch tally to compare the two strips.</p>':'')+
+   (larchReaderAvailable()&&!p.secondCopy.matched?'<p>Optional permit record in Controls › Nav › Larch tally.</p>':'')+
    chart+button('Pilot log','log','smallBtn')+'</article>';
  }
  if(tab==='concourse')return '<article class="leftcard section"><span class="eyebrow">Personal mail · The second copy</span><h2>'+esc(page.title)+'</h2>'+button('Read at the bar','dock:bar','act')+'</article>';
@@ -229,24 +223,33 @@ function secondCopyArrival(dest){
 function secondCopyGuide(){
  const stop=p.secondCopy?.course||p.secondCopy?.berth;
  if(!stop||p.mission||p.port||mode!=='flight'||transit||warp||flight.sequence||
-    flight.localCourse||flight.autoMode==='formation'||secondCopyPage()?.stop!==stop)return;
+    flight.dockingWait||flight.gateQueued||flight.berthQueued||heldDockOrder()||releasedDestination()||
+    flight.autoMode==='formation'||secondCopyPage()?.stop!==stop)return;
  const [system,port]=copyStops[stop],local=p.system===system;
  if(local?routeEnd:routeEnd!==system)return;
  const goal=local?laneRoutePort(port):routeTarget();
- if(!goal||goal.dead||obj()&&obj()!==goal||flight.auto&&flight.auto!==goal.id)return;
+ if(!goal||goal.dead||obj()&&obj()!==goal)return;
  const name=DisplayNames.text(local?port:goal.destination);
  const title='The second copy · '+DisplayNames.text(port);
+ const course=flight.localCourse;
+ if(course){
+  if(!course.requestDock||course.destination!==goal.id)return;
+  const legs=course.itinerary.length;
+  return {title,hint:(local?'Dock at ':'Gate to ')+name+' · '+legs+(legs===1?' lane leg':' lane legs')+' · Esc cancels'};
+ }
+ if(flight.auto&&flight.auto!==goal.id)return;
  const docking=flight.auto===goal.id&&['use','dock'].includes(flight.autoMode);
  const hint=docking?(local?'Read the letter at the bar.':'Crossing to '+name+'.'):
   local?'N → F3 to dock. Ask at the bar.':'N → F3 to cross to '+name+'.';
  const result={goal,title,hint};
- if(docking&&larchReaderAvailable()&&!p.secondCopy.matched){
-  result.hint='Optional · Line up the permit strips before landing.';
-  if(flight.consolePage!=='Larch')result.control={label:'Compare Larch tally',action:'console:Larch'};
- }
- if(flight.auto||flight.dockingWait)return result;
- const selected=target()===goal,key=selected?'F3':'KeyN';
- const label=(selected?(local?'Dock at ':'Cross to '):'Select ')+name;
+ // Keep the optional tally in Nav. The flight order stays on the
+ // destination throughout a crossing, including the final approach.
+ if(flight.auto)return result;
+ const selected=target()===goal;
+ const best=selected&&!beringReleaseGuide()&&canRouteToBerth(goal);
+ if(best)result.hint=local?'F3 direct · Dock and ask at the bar.':'F3 direct · Gate to '+name+'.';
+ const key=best?'route':selected?'F3':'KeyN';
+ const label=(best?'Best path to ':selected?(local?'Dock at ':'Cross to '):'Select ')+name;
  if(!selected||pilotControlState('dock',goal,currentManeuver()).available)
   result.control={key,label,action:'copyhelm:'+stop+'/'+p.system+'/'+goal.id+'/'+key};
  return result;

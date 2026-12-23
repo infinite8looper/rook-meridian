@@ -1216,7 +1216,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(!p.mission&&(p.willardCourse||!routeEnd&&flight.autoMode!=='formation')){
   const orders=kadeIntervalOrders();if(orders)[text,hint]=orders;
  }
- if(!sectorLeg&&!recorder&&!wreckGuide?.control&&(!p.mission||p.slot==='register'&&p.mission.source==='story')&&flight.localCourse){const destination=getE(flight.localCourse.destination);text='Best path · '+DisplayNames.text(destination?.name||'Destination');hint=(flight.localCourse.itinerary.length?'Following trade lanes':'Final approach')+' · Esc cancels the course';}
+ if(!letter&&!sectorLeg&&!recorder&&!wreckGuide?.control&&(!p.mission||p.slot==='register'&&p.mission.source==='story')&&flight.localCourse){const destination=getE(flight.localCourse.destination);text='Best path · '+DisplayNames.text(destination?.name||'Destination');hint=(flight.localCourse.itinerary.length?'Following trade lanes':'Final approach')+' · Esc cancels the course';}
  if(st?.kind==='crossing'&&!off)hint=p.mission.gateCleared?'Customs key accepted · dock with the Colorado gate':'Fly to the marked gate for the customs check';
  if(st?.kind==='witness'&&!off)[text,hint]=witnessOrders();
  const copperTarget=(st?.kind==='witness'||st?.willardMeeting)&&copperTravelTarget();
