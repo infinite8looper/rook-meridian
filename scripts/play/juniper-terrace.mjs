@@ -12,11 +12,11 @@ const port=Number(process.env.ROOK_CAPTURE_PORT)||(engine==='canvas'?29946:29942
 const server=await startServer(build,port);
 const chrome=await startChrome(port+1,process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 try{
- for(const [layout,width,height] of [['desktop',1366,850],['portrait',390,844]]){
+ for(const [layout,width,height] of [['desktop',1366,850],['landscape',668,376]]){
   const tab=await Tab.open(chrome.endpoint,60000);
   const evaluate=expression=>tab.evaluate(expression);
   await tab.send('Page.enable');
-  await tab.send('Emulation.setDeviceMetricsOverride',{width,height,mobile:layout==='portrait',deviceScaleFactor:1});
+  await tab.send('Emulation.setDeviceMetricsOverride',{width,height,mobile:layout==='landscape',deviceScaleFactor:1});
   const noGL=engine==='canvas'?"const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){return /webgl/i.test(kind)?null:get.call(this,kind,...args)};":'';
   await tab.send('Page.addScriptToEvaluateOnNewDocument',{source:noGL+"window.freezeTerrace=false;window.requestAnimationFrame=((raf)=>fn=>fn.name==='gameLoop'&&window.freezeTerrace?(window.heldFrame=fn,0):raf(fn))(requestAnimationFrame);"});
   await tab.send('Page.navigate',{url:server.url});
@@ -34,7 +34,11 @@ try{
    },action);await tab.clickAt(...point);
   }
   await click('dock:kessel');
-  await tab.waitFor("portMotion?.art==='juniper-pump'&&portMotion.patches&&portMotion.t>.40");
+  for(const [cue,shot] of [['coat','coat'],['trade','coat'],['wire','wire'],['consent','wire']]){
+   await tab.waitFor(`kesselCurrent('terrace')==='${cue}'&&storyBackdrop==='juniper-${shot}'&&!portMotion?.drawRoom`);
+   await click('kessel:next');
+  }
+  await tab.waitFor("portMotion?.art==='juniper-pump'&&portMotion.patches&&portMotion.t>.7&&!document.querySelector('.story-dissolve')");
   await evaluate('window.freezeTerrace=true;true');
   await tab.waitFor('!!window.heldFrame');
   // Only the clock is held for sampling. The authored camera and dialogue remain visible.
@@ -69,11 +73,10 @@ try{
    }));
    const reference=pixels.pop();
    const box=portMotion.el.getBoundingClientRect(),scale=box.width/1024;
-   // These are small details in the artwork. Count only the part on
-   // screen. A cropped-out face is neither moving nor frozen.
+   // These reference boxes sit inside rigid objects and the sunlit runoff.
    const details={
-    rookFace:[418,94,51,54],ottoFace:[603,85,50,50],
-    coatGrip:[718,151,33,22],waterOnStone:[475,364,62,32]
+    stool:[657,361,48,18],hull:[83,272,66,21],
+    sleeve:[715,199,34,56],waterOnStone:[475,364,62,32]
    };
    const regions={};
    for(const [name,[x,y,width,height]] of Object.entries(details)){
@@ -97,7 +100,7 @@ try{
    });
    // Survey the face and foot separately from the wet pavement. Stop before
    // the bench leg. The bearing, oil cans and tools must remain stationary.
-   ctx.fillStyle='#ffff00';ctx.fillRect(723,305,61,152);
+   ctx.fillStyle='#ffff00';ctx.fillRect(728,296,49,144);
    const mask=ctx.getImageData(0,0,w,h).data,water=[0,0,0,0],strong=[0,0,0,0];let leaked=0,protectedPixels=0;
    for(let i=0;i<mask.length;i+=4){
     const delta=Math.max(...pixels.slice(1).flatMap(frame=>[0,1,2].map(k=>Math.abs(frame[i+k]-pixels[0][i+k]))));
@@ -107,17 +110,17 @@ try{
    }
    return {water,strong,leaked,protectedPixels,regions};
   },[...stills,original]);
-  if(layout==='desktop')assert(Object.values(result.regions).every(Boolean));
-  const {waterOnStone,...actors}=result.regions;
-  if(waterOnStone?.moving&&Object.values(actors).some(r=>r&&!r.moving)){
-   console.warn(layout,'Visual review needed. The terrace moves beside stationary figures.');
-  }
+  assert(Object.values(result.regions).every(Boolean));
+  const {waterOnStone,...solid}=result.regions;
+  assert(waterOnStone.moving>0);
+  for(const region of Object.values(solid))assert.equal(region.moving,0);
   assert.equal(result.leaked,0,JSON.stringify(result));
-  assert(result.strong[2]>160,JSON.stringify(result));
-  if(layout==='desktop')assert(result.water.every(n=>n>150),JSON.stringify(result));else assert(result.water[2]>100,JSON.stringify(result));
+  const area=(await evaluate('portMotion.el.getBoundingClientRect().width'))**2;
+  assert(result.strong[2]>area*.00016,JSON.stringify(result));
+  assert(result.water.every(n=>n>area*.00015),JSON.stringify(result));
 
   if(process.argv.includes('--film')){
-   const fps=32,encoder=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-i','pipe:0','-c:v','libx264','-crf','16','-pix_fmt','yuv420p',out+(layout==='desktop'?'/terrace.mp4':'/terrace-portrait.mp4')],{stdio:['pipe','ignore','inherit']});
+   const fps=32,encoder=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-i','pipe:0','-c:v','libx264','-crf','16','-pix_fmt','yuv420p',out+(layout==='desktop'?'/terrace.mp4':'/terrace-landscape.mp4')],{stdio:['pipe','ignore','inherit']});
    const done=once(encoder,'exit');
    try{for(let i=0;i<fps*8;i++){
     await evaluate('portMotion.t='+i/fps+';drawTerraceWater(portMotion,0);true');
@@ -126,12 +129,14 @@ try{
    }}finally{encoder.stdin.end()}
    assert.equal((await done)[0],0);
   }
-  const age=await evaluate('portMotion.t');await click('kessel:next');
-  assert.equal(await evaluate('p.mission.kesselLine'),'trade');assert.equal(await evaluate('portMotion.t'),age);
   await click('pause');assert(await evaluate('!document.querySelector(".story-camera")'));
-  await click('back');await tab.waitFor("storyBackdrop==='juniper-pump'");assert.equal(await evaluate('p.mission.kesselLine'),'trade');
+  await click('back');await tab.waitFor("storyBackdrop==='juniper-pump'");
+  assert.equal(await evaluate('p.mission.kesselLine'),'wet');
+  await click('kessel:next');
+  await tab.waitFor("storyBackdrop==='juniper-wet'&&!portMotion?.drawRoom");
+  assert.equal(await evaluate('p.mission.kesselLine'),'leave');
   assert.deepEqual(tab.exceptions,[]);
-  await writeFile(out+'/'+layout+'.json',JSON.stringify({actual,result,continuedLine:'trade',exceptions:tab.exceptions},null,2));
+  await writeFile(out+'/'+layout+'.json',JSON.stringify({actual,result,continuedLine:'leave',exceptions:tab.exceptions},null,2));
   console.log(engine,layout,result);await tab.close();
  }
 }finally{await chrome.close();await server.close()}

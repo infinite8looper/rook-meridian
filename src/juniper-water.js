@@ -1,46 +1,48 @@
 'use strict';
-// Coordinates on the 1024-wide study of the existing 1560 × 878 terrace painting.
+// Coordinates on the 1024-wide study of the existing 1672 × 941 terrace painting.
 // Each polygon stops short of the boats, posts, handrails, coat and pump castings.
 const juniperWaterSurfaces=[
  {kind:'spill',paths:[
-  [[979,108],[1023,91],[1023,116],[968,139],[972,119]],
-  [[812,133],[875,118],[881,121],[878,135],[811,148]],
-  [[772,156],[885,136],[882,149],[807,167],[792,170]],
-  [[807,170],[846,160],[836,180],[812,187],[797,178]],
-  [[856,160],[881,155],[886,164],[859,169]],
-  [[758,132],[772,121],[779,120],[771,147],[762,154]]]},
+  [[922,108],[953,97],[944,112],[925,121]],
+  [[959,93],[1022,75],[1022,86],[956,104]],
+  [[789,129],[845,115],[849,130],[781,142]],
+  [[746,149],[852,133],[853,156],[819,164],[785,165],[735,161]],
+  [[715,161],[756,154],[753,166],[714,183]],
+  [[731,119],[741,113],[764,108],[757,143],[731,151]]]},
  {kind:'harbor',paths:[
-  [[0,251],[226,244],[228,262],[197,277],[128,269],[48,255],[44,268],[0,275]],
-  [[0,280],[43,269],[47,279],[35,303],[0,311]],
-  [[0,349],[80,344],[188,353],[188,363],[2,430]],
-  [[0,457],[39,441],[37,517],[0,543]],
-  [[64,435],[166,397],[165,439],[65,492]],
-  [[66,512],[151,464],[149,472],[67,531]]]},
+  [[0,234],[230,230],[232,251],[198,265],[137,254],[42,241],[43,258],[0,265]],
+  [[0,266],[43,256],[49,277],[35,293],[0,300]],
+  [[0,324],[67,324],[111,329],[192,337],[196,357],[0,416]],
+  [[0,447],[37,431],[39,492],[0,511]],
+  [[65,423],[165,380],[166,420],[65,478]],
+  [[66,496],[136,453],[142,460],[65,521]]]},
  {kind:'runoff',paths:[
-  [[470,346],[554,345],[553,354],[473,356]],
-  [[457,362],[554,357],[554,370],[464,376]],
-  [[462,386],[546,377],[548,388],[459,397]],
-  [[464,410],[548,397],[545,408],[459,423]],
-  [[463,434],[541,416],[540,426],[461,444]],
-  [[452,452],[538,435],[537,441],[453,462]],
-  [[478,498],[550,481],[552,492],[480,508]]]}
+  [[468,359],[612,359],[615,369],[473,371]],
+  [[422,374],[557,373],[564,378],[424,381]],
+  [[386,387],[563,381],[569,391],[391,399]],
+  [[407,410],[589,396],[583,409],[399,424]],
+  [[422,435],[613,417],[619,428],[422,450]],
+  [[388,463],[615,436],[617,446],[390,478]],
+  [[434,502],[561,481],[567,497],[445,517]],
+  [[575,370],[633,361],[633,373],[581,381]],
+  [[405,342],[609,340],[607,348],[409,353]]]}
 ];
 // Each stream begins at a photographed lip and lands on the next course.
 // The shaded length and broken highlights accelerate downward together.
 const juniperSpillLips=[
- [[765,129],[773,123],-3,24],[[779,123],[782,122],-3,25],
- [[818,135],[875,120],-6,16],[[779,155],[880,140],-7,18],
- [[815,169],[838,164],-6,17],[[981,110],[1022,93],-7,22]
+ [[737,119],[759,111],-3,28],[[788,131],[844,117],-4,13],
+ [[753,150],[850,136],-6,18],[[721,163],[750,157],-4,15],
+ [[927,108],[947,101],-4,12],[[961,94],[1022,76],-7,11]
 ];
 // Two falls down the front of the casting. At this depth a 1 m fall spans
 // about 108 study pixels. Keep the lip behind the tools and stop at the bench leg.
 function pumpDrips(){
  const rng=seeded('Juniper Rest / bearing drain'),drops=[];
- for(const [x,count] of [[741,4],[753,5],[768,8],[778,5]]){
+ for(const [x,count] of [[744,4],[749,5],[755,7],[761,5]]){
   for(let i=0;i<count;i++){
-   const u=x+rng()*3-1.5,top=310+(u-733)*.12,sill=416+(u-733)*.15;
+   const u=x+rng()*3-1.5,top=313-(u-744)*.57,sill=400+(u-744)*.16;
    drops.push({x:u,top,bottom:sill,drift:-rng()*2,delay:rng(),period:.68+rng()*.54,r:.44+rng()*.48});
-   if(i%2===0)drops.push({x:u-2,top:sill+2,bottom:sill+30,drift:-1-rng()*3,delay:rng(),period:.59+rng()*.7,r:.36+rng()*.34});
+   if(i%2===0)drops.push({x:u-2,top:sill+2,bottom:sill+28,drift:-1-rng()*3,delay:rng(),period:.59+rng()*.7,r:.36+rng()*.34});
   }
  }
  return drops;
@@ -120,7 +122,7 @@ function drawTerraceHighlights(patch,t){
   for(const s of detail){
    const age=(s.age+t*s.rate)%1,life=Math.sin(Math.PI*age);
    const x=s.x+(age-.5)*(sea?10:5),y=s.y+age*(sea?2:2.8);
-   const warmth=sea?.04:Math.exp(-Math.pow((x-505)/23,2));
+   const warmth=sea?.04:Math.exp(-Math.pow((x-492)/23,2));
    g.strokeStyle='rgba(244,'+Math.round(247-37*warmth)+','+Math.round(235-81*warmth)+','+(sea?.42:.56)*life*life+')';
    g.lineWidth=(sea?.55:.72)+.46*life;
    g.beginPath();g.moveTo(x-s.size*life,y+.32);g.quadraticCurveTo(x,y-.5,x+s.size*life,y);g.stroke();
@@ -190,11 +192,13 @@ function drawTerraceWater(s,dt){
  s.t+=dt;const frame=Math.floor(s.t*32);if(s.frame===frame)return;
  const image=Art.image('art/juniper-pump.webp');if(!image)return;s.frame=frame;
  if(!s.patches){
-  const drips={kind:'drips',paths:[[[725,307],[782,455]]]};
+  const drips={kind:'drips',paths:[[[730,298],[775,438]]]};
   s.patches=[...juniperWaterSurfaces,drips].map(surface=>terraceWaterPatch(surface,image));
   for(const patch of s.patches)s.el.appendChild(patch.el);
  }
- const w=s.camera.clientWidth,h=s.camera.clientHeight,ratio=Math.max(w/image.naturalWidth,h/image.naturalHeight);
+ // This insert always shows the whole painting. Fit to the same
+ // letterboxed rectangle as the gallery, including after a rotation.
+ const w=s.camera.clientWidth,h=s.camera.clientHeight,ratio=Math.min(w/image.naturalWidth,h/image.naturalHeight);
  if(w!==s.w||h!==s.h){
   const fullWidth=ratio*image.naturalWidth,fullHeight=ratio*image.naturalHeight;
   s.el.style.width=fullWidth+'px';s.el.style.height=fullHeight+'px';

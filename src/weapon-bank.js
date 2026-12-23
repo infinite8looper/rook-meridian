@@ -95,7 +95,7 @@ function weaponBankHTML(){
  const rows=mounts.map(m=>{
   const armed=weaponEnabled(m.key),limit=flight.mountAim?.[m.key]?.limit;
   const classes='weapon-mount '+(armed?'armed':'standby')+(limit?' limited':'');
-  const wear=gunSocketWear(m),condition=wear?' · '+ceilCaseReading(100*(1-wear/gunConditionScale(m.index)))+'% integrity':'';
+  const wear=gunSocketWear(m),condition=wear?' · '+weaponIntegrity(wear,gunConditionScale(m.index))+'% integrity':'';
   const hint=mountTriggerHint(m);
   return '<button class="'+classes+'" data-action="weapon:'+m.key+'" aria-pressed="'+armed+'" title="'+esc(m.label+' · '+m.shortcut+hint)+'"><span>'+
    esc(m.label+' · '+U.guns[m.index].name)+'</span><small>'+esc(m.shortcut)+' · '+weaponMountStatus(m.key)+condition+hint+'</small></button>';

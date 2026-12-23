@@ -71,7 +71,7 @@ function setStoryBackdrop(art,{alt,unshaded}={}){
   openPaintedRoomMotion(camera,art,shade,drawJuniperApron,true);
  }
  if(art==='juniper-runway')openPaintedRoomMotion(camera,art,shade,drawJuniperRunway,true);
- if(art==='juniper-pump')openTerraceWater(camera,shade);
+ if(art==='juniper-pump')openTerraceWater(camera,unshaded?'none':shade);
  if(art==='night-ferry-mess')openPaintedRoomMotion(camera,art,shade,drawSlateSteam);
  if(previous&&backdrop.animate&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
   const still=document.createElement('div');still.className='story-dissolve';still.style.backgroundImage=previous;backdrop.appendChild(still);

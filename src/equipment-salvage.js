@@ -58,7 +58,7 @@ function equipmentCargoBody(){
  for(const [key,count] of Object.entries(stock)){
   const index=Number(key),used=gunCopies(mounted,index),spare=count-used;
   if(spare<=0)continue;
-  const wear=gunWear(index,used),condition=wear?' · Next spare '+ceilCaseReading(100*(1-wear/gunConditionScale(index)))+'% integrity':'';
+  const wear=gunWear(index,used),condition=wear?' · Next spare '+weaponIntegrity(wear,gunConditionScale(index))+'% integrity':'';
   rows.push('<div class="equiprow"><div><b>'+esc(U.guns[index].name)+'</b><div class="small">'+spare+' spare · class '+U.guns[index].tier+condition+'</div></div>'+
    button('Jettison one','jettisongun:'+index,'smallBtn','',!!p.port)+'</div>');
  }

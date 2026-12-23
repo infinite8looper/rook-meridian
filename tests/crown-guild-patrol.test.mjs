@@ -72,9 +72,12 @@ test('patrol losses, a surviving wingmate’s fittings, expended rounds, formati
   const joined=flight.auto===lead.id&&focusId===lead.id;
   let commanded;const normalAvoid=autopilotObstacle;
   autopilotObstacle=(target,ship,goal)=>{commanded={target,goal};return normalAvoid(target,ship,goal)};
-  const leaderSeat=mountToWorld(route.playerSlot,lead.pos,V.basis(lead.yaw,lead.pitch,lead.roll),1);
+  // The obstacle ray runs one second ahead. The formation itself
+  // still uses the banked offset in the moving leader's frame.
+  const leaderSeat=mountToWorld([0,-50,-105],lead.pos,V.basis(lead.yaw,lead.pitch,lead.roll),1);
+  const patrolAim=V.add(leaderSeat,lead.vel);
   updateFlight(.05);autopilotObstacle=normalAvoid;
-  const aimed=commanded.target===lead&&dist(commanded.goal,leaderSeat)<.0001;
+  const aimed=commanded.target===lead&&dist(commanded.goal,patrolAim)<.0001;
   hurt(lead,1e6,1e6,'energy',false);
   const promoted=flight.auto===escort.id&&focusId===escort.id;
   escort.shield=0;const nose=npcWeaponMounts(escort)[0];hitNpcFitting(escort,nose,npcFittingStrength(nose),escort.pos,false);
@@ -85,13 +88,17 @@ test('patrol losses, a surviving wingmate’s fittings, expended rounds, formati
   const pos=escort.pos.slice(),vel=escort.vel.slice(),slot=escort.patrolSlot;
   const interval=p.saffronPatrols.wait[zoneKey]=22.4;save();startPilot('free');
   const restored=wing().find(e=>e.patrolSlot===slot);`);
- assert.ok(run("joined&&aimed&&promoted"));
+ assert.ok(run('joined'),'F4 selects the patrol leader');
+ assert.ok(run('aimed'),'clear the predicted path to the moving slot');
+ assert.ok(run('promoted'),'promote the surviving wingmate');
  assert.ok(run("wing().length===2&&flight.auto===restored.id&&flight.autoMode==='formation'&&dist(restored.pos,pos)===0&&dist(restored.vel,vel)===0&&restored.health===795&&restored.shield===1429&&restored.fittingHealth[0]===0&&restored.cmStock===16&&restored.disruptorStock===3&&restored.mineStock===4&&p.saffronPatrols.wait[zoneKey]===interval"));
  run(`restored.roll=.5;const intendedSlot=mountToWorld([0,-50,-105],restored.pos,V.basis(restored.yaw,restored.pitch,restored.roll),1);
+  const restoredAim=V.add(intendedSlot,restored.vel),bankedOffset=V.sub(intendedSlot,restored.pos);
   let commandedSlot;const normalObstacle=autopilotObstacle;
   autopilotObstacle=(target,ship,goal)=>{if(target===restored)commandedSlot=goal;return normalObstacle(target,ship,goal)};
   updateFlight(.05);autopilotObstacle=normalObstacle;`);
- assert.ok(run('dist(commandedSlot,intendedSlot)<.0001'));
+ assert.ok(run('dist(commandedSlot,restoredAim)<.0001'));
+ assert.ok(run('flight.wingOffset.id===restored.id&&dist(flight.wingOffset.offset,bankedOffset)<.0001'));
  run(`manualFlight();flight.pos=center(0);const rivals=[];
   for(let i=0;i<3;i++)rivals.push(add('enemy','Test Corsair',V.add(flight.pos,[i*120,0,200]),{faction:'Corsairs'}));
   for(const e of wing())e.dead=true;roll(.1,.8);const crowded=wing().length;

@@ -133,7 +133,7 @@ These names are search keys and acceptance checks. Several fixes already have hi
 | hearth-apron-warning.webp | “rook's arms are backwards!” Trace each arm from shoulder through elbow and wrist and check hand orientation. |
 | hearth-witness.webp | “characters appear to transect concrete” Inspect the visible boundary and depth order of each person against the barrier. |
 | hearth-pad-standoff.webp | “character on the ground is bent at a strange (unrealistic) angle” Inspect spine, hips and weight against the ground. |
-| jumper-pump.webp | “man's feet go through the floor” The checked-in file is named [juniper-pump.webp](../assets/art/juniper-pump.webp). Check both soles against the platform plane. |
+| jumper-pump.webp | “man's feet go through the floor” Review [the stool](../assets/art/juniper-coat.webp) and [the stairs](../assets/art/juniper-wet.webp). Check both soles against the platform plane. |
 | krell-hanger.webp | “one of the men has three legs” The asset is [krell-hangar.webp](../assets/art/krell-hangar.webp). Follow each visible leg back to its owner. |
 | quill-reunion.webp | “woman's fingers intersect the book” Check the grip, page edge and occlusion of each digit. |
 | senet-field.webp | “man has an extra arm” Check the silhouette and overlapping people against the background. |

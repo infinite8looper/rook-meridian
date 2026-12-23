@@ -254,11 +254,22 @@ function restoreEscortLane(e,saved){
  const entry=resolveEscortLane(saved);
  if(!entry)return;
  const lane=e.npcLane={...saved,entry:entry.id,exit:entry.gridRings?.[saved.exitIndex]??entry.mate};
- // Older saves put everyone on the centreline. Preserve the saved clock
- // and pose, then ease apart once. New rides already offset their path.
+ // Older saves put everyone on the centreline. Preserve the saved pose
+ // and ease apart once. New rides already offset their path.
  if(!lane.gridRide||lane.spread)return;
- const exit=getE(lane.exit),slot=greyhavenLaneSlot(e,entry,lane.axis);
- if(!slot||!exit||dist(lane.end,V.add(exit.pos,V.mul(lane.axis,70)))>.01)return;
+ const exit=getE(lane.exit);
+ if(!exit||dist(lane.end,V.add(exit.pos,V.mul(lane.axis,70)))>.01)return;
+ let slot=greyhavenLaneSlot(e,entry,lane.axis);
+ if(e.expeditionRole==='marta'){
+  const ride=p.mission?.expeditionState?.transit;
+  if(!ride?.motion?.gridRide||resolveEscortLane(ride)!==entry)return;
+  if(fitMartaLane(e,entry,lane,ride.motion))return;
+  // Already at lane speed. Keep the saved order of the hulls as they
+  // ease apart, even when the pilot had a longer capture run.
+  const pilot=gridLanePose(ride.motion.gridRide,ride.motion.age);
+  slot=V.mul(lane.axis,V.dot(V.sub(e.pos,pilot.pos),lane.axis)>0?95:-45);
+ }
+ if(!slot)return;
  lane.spread={start:lane.age,slot};
  lane.end=V.add(lane.end,slot);
 }
