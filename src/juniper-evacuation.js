@@ -242,8 +242,12 @@ function evacuationLines(room){
  return [...(p.mission.evacRecalled||[]),'deckSeat',...schoolCallLines(),'board','deckRoll','alpha','deckWait','deckPromise','ask','answer','ready'];
 }
 function evacuationLine(room){return p.mission?.evacLine||p.evacBookmark||evacuationLines(room)[0]}
-// Registration marks on the 800 x 450 Folio plate. Keep the tap targets and
-// the moving traces on the same stars, even when a narrow view crops the plate.
+// The pins, the light and the photograph share a single scale. At the
+// closest pair of marks one axis separates them by 68 plate units.
+// Magnify the interactive detail just enough for independent 44px taps.
+function folioScale(w,h,reading){
+ return Math.max(reading?46/68:0,Math.min(w/800,h/450));
+}
 const folioMarks=[
  ['near',351,234,'Round seal','First note'],
  ['lamp',394,158,'Square corner','Reference lamp'],
@@ -350,13 +354,15 @@ function showEvacuationRoom(){
   const choices=key==='terms'?button('Keep the number','evac:keep','act primary')+button('Leave it for tomorrow','evac:later','act'):button(key==='free'?'Step out onto the concourse':key==='pardon'?'Join Kade at the arrivals bar':'Continue','evac:next','act primary');
   showPortDialogue('evac',scene,sphereTalk[key],choices);return;
  }
- const labels={walk:'Go to the stores counter',docket:'Take the clearance to the runway'};
+ const labels={map:'Read the bearing',walk:'Go to the stores counter',docket:'Take the clearance to the runway'};
  const fitting=room==='pad'&&key==='confirm'&&p.ridgePass?.cleared;
  const actions=fitting?button('Live engine','evac:engine','act','Link the live engine')+button('Cradle copy','evac:cradle','act','Load the cradle copy')+button('Ask Senet','evac:secure','act','Ask Senet to fit the core'):
  key==='hull'?button('Accept the flight','evac:sign','act primary')+button('Visit the dealer first','evac:later','act'):
  ['benchPhoto','benchTape'].includes(key)?folioReader(key==='benchTape'):
  button(labels[key]||(key==='confirm'?'Secure the core':key===keys.at(-1)?'Return to the flight line':'Continue'),'evac:'+(key==='confirm'?'secure':'next'),'act primary');
  let scene=evacuationRooms[room];
+ if(room==='offer'&&scene.art==='folio-network'&&['map','benchPhoto','benchTape','pin','bearing','walk'].includes(key))
+  scene={...scene,title:'Quill’s map',alt:juniperShots['folio-network'],unshaded:true,layout:'story-illustration cedar-gallery juniper-reading'};
  if(room==='briefing'&&schoolCallLines().includes(key)){
   const {plate,buttons}=schoolPhone(key);
   return showPortDialogue('evac',{...scene,title:'The school line',place:'Night Ferry · crew mess',art:'night-ferry-mess',paper:plate},
@@ -365,6 +371,8 @@ function showEvacuationRoom(){
  if(key==='pin'&&p.folioFix)scene={...scene,title:p.folioFix==='guided'?'Senet’s bearing':p.folioFix==='echo'?'The answering light':'The corner of the print'};
  if(room==='offer'&&['counter','secondLook','glass','wing','hull','sign','docket'].includes(key))
   scene={...scene,place:'Juniper Beacon · stores counter',title:'Flight requisition',art:'juniper-requisition'};
+ if(room==='offer'&&['counter','glass','wing'].includes(key))
+  scene={...scene,unshaded:true,layout:'story-illustration cedar-gallery juniper-reading',alt:'Orrel and Ivers at the stores counter beside an open hangar.'};
  if(room==='offer'&&['secondLook','hull','sign','docket'].includes(key)){
   if(key==='sign'||key==='docket')signRidgePass();
   scene={...scene,paper:ridgeSlip(key)};
@@ -379,9 +387,10 @@ function showEvacuationRoom(){
   return showApproachRecording('evac',scene,evacuationTalk[key],keys.indexOf(key),p.mission.evacRecalled.length);
  if((key==='map'||key==='socket')&&p.lairReading==='tape')AudioDeck.prepareFolio?.();
  showPortDialogue('evac',scene,evacuationTalk[key],actions);
+ if(scene.art==='folio-network')backdrop.querySelector?.('.folio-light')?.refit?.();
 }
-// Coordinates are on the 800 × 450 laboratory plate. The canvas inherits the
-// camera's cover crop and speaker framing so the light stays on the etched arcs.
+// The camera occupies the artwork pane. The interactive pins stay in the UI
+// for keyboard navigation and follow the camera in viewport coordinates.
 function lightFolioNetwork(camera){
  const plate=document.createElement('canvas'),ctx=plate.getContext('2d');
  if(!ctx||!camera.isConnected)return;
@@ -403,18 +412,35 @@ function lightFolioNetwork(camera){
   if(still)requestAnimationFrame(draw);
   return true;
  };
+ let scale=1;
+ plate.refit=()=>{
+  const box=camera.getBoundingClientRect(),scope=ui.querySelector('.folio-scope');
+  scale=folioScale(box.width,box.height,!!scope);
+  camera.style.backgroundSize=800*scale+'px '+450*scale+'px';
+  if(scope){
+   Object.assign(scope.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});
+   scope.firstElementChild.style.width=800*scale+'px';
+  }
+  if(still&&!score)requestAnimationFrame(draw);
+ };
+ if(typeof ResizeObserver!=='undefined'){
+  const observer=new ResizeObserver(()=>{
+   if(!plate.isConnected){observer.disconnect();return}
+   plate.refit();
+  });
+  observer.observe(camera);
+ }else requestAnimationFrame(()=>{if(plate.isConnected)plate.refit()});
  function draw(now){
   if(!plate.isConnected)return;start??=now;
   if(score&&now>=score.end)score=null;
   const w=camera.clientWidth,h=camera.clientHeight;
   if(w&&h){
-   // The laboratory shows the entire plate. The later evacuation still uses a cover crop.
-   const scale=lastPortTab==='lair'?Math.min(w/800,h/450):Math.max(w/800,h/450);
    const dpr=Math.min(devicePixelRatio||1,1.5),t=still?3.2:(now-start)*.001;
    if(plate.width!==Math.round(w*dpr)||plate.height!==Math.round(h*dpr)){plate.width=Math.round(w*dpr);plate.height=Math.round(h*dpr)}
    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.translate((w-800*scale)/2,(h-450*scale)/2);ctx.scale(scale,scale);
    const locked=lastPortTab==='evac'&&['pin','bearing','walk'].includes(evacuationLine('offer'));
-   const fix=locked&&folioMarks.find(([id])=>id===p.folioFix);
+   const selection=p.folioFix==='guided'?(p.lairReading==='tape'?'echo':'lamp'):p.folioFix;
+   const fix=locked&&folioMarks.find(([id])=>id===selection);
    for(const [i,[a,b,c]] of arcs.entries()){
     const u=(t*.42+i*.33)%1,v=1-u,x=v*v*a[0]+2*u*v*b[0]+u*u*c[0],y=v*v*a[1]+2*u*v*b[1]+u*u*c[1];
     ctx.beginPath();ctx.moveTo(...a);ctx.quadraticCurveTo(...b,...c);

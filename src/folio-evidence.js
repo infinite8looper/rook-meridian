@@ -56,9 +56,14 @@ function showFolioEvidence(key,action){
  const task=tape?'Find Ivers counting the occupied beds. Mark her voice to hear the two notes underneath.':
   'Turn the print until the gap in the square faces the brass lamp below. Then set it in the reader.';
  const tip=tape?'That’s Ellis on the service channel. Listen for the president’s voice.':'The lamp is still behind solid stone. Find the open side of the square.';
- const hint=m.readerGuided&&ready?(tape?
-  'Ivers found her voice on the second cut. Mark it to hear the two notes.':
-  'Rowan turned the photograph half a turn. The gap now faces the lamp. Set the print in the reader.'):task;
+ let hint=task;
+ if(tape&&ready){
+  // The original cut only contains Ivers. The missing half of the
+  // roll call stays on the courier's spool until the pilot recovers it.
+  hint=(m.readerGuided?'Ivers found the cut. ':'')+'A note in the margin says “Nurse reading names”. Mark Ivers’s voice to hear the two notes.';
+ }else if(ready&&m.readerGuided){
+  hint='Rowan turned the photograph half a turn. The gap now faces the lamp. Set the print in the reader.';
+ }
  const buttons=(!tape?act('Turn 90°','turn',!ready):'')+
   (tape&&i==null?'':act(tape?'Mark this voice':'Set the print','file',ready))+
   (ready?'':act(tape?'Ask Ivers to find it':'Ask Rowan to turn it','next'));
