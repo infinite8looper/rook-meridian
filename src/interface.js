@@ -60,7 +60,7 @@ function setStoryBackdrop(art,{alt,unshaded,cut=false}={}){
  if(storyBackdrop===art)return;
  const previous=storyBackdrop?backdrop.style.backgroundImage:null;
  // Preserve the actual prop pose and framing through the crossfade.
- const detail=(storyBackdrop==='cedar-valve-mark'||storyBackdrop==='cedar-frost'||storyBackdrop==='arch-recorder')&&backdrop.querySelector('.story-camera');
+ const detail=(storyBackdrop==='cedar-valve-mark'||storyBackdrop==='cedar-frost'||storyBackdrop==='arch-recorder'||storyBackdrop==='spire-sunday')&&backdrop.querySelector('.story-camera');
  setBackdrop('dock');storyBackdrop=art;
  const shade=art==='arch-supper-chart'||art==='arch-bar-chart'||art.startsWith('brass-spire-')||art.startsWith('slate-night-')||art==='slate-noodle-counter'?'linear-gradient(0deg,#05101838,transparent 20%)':'linear-gradient(0deg,#051018 0%,transparent 42%)';
  backdrop.style.backgroundImage=(unshaded?'':shade+',')+'url("'+Art.url('art/'+art+'.webp')+'")';

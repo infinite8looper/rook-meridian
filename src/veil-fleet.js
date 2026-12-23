@@ -7,6 +7,10 @@ const veilScreenSlots=[[-700,0,-600],[700,0,-600],[-800,0,-400],[800,0,-400],[-8
 const veilReserveSlots=[[0,0,0],[-300,-100,-100],[300,-100,-100],[-200,100,100],[200,100,100],[-500,0,200],[500,0,200]];
 const veilCapitalNames=['IDS Quarry Hound','IDS Winter Chain','IDS Salter','IDS Westering','IDS Switchback','IDS Flint Crown'];
 const veilReserveNames=['IDS Gate Warden','IDS Copper Jack'];
+// When Rook leads, leave a clear acceleration lane. On the centreline
+// Hasumi tripped collision avoidance just as the drive reached cruise.
+// Keep the launch and Hasumi-led wing in their original formation.
+const veilFlankSlots={0:[60,40,50],6:[-90,40,240]};
 const veilRetaskAt=[6,5,1,2,3,4,7];
 function makeVeilWarship(role,name,slot,group,at,basis,heavy,i){
  const capital=heavy!==null,hull=capital?(heavy?6200:2450):235;
@@ -101,6 +105,11 @@ function veilFlightCard(live){
  return (live?'<section class="section veil-roll"><h2>'+title+'</h2>':'<details class="section veil-roll"><summary>'+title+'</summary>')+
   '<p>'+line+'</p>'+body+(live?'</section>':'</details>');
 }
+// The call can still be in progress after a direct approach. Give
+// Orders and the helm one arrival test until Hasumi releases the wing.
+function waitingForVeilStrike(r){
+ return r.sighted&&!r.engaged&&dist(flight.pos,veilBattle)<300;
+}
 function veilFightOrders(s){
  const r=s.veilFleet;
  if(transit?.hole&&transit.e===kesselPortal())return ['Crossing to Eisenmark.','Hasumi and the scout have turned for home.'];
@@ -123,6 +132,7 @@ function veilFightOrders(s){
   return ['Break the screen · Hasumi '+gap+' / 6 km',
    (r.screenLosses||0)+'/8 fighters, '+cruisers+'/4 cruisers or 1 battleship · '+action+' · Recall via log'];
  }
+ if(waitingForVeilStrike(r))return ['Hold at the clearing.','Wait for Hasumi’s signal to attack.'];
  return ['Lead the strike wing through Veil-13.','N → F2 to reach the clearing, or form on Hasumi.'];
 }
 function veilScreenTarget(e){return e?.veilPicket==='screen'||e?.veilPicket==='line'}
@@ -173,7 +183,7 @@ function moveVeilBattleShip(e,s,dt){
    if(e===lead&&guided){const at=r.recalled?V.add(hole.pos,[0,0,-140]):veilBattle;steerPatrol(e,at,dist(e.pos,flight.pos)>1300?130:455,dt)}
    else if(r.recalled&&e.veilSlot===1&&lead)followWingSlot(e,dt,[-100,0,0],lead);
    else if(guided&&lead)followWingSlot(e,dt,V.sub(veilTightSlots[e.veilSlot],veilTightSlots[0]),lead);
-   else followWingSlot(e,dt,veilTightSlots[e.veilSlot]);
+   else followWingSlot(e,dt,veilFlankSlots[e.veilSlot]||veilTightSlots[e.veilSlot]);
    return true;
   }
   const victim=veilFoeTarget(e,s);

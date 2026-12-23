@@ -110,6 +110,7 @@ globalThis.SIRIUS_ART={
   "art/arch-channel-sheet.webp": "assets/art/arch-channel-sheet.webp",
   "art/arch-bar-chart.webp": "assets/art/arch-bar-chart.webp",
   "art/arch-supper-chart.webp": "assets/art/arch-supper-chart.webp",
+  "art/spire-sunday.webp": "assets/art/spire-sunday.webp",
   "art/spire-border-papers.webp": "assets/art/spire-border-papers.webp",
   "art/spire-cup.webp": "assets/art/spire-cup.webp",
   "art/spire-dressing.webp": "assets/art/spire-dressing.webp",

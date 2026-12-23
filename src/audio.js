@@ -941,6 +941,21 @@
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p,output);
     switch(name) {
       case 'wager-frame':wagerFrame(at,position,detail,volume);break;
+      case 'spire-call': {
+        // Alternating blows on the telephone's paired bronze bells.
+        // The speech channel cuts the entire tail when the pilot advances.
+        stopGlasses();
+        glassBus=gain(.41,effects);
+        for(let i=0;i<6;i++){
+          const start=at+i*.085,root=i%2?952:791,force=i===0?1:.74;
+          air(start,'bandpass',3250,570,.026,.033*force,1.8,.002,p,glassBus);
+          for(const [ratio,vol,tail] of [[1,.049,.59],[1.013,.025,.48],[2.61,.014,.27],[4.37,.006,.13]]){
+            const f=root*ratio;
+            tone(glassBus,start,'sine',f*1.002,f,tail,vol*force,.002,p);
+          }
+        }
+        break;
+      }
       case 'platform-reeds': {
         stopGlasses();
         glassBus=gain(.83,effects);

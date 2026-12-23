@@ -78,6 +78,22 @@ test('the scout leads the way, formation and a queued crossing both suppress rep
  assert.ok(run("!stateNow().veilDeparture.waiting&&!helmButton().hidden"));
 });
 
+test('the Veil escort leaves room for Rook to sustain cruise to the clearing',()=>{
+ const run=visit(2);
+ // Observed arrival after the scout clears the Brass Spire passage.
+ run(`flight.pos=[-12048,2967,-13305];clearFlightTarget();tapHelm();tapHelm();
+  const lead=expeditionShip('hasumi'),startDistance=dist(flight.pos,veilBattle);
+  let drops=0,closest=Infinity;
+  for(let i=0;i<14*30;i++){
+   const powered=flight.cruise;
+   updateFlight(1/30);
+   if(powered&&!flight.cruise)drops++;
+   closest=Math.min(closest,dist(flight.pos,lead.pos));
+  }`);
+ assert.equal(run('drops'),0);
+ assert.ok(run('closest>45&&flight.cruise&&startDistance-dist(flight.pos,veilBattle)>4500'));
+});
+
 for(const [step,title,to] of [[1,'Veil-13','Sigma-13'],[2,'Eisenmark','New Berlin']]){
  test('mid-jump restore follows the same aperture to '+title,()=>{
   const run=visit(step);
@@ -418,4 +434,28 @@ test('all five Press pilots can sign at Night Ferry without reporting Riveter sa
  assert.match(run('nightFerryRegister()'),/sixth line for Anja/);
  assert.match(run('pressWire()'),/5 pods.*calls about Riveter\./);
  assert.doesNotMatch(run('nightFerryRegister()'),/No reply/);
+});
+
+test('the clearing waits for Hasumi without repeatedly offering an arrival that already finished',()=>{
+ const run=visit(2);
+ run(`const mission=stateNow(),fleet=mission.veilFleet;
+  flight.pos=V.add(veilBattle,[0,0,79]);flight.auto=null;fleet.sighted=true;
+  clearFlightTarget();`);
+ assert.match(run('brief()'),/Hold at the clearing.*Hasumi/);
+ assert.ok(run('!kesselHelmControl()'));
+ run('flight.pos=V.add(veilBattle,[0,0,650])');
+ assert.ok(run('kesselHelmControl()'));
+ run("flight.pos=veilBattle.slice();expeditionShip('hasumi').pos=V.add(veilBattle,[60,40,50]);fleet.heard.push('veilStrike');updateVeilFleet(mission,.05)");
+ assert.match(run('brief()'),/Break the screen/);
+ assert.ok(run('kesselHelmControl()'));
+});
+
+test('Veil hull reflections follow both suns and remain finite at their centres',()=>{
+ const run=visit(2);
+ assert.ok(run(`veil13Lighting.sample(veilBattle).rays.every(({axis,rgb},i)=>
+  Math.abs(V.dot(axis,V.sub(veilSuns[i].pos,veilBattle))-dist(veilSuns[i].pos,veilBattle))<1e-6 &&
+  rgb.every(c=>c>0&&c<=1) && (i===0?rgb[0]>rgb[2]:rgb[2]>rgb[0]))`));
+ assert.ok(run(`veilSuns.every(s=>veil13Lighting.sample(s.pos).rays.every(
+  ({axis,rgb})=>[...axis,...rgb].every(Number.isFinite)))`));
+ assert.ok(run('veil13Lighting.sample([200000,0,0]).rays.every(r=>V.len(r.rgb)===0)'));
 });
