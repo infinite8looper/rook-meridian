@@ -911,6 +911,6 @@ test('the whole active sight frame is deferred until the projector is in front o
   const copies=[];canopyProjection={layer:glassLayer,ink:{save(){},restore(){},fillRect(){}},mask:null};
   pen.drawImage=()=>{throw Error('HUD behind the seat')};
   exposeWindshield(800,500,inkFrame,1);
-  compositeFlightInk({save(){},restore(){},drawImage(...args){copies.push(args)}},inkFrame.hudLayer,800,500);`);
+  compositeFlightInk({save(){},restore(){},globalCompositeOperation:'destination-in',drawImage(...args){if(this.globalCompositeOperation!=='source-over')throw Error('Masked sight');copies.push(args)}},inkFrame.hudLayer,800,500);`);
  assert.ok(r("copies.length===2&&copies.every(row=>row[0]===glassLayer)&&copies[1].slice(1).join()==='0,0,800,500'"));
 });

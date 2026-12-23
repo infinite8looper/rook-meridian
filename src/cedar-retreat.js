@@ -88,13 +88,17 @@ function cedarApproach(port,craft,exit){
    return {...guide,point:previous.point};
  }
  const at=v=>mountToWorld(v,mouth,basis,1);
- const join=at([0,0,270]),from=craft.pos;
+ const from=craft.pos,join=at([0,0,270]);
  const radius=fittedPilotSweep(from,from,craft).radius;
  const clear=(a,b,pad=15)=>cedarClearLeg(port,frame,a,b,radius+pad);
  const select=point=>{
    cedarCourses.set(craft,{port,start:from.slice(),point});
    return {...guide,point};
  };
+ // The lock takes control 105 m off the sill. Allow a close intercept
+ // above the apron instead of flying back out to the far marker.
+ const near=at([0,0,160]);
+ if(along>=0&&clear(from,near)&&clear(near,exit))return select(near);
  if(clear(from,join))return select(join);
  // Two openings beside the receiving hall lead from the service bore
  // to the front apron. The outer pair skirt the pillars on either side.
@@ -120,7 +124,10 @@ function cedarApproach(port,craft,exit){
  return null;
 }
 function populateCedarGallery(port){
- if(step()?.arch)return;
+ // Rebuilding a station save after the assault must not repopulate the
+ // four destroyed towers as independent, targetable contacts on launch.
+ const stage=step();
+ if(stage?.arch||stage?.archRoom==='chamber')return;
  if(!p.ondaFell)for(const [i,pos] of cedarFeedSites.entries()){
   const stored=p.cedarFeedDamage?.[i];if(stored?.down)continue;
   add('traffic',archFeedNames[i]+' shield generator',pos.slice(),{cedarGenerator:true,cedarIndependentFeed:i,archFeed:i,structure:true,

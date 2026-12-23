@@ -36,12 +36,17 @@ test('the dealer predicts the actual mount discharges over 20 seconds of held fi
 test('comparison distinguishes range from sustained damage and leaves cash, weapons and switches alone',()=>{
  const run=range();
  run(`const ghost=U.guns.findIndex(g=>g.name==='Ghost Current');
+ // The stock mixed bank can now sustain the full trial on Pilot.
+ p.up.reactor=0;
+ const assisted=forwardGunTrial();
+ prefs.difficulty='Ace';p.up.reactor=3;
  const upgraded=forwardGunTrial();
  p.up.reactor=0;
  const long=forwardGunTrial(),short=forwardGunTrial([ghost,ghost,ghost,ghost]);
  p.mounts[1]=null;p.weaponStandby={0:true};const before=JSON.stringify(p);
  const card=forwardGunComparison(wind);`);
- assert.ok(run('!upgraded.limited&&upgraded.damage>long.damage&&upgraded.range===long.range'));
+ assert.ok(run('!assisted.limited&&assisted.damage>upgraded.damage'));
+ assert.ok(run('upgraded.limited&&upgraded.damage>long.damage&&upgraded.range===long.range'));
  assert.ok(run('long.limited&&!short.limited&&long.range>short.range&&long.damage<short.damage'));
  assert.match(run('card'),/Replace gun 1.*Fill slot 2/);
  assert.ok(run('before===JSON.stringify(p)'));
@@ -91,12 +96,12 @@ test('the Lintel fires its full lance bank in bursts and the HUD and dealer repo
   assert.equal(report.draw,+((report.cost/4).toFixed(2))+'% / shot');
   assert.equal(report.demand,+((report.cost/4*3).toFixed(1))+'% / s');
   assert.equal(report.preview.damage,report.damage);
-  assert.ok(report.preview.limited);
+  assert.equal(report.preview.limited,report.low!=null);
  }
- assert.ok(run('stock.low>2.5&&stock.low<5&&upgraded.low>2*stock.low&&upgraded.damage>stock.damage'));
+ assert.ok(run('stock.low>5&&stock.low<10&&upgraded.low==null&&upgraded.damage>stock.damage'));
 });
 
-test('five complete volleys fit every legal bank on Pilot and Cadet including mixed turrets',()=>{
+test('eight complete volleys fit every legal bank on Pilot and Cadet including mixed turrets',()=>{
  const {run}=game();
  run(`const peak=(hull,turret,sustained)=>{
   const compatible=U.guns.filter(g=>!g.npcOnly&&!!g.turret===turret&&g.tier<=hull.weaponClass);
@@ -105,9 +110,9 @@ test('five complete volleys fit every legal bank on Pilot and Cadet including mi
  };`);
  for(const difficulty of ['Pilot','Cadet','Ace']){
   run("prefs.difficulty='"+difficulty+"'");
-  for(const [name,cost,flow] of run('U.ships.map(h=>[h.name,peak(h,false)+peak(h,true),peak(h,false,true)+peak(h,true,true)])')){
-   assert.ok(cost>0&&cost<(difficulty==='Ace'?50:20),name+' draws '+cost+'%');
-   if(difficulty!=='Ace')assert.ok(flow>0&&flow<50,name+' draws '+flow+'% per second');
+  for(const [name,recharge,cost,flow] of run('U.ships.map(h=>[h.name,reactorRechargePercent(h),peak(h,false)+peak(h,true),peak(h,false,true)+peak(h,true,true)])')){
+   assert.ok(cost>0&&cost<(difficulty==='Ace'?50:12.5),name+' draws '+cost+'%');
+   if(difficulty!=='Ace')assert.ok(flow>0&&flow-recharge<(difficulty==='Pilot'?14:10),name+' draws '+flow+'% per second');
   }
  }
 });
@@ -143,7 +148,7 @@ test('Morrowglass can hold heavy and rapid fire while Ace retains unassisted dra
  for(const gun of ['Glutrot Mk I','Boarding Axe Mk I']){
   const pilot=run("trial('"+gun+"','Pilot')"),ace=run("trial('"+gun+"','Ace')");
   assert.ok(Math.abs(ace.cost-ace.raw)<1e-8&&ace.cost>pilot.cost);
-  assert.ok(ace.limited<1.6&&pilot.limited>2.7&&pilot.limited<4);
+  assert.ok(ace.limited<1.6&&pilot.limited>6&&pilot.limited<10);
   assert.equal(pilot.preview,pilot.actual);
   assert.equal(ace.preview,ace.actual);
   assert.ok(pilot.actual>ace.actual);

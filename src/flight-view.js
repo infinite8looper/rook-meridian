@@ -1468,7 +1468,9 @@ function exposeWindshield(w,h,frame,progress,output=pen){
 function compositeFlightInk(output,layer,w,h){
  // The second, slightly displaced image is a reflection in the outer ply.
  // The primary reticle stays registered to the weapon solution.
- output.save();output.globalAlpha=.19;output.drawImage(layer,1.7,1.15,w,h);
+ // A previous metal or glass mask must never cut the active sight.
+ output.save();output.globalCompositeOperation='source-over';
+ output.globalAlpha=.19;output.drawImage(layer,1.7,1.15,w,h);
  output.globalAlpha=.96;output.drawImage(layer,0,0,w,h);output.restore();
 }
 // Shared by the animation loop and footage capture. A remote camera has its
@@ -1980,7 +1982,9 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   g.save();g.translate(x,y);
   if(canopy){const edge=clamp((x-cx)/cx,-1,1);g.transform(1-.045*edge*edge,.048*edge,0,1,0,0);}
   g.font='600 '+size+'px ui-monospace,monospace';g.textAlign=align;g.shadowColor='#01050a';g.shadowBlur=4;
-  g.fillStyle=col;projectedText(g,DisplayNames.text(s),0,0);g.restore();
+  // Match the wider dark edge on the shell's contact lettering so
+  // small labels survive a bright strut passing behind the sight.
+  g.fillStyle=col;projectedText(g,DisplayNames.text(s),0,0,canopy?4.2:2.7);g.restore();
  };
  function corners(x,y,r,col,selected=false,ry=r){
   const length=selected?lockStroke(Math.min(r,ry)):6;

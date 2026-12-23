@@ -13,12 +13,13 @@ for(const choice of ['photograph','remember','legacy']){
  test('Cedar gallery frames and next painting through the '+choice+' route',()=>{
   const run=game(true),legacy=choice==='legacy';
   run(`const memory=new Map();localStorage.getItem=k=>memory.get(k)||null;localStorage.setItem=(k,v)=>memory.set(k,v);
-   p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',port:"Takase's Arch",
+   p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',port:"Takase's Arch",retreatSurvey:1,silentArchSurvey:true,
     mission:{source:'story',index:8,step:3,n:0,system:'Tohoku',archRevision:2}});
    if(!${legacy})p.mission.cedarVisit={location:'corridor'};
    mountViewer=()=>{};spawnLocal();
    const cue=()=>archLines('chamber')[p.mission.archLine||0];
    stationPage('arch');`);
+  assert.ok(run("archPort().cedarRetreat&&!world.some(e=>e.cedarGenerator)"));
   const steps=[[corridor,'hall father']];
   if(!legacy)steps.push([valve,'cedarTag cedarMark '+(choice==='photograph'?'cedarPhotograph':'cedarLeaveTag')],[corridor,'cedarDesk']);
   steps.push(...gallery,[frost,legacy?'gauge end shut silence':'gauge end shut']);
@@ -51,6 +52,8 @@ for(const choice of ['photograph','remember','legacy']){
    assert.equal(run('p.mission.cedarVisit.location'),'deck');
    assert.equal(run('storyBackdrop'),null);
    assert.doesNotMatch(run('ui.className'),/cedar-gallery/);
+   run("p.mission.expeditionCalls=['dock'];p.mission.archOnAir='outside';archRoomAction('next');archRoomAction('next');archRoomAction('release')");
+   assert.ok(run("p.mission.step===4&&!p.mission.archOnAir&&!p.mission.expeditionCalls.length"));
   }
  });
 }

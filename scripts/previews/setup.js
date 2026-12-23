@@ -932,6 +932,17 @@ async function preparePreview(scene){
    }
    if(line()!==scene.cue||!ui.querySelector('.hearth-dialogue p'))throw Error('Gallery visit did not reach '+scene.cue);
   });
+  if(scene.cue==='cedarMark'){
+   // Wait for the live camera move. The normal 500 ms material fade
+   // captures the incoming wide shot on a slow worker.
+   const camera=backdrop.querySelector('.story-camera');
+   const deadline=performance.now()+15000;
+   while(!['detail','still'].includes(camera.dataset.pose)){
+    if(performance.now()>deadline)throw Error('Cedar valve camera did not settle');
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+   }
+   if(camera.dataset.pose==='detail'&&!camera.querySelector('.cedar-inspection'))throw Error('Missing Cedar tag');
+  }
   paint=p.mission.cedarVisit.location==='deck'?renderCedarEscapeDeck:()=>{};
  }else if(scene.kind==='cedarWindow'){
   p.system='Tohoku';p.port="Takase's Arch";spawnLocal();stationPage('concourse');

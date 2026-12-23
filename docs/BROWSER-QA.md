@@ -18,6 +18,10 @@ uv run --with playwright python scripts/play/cedar-gallery.py SITE BOARDING.json
 
 Both routes start from that save in separate muted Chrome contexts. Check every caption and recorded clip clock, reload after taking the book, and continue through the deck to departure. Inspect the paired desktop and touch-landscape frames under `photograph` and `remember`. A running clock cannot establish voice quality. Check on an actual phone separately. Keep pilot saves and browser captures out of the public site.
 
+The service tag should swing from the valve and the camera should move closer before the decision. The pressure dial starts near the right tick, swings down to the lower left and settles against the stop. Compare the starting, falling and gauge frames against the [two ImageGen plates and prompts](reference/cedar-gallery/inspection.json). Test reduced motion and WebGL disabled separately. Both should leave a full painting with working dialogue. In the departure frame look for Hasumi’s orders on the centre display. No generator brackets or instructions from Onda should survive a reload at the door.
+
+For a combat check, use [the rescue](http://127.0.0.1:9222/print284/review-starts.html?start=cedar-rescue). Press **N**, **F2** and hold **J**. Watch the gun percentage, brackets across the sill, shields and hull. Repeat when a second wingman crosses the reticle. After the battle request the western crossing. Check that the survivors form up before transit. Save at the far side, restore and request Brass Spire. On a direct flight the mast should authorize landing before the ship reaches the lock. A late wingmate or a call still in progress may require holding.
+
 For the return, put the earned Brass Spire arrivals in `PILOTS/land.json` and `PILOTS/remember/land.json`. Use `uv run --with playwright python scripts/play/empty-chair.py SITE PILOTS OUT` to play both accounts of Onda’s death. Inspect the radio recap, key, photograph, spoken directions and transfer of custody. Check for the rank increase and the next invitation only on departure from the conversation.
 
 ## Crossing to Brass Spire

@@ -272,9 +272,29 @@ test('gallery helm threads the arch and lines up facing inward before requesting
  assert.ok(run("directBlocked&&flight.auto===port.id&&flight.autoMode==='dock'"));
  run("advanceUntil(()=>mode!=='flight',24)");
  assert.ok(run("mode==='approach'&&flight.sequence.port===port&&p.hull===hull"));
- assert.ok(run("dist(flight.pos,frame.exit)<2&&V.dot(flight.direction[2],frame.axis)<-.9999"));
+ // The lock accepts a moving ship before it stops at the marker.
+ assert.ok(run(`dist(flight.pos,frame.exit)<48&&ringAttitudeReady(flight.direction,V.mul(frame.axis,-1),frame.basis[1])&&
+  (dist(flight.pos,frame.exit)<4||inboundCapture(flight,V.sub(frame.exit,flight.pos),V.mul(frame.axis,-1)))`));
  run("for(let i=0;i<300&&mode==='approach';i++)approachFrame(.05)");
  assert.ok(run("mode==='station'&&p.port===port.name&&p.mission.step===3&&archRoom()==='chamber'"));
+});
+
+test('a lined-up Cedar pilot hands over to the lock without stopping outside',()=>{
+ const run=archPilot(2);
+ run(`p.retreatSurvey=1;spawnLocal();enterFlight();
+   const port=archPort(),frame=berthFrame(port),axis=V.mul(frame.axis,-1);
+   p.mission.galleryOpen=true;archPhase('berth');
+   const yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(axis[1]),roll=-port.roll;
+   Object.assign(flight,{pos:V.add(frame.exit,V.mul(frame.axis,400)),yaw,pitch,roll,
+    direction:V.basis(yaw,pitch,roll),speed:0,vel:[0,0,0],throttle:0});
+   maneuver('dock',port);
+   let inside=0;
+   for(let i=0;i<200&&mode==='flight';i++){
+    if(dist(flight.pos,frame.exit)<48)inside++;
+    updateFlight(.05);
+   }`);
+ assert.ok(run("mode==='approach'&&flight.sequence.port===port&&inside<=2&&flight.speed>20"));
+ assert.ok(run("inboundCapture(flight,V.sub(frame.exit,flight.pos),axis)&&ringAttitudeReady(flight.direction,axis,frame.basis[1])"));
 });
 
 test('the Silver Spire count stays in the forward view at the exit and leaves the helm live',()=>{

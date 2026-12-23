@@ -44,9 +44,24 @@ def visit(page, base, pilot, folder, choice):
         assert state["key"] == key and state["caption"] and state["clip"]
         assert state["scroll"] == [0, 0] and not page.page_errors()
         page.wait_for_function("k=>AudioDeck.recordedTime(k)>.06", arg=state["voice"])
+        if key == "cedarMark":
+            page.wait_for_selector('.story-camera[data-pose="detail"] canvas.cedar-inspection')
+            assert page.evaluate("cedarTagViewer.canvas.getContext('webgl').getError() === 0")
+        if key == "gauge":
+            page.wait_for_selector('.story-camera[data-inspect="pressure"] canvas.cedar-inspection')
+            kit["snap"](page, folder, "starting")
+            page.wait_for_function("k=>AudioDeck.recordedTime(k)>2.05", arg=state["voice"])
+            kit["snap"](page, folder, "falling")
+            page.wait_for_selector('.story-camera[data-pose="frozen"]')
+            assert page.evaluate("cedarPressureViewer.canvas.getContext('webgl').getError() === 0")
+        if key == "cedarDesk":
+            assert not page.locator('.story-camera canvas.cedar-inspection').count()
         kit["snap"](page, folder, key)
         press(page, action)
     page.wait_for_function("mode==='flight' && !flight.sequence", timeout=45000)
+    assert page.evaluate("!world.some(e=>e.cedarGenerator)")
+    page.wait_for_function("radio?.flightOrder==='slipAway'")
+    assert page.evaluate("!p.mission.expeditionCalls.length && !p.mission.archOnAir")
     saved = kit["snap"](page, folder, "away")
     assert saved["folioCustody"] == "Rook" and saved["ondaFell"]
     assert saved["cedarTagChoice"] == choice and saved["mission"]["step"] == 4
