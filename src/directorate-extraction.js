@@ -858,7 +858,15 @@ function buildKesselFlight(){
  const s=expeditionState(),leg=s.leg,phase=s.phase,start=kesselAnchor(),home=s.checkpoint||start;
  if(s.eisenmarkApproach?.deployed)buildEisenmarkWatch();
  if(s.eisenmarkInspection)buildEisenmarkInspection();
- if(s.forgeConvoy)buildForgeGarrison();
+ if(s.forgeConvoy){
+  // Existing saves may have a Go To order for the former point marker.
+  // Restore its helm on the actual receiving port, preserving momentum.
+  const helm=s.forgeConvoy.helm;
+  if(helm?.mark==='Juniper Rest receiving approach'){
+   delete helm.mark;helm.port='Holstein';
+  }
+  buildForgeGarrison();
+ }
  if(['kesselDepart','kesselVeil'].includes(leg)){
   if(s.veilDeparture||leg==='kesselVeil'&&p.mission.veilCrossing)buildVeilWing(s);
   else{
@@ -933,7 +941,7 @@ function kesselObjective(){
   case 'kesselVeil':return s.veilFleet?veilFightObjective(s):s.phase==='screen'?kesselTargets('picket')[0]||expeditionShip('hasumi'):s.phase==='start'?expeditionShip('hasumi'):kesselNavFix();
   case 'kesselCapital':return laneRoutePort('hole:Sigma-13');
   case 'kesselPapers':return s.phase==='start'?expeditionShip('marta'):s.eisenmarkInspection?kesselPortal():kesselNavFix();
-  case 'kesselWater':return s.forgeConvoy&&s.phase==='approach'?kesselLocal('Juniper Rest receiving approach',berthFrame(laneRoutePort('Holstein')).mouth):expeditionShip('marta');
+  case 'kesselWater':return s.forgeConvoy&&s.phase==='approach'?laneRoutePort('Holstein'):expeditionShip('marta');
   case 'kesselRelief':if(s.amberDefense)return s.amberDefense.broken?nearest(expeditionHostiles(),flight.pos)||amberApproach():amberApproach();
    return s.phase==='start'?expeditionShip('otto'):kesselTargets('siege')[0]||kesselTargets('relief')[0]||kesselNavFix();
   case 'kesselYard':if(s.forgeSortie&&['start','survey'].includes(s.phase))return forgeSurveyFix();
@@ -990,10 +998,10 @@ function kesselHelmControl(){
   key='F3';
  }else if(s.forgeConvoy){
   if(s.phase==='lane'&&e===kesselLane()){key='F3';label=s.route?'Take second lane':'Take first lane'}
-  else if(s.phase==='approach'&&dist(flight.pos,e.pos)>=5000){key='F2';label='Approach landing ring'}
+  else if(s.phase==='approach'&&!juniperArrivalReady(e)){key='F2';label='Approach landing ring'}
   else if(s.phase==='berth'&&e===kesselBerth()){key='F3';label='Land on Juniper Rest'}
   else return;
-  if(flight.auto===e.id||flight.autoMode==='formation'&&s.phase!=='berth')return;
+  if(flight.auto===e.id&&(s.phase!=='berth'||flight.autoMode==='dock')||flight.autoMode==='formation'&&s.phase!=='berth')return;
  }else if(s.eisenmarkInspection){
   if(s.phase==='lane'&&e===kesselLane()){key='F3';label='Take relay 40'}
   else if(s.phase==='inspect'&&!r.hailed&&e===kesselPortal()){key='F2';label='Approach inspection'}
@@ -1130,7 +1138,8 @@ function moveKesselShip(e,dt){
  if(e.expeditionRole==='anja'&&p.kesselRearguard){steerPatrol(e,prototypeYardCenter(),170,dt);return true}
  const withdraw=!e.expeditionFoe&&((e.expeditionRole==='otto'&&['outbound','open','reveal','berth'].includes(s.phase))||(s.leg==='kesselVeil'&&['withdraw','wrecks','open'].includes(s.phase)));
  if(e.expeditionFoe||!withdraw&&kesselVictim(e))return false;
- const i=e.passSlot??0,offset=e.expeditionRole==='marta'?[68,25,95]:e.expeditionRole==='otto'?[-95,40,100]:
+ // Inside the right windscreen pillar at escort distance, clear of the coupling path.
+ const i=e.passSlot??0,offset=e.expeditionRole==='marta'?[43,14,95]:e.expeditionRole==='otto'?[-95,40,100]:
   [(i%2?1:-1)*(95+40*i),35+i*14,-105-i*65];
  followWingSlot(e,dt,offset);return true;
 }

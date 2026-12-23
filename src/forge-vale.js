@@ -69,6 +69,11 @@ function placeForgeVale(){
  const secret=forgeEscapeHole();if(secret){secret.pos=[-32167,0,-46628];secret.yaw=-Math.PI/2}
  const coast=laneRoutePort('Holstein');coast.r=coast.scale=3000;coast.texture='ocean';coast.landingRing=[-8488,0,-30074];
  placeChartedPlanet(coast,52000,.49,.21);
+ // The free-standing ring receives the last freight relay. Keep its real
+ // location while sighting down to the ocean on that inbound heading.
+ const [x,z]=forgeLanes[1].rings.at(-1);
+ coast.orbitalChart.axis=V.unit(V.sub([x,0,z],coast.landingRing));
+ sightLandingHorizon(coast);
  add('planet','Tarnica',[-31136,82600,35210],{r:76000,scale:76000,texture:'cobalt',uninhabited:true,spin:.38,polarBasis:V.basis(0,-.26,.46)});
  add('planet','Sluice Moon',[-18105,0,-27957],{r:1000,scale:1000,texture:'ice',uninhabited:true,spin:.6});
  for(const [i,e] of world.filter(e=>e.kind==='traffic'&&!e.mission).entries()){
@@ -129,13 +134,22 @@ function buildForgeGarrison(){
   }
  }
 }
+function juniperArrivalReady(coast){
+ const {exit,axis,basis}=berthFrame(coast);
+ return dist(flight.pos,exit)<24&&ringAttitudeReady(flight.direction,V.mul(axis,-1),basis[1]);
+}
 function forgeConvoyOrders(s){
  if(s.forgeConvoy.waiting)return ['Landing queued. Wait for Tin Kettle.','Docking follows Marta’s clearance · Esc to cancel'];
- if(s.phase==='berth')return ['Land on Juniper Rest.','N → F3 · look for the pump up the green stairs'];
+ if(s.phase==='berth'){
+  const inbound=flight.sequence?.kind==='dock'?flight.sequence.port:flight.autoMode==='dock'?getE(flight.auto):null;
+  if(inbound&&inbound===kesselBerth())return ['Landing on Juniper Rest.','Look for the pump up the green stairs.'];
+  return ['Land on Juniper Rest.','N → F3 · look for the pump up the green stairs'];
+ }
  if(s.phase==='approach'){
-  const d=dist(flight.pos,berthFrame(laneRoutePort('Holstein')).mouth);
-  if(d<5000)return ['Hold at the landing ring.','Wait for Marta’s landing call on the freight frequency.'];
-  return ['Fly with Marta to the Juniper Rest landing ring.',(d/1000).toFixed(1)+' km · N → F2'];
+  const coast=laneRoutePort('Holstein'),d=dist(flight.pos,berthFrame(coast).exit);
+  if(juniperArrivalReady(coast))return ['Hold at the landing ring.','Wait for Marta’s landing call on the freight frequency.'];
+  if(flight.auto===coast.id)return ['Approaching Juniper Rest.',displayDistance(d)+' · aligning with the landing ring'];
+  return ['Fly with Marta to the Juniper Rest landing ring.',displayDistance(d)+' · N → F2'];
  }
  if(s.phase==='lane'){
   const second=s.route===1;

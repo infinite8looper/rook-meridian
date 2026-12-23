@@ -23,7 +23,13 @@ const npcHullFinishes=new WeakMap();
 function isDappleMare(e){
  return e.model===10&&(e.expeditionRole==='senet'||e.pastExpeditionRole==='senet'||e.wickVisitor==='senet');
 }
+// The water carrier keeps its Eisenmark registration when Marta hands
+// it off to the local traffic controller at the end of a leg.
+function isTinKettle(e){
+ return e.model===45&&(e.expeditionRole==='marta'||e.pastExpeditionRole==='marta');
+}
 function npcHullIdentity(e){
+ if(isTinKettle(e))return 'mission/9/Marta Seifert · Tin Kettle';
  if(e.packetHome)return 'packetSlot/'+e.packetHome.slot;
  // The arrival roll can put a different carrier in this slot next visit.
  if(e.driftRun&&e.saffronPatrol)return e.saffronPatrol;
@@ -48,6 +54,7 @@ function vollWingSlot(e){
  return null;
 }
 function hullRegistrySystem(e,system=p.system){
+ if(isTinKettle(e))return 'New Berlin';
  if(e.packetHome)return e.packetHome.system;
  if(e.longhand)return 'New London';
  if(e.tern)return 'Tau-29';

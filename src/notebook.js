@@ -87,7 +87,7 @@ function recordPilotInventory(){
 // A through ship carries one registration across the gate. The last
 // observation still records the actual system, fit and loaded cargo.
 function scannedVesselId(e,system=p.system){
- return [e.tern||e.longhand||e.asterSerial!=null||e.packetHome?hullRegistrySystem(e,system):system,e.model,npcHullIdentity(e)];
+ return [e.tern||e.longhand||e.asterSerial!=null||e.packetHome||isTinKettle(e)?hullRegistrySystem(e,system):system,e.model,npcHullIdentity(e)];
 }
 // Keep the last two legs of this specific hull. A scan is evidence of
 // cargo. Seeing it take a berth only confirms the arrival.

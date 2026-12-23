@@ -531,6 +531,49 @@ test('quarantine buoys enclose both Eisenmark wrecks and their equipment survive
  assert.ok(run("radioactive&&count(wreck.loot)===guns+2&&count(wreck.additionalGun)===turrets+1&&count(union.loot)===unionGuns+2"));
 });
 
+test('Salt Wren carries both guns above the deck through train, elevation and recoil',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=9;p.system='New Berlin';
+ p.mission={source:'story',index:9,kesselRevision:2,step:5,n:0,system:p.system};
+ spawnLocal();enterFlight();
+ const flag=expeditionShip('inspector'),hull=vesselHullMesh(flag),b=V.basis(flag.yaw,flag.pitch,flag.roll);
+ flag.batteries=[];`);
+ assert.equal(run('flag.name'),'IDS Salt Wren');
+ assert.equal(run(`(()=>{
+  for(const i of [0,1]){
+   const {anchor,pivot,size}=defenseMount(flag,i);
+   // The bearing race touches the finished pad all the way around.
+   for(let j=0;j<16;j++){
+    const a=j*Math.PI/8,start=mountToWorld([.68*Math.cos(a),.2,.68*Math.sin(a)],anchor,b,size);
+    const skin=orientedMeshContact(hull,flag.pos,b,flag.scale,start,V.mul(b[1],-1));
+    if(!skin||Math.abs(skin.distance-size*.2)>1e-6)return 'unseated bearing';
+    for(const pitch of [-Math.PI/2,-.21,0,.24,.6,1,1.32,Math.PI/2]){
+     flag.batteries[i]=mountToWorld(V.basis(a,pitch)[2],[0,0,0],b,1);
+     for(const age of [0,1]){
+      const gun=defenseBatteryPose(flag,i,0,age),other=defenseBatteryPose(flag,i,1,age);
+      const {breech,aim,axis}=gun,above=V.dot(axis,b[1]);
+      if(above<Math.sin(-Math.PI/12)-1e-8||above>Math.sin(4*Math.PI/9)+1e-8)return 'elevation';
+      const centre=V.mix(gun.muzzle,other.muzzle,.5);
+      if(dist(centre,V.add(pivot,V.mul(axis,size*(age?1.66:1.53))))>1e-6)return 'pivot';
+      const end=V.add(breech,V.mul(b[1],.002));
+      if(sweepHullMesh(Landmarks.cruiserBarrels(),breech,end,aim,size,hull,flag.pos,b,flag.scale,true))return 'deck';
+      if(sweepHullMesh(Landmarks.cruiserBarrels(),breech,end,aim,size,Landmarks.flagshipCradle(),anchor,gun.b,size,true))return 'cheeks';
+     }
+    }
+   }
+  }
+  return 'clear';
+ })()`),'clear');
+ run(`const fired=[];launchBolt=(origin,velocity)=>fired.push({origin,velocity});
+ Object.assign(flag,{fire:0,batteryReload:[0,50],batteryTube:[0,1]});
+ const train=(yaw,pitch)=>{
+   const axis=flag.batteries[0]=mountToWorld(V.basis(yaw,pitch)[2],[0,0,0],b,1);
+   updateDefenseBattery(flag,{pos:V.add(defenseMount(flag,0).pivot,V.mul(axis,250))},.1);
+ };`);
+ assert.ok(run('train(Math.PI,-.18);!fired.length&&!flag.batteryReload[0]'));
+ assert.ok(run('train(0,0);fired.length===1&&dist(fired[0].origin,defenseBatteryPose(flag,0,1,0).muzzle)<1e-6'));
+});
+
 test('the outbound gate inspection holds the convoy until Marta answers the upper battleship and the examiner clears both ships',()=>{
  const run=game(true);run(`p=newPilot('classic');p.chapter=9;p.system='New Berlin';
  p.mission={source:'story',index:9,kesselRevision:2,step:5,n:0,system:p.system};
@@ -554,17 +597,32 @@ test('the outbound gate inspection holds the convoy until Marta answers the uppe
  assert.ok(run("challenge&&remembered&&lost&&mode==='flight'&&expeditionShip('marta')&&!expeditionState().eisenmarkInspection.challenged"));
 });
 
+test('Tin Kettle seats both gun shoes on the drive and keel and carries the two running lights',()=>{
+ const run=game(true);
+ run(`const tanker=Models.ship(45),pedestals=[0,1].map(i=>turretSocket(45,i,tanker))`);
+ assert.ok(run(`pedestals.every((seat,i)=>seat.normal[1]===(i?-1:1)&&
+  Math.hypot(seat.surface[0]-tanker.turretPads[i][0],seat.surface[2]-tanker.turretPads[i][1])<1e-6&&
+  [pilotHullScale,5].every(scale=>gunShoeError(tanker,seat,scale)<.002))`));
+ assert.ok(run('pedestals[0].surface[0]>.75&&pedestals[0].surface[1]<.4'));
+ assert.ok(run(`tanker.runningLights.length===2&&tanker.runningLights.every(({side,pos})=>
+  side*pos[0]>.7&&pos[2]>1.5&&meshContact(tanker,pos,[-side,0,0],.05))`));
+});
+
 test('crossing with Marta leaves the radio clear for the receiving lane instructions',()=>{
  const run=game(true);
  run(`p=newPilot('classic');p.chapter=9;p.system='New Berlin';p.port=null;
  p.mission={source:'story',index:9,kesselRevision:2,step:5,n:0,system:p.system};
  spawnLocal();enterFlight();kesselPhase('open');radio=null;
+ const printMarta=e=>JSON.stringify([scannedVesselId(e),npcHullFinish(e)]);
+ const paint=printMarta(expeditionShip('marta'));
  const lines=[],transmit=say;say=(line,...rest)=>{lines.push(line);transmit(line,...rest)};
  const gate=kesselPortal();flight.pos=V.add(gate.pos,[0,0,-150]);transitStart(gate);
  const clearance=radio?.portalClearance===gate.id;
  finishPortalTransit(transit)`);
  assert.ok(run("clearance&&!radio?.portalClearance"));
  assert.ok(run("p.system==='Frankfurt'&&expeditionLeg()==='kesselWater'&&expeditionShip('marta')"));
+ assert.ok(run("paint===printMarta(expeditionShip('marta'))&&paint===printMarta({model:45,pastExpeditionRole:'marta'})"));
+ assert.ok(run("paint!==printMarta({model:45,id:77,name:'Local carrier'})"));
  assert.doesNotMatch(run("lines.join(' ')"),/Assignment route set/);
  run('updateKesselFlight(2.1)');
  assert.ok(run("kesselLane().gridIndex===0&&radio.speaker==='Marta Seifert'"));

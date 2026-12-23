@@ -1534,6 +1534,26 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .landing-concourse .dockbanner{max-width:min(580px,46vw)}
 }
 
+/* A single concourse appointment leaves room to see the berth. Other
+   desks can contain transcripts, forms or multiple actions. */
+.landing-concourse .panelmain > article.leftcard:has(> h2:first-child + button.act.primary:last-child){
+ display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;
+ width:fit-content;max-width:100%;padding:13px 16px;
+ border-left:2px solid #eeb875;
+ background:linear-gradient(105deg,#071826ed,#102836d9);
+}
+.landing-concourse .panelmain > article.leftcard:has(> h2:first-child + button.act.primary:last-child) h2{margin:0}
+@media(orientation:landscape) and (max-height:460px){
+ .landing-concourse .panelmain > article.leftcard:has(> h2:first-child + button.act.primary:last-child){
+  gap:6px 16px;padding:5px 10px;margin:0 0 6px;
+  & h2{font-size:18px}
+  & button{font-size:14px;padding:8px 10px;min-height:38px}
+ }
+ .landing-concourse .dockbanner:has(> h2 + p){margin:0 0 10px;max-width:min(73vw,500px)}
+ .landing-concourse .dockbanner:has(> h2 + p) h2{font-size:23px;margin:2px 0}
+ .landing-concourse .dockbanner:has(> h2 + p) p{margin:5px 0;font-size:14px;line-height:1.28}
+}
+
 .apron-stencil{position:absolute;right:16%;bottom:11%;font:800 clamp(13px,3vw,52px)/1 var(--display);letter-spacing:.06em;color:#dccbab;opacity:.47;mix-blend-mode:soft-light;transform:perspective(300px) rotateX(54deg) skewX(-22deg);border-block:2px solid currentColor;padding:.08em .3em}
 
 .apron-craft,.apron-shadows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

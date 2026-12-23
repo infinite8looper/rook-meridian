@@ -172,11 +172,39 @@ test('Marta marks both freight lanes before the final approach and landing call'
  assert.equal(run('helmButton().textContent'),'Take second lane');
  run("flight.pos=laneRoutePort('Mainz Storage Facility').pos.slice();exitKesselLane();clearFlightTarget();tapHelm()");
  assert.equal(run('helmButton().textContent'),'Approach landing ring');
- run("const mark=obj();flight.pos=V.add(mark.pos,[0,900,0]);updateKesselFlight(.1)");
+ run(`const mark=obj(),frame=berthFrame(mark);
+  flight.pos=V.add(frame.exit,V.mul(frame.axis,1700));manualFlight();updateKesselFlight(.1)`);
+ assert.equal(run('helmButton().textContent'),'Approach landing ring');
+ assert.match(run('brief()'),/1.7 km.*F2/);
+ run(`tapHelm();flight.pos=frame.exit.slice();
+  flight.direction=[V.mul(frame.basis[0],-1),frame.basis[1],V.mul(frame.axis,-1)];
+  updateKesselFlight(.1)`);
  assert.ok(run("helmButton().hidden&&brief().includes('Hold at the landing ring')"));
  run("s.forgeConvoy.heard.push('newPort','wetFarewell');updateForgeConvoy(s);clearFlightTarget();tapHelm()");
  assert.equal(run('helmButton().textContent'),'Land on Juniper Rest');
  assert.match(run('brief()'),/green stairs/);
+});
+
+test('Juniper restores the old receiving marker as a port course and aligns through the ring',()=>{
+ const run=visit(6);
+ run(`const s=stateNow();s.phase='approach';s.route=2;selectExpedition();
+  const coast=obj(),ring=berthFrame(coast),ahead=V.mul(ring.axis,-1);
+  const legacy=expeditionMark('Juniper Rest receiving approach',ring.mouth);
+  flight.pos=V.add(ring.exit,V.mul(ring.axis,1600));
+  expeditionShip('marta').pos=V.add(flight.pos,[45,25,65]);
+  const notices=[];notify=text=>notices.push(text);
+  maneuver('goto',legacy);resume()`);
+ assert.equal(run('notices.at(-1)'),'Flight log restored · Approaching Juniper Rest.');
+ assert.ok(run("!radio?.line?.startsWith('Flight log restored')"));
+ assert.ok(run("obj()===laneRoutePort('Holstein')&&flight.auto===obj().id&&flight.autoMode==='goto'"));
+ assert.ok(run("dist(ring.mouth,[-8488,0,-30074])<1e-6&&dist(chartOrigin(coast),[-9515,0,-33063])<1e-6"));
+ assert.ok(run("V.dot(V.sub(coast.pos,ring.mouth),ahead)>0&&V.len(V.cross(V.sub(coast.pos,ring.mouth),ahead))<coast.r"));
+ run(`advanceUntil(()=>!flight.auto,24)`);
+ assert.ok(run("juniperArrivalReady(obj())&&!flight.auto"));
+ run("stateNow().forgeConvoy.heard.push('newPort','wetFarewell');updateForgeConvoy(stateNow());tapHelm()");
+ assert.ok(run("mode==='approach'&&flight.sequence.kind==='dock'"));
+ assert.match(run("assignmentText()"),/^Landing on Juniper Rest/);
+ assert.doesNotMatch(run("assignmentText()"),/F3/);
 });
 
 test('the terrace conversation restores at the pump, then sends Rook back to the concourse',()=>{
