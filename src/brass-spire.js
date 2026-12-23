@@ -29,7 +29,7 @@ function visitBrassSpire(port,r,basis,t=worldClock){
   r.mesh('brass-spire-link-'+i,()=>Landmarks.spireLink(i),sleeve,1,basis,9);
  }
  const dish=V.basis(.50*Math.sin(t*.08),.52+.16*Math.cos(t*.11)).map(axis=>worldWeaponAxis(axis,basis));
- r.mesh('brass-spire-watch-dish',Landmarks.hollowTrackingDish,mountToWorld([-63,89,-127],port.pos,basis,1),10,dish,9);
+ r.mesh('brass-spire-watch-dish',Landmarks.hollowTrackingDish,mountToWorld(Landmarks.spireReceiver,port.pos,basis,1),10,dish,9);
 }
 const spireClearings=[
  [76,0,475,1000],[-7967,0,15236,500],[10029,0,11070,500],[15575,0,65,500],[7942,0,2819,400],
@@ -226,12 +226,13 @@ function showSpireWindow(view){
  showPortWindow('spireWindow-',view,spireWindows,'Brass Spire','Watch gallery',hold?'Return to the cargo hold':'Landing deck',hold?'yard':'concourse');
  renderSpireWindow();
 }
+const spireMastEye=[-38,30,-183],spireMastFocus=V.add(Landmarks.spireReceiver,[0,-20,0]);
 function renderSpireWindow(){
  const port=yardPort(),basis=V.basis(port.yaw,port.pitch,port.roll),at=v=>mountToWorld(v,port.pos,basis,1);
  // Look out from the forward end of the crane, below the beam and
  // beyond both load cables. The old sight line ran through an upright.
- const quay=lastPortTab==='spireWindow-quay',eye=at(quay?[80,41,-218]:[-44,-23,-179]);
+ const quay=lastPortTab==='spireWindow-quay',eye=at(quay?[80,41,-218]:spireMastEye);
  const ship=world.find(e=>e.spireFreighter&&!e.dead);
- const target=quay&&ship?ship.pos:at(quay?[111,16,-203]:[-64,80,-127]);
+ const target=quay&&ship?ship.pos:at(quay?[111,16,-203]:spireMastFocus);
  renderWorld(lookAt(eye,target,quay?1.12:1.08,basis[1]),true);
 }
