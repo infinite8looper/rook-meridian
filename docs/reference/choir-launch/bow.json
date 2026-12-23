@@ -1,0 +1,107 @@
+{
+  "name": "Choir launch vessel",
+  "image": "bow.webp",
+  "purpose": "ImageGen construction guide. Flight, the notebook and collision use the same procedural hull.",
+  "source": {
+    "game": "e5934505",
+    "size": [
+      1280,
+      720
+    ],
+    "system": "Omicron Minor",
+    "mission": "juniperDefense",
+    "phase": "capital",
+    "actor": "flagship",
+    "coordinates": "Multiply hull coordinates by the live ship scale and transform by its current basis. Draw renderWorld(lookAt(eye,aim,0.64,up),true) with the cloak down.",
+    "views": [
+      {
+        "name": "bow",
+        "eye": [
+          4,
+          3,
+          5.2
+        ],
+        "aim": [
+          0,
+          0,
+          0.42
+        ],
+        "camera": {
+          "eye": [
+            24097,
+            -1668,
+            21558.8
+          ],
+          "basis": [
+            [
+              -0.7669045743823304,
+              -0.0,
+              0.6417611501107376
+            ],
+            [
+              -0.27833060759175077,
+              0.9010582313306126,
+              -0.3326050760721417
+            ],
+            [
+              -0.578264166855481,
+              -0.43369812514161077,
+              -0.6910256793922989
+            ]
+          ],
+          "fov": 0.64
+        }
+      },
+      {
+        "name": "broad",
+        "eye": [
+          7.1,
+          0.7,
+          1
+        ],
+        "aim": [
+          0,
+          0,
+          0
+        ],
+        "camera": {
+          "eye": [
+            24233.4,
+            -1769.2,
+            21374
+          ],
+          "basis": [
+            [
+              -0.139468521845892,
+              -0.0,
+              0.9902265051058379
+            ],
+            [
+              -0.09621635666978663,
+              0.9952681884092073,
+              -0.0135515995309558
+            ],
+            [
+              -0.9855409398514678,
+              -0.09716600815436947,
+              -0.13880858307767088
+            ]
+          ],
+          "fov": 0.64
+        }
+      }
+    ]
+  },
+  "prompt": "Use case: production concept art for original spaceflight game. Improve this in-engine shot to cinematic photoreal level. Single full bleed 16:9 frame, no interface or text. The first supplied image is a strict camera and silhouette lock. Preserve the exact outline of this enormous alien launch vessel including the four long arcing forward scythe blades in two stacked pairs, small rear horns and tapered central body, placements of the two swivelling gun orchids. Left is aft, right is forward. Second picture is side view as geometry reference only. Keep the empty green nebula background. Transform the plain marble-like tubes into an ancient, menacing and beautifully built organic deep-space dreadnought. The detailing must be dimensional. Along the outer and top surfaces of the blades, distinct overlapping segmented nacre and midnight titanium carapace plates tracking their curves, thin pale bevels, inset turquoise and violet bioluminescent veins and tiny pinhole lights embedded in the seams, several slender auxiliary tendons. Along the central hull paired sweeping ridged armor lamellae in a chevron pattern around an elevated dorsal keel of pearl and oxidized gunmetal. Recessed dark gills, faint luminous windows, unmistakable immense scale. The two small weapons are rooted in concentric auxillary petal-like bearings. Use thoughtful metal surface roughness and fine detail like a high end practical movie miniature, strong slate blue shadows and cool ivory grazing highlights, very restrained weathering, intense atmospheric depth. No action trails, jets, particles or combat. Do not alter silhouette, proportions, pose, number of limbs or camera. No painted labels. This will guide construction of a real 3D mesh.",
+  "validation": {
+    "views": [
+      "aft",
+      "plan",
+      "belly",
+      "mid-reveal",
+      "forward gun closeup"
+    ],
+    "flight": "Check both vessels over Juniper Beacon and the gate guard. The inspection camera starts at 42.5 seconds of the defence, advances the running game at 30 Hz and orbits the ship for 7 seconds. Check in the cockpit again at 315 m.",
+    "limits": "The in-game plates are broader than the reference. Mobile performance and the lighting still need visual review."
+  }
+}

@@ -1002,8 +1002,9 @@ function startPilot(slot){
   }
   // The same step covers combat, clearance and landing. Keep the
   // restored radio channel free and use the pilot's current order.
-  if(step()?.lair&&p.mission.expeditionState?.leg===step().expedition&&p.mission.system===p.system){
-   notify('Flight log restored · '+lairOrders()[0]);return;
+  if(p.mission.expeditionState?.leg===step()?.expedition&&p.mission.system===p.system){
+   const orders=step()?.lair?lairOrders:step()?.evac?evacuationOrders:step()?.sphere?sphereOrders:null;
+   if(orders){notify('Flight log restored · '+orders()[0]);return}
   }
   const guide=quillFlightGuide();
   // Wick's unattended beacon has no controller. Orders keeps the live
