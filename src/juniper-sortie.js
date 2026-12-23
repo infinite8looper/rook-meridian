@@ -13,9 +13,9 @@ function leadingAlpha(e){
 }
 const sortieOfficers=[
  ['orrel','Orrel · flight commander',[24961,0,-20300],'Anubis',[0,0,0]],
- ['kade','Nami Kade',[25210,0,-20090],'Defender',[75,32,-55]],
+ ['kade','Nami Kade',[25210,45,-20090],'Defender',[75,32,-55]],
  ['ward','Ellis Ward',[25220,0,-20100],'Anubis',[-70,35,-75]],
- ['otto','Otto von Kessel',[25230,0,-20100],'Valkyrie',[35,-38,-95]]
+ ['otto','Otto von Kessel',[25230,-45,-20100],'Valkyrie',[35,-38,-95]]
 ];
 const sortieCallSeconds={form:8,ferryGone:6,gateBearing:8.32,gateFeint:8.4,gateWager:7.28,gateStake:9.36,gateStone:8.32,gateSilence:6.88,gateLook:4.24,gateHeavy:5.04,gateVolley:7.44,gateCross:7.28};
 // Spread the work for the receiving side over the outgoing flight.
@@ -42,8 +42,12 @@ function queueGateArrival(jobs,r){
 }
 function buildGateSortie(s){
  const r=s.gateSortie,pulse=U.guns.findIndex(g=>g.name==='Ghost Current');
+ // Stage the officers at three heights before the turn. Start them
+ // looking down the route so the wing slots do not sweep across the deck.
+ const gate=evacGate();
  for(const [role,name,fix,type,slot] of sortieOfficers){
-  spawnSphereEscort(role,name,type,juniperFix(...fix),{sortieSlot:slot});
+  const pos=juniperFix(...fix),course=V.unit(V.sub(gate?.pos||evacuationGate,pos));
+  spawnSphereEscort(role,name,type,pos,{sortieSlot:slot,yaw:Math.atan2(course[0],course[2]),pitch:Math.asin(course[1])});
  }
  for(const [group,[name,fix,slot]] of sortiePairs.entries()){
   const form=surveyFormation(fix,ridgeHeading,juniperFix);

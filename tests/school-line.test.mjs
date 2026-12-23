@@ -32,6 +32,7 @@ for(const [route,leaf,line] of [['pocket','traced','bunk'],['desk','passed','cla
   run(line==='class'?"act('class')":"next()");
   run("act('class');resume()");
   assert.equal(run("p.schoolCall.line"),line);
+  assert.equal(run('storyBackdrop'),line==='class'?'night-ferry-roll':'night-ferry-listener');
   assert.match(run("assignmentText()"),/Join the briefing/);
   assert.ok(run("!p.schoolCall.assisted&&p.log.filter(l=>l.includes('tapped three times')).length===1"));
   run("next();resume()");
@@ -59,4 +60,27 @@ test('earlier saves skip the exchange without a delivered ticket or register',()
   if(cup?.delivered)run("delete p.juniperRegister;p.mission.evacLine='deckSeat';next()");
   assert.ok(run("key()==='board'&&!p.schoolCall"));
  }
+});
+
+test('the school phone resumes a recording and waits at every choice and departure',()=>{
+ const run=aboard({route:'desk',delivered:true});
+ run(`let at=2.15,offset=null,speaking=false;
+  AudioDeck.recordedTime=()=>at;AudioDeck.speak=(line,who,age)=>offset=age;AudioDeck.isSpeaking=()=>speaking;
+  const wait=()=>{for(let i=0;i<1500;i++)updateEvacDialogue(.05);return key()};
+  sampleEvacSpeech();save();resume();`);
+ assert.equal(run('offset'),2.15);
+ assert.equal(run('storyBackdrop'),'night-ferry-switchboard');
+ assert.equal(run('at=null;speaking=true;wait()'),'schoolDesk');
+ assert.equal(run('speaking=false;wait()'),'schoolTrace');
+ assert.equal(run("act('knock');wait()"),'schoolTrace');
+ assert.equal(run('p.schoolCall.taps'),1);
+ assert.equal(run('next();wait()'),'schoolLine');
+ assert.equal(run("act('jack-class');wait()"),'schoolClass');
+ assert.equal(run('storyBackdrop'),'night-ferry-roll');
+ assert.equal(run('next();wait()'),'alpha');
+ assert.equal(run('storyBackdrop'),'night-ferry-roster');
+ assert.equal(run('next();wait()'),'ready');
+ assert.equal(run('storyBackdrop'),'night-ferry-volunteer');
+ assert.equal(run('p.mission.step'),4);
+ assert.equal(run('next();p.mission.step'),5);
 });

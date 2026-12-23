@@ -1,0 +1,48 @@
+{
+  "scene": "The school line and four flights",
+  "usage": "Match the arriving teacher and the crew after the evacuation. Keep the left side open for the signal key and the outbound board. Encode with cwebp -q 91 -m 6 -sharp_yuv.",
+  "shots": [
+    {
+      "file": "assets/art/night-ferry-switchboard.webp",
+      "references": [
+        "assets/art/night-ferry-briefing.webp",
+        "assets/art/juniper-ramp.webp",
+        "assets/art/juniper-kite.webp"
+      ],
+      "prompt": "Create a single polished cinematic full-bleed widescreen 16:9 frame for the original game Rook Meridian. Match the references' sophisticated painterly realism, finely resolved oil-brush surfaces over lifelike volumes, individual weathered metal fittings, warm reflected practical lights in cold blue steel shadows. No borders, typography, captions, labels or watermarks. Camera now looks along the mess table in the first reference from the end of the table toward the right. On the left 33% of frame ONLY dimly lit stacks of upturned bent metal chairs, dark scuffed wall and cluttered tabletop, which will sit behind game controls. The human story occupies the upper right two thirds. Three people total. The muscular Black pilot with very short cropped hair and the navy work shirt and suspenders from the first reference stands leaning in at 48% width, he lifts the end of a thick old black rubber telephone cord from a scratched brass ship intercom by a dented coffee pot. The worn, exhausted windburned older woman with loose silver hair, grey scarf and dark blue wool coat from the middle distance of the SECOND reference sits at 67% width watching the receiver, both hopeful and scared. At 84% width the short black-haired East Asian woman mechanic in the dark suit and rust scarf from the third reference stands close behind her, bending down to listen. Faces between 23% and 41% of image height. A single black vintage telephone receiver lies on the desk close to the older woman. Use clear simple believable poses and anatomically precise hands. No other people, no windows to outdoors or land, no extra phones. At the back is a pool of warm light in the stainless steel passageway. Bottom quarter of the image is mostly shadow and negative space for dialogue. Get the facial identities, nuance and emotions right. No steam or sparks."
+    },
+    {
+      "file": "assets/art/night-ferry-listener.webp",
+      "references": [
+        "assets/art/night-ferry-switchboard.webp",
+        "assets/art/juniper-ramp.webp"
+      ],
+      "prompt": "Create a single polished cinematic full-bleed widescreen 16:9 frame for the original game Rook Meridian. Match the references' sophisticated painterly realism, finely resolved oil-brush surfaces over lifelike volumes, individual weathered metal fittings, warm reflected practical lights in cold blue steel shadows. No borders, typography, captions, labels or watermarks. Follow-up shot a minute later. Low camera close to floor. The silver-haired teacher, unchanged from the FIRST picture, has now slid down to sit on the floor leaning against the steel bulkhead of this same room, listening to a child on the line. Only her upper body in view. She holds the same BLACK TELEPHONE HANDSET to her ear with one hand in a normal telephone grip, one end covering the ear and the other by her chin, with one black coiled cord dropping out from the lower end. NO stray wires, nobody else onscreen. Her face in three quarter close up, at 64% width and 35% height of the picture, is the entire point of the shot. She closes her eyes and listens, corners of her mouth slightly upturned with a quiet sense of relief. An old leather travel case by her shoulder. Detailed blue wool textures. Same warm directional light across her face, same indigo steel mess, only dark chair legs and shadow on left 35% of screen. Keep bottom quarter dark for the game dialogue. No duplication, no distant figures, no child, no outdoor views."
+    },
+    {
+      "file": "assets/art/night-ferry-roll.webp",
+      "references": [
+        "assets/art/night-ferry-switchboard.webp"
+      ],
+      "prompt": "Create a single polished cinematic full-bleed widescreen 16:9 frame for the original game Rook Meridian. Match the references' sophisticated painterly realism, finely resolved oil-brush surfaces over lifelike volumes, individual weathered metal fittings, warm reflected practical lights in cold blue steel shadows. No borders, typography, captions, labels or watermarks. Follow-up shot of this exact moment, 30 seconds later. Medium close-up of only the silver-haired teacher in her indigo wool coat and grey scarf now taking the class attendance by intercom. Her seated face is at 58% width and 33% height. She leans forward a bit, chin slightly raised, lively and full of emotion with just the beginning of a smile, speaking toward a little bronze tabletop mesh microphone on a short stand. NO telephone, NO phone receiver. At 83% width the short-haired black haired East Asian woman with the rust red scarf is in the background, bending close to listen with a gentle smile, now that the children are answering at last. ONLY THOSE TWO PEOPLE. Left 34 percent dark shadow and stacks of upturned chairs in soft focus, no faces there. Bottom quarter dark table surface reserved for game dialogue. Match the warm and cool contrast, emotional realism, intimate natural light, the two distinct faces, specific ages and tiny textures precisely, simple natural poses, avoid visible hands if possible. No children in frame, no outside windows."
+    },
+    {
+      "file": "assets/art/night-ferry-roster.webp",
+      "references": [
+        "assets/art/night-ferry-deck.webp",
+        "assets/art/juniper-kite.webp",
+        "assets/art/night-ferry-briefing.webp"
+      ],
+      "prompt": "Create a single polished cinematic full-bleed widescreen 16:9 frame for the original game Rook Meridian. Match the references' sophisticated painterly realism, finely resolved oil-brush surfaces over lifelike volumes, individual weathered metal fittings, warm reflected practical lights in cold blue steel shadows. No borders, typography, captions, labels or watermarks. On the flight deck of an immense old carrier. Same steel mezzanines, surface detail, crane beams and aircraft design as the first reference, but this is a tense operational briefing after an evacuation. No planet, outdoors or exterior windows. Across the LEFT 35 percent foreground, a graphite metal cabinet back and dark structural columns with ribbed cables and switch housings, in shade and out of focus so that the game can put a live board there. On RIGHT, a three person group in medium close up at the rail of the gallery. At 52% horizontal position, the tall older Black captain in navy with gold epaulets from reference one stands in three quarter view indicating something small on the cabinet to his left with a pencil. He's giving orders. At 68%, the young curly-haired male pilot Rook in the second image, wearing his distinctive open-necked rolled sleeves sand shirt (NO JACKET, no bags), looks toward him pensively. At 84% his crewmate Ward, the muscular Black man with cropped dark hair, navy workshirt and grey harness at left in the THIRD reference, watches with tight jaw. Three people only in the foreground. Faces are all above the frame midpoint, eyes about one third down from the top, with calm and clear silhouettes. Tiny silhouettes of bomber crews waiting by fuel hoses on the deck behind them, subtle cold blue light contrasting with amber loading lamps. Compelling believable faces, sharp eyes, expressive natural poses, intricate textured cloth and warm fine rim light on hair. Keep bottom quarter quiet and dark for game controls. No documents or writing in view."
+    },
+    {
+      "file": "assets/art/night-ferry-volunteer.webp",
+      "references": [
+        "assets/art/juniper-arrivals.webp",
+        "assets/art/juniper-kite.webp",
+        "assets/art/night-ferry-deck.webp"
+      ],
+      "prompt": "Create a single polished cinematic full-bleed widescreen 16:9 frame for the original game Rook Meridian. Match the references' sophisticated painterly realism, finely resolved oil-brush surfaces over lifelike volumes, individual weathered metal fittings, warm reflected practical lights in cold blue steel shadows. No borders, typography, captions, labels or watermarks. A moment of quiet resolve in a vast dark steel carrier hangar. The two men from the FIRST reference wear identical clothes as in that image. At right of frame, older Otto with his wavy silver hair, brown leather braces and striped collarless cream shirt (matching face from first reference) firmly tucking his brown ledger under his arm. He has turned toward the younger curly-haired Rook in a plain sand shirt with rolled sleeves and tells him he's coming too. Both in three quarter profile, conversing at normal distance. Young woman pilot with the short black pixie haircut, rust scarf and navy blue flight overalls from the second reference waits by a metal rail just beyond the two men. Composition is chest up in a wide shot. Faces at horizontal 48% Rook, 66% Otto and 84% Kade. Eyes between 26 and 38 percent of height. Give all of them distinct clear silhouettes. Keep the LEFT 34 percent mostly dark, the dark near side of a ribbed metal cabinet and distant hangar machinery, as a live game display will go there. Bottom quarter also dark for dialogue. Intimate, understated performances. Behind them hangar deck from THIRD reference with intricate blue steel trusses, weathered grey fighters and amber lighting. There is no visible exterior, no snow, no daylight, no mountains. Only three people. No words."
+    }
+  ]
+}

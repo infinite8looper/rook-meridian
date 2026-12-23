@@ -110,7 +110,8 @@ const evacuationRooms={
  home:{title:'After the watch',place:'Hearth · arrivals bar',art:'hearth-afterwatch',button:'Meet Kade and Ward'},
  offer:{title:'The requisition',place:'Juniper Beacon · command laboratory',art:'folio-network',button:'Speak to Orrel'},
  pad:{title:'The last lighter',place:'Juniper Beacon · evacuation apron',art:'juniper-hatch',alt:'Quill and Senet watch Rook inspect the socket beneath the service hatch.',button:'Inspect the fitted core'},
- briefing:{title:'Four flights',place:'Night Ferry · flight deck',art:'night-ferry-introduction',button:'Join the flight briefing'}
+ briefing:{title:'Four flights',place:'Night Ferry · flight deck',art:'night-ferry-roster',
+  alt:'Orrel points to the flight board in the hangar as Rook and Ward listen.',unshaded:true,button:'Join the flight briefing'}
 };
 function evacuationRoom(){
  if(p.slot!=='classic')return null;
@@ -325,6 +326,7 @@ function evacuationBrief(room){
  if(key==='schoolLine')return 'Choose where to connect the school line.';
  if(key==='schoolDesk'||key==='schoolPocket'||key==='schoolStairs')return 'Stay with Ward and Kade to reach Mina’s transport.';
  if(key==='schoolBunk'||key==='schoolClass')return 'Join the briefing after the teacher finishes her call.';
+ if(key==='deckSeat'&&schoolCallLines().length)return 'Join Ward and Kade at the mess phone.';
  if(key==='deckSeat')return 'Follow Kade from the mess to the flight briefing.';
  if(key==='board'||key==='deckRoll')return 'Check the deck count with Orrel. Six places are still open.';
  if(key==='alpha'||key==='deckWait'||key==='deckPromise')return 'Review the launch order. Lead Alpha through the gate. The bombers will wait for your signal.';
@@ -349,9 +351,13 @@ const evacDurations={
  padWind:7.84,pump:6.24,alarm:8.24,leave:8.32,key:9.28,launch:5.04,
  socket:9.2,print:5.68,tape:5.84,confirm:6.4,fasten:4.48,manifest:9.44,count:6.72,
  apronRamp:5.04,apronCase:9.04,apronSeat:9.76,breakoff:6.96,ridgeReceipt:4.081,
- ridgePad:6.56,run:5.44,ridgeFirst:4.321,liftFinal:7.84,liftGate:5.44,received:5.44
+ ridgePad:6.56,run:5.44,ridgeFirst:4.321,liftFinal:7.84,liftGate:5.44,received:5.44,
+ deckSeat:5.12,schoolDesk:9.04,schoolPocket:6.08,schoolStairs:6.72,schoolTrace:7.6,schoolPage:7.68,
+ schoolLine:7.12,schoolBunk:5.52,schoolClass:6.32,board:8.48,deckRoll:10.16,alpha:10.64,
+ deckWait:8.56,deckPromise:7.76,ask:6,answer:8.72,ready:4.88
 };
-const evacHolds=new Set(['benchPhoto','benchTape','walk','secondLook','hull','docket','launch','confirm','apronCase','count']);
+const evacHolds=new Set(['benchPhoto','benchTape','walk','secondLook','hull','docket','launch','confirm','apronCase','count',
+ 'schoolTrace','schoolPage','schoolLine','schoolClass','schoolBunk','alpha','ready']);
 function startEvacSpeech(room,key){
  if(!evacDurations[key]){delete p.evacCue;return 0}
  if(p.evacCue?.key!==key||p.evacCue.room!==room)p.evacCue={room,key,age:0};
@@ -412,10 +418,23 @@ function showEvacuationRoom(){
  let scene=evacuationRooms[room];
  if(room==='offer'&&['map','benchPhoto','benchTape','pin','bearing','walk'].includes(key))
   scene={...scene,title:'Quill’s map',alt:juniperShots['folio-network'],unshaded:true,layout:'story-illustration cedar-gallery juniper-reading'};
- if(room==='briefing'&&schoolCallLines().includes(key)){
-  const {plate,buttons}=schoolPhone(key);
-  return showPortDialogue('evac',{...scene,title:'The school line',place:'Night Ferry · crew mess',art:'night-ferry-mess',paper:plate},
-   evacuationTalk[key],buttons);
+ if(room==='briefing'&&(key==='deckSeat'||schoolCallLines().includes(key))){
+  scene={...scene,title:'The school line',place:'Night Ferry · crew mess',art:'night-ferry-switchboard',
+   alt:'Ward holds up a patch cord beside the coffee pot. Kade leans over the teacher by the telephone.'};
+  if(key==='deckSeat')scene.title='Late for the briefing';
+  else{
+   if(key==='schoolLine'){
+    Art.cache('art/night-ferry-listener.webp');Art.cache('art/night-ferry-roll.webp');
+   }
+   if(key==='schoolClass')Object.assign(scene,{art:'night-ferry-roll',alt:'The teacher calls the roll at the microphone. Kade listens for the children.'});
+   if(key==='schoolBunk')Object.assign(scene,{art:'night-ferry-listener',alt:'The teacher closes her eyes and listens to Mina over the handset.'});
+   const {plate,buttons}=schoolPhone(key);
+   return showPortDialogue('evac',{...scene,paper:plate},evacuationTalk[key],buttons,offset);
+  }
+ }else if(room==='briefing'&&!p.mission.evacRecalled?.includes(key)){
+  if(['ask','answer','ready'].includes(key))scene={...scene,art:'night-ferry-volunteer',
+   alt:'Otto holds his ledger close as he speaks to Rook. Kade waits by the rail.'};
+  scene={...scene,paper:ferryWatchBoard(key)};
  }
  if(key==='pin'&&p.folioFix)scene={...scene,title:p.folioFix==='guided'?'Senet’s bearing':p.folioFix==='echo'?'The answering light':'The corner of the print'};
  if(room==='offer'&&['counter','secondLook','glass','wing','hull','sign','docket'].includes(key))
@@ -431,8 +450,6 @@ function showEvacuationRoom(){
  if(fitting)scene={...scene,paper:ridgeSlip(key)};
  if(room==='offer'&&runwayShots[key])scene=runwayScene(key);
  if(room==='offer'&&key==='docket')Art.cache('art/juniper-kite.webp');
- if(room==='briefing'&&key==='deckSeat')scene={...scene,title:'Late for the briefing',place:'Night Ferry · crew mess',art:'night-ferry-mess'};
- else if(room==='briefing'&&!p.mission.evacRecalled?.includes(key))scene={...scene,paper:ferryWatchBoard(key)};
  if(room==='pad'&&key==='apronCase'&&p.juniperLeaf)scene={...scene,paper:juniperLeaf(true)};
  if(room==='pad'&&key==='apronSeat')Art.cache('art/juniper-ramp.webp');
  if(room==='pad'&&key==='count')scene={...scene,title:'One more at the stairs',art:'juniper-ramp',

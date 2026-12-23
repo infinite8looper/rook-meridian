@@ -1654,6 +1654,24 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  #ui:has(.ferry-board) .hearth-dialogue{align-self:end;padding:10px 13px}
  #ui:has(.ferry-board) .hearth-dialogue p{font-size:15px;line-height:1.2;margin:.4em 0}
 }
+/* The captain points over the count. Keep the selector usable on a phone
+   and the longest instruction below the faces at the rail. */
+.ferry-board .ferry-selector{min-height:40px;touch-action:manipulation}
+@media(orientation:landscape) and (max-height:580px){
+ .ferry-board header{height:40px}
+ .ferry-board .ferry-selector{font-size:max(11px,1em)}
+ #ui:has(.ferry-board) .hearth-dialogue{padding:7px 10px}
+ #ui:has(.ferry-board) .hearth-dialogue p{font-size:14px;margin:.3em 0}
+}
+@media(orientation:landscape) and (max-height:410px){
+ #ui:has(.school-phone) .hearth-top .smallBtn{font-size:11px;padding:4px 7px;min-width:44px}
+ .school-phone .school-lines{margin:.65em 0 0;font-size:11px;letter-spacing:.04em}
+ .school-phone .school-card span,.school-phone .school-note small{font-size:10px}
+ .school-phone button.school-jack{padding:0 .55em}
+}
+@media(orientation:landscape) and (min-aspect-ratio:19/10){
+ #backdrop:has(+ #ui :is(.school-phone,.ferry-board)) .story-camera{background-position:center 16%}
+}
 /* Leave the open service hatch visible while the lock is moving. */
 #backdrop:has(.evac-camera)+#ui.hearth-meeting .hearth-dialogue{align-self:flex-start;width:min(54vw,700px)}
 @media(max-aspect-ratio:1/1){
