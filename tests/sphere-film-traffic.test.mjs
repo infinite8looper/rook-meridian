@@ -119,3 +119,53 @@ test('the first city survivor starts, saves and crosses with fighter five before
  run("save();startPilot('classic')");
  assert.equal(run('sample().role===null&&!expeditionShip(first)&&film().lost.filter(role=>role===first).length===1'),true);
 });
+
+test('the three claws and the capital stern carry recessed throats clear of the hull',()=>{
+ const {run}=game({startFree:false});
+ run(`const source=shipMesh(38),before=JSON.stringify([source.p.length,source.exhaust])`);
+ for(const kind of ['fighter','far','battleship']){
+  const rows=run(`(()=>{
+   const fit=sphereTrafficMeshFit('${kind}'),body=fit.build();
+   return fit.vents.map(({pos,radius},i)=>{
+    const {x,y,z,r}=body.exhaust[i];
+    const at=pos.map((v,k)=>(v-fit.offset[k])/fit.scale[k]);
+    const rear=meshContact(body,at,[0,0,-1]);
+    const core=meshContact(body,at,[0,0,1]),lip=meshContact(body,[x+1.08*r,y,z-r],[0,0,1],2*r);
+    return {error:dist([x,y,z],at),clear:!rear,throat:core?.distance/r,lip:lip?.distance/r,radius};
+   });
+  })()`);
+  assert.equal(rows.length,kind==='battleship'?1:3);
+  for(const row of rows)assert.ok(row.clear&&row.error<1e-6&&row.radius>0&&
+   Math.abs(row.lip-1)<1e-6&&Math.abs(row.throat-.4)<1e-6,JSON.stringify(row));
+ }
+ assert.ok(run('JSON.stringify([source.p.length,source.exhaust])===before'));
+});
+
+test('traffic exhaust follows the fitted rotating sockets, changes over time and repeats after seeking',()=>{
+ const {run}=game({startFree:false});
+ run(`function burn(key,t,canvas=false){
+  const pose=sphereFilmTrafficPose(key,t,null,new Map()),fit=sphereTrafficMeshFit(pose.kind);
+  const {pos,basis}=pose,aft=V.mul(basis[2],-1);
+  const cam=lookAt(V.add(pos,V.mul(aft,fit.radius*2.5)),pos);
+  const r={cam,lens:[1,.65],canvas:{height:1080},gl:!canvas,jets:[],faces:[],glow(){},
+   project(point){return {x:.5,y:.5,z:V.dot(V.sub(point,cam.eye),cam.basis[2])}}};
+  drawSphereTrafficExhaust(r,pose,t);
+  const jets=canvas?r.faces.map(x=>x.jet):r.jets;
+  return jets.map((jet,i)=>{
+   const vent=fit.vents[i],packets=[];
+   visitDrivePackets(jet,(at,dir,w,h,rgb,alpha)=>{if(alpha>0)packets.push(at)});
+   return {error:dist(jet.origin,mountToWorld(vent.pos,pos,basis,1)),radius:jet.radius-vent.radius,
+    aft:V.dot(jet.axis,aft),length:jet.length,first:packets[0],time:jet.time};
+  });
+ }`);
+ for(const [key,t,n] of [['battleship',45.3,1],['fighter8',45.3,3],['special',51.1,3],['far6',46.3,3]]){
+  const draw=(time,canvas=false)=>run(`burn('${key}',${time},${canvas})`);
+  const jets=draw(t);
+  assert.equal(jets.length,n);
+  for(const j of jets)assert.ok(j.error<1e-5&&Math.abs(j.radius)<1e-8&&j.aft>.9999&&j.time===t&&j.first?.every(Number.isFinite),JSON.stringify(j));
+  assert.notEqual(jets[0].length,draw(t+.075)[0].length);
+  assert.deepEqual(draw(t),jets);
+  assert.deepEqual(draw(t,true),jets);
+ }
+ assert.equal(run("burn('special',50.624).length+burn('special',52.25).length+burn('battleship',55.437).length"),0);
+});

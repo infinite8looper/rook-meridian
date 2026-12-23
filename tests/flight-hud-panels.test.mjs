@@ -381,3 +381,15 @@ test('a banked coast shows transverse drift separately from signed axial speed a
  run('flight.boost=false;adjustPilotThrottle(.75);marks.length=0;drawFlightInstruments(1440,900,glass)');
  assert.ok(run("!pilotDriftReading()&&marks.includes('THR 75%')&&!flightDriveStatus().includes('↓')"));
 });
+
+test('the sight distinguishes a recent burst, power cutoff and recovery',()=>{
+ const {run}=game();
+ run('const craft={energy:1.15}');
+ assert.equal(run('gunChargeReadout(craft,0)'),null);
+ assert.equal(run('craft.gunShotAt=1;gunChargeReadout(craft,1).text'),'GUNS 1%');
+ assert.equal(run('craft.gunLimitedAt=1.1;gunChargeReadout(craft,1.2).text'),'RELEASE TO CHARGE');
+ assert.equal(run('craft.energy=22.6;gunChargeReadout(craft,1.9).text'),'GUNS 22%');
+ assert.equal(run('gunChargeReadout(craft,3.2)'),null);
+ assert.equal(run('craft.cruise=true;gunChargeReadout(craft,1.2)'),null);
+ assert.equal(run('craft.cruise=false;craft.energy=100;gunChargeReadout(craft,1.2)'),null);
+});

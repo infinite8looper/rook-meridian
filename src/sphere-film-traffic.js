@@ -124,8 +124,6 @@ const filmTrafficBursts=[
  [51.625,5,'fighter9',false],[51.937,3,'special',false],
  [53.721,4.434,'fighter9',true],[56.534,4.434,'fighter10',true]
 ];
-const filmFighterExhaust=[.002775,.004282,-8.821891],filmCapitalExhaust=[-.491733,.194766,-606.068726];
-
 // A zero-offset relative-orientation attachment takes the camera's current
 // origin while retaining the path's orientation relative to the camera at bind.
 function sphereTrafficFrame(time,frames){
@@ -167,10 +165,26 @@ function sphereFilmTrafficPose(key,time,s=null,frames=new Map()){
  return {key,kind,role:role||null,pos,basis:[V.mul(rows[0],-1),rows[1],V.mul(rows[2],-1)]};
 }
 
+// The fluted housing runs forward from the exit plane into the spine.
+// Its luminous throat is recessed behind the rim, never ahead of the jet.
+function sphereFilmNozzle(body,origin,r,length,sides){
+ const dark=[.18,.16,.31],enamel=[.46,.43,.69],band=[.68,.62,.89],hot=[.71,.87,1];
+ sphereFilmTurnedPart(body,origin,[0,0,1],[
+  [.4*r,0],[.36*r,.51*r,hot,1.15],[.36*r,.8*r,band,.83],
+  [.07*r,.91*r,dark,.3],[0,r,hot,.7],[0,1.16*r,band,.29],
+  [.14*r,1.31*r,enamel,.11],[.28*r,1.32*r,dark,.1],
+  [.33*r,1.16*r,band,.22],[.56*r,1.18*r,enamel,.18],
+  [.62*r,1.39*r,band,.28],[.86*r,1.42*r,enamel,.16],
+  [.92*r,1.31*r,dark,.1],[length,1.04*r,enamel,.17],[length,0,dark,.08]
+ ],sides);
+ const [x,y,z]=origin;
+ body.exhaust.push({x,y,z,r});
+}
+
 // The original 1.254 km body has a long stern, a tapered forward lobe and
 // three swept claws around its waist. The film uses a separately sculpted mesh.
 function sphereFilmBattleship(){
- const body={p:[],n:[],c:[],e:[]};
+ const body={p:[],n:[],c:[],e:[],exhaust:[]};
  function loft(profile,bearing,sides,claw){
   const rings=profile.map(([z,r,w,h])=>Array.from({length:sides},(_,i)=>{
    const a=2*Math.PI*i/sides,across=w*Math.cos(a),out=r+h*Math.sin(a);
@@ -186,18 +200,26 @@ function sphereFilmBattleship(){
    }
   }
  }
- const spindle=[[-612,.2],[-586,18],[-553,21],[-520,13],[-475,16],[-359,36],[-277,48],[-234,45],
+ const spindle=[[-586,18],[-553,21],[-520,13],[-475,16],[-359,36],[-277,48],[-234,45],
   [-140,76],[-58,87],[-11,84],[24,55],[75,32],[130,38],[160,49],[175,83],[264,93],[353,79],
   [447,47],[491,33],[510,18],[527,20],[547,17],[565,6],[641,.2]];
  loft(spindle.map(([z,w])=>[z,0,w,.92*w]),0,36,false);
+ sphereFilmNozzle(body,[0,0,-612],18,36,36);
  const claws=[[-97,52,12,8],[-73,64,23,11],[-40,83,26,16],[0,102,20,15],[55,124,17,14],
   [100,132,12,13],[156,130,8,11],[221,123,5,7],[307,113,.3,.3]];
  for(const bearing of [Math.PI/2,Math.PI*7/6,Math.PI*11/6])loft(claws,bearing,18,true);
  return body;
 }
 function sphereFilmFighterSkin(){
- const mesh=shipMesh(38),c=mesh.c.map((channel,i)=>clamp(channel*[.92,.88,1.32][i%3]+[.07,.09,.15][i%3],0,1));
- return {...mesh,c,e:mesh.e.map(value=>.22+.78*value)};
+ const mesh=shipMesh(38),c=Array.from(mesh.c,(channel,i)=>clamp(channel*[.92,.88,1.32][i%3]+[.07,.09,.15][i%3],0,1));
+ // Leave gameplay geometry intact. The three live engine roots are inside
+ // the recurved arms. Extend the liners to the stern so exhaust clears them.
+ const body={...mesh,p:Array.from(mesh.p),n:Array.from(mesh.n),c,e:Array.from(mesh.e,value=>.22+.78*value),exhaust:[]};
+ for(const {x,y,z,r} of mesh.exhaust||[]){
+  const exit=contactTree(mesh).lo[2]-.5*r;
+  sphereFilmNozzle(body,[x,y,exit],r,z-exit,14);
+ }
+ return body;
 }
 
 // Level-zero retail mesh limits expressed in the +Z-nose model frame. Scale
@@ -225,7 +247,13 @@ function sphereTrafficMeshFit(kind,slot=0){
   offset[k]=native[k][0]-scale[k]*low;
  }
  const radius=Math.hypot(...native.map(([a,b])=>Math.max(-a,b)));
- const fit={build:()=>body,key:'City film '+id,scale,offset,radius};
+ // The film fits traffic independently on each axis. Carry the socket
+ // centres through exactly the same fit, including the shifted pivot.
+ const vents=(body.exhaust||[]).map(({x,y,z,r})=>({
+  pos:[x*scale[0]+offset[0],y*scale[1]+offset[1],z*scale[2]+offset[2]],
+  radius:r*Math.sqrt(scale[0]*scale[1])
+ }));
+ const fit={build:()=>body,key:'City film '+id,scale,offset,radius,vents};
  filmTrafficMeshFits.set(id,fit);return fit;
 }
 function sphereTrafficInView(r,pos,radius){
@@ -239,6 +267,26 @@ function drawSphereTrafficMesh(r,kind,pos,basis,slot){
  if(!sphereTrafficInView(r,pos,fit.radius))return;
  const rock=typeof kind==='number';
  r.mesh(fit.key,fit.build,mountToWorld(fit.offset,pos,basis,1),fit.scale,basis,rock?3:7,'#ffffff',rock?'art/material-rock.webp':'art/material-choir.webp');
+}
+function drawSphereTrafficExhaust(r,pose,time){
+ const {key,kind,pos,basis}=pose,track=filmTrafficTracks[key];
+ const big=kind==='battleship',flare=kind==='special';
+ const on=big?42.625:flare?50.625:track.start,off=big?55.437:flare?52.250:track.start+track.duration;
+ if(time<on||time>=off)return;
+ const fit=sphereTrafficMeshFit(kind),aft=V.mul(basis[2],-1);
+ const envelope=smoothStep(clamp((off-time)/.32,0,1)),phase=hash(key)%251;
+ for(const [slot,{pos:local,radius}] of fit.vents.entries()){
+  const vent=mountToWorld(local,pos,basis,1);
+  if(!sphereTrafficInView(r,vent,radius*18))continue;
+  const pulse=1+.08*Math.sin(time*15+phase+slot)+.045*Math.sin(time*24+slot*4);
+  const power=envelope*pulse*(big?1.02:flare?2.4:1.45);
+  // Use the film clock and a stable actor seed. A seek or save restore
+  // must reproduce the same particles without inheriting gameplay wakes.
+  if(r.project&&r.jets&&(r.gl||r.faces))
+   queueDriveJet(r,vent,aft,radius,power,[.46,.33,1],time*9+phase,1,null,slot,time,basis[0]);
+  else if(big)cityEffectBeam(r,vent,V.add(vent,V.mul(aft,radius*(2.7+4.7*power))),'#a998ff',radius*.87);
+  if(V.dot(V.sub(r.cam.eye,vent),aft)>-radius)r.glow(vent,'#a39aff',radius*pulse*envelope*(big?5:3));
+ }
 }
 function drawSphereFilmTraffic(r,time,s){
  const marker=filmTrafficDebrisAnchors[time<36.812?0:time<79.166?1:2];
@@ -254,21 +302,15 @@ function drawSphereFilmTraffic(r,time,s){
   const pose=sphereFilmTrafficPose(key,time,s,frames);if(!pose)continue;
   poses.set(key,pose);if(key==='specialBurst')continue;
   drawSphereTrafficMesh(r,pose.kind,pose.pos,pose.basis);
-  if(key==='battleship'&&time>=42.625&&time<55.437||key==='special'&&time>=50.625&&time<52.250){
-   const big=key==='battleship',size=big?48:3.5;
-   const vent=mountToWorld(big?filmCapitalExhaust:filmFighterExhaust,pose.pos,pose.basis,1);
-   if(sphereTrafficInView(r,vent,size*3)){
-    r.glow(vent,'#a39aff',size*2);
-    cityEffectBeam(r,vent,V.sub(vent,V.mul(pose.basis[2],size*2.5)),'#a998ff',size*.36);
-   }
-  }
+  drawSphereTrafficExhaust(r,pose,time);
  }
  // Draw the authored flashes without emitting gameplay events. Seeking or
  // reopening a saved film reconstructs each pulse from time alone.
  for(const [start,duration,key,engine] of filmTrafficBursts){
   const age=time-start;if(age<0||age>=duration)continue;
   const pose=poses.get(key);if(!pose)continue;
-  const at=engine?mountToWorld(filmFighterExhaust,pose.pos,pose.basis,1):pose.pos;
+  const socket=engine&&sphereTrafficMeshFit(pose.kind).vents[0];
+  const at=socket?mountToWorld(socket.pos,pose.pos,pose.basis,1):pose.pos;
   if(!sphereTrafficInView(r,at,100))continue;
   const u=age/duration,attack=Math.min(1,age/.08),fade=(1-u)**1.3;
   r.glow(at,'#e0dcff',attack*(12+95*u)*fade);

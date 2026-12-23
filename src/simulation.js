@@ -1280,14 +1280,14 @@ function consoleBearingReady(axis,desired,range,heldContact){
 function firePrimary(singleMount=null,settled=false,heldContact=null){if(flight.cruise||flight.charge>0||warp||transit)return;const timers=flight.gunTimers||(flight.gunTimers=[]),frame=fireFrame(),hull=ship();const firedSounds=new Set();
  const banks=[{items:p.mounts||[p.gun],turret:false},{items:p.turretMounts||[],turret:true}];
  for(const {items,turret} of banks){if(!turret&&flight.view==='turret')continue;for(let i=0;i<items.length;i++){const g=U.guns[items[i]],key=turret?'t'+i:i;if(!g||!!g.turret!==turret||g.tier>hull.weaponClass||i>=(turret?hull.turrets:hull.mounts)||(singleMount===null?!weaponEnabled(key):String(key)!==singleMount)||(timers[key]||0)>simTime)continue;
- const draw=pilotGunPowerPercent(g,hull);if(flight.energy<draw)continue;
+ const draw=pilotGunPowerPercent(g,hull);if(flight.energy<draw){flight.gunLimitedAt=simTime;continue}
  const mountPose=playerMountPose(i,turret,g),origin=mountPose.muzzle;
  const solution=aimAt(frame,g,origin);if(settled&&solution.blind)continue;
  const delta=V.sub(solution.hit,origin),desired=V.unit(delta),axis=mountPose.axis;
  if(settled&&!consoleBearingReady(axis,desired,V.len(delta),heldContact))continue;
  if(!weaponArcAllows(desired,turret,i,mountPose.socketBasis)||!weaponArcAllows(axis,turret,i,mountPose.socketBasis))continue;
  if(turret&&(turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(axis,flight.direction))||turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(desired,flight.direction))))continue;
- markMountFired(flight,key);flight.energy-=draw;timers[key]=simTime+1/g.rate;const speed=g.projectileSpeed||600;
+ markMountFired(flight,key);flight.gunShotAt=simTime;flight.energy-=draw;timers[key]=simTime+1/g.rate;const speed=g.projectileSpeed||600;
  if(g.beam)fireBeam(origin,axis,g,key,mountPose.basis[0],desired);else launchBolt(origin,V.mul(axis,speed),{patrolCrossfire:aimingAtPatrolEnemy(origin,axis,g,null,desired),ttl:g.range/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,weaponKind:g.kind,radius:1.55,endpoint:V.add(origin,V.mul(axis,g.range))});firedSounds.add(weaponSound(g))}}
  if(firedSounds.size){for(const kind of firedSounds)sound(kind==='plasma'?'plasma':'laser',{kind,voices:firedSounds.size});wagerWeaponDischarge()}return firedSounds.size>0}
 function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.charge>0||flight.missileCD>0)return;if(!U.secondaries[p.secondary]){notify('No launcher fitted');return}if(!p.missiles){notify('Missile rack empty');return}const spec=U.secondaries[p.secondary],t=missileTarget(),status=missileReadiness(t);if(status!=='MISSILE READY'){notify(status);return}

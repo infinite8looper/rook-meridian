@@ -13,7 +13,8 @@ try{
   ['locker','Rearm from the locker',desk,'photograph-deck-ready',4],
   ['rim','First sight of the wall',launch,'remember-arrival',6],
   ['jackal','The unmodified reactor',launch,'locker-arrival',6],
-  ['core','The first generator',wall,'locker-wall-fight0',6],
+  ['charged','First generator · Lintel',wall,'remember-wall-fight0',6],
+  ['core','First generator · Jackal',wall,'locker-wall-fight0',6],
   ['second','Across the trench',wall,'photograph-wall-fight1',6],
   ['third','Two wells dark',wall,'remember-wall-fight2',6],
   ['last','The last circuit',wall,'locker-wall-fight3',6],
@@ -27,7 +28,8 @@ try{
    throw Error('Unexpected checkpoint for '+id);
   const file=join(scratch,id+'.json');
   await writeFile(file,JSON.stringify({pilot}));
-  starts.push({file,id,title,note:'Choir Heart · '+title,action:null});
+  const note=id==='charged'?'Four Lances · Full weapon charge, shields still up.':id==='core'?'Mid-battle save · Shields depleted. Use a battery or pull back to recharge.':'Choir Heart · '+title;
+  starts.push({file,id,title,note,action:null});
  }
  await reviewStarts(resolve(site),starts);
 }finally{

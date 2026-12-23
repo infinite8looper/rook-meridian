@@ -1381,6 +1381,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const film=activeSphereFilm(),receipt=demandReceiver();
  const message=film?sphereFilmCaption(film.age):radio?.time>0&&(!receipt||radio.speaker!==receipt.speaker)?radio:receipt;
  let cm=$('#comms');
+ cm.classList.toggle('gate-pursuit',!!film&&film.age>=18.062&&film.age<25.695);
  if(message){
   // The radio replaces the orders display while Rusk is calling. Carry the
   // launch name on the receiver for a pilot facing away from the boats.
@@ -1905,6 +1906,29 @@ function drawPursuitCue(g,color){
  g.beginPath();g.moveTo(-3,0);g.lineTo(-10,0);
  g.strokeStyle='#ffad86ce';g.setLineDash([1.5,1]);g.stroke();
 }
+// A burst should explain its own cutoff, even when the central screen
+// is showing orders. Avoid moving a warning over the lead pip or a call.
+function gunChargeReadout(craft,t){
+ if(craft.cruise||craft.charge>0||craft.energy>=100)return null;
+ const limited=t-(craft.gunLimitedAt??-Infinity)<.4;
+ const recent=limited||t-(craft.gunLimitedAt??-Infinity)<2||t-(craft.gunShotAt??-Infinity)<2;
+ if(!recent)return null;
+ const percent=Math.max(0,Math.floor(craft.energy));
+ return {text:limited?'RELEASE TO CHARGE':'GUNS '+percent+'%',color:limited||percent<20?'#ffbd73':'#95e6ff'};
+}
+function drawGunCharge(g,w,h,aim,radius,visible,occupied,label){
+ const charge=gunChargeReadout(flight,simTime);
+ if(!charge)return;
+ const size=clamp(Math.round(h*.024),11,15);
+ const half=Math.ceil(charge.text.length*size*.32)+5;
+ const x=aim.x*w,y=aim.y*h,offset=Math.max(34,radius*1.25+size+8);
+ const slot=flightCaptionSlot(visible,occupied,x,y+offset,half,1,false)||
+  flightCaptionSlot(visible,occupied,x,y-offset+size,half,-1,false);
+ if(!slot)return;
+ g.save();g.fillStyle='#061726d9';g.fillRect(slot.x-half,slot.y-size-3,half*2,size+8);
+ g.fillStyle=charge.color;g.fillRect(slot.x-half,slot.y+3,half*2*clamp(flight.energy/100,0,1),2);
+ label(charge.text,slot.x,slot.y,charge.color,size);g.restore();
+}
 function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  const cx=w/2,cy=h/2,aft=canopy&&lookingBack(),visible=windshieldBox(w,h,frame);
  const g=canopy?windshieldInk(w,h):pen,occupiedLabels=[];
@@ -2299,7 +2323,10 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   if(nearDial||!aim.assist&&(under?.surveySite&&flight.surveySample?.id===under.id||under?.tractor&&flight.tractorTargets?.has(under))){
    // A single pip keeps the firing point visible inside the scan scale.
    g.save();g.fillStyle=color;g.beginPath();g.arc(ax,ay,2,0,2*Math.PI);g.fill();g.strokeStyle='#08161d';g.lineWidth=1;g.stroke();g.restore();
-  }else drawSight(g,ax,ay,color,aim.assist,labelProgress,radius);
+  }else{
+   drawSight(g,ax,ay,color,aim.assist,labelProgress,radius);
+   if(!onRoute&&!transit&&!warp&&labelProgress>=1)drawGunCharge(g,w,h,aim,radius,visible,occupiedLabels,label);
+  }
  }
  if(w>660&&flight.view!=='cockpit'){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;const [right,forward]=radarPosition(e);g.fillStyle=missionMarked(e)?'#ffbe7c':isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=right*rad*1.6,sy=forward*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
  g.restore();

@@ -582,7 +582,7 @@ class SpaceRenderer{
     return fade*dot(smoothstep(vec4(.001),vec4(.009),top-z),vec4(.25));
   }
   uniform vec4 harbourChart;
-  uniform float surveySurface,meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,sleeveJoint;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform float surveySurface,meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,sleeveJoint;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset,choirLight;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault,shellScar;
   ${refineryFinishGL}
@@ -2669,6 +2669,27 @@ class SpaceRenderer{
      }
      linear=mix(sectorLit,linear,systemAmbient.a);
     }
+    if(choirLight.w>=0.&&(mode==0||mode==3||mode==7)){
+     // The megastructure is a luminous cavity. Model broad reflected
+     // light separately from the direct solar highlight. The violet
+     // component follows the moving cell and falls off in world space.
+     float stone=mode==3?1.:0.;
+     vec3 delta=choirLight.xyz+fromEye;
+     float bleed=choirLight.w/(1.+dot(delta,delta)*.0011);
+     float wrap=.65+.35*dot(n2,view);
+     float back=smoothstep(.16,.97,-dot(view,light));
+     float horizon=pow(1.-min(1.,nv),2.8);
+     float edge=pow(1.-min(1.,nv),7.);
+     float cover=.33+.67*smoothstep(-.28,.22,dot(n2,light));
+     vec3 lamp=vec3(1.,.99,.64)*cover;
+     vec3 lilac=vec3(.42,.20,.87)*bleed;
+     vec3 reflection=vec3(.12,.14,.17)+vec3(.03,.02,.012)*back;
+     vec3 coat=albedo*ao*(reflection*wrap+lilac*.068);
+     vec3 rail=(lamp*(.21+back*.66)+lilac)*(.13*horizon+edge*1.64);
+     float gleam=pow(max(0.,dot(n2,normalize(view+vec3(-.65,.3,.27)))),16.);
+     linear*=mix(.52,1.,stone);
+     linear+=coat*(1.-stone*.52)+rail*(.42+ao*.58)+(.004+.075*albedo)*gleam*(.86+bleed);
+    }
     if(blastLight.w>0.){
      vec3 toward=blastLight.xyz+fromEye;
      float rangeToFlash=max(.001,length(toward));
@@ -2909,7 +2930,7 @@ class SpaceRenderer{
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float backgroundGain,skyExposure,portalRadius,portalZ,portalDown,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough,stellarHaze;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   uniform vec3 cloudAxis,industrialLimb;
-  uniform float greenwater;
+  uniform float greenwater;uniform vec2 choirClock;
   uniform vec2 skyOverlap;
   ${cloudLight}
   // Use the original texels on both sides of the longitude seam. Match
@@ -2922,6 +2943,44 @@ class SpaceRenderer{
    if(uv.x>=overlap)return front;
    vec3 last=texture2D(art,uv+vec2(width,0.)).rgb;
    return mix(last,front,smoothstep(0.,overlap,uv.x));
+  }
+  // Noise follows a direction on the stellar sphere. No sliding screen UVs
+  // as the chase camera pitches through the corona.
+  float choirCells(vec3 p){
+   vec3 v=vec3(texture2D(interstellarMap,p.xy).r,texture2D(interstellarMap,p.yz).g,texture2D(interstellarMap,p.zx).b);
+   return mix(.5,dot(v,vec3(.46,.32,.22)),choirClock.y);
+  }
+  vec3 choirStar(vec3 sky,vec3 ray,float radial){
+   float edge=radial-1.;
+   vec3 haze=vec3(.95,.94,.41)*(.18*exp(-abs(edge)*3.2)+.23*exp(-abs(edge)*14.));
+   if(edge>.39)return sky+haze;
+   float t=choirClock.x;
+   vec3 across=ray-dot(ray,stellarAxis)*stellarAxis;
+   vec3 direction=across*inversesqrt(max(dot(across,across),.00000001));
+   // The observer sees the near intersection. The extra path at the
+   // limb makes narrow convection lanes there appear foreshortened.
+   float face=sqrt(max(0.,1.-radial*radial));
+   vec3 q=direction*min(radial,1.)-stellarAxis*face;
+   vec3 p=q*1.32+vec3(.018,.012,-.014)*t;
+   float coarse=choirCells(p);
+   float fine=choirCells(p.zxy*2.63+.32*coarse+.031*t);
+   float fibrils=choirCells(p.yzx*7.7+.33*fine+.013*t);
+   float granulation=choirCells(p*19.+.18*fibrils);
+   float energy=coarse*.62+fine*.35+fibrils*.47+granulation*.24;
+   vec3 disk=mix(vec3(.54,.52,.29),vec3(1.,.99,.71),smoothstep(.56,1.13,energy));
+   float flares=smoothstep(.96,1.22,energy)+.25*smoothstep(.52,.70,fibrils);
+   disk+=vec3(.11,.13,.26)*flares+vec3(.045,.05,.072)*face;
+   // Tangential curls in the low corona. Carry luminous loops across
+   // the limb instead of stacking a second white disk on the sky.
+   float w=max(edge,0.);
+   vec3 v=direction*2.7+vec3(.016,.025,-.032)*t;
+   float arch=choirCells(v+vec3(.75,1.25,.62)*w);
+   float flow=choirCells(2.8*v.zxy+vec3(w+arch*.19));
+   float curl=choirCells(v.yzx*7.+(arch+flow)*.41+2.*w);
+   float arc=exp(-abs(w-.32*max(0.,arch-.27)-.032*flow)*78.);
+   float plasma=(.15+arc*1.35+smoothstep(.41,.69,curl))*smoothstep(.26,.64,flow);
+   vec3 outside=sky+haze+vec3(.98,.89,.39)*plasma*exp(-w*9.)*(1.-smoothstep(.27,.39,w));
+   return mix(disk,outside,smoothstep(-.005,.005,edge))+vec3(.55,.65,.42)*exp(-abs(edge)*76.);
   }
   // Two banks at different inclinations. Sample in direction space so the
   // dust holds still through a banked turn, including over the sky seam.
@@ -2980,6 +3039,15 @@ class SpaceRenderer{
    float latitude=1.-smoothstep(.39,.5,abs(uv.y-.5));
    float daylight=smoothstep(.01,.22,dot(sky,vec3(.22,.70,.08)));
    sky=mix(sky,sky*(.48+2.*blocks)+blocks*(.11+.13*daylight),districtMix*latitude);
+   if(choirClock.x>=0.){
+    // Follow the street grid in the atlas. Use the same mip levels as
+    // the roofs so that individual windows merge at a distance.
+    float pulse=.94+.06*sin(choirClock.x*.76+tile.x*94.+tile.y*81.);
+    float lights=smoothstep(.32,.63,closeBlocks.r)*smoothstep(.14,.35,blocks.r);
+    sky*=vec3(.74,.77,.84);
+    float windows=clamp((blocks.g-.12)*4.,.08,1.);
+    sky+=vec3(.94,.57,.24)*pulse*lights*windows*latitude*districtMix;
+   }
   }
   if(city>.5&&stellarColor.g>0.)sky=mix(sky,vec3(.80,1.,.77)*dot(sky,vec3(.27,.62,.11)),.54);
   float sun=max(dot(d,normalize(vec3(-.52,.68,-.49))),0.);
@@ -2992,7 +3060,8 @@ class SpaceRenderer{
    float limb=sqrt(max(0.,1.-radial*radial));
    float core=(1.-smoothstep(.97,1.025,radial))*(.57+.23*limb+.20*granules);
    float glow=exp(-max(0.,radial-.85)*1.85),mist=1.-exp(-fogDensity*900.);
-   if(giantPhase>=0.){
+   if(choirClock.x>=0.)sky=choirStar(sky,d,radial);
+   else if(giantPhase>=0.){
     // Convection turns slowly across the giant. Its orange limb stays distinct from the corona.
     vec2 st=vec2(atan(surface.x,surface.z)/6.283185+.5+giantPhase,asin(clamp(surface.y,-1.,1.))/3.14159+.5);
     float cells=texture2D(interstellarMap,st*vec2(5.,3.)).r;
@@ -3130,15 +3199,25 @@ class SpaceRenderer{
       gl_FragColor=vec4(emission*(1.-smoothstep(.92,1.,r))*charge,0.);return;
      }
      if(kind>4.5){
-      float ripple=.029*sin(6.*a+t*.86)+.017*cos(9.*a-1.22*t);
-      float surface=pow(max(0.,1.-r*r),.53);
-      vec2 flow=vec2(a/6.283185+.5+surface*.41-t*.034,surface*.72+r*.28+t*.041);
-      float cloud=texture2D(filaments,fract(flow)).b;
-      float fold=exp(-abs(r-.81-ripple+sin(a*3.+t*.46)*.055)*(19.+cloud*18.));
-      float eddy=pow(.5+.5*cos(19.*surface+a*3.+2.9*sin(a*4.-t*.76)+cloud*4.),5.);
-      float haze=pow(r,1.55)*(.85*fold+.38*eddy+.60*cloud)*(1.-smoothstep(.85,1.,r));
-      vec3 plasma=mix(vec3(.25,.08,.64),vec3(.78,.69,1.),fold*cloud+.40*eddy);
-      gl_FragColor=vec4(plasma*(haze+.36*fold)*charge,0.);return;
+      // Front hemisphere, with two tilted magnetic bands. The closest
+      // arcs drift at different rates and meet at brighter charge nodes.
+      float z=sqrt(max(0.,1.-r*r));
+      vec2 drift=st*.58+vec2(.023,-.012)*t;
+      float cloud=mix(.4,texture2D(filaments,fract(drift+.14*z)).b,hasFilaments);
+      float dust=mix(.31,texture2D(filaments,fract(st*2.4+vec2(.036*t,.17*z))).r,hasFilaments);
+      float curl=(.018*sin(5.*a-.6*t)+.011*sin(9.*a+.82*t))*smoothstep(0.,.5,r)+.026*(cloud-.5);
+      float limb=r-.86-curl*.46;
+      float line=st.y*.69+st.x*.28+.76*z-.68+.084*sin(4.*a+t*.67)*smoothstep(0.,.5,r)+curl;
+      float crossLine=st.y*.39-st.x*.66+.81*z-.74+.104*sin(3.*a-t*.58)*smoothstep(0.,.5,r)-curl;
+      float nearBand=min(abs(line),abs(crossLine));
+      float knot=exp(-16.*(abs(line)+abs(crossLine)));
+      float split=abs(nearBand-.024-.011*sin(12.*a+t)-.022*dust);
+      float strand=exp(-abs(limb)*154.)+.64*exp(-nearBand*157.)+.19*exp(-split*190.);
+      float veil=exp(-abs(limb)*19.)+.68*exp(-nearBand*28.);
+      float specks=pow(max(dust,0.),5.)*(.18+veil);
+      float veilLight=(.14+.47*cloud+.33*dust)*veil+.12*r*cloud;
+      vec3 plasma=vec3(.48,.17,.72)*veilLight+vec3(.82,.60,.98)*(strand*(.24+.63*dust)+.53*specks)+vec3(.97,.73,1.)*knot;
+      gl_FragColor=vec4(plasma*charge*(1.-smoothstep(.88,1.,r)),0.);return;
      }
      if(kind>3.5){
       vec2 p=abs(st);float flicker=.95+.05*sin(5.3*t);
@@ -3424,7 +3503,7 @@ class SpaceRenderer{
   const surfaceSky=plate||sky==='art/sky-golden-canyon.webp',other=portal&&this.tex(portal.sky),cityHere=sky==='art/sky-dyson.webp',cityThrough=portal?.sky==='art/sky-dyson.webp';
   const districtPath='art/sphere-district.webp',district=(cityHere||cityThrough)&&this.tex(districtPath);
   const districtMix=district?Art.opacity(districtPath):0;
-  const filamentPath='art/nebula-filaments.webp',filaments=!clearPlate&&!surfaceSky&&(!cityHere||portal)&&this.tex(filamentPath);
+  const filamentPath='art/nebula-filaments.webp',filaments=!clearPlate&&!surfaceSky&&(!cityHere||portal||star?.choir)&&this.tex(filamentPath);
   const filamentMix=filaments?Art.opacity(filamentPath):0;
   if(!gl){
    const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
@@ -3567,6 +3646,19 @@ class SpaceRenderer{
       light.addColorStop(.262,star.color?star.color+'aa':'#aacaf3aa');light.addColorStop(.53,star.color?star.color+'4f':'#7eacf74f');light.addColorStop(1,star.color?star.color+'00':'#619ef000');
      }
      c.save();c.globalAlpha*=1-(this.fog?.veil19Sun?.depth||0);c.fillStyle=light;c.fillRect(x-radius*4,y-radius*4,radius*8,radius*8);c.restore();
+     if(star.choir&&radius>0&&x+radius>0&&x-radius<w&&y+radius>0&&y-radius<h){
+      c.save();c.translate(x,y);c.scale(radius,radius);
+      c.beginPath();c.arc(0,0,1,0,Math.PI*2);c.clip();
+      c.fillStyle='#e4df98';c.fillRect(-1,-1,2,2);
+      if(filamentMix>0){
+       c.globalCompositeOperation='overlay';c.globalAlpha=.85*filamentMix;
+       c.rotate(.025*(camera.choirTime??worldClock));
+       c.drawImage(filaments,-1,-1,2,2);
+      }
+      const rim=c.createRadialGradient(0,0,.92,0,0,1);
+      rim.addColorStop(0,'#ffffd500');rim.addColorStop(1,'#ffffe7');
+      c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle=rim;c.fillRect(-1,-1,2,2);c.restore();
+     }
     }
    }
    this.faces=[];return;
@@ -3580,6 +3672,7 @@ class SpaceRenderer{
   gl.uniform1f(this.loc(this.sky,'backgroundGain'),camera.backgroundGain??1);
   gl.uniform2f(this.loc(this.sky,'skyOverlap'),this.skyOverlaps?.get(sky)||0,this.skyOverlaps?.get(portal?.sky)||0);
   if(camera.cloudAxis)gl.uniform3fv(this.loc(this.sky,'cloudAxis'),camera.cloudAxis);
+  gl.uniform2f(this.loc(this.sky,'choirClock'),star?.choir?(camera.choirTime??worldClock):-1,filamentMix);
   gl.uniform1f(this.loc(this.sky,'giantPhase'),star?.giant?(worldClock*.00015)%1:-1);
   gl.uniform1f(this.loc(this.sky,'stellarHaze'),star?.haze||0);
   gl.uniform1f(this.loc(this.sky,'stellarThrough'),this.fog?.veil19Sun?.depth||0);
@@ -3609,6 +3702,8 @@ class SpaceRenderer{
     this.uploadedApron=this.apronProbe;
    }
   }else if(this.roomPlate)gl.bindTexture(gl.TEXTURE_2D,this.tex(this.roomPlate)||this.white);
+  const field=camera.cellLight;
+  gl.uniform4f(this.loc(this.geo,'choirLight'),...(field?V.sub(field.pos,camera.eye):[0,0,0]),star?.choir?(field?.charge??0):-1);
   gl.uniform1f(this.loc(this.geo,'roomLight'),this.apronProbe?0:this.roomLight||0);
   if(camera.workLamps||this.hadWorkLamps){
    const lamps=camera.workLamps?.flatMap(point=>[point[0]-camera.eye[0],point[1]-camera.eye[1],point[2]-camera.eye[2],point[3]??1])||[];
@@ -4151,6 +4246,9 @@ class SpaceRenderer{
   const flash=this.cam.blastLight;
   const flashLocal=flash&&o.mode===0?basis.map(axis=>V.dot(axis,V.sub(flash.pos,pos))):null;
   const lighting=o.lights;
+  const insideChoir=this.stellar?.choir&&(o.mode===0||o.mode===3||o.mode===7);
+  const cell=this.cam.cellLight;
+  const bounce=insideChoir&&cell?cell.charge/(1+.0011*dist(cell.pos,pos)**2):0;
   const sourceAxes=lighting?.rays.map(ray=>basis.map((axis,i)=>V.dot(axis,ray.axis)/scale[i]));
   const light=basis.map((axis,i)=>V.dot(axis,lamp)/scale[i]),sx=w/(2*this.lens[0]),sy=h/(2*this.lens[1]);
   const fog=this.fog?.density?rgb(this.fog.color):null;
@@ -4348,6 +4446,9 @@ class SpaceRenderer{
    // before multiplying the painted metal and keep luminous glass clear.
    if(plated&&lighting){
     redLight=redLight**(1/2.2);greenLight=greenLight**(1/2.2);blueLight=blueLight**(1/2.2);
+   }
+   if(insideChoir){
+    redLight+=.18+.27*bounce;greenLight+=.20+.11*bounce;blueLight+=.24+.40*bounce;
    }
    if(flashLocal){
     const k=blastOnTriangle(flashLocal,flash.reach,p,i,scale,nx,ny,nz);

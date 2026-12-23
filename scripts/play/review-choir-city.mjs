@@ -46,7 +46,15 @@ try{
      step===7&&!pilot.mission?.expeditionState?.innerFlight)throw Error('Unexpected checkpoint for '+id);
   const file=join(root,id+'.json');
   await writeFile(file,JSON.stringify({pilot}));
-  starts.push({file,id,title,note:(folder===home?'Hearth':folder===city?'Choir Heart':'Flight review')+' · '+title,action:null});
+  const hint={
+   well:'Mid-battle save · Shields depleted. Use a battery or pull back to recharge.',
+   commit:'After the last volley · Release fire to recharge before the coupling.',
+   first:'Start a fight with four Lances and full weapon power.',
+   jackal:'Fly with all six guns fitted and full weapon power.',
+   refit:'One gun fitted. Visit the carrier locker before launch.'
+  }[id];
+  const note=hint||((folder===home?'Hearth':folder===city?'Choir Heart':'Flight review')+' · '+title);
+  starts.push({file,id,title,note,action:null});
  }
  await reviewStarts(resolve(site),starts);
 }finally{

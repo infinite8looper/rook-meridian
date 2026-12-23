@@ -1943,6 +1943,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .manifest-eject button{min-width:6rem}
 @media(pointer:coarse){.manifest-eject input,.manifest-eject button{min-height:44px}}
 
+/* Keep the lower left of the gate pursuit clear of the receiver. */
+#ui.flight[data-sphere-film="true"] .comms{
+ width:max-content;max-width:min(680px,92vw);padding:.5em .9em;line-height:1.35;
+}
+#ui.flight[data-sphere-film="true"] .comms>.minilabel{display:inline;margin-right:.85em}
+#ui.flight[data-sphere-film="true"] .comms.gate-pursuit{
+ bottom:auto;top:max(18%,calc(env(safe-area-inset-top) + 68px));left:max(4vw,env(safe-area-inset-left));
+ transform:none;max-width:55vw;
+}
+
 /* Preserve the width of the moving camera's picture gate on a portrait helm. */
 #game:has(#ui.flight[data-sphere-film="true"]) {background:#070a0b}
 #game:has(#ui.flight[data-sphere-film="true"]) :is(#space,#overlay) {

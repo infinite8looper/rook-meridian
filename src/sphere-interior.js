@@ -2,7 +2,7 @@
 
 // The receiving airlock and city have their own coordinate system and sun.
 const innerInlet=[-25000,0,0],innerCity=[-18412,0,18955];
-const innerSun={pos:[0,0,0],radius:2000,color:'#c8ffbe'};
+const innerSun={pos:[0,0,0],radius:2000,color:'#c8ffbe',choir:true};
 const innerDebris={name:'Choir mantle',fragmentName:'Choir mantle fragment',pos:innerSun.pos,r:80000,reach:2000,empty:.5,ore:'Alien Organisms'};
 const innerFragments=[[.6,.2,-.2,90],[.2,.8,.3,60],[-.3,-.3,.8,30],[-.6,-.8,.7,10]];
 const innerDebrisOpenings=[{pos:innerCity,r:8000},{pos:innerInlet,r:300},{pos:innerSun.pos,r:10000}];
