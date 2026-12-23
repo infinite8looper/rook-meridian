@@ -29,6 +29,14 @@ test('Sable Passage fog hides distant globes with the same sky pattern and lets 
  assert.ok(Math.abs(run('ctx.globalAlpha')-(1-Math.exp(-.002277*.65*250)))<1e-8);
 });
 
+test('an isolated dock clearing leaves the far cloud unbroken and nearby hulls visible',()=>{
+ const run=scene();
+ run("r.fog={density:.0046,color:'#47405f',voidRadius:520,voidOffset:[0,0,0]};r.orbitalFogSky=haze");
+ assert.equal(run('paint(38454)'),'nebula');
+ assert.equal(run('paint(350)'),'terrain/nebula');
+ assert.equal(run('ctx.globalAlpha'),0);
+});
+
 test('opaque shelf rays use the sky tile and still occlude farther objects; clear and nearer worlds show their surface',()=>{
  const run=scene();
  assert.equal(run('paint(13000)'),'terrain');

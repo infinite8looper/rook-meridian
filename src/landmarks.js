@@ -2091,8 +2091,27 @@
     }
     return p;
   }
+  // Slabs shear past one another along the same sloping plane exposed in
+  // the shop cut. Keep the first course fixed to the surveyed tunnel rim.
+  function badlandsOutcrop(point,lat){
+    const [x,y,z]=point;
+    const bedding=y-.50*x+.22*z+5.2*Math.sin(.054*x+.028*z);
+    const layer=Math.sin(.115*bedding+.27*Math.sin(.12*z));
+    const edge=Math.abs(Math.sin(.079*x+.037*y+.041*z));
+    const cleft=Math.abs(Math.sin(.15*x-.06*y-.16*z));
+    const relief=.062*layer/Math.sqrt(.09+layer*layer)+.071*(edge-.6)+.044*(cleft-.6);
+    const taper=Math.min(1,4*Math.max(0,lat-.32));
+    const p=scale(point,Math.min(246/Math.hypot(...point),1+.58*taper*relief));
+    // Set back the face behind the service walks and the cargo shutter.
+    if(p[2]<-70){
+      const width=Math.min((Math.abs(p[0])-20)/18,(86-Math.abs(p[0]))/16);
+      const cut=Math.min(1,width,(p[1]+24)/12,(52-p[1])/17);
+      if(cut>0)p[2]+=Math.max(0,-136+5*edge-p[2])*cut;
+    }
+    return p;
+  }
   function spireRock(amber=false,badlands=false){
-    const m=mesh(),layers=[],segments=amber?102:68,rings=amber?49:33;
+    const m=mesh(),layers=[],segments=badlands?136:amber?102:68,rings=badlands?66:amber?49:33;
     // The first latitude is the lip of an excavation. The inner surface folds
     // back into the asteroid so the approach and the view from the pad are open.
     for(let j=0;j<=rings;j++){
@@ -2106,14 +2125,16 @@
         // a separate, tilted seam in a broader block of ironstone.
         const seam=amber?Math.sin(lat-.32)*(.14*Math.cos(a*2+lat*3)+.09*Math.sin(a*4-lat*2)):0;
         const ridge=badlands?Math.sin(lat-.32):0;
-        const point=[175*Math.cos(a)*d*(1+seam+.24*ridge)+12*band-31*ridge,130*Math.sin(a)*d*(1-seam*.38-.21*ridge)+7*band+24*ridge,z+(amber?18*Math.sin(lat-.32)*Math.cos(a):0)+ridge*15*Math.cos(a*3)];
-        section.push(!amber?point:j===rings?[0,0,168]:amberOutcrop(point,lat));
+        const point=[175*Math.cos(a)*d*(1+seam+.24*ridge)+12*band-31*ridge,130*Math.sin(a)*d*(1-seam*.38-.21*ridge)+7*band+24*ridge,z+(amber?18*Math.sin(lat-.32)*Math.cos(a):0)+ridge*15*Math.cos(a*3)*Math.min(1,3*band)];
+        section.push(badlands?j===rings?[-10,8,168]:badlandsOutcrop(point,lat):
+          !amber?point:j===rings?[0,0,168]:amberOutcrop(point,lat));
       }
       layers.push(section);
     }
     for(let j=0;j<rings;j++)for(let i=0;i<segments;i++){
       const k=(i+1)%segments;
-      quad(m,layers[j][i],layers[j][k],layers[j+1][k],layers[j+1][i],'#ad9d9f',0,[0,0,0]);
+      if(badlands&&j===rings-1)tri(m,layers[j][i],layers[j][k],layers[j+1][i],'#ad9d9f',0,[0,0,0]);
+      else quad(m,layers[j][i],layers[j][k],layers[j+1][k],layers[j+1][i],'#ad9d9f',0,[0,0,0]);
     }
     const inner=layers[0].map(([x,y])=>[x*.83,y*.83,-86]);
     const cutStart=m.p.length;
@@ -2144,18 +2165,19 @@
     }
     for(let i=0;i<vertices.length;i++){
       const j=i*3,[x,y,z]=m.p.slice(j,j+3);
-      const n=unit(add(unit(sums.get(vertices[i])),scale(m.n.slice(j,j+3),amber?1.12:.24)));
+      const n=unit(add(unit(sums.get(vertices[i])),scale(m.n.slice(j,j+3),badlands?1.64:amber?1.12:.24)));
       const bed=.049*y+.023*x+.018*z+1.2*Math.sin(.034*x-.018*z);
       const vein=Math.max(0,Math.cos(2.4*bed))**7,iron=.5+.5*Math.sin(bed+.8);
       const color=shade(badlands?[.32+.16*iron+.20*vein,.29+.13*iron+.15*vein,.28+.10*iron+.11*vein]:amber?[.41+.14*iron+.24*vein,.41+.10*iron+.12*vein,.43+.085*iron+.04*vein]:[.67+.11*iron+.12*vein,.64+.10*vein,.69-.07*iron+.10*vein],.87+.10*Math.sin(bed));
       const light=j<cutStart?1:1-.55*Math.max(0,Math.min(1,(z+157)/71));
       for(let k=0;k<3;k++){m.n[j+k]=n[k];m.c[j+k]=color[k]*light}
     }
-    if(!badlands){
-      if(amber)m.amberStone=true;
+    {
+      if(badlands)m.badlandsStone=true;
+      else if(amber)m.amberStone=true;
       else m.spireStone=true;
       m.canvasAssembly=m.canvasDepth=m.canvasLitHull=true;
-      m.surfaceAtlas=amber?'art/amber-ironstone.webp':'art/spire-mineral.webp';
+      m.surfaceAtlas=badlands?'art/badlands-slate.webp':amber?'art/amber-ironstone.webp':'art/spire-mineral.webp';
       m.uv=[];
       // Canvas uses a dominant-plane projection. WebGL blends those same
       // three planes across the edge of the quarry instead of pulling a
@@ -2166,15 +2188,163 @@
         const inner=i>=cutStart;
         for(let j=i;j<i+9;j+=3){
           const a=m.p[j],b=-m.p[j+1],c=m.p[j+2]+(inner?113:0);
-          const span=inner?165:482;
+          const span=badlands?(inner?158:498):inner?165:482;
           m.uv.push(.5+(axis===0?c:a)/span,.5+(axis===1?c:b)/span);
         }
       }
     }
     return m;
   }
+  function fitBadlandsWalks(m){
+    const steel='#485057',iron='#35383c',bronze='#967452',brass='#d89641',black='#1e232a';
+    const random=grow(59683);
+    const beam=(a,b,r,c=steel)=>tube(m,a,b,r,r,c,4,0,Math.PI/4);
+    function rail(a,b){
+      const n=Math.ceil(Math.hypot(...sub(a,b))/3.6);
+      for(let i=0;i<=n;i++){
+        const p=add(a,scale(sub(b,a),i/n));
+        box(m,add(p,[0,.57,0]),[.1,1.14,.1],bronze);
+      }
+      for(const y of [.52,1.12])beam(add(a,[0,y,0]),add(b,[0,y,0]),.081,brass);
+    }
+    function flood(x,y,z){
+      box(m,[x,y,z],[2.5,.6,.88],iron);
+      box(m,[x,y-.18,z-.53],[2.14,.34,.22],'#ffab45',1.85);
+    }
+    // Short spans project out of the wall, their heels bedded in stone.
+    function gallery(a,b,y,z){
+      const w=Math.abs(b-a);
+      box(m,[(a+b)/2,y-.38,z+1.4],[w,.76,3.6],iron);
+      box(m,[(a+b)/2,y-.08,z],[w,.16,.38],bronze);
+      rail([a,y,z],[b,y,z]);
+      const count=Math.ceil(w/6);
+      for(let i=0;i<=count;i++){
+        const x=a+(b-a)*i/count;
+        beam([x,y-.64,z],[x,y-4,z+4],.33);
+        box(m,[x,y-2.2,z+3.8],[.66,4.4,1.2],steel);
+      }
+    }
+    for(const side of [-1,1]){
+      // Each beacon is bolted to the top of a triangulated approach rail.
+      const x=side*33;
+      rail([x+side*1.24,-10.9,-219],[x+side*1.24,-10.9,-141]);
+      for(const h of [-14.6,-11.2])box(m,[x,h,-165],[2.5,.44,111],iron);
+      for(const dx of [-.96,.96])for(let i=0;i<18;i++){
+        const z=-219+i*6;
+        beam([x+dx,-14.5,z],[x+dx,-11.3,z+3],.31,bronze);
+        beam([x+dx,-11.3,z+3],[x+dx,-14.5,z+6],.31);
+      }
+      for(const z of [-218,-206,-194,-182,-170,-158,-146]){
+        box(m,[x,-9.18,z],[3.2,.3,3.2],steel);
+        tube(m,[x,-9,z],[x,-8.74,z],1.32,1.32,black,12);
+        tube(m,[x,-7.81,z],[x,-7.47,z],.93,.5,'#ff5537',12,1.44);
+      }
+      for(const z of [-189,-164,-139]){
+        beam([x,-14.5,z],[side*48,-33,z+31],1.16);
+        beam([x,-14.6,z],[side*47,-14.6,z+8],.74,bronze);
+      }
+      // Join the entrance, habitation pods and surface lifts to a single
+      // load path. Keep both sides of the pilot's tunnel unobstructed.
+      const pod=51*side;
+      for(const dx of [-8,8]){
+        const leg=pod+dx;
+        beam([leg,-8,-194],[leg,-42,-103],1.52);
+        beam([leg,-8,-152],[leg,-31,-150],1.29,bronze);
+        beam([leg,-30,-151],[leg,-8,-191],1.03);
+        box(m,[leg,-30,-150],[4.4,4.5,6],iron);
+      }
+      gallery(pod-11,pod+11,-3.9,-199);
+      for(const dx of [-11,11]){
+        beam([pod+dx,-4.7,-198],[pod+dx,-10,-181],.84);
+        const edge=pod+dx*1.13;
+        box(m,[edge,-3.9,-172],[3.25,.71,52],steel);
+        rail([edge+Math.sign(dx)*1.44,-3.53,-198],[edge+Math.sign(dx)*1.44,-3.53,-146]);
+        const conduit=pod+dx*1.27;
+        for(const h of [2.4,5.6]){
+          tube(m,[conduit,h,-187],[conduit,h,-131],.76,.76,bronze,9);
+          tube(m,[conduit,h,-187],[pod+dx*.96,h,-194],.76,.76,bronze,9);
+          for(let z=-186;z<-131;z+=9)tube(m,[conduit,h,z],[conduit,h,z+1.2],1,1,iron,9);
+        }
+      }
+      for(let i=-3;i<=3;i++){
+        const a=pod+i*2.5;
+        box(m,[a,4,-195.65],[2.46,3.95,.75],iron);
+        const amber=random()>.18;
+        box(m,[a,4,-196.09],[2.15,2.55,.19],amber?'#ffc087':'#ecdfc4',.47+.47*random());
+        box(m,[a+.4,4,-196.26],[.11,2.5,.16],black);
+        box(m,[a-.56,3.37,-196.23],[.33,.96,.12],steel);
+        for(const h of [-4,12])box(m,[a,h,-196.49],[.14,1.9,.23],steel);
+      }
+      for(const z of [-161,-128]){
+        box(m,[side*30,4,z],[22,9,10],iron);
+        box(m,[side*30,4,z-5],[22,4,.6],black);
+        for(let i=0;i<6;i++)box(m,[side*(22+i*3.1),4,z-5.39],[2.36,2,.3],'#efa962',.55);
+        box(m,[side*24,31,z],[7,58,10],steel);
+        for(let h=13;h<=52;h+=10)box(m,[side*24,h,z-5.2],[7.7,1.2,11.4],iron);
+      }
+      for(const [y,z] of [[-4,-164],[21,-155],[40,-149]]){
+        gallery(side*26,side*74,y,z);
+        for(const d of [37,67]){
+          const x=side*d;
+          box(m,[x,y+2.9,z+18],[8,7.7,30],steel);
+          box(m,[x,y+2.4,z+2.7],[4.6,5.4,.85],black);
+          box(m,[x,y+2.3,z+2.1],[3.8,4.5,.42],bronze);
+          for(const dx of [-1,1]){
+            box(m,[x+dx*.92,y+2.45,z+1.85],[1.67,3.9,.21],iron);
+            box(m,[x+dx*.92,y+3.1,z+1.7],[1.13,1.06,.14],black);
+            box(m,[x+dx*.92,y+3.1,z+1.6],[.89,.75,.12],'#f19e43',.54);
+          }
+          flood(x,y+5.1,z+1.6);
+        }
+        for(let j=0;j<4;j++)beam([side*(30+12*j),y-.7,z+1],[side*(30+12*j),y-10,z+28],.86);
+      }
+      // Side panels, flashing and individual lamp shades on the loading shutter.
+      for(const z of [-173,-167,-161,-155,-149]){
+        box(m,[side*24.28,46,z],[.6,18,5.4],shade(steel,.72+.55*random()));
+        box(m,[side*24.58,37.4,z],[.66,1.7,4.9],bronze);
+      }
+      for(let j=0;j<9;j++){
+        const h=38+j*2.25;
+        box(m,[side*20.9,h,-181],[5.25,1.89,1.3],shade(steel,.76+.4*random()));
+        for(const x of [4,11])box(m,[side*x,h+.25,-178.79],[6.8,.18,.21],bronze);
+      }
+      flood(side*11,56.52,-179.76);
+      flood(side*20,32.2,-179);
+      box(m,[side*19,27,-165],[4,14,15],iron);
+      beam([side*19,33,-177],[side*19,18,-152],1.26);
+      tube(m,[side*17.2,21,-173],[side*17.2,30,-173],.88,.88,bronze,9);
+      flood(side*15,17.32,-178.7);
+    }
+    rail([-14.3,18.74,-178.54],[14.3,18.74,-178.54]);
+    rail([-18,62.2,-174],[18,62.2,-174]);
+    box(m,[0,18.52,-176],[30,.42,6.6],iron);
+    for(let j=-3;j<=3;j++)box(m,[j*4.1,12.86,-179.32],[3.9,.94,.69],shade(steel,.8+random()*.35));
+    // Access ladders to the shop and a landing beneath each tower.
+    for(const side of [-1,1]){
+      for(const dx of [-.7,.7])box(m,[side*25+dx,20,-168],[.14,37,.28],bronze);
+      for(let i=0;i<52;i++)box(m,[side*25,2+i*.69,-168],[1.54,.13,.22],brass);
+      for(const z of [-190,-162]){
+        box(m,[side*51,-9,z],[21,1.8,4.2],iron);
+        for(const dx of [-8,8]){
+          const x=side*51+dx;
+          box(m,[x,-30,-158],[5,5,9],steel);
+          beam([x,-9,z],[x,-30,-155],1.08);
+        }
+      }
+    }
+    box(m,[52,16.6,-185],[13,1.76,12],iron);
+    // A box section mast needs bracing on its two end faces too.
+    for(const dz of [-4,4])for(let i=0;i<4;i++){
+      const y=10+12*i,z=dz-185;
+      beam([48,y,z],[56,y+12,z],.68,brass);
+      beam([56,y,z],[48,y+12,z],.68,brass);
+      box(m,[52,y,z],[10,.83,1.75],bronze);
+    }
+  }
   function badlandsRepairQuay(){
     const m=mesh(),iron='#574f4a',rim='#ac8e73',rail='#776c5a';
+    m.badlandsWorks=m.canvasAssembly=m.canvasDepth=m.canvasLitHull=true;
+    m.materialScale=1.15;
     // The machine shop's drying room rests on the flat roof of the lock.
     // The far wall is lit, the glazing is open between its mullions.
     box(m,[0,15.4,-166],[29,5.9,14],iron);
@@ -2219,7 +2389,7 @@
     for(const side of [-1,1]){
       const x=side*51;
       tube(m,[x,-9,-91],[x,-9,-161],8,9,iron,20);
-      tube(m,[x,4,-124],[x,4,-195],13,12,'#56665f',14);
+      tube(m,[x,4,-124],[x,4,-195],13,12,'#4d6966',32);
       tube(m,[x,4,-195],[x,4,-195.34],11.7,11.2,dark,24);
       for(const h of [-4,12]){
         box(m,[x,h,-195.69],[15,3,.86],iron);
@@ -2253,10 +2423,12 @@
     for(const dx of [-5,5])tube(m,[x+dx,7,-189],[x+dx,-5,-127],2,2.5,rail,12);
     box(m,[x,8,-185],[17,3,19],rail);
     for(const dx of [-4,4])for(const dz of [-4,4]){
-      tube(m,[x+dx,9,-185+dz],[x+dx,60,-185+dz],1.3,1.3,rim,10);
+      tube(m,[x+dx,9,-185+dz],[x+dx,60,-185+dz],1.3,1.3,"#d39134",10);
       for(let i=0;i<4;i++)tube(m,[x+dx,10+i*12,-185+dz],[x-dx,22+i*12,-185+dz],.65,.65,rail,8);
     }
-    tube(m,[x,59,-185],[x,64,-185],6,6,iron,20);return m;
+    tube(m,[x,59,-185],[x,64,-185],6,6,iron,20);
+    fitBadlandsWalks(m);
+    return m;
   }
   function badlandsWashing(bay){
     const m=mesh(),random=grow(19471+bay);
@@ -2282,15 +2454,54 @@
     return m;
   }
   function badlandsHoist(){
-    const m=mesh(),steel='#b28d68';
+    const m=mesh(),yellow='#dd9327',steel='#424446',rim='#a97432';
+    m.canvasDepth=m.canvasAssembly=m.canvasLitHull=true;
+    m.badlandsWorks=true;m.materialScale=1.1;
+    const beam=(a,b,r,c=yellow)=>tube(m,a,b,r,r,c,4,0,.7854);
     for(const z of [-2,2]){
-      tube(m,[-39,0,z],[9,0,z],1.1,1.1,steel,12);
-      tube(m,[-39,0,z],[0,7,z],1,1,steel,10);
-      for(let i=0;i<6;i++)tube(m,[-38+i*6,0,z],[-32+i*6,(i+1)*.95,z],.62,.62,'#706054',8);
+      box(m,[-15,0,z],[48,1.63,1.1],yellow);
+      box(m,[-15,-.78,z],[48,.27,1.4],rim);
+      beam([-39,0,z],[0,7,z],.83);
+      for(let i=0;i<7;i++){
+        const x=-38.5+i*5.5,y=(x+39)*7/39;
+        beam([x,.23,z],[x+5.5,y+.94,z],.49,rim);
+        box(m,[x,.02,z],[.4,1.95,1.33],steel);
+        beam([x,y+.2,z],[x,y+1.56,z],.109,steel);
+        if(x>-36)beam([x,.77,z],[x,y,z],.36);
+      }
+      beam([-38.5,1.55,z],[0,8.52,z],.112);
+      beam([0,.5,z],[0,8.52,z],.64);
     }
-    box(m,[8,2,0],[9,7,8],'#5e6760');
-    for(const z of [-1,1])tube(m,[-34,0,z],[-34,-13,z],.28,.28,'#a4a8a4',8);
-    box(m,[-34,-13.6,0],[3,1.6,4],'#a5926b');return m;
+    for(let i=0;i<=7;i++)box(m,[-38+i*5.4,0,0],[.53,.89,4],steel);
+    box(m,[0,0,0],[10,2.1,9],steel);
+    // Offset glazed cab, steel jambs, kick panels and a lit workstation.
+    box(m,[8,.24,0],[9,1.45,8],steel);
+    box(m,[8,3.02,0],[8.4,4.1,7.1],'#303941');
+    box(m,[8,5.25,0],[9.4,.55,8],steel);
+    for(const z of [-3.6,3.6]){
+      for(let i=0;i<3;i++){
+        const x=5.4+2.59*i;
+        box(m,[x,3.15,z],[2.33,3.1,.17],i===1?'#ffb55f':'#ac7742',i===1?.68:.28);
+        box(m,[x-1.22,3,z],[.25,4.1,.46],steel);
+      }
+      box(m,[8,2.35,z],[8.6,.17,.51],steel);
+    }
+    for(const z of [-2,0,2])box(m,[12.27,3,z],[.24,2.98,1.73],'#d28642',.47);
+    // Sheaves straddle the trolley. One forged hook below the two falls.
+    box(m,[-34,-.74,0],[4.1,1.48,5.4],steel);
+    for(const z of [-1,1]){
+      tube(m,[-34,-1,z],[-34,-13,z],.142,.142,'#b4b7b7',8);
+      tube(m,[-34,-13.55,z-.48],[-34,-13.55,z+.48],1.3,1.3,yellow,12);
+      tube(m,[-34,-13.55,z-.57],[-34,-13.55,z+.57],.45,.45,steel,8);
+    }
+    box(m,[-34,-13.6,0],[2.7,2.56,1.26],rim);
+    tube(m,[-34,-14.4,0],[-34,-16.3,0],.63,.41,steel,10);
+    let tip=[-34,-16.1,0];
+    for(let i=1;i<=12;i++){
+      const a=i*.415,next=[-34-1.21*Math.sin(a),-17.32+1.22*Math.cos(a),0];
+      tube(m,tip,next,.46,.45-(i===12?.35:0),'#ab8861',8);tip=next;
+    }
+    return m;
   }
   function amberPrintWorks(){
     const m=mesh(),iron='#40464b',slate='#59656b',nickel='#999b92',edge='#b0a18b',gasket='#222931';

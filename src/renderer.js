@@ -2519,10 +2519,10 @@ class SpaceRenderer{
     }
     // The shell atlas holds world-space occlusion, never face paint.
     if(surfaceUV.x>=0.&&atlasReady>0.&&!(mode==8&&outerPlate))albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
-    if(surveySurface==12.&&atlasReady>0.){
+    if((surveySurface==12.||surveySurface==14.)&&atlasReady>0.){
      // Natural beds run through all three faces of the cut. Rotate the
      // bedding through the cliff and keep the shadow from the six terraces.
-     vec3 q=vec3(-loc.x,-loc.y,loc.z+114.)/127.;
+     vec3 q=surveySurface==14.?vec3(loc.x-.28*loc.y,-loc.y,loc.z+130.)/106.:vec3(-loc.x,-loc.y,loc.z+114.)/127.;
      q.y+=.041*sin(3.8*q.x+1.7*q.z)+.013*cos(5.1*q.z);
      vec3 weight=pow(abs(normalize(localN)),vec3(6.));
      weight/=max(.001,weight.x+weight.y+weight.z);
@@ -3119,6 +3119,43 @@ class SpaceRenderer{
       linear+=albedo*vec3(1.35,1.12,.92)*incidence/(1.+dot(fixture,fixture)*.00016);
      }
      linear+=albedo*vec3(.13,.13,.17);
+    }
+    // The Badlands quarry receives cold rim light and work lamps from
+    // the loading ledges. Coordinates stay on the hull in notebook orbit.
+    if(surveySurface==14.||surveySurface==15.){
+     vec3 zone=vec3(abs(loc.x),loc.y,loc.z);
+     vec3 sodium=vec3(1.,.46,.15),sky=vec3(.63,.66,1.);
+     float rim=pow(max(0.,1.-abs(dot(n2,view))),3.);
+     float key=max(0.,dot(normalize(localN),normalize(vec3(.38,.71,-.53))));
+     if(surveySurface==14.){
+      float cut=(1.-smoothstep(58.,98.,length(loc.xy)))*(1.-smoothstep(-90.,-42.,loc.z));
+      float beds=dot(loc,vec3(-.5,1.,.22))+5.2*sin(.054*loc.x+.028*loc.z);
+      float ledge=smoothstep(-.64,.13,sin(.115*beds+.27*sin(.12*loc.z)));
+      linear=(.08*linear+albedo*(vec3(.22,.21,.23)+sky*1.6*key*key))*(.65+.49*ledge);
+      linear+=sky*rim*(.034+.68*albedo.b);
+      linear*=1.-.81*cut;
+      vec3 spill=zone-vec3(68.,23.,-147.);
+      linear+=albedo*sodium*3.1/(1.+.012*dot(spill,spill));
+     }else if(em==0.){
+      vec2 plate=loc.xy+vec2(.54,.79)*loc.z;
+      float wear=.55*caseGrain(plate*.83)+.45*caseGrain(plate*5.8);
+      linear=(.14*linear+albedo*(.25+key*key*.61*sky))*(.56+.76*wear);
+      // Recesses under the platform lips, with a pool under each lamp.
+      float deck=zone.y>30.?40.:zone.y>9.?21.:-4.;
+      float hatch=zone.x>53.?67.:37.;
+      vec3 landing=zone-vec3(hatch,deck+5.,(deck>30.?-149.:deck>0.?-155.:-164.)+1.);
+      linear+=albedo*sodium*4.9/(1.+.29*dot(landing,landing));
+      vec3 top=zone-vec3(11.,56.,-180.);
+      vec3 wash=zone-vec3(5.,16.,-180.);
+      vec3 lamp=zone-vec3(49.,5.,-198.);
+      vec3 rail=vec3(zone.x-33.,loc.y+8.,mod(loc.z+152.,12.)-6.);
+      linear+=albedo*sodium*(2.8/(1.+dot(top,top)*.12)+3.2/(1.+dot(wash,wash)*.12)+1.8/(1.+dot(lamp,lamp)*.12));
+      linear+=albedo*vec3(3.4,.08,.03)/(1.+dot(rail,rail)*.31);
+     }else if(abs(zone.z+196.)<2.&&abs(zone.x-51.)<11.){
+      float room=floor((zone.x-51.)/2.5+.5)*sign(loc.x);
+      float watch=sin(room*9.75+cityTime*.13);
+      linear*=vec3(1.,.56,.28)*(.16+.84*smoothstep(-.998,-.973,watch));
+     }
     }
     if(surveySurface==12.||surveySurface==13.){
      vec3 unitN=normalize(localN);
@@ -3722,7 +3759,7 @@ class SpaceRenderer{
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
   }
   if(powerOfTwo&&globe)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
-  if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'||holeTunnelWalls.some(layer=>layer.material===path)){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path==='art/deck-twill.webp'||path.startsWith('art/orbital-')){
+  if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'||holeTunnelWalls.some(layer=>layer.material===path)){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path==='art/badlands-slate.webp'||path==='art/deck-twill.webp'||path.startsWith('art/orbital-')){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);
   }gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
    if(this.surfaceAnisotropy>1&&(path==='art/planetary-berth-panels.webp'||path==='art/greyhaven-counter-materials.webp'||path==='art/greyhaven-wet-stone.webp'||path==='art/greyhaven-jamb-enamel.webp'||path==='art/senet-garment-materials.webp'||path==='art/senet-sleeve-twill.webp'))
@@ -3994,9 +4031,9 @@ class SpaceRenderer{
     c.save();c.globalAlpha=1-camera.backgroundGain;c.fillStyle='#040713';c.fillRect(0,0,w,h);c.restore();
    }
    // Keep one pixel-aligned snapshot of the bank before stars and objects.
-   // Finite sheets, clearings and shelf weather have their own light paths.
+   // Finite sheets and shelf weather have their own light paths.
    const fog=this.fog;
-   if(fog?.density&&!fog.surfaceUp&&!fog.shelfWeather&&!fog.sheet&&!fog.voidRadius&&fog.orbitalColumn==null)
+   if(fog?.density&&!fog.surfaceUp&&!fog.shelfWeather&&!fog.sheet&&fog.orbitalColumn==null)
     this.orbitalFogSky=c.createPattern(this.canvas,'no-repeat');
    if(star&&!star.directional){
     const point=this.project(star.pos);
@@ -4203,7 +4240,7 @@ class SpaceRenderer{
    }
   }
   if(mode===5)gl.uniform1f(this.loc(p,'canyonPad'),material?.canyonPad?1:0);
-  if(mode===8||mode===5||obj.m.verdantWorks||obj.m.amberWorks){
+  if(mode===8||mode===5||obj.m.verdantWorks||obj.m.amberWorks||obj.m.badlandsWorks){
    gl.uniform1f(this.loc(p,'cityTime'),material?.cityTime??-1);
   }
   if(lights){
@@ -4218,7 +4255,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.amberWorks?13:obj.m.amberStone?12:obj.m.spireStone?11:obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
+  const surveySurface=obj.m.badlandsWorks?15:obj.m.badlandsStone?14:obj.m.amberWorks?13:obj.m.amberStone?12:obj.m.spireStone?11:obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }

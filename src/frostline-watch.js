@@ -89,6 +89,14 @@ function updateFrostlineWatch(s,dt){
    if(s.phase==='codes'&&r.unlockedAt==null)selectExpedition(true);
    save();
   }
+  // Ward can be waiting behind two recordings when the last relief
+  // fighter falls. Retire his warning and Kade's answer as a pair, but
+  // finish a conversation already on the air or resuming on Continue.
+  if(r.secondRelief&&r.calls.includes('fenceDigits')&&
+     r.orderRecording?.key!=='fenceDigits'&&!(radio?.orderBook===r&&radio.flightOrder==='fenceDigits')&&
+     [4,5,6,7].every(i=>s.lost.includes('gatewing'+i))){
+   r.calls=r.calls.filter(key=>key!=='fenceDigits'&&key!=='fenceCover');
+  }
   if(r.clock-r.hackAt>=frostlineHackSeconds){r.unlockedAt??=r.clock;queueFlightOrders(r,'accepted')}
  }
  playFlightOrders(r,rescueTalk,frostlineGateTimes);

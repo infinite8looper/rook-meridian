@@ -159,14 +159,14 @@ test('the Canvas nebula captures one aligned sky pattern and drops it on leaving
   r.ctx={fillRect(){},save(){},restore(){},createPattern(canvas,repeat){calls.push(canvas===r.canvas,repeat);return sky}};
   r.tex=()=>null;
   const cam={eye:[0,0,0],basis:V.basis(),fov:1};
-  for(const fog of [{density:.002277},{density:.002277,orbitalColumn:150},null]){
+  for(const fog of [{density:.002277},{density:.0046,voidRadius:520,voidOffset:[0,0,0]},{density:.002277,orbitalColumn:150},null]){
    r.fog=fog;
    r.begin(cam,'art/sky-omicron.webp','#111');
    calls.push(r.orbitalFogSky===sky);
   }
   return calls;
  })()`);
- assert.deepEqual(Array.from(result),[true,'no-repeat',true,false,false]);
+ assert.deepEqual(Array.from(result),[true,'no-repeat',true,true,'no-repeat',true,false,false]);
 });
 
 test('the Canvas aperture clips its own orbital source and authored camera plates use their original crop',()=>{

@@ -163,7 +163,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
    add('rock','Foundry debris '+(i+1),V.add(center,[Math.sin(a)*d,(rand()-.5)*1300,Math.cos(a)*d]),{fieldRock:true,scale:r,r,model:i%12,spin:rand()*.06,ore:2});
   }
  }
- if(p.system==='New York'&&(p.mission?.rescueRevision||p.striderFell))hazardZones.push({name:'Badlands repair field',kind:'haze',pos:laneRoutePort('Buffalo Base').pos.slice(),r:16600});
+ if(p.system==='New York'&&(p.mission?.rescueRevision||p.striderFell))hazardZones.push({name:'Badlands repair field',kind:'haze',repairField:true,pos:laneRoutePort('Buffalo Base').pos.slice(),r:16600});
  if(chartedVeil())placeVeilCloud();else if(p.system==='Sigma-13')hazardZones.push({name:'Gas-war anchorage',kind:'radiation',pos:kesselWreck,r:2700,dose:.22});
  if(chartedTidehaven())placeTidehavenFields();
  if(chartedForge())placeForgeFields();
@@ -245,6 +245,13 @@ function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:
    if(z.kind==='planetary atmosphere')result.planetaryHeat=true;
   }
   continue;
+ }
+ if(z.repairField){
+  // A fixed dust-free volume around the receiving arms. Both renderers
+  // subtract only the chord inside it, preserving the surrounding cloud,
+  // distant silhouettes, flight hazards and the original scanner limit.
+  result.voidOffset=V.sub(z.pos,pos);result.voidRadius=520;
+  if(result.cressetDust)result.cressetDust*=smoothStep(clamp((V.len(result.voidOffset)-380)/310,0,1));
  }
  if(z.forgePerimeter){result.radiation+=depth*5;continue}
  if(z.clearIce){result.crystals=Math.max(result.crystals||0,depth);continue}
