@@ -2399,6 +2399,12 @@ class SpaceRenderer{
     }
     // The shell atlas holds world-space occlusion, never face paint.
     if(surfaceUV.x>=0.&&atlasReady>0.&&!(mode==8&&outerPlate))albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
+    // Weathered ceramic armour. Vertex colour carries the flash burns at
+    // the cut edges. A matte finish keeps the escaping gas readable.
+    if(surveySurface==6.&&surfaceUV.x>=0.){
+     if(atlasReady>0.)albedo*=col*vec3(.87,.86,.84);
+     rough=max(rough,.73);
+    }
     float caseMetal=.18*(1.-rock);
     // Four paired pressure cases. In model space each lid sits .20 above
     // its centre and the lock rods lie .166 either side of the door split.
@@ -3945,7 +3951,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
+  const surveySurface=obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }

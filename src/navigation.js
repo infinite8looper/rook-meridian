@@ -1154,7 +1154,13 @@ function engageFlightManeuver(kind,e,keepCourse){
  delete flight.releasedCourse;
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
- if(flight.auto!==e.id||flight.autoMode!==kind){delete flight.builtApproach;delete flight.relayApproach;delete flight.rockPass;delete flight.fleetPass;delete flight.wingOffset}
+ // The surveyed arrival has a 2.75 km outer fix. Commit to the
+ // descent only if there is room to fly it, including cruise braking.
+ if(flight.auto!==e.id||flight.autoMode!==kind){
+  delete flight.builtApproach;delete flight.relayApproach;delete flight.rockPass;delete flight.fleetPass;delete flight.wingOffset;
+  delete flight.orbitalIntercept;
+  if(e.orbitalChart?.berthOrigin&&dist(flight.pos,navigationPoint(e))>3300)flight.orbitalIntercept=e.id;
+ }
  delete flight.followContact;
  // Attaching to a flight already on our course should not restart the
  // drive. The obstacle and braking checks still run before applying thrust.

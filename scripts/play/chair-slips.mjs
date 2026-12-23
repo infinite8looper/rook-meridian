@@ -17,16 +17,9 @@ export default async function review(play){
   return result;
  }
  const count=await read('p.chairRun.scan');
- const names=await check('receiving',3);
- const units=names.map(([text])=>{
-  const [trays,loose]=text.match(/\d+/g).map(Number);
-  return trays*12+loose;
- });
- assert.equal(units.filter(n=>n===count).length,1);
- await press('chair:slip'+units.find(n=>n!==count));
- await check('try-again',3);
- assert.equal(await read('p.credits'),credits);
+ await check('receiving',1);
  await press('chair:slip'+count);
+ assert.equal(await read('p.credits'),credits);
  await check('decision',2);
  await press('chair:home');
  assert.equal(await read('p.credits'),credits+1000);

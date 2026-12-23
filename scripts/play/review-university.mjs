@@ -155,6 +155,8 @@ try{
   await add(dial,'sundial','fieldShadow','The Sundial','Listen to Quill as the ship comes into view. Watch for movement behind the windows.',(p,m)=>!p.port&&m.step===5&&m.expeditionState?.phase==='start',null,6);
   await add(dial,'shear','fleet23','Shear flight','Watch the four boats take up their attack positions.',atFleet,null,6);
   await add(dial,'salvo','fleet65','The torpedo run','Follow the round from Shear Two’s rail to the damage above the gallery.',(p,m)=>atFleet(p,m)&&!m.expeditionState.fieldDeparture.firing,null,6);
+  await add(dial,'impact','fleet88','Contact','Watch the gallery lights as the torpedoes arrive.',(p,m)=>atFleet(p,m)&&m.expeditionState.fieldDeparture.hitAt==null,null,6);
+  await add(dial,'breach','shearBreach','Split plate','Check the two vents, exposed frames and emergency lights above the gallery.',(p,m)=>atFleet(p,m)&&m.expeditionState.fieldDeparture.hitAt!=null,null,6);
   await add(dial,'sundial-fight','battle','Protect the transports','Take the controls. Track the next hostile from Orders and cover both transports.',(p,m)=>atFleet(p,m)&&m.expeditionState.fieldDeparture.battle,null,6);
  }
  if(refuge){

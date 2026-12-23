@@ -47,17 +47,17 @@ test('the pickup needs three seconds on a requested frame and loses lock on drif
  assert.equal(r("routeEnd=null;p.mission={system:'Alaska'};yardBellTarget()"),null);
 });
 
-for(const ending of ['wire','home'])test('clock sort, a failed tune, Continue and a later reply on the '+ending+' ending',()=>{
+for(const ending of ['wire','home'])test('Arlen takes a partial or missed tune after Continue and gives a later reply on the '+ending+' ending',()=>{
  const storage=new Map(),r=yard(storage);
- r("bell('start');fly();listen(0);updateYardPickup(3);land();bell('pin0');bell('test')");
+ r("bell('start');fly();listen(0);updateYardPickup(3);land();bell('tune')");
  assert.equal(r("p.yardBells.pins.length"),0);
  assert.ok(r("fly();listen(2);updateYardPickup(3);listen(1);updateYardPickup(3);yardBellTarget().name===laundryYard"));
- assert.equal(r("land();bell('pin0');bell('pin0');bell('pin1');bell('pin2');bell('test');yardBellStage()"),'wrong');
- assert.ok(r("bell('wire');!p.yardBells.ending"));
- r("bell('lift');bell('lift');bell('lift');bell('pin'+p.yardBells.order[0]);save()");
+ assert.ok(r("land();bell('wire');!p.yardBells.ending"));
+ // Old saves can have any number of pins, including a failed sequence.
+ r(`p.yardBells.pins=${ending==='home'?'[0,1,2]':'[1]'};p.yardBells.missed=${ending==='home'};save()`);
  const next=yard(storage,true);
- assert.equal(next('p.yardBells.pins.length'),1);
- next("arlen();for(const i of p.yardBells.order.slice(1))bell('pin'+i);bell('test')");
+ assert.ok(next("arlen();yardBellStage()==='ready'&&ui.innerHTML.includes('yardbell:tune')&&!ui.innerHTML.includes('yardbell:pin')"));
+ assert.ok(next("bell('tune');bell('tune');!p.yardBells.missed&&p.yardBells.pins.join()===p.yardBells.order.join()"));
  assert.equal(next('yardBellStage()'),'right');
  next("bell('"+ending+"');bell('home');bell('wire');bell('lift');bell('start')");
  assert.equal(next('yardBellStage()'),ending);

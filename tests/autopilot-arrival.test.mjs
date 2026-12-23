@@ -12,12 +12,12 @@ function arrival(system,name){
   world=world.filter(e=>e===port||e.kind==='lane');
   const impact=resolveHullImpact;let hits=0;
   resolveHullImpact=(...a)=>{hits++;return impact(...a)};
-  function approach(from,fix,dt){
+  function approach(from,fix,dt,viaMap=false){
    const heading=V.unit(V.sub(fix,from));
    const yaw=Math.atan2(heading[0],heading[2]),pitch=Math.asin(heading[1]),roll=2.95;
    Object.assign(flight,{pos:from,yaw,pitch,roll,direction:V.basis(yaw,pitch,roll),
     speed:0,vel:[0,0,0],throttle:0});
-   maneuver('dock',port);
+   if(viaMap)navigate(port);else maneuver('dock',port);
    let length=0,wait=0,crawl=0;
    for(let i=0;i<25/dt&&mode==='flight'&&!transit&&flight.auto!=null;i++){
     const before=flight.pos.slice();
@@ -50,19 +50,39 @@ for(const [port,start,hz] of [
  });
 }
 
+for(const viaMap of [false,true]){
+ test('a local orbital arrival skips the long descent loop via '+(viaMap?'map':'Dock'),()=>{
+  const run=arrival('Cambridge','Cambridge');
+  const flight=run(`
+   const b=berthFrame(port),from=mountToWorld([1600,300,300],b.exit,b.basis,1);
+   approach(from,b.exit,.05,${viaMap})`);
+  const summary=JSON.stringify(flight);
+  assert.ok(run("mode==='approach'&&flight.sequence.port===port&&ringAttitudeReady(flight.direction,V.mul(b.axis,-1),b.basis[1])"),summary);
+  assert.ok(flight.length<1660&&flight.wait<.75&&!flight.hits,summary);
+ });
+}
+
+test('canceling a charted landing before arrival releases the helm',()=>{
+ const run=arrival('Cambridge','Cambridge');
+ assert.ok(run(`
+  const b=berthFrame(port);flight.pos=mountToWorld([1600,300,300],b.exit,b.basis,1);
+  navigate(port);
+  const started=flight.auto===port.id&&flight.autoMode==='dock';
+  navigate(port);started&&flight.auto==null&&flight.autoMode==null&&!flight.sequence`));
+});
+
 for(const side of [-1,1]){
  test('Hamburg gate joins the near face from abeam without a detour or stop, sign '+side,()=>{
   const run=arrival('Hamburg','New Berlin jump gate');
   const flight=run(`
    const side=${side},axes=V.basis(port.yaw,port.pitch,port.roll);
    const from=builtGatePoint(port,[1600,300,side*300]);
-   const inner=builtGatePoint(port,builtGateFacePoint(builtGateDockPoint1,-side));
    approach(from,port.pos,.05)`);
   const summary=JSON.stringify(flight);
   assert.ok(run('transit?.e===port&&transit.travelSign===-side&&insideBuiltGateDock(port,flight.pos)'),summary);
   assert.ok(run('ringAttitudeReady(flight.direction,V.mul(axes[2],-side),axes[1])'),summary);
-  const viaFix=run('dist(from,inner)+dist(inner,flight.pos)');
-  assert.ok(flight.length<viaFix+15&&flight.crawl<.15&&!flight.hits,summary);
+  const direct=run('dist(from,flight.pos)');
+  assert.ok(flight.length<direct+25&&flight.crawl<.15&&!flight.hits,summary);
  });
 }
 

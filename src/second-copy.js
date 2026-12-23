@@ -75,16 +75,14 @@ function secondCopyPage(){
     fixes?.bow&&fixes.stern?'F17. Two receipts in my hand, one for each half. I can still draw the line the rescue boat took.':
      fixes?.bow||fixes?.stern?'F17 is the number I sent from the '+(fixes.bow?'bow':'stern')+' beacon on the Foundry run.':
      'The first entry ends at Foundry. In the margin of the other someone has written, “First command. Transfer switch from Alder.”',
-    record.step==='oldplate'?'F17 · Struck from service before the crossing. The slip is for a rescue boat. Look for Iona’s signature instead.':'Which book holds the passage permit?'
-   ],[['oldplate','F17 · Yard trailer'],['newplate','S42 · Research carrier']]);
+    'F17 · Struck from service before the crossing. The clerk finds Iona’s signature under S42, the research carrier.'
+   ],[['newplate','Follow Iona’s entry to the archive']]);
   }
   case 'drawer':case 'short':case 'bond':return page('desk','Pale Reach · receiving archive','Find the crew’s receipt',[
    'The drawer has three green tabs under the same permit. Only the crew’s copy covers everything carried on the Larch.',
    ...(record.matched?['I lay the print from my cockpit on the desk. The clerk folds it down the join. “That tear runs right through the permit stamp. You’ve got both halves.”']:[]),
-   record.step==='short'?'The eighteen loose cases are here. No seal impressions. Look for the nine extra cases too.':
-    record.step==='bond'?'Nine seals and a customs signature. The loose cases are on another sheet.':
-    'One tally lists the loose cases, one the sealed cases. Which tally did both crews sign?'
-  ],[['short','18 · Freight counter'],['bond','9 · Customs bond'],['crew','27 · Bridge tally']]);
+   'The clerk lays the two manifests beside the bridge tally. Eighteen loose cases and nine sealed. Both crews signed the tally.'
+  ],[['crew','Collect the crew’s receipt']]);
   case 'crew':return page('desk','Pale Reach · green sheet','The second copy',[
    both?'The paper tears a little where Iona’s thumb went through it. In the box marked Master she wrote her own name, crossed it out, then wrote it again in ink.':
     'The receiving line is blank. Alder signed as witness to the loss of the Larch. Someone stamped the invoice paid and put it back in the outgoing tray.',
@@ -109,18 +107,10 @@ function secondCopyPage(){
    p.wardReply==='iona'?'You know about the Wren. Will you take the far switch?':'A green light only tells you one end is fast. I’ll take the near switch. Will you walk the line?'
   ],[['test','Walk to the far switch']]);
   case 'test':case 'near':case 'control':{
-   const {yard=true,far=false,verified=false}=record;
-   const ready=verified&&yard&&far;
-   return page('yard','Foundry · tow interlock',ready?'Both ends fast':'Test the two lamps',[
-    ready?(both?'Iona leans out of the cab. She’s waiting for your signal.':'Alder turns his hat around so he can see you through the glass.'):
-     verified?'Tes makes a chalk mark on the side of the box. “You can put the cover back on now.”':
-     'Tes has the yard switch. Your hand is on the far latch. You’ve seen the yard lamp burn by itself. Now make the return lamp burn alone, then lock both ends.',
-    ready?'Tes has one hand on the brake. She watches for you to raise yours.':
-     verified?'Both lamps passed their separate tests. Lock both latches before you signal.':
-     record.step==='near'?'The horn sounds. Tes holds the brake. “Show me the return lamp on its own first.”':
-     '“See the two lamps over the freight entrance? Iona wired those together so you could find your way home. Down here we need to know if one end comes loose.”'
-   ],[['yard',yard?'Ask Tes to open':'Ask Tes to lock'],['far',far?'Open far latch':'Lock far latch'],
-    ready?['finish','Signal the tow clear']:['near','Test the tow release']]);
+   return page('yard','Foundry · tow interlock','Both ends fast',[
+    'Tes tests the yard switch while I walk the line. The return lamp goes dark under my hand. I close the latch and both lamps come up green.',
+    both?'Iona leans out of the cab. She’s waiting for my signal.':'Alder turns his hat around so he can see me through the glass.'
+   ],[['finish','Signal the tow clear']]);
   }
   default:return null;
  }
@@ -141,13 +131,9 @@ function secondCopyBody(tab){
    chart+button('Pilot log','log','smallBtn')+'</article>';
  }
  if(tab==='concourse')return '<article class="leftcard section"><span class="eyebrow">Personal mail · The second copy</span><h2>'+esc(page.title)+'</h2>'+button('Read at the bar','dock:bar','act')+'</article>';
- const r=p.secondCopy;
- const controls=page.actions[0][0]==='yard';
- const lamp=(name,on)=>'<span class="tow-lamp'+(on?' latched':'')+'">'+name+(on?' · locked':' · open')+'</span>';
- const display=controls?'<div class="tow-lamps">'+page.actions.slice(0,2).map(([key,label],i)=>
-  '<div>'+lamp(i?'Return':'Yard',i?r.far:r.yard!==false)+button(label,'copydesk:'+key,'act')+'</div>').join('')+'</div>':'';
+ const display=page.actions[0][0]==='finish'?'<div class="tow-lamps"><span class="tow-lamp latched">Yard · locked</span><span class="tow-lamp latched">Return · locked</span></div>':'';
  return '<article class="leftcard section green-copy"><div class="eyebrow">'+esc(page.by)+'</div><h2>'+esc(page.title)+'</h2>'+
-  page.text.map(line=>'<p>'+esc(line)+'</p>').join('')+display+'<div class="actions">'+page.actions.slice(controls?2:0).map(([key,label])=>button(label,'copydesk:'+key,'act')).join('')+'</div></article>';
+  page.text.map(line=>'<p>'+esc(line)+'</p>').join('')+display+'<div class="actions">'+page.actions.map(([key,label])=>button(label,'copydesk:'+key,'act')).join('')+'</div></article>';
 }
 function secondCopyOutcome(){
  const r=p.secondCopy;
@@ -162,18 +148,17 @@ function secondCopyAction(key){
  cancelSecondCopyCourse();
  r.lastPort=p.port;
  r.letters??=[];
- if(!['yard','far','near'].includes(key)&&!r.letters.some(entry=>entry.key===key))r.letters.push({
+ if(!r.letters.some(entry=>entry.key===key))r.letters.push({
   key,from:page.by,title:page.title,lines:page.text,reply:page.actions.find(([id])=>id===key)[1]
  });
  if(key==='call'||key==='civil')r.channel=key==='call'?'service':'civil';
  if(key==='file'||key==='seal')r.filed=key==='file';
- if(key==='yard'||key==='far'){
-  r[key]=!(r[key]??(key==='yard'));
-  if(r.yard===false&&r.far)r.verified=true;
-  AudioDeck.cue('lamp-switch',key==='yard'?-.5:.5);
- }else if(key==='near')AudioDeck.cue('tow-horn',0);
- else if(key==='finish')AudioDeck.cue('ratchet',0);
- r.step=({call:'signal',civil:'register',permit:foundryLarchLoss()?'plates':'drawer',newplate:'drawer',carry:'yard',yard:'control',far:'control',finish:'done'})[key]||key;
+ if(key==='test'||key==='finish'){
+  // Older saves may resume mid-test with either latch open.
+  Object.assign(r,{yard:true,far:true,verified:true});
+  AudioDeck.cue(key==='test'?'lamp-switch':'ratchet',0);
+ }
+ r.step=({call:'signal',civil:'register',permit:foundryLarchLoss()?'plates':'drawer',newplate:'drawer',carry:'yard',finish:'done'})[key]||key;
  const next=secondCopyPage();
  if(!next)log('The second copy · '+secondCopyOutcome());
  else if(next.stop!==page.stop)log('The second copy · '+copyAddress(next.stop)+' · '+next.title);

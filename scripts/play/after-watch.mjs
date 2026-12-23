@@ -105,7 +105,7 @@ export default async function afterWatch(play){
  }else{
   await click('dock:bar');
   for(let n=0;n<26;n++){
-   const [step,stop,here,far,yard,verified]=await read("(()=>{const a=secondCopyPage(),r=p.secondCopy||{};return [r.step||'letter',a&&copyStops[a.stop][1],!!a&&secondCopyHere(a),!!r.far,r.yard!==false,!!r.verified]})()");
+   const [step,stop,here]=await read("(()=>{const a=secondCopyPage(),r=p.secondCopy||{};return [r.step||'letter',a&&copyStops[a.stop][1],!!a&&secondCopyHere(a)]})()");
    play.note(step+' · '+stop);await play.shot(n+'-'+step);
    if(step==='done')break;
    if(step==='drawer')assert.ok(await read("ui.innerText.includes('print from my cockpit')"));
@@ -114,10 +114,9 @@ export default async function afterWatch(play){
     await click('launch');await sail(stop);await click('dock:bar');continue;
    }
    const action=({letter:route==='civil'?'civil':pilot.orderContact?'call':'envelope',
-    envelope:'call',signal:'permit',register:'permit',plates:'oldplate',oldplate:'newplate',
-    drawer:'short',short:'bond',bond:'crew',crew:'carry',yard:route==='civil'?'seal':'file',
-    file:'test',seal:'test',test:'near',near:'yard',
-    control:!far?'far':!yard||!verified?'yard':'finish'})[step];
+    envelope:'call',signal:'permit',register:'permit',plates:'newplate',oldplate:'newplate',
+    drawer:'crew',short:'crew',bond:'crew',crew:'carry',yard:route==='civil'?'seal':'file',
+    file:'test',seal:'test',test:'finish',near:'finish',control:'finish'})[step];
    assert.ok(action,'No action at '+step);await click('copydesk:'+action);
   }
   assert.deepEqual(await read('[p.secondCopy.step,p.secondCopy.channel,p.secondCopy.filed,p.secondCopy.verified]'),

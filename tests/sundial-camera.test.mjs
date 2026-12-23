@@ -105,3 +105,51 @@ for(const role of ['shear1','shear0']){
   assert.ok(run('dist(previous.eye,cam().eye)<.001&&V.dot(previous.basis[2],cam().basis[2])>.99999'));
  });
 }
+
+test('confirmed hits split only adjacent plates and take their own gallery offline across Continue',()=>{
+ const run=fleet();
+ run(`const first=[-1.4356,.3277,.1277],last=[-1.431,.3469,-.462],n=V.unit([-.72,.694,.004]);
+ const shot=at=>({hit:true,plate:{at,normal:n}});
+ s.salvo={shear1:shot(first),shear3:shot(last)};
+ const intact=Landmarks.sundial();
+ const lit=(m,side)=>m.e.filter((e,i)=>e===-1.375&&m.p[3*i]*side>0).length;
+ const original=lit(intact,1);
+ const valid=m=>m.p.length===m.c.length&&m.p.length===m.n.length&&m.e.length*3===m.p.length&&
+  [m.p,m.n,m.c,m.e].every(v=>v.every(Number.isFinite))&&m.uv.every((v,i)=>v<0||v<=1&&Number.isFinite(v))&&
+  m.e.every((e,i)=>i%3!==0||[0,1,2].every(k=>(m.uv[(i+k)*2]>=0)===(m.uv[i*2]>=0)));
+ const cut=()=>sundialRuptures(s);`);
+ assert.equal(run('cut().length'),0);
+ run(`r.hitAt=89;s.salvo.shear3.hit=false;
+ const one=Landmarks.damagedSundial(cut());
+ s.salvo.shear3.hit=true;
+ const breach=Landmarks.damagedSundial(cut());
+ const ray=(m,t)=>meshContact(m,V.add(V.mix(first,last,t),V.mul(n,.3)),V.mul(n,-1))?.distance;`);
+ assert.ok(run('original>0&&lit(one,1)===original&&lit(breach,1)===original&&lit(intact,-1)===original'));
+ assert.ok(run('lit(breach,-1)>0&&lit(breach,-1)<lit(one,-1)&&lit(one,-1)<original'));
+ assert.equal(run('cut().length'),1);
+ assert.ok(run('valid(one)&&valid(breach)&&valid(intact)&&intact===Landmarks.sundial()'));
+ // A single central ray can land on an exposed cable. The liner must be
+ // recessed behind the torn skin and no ray should escape through the bay.
+ const depths=run('Array.from({length:19},(_,i)=>{const t=.05*(i+1);return ray(breach,t)-ray(intact,t)})');
+ assert.ok(depths.every(Number.isFinite)&&depths.filter(d=>d>.08).length>=7);
+ assert.ok(depths.some(d=>d<.04),'cross members should interrupt the recess');
+ assert.ok(run(`JSON.stringify(cut())===JSON.stringify(sundialRuptures(JSON.parse(JSON.stringify(s))))`));
+ run(`s.salvo.shear2=shot([1.21,.52,-.14]);s.salvo.shear2.plate.normal=V.unit([.71,.70,0]);
+ const both=Landmarks.damagedSundial(cut());`);
+ assert.ok(run('cut().length===2&&valid(both)&&lit(both,1)<original&&lit(both,-1)===lit(breach,-1)'));
+});
+
+test('nearest hostile can peel off the attacking wing without changing the mission designation',()=>{
+ const run=fleet();
+ run(`for(const e of expeditionShips())e.cloak=0;
+ r.battle=true;selectExpedition();
+ const tern=expeditionShip('outerWing3'),escort=expeditionShip('outerWing4');
+ const list=[flag,tern,escort];
+ flight.pos=V.add(tern.pos,[0,0,130]);
+ const mark=objectiveId;`);
+ assert.ok(run('fieldBattleTarget(tern,s)===null&&sundialInterceptor(tern)&&!sundialInterceptor(escort)'));
+ assert.ok(run('contactObjective(flag)&&nearestCombatTarget(list)===tern&&objectiveId===mark'));
+ assert.ok(run('nearestCombatTarget([flag,escort])===flag'));
+ run('flight.pos=V.add(flag.pos,[0,0,150])');
+ assert.ok(run('nearestCombatTarget(list)===flag'));
+});

@@ -9,6 +9,7 @@ const sundialGroups=[
  {at:[-21687,0,-17608],ships:[['outerCruiser','IDS Tern','cruiser',14,[0,0,0]],['outerWing3','Tern One','fighter',14,[-55,50,188]],['outerWing4','Tern Two','fighter',14,[55,50,189]],['outerWing5','Tern Three','fighter',14,[-110,60,225]]]}
 ];
 function buildSundialScreen(s){
+ Art.cache('art/sundial-armor.webp');
  const hull=(role,name,kind,delay,formation,offset)=>{
   const at=formation.position(offset),saved=s.ships[role],e=kind==='fighter'
    ?krellActor(role,name,15,at,[0,0,0],145,true,{passSlot:Number(role.slice(-1))})
@@ -161,6 +162,57 @@ function sundialScar(flag,shot,normal){
  const offset=V.sub(shot.to,flag.pos);
  return {gallery:true,at:b.map(axis=>V.dot(axis,offset)/flag.scale),normal:b.map(axis=>V.dot(axis,normal))};
 }
+// Fit the split to each pair of actual missile strikes, including the old
+// lead-rail order. A miss on the opposite shoulder cannot rip this seam.
+function sundialRuptures(s){
+ const cuts=[];
+ if(s?.fieldDeparture?.hitAt==null)return cuts;
+ for(let slot=0;slot<4;slot++){
+  const shot=s.salvo?.['shear'+slot];
+  if(!shot?.hit||!shot.plate)continue;
+  const {at,normal}=shot.plate;
+  const match=cuts.find(c=>c.at[0]*at[0]>0&&c.end===c.at&&
+    V.dot(c.normal,normal)>.84&&dist(c.at,at)<1.1&&Math.abs(at[2]-c.at[2])>.15);
+  if(match){
+   match.end=at;
+   match.normal=V.unit(V.add(match.normal,normal));
+  }else cuts.push({at,end:at,normal,slot});
+ }
+ return cuts;
+}
+function drawSundialHull(s,flag,r,b){
+ const cuts=sundialRuptures(s);
+ if(!cuts.length){
+  r.mesh('sundial-battleship',Landmarks.sundial,flag.pos,flag.scale,b);
+  return;
+ }
+ // One replaceable render buffer. Never mutate the pristine notebook
+ // model or retain each pilot's salvo geometry in the renderer cache.
+ const key='sundial-open',last=r.cache?.get(key);
+ const signature=cuts.map(c=>[c.slot,...c.at,...c.end,...c.normal].join(',')).join('/');
+ if(last&&last.m.breachKey!==signature){
+  if(last.buf)r.gl.deleteBuffer(last.buf);
+  r.cache.delete(key);
+ }
+ r.mesh(key,()=>{
+  const m=Landmarks.damagedSundial(cuts);
+  m.breachKey=signature;return m;
+ },flag.pos,flag.scale,b);
+ for(const cut of cuts){
+  const {at,end,slot}=cut;
+  const z=.5*(at[2]+end[2]),sign=Math.sign(at[0]);
+  // The isolated gallery switches to emergency lighting. Keep these
+  // points in the dark panes, never in the live bank on the other side.
+  if(z< -2.35||z>.57)continue;
+  for(const shift of at===end?[0]:[-.27,.27]){
+   const lamp=z+shift*Math.abs(at[2]-end[2]);
+   const bay=clamp(Math.round((lamp+2.295)/.12),0,23);
+   const pos=mountToWorld([1.517*sign,.077,-2.265+.12*bay],flag.pos,b,flag.scale);
+   if(r.cam?.eye&&V.dot(V.sub(r.cam.eye,pos),b[0])*sign>0)
+    r.glow(pos,'#ff2711',flag.scale*(.049+.065*Math.max(0,Math.cos(s.age*5+slot))**4));
+  }
+ }
+}
 function drawSundialLights(s,flag,r,b,range){
  if(range>2300)return;
  const local=point=>mountToWorld(point,flag.pos,b,flag.scale);
@@ -186,14 +238,26 @@ function drawSundialScars(s,flag,r,b,range){
   if(!r.card||range>1150||time>70)continue;
   // Successive puffs leave the same vent. The narrow stream spreads as it
   // expands into vacuum. Sampling by mission time also works after Continue.
+  const direction=V.unit(V.add(n,V.mul(b[2],slot<2?.91:-.94)));
+  // Light debris separates from the gas and coasts away. Use the impact
+  // clock for repeatable trails, with no new particles on a late reload.
+  if(time<8&&range<600)for(let i=0;i<17;i++){
+   const age=time-(i%6)*.41,phase=slot*1.32+i*2.4;
+   if(age<=0||age>3.8)continue;
+   const drift=V.add(V.mul(x,.14*Math.sin(phase)),V.mul(y,.12*Math.cos(phase)));
+   const velocity=V.add(drift,V.mul(direction,.08+.17*Math.sin(phase*2)**2));
+   const tip=V.add(base,V.mul(V.add(V.mul(n,.036),V.mul(velocity,age)),scale));
+   const hot=(1-age/3.8)**2;
+   r.glow(tip,[hot,.47*hot,.16*hot],scale*.029);
+  }
   const last=Math.floor(time*9);
   for(let k=last;k>=0&&k>last-26;k--){
    const u=(time-k/9)/2.9,a=k*2.4+slot*1.77;
-   const spread=scale*u*u*.38;
+   const spread=scale*u*u*.21;
    const offset=V.add(V.mul(x,spread*Math.cos(a+u)),V.mul(y,spread*Math.sin(a-u)));
-   const pos=V.add(base,V.add(V.mul(n,scale*(.05+u*1.55)),offset));
-   const opacity=.55*heat*(1-u)**1.5*Math.min(1,u*22)*clamp((70-time)/12,0,1);
-   r.card('vent-smoke/'+((slot+k)%3),pos,scale*(.1+u*.89),a+u,k%2?1:-1,opacity);
+   const pos=V.add(base,V.add(V.mul(direction,scale*(.055+u*1.25)),offset));
+   const opacity=.93*heat*(1-u)**1.35*Math.min(1,u*22)*clamp((70-time)/12,0,1);
+   r.card('vent-smoke/'+((slot+k)%3),pos,scale*(.055+u*.39),a+u,k%2?1:-1,opacity,true);
   }
  }
 }
@@ -284,11 +348,14 @@ function fieldFight(s,dt){
  }
  playFlightOrders(r,krellTalk,fieldClipSeconds);
 }
+function sundialInterceptor(e){
+ return e.sundialScreen&&e.expeditionFoe&&!e.capital&&e.passSlot%3===0;
+}
 function fieldBattleTarget(e,s){
  if(!s.fieldDeparture.battle)return null;
  const friends=expeditionShips().filter(q=>!q.expeditionFoe&&(q.expeditionRole==='kade'||q.expeditionRole.startsWith('shear')));
  if(!e.expeditionFoe)return nearest(expeditionHostiles(),e.pos);
- if(!e.capital&&e.passSlot%3===0)return null;
+ if(sundialInterceptor(e))return null;
  return nearest(friends,e.pos)||null;
 }
 function moveFieldShip(e,s,dt){

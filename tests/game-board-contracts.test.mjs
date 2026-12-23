@@ -271,6 +271,7 @@ test('a bonded weighbill ejects once, retains its damage and needs the correct r
  assert.ok(run('p.mission&&!state().called&&load()===1&&p.credits===credits'));
  run(`launch();finishApproach();dockAt(escortOrigin(offer.steps[2].targetName));doAction('courierdesk:'+code);doAction('courierdesk:call');doAction('courierdesk:wrong');`);
  assert.ok(run('state().called&&p.credits===credits&&courierDeskReady()'));
+ assert.ok(run("courierDeskBody().split('courierdesk:F-').length===2&&courierDeskBody().includes('courierdesk:'+code)"));
  run("doAction('courierdesk:'+code);doAction('courierdesk:'+code)");
  assert.ok(run('!p.mission&&p.contracts===1&&load()===0&&p.credits===credits+offer.reward'));
 });

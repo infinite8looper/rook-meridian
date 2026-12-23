@@ -49,7 +49,10 @@ for(const [kept,arrival,statement,path,decision] of [
   ask('permit');
   assert.match(run('secondCopyLog()'),/Pale Reach Station/);
   run("visit('California','Willard Research Station');readMail()");
-  ask('short');resume();ask('bond');ask('crew');resume();
+  assert.doesNotMatch(run('ui.innerHTML'),/copydesk:(short|bond)/);
+  if(!kept)run("p.secondCopy.step='bond';save()");
+  if(!kept)resume();
+  ask('crew');resume();
   assert.match(run('ui.innerHTML'),statement==='read'?/signature is on the scan I sent Kade/:statement==='listen'?arrival==='both'?/called her captain/:/missing washer/:/pressure marks/);
   ask('carry');assert.match(run('ui.innerHTML'),/Foundry/);
   run("visit('New York','Pittsburgh');readMail()");
@@ -58,13 +61,15 @@ for(const [kept,arrival,statement,path,decision] of [
   assert.match(run('ui.innerHTML'),/Wren/);
   assert.equal(run('!!news()'),decision==='file');
   if(decision==='file')assert.doesNotMatch(run('news().body.join()'),/Iona|Tes |Alder|Orrel/);
-  ask('test');ask('near');resume();
-  run("send('finish')");assert.equal(run('p.secondCopy.step'),'near');
-  assert.match(run('ui.innerHTML'),/Return · open/);
-  ask('far');run("send('finish')");assert.equal(run('p.secondCopy.step'),'control');
-  ask('yard');resume();assert.match(run('ui.innerHTML'),/Yard · open/);
-  ask('yard');assert.match(run('ui.innerHTML'),/Return · locked/);
+  ask('test');resume();
+  if(!kept){
+   run("Object.assign(p.secondCopy,{step:'near',yard:false,far:false,verified:false});save()");
+   resume();
+  }
+  assert.match(run('ui.innerHTML'),/Return · locked/);
+  assert.doesNotMatch(run('ui.innerHTML'),/copydesk:(near|yard|far)/);
   ask('finish');resume();
+  assert.ok(run('p.secondCopy.verified&&p.secondCopy.far&&p.secondCopy.yard'));
   assert.equal(run('p.secondCopy.step'),'done');
   assert.equal(run('p.orderContact'),kept);
   assert.equal(run('p.credits'),start);
@@ -112,18 +117,13 @@ test('a concurrent job or an unrelated stop cannot take a new route from the per
  assert.equal(run('routeEnd'),'Colorado');
 });
 
-test('filing can be clipped and archived, and operating the switches in either order respects the independent return test',()=>{
+test('filing can be clipped and archived, and Tes completes both switch checks on the walk',()=>{
  const run=pilot(true,'both','read');
  run(`readMail();send('call');send('permit');visit('California','Willard Research Station');readMail();send('crew');send('carry');
  visit('New York','Pittsburgh');readMail();send('file');doAction('dock:news');doAction('readnews:green-copy');doAction('clipnews:green-copy');
  startPilot('classic');readMail();send('test');send('yard');send('finish');`);
  assert.match(run('clippingArchive()'),/reopens six hire accounts/);
- assert.equal(run('p.secondCopy.step'),'control');
- run("send('far');send('near');send('finish')");
- assert.ok(run('p.secondCopy.verified&&!p.secondCopy.yard&&p.secondCopy.far'));
- run("send('yard');send('far');send('finish')");
- assert.equal(run('p.secondCopy.step'),'control');
- run("send('far');send('finish')");
+ assert.ok(run('p.secondCopy.verified&&p.secondCopy.yard&&p.secondCopy.far'));
  assert.equal(run('p.secondCopy.step'),'done');
 });
 

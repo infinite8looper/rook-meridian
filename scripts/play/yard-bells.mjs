@@ -49,12 +49,8 @@ export default async function yardBells(play){
  }
  await press('dock:bar');await press('talkresident:arlen');await play.shot('clock');
  assert.equal(await read('yardBellStage()'),'ready');
- const order=await read('p.yardBells.order');
- for(const i of [0,1,2])await press('yardbell:pin'+i);
- await press('yardbell:test');assert.equal(await read('yardBellStage()'),'wrong');
- await play.shot('miss');for(let i=0;i<3;i++)await press('yardbell:lift');
- for(const i of order)await press('yardbell:pin'+i);
- await press('yardbell:test');await play.waitFor("yardBellStage()==='right'");
+ await press('yardbell:tune');await play.waitFor("yardBellStage()==='right'");
+ assert.ok(await read('p.yardBells.pins.join()===p.yardBells.order.join()'));
  await play.shot('choice');await press('yardbell:'+ending);
  assert.equal(await read('p.yardBells.ending'),ending);
  await press('yardbell:play');await play.wait(1600);await keep(ending);

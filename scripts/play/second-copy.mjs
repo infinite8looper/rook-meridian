@@ -20,10 +20,10 @@ const descriptions={
  alongside:'Listening at the stern',holding:'Holding at the bow',
  letter:'The letter on Hearth',envelope:'A number left with the barman',signal:'Orrel checks the duty book',
  register:'The civilian register at Waystation Nine',transfer:'The two Larch registrations',
- 'wrong-hull':'The older hull',drawer:'The three tallies',short:'The loose freight alone',
+ drawer:'The signed tally',
  receipt:'The crew’s receipt after a cold Continue',yard:'The family’s request',
  file:'The public correction',seal:'The sealed copy',test:'Instructions at the tow',
- open:'An early release attempt',isolated:'The return lamp on its own',locked:'Both latches tested',answer:'The signed receipt'
+ answer:'The signed receipt'
 };
 async function reviewPage(){
  const ordered=Object.keys(descriptions).filter(name=>shots.has(name)).map(name=>[name,shots.get(name)]);
@@ -146,9 +146,9 @@ try{
   };
   const send=async id=>{
    const step=await ev("p.secondCopy?.step||'letter'");
-   if(!['yard','far'].includes(id)&&Object.hasOwn(descriptions,step))await snapshot(step);
+   if(Object.hasOwn(descriptions,step))await snapshot(step);
    await click('copydesk:'+id);
-   if(!['yard','far','near'].includes(id))assert.equal(await ev('p.secondCopy.letters.at(-1).key'),id);
+   assert.equal(await ev('p.secondCopy.letters.at(-1).key'),id);
   };
   if(replacement){
    await ev(`p=newPilot('classic');p.foundryReturnSurvey=1;
@@ -217,16 +217,15 @@ try{
   await send('permit');
   await visit('California','Willard Research Station');
   if(replacement){
-   await snapshot('transfer');await send('oldplate');await snapshot('wrong-hull');await send('newplate');
+   await snapshot('transfer');await send('newplate');
   }
-  await send('short');await send('crew');
+  await send('crew');
   await tab.send('Page.reload');await waitHome();
   await click('campaigns');await click('slot:classic');await click('dock:bar');
   assert.equal(await ev('p.secondCopy.step'),'crew');
   await snapshot('receipt');await send('carry');
   await visit('New York','Pittsburgh');
-  await send(both?'file':'seal');await send('test');await send('near');
-  await snapshot('open');await send('far');await send('yard');await snapshot('isolated');await send('yard');await snapshot('locked');await send('finish');
+  await send(both?'file':'seal');await send('test');await send('finish');
   assert.equal(await ev('p.secondCopy.step'),'done');
   assert.equal(await ev("availablePortReports().some(item=>item.id==='green-copy')"),both);
   await snapshot('answer');

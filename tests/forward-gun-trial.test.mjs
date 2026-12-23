@@ -93,14 +93,56 @@ test('the Lintel fires its full lance bank in bursts and the HUD and dealer repo
  assert.ok(run('stock.low>2.5&&stock.low<5&&upgraded.low>2*stock.low&&upgraded.damage>stock.damage'));
 });
 
-test('every legal bank can discharge all forward guns and turrets from one full charge',()=>{
+test('five complete volleys fit every legal bank on Pilot and Cadet including mixed turrets',()=>{
  const {run}=game();
- run(`const peak=(hull,turret)=>{
+ run(`const peak=(hull,turret,sustained)=>{
   const compatible=U.guns.filter(g=>!g.npcOnly&&!!g.turret===turret&&g.tier<=hull.weaponClass);
-  const highest=Math.max(0,...compatible.map(g=>pilotGunPowerPercent(g,hull)));
+  const highest=Math.max(0,...compatible.map(g=>pilotGunPowerPercent(g,hull)*(sustained?g.rate:1)));
   return highest*(turret?hull.turrets:hull.mounts);
  };`);
- for(const [name,cost] of run('U.ships.map(h=>[h.name,peak(h,false)+peak(h,true)])')){
-  assert.ok(cost>0&&cost<50,name+' draws '+cost+'%');
+ for(const difficulty of ['Pilot','Cadet','Ace']){
+  run("prefs.difficulty='"+difficulty+"'");
+  for(const [name,cost,flow] of run('U.ships.map(h=>[h.name,peak(h,false)+peak(h,true),peak(h,false,true)+peak(h,true,true)])')){
+   assert.ok(cost>0&&cost<(difficulty==='Ace'?50:20),name+' draws '+cost+'%');
+   if(difficulty!=='Ace')assert.ok(flow>0&&flow<50,name+' draws '+flow+'% per second');
+  }
+ }
+});
+
+test('Morrowglass can hold heavy and rapid fire while Ace retains unassisted draw',()=>{
+ const {run}=game();
+ run(`p.ship=U.ships.findIndex(h=>h.name==='Morrowglass');p.up.reactor=0;
+ p.turretMounts=[];p.shield=maxShield();p.weaponStandby={};
+ world=[];spawnClock=100;focusId=null;flight.pos=[0,0,0];flight.direction=V.basis(0);
+ flight.yaw=flight.pitch=flight.roll=0;renderer.cam=null;
+ const realFire=markMountFired;
+ let counts;
+ markMountFired=(actor,key,...args)=>{
+  if(actor===flight)counts[key]++;
+  return realFire(actor,key,...args);
+ };
+ const trial=(name,difficulty)=>{
+  prefs.difficulty=difficulty;
+  p.gun=U.guns.findIndex(g=>g.name===name);p.mounts=Array(ship().mounts).fill(p.gun);
+  simTime=0;flight.energy=100;flight.gunTimers=[];delete flight.gunLimitedAt;
+  mouse.fire=true;counts=p.mounts.map(()=>0);bolts=[];
+  const gun=U.guns[p.gun],preview=forwardGunTrial();
+  let cost,limited;
+  for(let i=0;i<1200;i++){
+   updateFlight(1/60);
+   cost??=100-flight.energy;
+   if(flight.gunLimitedAt!=null)limited??=simTime;
+  }
+  mouse.fire=false;
+  return {cost,limited,raw:gunPowerPercent(gun,ship())*p.mounts.length,preview:preview.damage,
+   actual:Math.round(counts.reduce((sum,n)=>sum+n,0)*gun.damage)};
+ };`);
+ for(const gun of ['Glutrot Mk I','Boarding Axe Mk I']){
+  const pilot=run("trial('"+gun+"','Pilot')"),ace=run("trial('"+gun+"','Ace')");
+  assert.ok(Math.abs(ace.cost-ace.raw)<1e-8&&ace.cost>pilot.cost);
+  assert.ok(ace.limited<1.6&&pilot.limited>2.7&&pilot.limited<4);
+  assert.equal(pilot.preview,pilot.actual);
+  assert.equal(ace.preview,ace.actual);
+  assert.ok(pilot.actual>ace.actual);
  }
 });

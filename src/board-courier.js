@@ -301,9 +301,8 @@ function courierDeskReady(){return !!p.mission?.courier?.aboard&&step()?.courier
 function courierDeskBody(){
  const s=p.mission.courier,job=courierJobs[s.variant],amount=num(p.mission.def.reward)+' cr';
  if(p.mission.def.chairPayroll)return chairPayDesk(s);
- const options=s.variant===0?[0,47,193].map(offset=>'F-'+(1000+(Number(s.counterfoil.slice(2))-1000+offset)%9000)):[];
- if(options.length)options.push(...options.splice(0,s.seal%3));
- const receipts=s.variant===0?options.map(code=>button('File '+code,'courierdesk:'+code,'smallBtn')).join(''):button('Sign for '+job.item.toLowerCase(),'courierdesk:sign','act primary');
+ const receipts=s.variant===0?button('File the relay copy · '+s.counterfoil,'courierdesk:'+s.counterfoil,'act primary'):
+  button('Sign for '+job.item.toLowerCase(),'courierdesk:sign','act primary');
  return '<article class="leftcard courier-register"><span class="eyebrow">Dispatch · receiving desk</span><h2>Incoming courier register</h2>'+courierWaybill(s)+'<p>'+esc(job.recipient)+' · fee '+amount+'</p><p>'+esc(s.called?courierTalk[['payroll','clinic','hearing'][s.variant]][1]:'The recipient must countersign the original case.')+'</p><div class="actions">'+button('Call '+job.recipient,'courierdesk:call')+(s.called?receipts:'')+'</div></article>';
 }
 function courierDeskAction(action){
@@ -313,7 +312,7 @@ function courierDeskAction(action){
  if(!s.called)return;
  if(p.mission.def.chairPayroll){
   if(!p.chairRun||!cancelChairCharge(s,action))return;
- }else if(s.variant===0?action!==s.counterfoil:action!=='sign'){notify('Counterfoil mismatch · check the entry from the freight relay');return}
+ }else if(s.variant===0?action!==s.counterfoil:action!=='sign')return;
  log(courierJobs[s.variant].recipient+' signed for '+courierJobs[s.variant].item+' · seal '+s.seal);progressStage();
 }
 // Keep the same objective as Nav across a lane transfer. Approaching
@@ -379,7 +378,7 @@ function courierHelmControl(){
 function courierBrief(st){
  const s=p.mission.courier,job=courierJobs[s.variant];
  if(courierDeskReady()){
-  const sign=s.variant===0?'File the matching counterfoil '+s.counterfoil+'.':'Sign for the '+job.item.toLowerCase()+'.';
+  const sign=s.variant===0?'File the relay copy · '+s.counterfoil+'.':'Sign for the '+job.item.toLowerCase()+'.';
   return 'Open Dispatch → '+(s.called?sign:'Call '+job.recipient+' for a countersignature.');
  }
  if(p.system!==p.mission.system)return (s.aboard?job.item+' aboard. ':'Return to the loading tender. ')+(p.port?'Launch. ':'')+

@@ -16,6 +16,16 @@ test('the portrait projector follows the switch castings on every deck without c
  })`));
 });
 
+test('inboard dials receive wire returns and cannot reuse a different tray layout',()=>{
+ const {run}=game();
+ assert.ok(run(`(()=>{
+  const im={},plate={fit:{frame:'fighter'},im,width:1080,height:612};
+  const wide=projectorOccluder(plate,'landscape');
+  return wide!==im&&wide===projectorOccluder(plate,'landscape')&&
+    wide!==projectorOccluder(plate,'square')&&projectorOccluder({...plate,aft:true},'landscape')===im;
+ })()`));
+});
+
 test('the split brass caps clear the throttle and all six firing switches, with four full-size directions on upright and short screens',()=>{
  const {run}=game();
  const geometry=run(`(()=>{const fit=cockpitFit(U.ships.find(s=>s.name==='Breakwater'));
