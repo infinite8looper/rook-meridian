@@ -432,7 +432,7 @@ class DeckRaster {
   if(!image)return null;
   let levels=this.materials.get(image);if(levels)return levels;
   // The close-up resolves the individual threads and mineral grains.
-  const maxSide=/\/(senet-skin|senet-garment-materials|senet-sleeve-twill|motor-rook-17|motor-kade-19|greyhaven-wet-stone|greyhaven-jamb-enamel)\.webp$/.test(image.currentSrc||'')?2048:1024;
+  const maxSide=/\/(senet-skin|senet-garment-materials|senet-sleeve-twill|motor-rook-17|motor-kade-19|greyhaven-wet-stone|greyhaven-jamb-enamel|golden-field-materials)\.webp$/.test(image.currentSrc||'')?2048:1024;
   levels=[];const ratio=Math.min(1,maxSide/Math.max(image.width,image.height));
   let w=Math.max(1,Math.round(image.width*ratio)),h=Math.max(1,Math.round(image.height*ratio));
   let source=image;
@@ -485,9 +485,28 @@ class DeckRaster {
   for(let i=renderer.faces.length-1;i>=0;i--){
    const obj=renderer.faces[i];if(obj.mode===25)this.mesh(obj,renderer.cam);
   }
+  if(renderer.cam.canyonHaze)this.canyonAir();
   this.ctx.putImageData(this.frame,0,0);
   renderer.ctx.drawImage(this.tile,0,0,renderer.canvas.width,renderer.canvas.height);
   for(const face of renderer.faces)if(face.jet)drawCanvasDriveJet(renderer,face.jet,this);
+ }
+ // The terrain and the foreground share depth, so the apron supports
+ // disappear into the same dust as the valley rather than cutting through it.
+ canyonAir(){
+  const data=this.frame.data,depth=this.depth;
+  const ramp=this.airRamp??=Array.from({length:1025},(_,i)=>{
+   const d=i*2,far=smoothStep(clamp((d-200)/1130,0,1));
+   const fog=.88*(1-Math.exp(-.00164*Math.max(0,d-12)));
+   return [1-fog,255*fog*(.98-.30*far),255*fog*(.68-.21*far),255*fog*(.53-.05*far)];
+  });
+  for(let i=0;i<depth.length;i++){
+   const z=depth[i];
+   if(z<=0||z>=1/12)continue;
+   const at=i*4,row=ramp[Math.min(1024,Math.round(.5/z))];
+   data[at]=data[at]*row[0]+row[1];
+   data[at+1]=data[at+1]*row[0]+row[2];
+   data[at+2]=data[at+2]*row[0]+row[3];
+  }
  }
  // A single opaque installation in the flight scene. Keep the projection
  // centred on the full viewport, but transfer only its conservative bounds.
@@ -880,6 +899,10 @@ class DeckRaster {
     }
     if(mode===27){
      q[5]=.27+.15*Math.max(0,bounce)+Math.max(0,e[k])*1.45;
+     if(mesh.fieldTable){
+      q[5]+=.16;
+      if(y>1.265&&y<1.805&&x>.524&&x<1.236&&z>.394&&z<.422)q[8]*=.32;
+     }
      if(camera.tinPose&&mesh.tinPart){
       const sheet=mesh.tinPart==='receipt',bench=mesh.tinPart==='bench'&&y<.878;
       const side=(nx*rx[0]+ny*rx[1]+nz*rx[2])*norm;

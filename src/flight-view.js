@@ -1909,8 +1909,14 @@ function drawPursuitCue(g,color){
 // A burst should explain its own cutoff, even when the central screen
 // is showing orders. Avoid moving a warning over the lead pip or a call.
 function gunChargeReadout(craft,t){
- if(craft.cruise||craft.charge>0||craft.energy>=100)return null;
+ if(craft.cruise||craft.charge>0)return null;
  const limited=t-(craft.gunLimitedAt??-Infinity)<.4;
+ const wait=craft.gunWait;
+ if(wait&&!limited&&t-wait.at<.18&&t-(craft.gunShotAt??-Infinity)>.38&&
+    wait.id===focusId&&(keyboardTrackSight()||craft.consoleSight&&consoleHeld('KeyJ'))){
+  return {text:wait.text,color:'#ffcf87'};
+ }
+ if(craft.energy>=100)return null;
  const recent=limited||t-(craft.gunLimitedAt??-Infinity)<2||t-(craft.gunShotAt??-Infinity)<2;
  if(!recent)return null;
  const percent=Math.max(0,Math.floor(craft.energy));

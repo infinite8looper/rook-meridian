@@ -1377,6 +1377,24 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .cut-scope .actions,.cut-scope header{margin:0;padding:0}
  .golden-receiver .act{font-size:13px;padding:6px}
 }
+/* Keep the working surface and the parked ships clear of the dialogue. */
+#ui.golden-approach .hearth-dialogue{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;
+ padding:11px 16px;align-items:center;
+}
+.golden-approach .hearth-dialogue .actions{grid-column:2;grid-row:1/3}
+.golden-approach .hearth-dialogue p{margin:.21rem 0 0;line-height:1.26}
+@media(orientation:landscape) and (max-height:520px){
+ #ui.golden-approach{padding:6px max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ #ui.golden-approach .hearth-top h1{font-size:18px}
+ #ui.golden-approach .hearth-top .eyebrow{display:none}
+ #ui.golden-approach .hearth-dialogue{padding:7px 10px;column-gap:8px}
+ #ui.golden-approach .hearth-dialogue p{font-size:14px}
+ #ui.golden-approach .hearth-dialogue button{font-size:13px;padding:7px;max-width:144px;min-height:44px}
+}
+@media(max-width:520px) and (orientation:portrait){
+ #ui.golden-approach .hearth-dialogue{display:block}
+}
 #ui.golden-briefing{align-items:center;justify-content:center;overflow:auto}
 .golden-briefing .border-brief{width:min(620px,98%);max-height:100%;overflow:auto;margin:auto;background:linear-gradient(130deg,#091823f2,#132329ec)}
 

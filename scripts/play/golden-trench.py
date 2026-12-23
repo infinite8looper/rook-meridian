@@ -28,12 +28,14 @@ def visit(page, args):
         cue = key()
         if page.evaluate("p.mission.goldenVisit.briefing"):
             break
-        if cue in ("dig", "stone", "ink", "panelCut", "trenchLeave", "rackCall", "rackRelease"):
+        if cue in ("beacon", "fieldFootsteps", "dig", "stone", "ink", "panelCut", "trenchLeave", "rackCall", "rackRelease"):
             page.wait_for_timeout(620)
             snap(cue)
         if cue == "beacon" and args.signal:
             act("ridge")
-            act("lamp-2")
+            assert not page.locator('[data-action^="expedition:lamp-"]').count()
+            act("hail")
+            snap("reply")
             assert page.evaluate("p.goldenLampReply==='answered'")
         if cue == "panelCut":
             assert page.locator('[data-action="expedition:trace"]').is_disabled()

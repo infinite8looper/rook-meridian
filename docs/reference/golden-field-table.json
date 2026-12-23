@@ -1,0 +1,9 @@
+{
+  "tool": "built-in imagegen",
+  "source": [
+    "golden-anchor-workbench from browser build 347115f54ada076c"
+  ],
+  "prompt": "Create an original photoreal cinematic art direction study for Rook Meridian using this precise 16:10 real game screenshot. Keep the exact camera, perspective, crop and object placement of this abandoned geological field table in a shadowy desert colony canyon. Remove the game UI. Do not add anyone. The field crew fled moments ago. Preserve the copper canvas shade at the very top, lamp in middle, kettle and single cup on left, open field notebook center, open padded sample case with cylindrical sandstone cores lined in rows on the right. Keep their existing sizes and positions. Make this look like a real working planetary archaeological dig site. Prioritize handsome, tactile, plausible objects and a cinematic balance between a warm task lamp glowing on the desk and a cooler moody shadowed industrial background. Realistic soft shadows at every contact. Fine details like marks across the cores, chalk calibration marks inlaid into the front edge of table, a few torn numbered field tags, folding metal calipers left open by the log, slim pencil left across page, tiny writing and a map on the open field notebook, oxidized edge rails, real brass buckles and corner armor, a coil of cable hanging from the gantry. The inside of the open padded lid should be soft matte charcoal egg crate foam. A few subtle wisps of steam over the spout. Behind on the carts are grouped oxygen bottles, sample cases, piping and work lights beneath the deck giving depth and indicating a route on the left to the trench. Dusty red rock walls behind the structural beams. Clean legible hierarchy. No overlays, no soldiers, no weapons, no text titles.",
+  "study": "golden-field-table.webp",
+  "notes": "Lighting, tools, materials and set dressing for the live landing and close-up. Do not use as a gameplay frame."
+}

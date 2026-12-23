@@ -13610,7 +13610,9 @@
       const crest=45+8*Math.cos(x*.046)+4*Math.sin(x*.13);
       return [[face-12, -10],[face-8,4],[face-5,13],[face-1.4,19],[face,25],
         [face+2,29],[face+8,35],[face+16,crest],[face+30,crest+3],[face+72,crest-4],[face+115,9]].map(([z,y],j)=>{
-          if(j<5){y+=Math.max(0,24.7-y)*sill;z+=(face+8-z)*sill}
+          // Meet the crown tangentially. Pushing the lowest vertices eight
+          // metres behind it folded the side seam into a sunlit triangle.
+          if(j<4){y+=(24.7-y)*sill;z+=(face-z)*sill}
           return [x/20,y/20,z/20];
         });
     });
@@ -13729,7 +13731,7 @@
   }
   function goldenSurveyBench(){
     const m=mesh(),paint='#a58051',iron='#4b514b',canvas='#928771',brass='#bd9a62';
-    m.surfaceAtlas='art/golden-field-materials.webp';m.closedSolids=true;m.materialScale=11;
+    m.surfaceAtlas='art/golden-field-materials.webp';m.closedSolids=true;m.materialScale=11;m.fieldTable=true;
     // Field table, with folding legs, adjustable feet, a split top and tool tray.
     for(const x of [-1.19,1.19]){
       for(const s of [-1,1]){
@@ -13765,7 +13767,7 @@
     const arc=(a,r)=>[kettleX+Math.cos(a)*r,1.31+Math.sin(a)*r,kettleZ+.013];
     for(let i=0;i<16;i++)tube(m,arc(i*Math.PI/16,.204),arc((i+1)*Math.PI/16,.204),.016,.016,i>4&&i<11?iron:brass,8);
     tube(m,[kettleX,1.22,kettleZ-.15],[kettleX+.035,1.37,kettleZ-.294],.070,.047,'#a7a79a',16);
-    tube(m,[kettleX+.035,1.37,kettleZ-.294],[kettleX+.037,1.376,kettleZ-.300],.034,.032,dark,16);
+    tube(m,[kettleX+.035,1.37,kettleZ-.294],[kettleX+.037,1.376,kettleZ-.300],.041,.043,'#191712',24);
     const cupX=-.49;
     const lip=r=>Array.from({length:24},(_,i)=>[cupX+r*Math.cos(TAU*i/24),1.145,-.29+r*Math.sin(TAU*i/24)]);
     const cupBase=lip(.061).map(([x,y,z])=>[x,1.015,z]);
@@ -13783,8 +13785,47 @@
       mapSurfaceTriangles(m,start,m.p.length,(px,y,z,c)=>c[1]>1.063?fieldPageUV(s<0?0:1,(px-x)/.318+.5,.5-(z+.14)/.435):null);
       for(const y of [1.046,1.051,1.055,1.059])box(m,[x,y,-.358],[.309,.0015,.003],'#a69876');
     }
-    tube(m,[.39,1.068,-.38],[.60,1.068,-.07],.011,.011,brass,8);
-    tube(m,[.60,1.068,-.07],[.617,1.068,-.045],.011,.002,'#594638',8);
+    // The pencil rests across the leaves. Keeping its centre a radius
+    // above the paper avoids the old floating tip beside the sample case.
+    const pencil=t=>[-.090+.205*t,1.072,-.281+.079*t];
+    tube(m,pencil(0),pencil(.10),.001,.008,'#37312c',8);
+    tube(m,pencil(.10),pencil(.22),.008,.009,'#d9b785',8);
+    tube(m,pencil(.22),pencil(.93),.009,.009,'#c48831',6);
+    tube(m,pencil(.93),pencil(1),.009,.009,brass,12);
+    // A surveyor's dividers and a 60 cm datum inlaid in the lip.
+    const pin=[-.58,1.023,-.485],tip=[[-.35,1.019,-.604],[-.30,1.026,-.458]];
+    for(const [i,end] of tip.entries()){
+      const rear=add(pin,[0,i*.011,0]),toe=add(rear,scale(sub(end,rear),.77));
+      tube(m,rear,toe,.019,.011,i?brass:titanium,6);
+      tube(m,toe,end,.012,.001,titanium,7);
+    }
+    tube(m,[-.58,1.013,-.485],[-.58,1.052,-.485],.037,.037,brass,20);
+    tube(m,[-.58,1.052,-.485],[-.58,1.060,-.485],.015,.015,iron,12);
+    box(m,[.1,1.013,-.615],[.60,.002,.004],'#dfcba2');
+    for(let i=0;i<=20;i++){
+      const d=i%5===0?.042:i%2?.012:.022;
+      box(m,[-.20+.03*i,1.013,-.615+d*.5],[.003,.002,d],'#ead7af');
+    }
+    for(let i=0;i<8;i++)box(m,[.45+i*.014,1.014,-.607],[.014,.003,.019],i%2?'#e7d4b0':dark);
+    // Samples are logged by bore. Stamp each loose tag beside the case.
+    const strokes=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+    const stamp=(x,z,n)=>{
+      box(m,[x,1.015,z],[.135,.006,.078],'#d8b586');
+      tube(m,[x-.05,1.018,z],[x-.05,1.020,z],.009,.009,brass,12);
+      tube(m,[x-.05,1.02,z],[x-.05,1.021,z],.005,.005,iron,9);
+      for(const [i,d] of String(n).split('').entries()){
+        for(const c of strokes[d]){
+          const [dx,dz]=[[0,2],[1,1],[1,-1],[0,-2],[-1,-1],[-1,1],[0,0]]['abcdefg'.indexOf(c)];
+          box(m,[x-.016+.029*i+.009*dx,1.019,z+.010*dz],[dx?.004:.02,.001,dx?.021:.004],'#342724');
+        }
+      }
+    };
+    stamp(.536,-.465,347);stamp(.946,-.489,348);stamp(1.054,-.58,352);
+    for(const sign of [-1,1]){
+      const edge=sign*1.331;
+      fieldCaseShell(m,[edge,.944,-.615],[.134,.147,.128],.015,'#967047');
+      for(const y of [.899,.987])tube(m,[edge,y,-.672],[edge,y,-.685],.011,.011,iron,10);
+    }
     // Padded carrying case. Separate cores lie in the foam with bore marks.
     const shellStart=m.p.length;
     fieldCaseShell(m,[.88,1.11,.06],[.82,.19,.83],.071,iron);
@@ -13797,16 +13838,23 @@
     // Continuous convoluted foam. The softly rounded cells merge at the
     // bottom of each valley and never expose the liner between the peaks.
     const foam=(x,y)=>{
-      const a=(x-.88)*56,b=(y-1.54)*54;
-      return .420-.024*(.5+.5*Math.cos(a+.43*Math.sin(b)))*(.5+.5*Math.cos(b));
+      const a=(x-.88)*81,b=(y-1.54)*76;
+      return .42-.023*(.5+.5*Math.cos(a)*Math.cos(b));
     };
     const foamAt=(i,j)=>{const x=.525+i*.71/64,y=1.265+j*.53/48;return [x,y,foam(x,y)]};
     for(let i=0;i<64;i++)for(let j=0;j<48;j++){
       const start=m.p.length;
-      quad(m,foamAt(i,j),foamAt(i,j+1),foamAt(i+1,j+1),foamAt(i+1,j),'#363b36',0,[.88,1.53,.48]);
+      quad(m,foamAt(i,j),foamAt(i,j+1),foamAt(i+1,j+1),foamAt(i+1,j),'#292927',0,[.88,1.53,.48]);
       for(let k=start;k<m.p.length;k+=3){
         const x=m.p[k],y=m.p[k+1],normal=unit([foam(x+.001,y)-foam(x-.001,y),foam(x,y+.001)-foam(x,y-.001),-.002]);
         m.n[k]=normal[0];m.n[k+1]=normal[1];m.n[k+2]=normal[2];
+      }
+    }
+    for(const sign of [-1,1]){
+      const x=.88+sign*.367;
+      for(const [y,z] of [[1.116,-.348],[1.827,.435]]){
+        fieldCaseShell(m,[x,y,z],[.088,.093,.045],.014,'#b88b54');
+        for(const dy of [-.025,.025])tube(m,[x,y+dy,z-.02],[x,y+dy,z-.026],.009,.009,iron,9);
       }
     }
     for(const dx of [-.36,.36])box(m,[.88+dx,1.53,.418],[.018,.555,.034],dark);
@@ -13816,6 +13864,8 @@
       tube(m,[.59,1.305,z],[1.14-j*.025,1.305,z],.067,.071,'#bd9671',32);
       mapSurfaceTriangles(m,start,m.p.length,(x,y,pz)=>[.511+.475*(x-.59)/.55,.018+j*.28+.24*(y-1.234)/.142]);
       tube(m,[.77,1.305,z],[.79,1.305,z],.072,.072,'#c9b99a',24);
+      for(const x of [.642,.683+j*.006,1.032-j*.021])tube(m,[x,1.305,z],[x+.003,1.305,z],.071,.071,'#d4c8ac',24);
+      for(const x of [.565,1.19])box(m,[x,1.302,z],[.046,.124,.138],'#484239');
     }
     for(const x of [.57,1.19]){
       box(m,[x,1.128,-.357],[.094,.13,.035],brass);
@@ -13834,6 +13884,11 @@
     }
     box(m,[-.30,1.76,.24],[.34,.11,.21],iron);
     box(m,[-.30,1.695,.24],[.28,.029,.16],'#ffdfa5',.94);
+    for(const side of [-1,1]){
+      box(m,[-.3,1.719,.24+.102*side],[.363,.017,.016],brass);
+      tube(m,[-.3+side*.12,1.77,.14],[-.3+side*.12,1.77,.127],.012,.012,brass,10);
+    }
+    tube(m,[kettleX+.13,1.064,kettleZ-.27],[kettleX+.13,1.064,kettleZ-.274],.012,.012,'#fa7123',10,.9);
     fieldAwning(m);
     return m;
   }
@@ -13926,6 +13981,58 @@
       box(m,[x+.74,2.32,11],[.32,.18,1.21],ochre);
       tube(m,[x+.69,1.72,10.89],[x+.78,1.72,10.89],.40,.40,steel,28);
       tube(m,[x+.50,1.80,11.05],[x+.71,1.80,11.05],.28,.28,enamel,16);
+    }
+    // Make the rack readable from both the approach and the standing
+    // camera under the awning. There is a clear path in front of the saws.
+    const cable='#342e29',frame='#454b4c',cold='#c3edfb';
+    for(const x of [-23,-17,-11,-5,1]){
+      box(m,[x,3.716,21.45],[1.72,.23,.92],frame);
+      box(m,[x,3.583,21.45],[1.47,.052,.68],cold,.97);
+      // Clamp a pair of return pipes along the rear wall, turning down
+      // beside each instrument bay. Leave the foot of the stairs clear.
+      for(const dz of [0,.26]){
+        const y=2.46+.98*dz;
+        tube(m,[x-1.68,.04,24.85-dz],[x-1.68,y-.18,24.85-dz],.092,.092,enamel,12);
+        let a=[x-1.68,y-.18,24.85-dz];
+        for(let i=1;i<=6;i++){
+          const angle=TAU*i/24,b=[x-1.5-.18*Math.cos(angle),y-.18+.18*Math.sin(angle),a[2]];
+          tube(m,a,b,.092,.092,enamel,10);a=b;
+        }
+        tube(m,a,[x+2.1,y,a[2]],.092,.092,enamel,12);
+        for(const dx of [-1.25,.17,1.84])tube(m,[x+dx,y,a[2]],[x+dx+.12,y,a[2]],.127,.127,frame,10);
+        box(m,[x+2.14,2.51,a[2]],[.3,.86,.37],iron);
+      }
+      box(m,[x,3.18,25.91],[5.86,1.2,.16],frame);
+      for(const dx of [-2.43,2.43])box(m,[x+dx,1.93,25.72],[.11,3.84,.21],steel);
+    }
+    for(const x of [-19.8,-12.6,-6.3]){
+      tube(m,[x,5.24,20.50],[x,5.02,20.25],.048,.048,ochre,9);
+      for(let j=0;j<4;j++){
+        const loop=t=>[x+(.30+.034*j)*Math.cos(t),4.44+(.64+.025*j)*Math.sin(t),20.46+.092*Math.sin(t)-j*.029];
+        for(let i=0;i<24;i++)tube(m,loop(i*TAU/24),loop((i+1)*TAU/24),.028,.028,cable,7);
+      }
+    }
+    // Spare cylinders stand in a secured cradle on the left of the wet saw.
+    for(let i=0;i<4;i++){
+      const x=-18.55+i*.42,z=9.53,col=i===2?'#58706d':'#b5ada0';
+      tube(m,[x,.10,z],[x,1.64,z],.169,.169,col,16);
+      tube(m,[x,1.64,z],[x,1.77,z],.169,.065,col,16);
+      tube(m,[x,1.77,z],[x,1.93,z],.044,.044,brass,10);
+      tube(m,[x-.091,1.90,z],[x+.091,1.90,z],.028,.028,iron,9);
+      tube(m,[x,.11,z],[x,.17,z],.178,.178,frame,16);
+      tube(m,[x,1.35,z],[x,1.39,z],.17,.17,ochre,16);
+    }
+    box(m,[-17.92,.06,9.53],[1.82,.12,.55],frame);
+    for(const dx of [-.86,.86])box(m,[-17.92+dx,.58,9.53],[.08,1.14,.5],frame);
+    for(const dz of [-.202,.202])box(m,[-17.92,1.,9.53+dz],[1.79,.107,.046],ochre);
+    for(const [x,z] of [[-12.7,11],[-11.45,11],[-19,11],[-13.1,21.88],[-16.06,21.9]]){
+      const y=z<15?.489:.001;
+      fieldCaseShell(m,[x,y+.265,z],[.925,.53,.84],.056,'#655748');
+      fieldCaseShell(m,[x,y+.466,z],[.946,.044,.856],.048,frame);
+      for(const dx of [-.327,.327]){
+        box(m,[x+dx,y+.266,z-.42],[.067,.507,.022],iron);
+        box(m,[x+dx,y+.40,z-.448],[.092,.123,.035],brass);
+      }
     }
     // Dust separator and ductwork beside the laboratory. Three tangent
     // branches collect dust at different workstations along the back wall.
@@ -14073,6 +14180,29 @@
       previous=[x,y];
     }
     goldenCoreYard(m);goldenCoreRig(m);
+    // The two landing axes are the actual final flight slots. Leave gaps
+    // between painted sectors for the marshaller to sight the centreline.
+    for(const x of [-5,13]){
+      const point=(r,a)=>[x+Math.sin(a)*r,.009,Math.cos(a)*r];
+      for(let i=0;i<96;i++){
+        if(i%12<2)continue;
+        const a=i*TAU/96,b=(i+1)*TAU/96;
+        quad(m,point(5.32,a),point(5.53,a),point(5.53,b),point(5.32,b),
+          shade(i%12<4?'#e5ae55':'#c4b18c',.72+.19*Math.sin(i*14.3)),0,[x,-1,0]);
+      }
+      for(let i=0;i<8;i++){
+        const a=(i*12+1)*TAU/96;
+        quad(m,point(5.2,a-.018),point(6.12,a-.018),point(6.12,a+.018),point(5.2,a+.018),'#d7a75b',0,[x,-1,0]);
+      }
+      for(let i=0;i<16;i++){
+        const z=-8-i*6;
+        box(m,[x,.005,z],[.15,.01,2.45],'#b99462');
+        if(!(i%3))for(const sign of [-1,1]){
+          box(m,[x+sign*5.52,.006,z],[.67,.012,.16],'#bf904a');
+          box(m,[x+sign*5.52,.008,z+.33],[.37,.016,.083],'#ffbf6e',.48);
+        }
+      }
+    }
     for(let i=0;i<18;i++){
       const z=24-i*8;
       for(const sign of [-1,1]){
@@ -14083,6 +14213,20 @@
     // A rock-cut receiving shed. Its open mouth and recessed lamps face inbound traffic.
     for(const side of [-1,1])box(m,[side*34,12,13],[3.5,24,39],'#674f43');
     box(m,[0,24.3,13],[72,2.6,39],'#876958');box(m,[0,4.35,32.3],[72,8.7,2.4],'#49453e');
+    // Lintel and bearing blocks tuck into the cliff at each end, including
+    // the triangular daylight crack where the rock undercut meets the roof.
+    box(m,[0,24.45,-8.1],[75,3.1,5.7],'#50473f');
+    for(const y of [22.99,25.88])box(m,[0,y,-10.91],[75.7,.30,.53],steel);
+    for(let i=-8;i<=8;i++){
+      box(m,[i*4.4,24.44,-10.99],[.28,2.79,.35],'#77614b');
+      if(i%2===0)box(m,[i*4.4,23.50,-11.20],[.40,.29,.16],'#ffc26b',.85);
+    }
+    for(const side of [-1,1]){
+      box(m,[side*35.98,11.55,-8.1],[6.84,23.1,5.9],'#50463d');
+      for(const x of [32.68,34.15,36.85])box(m,[side*x,11.64,-11.03],[.40,23.28,.48],steel);
+      for(let i=0;i<5;i++)
+        box(m,[side*34.4,2.41+4.5*i,-11.13],[3.36,.25,.46],'#a77b42');
+    }
     for(const z of [-5,3,11,19,27]){
       box(m,[0,22.6,z],[69,1.5,1.1],steel);
       for(const side of [-1,1]){
