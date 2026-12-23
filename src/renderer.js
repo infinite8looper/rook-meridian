@@ -1741,6 +1741,52 @@ class SpaceRenderer{
       }
      }
     }
+    if(surveySurface==9.){
+     // The same lamp is in frame on the master and reflected in the
+     // key bows on the tighter views. Work in desk coordinates.
+     vec2 stock=loc.xz+loc.y*vec2(.62,-.41);
+     float nick=caseGrain(stock*.31),grain=caseGrain(stock*.74),wear=caseGrain(stock*.043);
+     vec3 n=normalize(nn+.053*vec3(nick-.5,grain-.5,wear-.5));
+     vec3 amber=vec3(1.,.67,.32),cold=vec3(.32,.53,1.);
+     vec3 ray=normalize(vec3(240.,345.,402.)-loc),windowRay=normalize(vec3(-980.,240.,443.)-loc);
+     float facing=max(dot(n,ray),0.);
+     float side=max(dot(n,windowRay),0.);
+     vec3 reflection=reflect(-view,n);
+     float edge=pow(max(0.,1.-abs(dot(view,n))),3.);
+     float strip=exp(-22.*abs(reflection.x+.5))+.47*exp(-21.*abs(reflection.y-.23));
+     float glint=pow(max(0.,dot(reflection,ray)),24.);
+     float sky=pow(max(0.,dot(reflection,windowRay)),8.);
+     float cut=exp(-.000002*dot(loc.xz-vec2(100.,150.),loc.xz-vec2(100.,150.)));
+     if(em==1.){
+      float lamp=exp(-abs(loc.x-244.+nick*28.)*.012);
+      float blue=smoothstep(420.,1030.,-loc.x+loc.z*.48);
+      float stain=abs(length(loc.xz-vec2(246.,401.))-59.+4.*(wear-.5));
+      float ring=1.-smoothstep(.5,4.+6.*nick,stain);
+      float scratches=caseGrain(stock*vec2(.076,1.18));
+      float polish=smoothstep(.6,.94,.31*nick+.25*wear+.44*scratches);
+      result=paint*(vec3(.63,.65,.79)+.46*cut+blue*vec3(-.1,.04,.33))*(.77+.44*scratches-.59*ring)+
+       amber*((.05+.58*grain*grain)*lamp+.45*polish)+cold*blue*(.1+nick*.21);
+     }else if(em>=2.&&em<=4.){
+      vec3 heat=mix(cold,amber,.84);
+      float buff=.35+.32*grain+.24*nick+.31*wear;
+      float band=pow(max(0.,1.-abs(reflection.z+.76)),8.);
+      vec3 spec=heat*(glint*1.12+.32*strip+.54*edge+.31*band)+cold*(.085*strip+.82*sky);
+      result=paint*(vec3(.31,.26,.26)+vec3(1.11,.90,.59)*facing+.41*side)*buff;
+      result+=spec*(em==3.?.38:.83)*buff+vec3(1.,.85,.67)*pow(glint,4.);
+      result*=.61+.39*smoothstep(0.,10.,loc.y);
+     }else if(em==5.){
+      float gutter=abs(dot(loc.xz+vec2(185.,92.),vec2(.98862,.15043)));
+      float crease=.64+.36*smoothstep(0.,32.,gutter);
+      result=paint*crease*(vec3(.61,.57,.59)+vec3(.50,.49,.42)*facing+side*vec3(.06,.13,.28));
+     }else if(em==6.){
+      result=paint*(vec3(.83,.75,.68)+.24*facing)+vec3(.07,.045,.021)*glint;
+     }else if(em==7.){
+      result=vec3(1.,.64,.28)*(.65+.42*grain+.41*wear);
+     }else{
+      result=paint*(vec3(.37,.32,.38)+vec3(.86,.63,.45)*facing+side*.26)*(.71+.34*nick+.31*wear);
+      result+=vec3(.09,.053,.022)*grain*grain;
+     }
+    }
     if(hasRelief>.5&&nn.y>.35&&abs(loc.y-workSurfaceY)<.0045){
      vec2 uv=deckLightUV.xy+loc.xz*deckLightUV.zw;
      result*=texture2D(relief,clamp(uv,0.,1.)).r;
@@ -1768,7 +1814,7 @@ class SpaceRenderer{
      yard=mix(yard,vec3(.50,.61,.70),.64*(1.-exp(-.032*length(fromEye))));
      result=mix(result,yard,outside);
     }
-    result+=paint*max(em,0.)*1.45;
+    if(surveySurface!=9.)result+=paint*max(em,0.)*1.45;
    }
    else if(mode==26){
     // Surfaces in the arrivals bar receive cool apron light through its
@@ -3986,7 +4032,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
+  const surveySurface=obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }

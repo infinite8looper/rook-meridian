@@ -1390,7 +1390,8 @@ function autopilotObstacle(auto,f,goal=auto.pos){
  const held=f.trafficHold;f.trafficHold=null;f.orbitalDetour=false;f.miningDetour=false;f.avoidJets=false;
  // Keep the selected destination. Test nearby traffic and solid geometry
  // against the leg we actually intend to fly through the belt.
- const passage=p.system==='Alaska'?freightCutBearing(f.pos,auto,f.autoMode):
+ const passage=p.system==='Tau-23'?coastBearing(auto,f):
+  p.system==='Alaska'?freightCutBearing(f.pos,auto,f.autoMode):
   p.system==='New York'&&chartedFrostline()&&f.autoMode!=='formation'&&frostlineCourse(f.pos,goal);
  if(passage)goal=passage;
  const delta=V.sub(goal,f.pos),d=V.len(delta),forward=V.unit(delta);

@@ -407,7 +407,9 @@ function showKrellRoom(visit=false){
   guard?{...d,art:'krell-guard'}:seal?{...d,art:'hasumi-seal'}:d;
  const note=room==='farewell'?krellFarewellBrief(true):room==='relay'?krellRelayBrief(true):
   room==='ferry'?ferryBrief(true):['refuge','archive'].includes(room)?verdantBrief(room,true):'';
- showPortDialogue(visit?'krellVisit':'krell',shot,[actor,line],buttons,0,caption,null,note);
+ const desk=d.art==='krell-chart-room'&&chartDeskCue(key);
+ if(d.art==='krell-chart-room')for(const art of chartDeskArt)Art.cache(art);
+ showPortDialogue(visit?'krellVisit':'krell',desk?{...shot,desk,key}:shot,[actor,line],buttons,0,caption,null,note);
 }
 // Arrival can interrupt the last calls on approach. Play them in order
 // from the flight log without presenting them as speech in the room.
@@ -417,7 +419,9 @@ function showApproachRecording(tab,room,talk,index,count,offset=0,extra=''){
  showPortDialogue(tab,room,talk,button(next,tab+':next','act primary')+extra,offset,caption);
 }
 function showPortDialogue(tab,d,[actor,line],buttons,offset=0,caption=actor,inspection=null,note=''){
- $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=tab;setStoryBackdrop(d.art,d);frameStorySpeaker(d.art,actor);
+ $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=tab;
+ if(d.desk)openChartDesk(d.desk,d.key);
+ else{chartShot=null;setStoryBackdrop(d.art,d);frameStorySpeaker(d.art,actor)}
  const layout=d.layout||(tab==='yard'||d.art==='brass-spire-pegs'||d.art==='arch-supper-chart'||d.art==='arch-bar-chart'?'story-illustration slate-counter'+(inspection?' slate-pass':''):
   d.art==='juniper-radio'?'story-illustration juniper-counter':
   ['krell-guard','krell-hangar','krell-chart-room'].includes(d.art)?'story-illustration verdant-room':

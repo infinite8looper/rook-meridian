@@ -95,7 +95,11 @@ function holdVerdantBerth(port){
 function updateCoastDeparture(s){
  const r=s.coastGuide,hole=krellPortal(),gap=dist(flight.pos,hole.pos);
  queueFlightOrders(r,'guide','coastTable','coastLead');
- if(!r.course&&r.heard.includes('coastLead')){r.course=true;selectExpedition();save()}
+ // Give the helm the bearing while Shear describes the crossing. The
+ // 7 km callback and Kade's clearance still wait their turn on the radio.
+ if(!r.course&&(r.heard.includes('coastTable')||r.heard.includes('coastLead'))){
+  r.course=true;selectExpedition();save();
+ }
  if(r.course&&gap<=7000&&!r.called){r.called=true;queueFlightOrders(r,'callBack','coastAnswer');save()}
  if(r.heard.includes('coastAnswer')&&gap<=1000&&!r.farewell){r.farewell=true;queueFlightOrders(r,'coastTurn','coastClear');save()}
  playFlightOrders(r,krellTalk,verdantClipSeconds);
@@ -147,4 +151,17 @@ function placeVerdantBelt(){
    if(dist(pos,[x,0,z])<r)rock(pos,15+rand()**2*70,good);
   }
  }
+}
+
+// Dock can engage while Shear is still speaking. At launch speed the
+// pilot has coasted half a kilometre off the surveyed centre-to-centre
+// route by then. Join the cut before the first greenstone. Return the
+// original goal well outside the 850 m cruise disengagement envelope.
+function coastBearing(auto,f){
+ if(!p.mission?.expeditionState?.coastGuide||f.autoMode!=='dock'||auto!==krellPortal())return null;
+ const port=laneRoutePort('Cali Base');
+ if(!port||dist(f.pos,port.pos)>3600)return null;
+ const opening=V.mix(port.pos,auto.pos,.4);
+ if(dist(f.pos,opening)<970||segmentGap(berthFrame(port).exit,opening,f.pos)>500)return null;
+ return opening;
 }
