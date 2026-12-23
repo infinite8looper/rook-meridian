@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop,sortie]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop,sortie,tidal]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -326,6 +326,19 @@ try{
   await add(direct,'forge-hole','final-kesselYard-open-212','Clear of the crossing','Use N then F3. Check Otto’s position beside the jump hole.',inYard('open'),null,9);
   await add(direct,'forge-all','final-result','Five across','Check the pilot log at Tidehaven. Listen for the reply to Otto.',(p,m)=>m?.step===11&&p.amberWatches?.aboard?.length===5,null,9);
   await add(copy,'forge-three','final-result','Three across','Compare the crew listed in the log. The harbour report has a different outcome too.',(p,m)=>m?.step===11&&p.amberWatches?.aboard?.length===3,null,9);
+ }
+ if(tidal){
+  const direct=join(tidal,'photograph'),copy=join(tidal,'remember');
+  const onDeck=key=>(p,m)=>m?.step===12&&m.tidalBoarded&&m.kesselLine===key;
+  await add(direct,'tidal-reveal','fixed-kesselFerry-reveal-12','Under the guns','Watch the two ships above the crossing. Stay close to Otto.',(p,m)=>m?.expeditionState?.phase==='reveal',null,9);
+  await add(copy,'tidal-otto','fixed-kesselFerry-berth-33','The first landing slot','N then F3. Watch Otto take the centreline. Keep the autopilot on.',(p,m)=>m?.expeditionState?.phase==='berth',null,9);
+  await add(copy,'tidal-berth','fixed-kesselFerry-berth-42','Below the rail','Leave the helm alone. When Otto lands, Rook should follow him through the same door.',(p,m)=>m?.expeditionState?.tidalFlight?.waiting,null,9);
+  await add(direct,'tidal-flight-deck','fixed-arrival','The pressure test','Meet the flight deck crew. Check the register before you turn over the plans.',(p,m)=>m?.step===12,'dock:kessel',9);
+  await add(direct,'tidal-five','deck-copies','Five on the register','Check the five names against the harbour report.',onDeck('copies'),'dock:kessel',9);
+  await add(copy,'tidal-three','deck-copies','Two spaces left open','Compare the receiving copy after the shorter rescue.',onDeck('copies'),'dock:kessel',9);
+  await add(direct,'tidal-key','deck-missing','The day shift','Decide how to return Niko’s key.',onDeck('missing'),'dock:kessel',9);
+  await add(copy,'tidal-order','deck-was','The order to fire','Ask Orrel about the people at the windows.',onDeck('was'),'dock:kessel',9);
+  await add(copy,'tidal-letter','across','A sealed deck','Listen to the new dispatch after the crossing.',p=>p.ferryCrossed&&p.amberKey==='mail',null,10);
  }
  await reviewStarts(resolve(site),starts);
 }finally{
