@@ -82,7 +82,10 @@ function selectedManeuverTarget(id,selection,hold){
  if(!selection)return true;
  // Marking a raider leaves the escort slot engaged. F4 can release that
  // slot without making the pilot select the transport and lose the mark.
- if(id==='wing'&&selection.passageFoe&&p?.mission?.passage?.phase==='fight')return true;
+ // A pursuer can appear on the orders panel before its cloak drops.
+ // Allow disengagement even then, without granting a tracking lock.
+ if(id==='wing'&&(selection.kind==='enemy'||isHostile(selection)||
+    selection.passageFoe&&p?.mission?.passage?.phase==='fight'))return true;
  if(id==='dock'&&hold)return selection===hold.target;
  return selection.id===flight.auto||id==='dock'&&outerLockTarget(selection);
 }
@@ -123,7 +126,7 @@ function pilotControlState(id,selection,active,hold=heldDockOrder()){
   if(available&&id==='wing'&&lanternSoloFlight())return {selected:false,available:false};
   if(available&&id==='wing')available=!isWalkerRig(selection)&&!selection.shelfBattery&&['traffic','escort','racer'].includes(selection.kind)&&!isHostile(selection);
  }
- return {selected,available};
+ return {selected,available,breaking:id==='wing'&&available&&cancelling};
 }
 function updateManeuverStrip(){
  const panel=ui.querySelector('#laneRelease');
@@ -154,7 +157,10 @@ function updateManeuverStrip(){
    if(button.title!==hint)button.title=hint;
   }
   if(id==='wing'){
-   const hint=state.selected&&selection?.passageFoe?'Break formation and keep the target':pilotControls[i][4];
+   const {breaking}=state;
+   const label=breaking?'Break':pilotControls[i][1],span=button.querySelector('span');
+   if(span&&span.textContent!==label){span.textContent=label;button.setAttribute('aria-label',breaking?'Break formation':label)}
+   const hint=breaking?'Break formation and keep the target':pilotControls[i][4];
    if(button.title!==hint)button.title=hint;
   }
   const shortcut=stick.active&&pad?pad:key,kbd=button.querySelector('kbd');if(kbd.textContent!==shortcut)kbd.textContent=shortcut;

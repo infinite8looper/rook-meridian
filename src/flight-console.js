@@ -408,7 +408,7 @@ function updateFlightConsole(){
     const label=approachLabel(selection);
     if(control.textContent!==label)control.textContent=label;
    }else if(key==='F4'){
-    const label=state.selected&&selection?.passageFoe?'Break away':'Formation';
+    const label=state.breaking?'Break away':'Formation';
     if(control.textContent!==label)control.textContent=label;
    }
   }else if(Object.hasOwn(selected,key))control.setAttribute('aria-pressed',String(!!selected[key]));
