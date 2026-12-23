@@ -2519,6 +2519,26 @@ class SpaceRenderer{
     }
     // The shell atlas holds world-space occlusion, never face paint.
     if(surfaceUV.x>=0.&&atlasReady>0.&&!(mode==8&&outerPlate))albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
+    if(surveySurface==12.&&atlasReady>0.){
+     // Natural beds run through all three faces of the cut. Rotate the
+     // bedding through the cliff and keep the shadow from the six terraces.
+     vec3 q=vec3(-loc.x,-loc.y,loc.z+114.)/127.;
+     q.y+=.041*sin(3.8*q.x+1.7*q.z)+.013*cos(5.1*q.z);
+     vec3 weight=pow(abs(normalize(localN)),vec3(6.));
+     weight/=max(.001,weight.x+weight.y+weight.z);
+     vec3 uv=q+.54;
+     vec3 ore=texture2D(surfaceAtlas,uv.zy).rgb*weight.x+
+              texture2D(surfaceAtlas,uv.xz).rgb*weight.y+
+              texture2D(surfaceAtlas,uv.xy).rgb*weight.z;
+     vec3 fine=q*2.69+.22;
+     vec3 grit=texture2D(surfaceAtlas,fine.zy).rgb*weight.x+
+               texture2D(surfaceAtlas,fine.xz).rgb*weight.y+
+               texture2D(surfaceAtlas,fine.xy).rgb*weight.z;
+     float ochre=smoothstep(.03,.17,ore.r-ore.b);
+     albedo=pow(max(vec3(.001),ore*(.73+.66*grit+.19*mat)),vec3(2.2));
+     rough=.9-.37*ochre;
+     n2=normalize(nn+orient*slope*hasRelief*1.45);
+    }
     if(surveySurface==11.&&atlasReady>0.){
      // Split slate follows the excavation around the bend. Mirror the
      // projections at their boundaries so that fine seams stay continuous.
@@ -3075,6 +3095,43 @@ class SpaceRenderer{
       linear+=albedo*vec3(1.35,1.12,.92)*incidence/(1.+dot(fixture,fixture)*.00016);
      }
      linear+=albedo*vec3(.13,.13,.17);
+    }
+    if(surveySurface==12.||surveySurface==13.){
+     vec3 unitN=normalize(localN);
+     float sun=max(dot(unitN,normalize(vec3(.69,.87,-.2))),0.);
+     float edge=pow(max(0.,1.-abs(dot(n2,view))),3.);
+     vec3 zone=vec3(abs(loc.x),loc.y,loc.z);
+     vec3 tungsten=vec3(1.,.52,.24),white=vec3(.72,.87,1.);
+     if(surveySurface==12.){
+      float depth=(1.-smoothstep(44.,83.,length(loc.xy)))*smoothstep(-173.,-112.,zone.z);
+      vec2 shadow=vec2(max(0.,zone.x-90.),zone.y-.31*min(zone.x,90.)+13.);
+      float cavity=(1.-smoothstep(8.,36.,length(shadow)))*(1.-smoothstep(-115.,-62.,zone.z));
+      linear=.083*linear+albedo*(vec3(.17)+white*sun*sun*1.82);
+      linear+=white*(.038+.46*sun)*edge*smoothstep(.016,.14,albedo.g);
+      linear*=(1.-.82*depth)*(1.-.72*cavity);
+      vec3 glow=zone-vec3(37.,-6.,-171.);
+      linear+=albedo*tungsten*2.5/(1.+dot(glow,glow)*.006);
+     }else if(em==0.){
+      vec2 plate=loc.xy+vec2(.73,.28)*loc.z;
+      float oxide=.46*caseGrain(plate*.47)+.29*caseGrain(plate*3.)+.25*caseGrain(plate*12.);
+      float ledge=smoothstep(-22.,9.,zone.y-.31*zone.x+8.);
+      linear=(linear*.14+albedo*(.14+sun*sun*white))*(.63+.86*oxide)*(.55+.45*ledge);
+      linear+=albedo*tungsten*.27*(1.-ledge);
+     }else if(zone.x>29.&&zone.x<90.){
+      // Socket on one of the three terraces. Glazing and task strip in
+      // the same window follow one circuit, including on the port side.
+      float row=clamp(floor((zone.x-30.)/20.),0.,2.);
+      float bay=floor((zone.x-40.-row*20.)/2.18+.5);
+      if(abs(bay)<=4.&&abs(zone.y-4.91-row*7.)<1.8&&abs(zone.z+168.34-row*10.)<.09){
+       float socket=(9.*row+bay+5.)*sign(loc.x);
+       float shift=sin(socket*47.31+cityTime*(.12+.054*sin(socket*3.7)));
+       linear*=vec3(.83,.55,.31)*(.14+.86*smoothstep(-.995,-.976,shift));
+      }
+     }
+     vec3 lamp=zone-vec3(70.,33.,-160.);
+     vec3 nearLamp=zone-vec3(38.,23.,-160.);
+     linear+=albedo*white*1.8/(1.+dot(lamp,lamp)*.044);
+     linear+=albedo*white*2.2/(1.+dot(nearLamp,nearLamp)*.025);
     }
     if(surveySurface==7.){
      // Reflect a grazing key across the ore bed. The cut below the inhabited
@@ -3636,6 +3693,10 @@ class SpaceRenderer{
  }else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
  for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const powerOfTwo=(img.width&(img.width-1))===0&&(img.height&(img.height-1))===0;
   const globe=path.includes('planet-')||path.startsWith('art/worlds/');
+  if(powerOfTwo&&path==='art/amber-ironstone.webp'){
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+  }
   if(powerOfTwo&&globe)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
   if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'||holeTunnelWalls.some(layer=>layer.material===path)){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path==='art/deck-twill.webp'||path.startsWith('art/orbital-')){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);
@@ -4118,7 +4179,7 @@ class SpaceRenderer{
    }
   }
   if(mode===5)gl.uniform1f(this.loc(p,'canyonPad'),material?.canyonPad?1:0);
-  if(mode===8||mode===5||obj.m.verdantWorks){
+  if(mode===8||mode===5||obj.m.verdantWorks||obj.m.amberWorks){
    gl.uniform1f(this.loc(p,'cityTime'),material?.cityTime??-1);
   }
   if(lights){
@@ -4133,7 +4194,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.spireStone?11:obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
+  const surveySurface=obj.m.amberWorks?13:obj.m.amberStone?12:obj.m.spireStone?11:obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }

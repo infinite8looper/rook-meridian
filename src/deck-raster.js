@@ -712,6 +712,12 @@ class DeckRaster {
       q[5]+=.13+.18*bounce+.35*(1-facing)**3;
      }
     }
+    // The mine faces away from the system sun. Give its terraces the
+    // same raking light from above as the hardware pass.
+    if(mesh.amberStone||mesh.amberWorks){
+     const key=Math.max(0,.61*nx+.77*ny-.18*nz);
+     q[5]+=.11+.55*key*key;
+    }
     if(mode===38){
      // The viewing lamp travels with the notebook camera.
      const u=(nx*rx[0]+ny*rx[1]+nz*rx[2])*norm;

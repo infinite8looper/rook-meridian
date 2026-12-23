@@ -608,6 +608,9 @@ function snapshotExpedition(){
  if(s.plasmaWatch&&!s.plasmaWatch.inside)s.plasmaWatch.emitterRounds=saveSphereEmitterRounds();
  if(sphere||s.gateSortie||s.plasmaWatch&&!s.plasmaWatch.inside)saveSphereEscortFire(sphere||s.gateSortie||s.plasmaWatch);
  const ships=expeditionShips();if(!ships.length)return;
+ if(s.forgeSortie?.helm&&s.phase==='attack'&&mode==='flight'&&!transit){
+  s.forgeSortie.helm.sight=target()?.expeditionRole;
+ }
  const targeting=frostlineTargeting();
  if(targeting&&mode==='flight')targeting.focus=frostlineFocusKey(target());
  if(s.vigilAmbush&&s.phase==='ambush'&&mode==='flight'){
@@ -754,6 +757,7 @@ function resumeExpeditionLane(){
   focusId=selected?.id??null;
  }
  const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy||p.mission?.expeditionState?.amberDefense||p.mission?.expeditionState?.forgeSortie||p.mission?.expeditionState?.tidalFlight;if(watch&&!state.transit?.kesselPassage)resumeFieldHelm(watch);
+ if(state?.forgeSortie&&!state.transit?.kesselPassage)resumeForgeSight(state);
  const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil&&!state.transit?.kesselPassage)resumeFieldHelm(veil);
  // The ship can be in formation with Hasumi while aiming at a cruiser.
  // Restore by role because local contact IDs change on system rebuild.

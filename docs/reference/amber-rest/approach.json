@@ -1,0 +1,82 @@
+{
+  "reference": "approach.webp",
+  "base": "f48e6e0e",
+  "scene": "Chapter 9, step 8. Amber Rest after the rescue, before docking. Pilot at press291/photograph/first-kesselRelief-berth-55.json on the review machine.",
+  "registration": {
+    "renderer": "Chrome, 1440x810. Freeze on the first running flight after preload. q=laneRoutePort('Bruchsal Base'), b=berthFrame(q), at=v=>mountToWorld(v,b.mouth,b.basis,1). renderWorld(lookAt(at(eye),at(target),.79,b.basis[1]),true).",
+    "mouth": [
+      -302,
+      0,
+      -43130
+    ],
+    "basis": [
+      [
+        -1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        -1
+      ]
+    ],
+    "inputEyes": [
+      [
+        0,
+        76,
+        455
+      ],
+      [
+        0,
+        15,
+        147
+      ],
+      [
+        145,
+        65,
+        285
+      ]
+    ],
+    "target": [
+      0,
+      6,
+      -30
+    ],
+    "checkEyes": [
+      [
+        0,
+        17,
+        212
+      ],
+      [
+        0,
+        5,
+        78
+      ],
+      [
+        -90,
+        29,
+        93
+      ],
+      [
+        80,
+        -18,
+        207
+      ]
+    ],
+    "checkTarget": [
+      0,
+      11,
+      -30
+    ]
+  },
+  "studyPrompt": "One single production still, widescreen 16:9 composition from the original space simulator Rook Meridian. This is a very specific redesign for an in-game 3D asset. Reference 1 is your locked camera and silhouette, KEEP EXACTLY this front-on view and center, field of view and the two blue planets on starry backdrop, the central DARK RECTANGULAR docking airlock with chamfered corners, recessed in the quarry, six inhabited stepped galleries, three on each side of the mouth. References 2 and 3 show more detail in a close view and the proportions of the rock in another view, do not adopt that angle. No other ships, captions, text, HUD or labels. Upgrade this raw placeholder render to AAA cinematic sci-fi realism. Amber Rest is a convincing working mine turned into a printing press and tiny rebel port inside a 415m wide floating iron meteorite. Cold hard desaturated iron-grey fractured basaltic rock, dark gunmetal recesses, irregular shattered ridges and long sedimentary diagonal cracks lightly stained with dry russet and subtle bronze mineral bands. Nothing soft or rounded. Tiny rubble streaks. Cool pale key light upper right with warm reflected low light, hard shadows, atmospheric depth. Nest the 6 occupied press halls into deep excavated stepped terraces. Connect to a heavy bolted steel and bronze frame closely embracing the airlock from outside, deep supports down into the rock, industrial framework, tiny maintenance rails and gangways, a small overhead signal gantry, insulated power conduits, floodlights and a few antenna towers. Dense industrial detail at multiple scales. Cold white and teal approach lighting, alternating warm amber tiny lit windows and pinpricks of light, small hazard orange and faded ivory panels, silk screen markings. Entrance unobstructed. Keep the relative sizes of the built complex and asteroid unchanged. Treat all this as a single seamless photographed miniature in outer space, with crisp detail in the mine. No sheet layout, no margins.",
+  "texturePrompt": "Create a new seamless square PBR photographic rock albedo texture for the Rook Meridian 3D game, from the grey iron rich rock that surrounds the mine in the supplied reference. Texture only, flat directly face-on orthographic, full bleed. No mine, no lights, no metal structures, no object silhouette, sky or background. Dry fractured ferruginous slate. Average mid-dark grey and pewter color with some cool steel grey pale broken faces, a few charcoal fissures, fine silver grain, occasional narrow staggered metallic copper seams and subtle ochre mineral deposits. Intricate flat angular bedding planes in broken diagonal strata slanting up toward the right, clusters of thin shattered offsets. Geologically convincing rugged weathering and natural variations in the sizes of the facets, from a distance representing about sixty meters of exposed quarry escarpment. Sharp spatial detail, irregular distributed shapes, crisp spalls and cracks everywhere, no clear focal point. Bright diffuse neutral overcast daylight to capture colors with local occlusion only. Must tile in both directions. A material scan, no border or embellishment.",
+  "process": "Use the three game cameras in order for the painting. Use only the painting for the square ore texture. cwebp -m 6 -sharp_yuv, quality 91 for the study, 94 at 1024 square for assets/art/amber-ironstone.webp. Keep all launch and collision coordinates, fit an angular mineral envelope around the lock, recess the galleries in three steps, route the legs through the slope. Use tests/amber-ironstone.test.mjs to check the fit. Inspect the four additional angles in WebGL and Canvas plus a real N/F3 approach. The painting is a guide. No baked backdrop or painted windows on the flight mesh."
+}
