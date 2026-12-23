@@ -202,9 +202,9 @@ function kesselTableBrief(room){
   if(key==='passport'&&p.mission.kesselRevision>=2)return p.mission.addressCopied?'Take Kade’s copy of the Eisenmark address.':'Take the folded address from Hasumi.';
   if(key==='address'){
    const face=p.mission.addressBack?'Read the address again':'Turn it over to see the call record';
-   return face+' or slip the paper into your pocket. You can read it again in the pilot log.';
+   return face+' or ask about the handwriting. Both sides will be in the pilot log.';
   }
-  if(key==='recognition')return 'Remember number six on Bellfoundry Row, above the scales in Eisenmark.';
+  if(key==='recognition')return 'Pocket the address. Number six on Bellfoundry Row, above the scales in Eisenmark.';
   if(key==='collar')return 'Return to the concourse and launch with Hasumi.';
   return 'Finish your conversation with Kade. She’s taking the Folio to Quill.';
  }
@@ -272,8 +272,9 @@ function kesselCurrent(room){
 const spireBarFrames=[
  {art:'spire-cup',cues:['saucer'],alt:'Kade reaches for the tin as Rook puts his cup down. Hasumi waits beneath the wall phone.'},
  {art:'spire-dressing',cues:['photo','roll','pins'],alt:'Kade supports Rook’s left hand and presses the gauze into place. A safety pin rests on folded paper.'},
+ {art:'spire-sunday',cues:['time','silent','number'],alt:'A black receiver hangs under the bar lamp. The call light sits just above the grille, beside the station clock.'},
  {art:'spire-copy',cues:['copiesReady','pencil','choiceAgain','keepBoth','laterAgain'],alt:'Kade copies the worn address onto blue paper while Hasumi watches. The closed Folio sits at her elbow.'},
- {art:'spire-writing-table',cues:['address'],alt:'The polished bar table between the dressing tin and the brass corner of the Folio.'},
+ {art:'spire-writing-table',cues:['address','recognition'],alt:'The polished bar table between the dressing tin and the brass corner of the Folio.'},
  {art:'spire-collar',cues:['folio','pad','collar'],alt:'Kade frees Rook’s collar from his shoulder strap before he leaves.'},
  {art:'spire-border-papers',alt:'Hasumi holds out a creased slip. Rook rests his bandaged hand beside the cup.'}
 ];
@@ -300,10 +301,13 @@ function foldedAddress(copy,back){
  return '<div class="slip-table"><div class="slip-fold'+(back?' turned':'')+'">'+leaf('left')+leaf('right')+
   '</div><div class="slip-readable" aria-live="polite">'+eisenmarkSlip(copy,back)+'</div></div>';
 }
-function showKesselAddress(turning){
+function showKesselAddress(turning,recognition){
  const m=p.mission,copy=p.kesselAddress==='copy',back=!!m.addressBack;
- const d=kesselRooms.map,[actor,line]=kesselTalk.address;
+ const d=kesselRooms.map,[actor,line]=recognition?kesselTalk.recognition:kesselTalk.address;
  const turnLabel=back?'Read the address':'Turn it over';
+ // Reuse the same leaves so the reverse turns back under Hasumi’s line.
+ const paper=recognition&&ui.querySelector('.spire-desk .slip-table');
+ const reverse=paper?.querySelector?.('.slip-fold');
  const fold=turning?ui.querySelector('.slip-fold'):null;
  if(fold?.classList.toggle){
   fold.classList.toggle('turned',back);
@@ -319,8 +323,17 @@ function showKesselAddress(turning){
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+d.place+'</span><h1>'+
   (copy?'Kade’s copy':'The folded address')+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
   foldedAddress(copy,back)+'<section class="hearth-dialogue"><span class="eyebrow">'+actor+'</span><p>'+esc(line)+
-  '</p><div class="actions">'+button(turnLabel,'kessel:turn','act')+
-  button('Slip it into your pocket','kessel:next','act primary')+'</div></section>';
+  '</p><div class="actions">'+(recognition?'':button(turnLabel,'kessel:turn','act'))+
+  button(recognition?'Slip it into your pocket':'Ask about the handwriting','kessel:next','act primary')+'</div></section>';
+ if(recognition){
+  const slot=ui.querySelector('.slip-table');
+  if(reverse?.classList.contains('turned')&&slot?.replaceWith){
+   slot.replaceWith(paper);
+   paper.querySelector('.slip-readable').innerHTML=eisenmarkSlip(copy,false);
+   paper.getBoundingClientRect();reverse.classList.remove('turned');
+  }
+  ui.querySelector('.slip-table')?.classList.add('show-six');
+ }
  ensurePadFocus();if(!turning)AudioDeck.speak(line,actor);save();
 }
 // The hand stays on the brass until Rook answers. After the slate, never
@@ -561,11 +574,11 @@ function showKesselRoom(turning=false){
  const key=kesselCurrent(room),lines=kesselLines(room),talk=room==='deck'?kesselDeckTalk:kesselTalk;
  if(room==='scales'&&key==='slate')return showEmilReply('kessel',false);
  if(room==='shop'&&key==='manifest'&&chartedForge())return showPrintManifest();
- if(room==='map'&&key==='address'&&p.mission?.kesselRevision>=2){
+ if(room==='map'&&(key==='address'||key==='recognition')&&p.mission?.kesselRevision>=2){
   p.kesselAddress??=p.mission.addressCopied?'copy':'original';
   const frame=spireBarFrame(key);
   mode='station';page='station';lastPortTab='kessel';setStoryBackdrop(frame.art,{alt:frame.alt,unshaded:true});
-  showKesselAddress(turning);return;
+  showKesselAddress(turning,key==='recognition');return;
  }
  if(key.startsWith('radio/')){
   showApproachRecording('kessel',kesselRooms[room],kesselFlightTalk[key.slice(6)],lines.indexOf(key),p.mission.kesselRecalled.length);
@@ -591,7 +604,9 @@ function showKesselRoom(turning=false){
    const next=spireBarFrame(cue);
    if(next!==frame){Art.cache('art/'+next.art+'.webp');break}
   }
-  return showPortDialogue('kessel',{...kesselRooms.map,...frame,unshaded:true,layout:'story-illustration cedar-gallery'},talk[key],buttons);
+  showPortDialogue('kessel',{...kesselRooms.map,...frame,unshaded:true,layout:'story-illustration cedar-gallery'},talk[key],buttons);
+  if(frame.art==='spire-sunday')showSundayClock(key);
+  return;
  }
  if(room==='shop'){
   const frame=amberShot(key);
@@ -999,6 +1014,7 @@ function kesselHelmControl(){
   key='F4';label='Join Hasumi';
   if(flight.auto===e.id&&flight.autoMode==='formation')return;
  }else if(s.veilFleet&&!r.engaged){
+  if(waitingForVeilStrike(r))return;
   key='F2';label='Fly to the clearing';
   if(flight.auto===e.id||flight.autoMode==='formation')return;
  }else return;

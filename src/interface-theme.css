@@ -3854,6 +3854,11 @@ button.ward-row i{right:auto;left:-11px}
  transform:rotateZ(-4deg) rotateY(0deg);
  transition:transform .72s cubic-bezier(.37,.01,.23,1)
 }
+@media(prefers-reduced-motion:no-preference){
+ .show-six .slip-fold{animation:show-signature 2.4s .7s ease-in-out forwards}
+ .show-six::before{animation:show-signature 2.4s .7s ease-in-out forwards}
+ @keyframes show-signature{to{transform:translateX(-2%) rotateZ(-2deg) scale(1.07)}}
+}
 .slip-fold.turned{transform:rotateZ(2deg) rotateY(-180deg)}
 .slip-table::before{
  content:"";position:absolute;inset:2% 0 -4%;background:#1f0f06c9;

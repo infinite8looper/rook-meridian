@@ -18,6 +18,14 @@ def visit(page, base, pilot, folder, choice):
     kit["restore"](page, base, pilot)
     copy = choice == "remember"
     press(page, "dock:kessel")
+    page.evaluate("""()=>{
+      window.calls=[];
+      const emit=sound;
+      sound=(name,detail)=>{
+        if(name==='spire-call')calls.push([kesselCurrent('map'),performance.now()]);
+        return emit(name,detail)
+      }
+    }""")
     returns = 0
     for _ in range(33):
         page.wait_for_timeout(640)
@@ -36,10 +44,28 @@ def visit(page, base, pilot, folder, choice):
           return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth
         })""")
         kit["snap"](page, folder, key)
+        if key == "time":
+            assert art == "spire-sunday"
+            for i in range(1,4):
+                page.wait_for_selector(f'canvas[data-call="{i}"]')
+                page.wait_for_timeout(95)
+                kit["snap"](page, folder, f"ring-{i}")
+                page.wait_for_selector('canvas[data-call="off"]')
+        if key == "silent":
+            assert art == "spire-sunday"
+            assert page.locator('[data-call="off"]').count() == 1
+        if key == "recognition":
+            assert art == "spire-writing-table"
+            assert page.locator(".show-six .slip-fold:not(.turned)").count() == 1
+            assert page.locator('[data-action="kessel:turn"]').count() == 0
+            assert "Bellfoundry Row" in page.locator(".slip-readable").inner_text()
         if key == "address":
             assert art == "spire-writing-table"
             assert page.evaluate("""()=>[...document.querySelectorAll('.slip-side article')]
                 .every(a=>Math.abs(a.offsetTop)<2 && a.scrollHeight<=a.clientHeight+1)""")
+            calls = page.evaluate("window.calls")
+            assert [c[0] for c in calls] == ["time"]*3
+            print("Telephone", calls, flush=True)
             assert page.evaluate("p.kesselAddress") == ("copy" if copy else "original")
             press(page, "kessel:turn")
             page.wait_for_timeout(850)
@@ -53,6 +79,9 @@ def visit(page, base, pilot, folder, choice):
             press(page, "kessel:turn")
             page.wait_for_timeout(850)
             assert "Bellfoundry Row" in page.locator(".slip-readable").inner_text()
+            if copy:
+                press(page, "kessel:turn")
+                page.wait_for_timeout(770)
         if key in ("offer", "choiceAgain"):
             assert art == ("spire-copy" if returns else "spire-border-papers")
             press(page, "kessel:later" if copy and returns < 2 else "kessel:sign")

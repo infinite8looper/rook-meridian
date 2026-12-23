@@ -16,6 +16,17 @@ const veilSuns=[
  {name:'Veil primary',pos:[0,0,0],radius:1000,atmosphere:5000,lethalCenter:[-38,0,-117],lethalRadius:4000},
  {name:'Veil companion',pos:[22158,0,-10373],radius:1000,atmosphere:8000,lethalCenter:[22326,0,-10202],lethalRadius:7000}
 ];
+// Keep the warm and cold reflections tied to the two suns as pilots bank.
+const veil13Lighting={
+ ambient:[.19,.24,.34],
+ sources:[
+  {pos:veilSuns[0].pos,color:[1,.78,.54],range:78000},
+  {pos:veilSuns[1].pos,color:[.32,.62,1],range:110000}
+ ],
+ sample(pos){
+  return {ambient:this.ambient,rays:this.sources.map(source=>sampleSectorLight(source,pos))};
+ }
+};
 const veilBattle=[-17000,1500,-7000],veilClearing=[-16172,3000,-5146],veilGrave=[-24025,0,6189];
 function chartedVeil(){return p.system==='Sigma-13'&&!!p.veilSurvey&&p.mission?.kesselRevision!==1}
 
