@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop,sortie,tidal,sail,reunion,fence,ward,breakout]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop,sortie,tidal,sail,reunion,fence,ward,breakout,letter]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -409,6 +409,17 @@ try{
   await add(breakout,'bail-carrier','photograph-home-rescueHome-reveal-65','Night Ferry arrives','Protect Kade. Stay clear of the carrier guns when the ship reveals itself.',homePhase('reveal'),null,10);
   await add(breakout,'bail-dock','remember-home-rescueHome-berth-92','Last to land','Let the queued approach finish behind Kade. Use N then F3 if you cancel it.',homePhase('berth'),null,10);
   await add(breakout,'bail-report','photograph-home-result','The open envelope','Choose Meet the president on the concourse.',(p,m)=>p.port==='Battleship Night Ferry'&&m?.step===10,null,10);
+ }
+ if(letter){
+  const cue=key=>(p,m)=>p.port==='Battleship Night Ferry'&&m?.step===10&&m.reportCue?.key===key;
+  await add(letter,'post-steps','remember-hand','Ten steps','Stay with Ivers as Ward brings her through the hatch.',cue('hand'),null,10);
+  await add(letter,'post-ward','photograph-report','The ward recorder','Listen to Kade’s report and Orrel’s introduction.',cue('report'),null,10);
+  await add(letter,'post-plate','photograph-letters','On her piano','Slip Strider’s plate into the open envelope.',cue('letters'),null,10);
+  await add(letter,'post-linen','remember-linen','Two halves of a ticket','Address the reply to the nurse who sent the laundry ticket.',cue('linen'),null,10);
+  await add(letter,'post-saucer','photograph-homeQuestion','An empty saucer','Stay with Kade for a minute.',cue('homeQuestion'),null,10);
+  await add(letter,'post-signature','remember-homeDispatch','The fourth signature','Follow the orders to Quill and Senet.',cue('homeDispatch'),null,10);
+  await add(letter,'post-bunk','photograph-home','A light over the bunk','Listen for Ward’s parting words, then check the mission desk.',cue('home'),null,10);
+  await add(letter,'post-next','remember-filed','Back on the carrier','Visit the mess for Ward’s work order.',(p,m)=>!m&&p.port==='Battleship Night Ferry'&&p.wardRecorder==='Vigil',null,11);
  }
  await reviewStarts(resolve(site),starts);
 }finally{
