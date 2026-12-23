@@ -312,15 +312,23 @@ function fitForgeCouplings(index,berth){
    const length=outer?outerLength:reach*.55,r=Math.hypot(length*.5,3.3);
    const full=V.add(foot,V.mul(axis,outer?length*.5:reach-length*.5));
    const park=V.sub(full,V.mul(axis,outer?0:travel));
-   add('kesselFrame',outer?'Mooring cylinder':'Travelling service head',fitted?full:park,{
-    forgeSocket:role,ramOuter:outer,ramLength:length,full,park,ramExtension:fitted?1:0,
+   const sortie=expeditionState().forgeSortie,when=sortie?.releasedAt?.[role];
+   const extension=fitted?1:when==null?0:clamp(1-(sortie.clock-when)/2.6,0,1);
+   const socket=add('kesselFrame',outer?'Mooring cylinder':'Travelling service head',V.mix(park,full,smoothStep(extension)),{
+    forgeSocket:role,ramOuter:outer,ramLength:length,foot,full,park,ramExtension:extension,
     size:[6.4,6.4,length],r,scale:1,yaw,pitch
    });
+   // On Continue the damaged towers were already placed before this flight spawned.
+   const tower=world.find(e=>e.forgeSlip===index+1&&e.slipMember==='tower'&&
+    Math.sign(e.pos[0]-berth.frame[0])===side);
+   if(tower?.forgeBroken)foldForgeSocket(socket,tower);
   }
  }
 }
 function releaseForgeSocket(role,dt){
+ const sortie=p.mission?.expeditionState?.forgeSortie,at=sortie?.releasedAt?.[role];
  for(const e of world)if(e.forgeSocket===role&&!e.ramOuter&&e.ramExtension>0){
-  e.ramExtension=Math.max(0,e.ramExtension-dt/2.6);e.pos=V.mix(e.park,e.full,smoothStep(e.ramExtension));
+  e.ramExtension=at==null?Math.max(0,e.ramExtension-dt/2.6):clamp(1-(sortie.clock-at)/2.6,0,1);
+  e.pos=V.mix(e.park,e.full,smoothStep(e.ramExtension));
  }
 }

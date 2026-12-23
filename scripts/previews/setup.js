@@ -799,14 +799,24 @@ async function preparePreview(scene){
   paint=()=>{renderWorld(camera,true);pen.clearRect(0,0,overlay.width,overlay.height);updateHUD()};
  }else if(scene.kind==='forgeSortie'){
   mission(9,'expedition','kesselYard');p.port='Bruchsal Base';p.mission.kesselRevision=2;
+  const slip=scene.shot==='slip';
+  if(slip){
+   // Fly the same Lintel and entry formation used in the campaign review.
+   p.forgeSurvey=1;p.ship=56;p.hull=maxHull();p.shield=maxShield();
+   p.gun=172;p.mounts=Array(4).fill(p.gun);p.kesselPlans='Rook';
+  }
   spawnLocal();stationPage('concourse');launch();finishApproach();
   const s=expeditionState(),departure=scene.shot==='departure';
   for(let i=0;i<3600;i++){
    updateFlight(.05);
-   if(departure?s.forgeSortie.clock>=17:s.phase==='inbound'&&s.section>=3)break;
+   if(slip){
+    if(s.phase!=='attack')continue;
+    if(flight.autoMode!=='track'){keyFlight('KeyN',{});keyFlight('F2',{})}
+    if(target()?.kesselHull&&dist(flight.pos,target().pos)<355)break;
+   }else if(departure?s.forgeSortie.clock>=17:s.phase==='inbound'&&s.section>=3)break;
   }
   if(departure)selectPreviewRelay('Riveter');
-  if(departure?!forgeDepartureBroadcast(s):s.phase!=='inbound'||s.section<3)throw Error('Press flight did not reach '+scene.shot+' · '+mode+' / '+s.phase+' lamp '+s.section+' / '+flight.autoMode+' at '+flight.pos.map(Math.round).join(',')+' · Otto '+expeditionShip('otto')?.pos.map(Math.round).join(','));
+  if(slip?(!target()?.kesselHull||dist(flight.pos,target().pos)>=355):departure?!forgeDepartureBroadcast(s):s.phase!=='inbound'||s.section<3)throw Error('Press flight did not reach '+scene.shot+' · '+mode+' / '+s.phase+' lamp '+s.section+' / '+flight.autoMode+' at '+flight.pos.map(Math.round).join(',')+' · Otto '+expeditionShip('otto')?.pos.map(Math.round).join(','));
   showHUD();paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='amberDefense'){
   mission(9,'expedition','kesselRelief');p.port='Holstein';p.mission.kesselRevision=2;

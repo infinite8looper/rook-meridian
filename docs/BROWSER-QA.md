@@ -2875,3 +2875,18 @@ uv run --offline --with playwright python scripts/play/amber-proof.py SITE PILOT
 The muted Chrome pilot checks the printed numbers, both orders and all six call signs at 1360 × 765 and 667 × 375 landscape with touch and reduced motion on the smaller screen. It reprints, reloads and counts dispatches. Check the captured sheets for clipping and the feeding frame for mechanical alignment. Verify the subtitles match the recordings by ear in a separate listening pass. Continue each pilot from OUT/photograph/departure.json or OUT/remember/departure.json.
 
 The review menu accepts the scales, Marta and terrace folders after the Sunday and Veil folders. Append the relief flight directory with the saved attack, reserve and berth approaches, then OUT for the [shop and departure starts](UNIVERSITY.md#amber-rest-and-the-night-shift). Keep all pilot files private.
+
+## Flight through the prototype yard
+
+Use the [yard starts](UNIVERSITY.md#the-fitting-slips-and-the-rescue-detour). The private menu accepts the two pilot folders’ parent after the watch sheet output. For a continuous test, launch from the print quay and let Otto lead through all eleven lights. Compare with a restore at the fourth light. Delay entry long enough for the wing to reach the far lip. Check that the ships wait on the cleared side. Track an occupied prototype and fire.
+
+Capture a save after picking up Ira, when Lea Brand is the nearest free signal, out of reach. Capture another with all five aboard, still tracking the damaged hull with charged guns. Keep these local.
+
+```sh
+uv run --offline --with playwright python scripts/play/forge-press.py SITE BRAND_SAVE DAMAGED_HULL_SAVE OUT
+node --test tests/forge-*.test.mjs tests/press-recovery.test.mjs tests/fighter-target-dials.test.mjs
+```
+
+The muted Chrome check uses the projected switch at 667 × 375 and the port controls at 1440 × 810. Inspect the screenshots for readable air, unobstructed aim, a real tow and a return to the same prototype. The firing check holds J until detonation and captures the steelwork during and after collapse. Inspect the tower feet and piston heads. Repeat on a physical phone before signing off device behaviour.
+
+Continue to the opposite row, follow the eleven escape lights, then check the transit path past Otto. Compare the two watches at Tidehaven and at the receiving desk. The README capture `forge-fitting-slip` runs the launch, formation, selection and tracking controls. Rerender with `forge-survey-lamps` and `riveter-departure` for comparisons.

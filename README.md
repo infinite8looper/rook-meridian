@@ -994,6 +994,8 @@ In Forge Vale, Marta leads the convoy through two freight lines. At the first in
 
 Anja’s five press pilots wait at the survey light while Rook and Otto clear the harbour. Each pilot gets a separate time to enter the minefield. Three battleships, three cruisers and four gunboats defend the six occupied slips. [Riveter leaving the quay](https://infinite8looper.github.io/rook-meridian/previews/riveter-departure.webp?capture=9bcdfabab4e94510) · [Flying between the survey lamps](https://infinite8looper.github.io/rook-meridian/previews/forge-survey-lamps.webp?capture=562014c53ed07109)
 
+[Track a prototype at the fitting slip](https://infinite8looper.github.io/rook-meridian/previews/forge-fitting-slip.webp) with **N** then **F2**. Hold **J** to fire. Each ejected pilot has 90 seconds of air. **Shift+N** selects a pod without changing course. **F2** approaches it and **B** takes all pods within 1.5 km in tow. Keep the beam on until the pilot is aboard. On a phone, tap the named rescue switch and then **Tractor all**. Use **N** to return to the prototype you damaged.
+
 Rika, Jens, Ira, Lea and Niko are the crew from the press floor. You can hear each pilot’s call over the yard frequency. Choose any occupied prototype berth for the first strike. Your choice changes where Anja flies and which fitting towers collapse first. The exit has eleven separate lights. Across the hole, stay with Otto and watch for a second set of running lights above the battleship. Night Ferry opens its stern bay when Hasumi finishes his transmission. Its dealer sells the **Jackal Crown** for 1,100 credits before trade-in.
 
 | The fitting slips | Night Ferry’s flight deck |

@@ -182,8 +182,21 @@ function pickWindshieldContact(e){
  if(hit){delete flight.pickingContact;updateFlightConsole()}
  else notify('No contact there · select another or cancel',1800);
 }
+// Only the illuminated switch on the air strip is actionable. A tap on
+// a name, or a drag across the panel, still belongs to flight controls.
+let pressTouchSwitch=null;
+function pressTouchAction(e){
+ if(!pressTouchSwitch||flight.pickingContact)return;
+ const rect=ui.getBoundingClientRect(),{x,y,half,height,action}=pressTouchSwitch;
+ if(Math.abs((e.clientX-rect.left)/rect.width-x)<=half&&Math.abs((e.clientY-rect.top)/rect.height-y)<=height)return action;
+}
 function queueTouchShot(e){
  if(flight.pickingContact){pickWindshieldContact(e);return}
+ const start=e.pointerId===secondTouch?.id?secondTouch?.pressAction:touchPress?.pressAction;
+ if(start){
+  if(pressTouchAction(e)===start)doAction(start);
+  return;
+ }
  const rect=ui.getBoundingClientRect(),x=clamp((e.clientX-rect.left)*2/rect.width-1,-1,1),y=clamp((e.clientY-rect.top)*2/rect.height-1,-1,1);
  touchShot={x,y,expires:simTime+.55};
  const previous=[mouse.x,mouse.y];mouse.x=x;mouse.y=y;pickUnderPointer();[mouse.x,mouse.y]=previous;

@@ -18,7 +18,13 @@ function keyFlight(code,e){
  if(activeSphereFilm()){if(code==='F1')openPage('pause');else if(code==='Escape'||code==='Enter')leaveFlightBroadcast();return}
  if((code==='F7'||code==='F8')&&p.policeWatch?.order?.phase==='demand'){e.preventDefault?.();respondPoliceOrder(code==='F7'?'drop':'decline');return}
  if(code==='Escape'&&flightBroadcastName()){leaveFlightBroadcast();return}
- switch(code){case 'Backspace':toggleFlightPanels('both');break;case 'BracketLeft':acknowledgeAftWarning();break;case 'Backslash':checkProjector();break;case 'Escape':if(transit||flight.auto||flight.cruise||flight.charge||currentManeuver()==='dock')manualFlight();else openPage('pause');break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':if(e.shiftKey&&lifeboatReceiver()){keys.delete('ShiftLeft');keys.delete('ShiftRight');locateLifeboat()}else missionTarget();break;case 'KeyT':case 'KeyR':
+ switch(code){case 'Backspace':toggleFlightPanels('both');break;case 'BracketLeft':acknowledgeAftWarning();break;case 'Backslash':checkProjector();break;case 'Escape':if(transit||flight.auto||flight.cruise||flight.charge||currentManeuver()==='dock')manualFlight();else openPage('pause');break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':
+  if(e.shiftKey&&(lifeboatReceiver()||pressPodReceiver())){
+   keys.delete('ShiftLeft');keys.delete('ShiftRight');
+   if(lifeboatReceiver())locateLifeboat();else locatePressPod();
+  }else missionTarget();
+  break;
+ case 'KeyT':case 'KeyR':
   if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight')}
   findTarget(code==='KeyR',e.shiftKey?-1:code==='KeyR'?0:1);break;
  case 'Semicolon':case 'Quote':cycleTargetFitting(code==='Semicolon'?-1:1);break;
@@ -70,7 +76,7 @@ ui.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch'&&e.target.closest('.deck-terminal,.deck-center,.deck-keys,.gear,.targetpanel,.hudtop,.tele,.obj,.maneuvers,.touch-helm,.comms,.flight-broadcast'))return;
  if(flightPointer!==null){
   if(e.pointerType==='touch'&&touchPress&&!flight.pickingContact&&!secondTouch&&windshieldAt(e)){
-   e.preventDefault();secondTouch={id:e.pointerId,x:e.clientX,y:e.clientY,tap:true};ui.setPointerCapture(e.pointerId);
+   e.preventDefault();secondTouch={id:e.pointerId,x:e.clientX,y:e.clientY,tap:true,pressAction:pressTouchAction(e)};ui.setPointerCapture(e.pointerId);
   }
   return;
  }
@@ -83,7 +89,7 @@ ui.addEventListener('pointerdown',e=>{
  if(!mousePointer)e.preventDefault();
  flightPointer=e.pointerId;ui.setPointerCapture(e.pointerId);stick.active=false;
  flight.consoleSight=false;pointFlightMouse(e);wasTouchAim=e.pointerType==='touch';touchShot=null;
- if(wasTouchAim){touchPress={x:e.clientX,y:e.clientY,tap:windshieldAt(e),drag:false};return}
+ if(wasTouchAim){touchPress={x:e.clientX,y:e.clientY,tap:windshieldAt(e),drag:false,pressAction:pressTouchAction(e)};return}
  readFlightButtons(e.buttons);
 });
 for(const event of ['mousedown','mouseup'])addEventListener(event,e=>{

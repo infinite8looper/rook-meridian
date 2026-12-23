@@ -1383,7 +1383,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  if(e.veilSlot!=null&&(archRun?.veilDeparture||archRun?.leg==='kesselVeil')&&
     (e.veilSlot<2||!archRun.veilFleet?.engaged))e.health=Math.max(e.health,e.maxHealth*(e.veilSlot===0?.3:e.veilSlot===1?.5:.9));
  if(archRun?.tidalFlight&&e.expeditionRole==='otto')e.health=Math.max(e.health,e.maxHealth*.8);
- if(archRun?.forgeSortie)forgeHullDamage(e,archRun,kind);
+ if(archRun?.forgeSortie)forgeHullDamage(e,archRun,kind,point,priorHull,shield,playerCredit);
  if(kind!=='yard-fuse'&&archRun?.forgeSortie&&['survey','inbound'].includes(archRun.phase)&&Object.hasOwn(forgeEntryDelays,e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*(e.expeditionRole.startsWith('rebel')?.99:.5));
  if(archRun?.amberDefense&&e.expeditionRole==='otto')e.health=Math.max(e.health,e.maxHealth*.9);
  if(archRun?.cedarEscort&&e.cedarPilot&&!e.cedarSlot)e.health=Math.max(e.health,e.maxHealth*.9);
@@ -2194,6 +2194,7 @@ function updateLocalWorld(dt,playerFrom){
    const freeFlightPass=!p.mission&&!e.mission&&!e.structure&&!e.capital&&npcHullSpec(e);
    if(e.defenseFoe&&!e.bombRun&&p.mission?.sunwardFlight?.squadron)flyPaleAttackPass(e,dest,dt);
    else if(e.amberWing==='press')flyPressPass(e,dest,dt);
+   else if(e.forgeInterceptor!=null)flyForgeInterceptor(e,dest,dt);
    else if(e.digInterdictor)flyDigPass(e,dest,dt);
    else if(e.registerRaider&&escort?.reliefFreighter)flyFareAttack(e,escort,dest,dt);
    else if(e.foundryPass!==undefined||freeFlightPass||e.wickPicket!=null||e.raidPilot||e.icePilot||e.collectorWing||e.academyWing||e.cordonFit||e.huntNavy&&brasswaterPatrol()||e.caseWing&&(supportTarget?.watchRaider||supportTarget?.huntFoe&&brasswaterPatrol())||e.patrolRole&&supportTarget||e.expeditionFoe&&(step()?.krell||step()?.yard||step()?.arch||step()?.kessel||step()?.president||step()?.lair)||e.strikeRole||e.escortRaider!==undefined||e.recoveryRole||(e.bountyLeg!==undefined&&!e.structure)||e.borderRole||e.arrestRole||e.disposalRole||e.warrantRole==='wing'||e.bellFoe||e.rescueAttacker||e.huntFoe||e.watchRaider||e.custodyRole||e.passageRole||e.returnRole||e.defenseRole)flyCombatPass(e,dest,dt,e.foundryPass??e.rescueSlot??e.passSlot??(e.patrolRole||freeFlightPass?e.id:undefined));

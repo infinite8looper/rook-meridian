@@ -37,6 +37,15 @@ test('the split brass caps clear the throttle and all six firing switches, with 
  }
 });
 
+test('landscape flight keeps the reticle clear between the two instrument shoulders',()=>{
+ const {run}=game();
+ for(const [width,height] of [[568,320],[667,375],[844,390],[1024,768]]){
+  const [port,starboard]=run(`[0,1].map(i=>fighterRotorBox(i,'landscape',${width},${height}))`);
+  assert.ok(port[0]>0&&port[0]+port[2]<235&&starboard[0]>465&&starboard[0]+starboard[2]<700);
+  assert.ok(port[1]+port[3]<259&&port[2]*width/1400>=44&&starboard[3]*height/394>=44);
+ }
+});
+
 test('the live fighter dials share contact and fitting selection with the keyboard and update from the actual target',()=>{
  const {run}=game();
  run(`p.ship=U.ships.findIndex(s=>s.name==='Breakwater');spawnLocal();

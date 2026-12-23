@@ -167,6 +167,7 @@ export const documentationScenes={
  'quiet-landing-berth':{kind:'approach',port:'Yukawa Shipyard',system:'Honshu',progress:.73},
  'eisenmark-receiving-patrol':{kind:'eisenmarkPatrol'},'tin-kettle-inspection':{kind:'tinKettleInspection'},'amber-rest-defense':{kind:'amberDefense'},
  'riveter-departure':{kind:'forgeSortie',shot:'departure'},'forge-survey-lamps':{kind:'forgeSortie',shot:'channel'},
+ 'forge-fitting-slip':{kind:'forgeSortie',shot:'slip',nativePixels:true,viewport:{width:1920,height:1080}},
  'veil-scout-sounding':{kind:'veilScout'},'veil-division':{kind:'veilBattle'},
  'veil-intake':{kind:'veilIndustry',shot:'intake'},'veil-war-grave':{kind:'veilIndustry',shot:'grave'},
  'spire-border-offer':{kind:'spireBar'}, 'spire-border-reoffer':{kind:'spireBar',returning:true},
