@@ -925,6 +925,16 @@ class DeckRaster {
       q[5]+=outside*(.38+.25*Math.max(ny,0));q[8]*=1-outside;
      }
     }
+    if(mode===27&&mesh.chartDesk){
+     const metal=e[k]>=2&&e[k]<=4;
+     // The instrument and camera share a uniform millimetre scale.
+     // Use unit directions for both the window and the pendant.
+     const side=(nx*rx[0]+ny*rx[1]+nz*rx[2])*invScale[0];
+     const lamp=Math.max(0,.23*nx+.68*ny+.69*nz);
+     const stripe=Math.max(0,1-2.3*Math.abs(Math.abs(side)-.41));
+     q[5]=e[k]===7?1.21:metal?.30+.72*lamp+.93*stripe**4:.52+.43*Math.max(0,ny)+.08*side;
+     q[8]=0;
+    }
     if(mode===30){q[5]=1;q[8]=0}
     if(mode===26){
      // The software path shades the same six fixed pendants at vertices.

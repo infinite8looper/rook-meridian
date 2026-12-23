@@ -166,6 +166,17 @@ try{
   await add(refuge,'refuge','arrival','Behind the yellow line','Listen to Kade on the landing deck. Continue to the chart room.',(p,m)=>p.port==='Cali Base'&&m.step===7,'dock:krell',6);
  }
  if(pilotLight){
+  // A chart-room capture can accompany the crossing or be absent from older runs.
+  const archive=(p,m)=>p.port==='Cali Base'&&m?.step===8;
+  for(const [id,name,title,note,line] of [
+   ['keys','room','Two keys','Check the keys as Krell offers to keep the stone safe.',1],
+   ['choice','choice','Ask Krell','Ask about the missing people or the pilots who helped.',4],
+   ['list','list','Three missing dates','Look for three empty circles in the register.',6],
+   ['book','book','A museum across water','Follow the conversation to the photograph of the arch.',7]
+  ])if(existsSync(join(pilotLight,name+'.json'))){
+   await add(pilotLight,id,name,title,note,(p,m)=>archive(p,m)&&m.krellLine===line&&(id!=='list'||p.krellQuestion==='names'),'dock:krell',6);
+  }
+  if(existsSync(join(pilotLight,'depart.json')))await add(pilotLight,'depart','depart','A bearing from Shear','Launch and request Dock as soon as the course appears.',(p,m)=>p.port==='Cali Base'&&m?.step===9,null,6);
   await add(pilotLight,'pilot-light','hail-coastTurn','The pilot light','Look for the double flash beside the opening. Take the passage after the guide turns away.',(p,m)=>!p.port&&m.step===9&&m.expeditionState?.leg==='coastRun',null,6);
   await add(pilotLight,'coast','coastLane-0','Willow Landing','Use Orders to take both lanes. Watch the HUD mark the exit ahead.',(p,m)=>!p.port&&m.step===10&&m.expeditionState?.leg==='coastLane',null,6);
  }

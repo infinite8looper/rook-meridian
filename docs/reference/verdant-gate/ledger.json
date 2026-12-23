@@ -1,0 +1,41 @@
+{
+  "tool": "built-in imagegen",
+  "source": "assets/art/krell-chart-room.webp",
+  "prompt": "Generate a single cinematic art direction still for the original browser game Rook Meridian. This is an INSERT SHOT in the same scene as the supplied painting. Move the camera all the way down to the work surface in the painting, looking obliquely DOWN from about 56 degrees above horizontal, with a normal lens, no horizon. The old worn dark brown chart desk fills 100% of the frame. No people or hands in this close-up. Preserve this exact moody, richly textured painterly realism with the warm light from the brass overhead lamp and cooler grazing blue window light from the left. \nThe focal arrangement: a heavy open ledger with two cream timeworn pages, gilt ruled columns of very fine handwritten fountain-pen cursive registration entries, occasional faint red circular port stamps, raised spine crease, detailed layers of page edges, scuffed deep umber stitched leather cover. It sits a little to the left of center, angled just a few degrees, taking about half the frame width. Two substantial different old-fashioned brass warded keys side-by-side on the table immediately to its right, cut teeth, circular open bows, in sharp focus. The little creased, white bordered sepia photograph of the stone arch in the original sits just BELOW the keys. A fountain pen lies diagonally above the open book. A low travel ink bottle, brass drafting dividers and an antique brass compass at the left. Thin stack of folded star charts tucked back at the far right. The edges of the screen can fall away in deep cinematic shadow. Realistic contact shadows, scuffs, a few hot amber glints in the metal and on the wood. Beautiful nuanced materials, handmade lived-in surface detail like the reference, not stylized icons. No large typeset lettering, no UI, no titles, no border. One wide landscape 16:9 frame.",
+  "file": "ledger.webp",
+  "size": [
+    1672,
+    941
+  ],
+  "quality": 93,
+  "notes": "Art direction only. Compare the lamp, pen, compass, chart stack, register, keys and photograph to the room camera at zero seconds. Each close-up uses the same world coordinates.",
+  "materials": [
+    {
+      "source": "ledger.webp",
+      "prompt": "Use the attached scene only as reference for materials for 3D game models. Output a single perfectly flat rectangular 3:2 texture sheet containing ONLY the two pages of the handwritten register. Full bleed. Absolutely flat overhead scan, no perspective distortion. NO DESK, NO BINDING, NO CURVES, NO LIGHT, NO PAGE EDGES, NO PROPS, NO SPACE BETWEEN SHEETS. A single unbroken surface of warm pale parchment fills every pixel right out to the four corners. Exactly two identical page layouts, side by side, each one half of the width. Each page has its own grid: a little narrow number column, wide names column of tiny faded old-fashioned handwritten names, then several vertical date columns with inked dates and tiny marks; just 18 to 22 tightly spaced ruled rows, and thin faded warm red horizontal lines. The columns are aligned, real dark brown graceful penmanship in the names field, subtle signs of ink bleed. Small circular faded red custom port stamps in just three spots similar to the reference, no pictures or illustrations, very fine paper fibers, finger marks, worn corners. Even flat neutral diffuse light across the whole asset. It is essential that the parchment texture fills the whole canvas, sepia tones like the reference, no cast shadows and no page curvature. No desk or accessories.",
+      "use": "Intermediate page layout only. The first version had the wrong number of missing dates."
+    },
+    {
+      "source": "Previous page layout",
+      "prompt": "Repaint the supplied flat, open ledger texture for the science fiction game Rook Meridian. Keep the exquisite antique sepia penmanship, thin ruled lines, warm parchment, stamps, perfectly flat straight page layout and absence of any objects. But fix the world and language. This is a register of rescued travelers, at VERDANT GATE. English only. Each page has 16 rows in a graceful 19th century cursive hand in sepia. Port mark in faded red contains an abstract star with an orbit, and reads \"VERDANT GATE\" on top and \"RECEIVING\" below. NO CHURCHES OR EARTH CITIES. Each page has only FOUR columns with headings \"No.\", \"Name\", \"Vessel\", \"Arrived\". Use DIFFERENT fictional multicultural names in the two lists, e.g. Edda Rhys, Nao Holt, Heath Tanner, Rue Vela, Kasia Pell, Hal Lorne, Ven Buran etc. Use short vessel names including Kite, Rhone, Lark, Egret, Helm, Switch, Pilgrim, Amble. The Arrived column always has short handwritten dates such as 3.06, 4.06, 7.06, 8.06, ABSOLUTELY NO DASHES. Every date filled in except for exactly three empty Arrived boxes on the RIGHT hand page, rows 5, 8 and 12 only. Those three boxes should each contain just a very fine red elliptical circle around the blank. No other circles except the two port stamps. No other empty boxes. A single perfectly orthographic neutral surface with NO border, no lighting, no physical depth or bend. 3:2 image, paper fills frame.",
+      "file": "assets/art/verdant-ledger.webp",
+      "size": [
+        1536,
+        1024
+      ],
+      "quality": 90,
+      "use": "Mapped over two curved pages. Keep three blank date cells visible on the right."
+    },
+    {
+      "source": "ledger.webp",
+      "prompt": "Generate exactly one SQUARE 2x2 tile atlas for rendering 3D materials from the supplied illustration. Use the same period, tone and level of wear. Precisely four equal SQUARE tiles in a 2x2 GRID. Completely fill the image with no whitespace, no border between squares, no labels or captions. All are flat overhead, evenly lit diffuse surface scans. Essential to keep the following four different textures in their exact quadrants with boundaries precisely at 50%:\nTOP LEFT: ONLY the deeply scratched rich dark walnut desk surface wood with subtle horizontal grain and scarred brown finish, no objects, without any reflections or dark shadows. Fine worn wood pores and speckles. \nTOP RIGHT: The small distressed sepia photograph from below the keys, towers on thin piers, huge ancient stone arch with ships in the sky, water at the bottom, thin worn torn cream photo border at edges of tile. A full-bleed scan of the photograph itself, not a photo lying on the table.\nBOTTOM LEFT: a dark indigo antique celestial navigation chart with dozens of tiny stars, fine gilded radial diagrams, very elaborate intersecting orbits, a thin gold engraved margin and a worn paper edge.\nBOTTOM RIGHT: compass card for the magnetic compass, flat overhead circular compass face with finely engraved elaborate 16-point dark navy and amber star, degrees around the dial, filling the entire square, no hands and no hardware, aged tawny cream background.\nThese are FLAT object textures only, no actual 3D objects, orthographic, no perspective and no gradients or shadows. Realism like the original painting.",
+      "file": "assets/art/verdant-desk.webp",
+      "size": [
+        1254,
+        1254
+      ],
+      "quality": 88,
+      "use": "Desk surface, instruments, charts and museum print."
+    }
+  ]
+}
