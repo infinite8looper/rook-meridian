@@ -2066,8 +2066,33 @@
     box(m,[0,4.17,0],[9.6,.76,1.2],titanium);
     return m;
   }
+  // Offset the mine along its own radial lines. Two hard beds intersect
+  // the weathered outer skin. Their offsets die out at the surveyed lip
+  // and converge to a single vertex on the far pole.
+  function amberOutcrop(point,lat){
+    const [x,y,z]=point;
+    const bed=.45*x+y+.17*z+5*Math.sin(.055*x+.021*z);
+    const ridge=1-Math.abs(Math.sin(.069*bed+.54*Math.sin(.058*z)));
+    const crosscut=Math.abs(Math.cos(.058*x-.074*z+.019*y));
+    const chip=Math.abs(Math.sin(.19*x+.14*y+.18*z));
+    const relief=(.058*(ridge-.47)+.042*(crosscut-.63)+.027*(chip-.65))*
+     Math.min(1,4*Math.max(0,lat-.32));
+    const length=Math.hypot(...point);
+    const p=scale(point,Math.min(241/length,1+relief));
+    // The stepped receiving halls sit in a real excavation. Leave room
+    // above their roofs for the cranes and beacons. Fade the return wall
+    // back into the untouched rock outside the last pair of antennas.
+    const east=Math.abs(p[0]),deck=.35*east-10;
+    const width=Math.min((east-21)/9,(121-east)/20);
+    const cut=Math.min(1,width,(p[1]-deck+20)/10,(deck+41-p[1])/12);
+    if(cut>0&&p[2]<-105){
+      const limit=-175+.49*east+2.6*ridge;
+      if(p[2]<limit)p[2]+=(limit-p[2])*cut;
+    }
+    return p;
+  }
   function spireRock(amber=false,badlands=false){
-    const m=mesh(),layers=[],segments=68,rings=33;
+    const m=mesh(),layers=[],segments=amber?102:68,rings=amber?49:33;
     // The first latitude is the lip of an excavation. The inner surface folds
     // back into the asteroid so the approach and the view from the pad are open.
     for(let j=0;j<=rings;j++){
@@ -2081,7 +2106,8 @@
         // a separate, tilted seam in a broader block of ironstone.
         const seam=amber?Math.sin(lat-.32)*(.14*Math.cos(a*2+lat*3)+.09*Math.sin(a*4-lat*2)):0;
         const ridge=badlands?Math.sin(lat-.32):0;
-        section.push([175*Math.cos(a)*d*(1+seam+.24*ridge)+12*band-31*ridge,130*Math.sin(a)*d*(1-seam*.38-.21*ridge)+7*band+24*ridge,z+(amber?18*Math.sin(lat-.32)*Math.cos(a):0)+ridge*15*Math.cos(a*3)]);
+        const point=[175*Math.cos(a)*d*(1+seam+.24*ridge)+12*band-31*ridge,130*Math.sin(a)*d*(1-seam*.38-.21*ridge)+7*band+24*ridge,z+(amber?18*Math.sin(lat-.32)*Math.cos(a):0)+ridge*15*Math.cos(a*3)];
+        section.push(!amber?point:j===rings?[0,0,168]:amberOutcrop(point,lat));
       }
       layers.push(section);
     }
@@ -2118,16 +2144,18 @@
     }
     for(let i=0;i<vertices.length;i++){
       const j=i*3,[x,y,z]=m.p.slice(j,j+3);
-      const n=unit(add(unit(sums.get(vertices[i])),scale(m.n.slice(j,j+3),.24)));
+      const n=unit(add(unit(sums.get(vertices[i])),scale(m.n.slice(j,j+3),amber?1.12:.24)));
       const bed=.049*y+.023*x+.018*z+1.2*Math.sin(.034*x-.018*z);
       const vein=Math.max(0,Math.cos(2.4*bed))**7,iron=.5+.5*Math.sin(bed+.8);
-      const color=shade(badlands?[.32+.16*iron+.20*vein,.29+.13*iron+.15*vein,.28+.10*iron+.11*vein]:amber?[.54+.24*iron+.16*vein,.39+.14*iron+.12*vein,.27+.10*iron+.11*vein]:[.67+.11*iron+.12*vein,.64+.10*vein,.69-.07*iron+.10*vein],.87+.10*Math.sin(bed));
+      const color=shade(badlands?[.32+.16*iron+.20*vein,.29+.13*iron+.15*vein,.28+.10*iron+.11*vein]:amber?[.41+.14*iron+.24*vein,.41+.10*iron+.12*vein,.43+.085*iron+.04*vein]:[.67+.11*iron+.12*vein,.64+.10*vein,.69-.07*iron+.10*vein],.87+.10*Math.sin(bed));
       const light=j<cutStart?1:1-.55*Math.max(0,Math.min(1,(z+157)/71));
       for(let k=0;k<3;k++){m.n[j+k]=n[k];m.c[j+k]=color[k]*light}
     }
-    if(!amber&&!badlands){
-      m.spireStone=m.canvasAssembly=m.canvasDepth=m.canvasLitHull=true;
-      m.surfaceAtlas='art/spire-mineral.webp';
+    if(!badlands){
+      if(amber)m.amberStone=true;
+      else m.spireStone=true;
+      m.canvasAssembly=m.canvasDepth=m.canvasLitHull=true;
+      m.surfaceAtlas=amber?'art/amber-ironstone.webp':'art/spire-mineral.webp';
       m.uv=[];
       // Canvas uses a dominant-plane projection. WebGL blends those same
       // three planes across the edge of the quarry instead of pulling a
@@ -2265,49 +2293,154 @@
     box(m,[-34,-13.6,0],[3,1.6,4],'#a5926b');return m;
   }
   function amberPrintWorks(){
-    const m=mesh(),enamel='#405354',iron='#645a4e',edge='#aa8762',gasket='#272932';
-    const random=grow(5729);
-    // Two parallel inhabited galleries penetrate the cut on either side of the lock.
-    for(const side of [-1,1])for(let i=0;i<3;i++){
-      const x=side*(55+i*19),y=5+i*7,z=-148+i*9;
-      tube(m,[x,y,z+3],[x+side*3,y+4,-73],11,13,iron,18);
-      box(m,[x,y,z],[22,13,31],enamel);
-      const face=z-15.5;
-      box(m,[x,y+7,z],[24,1.5,34],iron);
-      box(m,[x,y+6.45,z-16.97],[23.8,.34,.4],edge);
-      box(m,[x,y+1,face],[20,5.25,.65],gasket);
-      for(let j=-2;j<=2;j++){
-        const bay=x+j*3.72,lit=random()>.28;
-        box(m,[bay,y+1,face-.4],[3.16,3.24,.23],lit?'#ddaa71':'#334243',lit?.16+.24*random():0);
-        box(m,[bay,y+1,face-.61],[.18,3.48,.26],iron);
-        box(m,[bay,y+2,face-.64],[3.32,.19,.29],gasket);
-        box(m,[bay,y-3.45,face],[3.4,2.5,.56],j===-side?'#825136':iron);
-        for(let k=-1;k<=1;k++)box(m,[bay,y-3.45+k*.56,face-.32],[2.7,.24,.18],gasket);
-      }
-      for(const h of [-1.45,3.47])box(m,[x,y+h,face-.54],[20.8,.33,1.34],edge);
-      for(const j of [-1,1]){
-        box(m,[x+j*10.56,y,face],[1.1,12.6,1.52],iron);
-        box(m,[x+j*10.56,y+4.8,face-.82],[.58,1,.18],amber,.64);
-      }
-      // Insulated return line and its saddles continue down the lock side.
-      const wall=x-side*11.44;
-      for(const h of [-3.7,-1.7])tube(m,[wall,y+h,face],[wall,y+h,z+12],.66,.66,h<-2?iron:edge);
-      for(let j=0;j<5;j++){
-        const at=face+1+j*5.8;
-        box(m,[wall,y-2.7,at],[1.73,4.2,.63],gasket);
-        box(m,[wall,y+2.3,at],[1,5.8,.76],iron);
-        box(m,[wall,y+7.94,at],[.26,2.46,.28],steel);
-      }
-      box(m,[wall,y+9.12,z-2.9],[.27,.23,23.65],edge);
-      for(const j of [-1,1])tube(m,[x+j*8,y-6,z-11],[x+j*9,y-16,z+24],1.1,1.7,iron,9);
-      tube(m,[x+side*8,y+3,z-16],[x+side*8,y+17,z-16],1.8,1.4,iron,12);
-      tube(m,[x+side*8,y+17,z-16],[x+side*8,y+17,z+12],1.4,1.4,edge,12);
+    const m=mesh(),iron='#40464b',slate='#59656b',nickel='#999b92',edge='#b0a18b',gasket='#222931';
+    const copper='#bb743e',paint='#e4a354',glass='#ffc180',random=grow(5729);
+    m.amberWorks=m.canvasDepth=m.canvasAssembly=m.canvasLitHull=true;
+    m.materialScale=1.24;
+    const beam=(a,b,r,c=iron)=>tube(m,a,b,r,r,c,4,0,Math.PI/4);
+    // Small relief in the outward facing skin. The press halls step back
+    // into the rock towards the two radio towers. +Z goes into the mine.
+    const tile=(x,y,z,w,h,c,e=0)=>quad(m,[x-w/2,y-h/2,z],[x-w/2,y+h/2,z],[x+w/2,y+h/2,z],[x+w/2,y-h/2,z],c,e);
+    function handrail(x,y,z,width){
+      const n=Math.ceil(width/2.5);
+      for(let i=0;i<=n;i++)box(m,[x+width*(i/n-.5),y+.55,z],[.085,1.1,.085],edge);
+      for(const h of [.54,1.09])box(m,[x,y+h,z],[width,.085,.085],paint);
     }
-    for(const x of [-72,-54])for(let i=0;i<3;i++){
-      const z=-130+i*16;
-      tube(m,[x,18,z],[x,37,z],6.1,6.1,iron,20);
-      tube(m,[x,37,z],[x,39,z],6.15,4.7,edge,20);
-      tube(m,[x,21,z],[x,22.5,z],6.3,6.3,enamel,20);
+    // The surveyed gallery begins at z=-179. The skirt meets its outer
+    // casing just behind the pressure seal and leaves the full lip open.
+    function skirt(w,h,c,z){
+      return [[-w+c,-h],[w-c,-h],[w,c-h],[w,h-c],[w-c,h],[c-w,h],[-w,h-c],[-w,c-h]].map(([x,y])=>[x,y,z]);
+    }
+    const collar=skirt(22.6,15.2,5.8,-178.7),inside=skirt(19.9,12.5,4.1,-178.24);
+    join(m,collar,skirt(22.6,15.2,5.8,-166),iron);
+    const trim=skirt(22,14.6,5.5,-179.05);
+    for(let i=0;i<8;i++){
+      const j=(i+1)%8;
+      quad(m,collar[i],collar[j],trim[j],trim[i],nickel,0,[0,0,-165]);
+      quad(m,trim[i],trim[j],inside[j],inside[i],i%2?copper:slate,0,[0,0,-165]);
+      const a=midway(trim[i],inside[i]),b=midway(trim[j],inside[j]);
+      const n=Math.ceil(Math.hypot(...sub(b,a))/3.4);
+      for(let k=0;k<n;k++){
+        const [x,y]=add(a,scale(sub(b,a),(k+.5)/n));
+        box(m,[x,y,-178.87],[.42,.42,.36],gasket);
+        tile(x,y,-179.065,.24,.24,edge);
+      }
+    }
+    // Lattice over the entrance carries the two green approach lights.
+    for(const y of [19.8,21.4])box(m,[0,y,-166],[38,.3,.56],edge);
+    for(let i=0;i<20;i++)beam([-19+i*1.9,i%2?21.4:19.8,-166],[-17.1+i*1.9,i%2?19.8:21.4,-166],.14,nickel);
+    for(const side of [-1,1]){
+      const post=side*18.8;
+      box(m,[post,17.45,-166],[.84,9,1.2],slate);
+      beam([post,15,-166],[side*13.6,19.8,-166],.26,nickel);
+      box(m,[side*2.8,19.55,-166],[1.67,.65,1.18],iron);
+      box(m,[side*2.8,19,-166],[1.26,.5,.75],'#78f9ff',.98);
+      for(const y of [-1,5]){
+        box(m,[side*21.2,y,-179.1],[2.45,.58,.71],iron);
+        box(m,[side*22.23,y,-179.54],[.36,.44,.17],ice,.86);
+      }
+      // Two stanchions land the dock on the quarry floor. The exposed
+      // forward legs are paired with raking braces into the mine.
+      for(const z of [-169,-147]){
+        const x=side*14;
+        box(m,[x,-14.85,z],[3.67,2.2,3.25],slate);
+        beam([x,-15,z],[x,-46,z+22],1.58,iron);
+        beam([x,-15,z-1],[x,-46,z+21],.56,copper);
+        beam([x,-16,z],[side*39,-38,z+31],.84,slate);
+      }
+      // Lower service bridge from the press, upper bridge to the signal tower.
+      beam([side*23,-45,-138],[side*23,-3,-163],.98,iron);
+      beam([side*23,-3,-163],[side*23,12,-159],.98,iron);
+      beam([side*19,12.7,-167],[side*23,11,-159],.77,slate);
+      beam([side*23,-4,-163],[side*21,-4,-167],.84,slate);
+      for(const y of [-1.8,11.2]){
+        const x=side*26,z=y<0?-163:-158;
+        box(m,[x,y,z],[8,.7,4.4],slate);
+        handrail(x,y+.35,z-2.12,7.7);
+        for(let k=0;k<6;k++)beam([side*(22+k*1.33),y-(k%2?1.47:.35),z-1.8],[side*(22+(k+1)*1.33),y-(k%2?.35:1.47),z-1.8],.17,iron);
+        box(m,[x,y-1.49,z-1.8],[8,.18,.26],edge);
+        box(m,[side*27,y+1.13,z],[1.8,1.59,1.24],y<0?copper:nickel);
+        box(m,[side*27,y+1.55,z-.65],[1.36,.32,.14],glass,.45);
+      }
+      for(let i=0;i<3;i++){
+        const x=side*(40+i*20),y=4+i*7,face=-168+i*10,z=face+15.5;
+        tube(m,[x,y,z+3],[x+side*3,y+4,-73],11,13,iron,14);
+        box(m,[x,y,z],[22,13,31],slate);
+        box(m,[x,y+6.46,z],[23,1.1,32.7],nickel);
+        box(m,[x,y+5.61,face],[22.46,.43,1.04],gasket);
+        box(m,[x,y-6.14,z],[22.42,.86,32.12],iron);
+        // Deep mullions divide the rooms. Silhouettes of filing cabinets,
+        // conduits and overhead strips break up the warm press windows.
+        box(m,[x,y+.9,face],[20.2,4.74,.65],gasket);
+        for(let j=-4;j<=4;j++){
+          const u=x+j*2.18,lit=random()>.16,light=lit?.24+.31*random():0;
+          tile(u,y+.91,face-.34,2.03,3.39,lit?shade(glass,.79+.21*random()):'#34434b',light);
+          if(lit){
+            tile(u,y+2.24,face-.37,1.55,.23,'#ffde99',.84);
+            const h=.38+random()*.91;
+            tile(u+random()-.5,y-.77+h/2,face-.41,.91,h,'#57463e');
+          }
+          box(m,[u,y+1.21,face-.49],[2.18,.12,.22],iron);
+          if(j<4)box(m,[u+1.09,y+.89,face-.43],[.13,3.95,.26],gasket);
+        }
+        for(const dy of [-1.38,3.23])box(m,[x,y+dy,face-.51],[20.8,.41,1.44],iron);
+        for(let j=-2;j<=2;j++){
+          const u=x+j*3.89;
+          box(m,[u,y-3.86,face],[3.71,3.31,.61],j===-side*(1+i%2)?copper:iron);
+          for(let k=-1;k<=1;k++)tile(u,y-3.86+k*.67,face-.33,2.77,.31,gasket);
+          tile(u,y+4.46,face-.03,3.64,1.36,j===side?nickel:steel);
+          tile(u-1.53,y+4.48,face-.05,.16,1.21,gasket);
+        }
+        for(const j of [-1,1]){
+          const u=x+j*10.53;
+          box(m,[u,y,face],[1.14,12.67,1.52],nickel);
+          box(m,[u,y+4.8,face-.82],[.57,.68,.26],amber,.66);
+          box(m,[u,y-5.73,face-.82],[.51,.25,.24],ice,.76);
+          // Raked gallery legs disappear below the surface behind the lip.
+          beam([u,y-6.25,face+3],[u,y-48,face+45],1.58,iron);
+          beam([u,y-6.25,face+3],[x,y-23,face+20],.74,slate);
+          beam([x,y-23,face+20],[x,y-8,face+39],.74,slate);
+        }
+        const wall=x-side*11.11;
+        for(const dy of [-4.52,-3.18])tube(m,[wall,y+dy,face+.8],[wall,y+dy,z+14],.51,.51,dy<-4?iron:edge,7);
+        for(let j=0;j<5;j++){
+          const at=face+2+j*5.65;
+          box(m,[wall,y-3.8,at],[1.51,3.27,.6],gasket);
+          box(m,[wall,y+2.11,at],[.89,7.6,.53],iron);
+          box(m,[wall-side*.07,y+.93,at+2.82],[.26,3.76,4.7],j%2?iron:'#7f969a',j%2?0:.13);
+          box(m,[wall-side*.52,y+4.55,at],[.18,.3,.39],ice,.5);
+        }
+        handrail(x,y+7.01,face-.56,20.7);
+        box(m,[x-side*3,y+7.93,face+7],[8,1.89,7],iron);
+        for(let j=0;j<4;j++)box(m,[x-side*3,y+8.87,face+4.9+j*1.45],[8.1,.33,.8],slate);
+        const riser=x+side*8;
+        tube(m,[riser,y-5,face-.76],[riser,y+17,face-.76],1.01,.97,iron,8);
+        tube(m,[riser,y+17,face-.76],[riser-side*10,y+17,face-.76],1.01,1.01,edge,8);
+        beam([riser,y+14,face-.76],[riser-side*4,y+17,face-.76],.32,copper);
+        for(const k of [2,6,9]){
+          const u=riser-side*k;
+          box(m,[u,y+17,face-.76],[.51,2.16,2.19],slate);
+          tile(u,y+17,face-1.88,.24,1.32,gasket);
+        }
+        box(m,[riser-side*8,y+15.93,face-.76],[1.57,.39,1.68],iron);
+        box(m,[riser-side*8,y+15.69,face-.76],[1.24,.16,1.33],ice,.64);
+        for(const h of [-4,4,11,16])box(m,[riser,y+h,face-.76],[2.14,.57,2.15],nickel);
+      }
+      // Platform lighting and the two end masts have fixed mounting
+      // points shared with the navigation beacons in the flight pass.
+      for(const [x,y,z] of [[38,23,-160],[70,33,-160]]){
+        const base=x===38?11:18;
+        beam([side*x,base,z+3],[side*x,y,z],.23);
+        box(m,[side*x,y+.23,z],[2.44,.53,1.45],iron);
+        box(m,[side*x,y,z],[1.73,.41,1.25],ice,.94);
+      }
+      for(const delta of [-1,1])beam([side*88+delta,35,-148],[side*88+delta*.4,43,-148],.17,nickel);
+      beam([side*88,35,-148],[side*88,44,-148],.34,iron);
+      for(const h of [37,39,41]){
+        box(m,[side*88,h,-148],[2.7,.19,.47],slate);
+        box(m,[side*(88+(h===39?-1.34:1.34)),h,-148],[.42,1.22,.67],edge);
+      }
+      box(m,[side*88,44,-148],[.53,.61,.53],'#ff552b',.97);
     }
     return m;
   }

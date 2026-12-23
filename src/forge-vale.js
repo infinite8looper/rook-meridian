@@ -55,6 +55,7 @@ function forgeEscapeHole(){return world.find(e=>e.kind==='hole'&&e.destination==
 function placeForgeVale(){
  placeSurveyPorts(forgePorts);
  Object.assign(laneRoutePort('Bruchsal Base'),{amberRest:true,r:242,scale:1});
+ Art.cache('art/amber-ironstone.webp');
  const notices={
   'Holstein':'The pumps run through high tide. A board by the apron lists which causeways are still above water.',
   'Bruchsal Base':'The pressure doors open onto two old press halls. Someone has pinned a fresh proof of tomorrow’s paper beside the freight lift.',
@@ -177,9 +178,18 @@ function updateForgeConvoy(s){
  }
 }
 
-function visitAmberRest(port,r,basis){
+function visitAmberRest(port,r,basis,t=worldClock){
  r.mesh('amber-rest-ironstone',Landmarks.amberRock,port.pos,1,basis,16);
- r.mesh('amber-rest-press-halls',Landmarks.amberPrintWorks,port.pos,1,basis,17);
+ r.mesh('amber-rest-press-halls',Landmarks.amberPrintWorks,port.pos,1,basis,{mode:17,cityTime:t});
+ if(!r.glow)return;
+ const lamp=(xyz,color,size)=>r.glow(mountToWorld([xyz[0],xyz[1],xyz[2]-1],port.pos,basis,1),color,size);
+ const blink=Math.max(0,Math.cos(3.8*t))**12;
+ for(const side of [-1,1]){
+  lamp([side*88,44,-148],'#ff522d',2.6+6*blink);
+  lamp([side*70,33,-160],'#c2ecff',7.4);
+  lamp([side*38,23,-160],'#d9f4ff',6.4);
+  lamp([side*2.8,19,-166],'#47e2ff',4.8);
+ }
 }
 
 const amberAssaultOrigin=[3123,288,-41852],amberFlightOrigin=[-110,27,-42728];

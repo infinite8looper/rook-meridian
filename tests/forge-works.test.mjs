@@ -20,6 +20,39 @@ function yard(){
  return run;
 }
 
+test('an older yard entry restores the attack sight without breaking formation',()=>{
+ const run=yard();
+ run(`flight.pos=[-20903,-5,-45467];
+  const leader=()=>expeditionShip('otto');
+  leader().pos=V.add(flight.pos,[-150,0,0]);
+  maneuver('formation',leader());selectExpedition();save();
+  const key=slotKey('classic'),old=JSON.parse(localStorage.getItem(key));
+  delete old.mission.expeditionState.forgeSortie.helm.sight;
+  localStorage.setItem(key,JSON.stringify(old));startPilot('classic');`);
+ assert.ok(run("flight.autoMode==='formation'&&flight.auto===leader().id&&target()===ship4()&&target()===obj()"));
+ assert.equal(run('kesselHelmControl().label'),'Track prototype');
+ run("keyFlight('F2',{})");
+ assert.ok(run("flight.auto===ship4().id&&!expeditionState().forgeSortie.engagedHull"));
+ assert.match(run('assignmentText()'),/Destroy prototype 4.*Hold J to fire/);
+ assert.match(run('navigator.maxTouchPoints=1;assignmentText()'),/Destroy prototype 4.*Hold Fire bank/);
+});
+
+test('the yard keeps a pilot-selected contact and distinguishes tracking from a past hit',()=>{
+ const run=yard();
+ run(`flight.pos=[-20903,-5,-45467];
+  const leader=()=>expeditionShip('otto'),ship6=()=>expeditionShip('prototype5');
+  leader().pos=V.add(flight.pos,[-150,0,0]);
+  hurt(ship4(),100,100,'tachyon',true);
+  maneuver('formation',leader());focusId=ship6().id;restore()`);
+ assert.ok(run("flight.auto===leader().id&&target()===ship6()&&kesselObjective()===ship4()"));
+ run("keyFlight('F2',{});restore()");
+ assert.ok(run("flight.autoMode==='track'&&flight.auto===ship6().id&&target()===ship6()"));
+ assert.match(run('assignmentText()'),/Destroy prototype 6.*Hold J to fire/);
+ run("manualFlight();keyFlight('KeyN',{})");
+ assert.ok(run('target()===ship4()'));
+ assert.match(run('assignmentText()'),/Destroy prototype 4.*F2 to track/);
+});
+
 test('the service deck, rails and masts use the same contact mesh at flight distances',()=>{
  const run=yard();
  run(`const tower=section('tower'),drawn=[],glints=[];

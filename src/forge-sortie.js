@@ -69,6 +69,21 @@ function pressRescueTarget(){
  const pod=target();
  return pod?.yardTow&&tractorRoom(pod)&&sensorVisible(pod)?pod:null;
 }
+// Formation drives on Otto while the pilot can aim at a different ship.
+// The field helm already restores a selected rescue pod independently.
+function resumeForgeSight(s){
+ const r=s.forgeSortie,h=r.helm;
+ if(!h||r.legacyStrike||s.phase!=='attack'||h.podTarget)return;
+ if(h.sight){
+  const lock=expeditionShip(h.sight);
+  if(lock&&sensorVisible(lock))focusId=lock.id;
+ }else if(!r.firstSlip&&h.mode==='formation'&&h.role==='otto'){
+  // Older saves only kept the leader. Recover the attack objective that
+  // the last survey light selected before the formation was restored.
+  const attack=obj();
+  if(attack?.kesselHull&&sensorVisible(attack))focusId=attack.id;
+ }
+}
 function forgeSortieOrders(s){
  if(s.forgeSortie.legacyStrike)return null;
  const r=s.forgeSortie,inWing=flight.autoMode==='formation'&&getE(flight.auto)===expeditionShip('otto');
@@ -87,9 +102,11 @@ function forgeSortieOrders(s){
   pods.length?'Towing '+pods.map(q=>q.name).join(', '):'';
  if(s.phase==='attack'){
   if(!r.firstSlip){
-   const active=r.engagedHull&&expeditionShip(r.engagedHull);
+   const sight=target(),tracking=sight?.kesselHull&&flight.autoMode==='track'&&flight.auto===sight.id;
+   // The lock leads the first hit by several kilometres on the approach.
+   // Keep the last damaged hull as the return point after a rescue.
+   const active=tracking?sight:r.engagedHull&&expeditionShip(r.engagedHull);
    const heading=active?'Destroy prototype '+(Number(active.expeditionRole.slice(9))+1)+'. Stay within 6 km of Otto.':'Destroy one prototype. Stay within 6 km of Otto.';
-   const tracking=active&&flight.auto===active.id;
    const action=tracking?(touch?'Hold Fire bank':'Hold J to fire')+' · Weapons recharge between shots.':
     touch?'Track prototype, then hold Fire bank.':'N → F2 to track a prototype, then fire.';
    return [heading,rescue||action];

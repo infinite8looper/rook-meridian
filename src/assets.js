@@ -198,6 +198,7 @@ globalThis.SIRIUS_ART={
   "art/cedar-frost.webp": "assets/art/cedar-frost.webp",
   "art/spire-arcade.webp": "assets/art/spire-arcade.webp",
   "art/spire-bulkhead.webp": "assets/art/spire-bulkhead.webp",
+  "art/amber-ironstone.webp": "assets/art/amber-ironstone.webp",
   "art/spire-mineral.webp": "assets/art/spire-mineral.webp",
   "art/quiet-gantry.webp": "assets/art/quiet-gantry.webp",
   "art/slate-lock.webp": "assets/art/slate-lock.webp",
