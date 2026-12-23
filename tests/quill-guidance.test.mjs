@@ -88,7 +88,7 @@ test('a flight on the Orders controls reaches the dig, with the four combat outc
  run("reach('dig')");
  assert.match(run('brief()'),/Hand Senet.*let Kade/);
  run("expeditionRoomAction('give-docket');reach('panelCut')");
- assert.match(run('brief()'),/Lower the work light/);
+ assert.match(run('brief()'),/Ask Senet to read the cut.*Lower the work light/);
  run("expeditionRoomAction('light');resume()");
  assert.match(run('brief()'),/Trace the shallow correction/);
  run("expeditionRoomAction('trace');reach('rackCall')");

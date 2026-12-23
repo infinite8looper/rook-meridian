@@ -193,12 +193,12 @@ test('crowded platforms keep all wire returns and reserve a separate caption for
    return [g.rects.length,names.join('|')];
   }`);
  assert.equal(run('readBattery()[0]'),5);
- assert.match(run('readBattery()[1]'),/^Choir gun platform 1[^|]*\|Choir gun platform 2[^|]*$/);
+ assert.match(run('readBattery()[1]'),/^Battery 1[^|]*\|Battery 2[^|]*$/);
  run('focusId=world[4].id');
- assert.match(run('readBattery()[1]'),/^Choir gun platform 5[^|]*\|Choir gun platform 1[^|]*\|Choir gun platform 2[^|]*$/);
+ assert.match(run('readBattery()[1]'),/^Battery 5[^|]*\|Battery 1[^|]*\|Battery 2[^|]*$/);
  run('for(const e of world){e.pos[2]+=9000;e.r=470}renderer.project=p=>({x:.5,y:.5,z:p[2]});');
  assert.equal(run('readBattery()[0]'),5);
- assert.match(run('readBattery()[1]'),/^Choir gun platform 5[^|]*$/);
+ assert.match(run('readBattery()[1]'),/^Battery 5[^|]*$/);
 });
 
 test('light from the crystal well reaches both lobes and the seams stay inside the obstacle',()=>{
@@ -236,4 +236,14 @@ test('the orbital collar has one label across the whole shell until its four qua
  run('p.digRingLost=true');
  assert.match(run('read().names[0]'),/Collar fragment 3/);
  assert.ok(run('read().names.length>1'));
+});
+
+test('the glass uses compact city callsigns while Contacts keeps the full names',()=>{
+ const run=city();
+ assert.equal(run('initialPortDisplay()'),'orders');
+ assert.equal(run("pilotSightName(crystal(0))"),'Crystal 1');
+ assert.equal(run("crystal(0).name"),'City power crystal 1');
+ assert.equal(run("pilotSightName(expeditionShip('cityGun0'))"),'Battery 1');
+ assert.equal(run("pilotSightName({innerRaid:0,passSlot:2})"),'Interceptor 1-3');
+ assert.equal(run("pilotSightName({name:'Orrel',passSlot:0})"),'Orrel');
 });
