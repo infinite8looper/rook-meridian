@@ -7,7 +7,10 @@ import {pathToFileURL} from 'node:url';
 
 export function campusRound(folder,hz=30){
  const {run}=game(),tick=s=>run(s,120000);
- tick(`Math.random=seeded("Scholars Reach");
+ // The arrival time and attack bearing use the registry, independently
+ // of Math.random. Keep the intercept that crossed Second Sight's bow
+ // on the slower window pass reproducible on every run.
+ tick(`Math.random=seeded("Scholars Reach");p.hullRegistry=1700000000005;
   mountViewer=overlayFlight=resizeOverlay=renderWorld=renderPortVista=()=>{};
   arrive('Cambridge');
   const lab=()=>laneRoutePort('Cambridge Research Station'),uni=()=>laneRoutePort('Cambridge');

@@ -2230,6 +2230,7 @@ function updateLocalWorld(dt,playerFrom){
     e.yaw=e.veilSlot!=null&&supportTarget&&range<200?friendlyPassYaw(e,yaw,pace,turn):yaw;
     e.vel=V.mul(V.basis(e.yaw,e.pitch)[2],pace);e.pos=V.add(e.pos,V.mul(e.vel,dt));
    }
+   if(e.ambientRaider&&freeFlightPass)clearCivilianTraffic(e,start,dt);
    if(e.expeditionRole&&!e.structure&&!e.capital&&p.mission?.expeditionState?.vigilArray){
     const s=p.mission.expeditionState;
     if(s.vigilArray.gateWatch)clearFoldWing(e,start,dt,rescueGate());

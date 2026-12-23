@@ -93,3 +93,22 @@ test('higher security spaces out the first contacts over repeated visits',()=>{
   const hub=average('New Tokyo'),outer=average('Omicron Alpha')`);
  assert.ok(run('hub>outer+10&&outer>25&&hub<90'));
 });
+
+test('a raider on a ferry crossing sheds closure, keeps lateral speed and releases when clear',()=>{
+ const run=sortie();
+ run(`const ferry={kind:'traffic',pos:[0,0,0],vel:[0,0,60],r:13,scale:4.8};
+ const attacker={kind:'enemy',ambientRaider:true,pos:[0,0,55],vel:[20,0,-110],r:8,scale:3};
+ world=[ferry,attacker];
+ const stepPass=()=>{
+  const start=attacker.pos;
+  attacker.pos=V.add(start,V.mul(attacker.vel,.05));
+  clearCivilianTraffic(attacker,start,.05);
+ };
+ for(let i=0;i<20;i++){
+  stepPass();ferry.pos=V.add(ferry.pos,V.mul(ferry.vel,.05));
+  if(dist(ferry.pos,attacker.pos)<30)throw Error('cut across the ferry');
+ }`);
+ assert.ok(run("attacker.pos[0]>=20&&ferry.pos[2]===60"));
+ run("attacker.vel=[20,0,90];stepPass()");
+ assert.equal(run("attacker.vel[2]"),90);
+});

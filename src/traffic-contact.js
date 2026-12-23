@@ -202,6 +202,28 @@ function resolveMovingTraffic(records,playerFrom,dt){
  }
 }
 
+// Limit the inward component in the neighbour's frame, leaving the
+// pass free to slide across the bow. Only apply the change in velocity
+// to the step so earlier steering and hull corrections still count.
+function limitTrafficClosure(e,start,other,dt,buffer,separation=0){
+ const delta=V.sub(start,other.pos),d=V.len(delta);
+ if(d>buffer+50||d<.001)return;
+ const axis=V.mul(delta,1/d),closing=V.dot(V.sub(other.vel||[0,0,0],e.vel),axis);
+ const correction=closing-Math.max(-separation,(d-buffer)*3);
+ if(correction<=0)return;
+ e.vel=V.add(e.vel,V.mul(axis,correction));
+ e.pos=V.add(e.pos,V.mul(axis,correction*dt));
+}
+function clearCivilianTraffic(e,start,dt){
+ // Raiders bank away from their target but the outside of that turn
+ // can cut straight through a ferry or its escort.
+ for(const ship of flightActors()){
+  if(ship.kind!=='traffic'||!isFlightVessel(ship)||ship.npcLane)continue;
+  const buffer=trafficClearance(e)+trafficClearance(ship)+10;
+  if(Math.abs(start[0]-ship.pos[0])<=buffer+50)limitTrafficClosure(e,start,ship,dt,buffer);
+ }
+}
+
 // Predict when the two courses would occupy the same space. Transverse
 // traffic gets time to cross. A stopped or oncoming vessel must be skirted.
 function trafficConflict(e,pilot,course,speed,horizon,held=false,margin=8){
