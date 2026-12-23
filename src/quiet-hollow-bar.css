@@ -445,3 +445,9 @@
 }
 .glass-lesson [role=status]{color:#ffdbab}
 .glass-lesson .actions{flex-wrap:wrap}
+
+/* Keep the optional controls distinct from the crew action and give
+   the disclosure its own touch target even on the short landscape bar. */
+:is(.manual-reel,.manual-cylinder,.manual-knocks){margin:.65rem 0;border-top:1px solid #87bac335}
+:is(.manual-reel,.manual-cylinder,.manual-knocks)>summary{cursor:pointer;padding:.75rem .25rem;color:#aecdd6;font-size:.9em}
+:is(.manual-reel,.manual-cylinder,.manual-knocks)>summary:hover{color:#fff1c5}

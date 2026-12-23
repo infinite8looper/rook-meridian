@@ -6,6 +6,12 @@ Run `uv run --offline --with playwright python scripts/play/market-scales.py SIT
 
 On [the next flight](UNIVERSITY.md#the-vahls-and-tin-kettle), check clearance during capture, coast and release. Run `node --test tests/marta-lanes.test.mjs tests/lane-pilot-clearance.test.mjs`. Check the swept hulls between ticks as well as the distances at the ticks. At lane speed, two ships can pass through one another without a damage event.
 
+## Sable and Cedar counter visits
+
+These [local station starts](http://127.0.0.1:9222/print285/review-starts.html?start=school) use staged free-flight pilots. Select the highlighted visit. At the pool, let the instructor take the line. Choose [Edda’s question](http://127.0.0.1:9222/print285/review-starts.html?start=edda), [play the invitation to Uli](http://127.0.0.1:9222/print285/review-starts.html?start=uli) or [bring his answer back](http://127.0.0.1:9222/print285/review-starts.html?start=reply). Each visit starts separately. [Uli’s bench](http://127.0.0.1:9222/print285/review-starts.html?start=pins) assumes the siblings have exchanged messages and the apprentices have learned to join the scraps. Ask about the clockwork and let him finish it.
+
+On a fresh visit the manual controls should stay folded until requested. On the second pass try a single manual input, then let the character finish. Check that the rhythm plays in full and that leaving the counter before Uli answers cancels his voice. Also check the old partially entered saves with the resident and cylinder tests. The departure routes and survey costs are unchanged.
+
 ## Helm and Cedar Spire
 
 Run `node --test tests/helm-*.test.mjs tests/formation-heading.test.mjs tests/stationary-pilot-contact.test.mjs tests/pilot-combat-pressure.test.mjs` for the close approaches. Check the swept hull as well as final position. A ship can finish at the right coordinates having hit the berth en route. Test both banks and both travel directions, and the heading through the stop. The scripted leader tests use the real pilot controls with a prescribed leader path.
@@ -2275,7 +2281,7 @@ Run `scripts/play/cedar-homecoming.mjs` with `AMBER_PILOT` set to each resulting
 
 ## The night cylinder
 
-Open [the private review](http://127.0.0.1:8942/review/#cylinder) and choose the highlighted pilot. Start at **Two lengths of pipe** for the puzzle or **Wind the spring** for the model. Ask Uli about the clockwork, match the two rows to Rook’s notes and let him hear it. Continue after changing three pins. Try Stop during the exchange. No verdict should arrive after Stop. For the final choice, start at **Back at Sable** and talk to Edda. The class adds spoons to the recording. Only **Play cylinder** drives the actual mechanism.
+Open [the private review](http://127.0.0.1:8942/review/#cylinder) and choose the highlighted pilot. Ask Uli about the clockwork at **Two lengths of pipe**. Choose **Let Uli finish the cylinder** and check that Rook can carry it straight to Edda. To exercise the optional mechanism on a separate run, open **Set the pins yourself**, match the rows to Rook’s notes and let him hear it. Continue after changing three pins. Try Stop during the exchange. No verdict should arrive after Stop. For the final choice, start at **Back at Sable** and talk to Edda. The class adds spoons to the recording. Only **Play cylinder** drives the actual mechanism.
 
 Use a real Cedar pilot after both the wedding and the reply to Edda. The route below uses the Aster hole and flies the last leg in real time. Each output directory must be new.
 

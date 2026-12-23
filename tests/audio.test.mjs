@@ -86,6 +86,20 @@ function audio(sampled=false){
 }
 test('characters select distinct stable voices and release speaking state',()=>{const {run,spoken}=audio();run('AudioDeck.setVoiceFallback(true);AudioDeck.speak("Launch ready.","Kade")');assert.equal(spoken[0].voice.name,'Samantha');assert.equal(run('AudioDeck.isSpeaking()'),true);spoken[0].onend();assert.equal(run('AudioDeck.isSpeaking()'),false);run('AudioDeck.speak("Hold formation.","Ward")');assert.equal(spoken[1].voice.name,'Daniel');});
 test('recordings take priority and cancel cleanly',()=>{const {run,spoken,recorded}=audio();run('VoiceBank.clips[VoiceBank.key("Clearance granted.","Ward")]="assets/voices/test.mp3";AudioDeck.speak("Clearance granted.","Ward")');assert.equal(recorded.length,1);assert.equal(spoken.length,0);run('AudioDeck.stopVoice()');assert.equal(recorded[0].paused,true);assert.equal(run('AudioDeck.isSpeaking()'),false);});
+test('Rook plays the complete pipe rhythm and leaving before the answer cancels the voice',()=>{
+ const {run,tones,recorded}=audio(),offset=tones.length;
+ run(`VoiceBank.clips[VoiceBank.key("Answer","Uli Sorn")]="assets/voices/answer.mp3";
+   const pending=[];setTimeout=(fn,delay)=>{if(delay===1530)pending.push(fn)};
+   const answer=()=>AudioDeck.playConversation("Uli Sorn",["Answer"],1530);
+   AudioDeck.cue('pipe-knock',.16,{pattern:'lsl'});answer()`);
+ assert.deepEqual(tones.slice(offset).map(t=>Math.round(t.begin*1000)),[5,5,5,605,605,605,925,925,925]);
+ assert.equal(recorded.length,0);
+ run('AudioDeck.stopConversation();pending.shift()()');
+ assert.equal(recorded.length,0);
+ run('answer();pending.shift()()');
+ assert.equal(recorded.length,1);
+});
+
 test('a resident greets then gives the rumor, and moving on cancels only that conversation',()=>{
  const {run,recorded,spoken}=audio();
  run("for(const line of ['Hello','News','Radio'])VoiceBank.clips[VoiceBank.key(line,'Oren Pell')]=line+'.mp3'");

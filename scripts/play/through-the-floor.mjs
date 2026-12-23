@@ -15,22 +15,6 @@ export async function throughFloor({play,click,read,checkpoint,go}){
  const resume=async()=>{
   await click('pause');await click('home');await click('campaigns');await click('slot:classic');
  };
- const code=async phase=>{
-  await play.clickSelector('.quiet-conversation details summary');
-  await play.wait(350);
-  const pattern=await read(`[...document.querySelector('.quiet-conversation details[open] p').innerText.toLowerCase().matchAll(/short|long/g)].map(m=>m[0][0]).join('')`);
-  assert.equal(pattern.length,3);
-  await play.shot(phase+'-notes');
-  for(let i=0;i<3;i++){
-   await tap(phase+i+pattern[i]);
-   if(i===0){
-    await resume();
-    await play.waitFor("!!document.querySelector('.quiet-conversation details')");
-    assert.equal(await read('p.sornCall.taps'),pattern[i]);
-    await play.shot(phase+'-continue');
-   }
-  }
- };
  if(!await read('!!p.sornCall')){
   await select('edda');await play.shot('keeper');await tap(question);
   assert.equal(await read('p.sornCall.call'),question);
@@ -49,16 +33,16 @@ export async function throughFloor({play,click,read,checkpoint,go}){
   }
   if(!await read("p.port==='Ames Research Station'"))await go('Ames Research Station');
   await select('uli');await play.shot('parts-counter');
-  for(let i=0;i<3;i++)await tap('out'+i+'s');
-  assert.ok(await read("p.sornCall.miss&&!p.sornCall.reply"));await play.shot('missed');
-  await code('out');
+  await resume();
+  await play.waitFor("!!document.querySelector('[data-action=\"sorn:deliverCall\"]')");
+  await tap('deliverCall');await play.wait(1700);
   assert.ok(await read("p.sornCall.reply&&!p.sornCall.done"));
   await checkpoint('bunk');await click('residentleave');
  }
  if(await read("p.system==='Kepler'"))await go('Galileo','hole');
  if(!await read("p.port==='Padua Base'"))await go('Padua Base');
  await select('edda');await play.shot('answer');
- await code('back');await resume();
+ await tap('deliverReply');await resume();
  assert.ok(await read("p.sornCall.done&&!knockLog()&&!p.mission&&p.swimSchool.crossed"));
  await checkpoint('sibling');play.assertNoErrors();
 }

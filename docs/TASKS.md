@@ -269,7 +269,7 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Beckford to Greyhaven
 
-- [x] Follow the forwarding list to a paid mail delivery, a four-card address puzzle, a phone call or an optional reply, and a lasting notebook entry.
+- [x] Follow the forwarding list to a paid mail delivery, a handoff of four sealed cards, a phone call or an optional reply, and a lasting notebook entry.
 - [ ] Review [Four birthdays](http://127.0.0.1:8942/review/#four-birthdays) for clarity, the clerk’s hints and the timing of the invitation from Kade. Check scrolling on a physical phone.
 - [x] Put three working delay clocks at Greyhaven Dispatch. Give the personal sheet back to Els, optionally file the time with the harbour office and preserve either choice in play. Follow both pilots to the sorting office and check for Els’s reply.
 - [ ] Review [the three clocks](http://127.0.0.1:8942/review/#three-seconds), the hand positions on a narrow display and the separate outcomes on the same pilot. Check the readability of the private sheet and harbour correction.

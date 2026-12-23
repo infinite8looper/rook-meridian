@@ -2,6 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+for(const [question,call,reply] of [['home','lsl','sls'],['awake','ssl','lss']]){
+ test('Rook can deliver both halves of '+question+' after a partial or missed rhythm',()=>{
+  const storage=new Map(),r=setup(storage);
+  r(`meet('edda');tap('${question}');stopAt('cedar');meet('uli');tap('out0s');save()`);
+  const back=setup(storage,true);
+  back(`const heard=[];AudioDeck.cue=(id,pan,d)=>{if(id==='pipe-knock')heard.push(d.pattern)};
+   const unchanged=JSON.stringify([p.cargo,p.credits,p.mission]);
+   const before=text();tap('deliverReply');tap('deliverCall');tap('deliverCall')`);
+  assert.ok(back("before.includes('sorn:deliverCall')&&p.sornCall.reply&&!p.sornCall.done&&!p.sornCall.taps"));
+  back(`stopAt('sable');meet('edda');p.sornCall.miss=true;
+   const returning=text();tap('deliverCall');tap('deliverReply');tap('deliverReply')`);
+  assert.ok(back("returning.includes('sorn:deliverReply')&&p.sornCall.done&&!p.sornCall.miss&&!knockLog()"));
+  assert.ok(back("unchanged===JSON.stringify([p.cargo,p.credits,p.mission])"));
+  assert.deepEqual(Array.from(back('heard')),[call,reply]);
+ });
+}
+
 function setup(storage=new Map(),resume=false){
  const {run}=game({storage});
  run(`mountViewer=()=>{};renderPortVista=()=>{};

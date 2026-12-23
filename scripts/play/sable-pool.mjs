@@ -51,6 +51,7 @@ export default async function pool(play){
  assert.notDeepEqual(wave,pool);
  await play.shot('reflections');
  assert.equal(await checkFloat(0),0);
+ await play.clickSelector('.manual-reel summary');
  await click('swim:0/-1');await lights(3);assert.equal(await checkFloat(0),0);
  await play.shot('retry');
  await click('swim:0/1');await lights(2);

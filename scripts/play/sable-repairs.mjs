@@ -108,6 +108,7 @@ export default async function repairs(play){
   await play.shot('fitting-serviced');
  }
  await click('dock:bar');await play.shot('lesson');
+ await play.clickSelector('.manual-reel summary');
  await click('swim:0/0');await play.shot('retry');
  await click('swim:0/1');await play.shot('float');
  assert.equal(await read('p.swimSchool.stroke'),1);

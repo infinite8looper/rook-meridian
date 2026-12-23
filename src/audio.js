@@ -225,7 +225,7 @@
     stopGlasses();
     if(conversationToken===speechToken)stopVoice();
   }
-  function playConversation(speaker,lines) {
+  function playConversation(speaker,lines,delayMs=0) {
     stopConversation();
     // Someone else at the table can answer without borrowing the current
     // speaker's voice. Preserve the same stop token across the exchange.
@@ -236,7 +236,17 @@
       if(index>=takes.length)return;
       const take=takes[index++];speak(take.line,take.speaker,0,advance);
     }
-    advance();
+    // Give the three pipe strokes time to ring. Leaving the room,
+    // Stop and Replay must also cancel an answer that has not begun.
+    if(delayMs>0&&takes.length&&voiceOn&&unlocked&&!filmMix){
+      stopVoice();
+      const token=conversationToken=speechToken;
+      setTimeout(()=>{
+        if(conversationToken!==token||speechToken!==token)return;
+        conversationToken=null;
+        if(!document.hidden)advance();
+      },delayMs);
+    }else advance();
   }
   function speak(line,speaker='',offset=0,afterRecording) {
     if(!voiceOn||!unlocked||!line||filmMix)return;
@@ -1353,11 +1363,15 @@
       }
       case 'pipe-knock':{
         // One spoon on steel. The short stroke damps the pipe with a thumb.
-        const ring=detail.kind==='long'?.49:.105;
-        n(0,'bandpass',4800,1460,.024,.12,1.5,.001);
-        t(0,'sine',486,482,ring,.098,.001);
-        t(0,'sine',1312,1310,ring*.68,.042,.002);
-        t(0,'sine',2530,2526,ring*.26,.021,.001);
+        let beat=0;
+        for(const stroke of detail.pattern||(detail.kind==='long'?'l':'s')){
+          const ring=stroke==='l'?.49:.105;
+          n(beat,'bandpass',4800,1460,.024,.12,1.5,.001);
+          t(beat,'sine',486,482,ring,.098,.001);
+          t(beat,'sine',1312,1310,ring*.68,.042,.002);
+          t(beat,'sine',2530,2526,ring*.26,.021,.001);
+          beat+=stroke==='l'?.6:.32;
+        }
         break;
       }
       case 'lamp-switch':
