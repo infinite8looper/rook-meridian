@@ -79,7 +79,7 @@ const filmTrafficDebris=[
  [60,[-1182.838,-51.69141,-505.4896],0],
  [60,[-689.354,-86.95801,-274.3325],-4.361622],
  [60,[-592.4794,-172.688,92.80133],0],
- [60,[-665.1832,-86.95801,399.4168],1.064754],
+ [60,[-665.1832,-82.95801,399.4168],1.064754],
  [60,[-1453.235,-86.95801,-417.8075],-0.154048],
  [60,[-286.0053,13.73145,-4.766417],-3.418375],
  [60,[-1097.542,18.7373,-220.6626],-4.425085],
@@ -100,7 +100,7 @@ const filmTrafficDebris=[
  [60,[-953.3887,-123.5757,1320.344],0],
  [60,[-1703.781,-322.7212,237.114],-1.69621],
  [60,[-513.3351,-110.3472,-78.30107],0],
- [60,[-740.3073,-126.042,286.1669],0],
+ [60,[-740.3073,-114.042,294.1669],0],
  [60,[-996.4505,-31.28516,64.87365],0],
  [60,[-916.1568,-141.6494,-13.48874],0],
  [60,[-993.4313,-144.4141,-159.7614],0.946912],
@@ -273,14 +273,31 @@ function drawSphereTrafficExhaust(r,pose,time){
   if(V.dot(V.sub(r.cam.eye,vent),aft)>-radius)r.glow(vent,'#a39aff',radius*pulse*envelope*(big?5:3));
  }
 }
-function drawSphereFilmTraffic(r,time,s){
+// Preserve each cut's layout. Fragments tumble about their own fixed axis,
+// so jumping to an arbitrary frame gives the identical orientation.
+const mantleTurns=filmTrafficDebris.map(([size,,yaw],slot)=>{
+ const rng=seeded('Choir drift/'+slot);
+ const pitch=(rng()-.5)*1.66,roll=(rng()-.5)*1.85;
+ // Match the split foreground slab and the lower outcrop at 62.85 s.
+ const base=slot===37?V.basis(yaw,-.04,.28):V.basis(yaw,pitch,slot===15?.17:roll);
+ const axis=V.unit([rng()-.5,rng()-.5,rng()-.5]);
+ const speed=(rng()>.5?1:-1)*(.012+.029*rng())*Math.sqrt(60/size);
+ return {base,axis,speed};
+});
+function sphereDebrisPose(slot,time){
  const marker=filmTrafficDebrisAnchors[time<36.812?0:time<79.166?1:2];
- for(const [slot,[size,offset,yaw]] of filmTrafficDebris.entries()){
-  const pos=mountToWorld(offset,marker.pos,marker.axes,1);
-  if(!sphereTrafficInView(r,pos,size))continue;
-  const c=Math.cos(yaw),sn=Math.sin(yaw);
-  const axes=[[c,0,sn],[0,1,0],[-sn,0,c]].map(row=>worldWeaponAxis(row,marker.axes));
-  drawSphereTrafficMesh(r,size,pos,axes,slot);
+ const {axis,speed,base}=mantleTurns[slot];
+ const a=(time-62.85)*speed,c=Math.cos(a),s=Math.sin(a);
+ const basis=base.map(v=>{
+  const turn=V.add(V.mul(v,c),V.mul(V.cross(axis,v),s));
+  return worldWeaponAxis(V.add(turn,V.mul(axis,V.dot(v,axis)*(1-c))),marker.axes);
+ });
+ return {pos:mountToWorld(filmTrafficDebris[slot][1],marker.pos,marker.axes,1),basis};
+}
+function drawSphereFilmTraffic(r,time,s){
+ for(const [slot,[size]] of filmTrafficDebris.entries()){
+  const {pos,basis}=sphereDebrisPose(slot,time);
+  if(sphereTrafficInView(r,pos,size))drawSphereTrafficMesh(r,size,pos,basis,slot);
  }
  const frames=new Map(),poses=new Map();
  for(const key of Object.keys(filmTrafficTracks)){

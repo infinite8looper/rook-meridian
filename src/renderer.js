@@ -637,6 +637,18 @@ class SpaceRenderer{
    for(int i=0;i<${maxSystemLightRays};i++){if(i>=starCount)break;diffuse+=starRGB[i]*max(0.,dot(n,starRay[i]));}
    return diffuse;
   }
+  // Sample a continuous solid so the cut face and the bed share the same
+  // mineral deposits. Interpolate adjacent lattice planes in one vector.
+  float mantleNoise(vec3 p){
+   vec3 i=floor(p),f=fract(p);
+   f=f*f*(3.-2.*f);
+   vec4 corner=dot(i,vec3(1.,37.,137.))+vec4(0.,1.,37.,38.);
+   vec4 a=fract(corner*.1031),b=fract((corner+137.)*.1031);
+   a*=a+33.33;b*=b+33.33;
+   vec4 h=mix(fract(a*(a+a)),fract(b*(b+b)),f.z);
+   vec2 v=mix(h.xz,h.yw,f.x);
+   return mix(v.x,v.y,f.y);
+  }
   float caseGrain(vec2 p){
    vec2 f=fract(p),i=floor(p);
    f=f*f*(3.-2.*f);
@@ -2874,6 +2886,38 @@ class SpaceRenderer{
      rough=mix(.45,.25,grade*.68+.32*fleck);
      caseMetal=.32+.20*grade;
     }
+    if(surveySurface==16.&&mode==3){
+     // Anchor veins, pockets and grain to the scaled stone in all three
+     // dimensions. A seam must follow the face round a broken corner.
+     vec3 p=loc*scale/max(max(scale.x,scale.y),scale.z);
+     vec3 face=normalize(localN/scale);
+     vec3 plates=detail(p*.85+.13*fault.zxy,face);
+     vec3 grit=detail(p*4.9+.02*plates,face);
+     vec3 sand=detail(p*14.7,face);
+     float u=dot(p,vec3(.55,0.,.84));
+     float v=dot(p,vec3(.84,0.,-.55));
+     vec3 seamPoint=p+fault.xyz*2.4;
+     float escarpment=mantleNoise(seamPoint*9.);
+     float ash=mantleNoise(seamPoint*24.+plates.r*1.5);
+     float chips=mantleNoise(seamPoint*76.+ash);
+     float grains=mantleNoise(seamPoint*189.+chips);
+     float fold=p.y+.079*sin(10.4*u+v*3.)+.022*plates.r+.008*ash;
+     float bed=cos(272.*fold+2.*chips);
+     float shale=1.-smoothstep(.021,.079,abs(fold+.04));
+     float band=abs(p.y+(.24+.65*fault.x)*u+.15*fault.z-.019+.051*(ash-.5)+.025*(plates.r-.4)+.014*(chips-.5));
+     float seam=(1.-smoothstep(.007,.019,band))*smoothstep(-.24,.35,fault.x-.36*fault.z);
+     float aggregate=.40*grit.r+.31*sand.r+.14*chips+.15*grains;
+     float rust=smoothstep(.57,.84,.65*escarpment+.35*ash+.78*(plates.r-.44)+.21*(chips-.5));
+     float ledge=smoothstep(.08,.61,aggregate+.29*(ash-.5)+.24*(escarpment-.5));
+     vec3 mineral=mix(vec3(.044,.052,.068),vec3(.149,.071,.036),rust);
+     mineral=mix(mineral,vec3(.39,.34,.25),seam*(.56+.44*grains));
+     mineral+=shale*(.7+.66*bed)*vec3(.098,.076,.055);
+     albedo=mineral*(.25+1.5*mat.g)*(.23+1.56*aggregate)*(.15+.85*ledge);
+     vec3 crests=vec3(grit.r-sand.b,.13*shale*bed+grains-.5,chips-.5);
+     n2=normalize(n2+orient*crests*.61);
+     rough=.89-.52*aggregate;
+     ao*=.26+.74*ledge;
+    }
     if(surveySurface==2.&&mode==3&&hasTex>0.){
      // A cut exposes short, tilted shale beds. Chips perturb both their
      // colour and the direction of the specular response on fractured lips.
@@ -2986,6 +3030,13 @@ class SpaceRenderer{
      vec3 coat=albedo*ao*(reflection*wrap+lilac*.068);
      vec3 rail=(lamp*(.21+back*.66)+lilac)*(.13*horizon+edge*1.64);
      float gleam=pow(max(0.,dot(n2,normalize(view+vec3(-.65,.3,.27)))),16.);
+     if(surveySurface==16.){
+      // The rock faces have a diffuse return. Only chipped edges catch
+      // the bright rim. Don't wash the shadowed side in the sky reflection.
+      rail*=.24;
+      float slope=max(0.,dot(n2,normalize(light+vec3(.0,.52,.0))));
+      linear=linear*.49+albedo*(vec3(.15,.19,.28)+vec3(3.9,2.63,1.54)*pow(slope,3.5));
+     }
      linear*=mix(.52,1.,stone);
      if(mode==7&&shellSignal.w>2.5)rail*=.25;
      linear+=coat*(1.-stone*.52)+rail*(.42+ao*.58)+(.004+.075*albedo)*gleam*(.86+bleed);
@@ -4300,7 +4351,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.badlandsWorks?15:obj.m.badlandsStone?14:obj.m.amberWorks?13:obj.m.amberStone?12:obj.m.spireStone?11:obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
+  const surveySurface=obj.m.choirMantle?16:obj.m.badlandsWorks?15:obj.m.badlandsStone?14:obj.m.amberWorks?13:obj.m.amberStone?12:obj.m.spireStone?11:obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }

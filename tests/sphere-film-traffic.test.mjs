@@ -74,6 +74,32 @@ test('the mantle cluster keeps distinct fault profiles inside the same shot boun
  })`));
 });
 
+test('Kade and Otto clear the tumbling fragments at the closest passes',()=>{
+ const {run}=game({startFree:false});
+ run(`function clearance(role,slot,t){
+  const model=Models.shipIndex(sortieOfficers.find(row=>row[0]===role)[3]);
+  const hull=sphereFilmHullPose(model,role==='otto'?'Valkyrie':'Anubis',sphereFilmShipPose(role,t),pilotHullScale);
+  const rock=sphereDebrisPose(slot,t),fit=sphereTrafficMeshFit(filmTrafficDebris[slot][0],slot);
+  const center=mountToWorld(fit.offset,rock.pos,rock.basis,1);
+  // A positive gap on one axis proves the complete meshes are disjoint.
+  // Kade passes underneath. Otto clears the flank along the line of centers.
+  const axis=role==='kade'?[0,1,0]:V.unit(V.sub(center,hull.pos));
+  function reach(points,basis,scale,sign){
+   const [x,y,z]=basis.map((v,i)=>sign*scale[i]*V.dot(axis,v));
+   let far=-Infinity;
+   for(let i=0;i<points.length;i+=3)far=Math.max(far,x*points[i]+y*points[i+1]+z*points[i+2]);
+   return far;
+  }
+  return V.dot(axis,V.sub(center,hull.pos))-reach(shipMesh(model).p,hull.basis,Array(3).fill(hull.scale),1)
+   -reach(fit.build().p,rock.basis,fit.scale,-1);
+ }`);
+ for(const [role,slot,t] of [['otto',15,6.275],['kade',16,36.812],['kade',37,61.72],
+  ['kade',37,61.891],['otto',37,80.69],['otto',37,80.883]]){
+  const gap=run(`clearance('${role}',${slot},${t})`);
+  assert.ok(gap>1,`${role} vs fragment ${slot} at ${t}s has only ${gap} m of clearance`);
+ }
+});
+
 test('the Hearth trolley carries a separate blanket mesh without enabling the fault shader',()=>{
  const {run}=game({startFree:false});
  assert.ok(run(`(()=>{
@@ -190,4 +216,32 @@ test('the capital has complete plates with unit normals facing out of each facet
  };`);
  assert.ok(run('valid()'));
  assert.ok(run('body===fit.build()&&body.e.some(e=>e>1)&&body.materialScale<.02'));
+});
+
+test('mantle stones tumble rigidly on the film clock and have closed, outward facets',()=>{
+ const {run}=game({startFree:false});
+ const seek=t=>run(`filmTrafficDebris.map((_,i)=>sphereDebrisPose(i,${t}))`);
+ const first=seek(62.85),later=seek(66);
+ assert.deepEqual(first,seek(62.85));
+ first.forEach(({pos,basis},i)=>{
+  assert.deepEqual(pos,later[i].pos);
+  assert.notDeepEqual(basis,later[i].basis);
+  basis.forEach((u,j)=>basis.forEach((v,k)=>assert.ok(Math.abs(dot(u,v)-(j===k?1:0))<5e-6)));
+ });
+ for(const close of [false,true]){
+  const {p,n}=run(`Landmarks.mantleFragment(37,${close})`),edges=new Set();
+  assert.equal(p.length,9*(close?2048:512));
+  for(let i=0;i<p.length;i+=9){
+   for(let j=0;j<3;j++){
+    const start=i+3*j,end=i+3*((j+1)%3);
+    const a=p.slice(start,start+3),b=p.slice(end,end+3);
+    assert.ok(Math.hypot(...a)<1&&dot(a,n.slice(start,start+3))>0);
+    if(!edges.delete(b+'|'+a)){
+     assert.ok(!edges.has(a+'|'+b));
+     edges.add(a+'|'+b);
+    }
+   }
+  }
+  assert.equal(edges.size,0);
+ }
 });

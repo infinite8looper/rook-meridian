@@ -97,19 +97,68 @@ test('the discharge releases the cell and retracts rigid pins into fixed sleeves
     const calls={};
     drawSphereFilmCell({mesh(key,make,at,scale){
      calls[key]=[...localWeaponAxis(V.sub(at,pose.pos),pose.basis),scale];
-    },glow(){}},model,pose,t);
+    },glow(){},beam(){}},model,pose,t);
     const base=calls['choir-cell-base-'+model],pins=calls['choir-cell-cradle-'+model];
-    return {cell:!!calls['choir-cell'],base,pins};
+    return {cell:calls['choir-cell'],base,pins};
    }
-   return {scale:pose.scale,stroke:fit.stroke*pose.scale,frames:[29.09,29.353,29.7,29.353].map(sample)};
+   return {scale:pose.scale,stroke:fit.stroke*pose.scale,frames:[29.09,29.353,29.7,29.353,30.716].map(sample)};
   })()`);
-  const [before,half,after,again]=result.frames;
-  assert.ok(before.cell&&!half.cell&&!after.cell&&result.stroke>0);
+  const [before,half,after,again,impact]=result.frames;
+  assert.ok(before.cell&&half.cell&&after.cell&&!impact.cell&&result.stroke>0);
+  assert.ok(half.cell[1]<before.cell[1]&&after.cell[2]>half.cell[2]);
+  close(half.cell[3],before.cell[3]);close(after.cell[3],before.cell[3]);
   assert.deepEqual(again,half);
   for(const frame of result.frames){
    assert.deepEqual(Array.from(frame.base),[0,0,0,result.scale]);
    close(frame.pins[0],0);close(frame.pins[2],0);close(frame.pins[3],result.scale);
   }
   close(before.pins[1],0);close(half.pins[1],result.stroke*.5);close(after.pins[1],result.stroke);
+ }
+});
+
+test('every pilot hull releases the rigid cell clear of its keel into the visible receiver',()=>{
+ const {run}=game({startFree:false});
+ const rows=run(`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,folioMounted:true,
+  mission:{source:'story',index:12,step:7,n:0,system:'Omicron Major',evacRevision:1,sphereRevision:1,insideWall:true,sphereWing:{}}});
+  spawnLocal();enterFlight();
+  const city=world.find(e=>e.spherePart==='sphereCity'),hub=sphereGeometry(city),axes=spherePartBasis(city);
+  const receiver=sphereCellReceiver(),source=sphereFilmShipPose('rook',sphereCellRelease);
+  U.ships.filter((h,i,list)=>list.findIndex(e=>e.model===h.model)===i).map(h=>{
+   const mesh=shipMesh(h.model),fit=sphereFilmCellCradle(mesh);
+   const f=sphereFilmHullPose(h.model,h.registry,source,pilotHullScale);
+   const point=sphereCellPath(fit,f,receiver),size=fit.ratio*f.scale;
+   let a=point(0);
+   const offset=dist(a,mountToWorld(fit.center,f.pos,f.basis,f.scale));
+   for(let i=1;i<=80;i++){
+    const b=point(i/80);
+    if(sweepHullMesh(fit.cell,a,b,f.basis,size,mesh,f.pos,f.basis,f.scale,true))return [h.model,'hull',i];
+    if(sweepHullMesh(fit.cell,a,b,f.basis,size,hub,city.pos,axes,city.scale,true))return [h.model,'city',i];
+    a=b;
+   }
+   const hit=sweepHullMesh(fit.cell,a,V.add(a,[0,.01,0]),f.basis,size,hub,city.pos,axes,city.scale,true);
+   return [h.model,!!hit,offset];
+  })`);
+ for(const row of rows)assert.ok(row[1]===true&&row[2]<1e-6,JSON.stringify(row));
+});
+
+test('Continue restores the detached cell, wake and impact without drawing a second cell',()=>{
+ const {run}=game({startFree:false,storage:new Map()});
+ run(`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,folioMounted:true,
+  mission:{source:'story',index:12,step:7,n:0,system:'Omicron Major',evacRevision:1,sphereRevision:1,insideWall:true,sphereWing:{}}});
+  spawnLocal();enterFlight();beginSphereFilm(expeditionState());
+  const frame=()=>{
+   const time=activeSphereFilm().age,h=ship(),pose=sphereFilmHullPose(h.model,h.registry,sphereFilmShipPose('rook',time),pilotHullScale);
+   const beams=[],glows=[],fields=[],cells=[];
+   drawSphereFilmCell({cam:sphereFilmCamera(time),mesh(key,make,...args){if(key==='choir-cell')cells.push(args)},
+    beam(...args){beams.push(args)},field(f){fields.push(f)},glow(...args){glows.push(args)}},h.model,pose,time);
+   return {beams,glows,fields,cells};
+  };`);
+ for(const time of [29.685,30.97]){
+  run('updateFlight('+time+'-activeSphereFilm().age);save()');
+  const display=run('frame()');
+  assert.equal(display.cells.length,time<30.716?1:0);
+  assert.equal(display.fields.length,time<30.716?0:1);
+  assert.ok(display.beams.length>12&&display.glows.length>8);
+  assert.deepEqual(run("startPilot('classic');frame()"),display);
  }
 });

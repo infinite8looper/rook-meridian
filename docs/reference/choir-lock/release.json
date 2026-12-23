@@ -1,0 +1,91 @@
+{
+  "source": "833eae6a",
+  "pilot": "sphere300/print/film-shot-260.json",
+  "inputs": [
+    "scope303/shots/at260-3.105.jpg",
+    "scope303/shots/at260-3.083.jpg",
+    "scope303/shots/at260-4.734.jpg"
+  ],
+  "camera": [
+    {
+      "time": 29.105,
+      "eye": [
+        -13159.951238001944,
+        -5140.150070095779,
+        8864.697245774454
+      ],
+      "basis": [
+        [
+          -0.9855911273680673,
+          0.16913474228959768,
+          0.0018890748987508612
+        ],
+        [
+          0.16763892691663607,
+          0.9782399864040852,
+          -0.12224450573491666
+        ],
+        [
+          0.02252376157706472,
+          0.12016641773293696,
+          0.9924982177382751
+        ]
+      ],
+      "fov": 0.4469380351966635
+    },
+    {
+      "time": 29.083,
+      "eye": [
+        -13159.952591709987,
+        -5140.152333666785,
+        8864.689860285687
+      ],
+      "basis": [
+        [
+          -0.9855916081535498,
+          0.16913127130921782,
+          0.0019480766479222228
+        ],
+        [
+          0.16762787885530953,
+          0.9782390624288649,
+          -0.12226704776334829
+        ],
+        [
+          0.02258486590104296,
+          0.12017882427292664,
+          0.9924953269555519
+        ]
+      ],
+      "fov": 0.4469380351966635
+    },
+    {
+      "time": 30.734,
+      "eye": [
+        -13144.590912960324,
+        -5155.846174797611,
+        8856.677081445046
+      ],
+      "basis": [
+        [
+          -0.9214590657038064,
+          0.10932523945860305,
+          -0.37277497535320825
+        ],
+        [
+          0.23929831522651424,
+          0.9156520911812461,
+          -0.3229822971080036
+        ],
+        [
+          -0.3060220687499804,
+          0.38681938929263876,
+          0.8698972660637865
+        ]
+      ],
+      "fov": 0.43065133043576265
+    }
+  ],
+  "prompt": "A single 16:9 cinematic CGI keyframe concept for a 3D spaceflight game, original Rook Meridian. Use reference one exactly for camera angle, composition, color, distance, background and ship. Reference two shows the instant just before release, with the glowing lavender cell visible hanging from the fighter belly. Reference three is later and shows the destination. Depict one intermediate frame in the first image's camera, where the energy cell is just clear of the cradle on the underside of the ship, moving FORWARD to the upper right BELOW the aircraft, a little ahead of the wingtip. It is still a small bright faceted near-spherical metal crystal the exact size and shape as in reference two, just below right of the aircraft. It is shedding a narrow luminous, tapering trail and a few pale lilac sparks stretching back toward the empty cradle. There is no beam out of the nose or cannons. It should read as ejecting from the belly, then accelerating forward through the rim of the violet sphere. Do not change the overall framing or add characters or other ships. Match the fighter’s two circular hot engines, rear view, dark weathered graphite hull, elegant violet energy bubble, metallic kilometer-scale surroundings, dark distant ornate wall and subtle textures. Crisp and realistic. No HUD, text, diagrams or captions.",
+  "usage": "Fit the cell center at 29.685 seconds to (0.53, 0.76) in normalized screen space. Use the real keel and first surface contact as endpoints. Reference only. No plate is composited into the game."
+}

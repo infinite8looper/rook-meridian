@@ -1,0 +1,91 @@
+{
+  "source": "eb623ffb",
+  "pilot": "sphere300/print/film-shot-613.json",
+  "inputs": [
+    "reentry301/nine/at613-1.55.jpg",
+    "reentry301/nine/at573-1.55.jpg",
+    "reentry301/nine/at792-0.24.jpg"
+  ],
+  "camera": [
+    {
+      "time": 62.85,
+      "eye": [
+        -13114.455606909463,
+        -5150.434241438057,
+        8506.018612371256
+      ],
+      "basis": [
+        [
+          -0.9403391436218866,
+          0.019014882771145537,
+          0.33970682831767746
+        ],
+        [
+          0.030417265645942052,
+          0.999137380420138,
+          0.0282716288495825
+        ],
+        [
+          0.3388762088478337,
+          -0.03691787209989147,
+          0.9401063694053642
+        ]
+      ],
+      "fov": 0.40388519603427403
+    },
+    {
+      "time": 58.85,
+      "eye": [
+        -13282.104043294901,
+        -5095.308832794303,
+        8883.556708422106
+      ],
+      "basis": [
+        [
+          -0.30024647946641503,
+          0.10843914570180911,
+          0.9476776895376854
+        ],
+        [
+          0.2740163948515505,
+          0.9614451567790891,
+          -0.023199695226269204
+        ],
+        [
+          0.9136558799244839,
+          -0.2527135971519824,
+          0.3183846272889488
+        ]
+      ],
+      "fov": 0.40388519603427403
+    },
+    {
+      "time": 79.44,
+      "eye": [
+        -12930.267350868251,
+        -5127.027561107103,
+        8369.921052398366
+      ],
+      "basis": [
+        [
+          -0.9234041470841897,
+          -0.0033268043813356627,
+          -0.3838153297340574
+        ],
+        [
+          -0.09815426379636681,
+          0.9687603501862655,
+          0.22774800718650556
+        ],
+        [
+          -0.3710674001718739,
+          -0.24797644299326627,
+          0.8948838649275739
+        ]
+      ],
+      "fov": 0.5130387936763567
+    }
+  ],
+  "prompt": "Use case: sketch-to-render. One 16:9 widescreen ultra detailed cinematic still concept for an original spaceflight video game, Rook Meridian. The FIRST uploaded image is our real-time engine frame at 62.85 seconds. The second and third images show the preceding and following camera positions for context only. Lock the first shot's exact camera, overall field of view, distant black megastructure and small metallic ships, right down to their current size and position. Redesign only the drifting natural rock fragments. Retain their center positions and approximate spans, ensure the silhouette does not cover any part of a ship. In the first frame the stones currently look like flat horizontal pancakes, and we need to replace them with highly varied individual deeply weathered angular, asymmetric, contorted chunks of basalt, tumbled in different orientations. The big foreground piece should be a violently chipped charcoal and rusty iron escarpment, with a split, slanted pale mineral vein, winding thin stratified bands, jutting crags, broken-off steep fracture planes, triangular pits, nodules of glinting metal, granular realistic surface. Give others individual silhouettes and related geological finishes, some long shards, some squat blocks, some eroded egg-shaped meteorites and some twisted wedge shaped pieces. Dim earth tones and hard warm sunlight grazing the rock ridges from the upper left, crisp cool shadow planes. Only a few sharp chips floating close to fracture sites, no flames, no smoke, no typography, no HUD, no diagrams, no framing or inserts. Keep the original calm mood and spaceship-first composition of the first image. Aim for beautiful, grounded, photographic space opera realism.",
+  "usage": "Fit cleavage, mineral beds and motion. The ship clearance sweep takes priority over matching screen positions where they conflict. Reference only. No plate is composited into the game."
+}
