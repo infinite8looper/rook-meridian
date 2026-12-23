@@ -151,12 +151,24 @@ test('Alpha flies a separate escort slot until the guard forms at the gate',()=>
  assert.ok(run("state().phase==='guard'&&!flight.auto&&!flight.cruise&&!flight.throttle"));
 });
 
-test('the reader enlarges the star field only when the touch targets need room',()=>{
+test('the reader keeps all four people in frame while separating the three 44px taps',()=>{
  const run=wagerVisit();
- for(const [w,h] of [[303,320],[475,390],[568,320],[1024,410],[1440,650],[2560,1210]]){
-  const size=run('folioScale('+w+','+h+',true)');
-  assert.ok(run('folioScale('+w+','+h+',false)')===Math.min(w/800,h/450));
-  assert.ok(run(`folioMarks.every(([,x,y],i)=>Math.abs(x-400)*${size}+22<=${w/2}&&Math.abs(y-225)*${size}+22<=${h/2}&&
-   folioMarks.slice(i+1).every(([,u,v])=>Math.max(Math.abs(u-x),Math.abs(v-y))*${size}>=44))`));
+ for(const [w,h] of [[303,320],[374,375],[475,390],[568,320],[1024,410],[1440,650],[2560,1210]]){
+  const size=run('folioScale('+w+','+h+')');
+  assert.equal(size,Math.min(w/800,h/450));
+  assert.ok(run(`(()=>{
+   const scale=${size},offsets=folioTargets(scale);
+   const taps=folioMarks.map(([,x,y],i)=>[(x-400)*scale+offsets[i][0],(y-225)*scale+offsets[i][1]]);
+   return taps.every(([x,y],i)=>Math.abs(x)+22<=${w/2}&&Math.abs(y)+22<=${h/2}&&
+    offsets[i].every(delta=>Math.abs(delta)<=11)&&
+    taps.slice(i+1).every(([u,v])=>Math.max(Math.abs(u-x),Math.abs(v-y))>=44));
+  })()`));
  }
+});
+
+test('Continue announces the landing order after the defence, keeping the radio free',()=>{
+ const run=flightVisit(1,'orbitChart');
+ run("state().phase='berth';const notices=[];notify=text=>notices.push(text);resume()");
+ assert.match(run("notices.at(-1)"),/Flight log restored · Break off. Dock at Juniper Beacon for Senet/);
+ assert.ok(run("!radio?.line?.startsWith('Flight log restored')"));
 });

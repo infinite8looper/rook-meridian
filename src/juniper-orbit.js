@@ -164,6 +164,29 @@ function updateRidgeDefense(s,dt){
 }
 
 function choirBatteryDark(e,i){return e.expeditionRole==='flagship'&&e.evacHeavy&&i===0&&e.health<=e.maxHealth*.5}
+// A radial silhouette joins distant blades across empty space. Instead
+// intersect each continuous pressure skin with the moving reveal plane.
+// Each segment stays inside a single section of one blade or the keel.
+function choirCutSections(hull,cut,segment){
+ for(const rings of hull.choirSections){
+  for(let i=1;i<rings.length;i++){
+   const a=rings[i-1],b=rings[i];
+   for(let j=0;j<a.length;j++){
+    const k=(j+1)%a.length;
+    let first;
+    const edge=(u,v)=>{
+     if((u[2]<cut)===(v[2]<cut))return;
+     const point=V.mix(u,v,(cut-u[2])/(v[2]-u[2]));
+     if(first){
+      if(dist(first,point)>.0001)segment(first,point,i,j);
+      first=null;
+     }else first=point;
+    };
+    edge(a[j],a[k]);edge(a[k],b[k]);edge(b[k],b[j]);edge(b[j],a[j]);
+   }
+  }
+ }
+}
 function drawChoirLaunchVessel(e,r,b,t){
  if(e.cloak>=1)return;
  const hull=vesselHullMesh(e),axis=b[2],scale=e.scale;
@@ -174,7 +197,14 @@ function drawChoirLaunchVessel(e,r,b,t){
  }
  r.mesh(e.gunboat?'choir-gunboat':'choir-launch-vessel',hull,e.pos,scale,b,7,'#ffffff','art/material-choir.webp',0,plane?.cut);
  drawDefenseBattery(e,r,t,plane);
- if(plane)drawCloakBand(e,r,b,hull,plane.cut,e.cloak,'#987dd5','#d7f5fa');
+ if(plane&&hull.choirSections){
+  const strength=Math.sin(Math.PI*e.cloak);
+  choirCutSections(hull,plane.cut,(a,z,i,j)=>{
+   const p=mountToWorld(a,e.pos,b,scale),q=mountToWorld(z,e.pos,b,scale);
+   r.beam(p,q,j%3?'#9d8aeb':'#dbfaff',scale*(.005+.008*strength));
+   if(j%4===0)r.glow(p,'#9c94ef',scale*(.034+.094*strength));
+  });
+ }else if(plane)drawCloakBand(e,r,b,hull,plane.cut,e.cloak,'#987dd5','#d7f5fa');
  const fraction=e.health/e.maxHealth;
  for(const side of [-1,1])for(let i=0;i<6;i++){
   const z=-1.52+i*.36;

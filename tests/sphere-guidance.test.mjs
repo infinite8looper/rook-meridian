@@ -132,3 +132,12 @@ test('the city field screens far-side shots until the pilot opens a clear line',
  assert.ok(run("!maskedByCityField(far)"));
  assert.doesNotMatch(run("sensorReadout()"),/Behind city shield/);
 });
+
+test('Continue gives the current outside and inside orders without a second radio call',()=>{
+ for(const inside of [false,true]){
+  const run=sphereVisit(inside);
+  run('const notices=[];notify=text=>notices.push(text);resume()');
+  assert.equal(run('notices.at(-1)'),run("'Flight log restored · '+sphereOrders()[0]"));
+  assert.ok(run("!radio?.line?.startsWith('Flight log restored')"));
+ }
+});

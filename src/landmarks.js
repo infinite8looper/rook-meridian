@@ -5323,14 +5323,10 @@
   function choirLimb(m,nodes,col,sides=18){
     const rings=[],normals=[];
     for(let step=0;step<=(nodes.length-1)*5;step++){
-      const i=Math.min(nodes.length-2,Math.floor(step/5)),t=step/5-i;
-      const A=nodes[Math.max(0,i-1)],B=nodes[i],C=nodes[i+1],D=nodes[Math.min(nodes.length-1,i+2)];
-      const row=B.map((v,k)=>.5*(2*v+(-A[k]+C[k])*t+(2*A[k]-5*v+4*C[k]-D[k])*t*t+(-A[k]+3*v-3*C[k]+D[k])*t*t*t));
-      const tangent=unit(B.slice(0,3).map((v,k)=>.5*((-A[k]+C[k])+2*(2*A[k]-5*v+4*C[k]-D[k])*t+3*(-A[k]+3*v-3*C[k]+D[k])*t*t)));
-      const lateral=unit(cross([0,1,0],tangent)),vertical=cross(tangent,lateral),ring=[],normal=[];
+      const {centre,lateral,vertical,w,h}=choirFrame(nodes,step/((nodes.length-1)*5)),ring=[],normal=[];
       for(let k=0;k<sides;k++){
-        const a=TAU*k/sides,w=Math.max(.003,row[3]),h=Math.max(.003,row[4]);
-        ring.push(add(row.slice(0,3),add(scale(lateral,w*Math.cos(a)),scale(vertical,h*Math.sin(a)))));
+        const a=TAU*k/sides;
+        ring.push(add(centre,add(scale(lateral,w*Math.cos(a)),scale(vertical,h*Math.sin(a)))));
         normal.push(unit(add(scale(lateral,Math.cos(a)/w),scale(vertical,Math.sin(a)/h))));
       }
       rings.push(ring);normals.push(normal);
@@ -5341,6 +5337,7 @@
       m.n.splice(m.n.length-18,18,...N[k],...N[j],...Q[j],...N[k],...Q[j],...Q[k]);
     }
     cap(m,rings[0],col,0,mean(rings[1]));cap(m,rings.at(-1),col,0,mean(rings.at(-2)));
+    return rings;
   }
   function choirGunboat(){
     const m=mesh(),metal='#6b8092',mantle='#597686',ridge='#93a4a9';
@@ -5360,26 +5357,135 @@
     }
     return m;
   }
-  // A transverse rib cage supports two long pairs of hollow, swept blades.
+  // The scythes and keel use the same Catmull-Rom spine for the pressure
+  // skin, armour and conduits. Evaluate in section coordinates so the
+  // spacing decreases with the taper and plates follow the bend at the tip.
+  function choirFrame(nodes,u){
+    const x=Math.max(0,Math.min(1,u))*(nodes.length-1),i=Math.min(nodes.length-2,Math.floor(x)),t=x-i;
+    const A=nodes[Math.max(0,i-1)],B=nodes[i],C=nodes[i+1],D=nodes[Math.min(nodes.length-1,i+2)];
+    const row=B.map((v,k)=>.5*(2*v+(-A[k]+C[k])*t+(2*A[k]-5*v+4*C[k]-D[k])*t*t+(-A[k]+3*v-3*C[k]+D[k])*t*t*t));
+    const tangent=unit(B.slice(0,3).map((v,k)=>.5*((-A[k]+C[k])+2*(2*A[k]-5*v+4*C[k]-D[k])*t+3*(-A[k]+3*v-3*C[k]+D[k])*t*t)));
+    const lateral=unit(cross([0,1,0],tangent)),vertical=cross(tangent,lateral);
+    return {centre:row.slice(0,3),lateral,vertical,w:Math.max(.003,row[3]),h:Math.max(.003,row[4])};
+  }
+  function choirMantle(m,nodes,kind,side=1,up=1){
+    const trunk=kind==='body',tip=kind==='horn',count=trunk?17:tip?9:19;
+    const core=nodes.map(([x,y,z,w,h])=>[x,y,z,w*.90,h*.88]);
+    const rings=choirLimb(m,core,'#1c2133',trunk?32:18);
+    m.choirSections.push(rings.map(row=>row.filter((_,i)=>i%2===0)));
+    const cache=new Map();
+    function frame(u){
+      const key=Math.round(u*10000);
+      if(!cache.has(key))cache.set(key,choirFrame(nodes,u));
+      return cache.get(key);
+    }
+    function sample(u,a,lift){
+      const f=frame(u);
+      const normal=add(scale(f.lateral,f.w*Math.sin(a)),scale(f.vertical,f.h*Math.cos(a)));
+      const n=unit(add(scale(f.lateral,Math.sin(a)/f.w),scale(f.vertical,Math.cos(a)/f.h)));
+      return {p:add(f.centre,scale(normal,lift)),centre:f.centre,n};
+    }
+    // Samples run across each plate. The low lip closes into the skin,
+    // a narrow gold bevel catches sunlight and the crown rises behind it.
+    const palette=['#79839d','#566884','#8e9bb3','#7586a2','#626b91','#94a5b6'];
+    const edges=['#323344','#c4ae86',null,null,'#474f64'];
+    function patch(rows,across,at,material){
+      let last;
+      for(let j=0;j<=rows;j++){
+        const row=Array.from({length:across+1},(_,k)=>at(j,k/across));
+        if(last)for(let k=0;k<across;k++){
+          const [c,e]=material(j-1,k);
+          const corners=[last[k],last[k+1],row[k+1],row[k]],start=m.n.length;
+          quad(m,...corners.map(v=>v.p),c,e,row[k].centre);
+          // Retain crisp bevels but let highlights travel across the plate.
+          if(across>1&&j>1&&j<rows)for(let off=start;off<m.n.length;off+=3){
+            const v=corners.find(v=>v.p[0]===m.p[off]&&v.p[1]===m.p[off+1]&&v.p[2]===m.p[off+2]);
+            const n=unit(add(m.n.slice(off,off+3),scale(v.n,3.3)));
+            m.n[off]=n[0];m.n[off+1]=n[1];m.n[off+2]=n[2];
+          }
+        }
+        last=row;
+      }
+    }
+    const span=.90/count;
+    for(const half of (trunk?[-1,1]:[side])){
+      const dorsal=up===1?0:Math.PI,dir=half*up;
+      for(let i=0;i<count;i++){
+        const z=.043+i*span,tone=palette[(i+kind.length)%palette.length];
+        const lip=[0,.07,.145,.52,.951,1.025],rise=[.855,1.027,1.075,1.054,1.01,.858];
+        patch(5,trunk?9:6,(j,v)=>{
+          const a=dorsal+dir*((trunk?.09:-.59)+v*(trunk?1.03:1.78));
+          const sweep=trunk?.66*Math.sin(v*Math.PI)-1.24*v:.80*Math.sin(v*Math.PI)-.61*v;
+          const z0=z+span*(lip[j]+sweep);
+          return sample(z0,a,rise[j]*(1-.075*v**4+.025*Math.sin(v*6.28)));
+        },(j,k)=>[edges[j]||shade(tone,(j===2?1.1:.91)-.045*k),j===1?.045:0]);
+      }
+      // Paired rails bound a recessed row of dark louvres. The lights are
+      // inset into the recess so they vanish as the hull rolls away.
+      const rail=(angle,radius,width,c,e,n)=>{
+        // Fold both edges into the pressure skin. A flat floating ribbon
+        // would show the nebula underneath in a grazing view.
+        patch(n,3,(j,v)=>sample(.04+.90*j/n,dorsal+dir*(angle+width*(v-.5)*3),
+          v===0||v===1?.852:radius),(j,k)=>k===1?[c,e]:['#303141',0]);
+      };
+      rail(trunk?.04:-.67,1.013,.032,'#c0ac8e',.04,36);
+      rail(1.13,.981,.062,'#c3ad88',.03,36);
+      rail(1.92,.963,.075,'#887767',0,36);
+      if(!trunk)rail(-.85,.967,.072,'#42b8cb',.68,52);
+      else rail(-.01,1.002,.035,'#303643',0,36);
+      for(let i=0;i<count*2;i++){
+        const u=.066+i*.424/count;
+        // The lamp follows a recess in the upper lip. Vary its length
+        // within the same repeating station as the gill immediately below.
+        patch(1,1,(j,v)=>sample(u+span*(j*(i%3===0?.21:.12)),dorsal+dir*(1.115+.035*v),.993),
+          ()=>[i%7===0?'#d6eefc':'#ffb85e',.52]);
+        patch(2,1,(j,v)=>sample(u+span*(.16*j-.15*v),dorsal+dir*(1.13+j*.40),v?.895:1.004),()=>['#515473',0]);
+        patch(1,1,(j,v)=>sample(u+span*(.15+j*.065+.04*v),dorsal+dir*(1.44+.082*v),.942),
+          ()=>[i%4?'#a67bf8':'#ffd2a4',.73]);
+      }
+      // Smaller overlapping scales wrap the far side of each blade.
+      for(let i=0;i<count;i++){
+        const u=.046+i*span;
+        patch(3,6,(j,v)=>sample(u+span*([0,.125,.943,1.01][j]-.85*Math.sin(v*Math.PI)),
+          dorsal+dir*(1.97+v*(trunk?1.14:3.31)),[.86,1.024,.99,.86][j]),
+          j=>[j===0?'#a2927c':j===1?'#465170':'#252e48',0]);
+      }
+    }
+  }
+  function choirCrown(m,x,z){
+    // Build up to the existing gun bearing. Keep the articulated socket
+    // and its recoil travel clear of the tips of the surrounding petals.
+    const centre=[x,.47,z];
+    tube(m,[x,.205,z],[x,.444,z],.31,.29,'#21253a',28);
+    tube(m,[x,.444,z],[x,.477,z],.29,.26,'#514963',28);
+    tube(m,[x,.477,z],[x,.494,z],.26,.245,'#a7957f',28);
+    for(let i=0;i<16;i++){
+      const a=i*TAU/16;
+      const petal=(r,t,y)=>add(centre,radial(a,r,y,t));
+      const root=petal(.18,.006,0),tip=petal(.383,.093,-.037),peak=petal(.298,.036,.027);
+      const rim=[root,petal(.25,-.028,0),petal(.318,-.012,.005),petal(.377,.047,-.011),tip,petal(.324,.102,-.004),petal(.264,.069,.01)];
+      for(let k=0;k<rim.length;k++){
+        const u=rim[k],v=rim[(k+1)%rim.length];
+        tri(m,u,v,peak,k<3?'#7b8199':'#574f70',.02,[x,.17,z]);
+        tube(m,u,v,.004,.004,'#bdad94',4,.06);
+        tri(m,u,v,[x,.26,z],'#393049',0,centre);
+      }
+    }
+  }
   function choirLaunchVessel(){
-    const m=mesh(),metal='#7d8b9c',blade='#6b8298',vein='#76c9dd';
-    const limb=(nodes,col,sides)=>choirLimb(m,nodes,col,sides);
-    limb([[0,.07,-3.32,.025,.025],[0,.03,-2.3,.41,.31],[0,.02,-1.12,.76,.52],
-      [0,0,.04,.87,.57],[0,.13,1.02,.59,.37],[0,.23,1.76,.25,.19],[0,.19,2.42,.014,.014]],metal,32);
+    const m=mesh();
+    m.choirSections=[];
+    choirMantle(m,[[0,.07,-3.32,.025,.025],[0,.03,-2.3,.41,.31],[0,.02,-1.12,.76,.52],
+      [0,0,.04,.87,.57],[0,.13,1.02,.59,.37],[0,.23,1.76,.25,.19],[0,.19,2.42,.014,.014]],'body');
     for(const side of [-1,1]){
       for(const upper of [-1,1]){
         const points=[[.44,-1.26,.23,.15],[1.01,-.68,.35,.18],[1.43,.22,.30,.18],
           [1.53,1.28,.24,.12],[1.30,2.23,.16,.075],[.87,3.12,.045,.032],[.56,3.46,.009,.009]];
-        const limbNodes=points.map(([x,z,w,h],i)=>[x*side,upper*(.19+.14*Math.sin(i*.62))+.09,z+(upper<0?-.38:.12),w,h]);
-        limb(limbNodes,blade);
-        let prior=null;for(const [x,y,z,w,h] of limbNodes){const lamp=[x-side*w*.7,y+upper*h*.7,z];if(prior)tube(m,prior,lamp,.019,.015,vein,7,.38);prior=lamp}
+        const nodes=points.map(([x,z,w,h],i)=>[x*side,upper*(.19+.14*Math.sin(i*.62))+.09,z+(upper<0?-.38:.12),w,h]);
+        choirMantle(m,nodes,'blade',side,upper);
       }
-      limb([[side*.52,.06,-.84,.22,.13],[side*1.14,.01,-1.30,.31,.12],[side*1.63,-.05,-1.97,.19,.095],[side*1.68,-.12,-2.93,.012,.012]],metal);
-      for(let i=0;i<12;i++){
-        const z=-1.95+i*.23,width=.74-.14*Math.abs(z+.25),y=.44-.05*Math.abs(z);
-        const ridge=[[side*.10,y+.04,z+.11],[side*width*.70,y*.90,z],[side*width,y*.26,z-.09],[side*width*.94,-y*.35,z-.16]];
-        for(let j=1;j<ridge.length;j++)tube(m,ridge[j-1],ridge[j],.045,.031,'#838ea0',7,.025);
-      }
+      choirMantle(m,[[side*.52,.06,-.84,.22,.13],[side*1.14,.01,-1.30,.31,.12],[side*1.63,-.05,-1.97,.19,.095],[side*1.68,-.12,-2.93,.012,.012]],'horn',-side);
+      choirCrown(m,side*.46,side>0?.55:-.6);
     }
     return m;
   }

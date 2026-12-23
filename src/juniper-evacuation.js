@@ -243,11 +243,32 @@ function evacuationLines(room){
  return [...(p.mission.evacRecalled||[]),'deckSeat',...schoolCallLines(),'board','deckRoll','alpha','deckWait','deckPromise','ask','answer','ready'];
 }
 function evacuationLine(room){return p.mission?.evacLine||p.evacBookmark||evacuationLines(room)[0]}
-// The pins, the light and the photograph share a single scale. At the
-// closest pair of marks one axis separates them by 68 plate units.
-// Magnify the interactive detail just enough for independent 44px taps.
-function folioScale(w,h,reading){
- return Math.max(reading?46/68:0,Math.min(w/800,h/450));
+// Keep the same shot while Senet points. On a narrow screen separate
+// the invisible tap areas along the two tight edges of the triangle.
+// The actual rings and light pulses stay centred on the painted stars.
+function folioScale(w,h){return Math.min(w/800,h/450)}
+function folioTargets(scale){
+ const [near,lamp,echo]=folioMarks;
+ const dx=Math.max(0,46-(echo[1]-lamp[1])*scale)/2;
+ const dy=Math.max(0,46-(near[2]-lamp[2])*scale)/2;
+ return [[0,dy],[-dx,-dy],[dx,0]];
+}
+function fitFolioTargets(scope,scale){
+ const offsets=folioTargets(scale);
+ scope.querySelectorAll('.folio-pin').forEach((pin,i)=>{
+  const [x,y]=offsets[i];
+  const maxWidth=scale*64;
+  pin.style.maxWidth=maxWidth+'px';
+  if(maxWidth>=44){
+   pin.firstElementChild?.remove();
+   return;
+  }
+  // Enlarge the hit region with a transparent child of the same button.
+  // Click and keyboard activation still share one action and focus stop.
+  const tap=pin.firstElementChild||pin.appendChild(document.createElement('span'));
+  tap.setAttribute('aria-hidden','true');
+  Object.assign(tap.style,{width:'44px',height:'44px',left:'calc(50% + '+x+'px)',top:'calc(50% + '+y+'px)'});
+ });
 }
 const folioMarks=[
  ['near',351,234,'Round seal','First note'],
@@ -487,11 +508,12 @@ function lightFolioNetwork(camera){
  let scale=1;
  plate.refit=()=>{
   const box=camera.getBoundingClientRect(),scope=ui.querySelector('.folio-scope');
-  scale=folioScale(box.width,box.height,!!scope);
+  scale=folioScale(box.width,box.height);
   camera.style.backgroundSize=800*scale+'px '+450*scale+'px';
   if(scope){
    Object.assign(scope.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});
    scope.firstElementChild.style.width=800*scale+'px';
+   fitFolioTargets(scope,scale);
   }
   if(still&&!score)requestAnimationFrame(draw);
  };

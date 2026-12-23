@@ -2649,7 +2649,25 @@ class SpaceRenderer{
       serviceLight+=vec3(1.,.17,.025)*(lip+.38*charred)*heat+vec3(1.,.69,.21)*core*heat*heat;
      }
     }
-    if(mode==7&&shellSignal.w>0.){
+    if(mode==7&&shellSignal.w>1.5){
+     // Thin nacre on the launch vessel reflects violet at grazing angles.
+     // Use the Choir relief as a fine grain so it cannot bury the ribs.
+     n2=normalize(mix(nn,n2,.25));
+     float film=pow(1.-clamp(dot(n2,view),0.,1.),2.);
+     float polish=smoothstep(.25,.65,col.b);
+     vec3 pearl=mix(vec3(.88,.93,.98),vec3(1.08,.96,1.18),film);
+     albedo=pow(col*pearl*(.65+.79*mat),vec3(2.2));
+     caseMetal=.34+.37*polish;
+     rough=.47-.21*polish+.12*(mat.r-.5);
+     vec3 sky=reflect(-view,n2)*orient;
+     float gloss=pow(max(0.,dot(sky,normalize(vec3(-.38,.86,-.48)))),27.);
+     float edge=pow(max(0.,dot(sky,normalize(vec3(.3,.5,.87)))),35.);
+     float mottling=detail(loc*1.78,normalize(localN)).g;
+     float shimmer=clamp(.52+.61*mottling+.32*(mat.r-.5),.36,1.3);
+     albedo*=shimmer*shimmer;
+     serviceLight=col*em*.40+vec3(.10,.15,.24)*film*polish*.46+albedo*.13;
+     serviceLight+=(vec3(.44,.52,.62)*gloss+vec3(.52,.43,.30)*edge)*polish*shimmer;
+    }else if(mode==7&&shellSignal.w>0.){
      // Carved shell. Read the grain in object space so it stays fixed
      // through a bank. Bronze seams polish differently from the plates.
      vec3 vein=detail(loc*2.16,normalize(localN));
@@ -4340,7 +4358,7 @@ class SpaceRenderer{
    gl.uniform4f(this.loc(p,'stellarOffset'),...(offset||[0,0,0]),offset?1:0);
   }
   if(material?.signal?.[3]<0)gl.uniform4fv(this.loc(p,'shellScar'),material.scar||[0,0,0,0]);
-  if(mode===6||mode===7)gl.uniform4fv(this.loc(p,'shellSignal'),material?.signal||(obj.m.choirCollar?[0,0,0,1]:[0,0,0,0]));
+  if(mode===6||mode===7)gl.uniform4fv(this.loc(p,'shellSignal'),material?.signal||(obj.m.choirSections?[0,0,0,2]:obj.m.choirCollar?[0,0,0,1]:[0,0,0,0]));
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const surface=obj.m.boothSurface;
   // The counter uses the same neck blend but its own portrait texture.
