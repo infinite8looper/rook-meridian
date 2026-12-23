@@ -56,9 +56,19 @@ def visit(page, base, pilot, folder, choice):
             page.wait_for_function("k=>AudioDeck.recordedTime(k)>.06", arg=voice)
         kit["snap"](page, folder, key)
         press(page, "kessel:" + (answer if key == "read" else "next"))
+    orders = page.locator(".next-sortie p")
+    assert "Marta Seifert aboard Tin Kettle" in orders.inner_text()
+    assert not page.locator("#toast.show").count()
+    assert orders.evaluate("""el=>{
+      const box=el.getBoundingClientRect();
+      return box.top>=document.querySelector('.panel>.tabs').getBoundingClientRect().bottom
+        && box.bottom<=document.querySelector('.panelFoot').getBoundingClientRect().top
+    }""")
     saved = kit["snap"](page, folder, "departure")
     assert saved["mission"]["step"] == 5 and saved["vahlSlateRead"]
     assert saved["kesselReading"] == answer
+    page.evaluate("()=>{notify('Repaired');stationPage('concourse')}")
+    assert page.locator('#toast.show').inner_text() == 'Repaired'
     assert not page.page_errors()
 
 
