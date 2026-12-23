@@ -44,3 +44,19 @@ test('manual aim, the rear view, changing marks and disabling assist override th
  assert.ok(run("prefs.assist=true;keys.delete('KeyJ');!keyboardTrackSight()"));
  assert.ok(run("keys.add('KeyJ');focusId=makeEnemy([0,0,100]).id;!keyboardTrackSight()"));
 });
+test('destroying a fixed battery clears its Go To order without chasing the next mark',()=>{
+ const run=track();
+ run(`keys.clear();flight.auto=bogey.id;flight.autoMode='goto';bogey.dead=true;
+ focusId=makeEnemy([0,0,420]).id;advance(2)`);
+ assert.ok(run('flight.auto==null&&flight.autoMode==null&&target()'));
+});
+test('a held tracked burst cannot transfer to an escort and releasing J restores manual fire',()=>{
+ const run=track();
+ run(`advance(5);bogey.dead=true;focusId=null;advance(3);
+ const ally=add('escort','Convoy',[0,0,100],{vel:[0,0,0],r:5});
+ focusId=ally.id;advance(70)`);
+ assert.ok(run('!bolts.length&&flight.energy===100'));
+ assert.match(run('gunChargeReadout(flight,simTime).text'),/RELEASE J/);
+ run("keys.delete('KeyJ');advance(1);keys.add('KeyJ');advance(20)");
+ assert.ok(run('bolts.length>0'));
+});

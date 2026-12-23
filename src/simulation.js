@@ -1739,6 +1739,9 @@ function updateFlight(dt){
  }
  if(reverse&&!auto){f.charge=0;f.cruise=false}
  if(f.auto&&!auto)f.auto=null;
+ // Go To may lose a battery between ticks. A replacement objective is
+ // only a selection. Clear the spent order until the pilot engages F2.
+ if(f.autoMode==='goto'&&f.auto==null)f.autoMode=null;
  const awaitingBerth=auto&&f.autoMode==='dock'&&f.portRequest?.kind==='dock'&&f.portRequest.port===auto.id;
  if(awaitingBerth&&!portCorridorBusy(auto)){
   stationTransition('dock',auto,()=>dockAt(auto));if(mode!=='flight')return;
@@ -2071,9 +2074,15 @@ function updateFlight(dt){
  const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepFlightSolids(oldPosition,f.pos,dt,null,startBasis);sweepLairHull(oldPosition,f.pos,dt);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*pilotReactorRate(),0,100);
  updateShieldRecovery(dt);updatePlayerEquipment(dt);
  if(touchShot&&(simTime>=touchShot.expires||firePrimary(null,true)))touchShot=null;
+ // A held assisted burst can span multiple hostile contacts, but
+ // losing the mark must not silently turn it into fire at the convoy.
+ if(!keys.has('KeyJ')||!prefs.assist)f.trackedBurst=false;
  if(firePressed||mouse.fire||keys.has('KeyJ')||stick.fire){
   const tracked=keyboardTrackSight();
-  firePrimary(null,!!tracked,tracked);
+  if(tracked)f.trackedBurst=true;
+  if(f.trackedBurst&&!tracked&&!mouse.fire&&!firePressed&&!stick.fire&&!isHostile(target())){
+   f.gunWait={at:simTime,id:focusId,text:'RELEASE J · TRACK LOST',lost:true};
+  }else firePrimary(null,!!tracked,tracked);
  }
  fireConsoleTriggers();
  for(const code of keys){const mount=triggerNumber(code);if(mount!==null)firePrimary(mount)}

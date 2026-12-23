@@ -718,7 +718,7 @@ function visitYardHardware(e,r,rot){
   r.mesh('quiet-night-office',Landmarks.quietLandingHub,e.pos,e.scale,rot);
   e={...e,pos:yardWorksCenter(e,rot)};
  }
- r.mesh('quiet-landing-gantry',Landmarks.quietLandingYard,e.pos,e.scale,rot);
+ r.mesh('quiet-landing-gantry',Landmarks.quietLandingYard,e.pos,e.scale,rot,9);
  const s=p.mission?.expeditionState,active=s?.leg==='yardRaid'&&p.system==='Honshu';
  const retracted=p.heronSecured?1:active&&s.phase==='release'?smoothStep(clamp(s.age/yardBridgeTime,0,1)):s?.leg==='yardConvoy'?1:0;
  // As the crew boards, operators roll the loaded blocks inboard along the rails.
@@ -759,6 +759,17 @@ function visitYardHardware(e,r,rot){
 function drawYardGantry(e,r,rot,t){
  const carLamp=visitYardHardware(e,r,rot);
  if(e.shipyardHub)e={...e,pos:yardWorksCenter(e,rot)};
+ if(!r.cam||dist(e.pos,r.cam.eye)<1800){
+  const light=(x,y,z,color,size)=>r.glow(mountToWorld([x,y,z],e.pos,rot,e.scale),color,size);
+  for(const z of [-2.6,0,2.6]){
+   const pulse=.5+.5*Math.cos(t*2.9+z);
+   light(4.025,-.244,z,'#ff9728',2.5);
+   for(const j of [0,3,6])light(1.14+j*.54,2.604,z,'#ff3c23',1.4+3.3*pulse**6);
+   for(const x of [.50,1.88,3.26])light(x,-.606,z+.115,'#40c8ce',2.4);
+  }
+  for(const z of [-2.6,0])for(let i=0;i<4;i++)light(.965,1.845,z+.15+(2*i+1)*2.3/8,'#ffb361',2.94);
+  for(let i=0;i<6;i++)light(.741,.512,-2.8+1.12*i+.343,'#ffbb6b',2.4);
+ }
  if(carLamp){
   r.glow(carLamp,'#ffae54',1.3);
   const s=p.mission.expeditionState;

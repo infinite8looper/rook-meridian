@@ -26,10 +26,8 @@ function watchNext(s){
  if(p.yardPromise==='roll')return r.shortRoll?
   ['Sweep radiator','Scan the north radiator for the missing apprentice.','11 / 12 · ONE MISSING']:
   ['Read time clock','Compare the time clock with Sumi’s paper roll.','NIGHT ROLL · 12 KEYS'];
- if(r.firstFlash==null)return ['Flash once','Send the first long flash at the scaffold lamps.','PRESSURE TEST · 1 / 2'];
- const age=watchPulseAge(s);
- if(age<watchPulse+watchGap)return [null,'Wait for the yard lamps to go dark.',age<watchPulse?'LAMP 1 · SENDING':'LAMP 1 · COOLING'];
- return ['Flash again','Send the second long flash to clear the scaffold.','PRESSURE TEST · 2 / 2'];
+ if(r.firstFlash==null)return ['Warn the crew','Trigger both long flashes at the scaffold lamps.','SCAFFOLD · WARN CREW'];
+ return [null,'Warning in progress. Cover the pressure bridge.',watchPulseAge(s)<watchPulse?'LAMP 1 · SENDING':'LAMP 2 · QUEUED'];
 }
 function watchOrders(s){
  const [action,line]=watchNext(s);
@@ -42,7 +40,7 @@ function watchSensor(s,locked,d){
 function operateWatch(s,e){
  const r=s.heartwaterFlight;
  if(e.dead||e.watchAddress!==watchAddress(s))return false;
- if(!watchNext(s)[0]){notify('Wait for the lamps to cool');return false}
+ if(!watchNext(s)[0]){notify('Scaffold warning already sent');return false}
  if(e.watchAddress==='clock'){
   r.shortRoll=true;e.dead=true;
   log('Quiet Landing · Twelve keys punched out. Sumi has eleven faces at the gate. One heat trace behind the north radiator.');
@@ -51,10 +49,13 @@ function operateWatch(s,e){
  }
  if(e.watchAddress==='lamps'&&r.firstFlash==null){
   r.firstFlash=s.age;
-  notify('First flash sent · Wait for FLASH AGAIN, then press O',3200);
+  notify('Sending both flashes · Cover the pressure bridge',2600);
   sound('watch-key',{long:true});save();return true;
  }
- const roll=e.watchAddress==='radiator';
+ return finishWatch(s,e);
+}
+function finishWatch(s,e){
+ const r=s.heartwaterFlight,roll=e.watchAddress==='radiator';
  sound(roll?'scan':'watch-key',{long:true});
  log(roll?'Quiet Landing · The missing apprentice was asleep behind the radiator. Sumi counted all twelve across.':
   'Quiet Landing · Two long flashes. Onda’s sister taught them well. The scaffold emptied before the doors shut.');
@@ -76,7 +77,7 @@ function drawWatchMarks(w,h,g,visible,occupied,s){
  const e=getE(objectiveId);if(!e?.yardWatch||e.dead)return;
  const meters=Math.ceil(dist(e.pos,flight.pos)),close=meters<=650;
  const size=clamp(Math.round(w/115),11,14),half=Math.ceil(size*7.4);
- const prompt=!close?'CLOSE TO 650 m':!action?'STAND BY':target()!==e?'SELECT OBJECTIVE':'[O] '+action.toUpperCase();
+ const prompt=!action?'COVER THE BRIDGE':!close?'CLOSE TO 650 m':target()!==e?'SELECT OBJECTIVE':'[O] '+action.toUpperCase();
  const color=close&&action?'#85fce6':'#ffca7c';
  const opts=[[.29,.33],[.71,.33],[.31,.41],[.69,.41],[.5,.29],[.5,.39]];
  const place=opts.find(([a,b])=>a*w>half&&(1-a)*w>half&&(!visible||visible(a*w,b*h,half,size*2)));

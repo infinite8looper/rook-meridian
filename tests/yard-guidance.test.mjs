@@ -63,19 +63,19 @@ for(const promise of ['warn','roll']){
    nearWatch(651);clearFlightTarget();tapHelm()`);
   assert.equal(run('helmButton().textContent'),'Close to 650 m');
   run('nearWatch(650)');
-  assert.equal(run('helmButton().textContent'),promise==='warn'?'Flash once':'Read time clock');
+  assert.equal(run('helmButton().textContent'),promise==='warn'?'Warn the crew':'Read time clock');
   run('const first=helmButton().dataset.action;tapHelm();doAction(first)');
   assert.ok(run('!p.mission.yardWatchConfirmed'));
   if(promise==='warn'){
-   assert.ok(run("helmButton().hidden&&brief().includes('go dark')"));
+   assert.ok(run("helmButton().hidden&&brief().includes('Warning in progress')"));
    run("updateYardFlight(watchPulse+watchGap+.1);doAction(first)");
-   assert.ok(run('!p.mission.yardWatchConfirmed'));
+   assert.ok(run('p.mission.yardWatchConfirmed'));
   }else{
    assert.match(run('brief()'),/radiator/);
    run("nearWatch(140);clearFlightTarget();tapHelm()");
+   assert.equal(run('helmButton().textContent'),'Sweep radiator');
+   run('tapHelm()');
   }
-  assert.equal(run('helmButton().textContent'),promise==='warn'?'Flash again':'Sweep radiator');
-  run('tapHelm()');
   assert.equal(run('p.yardWatchResult'),promise);
   assert.ok(run('helmButton().hidden&&p.mission.yardWatchConfirmed'));
  });

@@ -36,9 +36,12 @@ test('the dealer predicts the actual mount discharges over 20 seconds of held fi
 test('comparison distinguishes range from sustained damage and leaves cash, weapons and switches alone',()=>{
  const run=range();
  run(`const ghost=U.guns.findIndex(g=>g.name==='Ghost Current');
+ const upgraded=forwardGunTrial();
+ p.up.reactor=0;
  const long=forwardGunTrial(),short=forwardGunTrial([ghost,ghost,ghost,ghost]);
  p.mounts[1]=null;p.weaponStandby={0:true};const before=JSON.stringify(p);
  const card=forwardGunComparison(wind);`);
+ assert.ok(run('!upgraded.limited&&upgraded.damage>long.damage&&upgraded.range===long.range'));
  assert.ok(run('long.limited&&!short.limited&&long.range>short.range&&long.damage<short.damage'));
  assert.match(run('card'),/Replace gun 1.*Fill slot 2/);
  assert.ok(run('before===JSON.stringify(p)'));
@@ -172,4 +175,9 @@ test('starter patrol guns stay within the continuous budget and leave reactor up
  for(let i=0;i<30*60;i++)updateFlight(1/60);
  mouse.fire=false`);
  assert.ok(run('shots>=660&&flight.energy>35&&flight.gunLimitedAt==null'));
+ run(`const lance=U.guns.findIndex(g=>g.name==='Violet Lance I');
+ p.gun=lance;p.mounts=Array(3).fill(lance);shots=0;flight.gunTimers=[];flight.energy=100;
+ mouse.fire=true;for(let i=0;i<30*60;i++)updateFlight(1/60);mouse.fire=false`);
+ assert.ok(run('shots>=3*30*.95*U.guns[lance].rate&&flight.energy>35&&flight.gunLimitedAt==null'));
+ assert.ok(run("prefs.difficulty='Ace';flow()>2*pilotReactorRate()"));
 });

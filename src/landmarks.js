@@ -11241,15 +11241,153 @@
     }
     return m;
   }
+  // Quiet Landing is built in 45 m modules. A fitted panel uses the same
+  // corner positions for sunlight, the material atlas, and collision tests.
+  function fitGantrySkin(m){
+    const panels=[];
+    function cover(tile,work,coords){
+      const first=m.p.length;
+      work();
+      panels.push({tile,first,end:m.p.length,coords});
+    }
+    function finish(){
+      m.surfaceAtlas='art/quiet-gantry.webp';
+      const uv=m.uv=new Float32Array(2*m.p.length/3).fill(-1);
+      for(const {tile,first,end,coords} of panels){
+        for(let i=first;i<end;i+=3){
+          const [u,v]=coords(m.p[i],m.p[i+1],m.p[i+2],i);
+          const inset=t=>.012+.476*Math.min(1,Math.max(0,t));
+          uv[2*i/3]=.5*(tile%2)+inset(u);uv[2*i/3+1]=.5*Math.floor(tile/2)+inset(v);
+        }
+      }
+    }
+    // Select the two in-plane axes on each side independently so a long
+    // edge never smears a single pixel over an entire panel.
+    function clad(p,size,tile,col){
+      cover(tile,()=>box(m,p,size,col),(x,y,z,i)=>{
+        const d=[(x-p[0])/size[0],(y-p[1])/size[1],(z-p[2])/size[2]];
+        const side=Math.abs(m.n[i])>.5,top=Math.abs(m.n[i+1])>.5;
+        return [.5+d[side?2:0],.5-d[top?2:1]];
+      });
+    }
+    function bay(z,index){
+      for(const side of [-1,1]){
+        const out=side>0?.665:-.725;
+        const at=(u,v,d=.004)=>[out+side*d,.59-v*.62,z+side*(u-.5)*.98];
+        cover(0,()=>quad(m,at(0,0),at(1,0),at(1,1),at(0,1),'#a3947d',-4,[0,.25,z]),
+          (x,y,w)=>[.5+side*(w-z)/.98,(.59-y)/.62]);
+        // Stencilled bay numbers share a baseline on the ivory enamel.
+        const strokes=[[0,1],[1,1],[1,-1],[0,-1],[-1,-1],[-1,1],[0,0]];
+        for(const [a,mask] of [[-.051,63],[.051,[6,91,79,102,109,125][index]]]){
+          for(const [i,[h,v]] of strokes.entries()){
+            if(!(mask&(1<<i)))continue;
+            const center=at(.5,.38,.006);
+            center[2]+=side*(a+h*.032);
+            center[1]+=h?v*.032:v*.064;
+            box(m,center,[.003,h?.059:.013,h?.013:.072],'#251f19');
+          }
+        }
+        for(const sign of [-1,1]){
+          const w=z+sign*.476,x=out+side*.027;
+          tube(m,[x,side<0?.055:-.12,w],[x,.6,w],.024,.024,charcoal,8);
+          tube(m,[x,.6,w],[x-side*.12,.705,w],.024,.024,steel,8);
+          for(const y of [side<0?.065:-.03,.23,.50])box(m,[x,y,w],[.062,.03,.06],titanium);
+        }
+        for(const i of [-1,1]){
+          box(m,at(.5+i*.35,.125,.04),[.054,.047,.14],charcoal);
+          box(m,at(.5+i*.35,.125,.07),[.01,.022,.106],'#ffc46b',.95);
+        }
+      }
+    }
+    function stop(z){
+      // Red shock absorber with an inset grille and a stepped rim. The
+      // path of the gangway passes above this structure.
+      const oct=(x,r)=>[[-.6,-1],[.6,-1],[1,-.6],[1,.6],[.6,1],[-.6,1],[-1,.6],[-1,-.6]]
+        .map(([u,v])=>[x,-.36+v*r,z+u*r]);
+      const a=oct(3.8,.157),b=oct(3.84,.18),c=oct(3.969,.18),d=oct(4,.165);
+      cap(m,a,steel,0,[3.9,-.36,z]);
+      join(m,a,b,'#66392d');
+      cover(2,()=>join(m,b,c,'#a64732'),(x,y,w,i)=>[(x-3.84)/.129,
+        .5+(Math.abs(m.n[i+1])>.7?w-z:y+.36)/.36]);
+      join(m,c,d,'#bc7351');
+      cover(1,()=>cap(m,d,'#9f3521',-4,[3.9,-.36,z]),(x,y,w)=>[.5+(w-z)/.33,.5-(y+.36)/.33]);
+      for(let i=-1;i<=1;i++)box(m,[4.006,-.36+.031*i,z+.006],[.011,.007,.148],steel);
+      box(m,[4.008,-.244,z],[.014,.015,.063],amber,.94);
+      for(const side of [-1,1]){
+        box(m,[3.91,-.346,z+side*.181],[.071,.18,.009],'#e2ac3c',.18);
+        for(let j=-1;j<=1;j++)box(m,[3.91,-.346+.063*j,z+side*.187],[.072,.028,.006],charcoal);
+      }
+    }
+    function girder(z){
+      for(const side of [-1,1]){
+        const w=z+side*.17;
+        for(let i=0;i<7;i++){
+          const x=1.08+i*.51;
+          tube(m,[x,2.36,w],[x+.48,2.03+i*.012,w],.025,.025,'#a3432d',6);
+          box(m,[x,2.365,w],[.135,.11,.046],'#743120');
+          tube(m,[x,2.365,w],[x,2.365,w+side*.041],.029,.029,'#d98d50',8);
+        }
+        for(let i=0;i<5;i++){
+          const a=.48+i*.1,y=.57+i*.276;
+          clad([a,y,w],[.158,.265,.065],2,'#a7523b');
+          box(m,[a,y-.119,w],[.199,.029,.091],steel);
+        }
+        // Rail stanchions at 5 m intervals and a continuous upper handrail.
+        for(let i=0;i<31;i++)box(m,[1+i*.12,2.47,w],[.009,.115,.009],'#b98335',.23);
+        for(const y of [2.48,2.526])box(m,[2.8,y,w],[3.61,.009,.009],'#f0b452',.49);
+        for(let i=0;i<5;i++){
+          const x=.5+i*.69;
+          clad([x,-.474,z+side*.137],[.653,.12,.019],3,steel);
+          box(m,[x,-.566,z+side*.115],[.255,.041,.091],charcoal);
+          box(m,[x,-.589,z+side*.115],[.196,.011,.057],'#60e2e5',.93);
+        }
+      }
+      for(let j=0;j<7;j++){
+        const x=1.14+j*.54;
+        box(m,[x,2.44,z],[.052,.028,.4],steel);
+        box(m,[x,2.464,z],[.043,.031,.069],amber,.99);
+        if(j%3===0){
+          tube(m,[x,2.48,z],[x,2.58,z],.009,.009,charcoal,6);
+          box(m,[x,2.59,z],[.023,.031,.023],'#ff3925',1);
+        }
+      }
+      stop(z);
+    }
+    // Join the inboard uprights above the office, clear of both clock
+    // faces. The walkway and lattice are solids in the same flight mesh.
+    function catwalk(start){
+      const a=start+.15,b=start+2.45;
+      for(const x of [.74,.88]){
+        for(const y of [1.52,1.83])clad([x,y,start+1.3],[.065,.082,2.36],2,'#b44830');
+        for(let i=0;i<8;i++){
+          const w=a+i*(b-a)/8;
+          tube(m,[x,i%2?1.83:1.52,w],[x,i%2?1.52:1.83,w+(b-a)/8],.026,.027,'#c15538',6);
+          box(m,[x,i%2?1.83:1.52,w],[.087,.115,.105],'#712b21');
+        }
+      }
+      box(m,[.81,1.88,start+1.3],[.238,.035,2.36],steel);
+      for(const y of [1.96,2.009])box(m,[.92,y,start+1.3],[.01,.008,2.36],amber,.43);
+      for(let i=0;i<=16;i++){
+        const z=a+i*(b-a)/16;
+        box(m,[.92,1.95,z],[.01,.123,.01],'#f8aa4f',.28);
+        if(i%4===2){
+          box(m,[.913,1.866,z],[.043,.077,.148],charcoal);
+          box(m,[.94,1.845,z],[.018,.033,.089],'#ffd389',.99);
+        }
+      }
+    }
+    return {clad,finish,bay,girder,catwalk};
+  }
   function quietLandingYard(){
     const m=mesh(),paint='#c9bda6',red='#8c4d3e',beam='#57626c',gold='#ffbb65';
     // The main building runs down the port side. Three lattice cranes leave the berth open to space.
-    box(m,[0,.04,0],[1.18,.83,6.8],beam);
+    const skin=fitGantrySkin(m);
+    skin.catwalk(-2.6);skin.catwalk(0);
+    skin.clad([0,.04,0],[1.18,.83,6.8],3,beam);
     for(let deck=0;deck<6;deck++){
       const z=-2.8+deck*1.12;
-      box(m,[-.03,.28,z],[1.39,.62,.98],deck%2?paint:'#958c7c');
-      box(m,[-.69,.39,z],[.035,.10,.74],ice,.72);
-      for(let j=0;j<3;j++)box(m,[.72,.34,z-.31+j*.29],[.025,.105,.17],gold,.78);
+      skin.clad([-.03,.28,z],[1.39,.62,.98],3,deck%2?paint:'#958c7c');
+      skin.bay(z,deck);
       tube(m,[-.50,-.51,z-.46],[-.50,-.51,z+.46],.22,.22,steel,9);
     }
     // A continuous service balcony, condenser tanks and pipework give the long hall a human scale.
@@ -11262,7 +11400,13 @@
     for(let i=0;i<6;i++){
       const z=-2.8+i*1.12;
       for(const x of [-.39,.27]){
-        tube(m,[x,.69,z-.33],[x,.69,z+.33],.115,.115,'#687c86',12);
+        tube(m,[x,.69,z-.33],[x,.69,z+.33],.115,.115,'#58656c',20);
+        for(const w of [-.29,-.14,.14,.29]){
+          tube(m,[x,.69,z+w-.015],[x,.69,z+w+.015],.123,.123,charcoal,20);
+          tube(m,[x,.69,z+w-.006],[x,.69,z+w+.006],.125,.125,'#bd8c4d',20);
+        }
+        box(m,[x,.812,z],[.085,.036,.182],steel);
+        box(m,[x+.038,.816,z],[.022,.022,.125],'#f7b356',.85);
         for(const sign of [-1,1])tube(m,[x,.69,z+sign*.33],[x,.69,z+sign*.38],.115,.075,steel,12);
       }
       for(let j=0;j<4;j++)box(m,[.715,.095,z-.30+j*.18],[.038,.157,.034],charcoal);
@@ -11282,7 +11426,8 @@
         box(m,[3.07,2.09,z+side*.155],[3.42,.027,.089],titanium);
       }
       box(m,[4.74,2.18,z],[.19,.22,.42],paint);
-      box(m,[2.15,-.48,z],[3.67,.13,.28],beam);box(m,[3.9,-.36,z],[.2,.35,.36],red);
+      box(m,[2.15,-.48,z],[3.67,.13,.28],beam);
+      skin.girder(z);
     }
     box(m,[-.08,.86,-2.15],[1.5,.41,1.36],charcoal);box(m,[-.08,1.1,-2.15],[1.66,.12,1.42],paint);
     box(m,[-.08,.9,-1.46],[1.34,.15,.034],'#86a9b2',.52);
@@ -11292,6 +11437,7 @@
       box(m,[x,1.76,-2.53],[.035,.041,.035],'#ff7857',.9);
     }
     fitWatchHardware(m,{box,tube});
+    skin.finish();
     return m;
   }
   function yardHoist(){
@@ -11305,10 +11451,18 @@
       tube(m,[-.16,1.98,z],[.16,1.98,z],.048,.048,charcoal,16);
       for(const x of [-.123,.123]){
         tube(m,[x-.015,1.98,z],[x+.015,1.98,z],.056,.056,yellow,14);
-        tube(m,[x,1.947,z],[x*.62,1.167,z*.8],.0032,.0032,rope,8);
+        tube(m,[x,1.947,z],[x*.62,1.167,z*.8],.0032,.0032,rope,8,.58);
       }
     }
     box(m,[0,1.1,0],[.28,.14,.38],yellow);
+    for(const side of [-1,1]){
+      box(m,[side*.141,1.104,0],[.014,.102,.324],charcoal);
+      for(let j=-4;j<=4;j++)box(m,[side*.152,1.104,j*.034],[.01,.098,.009],steel);
+      for(const z of [-.122,.122]){
+        box(m,[side*.117,1.025,z],[.076,.032,.082],charcoal);
+        box(m,[side*.142,1.022,z],[.037,.024,.059],'#ffb341',1);
+      }
+    }
     for(const sign of [-1,1]){
       for(const x of [-.093,0,.093])box(m,[x,1.105,sign*.193],[.047,.11,.009],charcoal);
       tube(m,[-.11,1.13,sign*.085],[.11,1.13,sign*.085],.047,.047,steel,16);

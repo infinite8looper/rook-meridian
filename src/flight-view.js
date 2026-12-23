@@ -1911,7 +1911,7 @@ function gunChargeReadout(craft,t){
  const limited=t-(craft.gunLimitedAt??-Infinity)<.4;
  const wait=craft.gunWait;
  if(wait&&!limited&&t-wait.at<.18&&t-(craft.gunShotAt??-Infinity)>.38&&
-    wait.id===focusId&&(keyboardTrackSight()||craft.consoleSight&&consoleHeld('KeyJ'))){
+    wait.id===focusId&&(wait.lost?craft.trackedBurst&&keys.has('KeyJ'):keyboardTrackSight()||craft.consoleSight&&consoleHeld('KeyJ'))){
   return {text:wait.text,color:'#ffcf87'};
  }
  if(craft.energy>=100)return null;
