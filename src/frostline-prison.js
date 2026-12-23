@@ -5,6 +5,26 @@ function chartedPrison(){return p.system==='Alaska'&&!!p.prisonSurvey}
 function prisonPosition(){return chartedPrison()?frostlinePrisonFix:rescueSites.prison}
 function prisonGatePosition(){return chartedPrison()?frostlineReturnGate:rescueSites.alaskaGate}
 
+// Four lights flash together around each clear opening. Sweep towards
+// the visitors’ entrance on arrival and out to the gate during escape.
+function prisonLightPulse(e,t){
+ const row=(e.prisonBeacon-1)%8;
+ const phase=p.mission?.expeditionState?.prisonEscape?row:7-row;
+ return .12+.88*Math.max(0,Math.cos(t*3.4-phase*Math.PI/4))**5;
+}
+function drawPrisonLightCue(g,e,x,y,w,h){
+ const centre=renderer.project([65145,0,e.pos[2]]);
+ if(centre.z<=0)return;
+ const pulse=prisonLightPulse(e,simTime),reach=4+3*pulse;
+ g.save();
+ g.translate(x,y);g.rotate(Math.atan2(centre.y*h-y,centre.x*w-x));
+ g.globalAlpha*=.52+.48*pulse;
+ g.beginPath();g.moveTo(-2,-reach);g.lineTo(1,0);g.lineTo(-2,reach);
+ g.lineWidth=3;g.strokeStyle='#041625';g.stroke();
+ g.lineWidth=1.5;g.strokeStyle=pulse>.65?'#edffff':'#69daff';g.stroke();
+ g.fillStyle='#ccffff';g.fillRect(3,-1,1+2*pulse,2);
+ g.restore();
+}
 function placePrisonSystem(){
  const gate=laneRoutePort('gate:New York'),prison=laneRoutePort('Prison Station Mitchell'),yard=laneRoutePort('Juneau Shipyard');
  if(!world.some(e=>e.prisonBeacon)){
@@ -248,7 +268,7 @@ function movePrisonEscort(e,s,dt){
  }
  if(role==='kade'||role==='ward'){
   if(s.phase==='landing'||s.phase==='berth'){steerPatrol(e,V.add(prison.pos,[300,120,420]),310,dt);return true}
-  followWingSlot(e,dt,role==='kade'?[-45,0,-14]:[45,0,-14]);return true;
+  followWingSlot(e,dt,vigilEscortSlot(role));return true;
  }
  if(r.departed==null){e.vel=[0,0,0];return true}
  const captain=expeditionShip('strider'),watch=expeditionShip('selvedge0');
@@ -260,7 +280,11 @@ function movePrisonEscort(e,s,dt){
   approachPrisonFix(e,prison.pos,radius,speed,dt);return true;
  }
  if(e.watchSlot!=null&&watch){
-  if(e!==watch)followWingSlot(e,dt,frostlineEscortOffset(e),watch);
+  if(e!==watch){
+   const start=e.pos;
+   followWingSlot(e,dt,frostlineEscortOffset(e),watch);
+   clearFoldWing(e,start,dt);
+  }
   else if(r.reached==null||r.clock-r.reached<6)followWingSlot(e,dt,[-390,-230,-150],captain);
   else if(!r.watchTurn){if(approachPrisonFix(e,[64875,-300,15980],1000,470,dt))r.watchTurn=true}
   else approachPrisonFix(e,[65050,-100,14975],300,90,dt);

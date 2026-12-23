@@ -127,7 +127,13 @@ function assembleFrostlineFlight(e,r,gate,dt){
  const axis=V.unit(V.sub(slateSurveyPoint(63990,150,18110),gate.pos));
  if(role==='kade'||role==='ward'){
   const point=V.add(gate.pos,V.mul(axis,1000));if(role==='ward')point[1]+=65;
-  steerPatrol(e,point,340,dt);return;
+  // The last few centimetres of correction can point away from the
+  // aperture. Once on station, turn to face the chosen gate normal.
+  if(steerPatrol(e,point,340,dt)){
+   const toward=V.sub(gate.pos,e.pos);
+   alignWingSlot(e,dt,0,[null,null,gateTravelAxis(gate,toward,toward)]);
+  }
+  return;
  }
  if(e.watchSlot!=null&&watch){
   if(e===watch)steerPatrol(e,V.add(gate.pos,V.mul(axis,800)),340,dt);
@@ -154,6 +160,13 @@ function frostlineGateTarget(e,s){
 }
 
 function moveFrostlineWatch(e,s,dt){
+ const start=e.pos,moved=steerFrostlineWatch(e,s,dt);
+ // Long approaches are scripted. Close attacks go through the regular
+ // weapons loop, which applies the same separation after the firing pass.
+ if(moved&&e.pos!==start&&!e.structure&&!e.capital)clearFoldWing(e,start,dt,rescueGate());
+ return moved;
+}
+function steerFrostlineWatch(e,s,dt){
  const r=s.vigilArray,role=e.expeditionRole,gate=rescueGate(),toGate=dist(gate.pos,e.pos);
  if(e.frostlineGuard){
   if(!isHostile(e)){e.vel=[0,0,0];return true}
@@ -203,5 +216,11 @@ function moveFrostlineWatch(e,s,dt){
   if(dist(e.pos,target.pos)>850){steerPatrol(e,target.pos,375,dt);return true}
   return false;
  }
- followWingSlot(e,dt,[-45+(e.escortSlot??e.watchSlot??0)*40,45,-100],expeditionShip('strider'));return true;
+ // Give the two flights separate recovery stations even when the
+ // cruisers turn towards the gate and their frames overlap.
+ const lead=expeditionShip('strider');
+ if(!lead)return false;
+ if(role==='kade'||role==='ward'){followWingSlot(e,dt,vigilEscortSlot(role));return true}
+ const slot=e.watchSlot!=null?[(e.watchSlot-1.5)*58,-95,-180]:[((e.escortSlot??1)-1)*58,95,-210];
+ followWingSlot(e,dt,slot,lead);return true;
 }

@@ -303,6 +303,9 @@ function spawnLocal(restore=false,arrival=null){
  flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
  buildStage(false,true);
  if(arrival?.e?.rescueMouth==='departure'&&p.mission?.expeditionState?.vigilAmbush)releaseVigilWing();
+ // The prison survey has its own wing marks, far ahead of the gate.
+ // Use the live exit frame only on passage, never on a restored flight.
+ if(arrival?.e?.kind==='gate'&&p.mission?.expeditionState?.prisonArrival)releaseVigilWing();
  if(arrival?.pairedFold&&p.mission?.expeditionState?.vigilArray){
   releaseVigilWing();
   p.mission.expeditionState.vigilArray.pairedFold=true;
@@ -2227,7 +2230,11 @@ function updateLocalWorld(dt,playerFrom){
     e.yaw=e.veilSlot!=null&&supportTarget&&range<200?friendlyPassYaw(e,yaw,pace,turn):yaw;
     e.vel=V.mul(V.basis(e.yaw,e.pitch)[2],pace);e.pos=V.add(e.pos,V.mul(e.vel,dt));
    }
-   if(e.expeditionRole&&!e.structure&&p.mission?.expeditionState?.vigilArray&&p.mission.expeditionState.phase==='scramble')clearFoldWing(e,start,dt);
+   if(e.expeditionRole&&!e.structure&&!e.capital&&p.mission?.expeditionState?.vigilArray){
+    const s=p.mission.expeditionState;
+    if(s.vigilArray.gateWatch)clearFoldWing(e,start,dt,rescueGate());
+    else if(s.phase==='scramble')clearFoldWing(e,start,dt);
+   }
    const opponent=victim?.kind==='lane'||victim?.bellStation||victim&&e.stationStriker&&reachWingAtStation()?{pos:dest}:victim||f;
    if(e.perimeterWatch){updateDefenseBattery(e,opponent,dt);continue}
    updateNpcEquipment(e,V.unit(vec),dt,opponent);

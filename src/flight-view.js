@@ -434,7 +434,7 @@ function drawContact(e,r,camera,t){
  if(e.scanStarted!==undefined&&range<1600)drawHullScan(e,r,rot,simTime);
  if(hasFixedBerth(e))renderBerth(e,r,t);
  if(e.channelLamp){
-  const lamp=V.add(e.pos,[0,.81*e.scale,0]),pulse=Math.max(0,Math.cos(t*3.4))**5;
+  const lamp=V.add(e.pos,[0,.81*e.scale,0]),pulse=e.prisonBeacon?prisonLightPulse(e,t):Math.max(0,Math.cos(t*3.4))**5;
   if(range<13000){r.mesh('bell-channel-beacon',Landmarks.channelBeacon,e.pos,e.scale,rot);r.glow(lamp,e.quarantineLight?'#f7a84f':'#8ee9ff',4+pulse*(6+Math.min(46,range*.005)));}
   return;
  }
@@ -2100,6 +2100,13 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  }
  const d=dist(flight.pos,fix);
  if(e.kind==='waypoint'){
+  if(e.prisonBeacon&&!primary&&!important){
+   // Show the channel cross sections without stacking 32 captions.
+   // A selected beacon keeps the normal waypoint lock and range.
+   if((!visible||visible(x,y,8,8))&&!occupiedLabels.some(o=>
+     Math.abs(y-o.y)<(o.clearance||15)+5&&Math.abs(x-o.x)<o.half+7))drawPrisonLightCue(g,e,x,y,w,h);
+   continue;
+  }
   const ring=primary&&canopy;
   if(!primary&&canopy&&!important&&occupiedLabels.some(o=>
     Math.abs(y-o.y)<(o.clearance||15)+6&&Math.abs(x-o.x)<o.half+8))continue;

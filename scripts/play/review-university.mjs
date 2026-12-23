@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop,sortie,tidal,sail,reunion]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop,sortie,tidal,sail,reunion,fence]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -369,6 +369,18 @@ try{
   await add(direct,'bunk-fight','rescueFence-scramble-41','Six interceptors','Fire on the receiver and track targets with N and F2. Hold J in range with aim assist on.',phase('scramble'),null,10);
   await add(copy,'bunk-muster','rescueFence-muster-136','Return to Greyfin','Rejoin Strider at the cruisers. Use N and F2 if the approach breaks off.',phase('muster'),null,10);
   await add(direct,'bunk-fence','array','The mine passage','Use N and F2 to follow the cleared route toward the gate.',phase('fence'),null,10);
+ }
+ if(fence){
+  const phase=key=>(p,m)=>m?.expeditionState?.phase===key;
+  await add(fence,'ice-sentries','photograph-rescueFence-prototypes-40','Gate watch','Wait for Kade to give the order. Use N and F2 to track an attacker.',phase('prototypes'),null,10);
+  await add(fence,'ice-trials','photograph-rescueFence-prototypes-80','Over the gate platforms','Hold J with aim assist on while in range. Watch for the platforms beside the gate.',phase('prototypes'),null,10);
+  await add(fence,'ice-codes','remember-rescueFence-codes-96','Cover Kade','Keep the reinforcements away from Greyfin while Kade works on the lock.',phase('codes'),null,10);
+  await add(fence,'ice-hold','photograph-rescueFence-open-153','The gate is clear','Use N and F3 to cross. Kade and Ward wait facing the gate.',phase('open'),null,10);
+  await add(fence,'ice-cross','remember-rescueFence-open-165','In the gate','Let the autopilot finish the crossing. Look for both escorts coming out beside you.',phase('open'),null,10);
+  await add(fence,'ice-exit','photograph-rescuePrison-start-171','Greyfin’s frequency','Wait for the radio order before setting course through the ice.',phase('start'),null,10);
+  await add(fence,'ice-approach','remember-rescuePrison-approach-200','Prison approach','Follow the beacons and wait for Kade to call the visitors’ entrance.',phase('approach'),null,10);
+  await add(fence,'ice-queue','photograph-rescuePrison-landing-243','Second in line','Kade lands first. Leave the request queued and watch the shutter.',phase('landing'),null,10);
+  await add(fence,'ice-ward','remember-result','Visitors’ entrance','Open the infirmary from the concourse.',(p,m)=>p.port==='Prison Station Mitchell'&&m?.step===7,null,10);
  }
  await reviewStarts(resolve(site),starts);
 }finally{
