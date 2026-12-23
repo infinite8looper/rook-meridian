@@ -15,7 +15,10 @@ function buildBadlandsWatch(s){
  const watch=surveyFormation([25592,0,73980],[-.35,0,.85,0]),guard=selvedgeLoadout(true);
  const freshWatch=!expeditionShip('selvedge0');
  for(const [i,name] of selvedgeNames.entries()){
+  // The outbound watch assembles further out than its static post so
+  // the inboard fighter can sweep past the rock as the leader turns.
   const pos=watch.position(badlandsSlots[i]);
+  if(s.vigilFold)pos[0]-=90;
   rescueActor('selvedge'+i,name,U.ships[guard.hullIndex].model,pos,450,false,{...guard,yaw:watch.yaw,pitch:watch.pitch,watchSlot:i,watchPost:pos});
  }
  if(s.vigilFold){
@@ -212,11 +215,13 @@ function moveBadlandsFold(e,s,dt){
  const r=s.vigilFold,role=e.expeditionRole,watch=expeditionShip('selvedge0'),captain=expeditionShip('striderFighter');
  if(role==='kade'||role==='ward'){
   if(!r.heard.includes('package')&&s.phase==='start'){e.vel=[0,0,0];return true}
-  followWingSlot(e,dt,frostlineWingOffset(badlandsSlots[role==='kade'?1:2]));return true;
+  const start=e.pos;
+  followWingSlot(e,dt,vigilEscortSlot(role));
+  clearFoldWing(e,start,dt);return true;
  }
  if(!watch||!captain)return false;
  if(r.splitAt==null){
-  if(e===watch)steerPatrol(e,slateSurveyPoint(25755,-100,74230),115,dt);
+  if(e===watch)steerPatrol(e,slateSurveyPoint(25855,-100,74190),115,dt);
   else{
    const slot=e===captain?4:e.watchSlot;
    followWingSlot(e,dt,frostlineWingOffset(badlandsSlots[slot]),watch);
@@ -232,9 +237,35 @@ function moveBadlandsFold(e,s,dt){
    if(steerPatrol(e,slateSurveyPoint(25750,-490,74340),speed,dt)){r.clearedQuay=true;save()}
   }else steerPatrol(e,V.add(relay,V.mul(approach,1000)),speed,dt);
  }else{
+  // The two pairs exchange sides as Strider takes point. Let each
+  // fighter keep its lateral jets live through the change of leader.
+  const start=e.pos;
   followWingSlot(e,dt,frostlineWingOffset(badlandsSlots[e.watchSlot+1]),captain);
+  clearFoldWing(e,start,dt);
  }
  return true;
+}
+function clearFoldWing(e,start,dt){
+ // Measure closure against each moving neighbour. Braking against
+ // world velocity instead would tear the wing apart at cruise speed.
+ const neighbours=expeditionShips();
+ neighbours.push(flight);
+ // Give the largest hulls and fixed platforms the final correction
+ // when a fighter and a structure are in the same approach cone.
+ neighbours.sort((a,b)=>(a.r||8)-(b.r||8));
+ for(const other of neighbours){
+  if(other===e)continue;
+  const delta=V.sub(start,other.pos),d=V.len(delta);
+  const buffer=Math.max(28,(other.r||8)+18);
+  if(d>buffer+50||d<.001)continue;
+  const axis=V.mul(delta,1/d),closing=V.dot(V.sub(other.vel,e.vel),axis);
+  // After a reload into a tight formation, let a diverging pair
+  // separate on their own bearings rather than reversing either.
+  const correction=closing-Math.max(0,d-buffer)*3;
+  if(correction<=0)continue;
+  e.vel=V.add(e.vel,V.mul(axis,correction));
+  e.pos=V.add(e.pos,V.mul(axis,correction*dt));
+ }
 }
 
 const arrayPhases=['start','reception','dish','challenge','scramble','confirmation'];
@@ -337,15 +368,24 @@ function moveBadlandsArray(e,s,dt){
   }
   return null;
  }
- if(!leg)return null;
- if(e.arrayAce&&(!r.weapons||e.cloak>.05)||s.phase==='start'){e.vel=[0,0,0];return true}
+ // Keep the established sides when the survivors reform on Rook.
+ // Exchanging seats here sends both fighters across the cockpit.
+ if(!leg&&s.phase!=='muster'&&s.phase!=='fence')return null;
+ if(e.arrayAce&&(!r.weapons||e.cloak>.05)||s.phase==='start'&&!r.pairedFold){e.vel=[0,0,0];return true}
  if(s.phase==='scramble'&&(e.arrayAce||role==='kade'||role==='ward')){
   const at=arrayFix();
-  if(dist(e.pos,at)>3000){steerPatrol(e,at,385,dt);return true}
+  if(dist(e.pos,at)>3000){
+   const start=e.pos;
+   steerPatrol(e,at,385,dt);clearFoldWing(e,start,dt);return true;
+  }
   if(e.arrayAce)releaseBadlandsMine(e,r);
   if(e.arrayAce||rescueVictim(e))return false;
  }
- if(role==='kade'||role==='ward'){followWingSlot(e,dt,role==='kade'?[-45,0,-14]:[45,0,-14]);return true}
+ if(role==='kade'||role==='ward'){
+  const start=e.pos;
+  followWingSlot(e,dt,vigilEscortSlot(role));
+  clearFoldWing(e,start,dt);return true;
+ }
  return null;
 }
 
