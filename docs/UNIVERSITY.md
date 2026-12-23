@@ -311,3 +311,12 @@ The [signals office](http://127.0.0.1:9222/print259/review-starts.html?start=dis
 * [Launch with a full rack](http://127.0.0.1:9222/print259/review-starts.html?start=launch). Follow Orrel’s fix. Fire guns with **J** and torpedoes with **Q**. Plan for three generators. Save batteries for the [recovery aperture](http://127.0.0.1:9222/print259/review-starts.html?start=home).
 
 For a fresh private build, run `node scripts/play/review-night-ferry.mjs <site> <earned-pilots>` after building the site. Keep the saves and generated review menu local.
+
+## The dry strip and the reader
+
+* [Meet Otto under the hangar roof](http://127.0.0.1:9222/print261/review-starts.html?start=arrivals). Let the landing conversation play. On [page one](http://127.0.0.1:9222/print261/review-starts.html?start=leaf), trace the glider or give Kade the page directly.
+* Compare [the night desk](http://127.0.0.1:9222/print261/review-starts.html?start=desk) with [the saved ticket](http://127.0.0.1:9222/print261/review-starts.html?start=ticket). [Release the sling](http://127.0.0.1:9222/print261/review-starts.html?start=hand) when Senet has the cell, then go to the lab from the concourse.
+* [Choose the evidence](http://127.0.0.1:9222/print261/review-starts.html?start=choose). At [the reader](http://127.0.0.1:9222/print261/review-starts.html?start=negative), turn the field print until its break faces the lamp. On [the recorder](http://127.0.0.1:9222/print261/review-starts.html?start=recorder), look for Ivers counting occupied beds. Try a wrong answer, ask for help and save before confirming. The instrument should still show what your companion found when you return.
+* [Sound the glyphs](http://127.0.0.1:9222/print261/review-starts.html?start=sound). Replay the notes under [the projection](http://127.0.0.1:9222/print261/review-starts.html?start=lit), then leave the Folio in the lab. Check Quill’s map with [the photograph](http://127.0.0.1:9222/print261/review-starts.html?start=map) or [the tape](http://127.0.0.1:9222/print261/review-starts.html?start=echo).
+
+The [six new paintings](reference/juniper-lab.json) are stills. The projection and evidence controls run in the game. Build the private menu with `node scripts/play/review-juniper-lab.mjs <site> <earned-pilots>`.

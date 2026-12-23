@@ -296,9 +296,13 @@ function ferryWatchBoard(key){
    ${posted?'<div class="ferry-outbound"><h2>Home gate · launch order</h2>'+crews+'</div>':''}
   </section></aside>`;
 }
+function evacuationButton(room){
+ if(room==='offer'&&['map','benchTape','benchPhoto','pin','bearing','walk'].includes(evacuationLine(room)))return 'Check Quill’s map';
+ return evacuationRooms[room].button;
+}
 function evacuationBrief(room){
  const place=evacuationRooms[room];
- if(p.evacVisit!==room)return place.place.split(' · ')[0]+' → Concourse → '+place.button+'.';
+ if(p.evacVisit!==room)return place.place.split(' · ')[0]+' → Concourse → '+evacuationButton(room)+'.';
  const key=evacuationLine(room);
  if(key==='benchTape')return 'Listen to the two notes. Mark the answering light on the Folio or ask Senet.';
  if(key==='benchPhoto')return 'Match the four corners of the field print to a light on the Folio or ask Senet.';
@@ -404,7 +408,9 @@ function lightFolioNetwork(camera){
   if(score&&now>=score.end)score=null;
   const w=camera.clientWidth,h=camera.clientHeight;
   if(w&&h){
-   const dpr=Math.min(devicePixelRatio||1,1.5),scale=Math.max(w/800,h/450),t=still?3.2:(now-start)*.001;
+   // The laboratory shows the entire plate. The later evacuation still uses a cover crop.
+   const scale=lastPortTab==='lair'?Math.min(w/800,h/450):Math.max(w/800,h/450);
+   const dpr=Math.min(devicePixelRatio||1,1.5),t=still?3.2:(now-start)*.001;
    if(plate.width!==Math.round(w*dpr)||plate.height!==Math.round(h*dpr)){plate.width=Math.round(w*dpr);plate.height=Math.round(h*dpr)}
    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.translate((w-800*scale)/2,(h-450*scale)/2);ctx.scale(scale,scale);
    const locked=lastPortTab==='evac'&&['pin','bearing','walk'].includes(evacuationLine('offer'));

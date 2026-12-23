@@ -13,7 +13,7 @@ function briefing(){
  let media=null,offset=null,playing=false;
  AudioDeck.recordedTime=()=>media;AudioDeck.isSpeaking=()=>playing;
  AudioDeck.speak=(line,actor,age=0)=>offset=age;
- const wait=()=>{for(let i=0;i<1800;i++)updateMessDialogue(.05)};`);
+ const wait=()=>{for(let i=0;i<1800;i++)updateLairDialogue(.05)};`);
  return run;
 }
 test('the watch mess resumes its recording and never chooses for the pilot',()=>{

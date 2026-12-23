@@ -91,7 +91,11 @@ test('each ward cut uses the prison recording, stays transcribed on restore and 
 });
 test('the crew can demonstrate either clue and the saved log credits them',()=>{
  for(const source of ['print','tape']){
-  const run=reader(source);run("act('next');restore()");
+  const run=reader(source);run("heard.length=0;act('next');restore()");
+  assert.ok(run("!p.folioStudy&&p.mission.readerGuided"));
+  if(source==='print')assert.ok(run("p.mission.readerTurn===2&&ui.innerHTML.includes('Lamp aligned')"));
+  else assert.ok(run("p.mission.readerCue===1&&heard.length===1&&heard[0][1]===rescueTalk.dutybook[1]"));
+  run("act('file');restore()");
   assert.ok(run("p.folioStudy.guided&&p.folioStudy.source===p.lairReading&&p.cellCustody==='Senet'&&!p.folioAwake"));
   assert.equal(run("lairLine('lab')"),source==='print'?'corner':'answer');
  }

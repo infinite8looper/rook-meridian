@@ -592,7 +592,7 @@ function expeditionAnchor(){
  return expeditionPortal('hole','Leeds')?.pos||flight.pos;
 }
 function snapshotExpedition(){
- if(p?.messCue)sampleMessSpeech();
+ if(lairSpeechCue())sampleLairSpeech();
  const deckCue=rescueSpeechCue();
  if(deckCue&&lastPortTab==='president'&&!wardShutterMoving())sampleRescueSpeech(deckCue);
  const visit=p?.mission?.shopVisit;

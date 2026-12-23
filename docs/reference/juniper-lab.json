@@ -1,0 +1,61 @@
+{
+  "scene": "The dry strip and the reader",
+  "usage": "Six original ImageGen stills. Reference images in order. Encode with cwebp -q 91 -m 6 -sharp_yuv.",
+  "shots": [
+    {
+      "file": "assets/art/juniper-arrivals.webp",
+      "references": [
+        "assets/art/juniper-runway.webp",
+        "assets/art/night-ferry-saucer.webp",
+        "assets/art/amber-cost.webp"
+      ],
+      "prompt": "Create ONE new cinematic 16:9 full-bleed landscape still for the original game Rook Meridian. Keep the painterly photorealism of these references, crisp life-sized materials, real anatomy, fine weathering and age, subtle faces and atmospheric depth, cool alpine blue fill against old tungsten lighting. No writing, words, labels, captions, watermarks, logos, borders, HUD or comic panels. New establishing two-shot at the exact landing site in image 1. Camera at adult eye level, a medium over-waist two shot in the shelter of the steel hangar. LEFT: Rook, young pilot (man's exact curly hair, profile and TAN OPEN NECK SHIRT, sleeves rolled to elbows from image 2, shirt slightly rumpled, absolutely no leather jacket, he gave it away) turning toward the ridge amazed at the size of the settlement. RIGHT: his friend Otto von Kessel (older man from image 3, exact swept-back silver hair, angular lined face, striped cream work shirt with brown suspenders, no jacket) regarding him gently, one old brown leather register closed under his arm. Keep both faces unobscured and in the top middle third. A gap between them looks out on that wide valley airfield, wet luminous dry strip, tiny figures in the distance by the equipment trolley and low blue runway lights, snowbound hangar doors in dark mountain flank behind. Keep them grounded and unposed, warm light from overhead hangar lamps grazing their cold cheeks. A question about houses hidden under a runway."
+    },
+    {
+      "file": "assets/art/juniper-cradle.webp",
+      "references": [
+        "assets/art/juniper-runway.webp",
+        "assets/art/night-ferry-briefing.webp",
+        "assets/art/folio-bench.webp"
+      ],
+      "prompt": "Create ONE new cinematic 16:9 full-bleed landscape still for the original game Rook Meridian. Keep the painterly photorealism of these references, crisp life-sized materials, real anatomy, fine weathering and age, subtle faces and atmospheric depth, cool alpine blue fill against old tungsten lighting. No writing, words, labels, captions, watermarks, logos, borders, HUD or comic panels. New closer medium wide shot at the exact landing site in image 1 looking under the raised belly of the landed industrial spacecraft. Center the same battered dull silver barrel-size horizontal cylindrical recovered cell from image 1, mounted lengthwise over its low utilitarian wheeled yellow trolley. Thick webbing straps rise up to a real paired hoist disappearing into the ship's underside, taut and mechanically convincing, small clipped dark red cables still attached at the collar. LEFT: Ellis Ward the man at far LEFT of image 2, match his face and navy work suit with tan straps and two cream arm stripes exactly. Hands in dark work gloves holding yellow pendant control for the hoist. Looks across at RIGHT: Nami Kade, the short black haired woman on RIGHT of ref 2, match her exact face, pixie hair and navy coveralls with small brass wings. She speaks to him, visually checking the leads on the collar, her hands lowered. They stand to either side of the load, nobody under it. Only these two people in foreground. In distance, a woman with curly hair tied up and ochre shirt (from middle of image 3) is approaching. A cold distant glimpse of blue runway lights and snowy mountain hangars behind under warm tungsten work lights."
+    },
+    {
+      "file": "assets/art/juniper-reader.webp",
+      "references": [
+        "assets/art/folio-bench.webp",
+        "assets/art/night-ferry-recorder.webp",
+        "assets/art/folio-network.webp"
+      ],
+      "prompt": "Create ONE new cinematic 16:9 full-bleed landscape still for the original game Rook Meridian. Keep the painterly photorealism of these references, crisp life-sized materials, real anatomy, fine weathering and age, subtle faces and atmospheric depth, cool alpine blue fill against old tungsten lighting. No writing, words, labels, captions, watermarks, logos, borders, HUD or comic panels. Insert shot from this story. Very close view looking down at the physical evidence arranged across the EXACT worn dark metal workbench in image 1 in the cold ice cave lab, lit by that same luminous desk lamp from above left. Left: the same field drawings of a stone arch from image 1, and a small damp black and white photographic print of a mysterious lintel in an excavation, the corner has a dirty thumbprint. Middle: exactly the same unlit deep violet many-faceted crystal Folio on a worn circular brass mount, multiple dark violet and gold mineral planes as in reference 1, edges catching warm lamplight. Right: the exact squat brown analogue reel to reel ward recorder with two metal reels and an amber power light from image 2. Show these three sources clearly like a still life, all equally important, large and all in frame, beautiful light raking over old paper, bevelled steel, black wire and brass. Upper background falls out of focus, soft hint of lamp arm, the edge of an ochre sleeve, brass instruments like image 1. No people or hands in the crop. No holographic light yet."
+    },
+    {
+      "file": "assets/art/juniper-sling.webp",
+      "references": [
+        "assets/art/juniper-cradle.webp",
+        "assets/art/senet-fieldwork.webp",
+        "assets/art/quill-reunion.webp"
+      ],
+      "prompt": "Create ONE new cinematic 16:9 full-bleed landscape still for the original game Rook Meridian. Keep the painterly photorealism of these references, crisp life-sized materials, real anatomy, fine weathering and age, subtle faces and atmospheric depth, cool alpine blue fill against old tungsten lighting. No writing, words, labels, captions, watermarks, logos, borders, HUD or comic panels. A reverse medium shot of the next moment after image 1. Camera on Kade's side of the wheeled trolley looking over the recovered power cell across to Dr Mara Senet who has walked up from the background, now standing centrally on the far side of the yellow cart beside Dr Rowan Quill. Only these two people. Close foreground lower third: the same scraped steel cylinder on its trolley filling the frame width, taut suspension straps still rise at LEFT and RIGHT EDGES towards the crane outside the top of frame, do not cross over people. Senet (exact face and curly updo, worn ochre shirt and tool harness from ref 2) has one palm lightly resting flat on the top of the barrel, her other arm lowered beside her. She's looking off camera toward the hoist operator, confidently telling him to slacken the straps. Professor Quill at right (older man with glasses, grey hair, brown work coat, same as man on right of image 3), has a closed field case at his side, watches the recovery. Keep both faces clear against defocused mountain snow and amber-lit airport hangars, overhang lamp bounces warm light from above. Detailed upper body and skin textures. No rain, no helmet, no hats, no readable text."
+    },
+    {
+      "file": "assets/art/juniper-duty-book.webp",
+      "references": [
+        "assets/art/folio-bench.webp",
+        "assets/art/prison-ivers.webp",
+        "assets/art/juniper-reader.webp"
+      ],
+      "prompt": "Create ONE new cinematic 16:9 full-bleed landscape still for the original game Rook Meridian. Keep the painterly photorealism of these references, crisp life-sized materials, real anatomy, fine weathering and age, subtle faces and atmospheric depth, cool alpine blue fill against old tungsten lighting. No writing, words, labels, captions, watermarks, logos, borders, HUD or comic panels. Exact same ice cavern laboratory as picture 1. Intimate waist-up three-quarter view from across the work bench. President Ivers (woman from reference 2 with swept chin-length silver hair, expressive lined face, burgundy suit, LEFT arm across her abdomen in the same cream sling, strap crossing RIGHT shoulder as in ref 2) framed just left of center. She has placed her free right hand on the edge of an open, well-used medical ledger with ruled rows of handwriting (no legible text) and is looking at the recorder with quiet resolve. Keep the ledger and the portable reel recorder from image 3 side by side and very visible in the lower half, warm highlights from a small brass lamp, one amber indicator shining in the recorder. A little glimpse of the violet faceted stone from ref 3 at the bottom right, out of focus. Cold ice verticals, shelves of warm mechanical instruments and glass bottles in the back. Do not show prison or starship. A still, private pause in a conversation. No other people."
+    },
+    {
+      "file": "assets/art/juniper-interval.webp",
+      "references": [
+        "assets/art/folio-bench.webp",
+        "assets/art/juniper-reader.webp",
+        "assets/art/senet-fieldwork.webp",
+        "assets/art/quill-reunion.webp"
+      ],
+      "prompt": "Create ONE new cinematic 16:9 full-bleed landscape still for the original game Rook Meridian. Keep the painterly photorealism of these references, crisp life-sized materials, real anatomy, fine weathering and age, subtle faces and atmospheric depth, cool alpine blue fill against old tungsten lighting. No writing, words, labels, captions, watermarks, logos, borders, HUD or comic panels. Detailed waist-up two-shot of two scientists working together at the reader in the same glacial cavern lab as image 1. Camera from the other end of the table, near the desk lamp. LEFT Dr Mara Senet with pinned curly hair in ochre shirt and tool harness, EXACT face from ref 3, giving a wry, almost embarrassed smile as she explains her error with the print. At her right the exact same older Black professor as man on right in ref 4, Dr Rowan Quill wearing brass glasses and heavy brown tweed coat, bent over to listen. Both look at the same original square crinkled black and white photographic print of the excavation lying on the bench under the desk lamp with one smudged thumbprint on the corner as in reference 2. Quill's right forefinger indicates the stone lintel on the print. Realistic relaxed fingers. Show enough of foreground for the recovered purple unlit crystal in its metal seat and small reel recorder from image 2. Highly detailed warm light against deep glacial blue shadows, optical lenses, tools and brass gear on shelves. No star projections, no other people."
+    }
+  ]
+}
