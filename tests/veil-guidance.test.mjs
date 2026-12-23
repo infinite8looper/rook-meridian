@@ -153,6 +153,11 @@ for(const answer of ['yes','stop']){
   assert.match(run('brief()'),/green stairs/);
   run('nextPaper()');
   assert.match(run('brief()'),/Marta/);
+  run('nextPaper()');
+  assert.equal(run('p.mission.step'),5);
+  assert.match(run('ui.innerHTML'),/next-sortie.*Launch from Eisenmark.*Tin Kettle/);
+  assert.equal(run("ui.innerHTML.split('Launch from Eisenmark').length"),2);
+  assert.match(run('ui.innerHTML'),/clear the freight inspection/);
  });
 }
 

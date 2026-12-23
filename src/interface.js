@@ -132,6 +132,13 @@ function back(){
  if(mode==='station'&&counter.view?.apron){closeApronInspection();return}if(mode==='station'&&ui.classList.contains('apron-view')){toggleApronView();return}if(page==='shipExchange'){stationPage('ships');return}if(page==='wagerStart'){acceptWagerStart();return}if(page==='podLoss'){showHome();return}if(mode==='cine'){advanceScene(true);return}if(mode==='flight'){openPage('pause');return}if(mode==='station'){if(lastPortTab!=='concourse')stationPage('concourse');else openPage('pause');return}if(mode==='dead'){respawn();return}let prev=stack.pop()||'home';if(prev==='flight'){enterFlight(true,true);return}if(prev==='home'){showHome();return}if(prev.startsWith('station:')){stationPage(prev.slice(8));return}openPage(prev,false)}
 function campaignPage(){let parts=[['classic','The Hollow Choir','Haven Seven cost Elias Rook his ship. The man who owes him a fortune is in hospital. Nami Kade has a convoy job for him.'],['register','The Second Register','Dock Control says tug captain Kojo Vale is dead. He just called Kade. As Rook, follow his trail to a fleet of vanished ships.']];
  shell('Pilot records','Campaigns','<div class="cards campaign-slots">'+parts.map(([id,name,brief])=>{let slot=readStore(slotKey(id),null);return '<article class="card"><div class="eyebrow">'+(id==='classic'?'Elias Rook':'Elias Rook · The Vale case')+'</div><h2>'+esc(name)+'</h2><p>'+esc(brief)+'</p><p class="small">'+(slot?'Pilot saved · '+esc(slot.system)+' · '+num(slot.credits)+' cr':'13 chapters · separate pilot save')+'</p>'+button(slot?'Continue campaign':'Begin campaign','slot:'+id,'act '+(id==='classic'?'primary':''))+(slot?button('Restart campaign','restart:'+id,'smallBtn'):'')+'</article>'}).join('')+'</div>',button('About Rook Meridian','about','smallBtn'))}
+function kesselLaunchBrief(st){
+  if(!st?.kessel||p.mission.system!==p.system)return;
+  if(st.expedition==='kesselYard'&&p.port==='Bruchsal Base')return 'Launch from Amber Rest with the plans. Follow Otto to the staging light outside the minefield.';
+  if(st.expedition==='kesselRelief'&&p.port==='Holstein')return 'Launch from Juniper Rest. Meet von Kessel above the terraces for the flight to Amber Rest.';
+  if(st.expedition==='kesselPapers'&&p.port==='New Berlin')return 'Launch from Eisenmark and listen for Marta Seifert aboard Tin Kettle.';
+  if(st.expedition==='kesselDepart'&&p.port==='Kyoto Base')return 'Launch from Brass Spire. Join Hasumi outside the port for the crossing to Veil-13.';
+}
 function assignmentText(){
  const st=step();
  if(p.slot==='register'&&p.mission?.source==='story'&&st){
@@ -220,10 +227,7 @@ function assignmentText(){
  if(st?.expedition==='rescueDeparture'&&p.port===ferryName)return 'Launch from Night Ferry. Follow Kade and Ward to the Badlands passage.';
  if(st?.kesselRoom&&kesselRoom()===st.kesselRoom)return kesselTableBrief(st.kesselRoom);
  if(st?.kessel&&p.mission.system===p.system){
-  if(st.expedition==='kesselYard'&&p.port==='Bruchsal Base')return 'Launch from Amber Rest with the plans. Follow Otto to the staging light outside the minefield.';
-  if(st.expedition==='kesselRelief'&&p.port==='Holstein')return 'Launch from Juniper Rest. Meet von Kessel above the terraces for the flight to Amber Rest.';
-  if(st.expedition==='kesselPapers'&&p.port==='New Berlin')return 'Launch from Eisenmark and listen for Marta Seifert aboard Tin Kettle.';
-  if(st.expedition==='kesselDepart'&&p.port==='Kyoto Base')return 'Launch from Brass Spire. Join Hasumi outside the port for the crossing to Veil-13.';
+  const departure=kesselLaunchBrief(st);if(departure)return departure;
   const s=p.mission.expeditionState;
   if(!p.port&&s?.leg===st.expedition&&(s.veilDeparture||s.veilFleet||s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight))return kesselOrders().join(' ');
  }
@@ -349,16 +353,25 @@ function stationPage(tab,receipt){
    'Your ship is yours again. Pick up paid work at Dispatch, check personal mail at the bar or launch on your own.':
    'Review story briefings and local contracts.');
   const notice=p.port&&laneRoutePort(p.port)?.concourseNotice;
-  const welcome='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||lanternConcourse()||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
+  const departure=kesselLaunchBrief(step());
+  const welcome=departure?
+   '<div class="dockbanner next-sortie" role="status"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Flight orders</h2><p>'+esc(departure)+'</p></div>':
+   '<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||lanternConcourse()||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
   const showShift=p.port==='Leeds'&&p.quayBreakfast||p.port===pumpPort&&(!p.quayBreakfast?.reply||p.quayBreakfast.read);
   const shift=showShift?nightShiftCard():'',car=lastCarPost();
   const post=orderLanding()+chairDesk(receipt)+asterLandingCard()+quayOffice()+tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);
-  const desk='<div class="card"><span class="eyebrow">Mission desk</span><h2>'+esc(next)+'</h2><p>'+esc(detail)+'</p>'+button('Visit dispatch','dock:dispatch','smallBtn')+'</div>';
+  const banner=watch?plasmaDeckNote()+nightListInvitation():silverDepartureDesk()?silverDepartureNote():post&&!notice?'':welcome;
+  // The same stage announcement can still be over the station tabs.
+  // Keep the specific launch instruction in view and preserve other alerts.
+  if(departure&&banner===welcome&&$('#toast').textContent===DisplayNames.text(step().text)){
+   clearTimeout(notify.timer);$('#toast').classList.remove('show');
+  }
+  const desk='<div class="card"><span class="eyebrow">Mission desk</span><h2>'+esc(next)+'</h2><p>'+esc(departure&&banner===welcome?step().text:detail)+'</p>'+button('Visit dispatch','dock:dispatch','smallBtn')+'</div>';
   // After Voss or Hasumi, keep the rank objective above optional mail
   // until the next dispatch, even on a short landscape display.
   const nextJob=!p.mission&&(p.port===pumpPort&&p.shiftSettled&&waitingForHollis()||
    p.system==='Kyushu'&&p.port==='Kyushu'&&waitingForHasumi());
-  body=(nextJob?'<div class="dockgrid cobalt-desk">'+desk+'</div>':'')+post+(watch?plasmaDeckNote()+nightListInvitation():silverDepartureDesk()?silverDepartureNote():post&&!notice?'':welcome)+'<div class="dockgrid">'+
+  body=(nextJob?'<div class="dockgrid cobalt-desk">'+desk+'</div>':'')+post+banner+'<div class="dockgrid">'+
    '<div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+
    button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+'</div>'+
    (nextJob?'':desk)+'</div>';
