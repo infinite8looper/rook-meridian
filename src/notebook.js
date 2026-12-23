@@ -1038,7 +1038,7 @@ function notebookModel(e,r){
   const visitor={mesh:(key,build,pos,size,basis,...material)=>r.mesh(key,build,V.mul(pos,scale),size*scale,basis,...material)};
   return {mesh:e.badlandsQuay?Landmarks.badlandsRock():e.amberRest?Landmarks.amberRock():e.silverSpire?Landmarks.silverOutcrop():e.brassSpire?Landmarks.spireRock():e.slateLanding?Landmarks.slateLandingWorks():e.verdantGate?Landmarks.verdantColony():Landmarks.hollowProcessingWorks(),size:scale,position:[0,0,0],fieldOnly:true,extra:()=>{
    (e.badlandsQuay?visitBadlandsQuay:e.amberRest?visitAmberRest:e.silverSpire?visitSilverSpire:e.brassSpire?visitBrassSpire:e.slateLanding?visitSlateLanding:e.verdantGate?visitVerdantGate:visitHollowRelay)(port,visitor,V.basis(),gameClock);visitor.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
-   shutterLeaves(port,b,(mesh,pos,basis,size)=>visitor.mesh('juniper-book-shutter',()=>mesh,pos,size,basis,9));
+   shutterLeaves(port,b,(mesh,pos,basis,size)=>visitor.mesh(mesh.doorKey||'juniper-book-shutter',()=>mesh,pos,size,basis,9));
   }};
  }
  if(isLanternNotebookEntry(e)){

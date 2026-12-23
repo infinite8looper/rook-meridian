@@ -124,10 +124,19 @@ function holdHollowBerth(e){
  else if(!run.marked)notify('Stay with the convoy for Kade’s course.');
  return true;
 }
+// Hold a place immediately after Long Measure. An earlier inbound ticket
+// (acquired while braking for launches) would block Quill and leave both
+// ships waiting for each other. Manual flight releases the normal ticket.
+function queueBehindQuill(port,run,lead){
+ const inbound=flight.portRequest;
+ if(inbound&&(inbound.port!==port.id||inbound.kind!=='inbound'||inbound.ticket>lead.ticket))return;
+ if(run.waiting||inbound)flight.portRequest={port:port.id,kind:'inbound',ticket:++portQueueTicket};
+}
 function moveQuillToBerth(e,run,dt){
  if(e.expeditionRole!=='quill'||!run.landing)return false;
  const port=krellPort();
  if(e.npcPort){
+  queueBehindQuill(port,run,e.npcPort);
   updateNpcPort(e,dt);
   if(e.docked&&!run.docked){run.docked=true;save()}
   return true;
@@ -135,7 +144,10 @@ function moveQuillToBerth(e,run,dt){
  if(run.docked){e.docked=true;return true}
  const approach=berthFrame(port).exit;
  if(dist(e.pos,approach)>110){steerPatrol(e,approach,310,dt);return true}
- if(queueNpcBerth(e,port,true))e.npcPort.holdDocked=true;
+ if(queueNpcBerth(e,port,true)){
+  e.npcPort.holdDocked=true;
+  queueBehindQuill(port,run,e.npcPort);
+ }
  return true;
 }
 

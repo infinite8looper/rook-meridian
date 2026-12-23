@@ -2941,6 +2941,41 @@ class SpaceRenderer{
      }
      linear+=albedo*vec3(.13,.13,.17);
     }
+    if(surveySurface==7.){
+     // Reflect a grazing key across the ore bed. The cut below the inhabited
+     // ledges receives their shadow and the warm spill from the access lamps.
+     vec3 light=normalize(vec3(-.68,.79,.42));
+     float face=max(0.,dot(n2,light)),edge=pow(max(0.,1.-abs(dot(view,n2))),4.);
+     float sunward=smoothstep(30.,112.,loc.y*.72-loc.x*.83);
+     float recess=(1.-smoothstep(72.,106.,abs(loc.x)))*(1.-smoothstep(22.,63.,abs(loc.y-6.)))*(1.-smoothstep(-90.,0.,loc.z));
+     float grain=smoothstep(.009,.088,albedo.g);
+     vec3 tungsten=vec3(1.,.69,.43);
+     linear=linear*.24+albedo*(.53+4.5*face*face)*vec3(1.,.92,.88);
+     linear+=tungsten*(.15+.85*grain)*edge*face*3.2;
+     linear+=sunward*tungsten*(.12+grain)*(.92*edge+.29*face*face*face);
+     linear*=1.-.81*recess;
+     vec3 lamp=vec3(abs(loc.x)-32.,loc.y+37.,loc.z+105.);
+     linear+=albedo*tungsten*4.8/(1.+.051*dot(lamp,lamp));
+    }
+    if(surveySurface==8.){
+     if(surfaceUV.x>=0.){
+      // Independent watch cycles. Change the whole cabin at once with
+      // a short warm-up, without pulsing the neighbouring windows.
+      vec2 cell=floor(surfaceUV*4.);
+      float seed=fract(dot(cell,vec2(.37,.69))+step(0.,loc.x)*.47+floor((loc.y+2.)/11.5)*.23);
+      float lit=smoothstep(-.96,-.94,sin(seed*118.+cityTime*(.09+.06*seed)));
+      linear=albedo*(.15+lit*1.68)+vec3(.008,.012,.015);
+     }else if(em<=0.){
+      float structure=1.-smoothstep(0.,.82,max(0.,n2.y));
+      float shade=1.-.72*structure;
+      float floorShade=1.-.59*smoothstep(-118.,-78.,loc.z);
+      linear*=floorShade*(shade+.55*max(0.,dot(n2,normalize(vec3(-.49,.75,-.36)))));
+      float sill=abs(fract((loc.y-7.6)/11.5+.5)-.5)*11.5;
+      float dx=abs(abs(abs(loc.x)-51.)-12.);
+      float workLight=exp(-.65*dx-.71*sill-.21*abs(loc.z+122.));
+      linear+=albedo*vec3(4.2,2.7,1.4)*workLight;
+     }
+    }
     if(mode==9){
      // Sky exposure drops behind the gallery lip. Gantry lamps graze the side walls.
      float recess=(1.-smoothstep(-22.,8.,loc.z))*(1.-smoothstep(15.8,18.3,abs(loc.x)))*(1.-smoothstep(9.2,12.,abs(loc.y)));
@@ -3936,7 +3971,7 @@ class SpaceRenderer{
    }
   }
   if(mode===5)gl.uniform1f(this.loc(p,'canyonPad'),material?.canyonPad?1:0);
-  if(mode===8||mode===5){
+  if(mode===8||mode===5||obj.m.verdantWorks){
    gl.uniform1f(this.loc(p,'cityTime'),material?.cityTime??-1);
   }
   if(lights){
@@ -3951,7 +3986,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
+  const surveySurface=obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }
