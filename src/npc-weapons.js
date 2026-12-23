@@ -14,11 +14,61 @@ function regionalCombatProfile(region=localProfile||trainingMarket){
  cached={ships:region.shipCatalog,guns:region.gunCatalog,tier,pools:new Map(),turrets:new Map(),hull:median(ships.map(s=>s.hull),160),shield:median(ships.map(s=>s.shield),110)};
  regionalCombatProfiles.set(region,cached);return cached;
 }
+// Plan around a plausible purchase at each stop, never the player's current
+// ship, credits, damage or kills. One step covers a refit, not a new pilot
+// rank. The same fit can cover several chapters without a market break.
+const progressionFits=[
+ ['Waylark','Writ Mk I'],['Waylark','Writ Mk II'],
+ ['Nightjar','Writ Mk III'],['Needlefish','Violet Lance IV'],
+ ['Velite','Tuned Hooktooth'],['Lurcher','Longwatch Lance'],
+ ['Lintel','Violet Lance VII'],['Sturmkrone','Glutrot Mk I'],
+ ['Mako','Glutrot Mk II'],['Backsword','NINTH CHOIR']
+].map(([ship,gun])=>{
+ const hull=U.ships.find(s=>s.name===ship),weapon=U.guns.find(g=>g.name===gun);
+ return {hull,weapon,tier:Math.min(hull.weaponClass,weapon.tier)};
+});
+const storyFitSteps=[1,2,2,3,4,5,5,6,6,7,7,7,7];
+// First ordinary visit. Empty systems inherit the outfit brought in by
+// their approach route. The outer groups are independent exploration.
+const regionalFitSteps=new Map([
+ ['New York'],
+ ['Colorado','California','Texas','Bering'],
+ ['Hudson','Magellan','Cortez','Kepler','Galileo','Leeds','New London','Manchester'],
+ ['Cambridge','Omega-3','Edinburgh','Dublin'],
+ ['Tau-31','Tau-29','Tau-23','Kyushu','New Tokyo','Shikoku'],
+ ['Honshu','Hokkaido','Chugoku','Tohoku'],
+ ['Sigma-13','New Berlin','Frankfurt','Hamburg','Stuttgart','Alaska','Omicron Beta','Omicron Minor','Omicron Major'],
+ ['Dresden','Omega-5','Omega-7','Sigma-17','Sigma-19','Tau-37'],
+ ['Omega-11','Omega-41','Omicron Alpha','Omicron Theta','Omicron Gamma'],
+ ['Unknown Alpha','Unknown Gamma']
+].flatMap((names,i)=>names.map(name=>[name,i+1])));
+function expectedCombatFit(e){
+ const chapter=p.mission?.index??p.chapter;
+ const story=e.mission&&p.mission?.source==='story'&&storyFitSteps[chapter];
+ return progressionFits[(story||regionalFitSteps.get(p.system))-1];
+}
 function npcCombatTier(e){
  if(e.frontierSlot!=null)return 10;
  const local=regionalCombatProfile().tier;
+ const fit=expectedCombatFit(e);
+ // Security and market variety still matter within one refit of the
+ // route. The stock at a late port may include salvage-only guns.
+ if(fit&&prefs.difficulty!=='Ace')return clamp(local,Math.max(1,fit.tier-1),fit.tier);
  const campaign=e.mission&&p.mission?.source==='story'?1+Math.floor(p.chapter*.65):1;
  return Math.max(local,campaign);
+}
+function regionalPatrolModels(fleet,tier){
+ const low=prefs.difficulty==='Ace'?0:tier-2,high=tier+2;
+ const matches=fleet.filter(model=>{
+  const level=hullForModel(model)?.weaponClass;
+  return level>=low&&level<=high;
+ });
+ if(matches.length||prefs.difficulty==='Ace')return matches.length?matches:fleet;
+ // Several inner fleets have no class 1–3 hull. An empty shortlist
+ // used to re-admit their heaviest ship right outside the launch bay.
+ const gaps=fleet.map(model=>Math.abs((hullForModel(model)?.weaponClass??Infinity)-tier));
+ const nearest=Math.min(...gaps);
+ return fleet.filter((_,i)=>gaps[i]===nearest);
 }
 function localCombatGuns(e,hull){
  const market=regionalCombatProfile(),cap=Math.min(e.fitClass??10,hull?.weaponClass||1),tier=Math.min(cap,npcCombatTier(e)),key=cap*16+tier;
@@ -48,6 +98,16 @@ function fitRegionalFighter(e,hull,difficulty,slot){
   e.shield=Math.round((.78*hull.shield+.22*region.shield)*strength);
  }
  if(hull.shield===0){e.shield=0;e.shieldType='No shield fitted'}
+ // Unshielded local scouts otherwise fall to less than a single
+ // volley from a late-game bank. Keep their lack of a shield and
+ // allow a second pass without changing any scripted ship or save.
+ if(!e.mission&&!e.shield&&prefs.difficulty!=='Ace'){
+  const fit=expectedCombatFit(e);
+  if(fit){
+   const volley=fit.hull.mounts*fit.weapon.damage;
+   e.maxHealth=e.health=Math.max(e.health,Math.ceil(2*volley*difficulty));
+  }
+ }
  const guns=localCombatGuns(e,hull);e.gunIndex=guns[(hash(e.name)+slot)%guns.length];
 }
 function npcSalvoDamage(e,weapon,count){
@@ -55,7 +115,28 @@ function npcSalvoDamage(e,weapon,count){
  // Different guns retain their individual yield. Multiple mounts add firepower
  // while sharing the power supply of one ship.
  const output=Math.min(.88,.60+.030*npcCombatTier(e));
- return weapon.damage*output/Math.sqrt(Math.max(1,count)*.65+.35);
+ const damage=weapon.damage*output/Math.sqrt(Math.max(1,count)*.65+.35);
+ if(e.kind!=='enemy'||e.structure||e.capital||prefs.difficulty==='Ace'||!count||!(weapon.rate>0))return damage;
+ const fit=expectedCombatFit(e);
+ if(!fit)return damage;
+ // Benchmark one uninterrupted fighter bank in neutral flight units.
+ // Keep unusually fast beams from spending both bars in a single pass.
+ // The actual difficulty, shield matchup and crossfire apply at impact.
+ const donor=shipyardFrame(fit.hull);
+ const hullFactor=weapon.munitionHull>0?weapon.munitionHull/weapon.damage*
+  (donor.retailHull?donor.hull/donor.retailHull:.15):1;
+ const shieldFactor=(weapon.shieldDamage||weapon.damage)/weapon.damage;
+ // Use the stronger conversion on each socket. Otherwise mixing a
+ // shield breaker with an armour gun can exceed both individual limits.
+ const protection=(fit.hull.hull+fit.hull.shield)/Math.max(hullFactor,shieldFactor);
+ const pilotGain=.78*.39; // pilotDamageGain × pilotIncomingFireScale, independent of current preference
+ const rate=pilotGain*count*weapon.rate;
+ const ceiling=protection/(8*rate);
+ // A lightly armed patrol gets at most a quarter more output. Avoid
+ // boosting authored encounters or changing the damage of friendly guns.
+ const patrol=!e.mission||p.mission?.source==='job';
+ const service=patrol?Math.min(damage*1.25,protection/(24*rate)):0;
+ return Math.min(ceiling,Math.max(damage,service));
 }
 function npcWeaponMounts(e,includeDestroyed=false){
  if(e.plasmaFeed)return [];
