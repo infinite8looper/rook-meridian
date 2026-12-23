@@ -2193,6 +2193,7 @@ function updateLocalWorld(dt,playerFrom){
    const dest=victim?.bellStation?berthFrame(victim).mouth:e.stationStriker&&victim===watchPort()&&reachWingAtStation()?reachLeakPoint(victim,e.passSlot):victim?.kind==='lane'?laneBrackets(victim)[0]:victim?victim.pos:pred,vec=V.sub(dest,e.pos),bearing=Math.atan2(vec[0],vec[2]),phase=simTime*.52+e.t0;
    const freeFlightPass=!p.mission&&!e.mission&&!e.structure&&!e.capital&&npcHullSpec(e);
    if(e.defenseFoe&&!e.bombRun&&p.mission?.sunwardFlight?.squadron)flyPaleAttackPass(e,dest,dt);
+   else if(e.amberWing==='press')flyPressPass(e,dest,dt);
    else if(e.digInterdictor)flyDigPass(e,dest,dt);
    else if(e.registerRaider&&escort?.reliefFreighter)flyFareAttack(e,escort,dest,dt);
    else if(e.foundryPass!==undefined||freeFlightPass||e.wickPicket!=null||e.raidPilot||e.icePilot||e.collectorWing||e.academyWing||e.cordonFit||e.huntNavy&&brasswaterPatrol()||e.caseWing&&(supportTarget?.watchRaider||supportTarget?.huntFoe&&brasswaterPatrol())||e.patrolRole&&supportTarget||e.expeditionFoe&&(step()?.krell||step()?.yard||step()?.arch||step()?.kessel||step()?.president||step()?.lair)||e.strikeRole||e.escortRaider!==undefined||e.recoveryRole||(e.bountyLeg!==undefined&&!e.structure)||e.borderRole||e.arrestRole||e.disposalRole||e.warrantRole==='wing'||e.bellFoe||e.rescueAttacker||e.huntFoe||e.watchRaider||e.custodyRole||e.passageRole||e.returnRole||e.defenseRole)flyCombatPass(e,dest,dt,e.foundryPass??e.rescueSlot??e.passSlot??(e.patrolRole||freeFlightPass?e.id:undefined));

@@ -2277,7 +2277,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .eisenmark-slip .ring-tally{color:#1d3d67;letter-spacing:.1em;font-style:italic}
 .address-pages .eisenmark-slip{font-size:12px}
 .press-sheet{transform:rotate(-.85deg)}
-.watch-ticks{float:right;width:7em;fill:none;stroke:#334972;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.watch-ticks{float:right;width:6.35em;fill:none;stroke:#334972;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
 .press-sheet span{margin-bottom:.55em}
 .press-sheet .tug-order{clear:both;color:#6a2b17;font-weight:bold}
 .press-sheet ol{list-style:none;padding:0;margin:0}
@@ -3792,4 +3792,65 @@ button.ward-row i{right:auto;left:-11px}
  .spire-desk .hearth-dialogue p{font-size:14px;line-height:1.35;margin:.25em 0 .6em}
  .spire-desk .actions .act{font-size:14px;min-height:42px;padding:6px 9px;width:100%}
  .slip-table{font-size:min(1.72vw,3.3dvh)}
+}
+
+/* The press is an overhead insert. Use the measured lip of its paper slot
+   and keep both guides in frame even when the bench ends are cropped. */
+#ui.hearth-meeting.amber-desk{gap:0;padding:0;background:#060f17}
+.press-view{position:relative;flex:1;min-height:0;min-width:0;container-type:size;overflow:hidden}
+.press-bed{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:min(191cqw,177.68cqh);aspect-ratio:1672/941;background-size:100% 100%;container-type:inline-size
+}
+.press-bed canvas{position:absolute;inset:0 0 auto;width:100%;height:auto}
+.press-slot{position:absolute;inset:21.6% 24.6% 0 24.6%;overflow:hidden;perspective:110cqw}
+.press-slot::after{content:"";position:absolute;inset:0 0 auto;height:5%;background:linear-gradient(#140805c9,#27180530,transparent)}
+.press-paper{
+ position:relative;box-sizing:border-box;margin:0 auto;width:92%;height:94.4%;padding:1.6cqw 2.2cqw;
+ font:500 1.77cqw/1.24 var(--mono);color:#302526;text-align:left;
+ border-top:.22cqw solid #ae8857;border-bottom:.25cqw double #cbaa6d;
+ background:linear-gradient(94deg,#ffc95c1f,transparent 42%,#774a2a10 75%,#7b412210),
+  repeating-linear-gradient(6deg,#80573908,transparent 1px 3px),
+  linear-gradient(172deg,#fff0c9,#eddbb1 75%,#e4cb9d 95%,#f8e6bb);
+ box-shadow:inset 0 0 2cqw #9152124a,.5cqw .8cqw 1cqw #0e0706b8
+}
+.press-paper header,.press-paper footer{display:flex;align-items:center;justify-content:space-between;font-size:1.38cqw;letter-spacing:.025em}
+.press-paper header{border-bottom:.25cqw double #703018;padding-bottom:.52cqw;text-transform:uppercase;color:#863519}
+.press-paper h2{font:700 2.24cqw/1.18 Georgia,serif;margin:.84cqw 0 .4cqw;color:#27201e;letter-spacing:normal;text-transform:none}
+.press-paper .press-status{font:700 1.68cqw/1.26 var(--mono);margin:.55cqw 0 .38cqw;color:#76301d;min-height:4.25cqw}
+.press-paper ol{margin:0;list-style:none;padding:0}
+.press-paper li{display:flex;justify-content:space-between;line-height:1.42;border-bottom:1px dotted #543e287a}
+.press-paper li b{color:#1c3955;font-weight:600}
+.press-paper footer{position:absolute;bottom:1.45cqw;inset-inline:2.2cqw;color:#692f1b}
+.press-paper footer i{font:italic 700 1.8cqw Georgia,serif;transform:rotate(-5deg)}
+.press-caption{
+ flex:none;display:grid;align-items:center;grid-template-columns:minmax(12em,22%) 1fr auto;
+ gap:2vw;padding:1.6vh 3vw;border-top:1px solid #be955a69;background:linear-gradient(110deg,#101d26,#071017 80%)
+}
+.press-caption .hearth-top{align-items:start;flex-direction:column;gap:6px}
+.press-caption h1{font-size:clamp(18px,1.7vw,29px)}
+.press-caption .hearth-dialogue{width:100%;padding:4px 0 4px 2vw;background:none;border-left:2px solid var(--navigation)}
+.press-caption .hearth-dialogue p{margin:.33em 0 0;font-size:clamp(16px,1.2vw,21px);line-height:1.35}
+.press-caption .actions{display:grid;gap:6px}
+.press-caption button.act{min-height:44px;text-align:center}
+@media(orientation:landscape) and (max-width:920px),(orientation:landscape) and (max-height:540px){
+ #ui.hearth-meeting.amber-desk{flex-direction:row}
+ .press-caption{display:flex;box-sizing:border-box;flex-direction:column;align-items:stretch;justify-content:safe center;
+  width:max(43%,270px);gap:10px;border-top:none;border-left:1px solid #be955a69;overflow:auto;
+  padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) 12px}
+ .press-caption .hearth-top{position:static;flex-direction:row;max-width:none;align-items:center;gap:4px}
+ .press-caption .eyebrow{font-size:10px;letter-spacing:.1em}
+ .press-caption .hearth-dialogue p{font-size:14px;line-height:1.28}
+ .press-caption .hearth-top .smallBtn{min-height:44px}
+ .press-caption button.act{font-size:14px;padding:5px}
+}
+@media(orientation:portrait){
+ .press-caption{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px}
+ .press-caption .hearth-top{flex-direction:row}
+ .press-caption .hearth-dialogue p{font-size:15px}
+ .press-view{min-height:80vw}
+}
+@media(forced-colors:active){
+ .press-bed canvas,.press-slot::after{display:none}
+ .press-paper{background:Canvas;color:CanvasText;border:1px solid CanvasText}
 }

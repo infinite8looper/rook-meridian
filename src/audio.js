@@ -1289,6 +1289,13 @@
         }
         break;
       }
+      case 'proof-feed':
+        // Belt take-up and paper dragging on the plate. Pawl clicks
+        // follow the feed distance on the station clock.
+        n(0,'bandpass',380,1340,.48,.046,.7,.04);
+        t(.035,'triangle',48,87,.43,.032,.06,p,700);
+        n(.38,'bandpass',1180,440,.76,.039,.8,.19);
+        break;
       case 'ratchet':
         if(!samples?.play('chain',effects,at,1.78,.12*volume,.056,p,.002,5700))n(0,'highpass',2100,3800,.025,.063,1,.002);
         t(0,'triangle',1180,520,.019,.041,.001);break;

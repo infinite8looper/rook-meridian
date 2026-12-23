@@ -450,18 +450,26 @@ function showPrintManifest(){
   'All five answered. Release the tug to the freight lift.';
  const note=missing.length?'Leave the space for the return time blank. The families get the first sheets off this press.':
   'Five pencil ticks in the margin. Someone has drawn a little house around each one.';
- AudioDeck.stopVoice();mode='station';page='station';lastPortTab='kessel';setStoryBackdrop(kesselRooms.shop.art);
- ui.className='hearth-meeting address-reading';
- ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Amber Rest · Print room</span><h1>Change of watch</h1></div>'+
+ AudioDeck.stopVoice();mode='station';page='station';lastPortTab='kessel';
+ setStoryBackdrop('amber-press',{unshaded:true});
+ Art.cache('art/amber-print-room.webp');
+ ui.className='hearth-meeting amber-desk';
+ ui.innerHTML='<div class="press-view"><div class="press-bed" style="background-image:url('+Art.url('art/amber-press.webp')+')">'+
+  '<canvas width="1672" height="198" aria-hidden="true"></canvas><div class="press-slot">'+
+  '<article class="press-paper" aria-label="Amber Rest change of watch">'+
+  '<header><b>Amber Rest</b> Wednesday &nbsp; / &nbsp; Watch sheet</header>'+
+  '<h2>Harbour patrol</h2>'+ticks+'<div>Answering '+(answering.join(' · ')||'None')+'</div>'+
+  '<p class="press-status">'+status+'</p>'+
+  '<h2>Outgoing yard flight</h2><ol><li>Anja Reiss<b>Riveter</b></li>'+names+'</ol>'+
+  '<footer>Tractor pods &nbsp; / &nbsp; 90 seconds of air <i>A. Reiss</i></footer></article>'+
+  '</div></div></div>'+
+  '<div class="press-caption"><header class="hearth-top"><div><span class="eyebrow">Amber Rest · Print room</span><h1>Change of watch</h1></div>'+
   button('Flight menu','pause','smallBtn')+'</header>'+
-  '<article class="eisenmark-slip press-sheet"><span>Harbour patrol &nbsp; / &nbsp; 5 interceptors</span>'+
-  '<div>'+ticks+'Answering &nbsp; '+(answering.join(' · ')||'None')+'</div><div class="tug-order">'+status+'</div>'+
-  '<strong>Yard flight</strong><ol><li>Anja Reiss<b>Riveter</b></li>'+names+'</ol>'+
-  '<small>Proof &nbsp; / &nbsp; Wednesday</small><i>A. Reiss</i></article>'+
   '<section class="hearth-dialogue"><span class="eyebrow">'+(missing.length?'Anja’s handwriting':'In the margin')+'</span><p>'+note+
   ' Below it Anja has written, “If my crew have to eject in the yard, use your tractor. The bottles hold ninety seconds.”'+
-  '</p><div class="actions">'+button(amberTugOrder(missing),'kessel:next','act primary')+'</div></section>';
- ensurePadFocus();save();
+  '</p></section><div class="actions">'+button(amberTugOrder(missing),'kessel:next','act primary')+
+  button('Print another copy','kessel:reprint','act')+'</div></div>';
+ startAmberProof();ensurePadFocus();save();
 }
 function amberKeyOffer(){
  // Only the surveyed yard has Niko's handoff and Anja's last call.
@@ -500,6 +508,23 @@ function returnAmberKey(){
  p.amberKey='delivered';
  log('Amber Rest · Anja’s sister put Niko’s key in the lock. I had to lift the door by the handle before it would turn.');
  currentReport='amber-shift';stationPage('news');save();
+}
+// Keep each speaker with the press or object they are handling. The tug
+// decision interrupts this sequence with the actual harbour return sheet.
+const amberFrames={
+ cuff:'Anja cleans the grease off Otto’s sleeve while Rook watches.',
+ 'print-room':'Otto holds the shipyard plan beneath the lamp. Anja is at the press.',
+ proof:'Rika and Jens check the ink and the type on the proof.',
+ tin:'Ira and Lea talk about the tin left for the lift boy.',
+ key:'Niko offers Anja his brass key on a red cord.',
+ cost:'Otto looks down at the drawings. Rook listens across the bench.',
+ copy:'Anja signs her copy of the yard plans.'
+};
+function amberShot(key){
+ const tag=({grease:'cuff',list:'cuff',manifest:chartedForge()?'press':'print-room',plot:'print-room',
+  pressProof:'proof',pressDate:'proof',pressLift:'tin',pressType:'tin',pressKey:'key',
+  cost:'cost',promise:'cost',carbon:'copy'})[key]||'print-room';
+ return {art:'amber-'+tag,alt:amberFrames[tag]};
 }
 function showKesselRoom(turning=false){
  const room=kesselRoom();if(!room)return;
@@ -540,6 +565,14 @@ function showKesselRoom(turning=false){
   }
   return showPortDialogue('kessel',{...kesselRooms.map,...frame,unshaded:true,layout:'story-illustration cedar-gallery'},talk[key],buttons);
  }
+ if(room==='shop'){
+  const frame=amberShot(key);
+  for(const cue of lines.slice(lines.indexOf(key)+1)){
+   const next=amberShot(cue);
+   if(next.art!==frame.art){Art.cache('art/'+next.art+'.webp');break}
+  }
+  return showPortDialogue('kessel',{...kesselRooms.shop,...frame,unshaded:true,layout:'story-illustration cedar-gallery'},talk[key],buttons);
+ }
  if(room==='terrace'){
   const [name,alt]=terraceFrame(key);
   for(const cue of lines.slice(lines.indexOf(key)+1)){
@@ -564,6 +597,9 @@ function showKesselRoom(turning=false){
 function kesselRoomAction(action){
  const room=kesselRoom();if(!room||mode!=='station'||lastPortTab!=='kessel')return;
  const m=p.mission,key=kesselCurrent(room);
+ if(room==='shop'&&key==='manifest'&&chartedForge()&&action==='reprint'){
+  startAmberProof();return;
+ }
  if(action==='turn'&&m?.kesselRevision>=2&&key==='address'){
   m.addressBack=!m.addressBack;showKesselRoom(true);return;
  }

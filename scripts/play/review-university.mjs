@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -289,6 +289,28 @@ try{
   await add(direct,'otto-wire','wire','The first courier','Listen to what happened to Otto’s nephew.',(p,m)=>m?.kesselLine==='wire','dock:kessel',9);
   await add(direct,'otto-water','wet','Over the spillway','Watch the water at the bearing while Rook talks about Tidehaven.',(p,m)=>m?.kesselLine==='wet','dock:kessel',9);
   await add(copy,'otto-stairs','leave','The lower terrace','Follow Otto down the stairs. Launch to continue.',(p,m)=>m?.kesselLine==='leave','dock:kessel',9);
+ }
+ if(amber){
+  const direct=join(amber,'photograph'),copy=join(amber,'remember');
+  const relief=(p,m)=>m?.step===8&&!p.port;
+  await add(direct,'amber-start','final-kesselRelief-start-0','The iron mine','Stay within 6 km of Otto. Use N and F2 to fly to Amber Rest.',relief,null,9);
+  await add(direct,'amber-attack','final-kesselRelief-attack-25','Defend the harbour','Select the nearest hostile with N. F2 tracks it. Fire when in range.',relief,null,9);
+  await add(direct,'amber-reserve','final-kesselRelief-reinforce-52','The reserve flight','Clear the second flight with the harbour patrol.',relief,null,9);
+  await add(direct,'amber-berth','final-kesselRelief-berth-108','Room for the interceptors','Follow the docking approach. Look for returning fighters on the other side.',relief,null,9);
+  await add(copy,'amber-five','final-kesselRelief-berth-125','Five returning','Compare the approach with a full patrol. N and F3 request a berth.',relief,null,9);
+ }
+ if(shop){
+  const direct=join(shop,'photograph'),copy=join(shop,'remember');
+  const room=line=>(p,m)=>m?.step===9&&(m.kesselLine??'grease')===line;
+  await add(direct,'amber-cuff','grease','Grease on the cuff','Meet Anja at the press.',room('grease'),'dock:kessel',9);
+  await add(direct,'amber-search','manifest','One blank space','Find the missing number. Print a second copy or pass the search order.',(p,m)=>room('manifest')(p,m)&&m.kesselLost.includes('press3'),'dock:kessel',9);
+  await add(copy,'amber-lift','manifest','Five pencil marks','Compare the patrol with the crew flying to the yard. Send the tug back to the lift.',(p,m)=>room('manifest')(p,m)&&!m.kesselLost?.some(x=>x.startsWith('press')),'dock:kessel',9);
+  await add(direct,'amber-ink','pressProof','Wednesday in the chase','Meet Rika and Jens at the proof.',room('pressProof'),'dock:kessel',9);
+  await add(copy,'amber-tin','pressLift','The lift boy','Look for the tin and the worn gloves.',room('pressLift'),'dock:kessel',9);
+  await add(direct,'amber-key','pressKey','The morning shift','Watch who takes Niko’s key.',room('pressKey'),'dock:kessel',9);
+  await add(direct,'amber-cost','cost','A plate on the stairs','Hear why Otto remembers the dock.',room('cost'),'dock:kessel',9);
+  await add(copy,'amber-copy','carbon','Two copies','Take the signed plans with you.',room('carbon'),'dock:kessel',9);
+  await add(direct,'amber-yard','departure','Shipyard sortie','Launch with Anja. Keep the tractor ready for ejected pilots.',(p,m)=>m?.step===10&&p.kesselPlans==='Rook',null,9);
  }
  await reviewStarts(resolve(site),starts);
 }finally{

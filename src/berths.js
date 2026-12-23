@@ -148,6 +148,12 @@ function navigationPoint(e){
   const b=berthFrame(e);
   return mountToWorld([98,48,130],b.mouth,b.basis,1);
  }
+ // The returning harbour patrol arcs through the centreline exit while
+ // Rook waits for a ticket. Hold above the rail until the doors are free.
+ if(e.amberRest&&p?.mission?.expeditionState?.amberDefense&&p.mission.expeditionState.phase==='berth'){
+  const b=berthFrame(e);
+  return mountToWorld([30,100,160],b.mouth,b.basis,1);
+ }
  if(hasFixedBerth(e))return berthFrame(e).exit;
  // Legacy campaign carriers receive ships above their advertised hull radius.
  if(e.kind==='station')return mountToWorld([0,0,-e.r-145],e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
