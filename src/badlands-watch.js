@@ -256,20 +256,12 @@ function clearFoldWing(e,start,dt,gate=null){
  neighbours.sort((a,b)=>(a.r||8)-(b.r||8));
  for(const other of neighbours){
   if(other===e)continue;
-  const delta=V.sub(start,other.pos),d=V.len(delta);
   // Gate defenders remain outside the capture corridor. Cruiser
   // masts and bows can extend well past the hull's nominal radius.
   const buffer=other===gate?120:other.capital?vesselReach(other)+12:Math.max(28,(other.r||8)+18);
-  if(d>buffer+50||d<.001)continue;
-  const axis=V.mul(delta,1/d),closing=V.dot(V.sub(other.vel||[0,0,0],e.vel),axis);
-  // After a reload into a tight formation, let a diverging pair
-  // separate on their own bearings rather than reversing either.
   // A patrol may resume inside the old shared holding point. Allow
   // up to 54 m/s of separation there as the two flights regroup.
-  const correction=closing-Math.max(gate?-18:0,d-buffer)*3;
-  if(correction<=0)continue;
-  e.vel=V.add(e.vel,V.mul(axis,correction));
-  e.pos=V.add(e.pos,V.mul(axis,correction*dt));
+  limitTrafficClosure(e,start,other,dt,buffer,gate?54:0);
  }
 }
 
