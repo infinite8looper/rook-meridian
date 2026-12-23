@@ -24,6 +24,18 @@ test('courier latches follow shared keyboard, physical selection, target eligibi
  assert.equal(run("press(2);currentManeuver()+'/'+lit()"),'manual/000');
  assert.ok(run("flight.sequence={kind:'dock'};paint();deck.courierLevers.keys.every(k=>k.disabled)&&lit()==='010'"));
 });
+test('a marked pursuer leaves the physical formation switch ready to break away',()=>{
+ const run=panel();
+ run(`focusId=escort.id;paint();press(2);
+  const raider=makeEnemy(V.add(flight.pos,[0,0,260]));focusId=raider.id;paint();
+  const wing=deck.courierLevers.keys[2]`);
+ assert.ok(run("!wing.disabled&&wing.title==='Break formation (F4)'"));
+ run('press(2)');
+ assert.ok(run("!flight.auto&&target()===raider&&wing.disabled&&wing.title==='Formation (F4)'"));
+ assert.equal(run('deck.courierLevers.keys[0].title'),'Track (F2)');
+ run('press(0)');
+ assert.equal(run('deck.courierLevers.keys[0].title'),'Release (F2)');
+});
 test('courier thumb targets keep separate centres in portrait and clipped landscape',()=>{
  const run=panel();
  assert.ok(run(`(()=>{

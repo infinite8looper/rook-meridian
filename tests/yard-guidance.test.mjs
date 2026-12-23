@@ -119,6 +119,19 @@ test('the service hall shields the far side and Orders sends a rescue beam only 
  assert.doesNotMatch(run('brief()'),/blocks the marked battery/);
 });
 
+test('F4 releases the convoy on the first pursuit mark, before the attacker decloaks',()=>{
+ const run=yardPilot(3);
+ run(`focusId=yardShip('heron').id;keyFlight('F4',{});
+  r.contacts=[V.add(flight.pos,[0,0,1800])];yardCheckpoint('intercept');
+  const mark=target(),wing=()=>pilotControlState('wing',target(),currentManeuver());`);
+ assert.ok(run("mark.heronPursuer&&mark.cloak===1&&!canTrackContact(mark)&&wing().selected&&wing().available"));
+ assert.match(run('brief()'),/Break formation .F4./);
+ run("keyFlight('F4',{})");
+ assert.ok(run("!flight.auto&&target()===mark&&!wing().selected&&!wing().available"));
+ run("mark.cloak=0;keyFlight('F2',{})");
+ assert.ok(run("flight.auto===mark.id&&flight.autoMode==='track'"));
+});
+
 test('the escort button releases formation at interception and rejoins the freighter after pursuit',()=>{
  const run=yardPilot(3);
  run("clearFlightTarget();tapHelm()");

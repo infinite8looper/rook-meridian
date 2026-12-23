@@ -61,7 +61,11 @@ function paintCourierTray(g,im,x,y,w,h){
 }
 function courierManeuverReadings(){
  const hold=heldDockOrder(),active=currentManeuver(hold),contact=target();
- return courierManeuverSwitches.map(({id})=>pilotControlState(id,contact,active,hold));
+ return courierManeuverSwitches.map(control=>{
+  const state=pilotControlState(control.id,contact,active,hold);
+  state.label=state.breaking?'Break formation':control.id==='goto'?approachLabel(contact):control.label;
+  return state;
+ });
 }
 // Separate the photographed brass shaft from its stamped socket once per livery.
 // The exposed upper plate interpolates neighboring metal at the same height.
@@ -143,7 +147,7 @@ function paintCourierManeuvers(g,im,compact,width,height,readings){
   else for(const [dx,dy] of [[0,-1.8],[-2.3,.7],[2.3,.7]]){g.moveTo(cx+dx-1,cy+dy+.6);g.lineTo(cx+dx,cy+dy-.6);g.lineTo(cx+dx+1,cy+dy+.6)}
   if(compact==='landscape'){
    g.fillStyle='#12191a';g.fillRect(cx-9.6,372.7,19.2,6.25);
-   deckText(g,['GO TO','DOCK','WING'][i],cx,377.6,5.1,selected?'#beffdb':available?'#ffe9bb':'#b2ae9e','center',17);
+   deckText(g,control.id==='wing'?(readings[i].breaking?'BREAK':'WING'):readings[i].label.toUpperCase(),cx,377.6,5.1,selected?'#beffdb':available?'#ffe9bb':'#b2ae9e','center',17);
   }else g.stroke();
   g.fillStyle='#292b29';g.beginPath();g.ellipse(cx,355.95,1.88,1.06,0,0,Math.PI*2);g.fill();
   g.fillStyle=selected?'#94dfb7':'#454c40';g.beginPath();g.ellipse(cx,355.82,1.4,.70,0,0,Math.PI*2);g.fill();
@@ -170,8 +174,13 @@ function updateCourierManeuvers(deck,readings,compact,width,height){
   Object.assign(rail,{width,height,compact});const [x,y,w,h]=courierManeuverBox(compact,width,height);
   Object.assign(rail.style,{left:x/7+'%',top:y/394*100+'%',width:w/7+'%',height:h/394*100+'%'});
  }
- readings.forEach(({available,selected},i)=>{
+ readings.forEach(({available,selected,label},i)=>{
   const key=rail.keys[i];key.disabled=!available;
+  if(key.commandLabel!==label){
+   key.commandLabel=label;
+   const control=courierManeuverSwitches[i];
+   key.setAttribute('aria-label',label);key.title=label+' ('+control.key+')';
+  }
   if(key.selected!==selected){key.selected=selected;key.setAttribute('aria-pressed',String(selected))}
  });
 }
