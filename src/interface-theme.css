@@ -2393,10 +2393,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .juniper-leaf svg{display:block;width:100%;margin:.6em 0;background:repeating-linear-gradient(transparent 0 calc(1.3em - 1px),#315a792b calc(1.3em - 1px) 1.3em)}
 .juniper-leaf small{margin-top:0}
 @media(max-height:540px) and (orientation:landscape){
- #ui.address-reading:has(.juniper-leaf){padding:10px;gap:6px}
- .juniper-leaf{padding:.65em 1em}
+ #ui.address-reading:has(.juniper-leaf){display:grid;grid-template-columns:44% 1fr;grid-template-rows:auto 1fr;gap:8px;padding:10px}
+ #ui:has(.juniper-leaf) .hearth-top{grid-column:1/-1}
+ #ui:has(.juniper-leaf) .eisenmark-slip{justify-self:center;width:min(96%,27em);font-size:clamp(11px,1.6vw,14px);padding:.7em 1em}
  .juniper-leaf strong{margin:.1em 0}
- .juniper-leaf svg{width:50%;margin:.1em 0}
+ #ui .juniper-leaf svg{width:85%;margin:.2em 0}
+ #ui:has(.juniper-leaf) .hearth-dialogue{padding:7px 10px}
+ #ui:has(.juniper-leaf) .hearth-dialogue p{font-size:14px;line-height:1.26;margin:4px 0 7px}
+ #ui:has(.juniper-leaf) .actions{gap:5px}
+ #ui:has(.juniper-leaf) .act{padding:6px 9px;min-height:44px;font-size:14px}
 }
 .hearth-letter{
  position:relative;margin:14px 3px 17px;padding:clamp(14px,2.1vw,27px);
@@ -3908,8 +3913,8 @@ button.ward-row i{right:auto;left:-11px}
  #ui.address-reading:has(.coffee-ticket) .act{font-size:14px;padding:6px 8px;min-height:44px}
 }
 @media(orientation:landscape) and (max-height:380px){
- #ui.hearth-meeting.watch-mess{gap:6px}
- #ui.watch-mess .hearth-dialogue p{font-size:14px;line-height:1.25}
- #ui.watch-mess .hearth-top .eyebrow{display:none}
+ #ui.hearth-meeting:is(.watch-mess,.juniper-reading){gap:6px}
+ #ui:is(.watch-mess,.juniper-reading) .hearth-dialogue p{font-size:14px;line-height:1.25}
+ #ui:is(.watch-mess,.juniper-reading) .hearth-top .eyebrow{display:none}
  #ui:has(.coffee-ticket) .hearth-dialogue{padding:6px 9px}
 }

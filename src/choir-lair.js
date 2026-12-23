@@ -296,20 +296,50 @@ const messSeconds={
  signed:6.96,messList:6.64,messReceipt:4.56,messBench:4.321,need:9.28,messSize:7.2,
  source:12.08,messCradle:10.24,messRoute:7.2,aboard:6.56
 };
-function sampleMessSpeech(dt=0){
- const cue=p?.messCue;
- if(!cue||lastPortTab!=='lair'||lairRoom()!=='offer'||lairLine('offer')!==cue.key)return;
+// The lab instruments and the school leaf are operated by the pilot. They
+// have no dialogue clock, even when revisited from an older checkpoint.
+const juniperSeconds={
+ place:4.32,shore:9.6,unload:6.56,shift:9.28,cupDesk:8.16,cupPocket:6.64,hand:8.4,
+ record:12.56,who:4.16,care:10.08,gone:6.88,trace:12,choose:8.48,print:7.12,
+ corner:11.36,tape:7.76,answer:8.72,sound:9.68,lit:9.68,net:4.48,gates:12.96,
+ supply:4.4,risk:10.32,lock:4.08,there:11.36,keelLeave:5.44,holeRequest:6.24,holeSignal:6.24,holeAnswer:3.28,
+ gunships:7.12,news:9.52,snow:6.8
+};
+function lairSpeechDuration(key){
+ return messSeconds[key]??juniperSeconds[key]??colonyCallSeconds[key]??Math.max(4,lairTalk[key][1].length*.07);
+}
+function lairSpeechCue(){
+ return p?.mission?.juniperCue||p?.messCue;
+}
+function sampleLairSpeech(dt=0){
+ const cue=lairSpeechCue();
+ if(!cue||lastPortTab!=='lair')return;
+ const room=lairRoom();
+ if(!room||lairLine(room)!==cue.key||!lairTalk[cue.key])return;
  const [actor,line]=lairTalk[cue.key],time=AudioDeck.recordedTime?.(VoiceBank.key(line,actor));
  cue.age=Number.isFinite(time)?time:cue.age+dt;
  return cue;
 }
-function updateMessDialogue(dt){
- const cue=sampleMessSpeech(dt);if(!cue)return;
- const {key}=cue,length=messSeconds[key];
- if(Object.hasOwn(cupIssuers,key)||['messDebt','messSignature','offer','aboard'].includes(key)){
+function updateLairDialogue(dt){
+ const cue=sampleLairSpeech(dt);if(!cue)return;
+ const {key}=cue,length=lairSpeechDuration(key);
+ // Stop on props, branch points, the last line at each location, and the
+ // two chances to replay the sounds. Never select a default answer on timeout.
+ if(Object.hasOwn(cupIssuers,key)||['messDebt','messSignature','offer','aboard','hand','choose','sound','lit','answer','there'].includes(key)){
   cue.age=Math.min(cue.age,length);return;
  }
  if(cue.age>=length+.45&&!AudioDeck.isSpeaking())lairAction('next');
+}
+function startLairSpeech(room,key){
+ const mission=p.mission;
+ if(room==='offer'){
+  if(p.messCue?.key!==key)p.messCue={key,age:0};
+ }else{
+  if(['negative','recorder','leaf'].includes(key)){delete mission.juniperCue;return null}
+  if(mission.juniperCue?.key!==key)mission.juniperCue={key,age:0};
+ }
+ const cue=lairSpeechCue();
+ return cue.age>=lairSpeechDuration(key)?null:cue.age;
 }
 function watchMessScene(key,scene){
  const signals=key==='seal'||key==='glass';
@@ -346,10 +376,39 @@ function inspectPlasmaKit(){
  }
  stationPage('outfit');
 }
+const juniperShots={
+ 'juniper-arrivals':'At the hangar mouth Otto holds a leather register. Rook looks up at the snowbound ridge.',
+ 'juniper-cradle':'Ward holds the hoist control while Kade checks the cables on the recovered cell.',
+ 'juniper-sling':'Senet takes charge of the cell as Quill watches.',
+ 'juniper-reader':'A field print, the purple Folio and the ward recorder lie under one brass lamp.',
+ 'juniper-duty-book':'Ivers rests a hand on the open duty book beside the ward recorder.',
+ 'juniper-interval':'Senet and Quill examine the smudged corner of the field print.',
+ 'folio-bench':'Ivers, Senet and Quill at the crystal reader in the ice cavern.',
+ 'folio-network':'A projection rises from the Folio, tracing luminous paths across the cavern.'
+};
+function juniperShot(room,key){
+ if(room==='pad'){
+  if(key==='hand')return 'juniper-sling';
+  if(['unload','shift','cupPocket','cupDesk'].includes(key))return 'juniper-cradle';
+  return 'juniper-arrivals';
+ }
+ if(['record','choose','print','negative','tape','recorder','sound'].includes(key))return 'juniper-reader';
+ if(['gone','answer'].includes(key))return 'juniper-duty-book';
+ if(['trace','corner'].includes(key))return 'juniper-interval';
+ if(['lit','net','gates','supply','risk','lock','there'].includes(key))return 'folio-network';
+ return 'folio-bench';
+}
+function juniperScene(room,key){
+ const art=juniperShot(room,key),keys=lairLines(room),next=keys[keys.indexOf(key)+1];
+ if(next&&juniperShot(room,next)!==art)Art.cache('art/'+juniperShot(room,next)+'.webp');
+ return {...lairRooms[room],art,alt:juniperShots[art],unshaded:true,
+  layout:'story-illustration cedar-gallery juniper-reading'};
+}
 function showLairRoom(turnOrder=false){
  const room=lairRoom();if(!room)return;
  p.lairVisit=room;
  const key=lairLine(room),keys=lairLines(room),act=(label,id,primary=false)=>button(label,'lair:'+id,primary?'act primary':'act');
+ const offset=startLairSpeech(room,key);
  if(room==='lab'&&['negative','recorder'].includes(key))return showFolioEvidence(key);
  let actions=act(key===keys.at(-1)?'Return to the concourse':'Continue','next',true);
  if(room==='lab'&&key==='answer')actions+=act('Replay the two notes','listen');
@@ -357,7 +416,7 @@ function showLairRoom(turnOrder=false){
  if(key==='choose')actions=act('Read the field print','print',true)+act('Play the ward tape','tape');
  if(key==='sound'){AudioDeck.prepareFolio?.();actions=act('Sound the glyphs','sound',true)}
  if(key==='lit')actions+=act('Sound them again','listen');
- let scene=lairRooms[room];
+ let scene=room==='offer'?lairRooms[room]:juniperScene(room,key);
  if(room==='offer'&&Object.hasOwn(cupIssuers,key)){
   const order=p.wardOrder??={guarantee:true};
   order.cup??={source:key};
@@ -367,7 +426,7 @@ function showLairRoom(turnOrder=false){
  if(room==='pad'&&key===messCupReturn()){
   const cup=p.wardOrder.cup;
   cup.delivered=true;
-  scene={...scene,title:'The last cup',paper:messCupTicket(cup)};
+  scene={...scene,title:'The last cup',layout:'address-reading',paper:messCupTicket(cup)};
  }
  if(room==='pad'&&key==='leaf'){
   const traced=p.juniperLeaf==='traced';
@@ -375,10 +434,10 @@ function showLairRoom(turnOrder=false){
    'Otto tore out page one for Kade. She knew the address. Her aunt used to send her down there with the heating bill.';
   const buttons=act('Give Kade the page','next',true)+(traced?'':act('Trace the little glider','trace'));
   AudioDeck.stopVoice();
-  return showPortDialogue('lair',{...scene,paper:juniperLeaf()},['Rook’s notebook',note],buttons,null);
+  return showPortDialogue('lair',{...scene,layout:'address-reading',paper:juniperLeaf()},['Rook’s notebook',note],buttons,null);
  }
  if(room==='pad'&&p.mission.lairRecalled?.includes(key))
-  return showApproachRecording('lair',scene,lairTalk[key],keys.indexOf(key),p.mission.lairRecalled.length);
+  return showApproachRecording('lair',scene,lairTalk[key],keys.indexOf(key),p.mission.lairRecalled.length,offset);
 
  if(room==='offer'&&['messSlip','messDebt','messSignature','messReceipt'].includes(key)){
   const reverse=key==='messSignature'||key==='messReceipt';
@@ -388,12 +447,10 @@ function showLairRoom(turnOrder=false){
   if(key==='messDebt')actions=act('Turn the work order over','next',true);
   if(key==='messSignature')actions=act('Put it beside the cups','next',true);
  }
- if(room==='lab'&&keys.indexOf(key)>keys.indexOf('sound'))scene={...scene,art:'folio-network'};
- let offset=0;
+ if(key==='hand')actions=act('Release the sling','next',true);
+ if(key==='there')actions=act('Leave the Folio with Senet','next',true);
  if(room==='offer'){
   scene=watchMessScene(key,scene);
-  if(p.messCue?.key!==key)p.messCue={key,age:0};
-  offset=p.messCue.age>=messSeconds[key]?null:p.messCue.age;
   if(key==='aboard')actions=act('Take the carrier into the cloud','next',true);
  }
  showPortDialogue('lair',scene,lairTalk[key],actions,offset,undefined,null,key==='offer'?ferryPreflight()+' '+plasmaLoadout().note:'');
@@ -434,7 +491,7 @@ function lairAction(action){
   if(room==='lab'&&key==='sound')playFolioIntervals();
   return;
  }
- delete p.lairVisit;delete m.lairLine;AudioDeck.stopVoice();
+ delete p.lairVisit;delete m.lairLine;delete m.juniperCue;AudioDeck.stopVoice();
  if(room==='offer'){
   delete p.messCue;
   // The carrier carries the docked pilot to the isolated lair pocket.
@@ -956,8 +1013,19 @@ function landLairWing(){
  }
  m.lairRecalled=(m.expeditionCalls||[]).slice();
  if(r)for(const key of r.calls){
-  if(key!==radio?.flightOrder&&!m.lairRecalled.includes(key))m.lairRecalled.push(key);
+  if(key===radio?.flightOrder&&radio.orderBook===r){
+   // The carrier may touch down before the last sentence has played.
+   if(radio.orderVoiced?!AudioDeck.isSpeaking():radio.time<=0)continue;
+   rememberFlightOrderRecording();
+   const rec=r.orderRecording;
+   if(rec?.key===key){
+    const age=rec.time??Math.max(0,lairSpeechDuration(key)+.35-rec.remaining);
+    if(Number.isFinite(age))m.juniperCue={key,age};
+   }
+   m.lairRecalled.unshift(key);
+  }else m.lairRecalled.push(key);
  }
- if(lairTalk[m.lairOnAir]?.[1]===radio?.line&&AudioDeck.isSpeaking())m.lairRecalled.unshift(m.lairOnAir);
+ if(lairTalk[m.lairOnAir]&&lairTalk[m.lairOnAir][1]===radio?.line&&AudioDeck.isSpeaking())m.lairRecalled.unshift(m.lairOnAir);
+ m.lairRecalled=[...new Set(m.lairRecalled)];
  m.expeditionCalls=[];finishExpeditionLeg();
 }

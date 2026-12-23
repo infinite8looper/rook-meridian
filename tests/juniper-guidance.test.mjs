@@ -11,7 +11,7 @@ for(const route of ['print','tape'])test('Orrel resumes the '+route+' bearing, s
    for(let i=0;i<24&&evacuationRoom()&&evacuationLine(evacuationRoom())!==key;i++)act('next');
    if(!evacuationRoom()||evacuationLine(evacuationRoom())!==key)throw Error(key);
   };`);
- assert.match(run('brief()'),/Concourse → Speak to Orrel/);
+ assert.match(run('brief()'),/Concourse → Check Quill’s map/);
  run("doAction('dock:evac');act('next');resume()");
  assert.equal(run('lastPortTab'),'evac');
  assert.match(run('brief()'),route==='print'?/field print/:/two notes/);
