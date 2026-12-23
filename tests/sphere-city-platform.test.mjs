@@ -37,6 +37,24 @@ test('all eight cases sit flush at their measured frames, including the opposite
  assert.deepEqual(Array.from(checks),Array(8).fill(true));
 });
 
+test('the watch galleries and armour leave all eight gun sweeps clear even on a restored downward aim',()=>{
+ const {run}=game();
+ const blocked=run(`const station={pos:[0,0,0],cityGun:0,scale:1,batteries:[]},blocked=[];
+  for(let i=0;i<defenseGunCount(station);i++){
+   const {b,yawLimit,minElevation}=cityPlatformFrame(station,i);
+   for(const pitch of [-.17454,minElevation,0,.2,.85])for(let step=-90;step<=90;step++){
+    const yaw=Math.min(Math.PI,yawLimit)*step/90;
+    const aim=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];
+    station.batteries[i]=mountToWorld(aim,station.pos,b,1);
+    const pose=defenseBatteryPose(station,i);
+    if(Math.abs(V.dot(pose.axis,b[1])-Math.sin(Math.max(pitch,minElevation)))>1e-6)throw Error('Pitch stop '+i);
+    if(meshContact(cityPlatformMesh(),pose.breech,pose.axis,dist(pose.breech,pose.muzzle)))blocked.push([i,yaw,pitch]);
+   }
+  }
+  blocked`);
+ assert.deepEqual(Array.from(blocked),[]);
+});
+
 test('the fifteen live M13 [MsnSolar] placements have default identity orientation, also after a flight reload',()=>{
  const {run}=game();
  run(`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,folioMounted:true,

@@ -40,14 +40,36 @@ test('the four tramways share their recessed end bays with collision and leave t
 test('five city sockets beam to their own generator lights, and only the lost connection fizzles across a reload',()=>{
  const run=city();
  run(`const original=effects(),expected=[[3242.9,.66,-720.2],[997.36,.66,2725.1],[-2377.68,.66,1703.11],[-3333.60,.66,-637.01],[8.60,.66,-2386.13]];
-  const matches=original.rays.every((ray,i)=>dist(ray.a,V.add(innerCity,expected[i]))<.0001&&
-   dist(ray.b,V.add(innerCrystals[i],[.3018,3.11684,12.4331]))<.0001);
+  const matches=original.rays.every((ray,i)=>{
+   const origin=V.add(innerCity,expected[i]),lamp=V.add(innerCrystals[i],[.3018,3.11684,12.4331]);
+   const axis=V.unit(V.sub(lamp,origin)),advance=V.dot(V.sub(ray.a,origin),axis);
+   return dist(ray.b,lamp)<.0001&&dist(ray.a,V.add(origin,V.mul(axis,advance)))<.0001&&
+    (i<3?Math.abs(advance)<.0001:advance>0&&advance<dist(origin,lamp));
+  });
   lose(2);updateSphereFlight(.18);const killed=effects(),length=dist(killed.rays[2].a,killed.rays[2].b);
   reopen();const saved=effects();updateSphereFlight(.6);`);
  assert.equal(run('original.rays.length'),5);
  assert.ok(run('matches&&original.fields.length===0&&saved.rays.length===5&&killed.rays[2].color===saved.rays[2].color&&length===dist(saved.rays[2].a,saved.rays[2].b)&&length<800'));
  assert.equal(run('effects().rays.length'),4);
  assert.equal(run('state().wormholeAt'),undefined);
+});
+
+test('a clear beam-width corridor reaches each lens on the physical city mesh',()=>{
+ const run=city();
+ const checks=run(`effects().rays.map(({a,b})=>{
+  const forward=V.unit(V.sub(b,a)),right=V.unit(V.cross(forward,[0,1,0])),up=V.cross(right,forward);
+  const length=dist(a,b);
+  // Reverse the beam, including its perimeter. The first city surface
+  // must be the emitter, with its face perpendicular to the light.
+  return Array.from({length:9},(_,i)=>{
+   const angle=i*Math.PI/4;
+   const offset=V.add(V.mul(right,8*Math.cos(angle)),V.mul(up,8*Math.sin(angle)));
+   const hit=sphereContact(cityBody(),i?V.add(b,offset):b,V.mul(forward,-1),length+1);
+   return hit&&Math.abs(hit.distance-length)<.001&&V.dot(hit.normal,forward)>.9999;
+  });
+ })`);
+ assert.equal(checks.length,5);
+ checks.forEach((hits,i)=>assert.ok(hits.every(Boolean),`socket ${i} has a missing or obstructed lens`));
 });
 
 test('the second loss starts the 10535 m shaft at once, opens the aperture after five seconds and releases debris at 9.9 seconds',()=>{
@@ -167,4 +189,45 @@ test('skipping directly from the warning empties the cradle and reaches the same
   leaveFlightBroadcast();const after=p.credits;finishSphereFilm(film);reopen();`);
  assert.ok(run("!p.folioMounted&&p.cellCustody==='Hypergate'&&p.port==='Manhattan'&&evacuationRoom()==='home'"));
  assert.ok(run("before===after&&after===p.credits&&evacuationLine('home')==='bulletin'"));
+});
+
+test('the gallery skyline fits the opening camera and the core stays centered on the strike plate',()=>{
+ const run=city();
+ run(`const cityModel=sphereGeometry(cityBody()),cam=sphereFilmCamera(4.25,16/9);
+  const project=pos=>{
+   const ray=V.sub(pos,cam.eye),depth=V.dot(cam.basis[2],ray);
+   const f=.5/(depth*Math.tan(cam.fov*.5));
+   return [.5+V.dot(ray,cam.basis[0])*f*9/16,.5-V.dot(ray,cam.basis[1])*f];
+  };
+  const rods=[];
+  for(let i=0;i<cityModel.e.length;i++){
+   if(cityModel.e[i]<1.7)continue;
+   rods.push(project(V.add(innerCity,V.mul(cityModel.p.slice(3*i,3*i+3),cityBody().scale))));
+  }
+  const focusPoint=V.sub(sphereCellReceiver(),innerCity);
+ `);
+ // The skyline study uses a slightly wider film gate than a 16:9 display.
+ for(const [x,y] of [[.12,.38],[.36,.33],[.455,.265],[.472,.21],[.497,.29],[.55,.37],[.82,.46]]){
+  const gap=run(`Math.min(...rods.map(([a,b])=>Math.hypot(a-${x},b-${y})))`);
+  assert.ok(gap<.052,`Beacon drifted by ${gap} near ${x}, ${y}`);
+ }
+ assert.ok(run('dist(focusPoint,[0,-472*cityBody().scale,0])<1e-6'));
+});
+
+test('Canvas gallery lights respect the depth of the near window in either draw order',()=>{
+ const run=city();
+ assert.ok(run(`[sphereGeometry(cityBody()),cityPlatformMesh(),Landmarks.cityPowerSupply(1)]
+  .every(m=>m.canvasDepth&&m.canvasAssembly&&m.canvasTileScale>0)`));
+ assert.ok(run(`(()=>{
+  const r=Object.assign(Object.create(DeckRaster.prototype),{width:8,height:8,sx:4,sy:4,
+   depth:new Float32Array(64),frame:{data:new Uint8ClampedArray(256)}});
+  function draw(z,warm,cool){
+   const pt=(x,y)=>[x*z,y*z,z,0,0,1];
+   r.triangle(pt(-1,1),pt(1,1),pt(-1,-1),[0,0,0],0,[{gallery:true,w:1,h:1,pixels:[0,warm,cool,255]}],true);
+  }
+  const channel=c=>r.frame.data[36+c];
+  draw(3,0,200);if(channel(2)!==200)return false;
+  draw(1,200,0);draw(3,0,200);
+  return channel(0)===200&&channel(2)===84;
+ })()`));
 });

@@ -1,0 +1,96 @@
+{
+  "source": "eff85e4f",
+  "pilot": "sphere300/print/film-shot-56.json",
+  "inputs": [
+    "city305/source/at56-1.55.jpg",
+    "scope303/shots/at134-11.95.jpg",
+    "city305/source/at134-5.9.jpg"
+  ],
+  "revisions": [
+    "eff85e4f",
+    "833eae6a",
+    "eff85e4f"
+  ],
+  "camera": [
+    {
+      "time": 7.15,
+      "eye": [
+        -13109.25,
+        -5176.198,
+        8770.173
+      ],
+      "basis": [
+        [
+          0.25056986492205785,
+          0.10853631292673621,
+          0.9619952673191141
+        ],
+        [
+          -0.5266705922441269,
+          0.8490614305364218,
+          0.04138664401100736
+        ],
+        [
+          0.8123011240938685,
+          0.5170247150298662,
+          -0.2699120921691584
+        ]
+      ],
+      "fov": 0.4469380351966635
+    },
+    {
+      "time": 25.35,
+      "eye": [
+        -13144.64,
+        -5171.306,
+        8871.702
+      ],
+      "basis": [
+        [
+          0.26275528276206794,
+          0.12476035779278372,
+          0.9567625172967649
+        ],
+        [
+          -0.7368020538229562,
+          0.6661735421722764,
+          0.11547963106936143
+        ],
+        [
+          0.6229625950752575,
+          0.7352874708799673,
+          -0.2669643052994948
+        ]
+      ],
+      "fov": 0.40388519603427403
+    },
+    {
+      "time": 19.3,
+      "eye": [
+        -13140.426819080305,
+        -5172.360606930085,
+        8875.456872883162
+      ],
+      "basis": [
+        [
+          0.7687714994553076,
+          0.14441692200750683,
+          0.623004120582774
+        ],
+        [
+          -0.34616238104785485,
+          0.9130901534488334,
+          0.21549472759690846
+        ],
+        [
+          0.537737842793789,
+          0.3813267946429463,
+          -0.7519493919904575
+        ]
+      ],
+      "fov": 0.40388519603427403
+    }
+  ],
+  "prompt": "Sketch to render. ONE polished original wide screen 16:9 CGI keyframe in Rook Meridian space flight game. First screenshot is the exact desired camera and arrangement of every object; second and third references show same fighter and same cell in different views for clarity only. Lock the first angle. Retain the exact swept wing fighter seen from below, its size and perspective, forward vents, external weapons. Preserve the tiny following wing on the left silhouetted against a very bright warm golden sun, the fractured rocks, shimmering transparent violet field and the distant black metal inner sphere with fine gold circuitry. Upgrade the image to the quality of a finely photographed intricate practical model. In particular the large bright violet glowing energy cell in the lower middle of the frame hanging below the keel must stay centered x41%,y74% and the same size. Keep its chunky caged barrel shape, but replace low poly flat surfaces with an intricately machined dark graphite and nickel cage embracing a ridged core of lavender glass. Give it gold electrical connectors, hot white violet luminous energy in frosted glowing glass tubes casting violet fill on surrounding hull and supports, finely bevelled machined brackets, burnished brass hardware, tiny industrial detail, indicator dots, dark concentric rings and recessed locking iris underneath its base. Keep it mechanically connected to the fighter. Natural deep contrast, tiny details, crisp highlights. No lettering, no UI, no captions, no grid, no people. Single first shot only.",
+  "usage": "Use the 7.15 s attitude and the reverse at 19.3 s to fit the glass, lower iris and brass pins to the actual nine-bay cage. One model follows the cell from salvage to its receiver. Modeling study only. Nothing composited over the game."
+}

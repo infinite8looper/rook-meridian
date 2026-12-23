@@ -22,30 +22,76 @@ const cityPlatformSockets=[
 });
 function cityPlatformFrame(entity,slot){
  const {at,b,yawLimit}=cityPlatformSockets[slot];
- return {anchor:V.add(entity.pos,at),b,yawLimit};
+ // The two waist mounts graze the adjacent belt at full depression.
+ // Their mechanical stops are measured in the local hinge frame.
+ const minElevation=slot===4?-6*Math.PI/180:slot===6?-8*Math.PI/180:-.17454;
+ return {anchor:V.add(entity.pos,at),b,yawLimit,minElevation};
 }
 function cityPlatformMesh(){return Landmarks.sphereCityPlatform()}
 
 function buildSphereCityPlatform({mesh,quad,cap,tube}){
- const m=mesh(),dark='#425751',bronze='#828779',edge='#a8ad98',ceramic='#7c9185';
+ const m=mesh(),dark='#171e26',bronze='#947350',edge='#e6bc78',ceramic='#37404b';
+ m.choirPlatform=m.canvasDepth=m.canvasAssembly=true;m.canvasTileScale=.009;
+ const steel='#626568',warm='#ffd38a',cold='#a7ebe8',center=[0,0,0];
+ const centroid=ring=>V.mul(ring.reduce((sum,q)=>V.add(sum,q),[0,0,0]),1/ring.length);
+ // Fit a raised panel to a pair of corresponding edges of the loft, so
+ // the backing and its light strip share the taper on every tower face.
+ function cladding(a,b,i){
+  const j=(i+1)%a.length;
+  const u=V.sub(a[j],a[i]),v=V.sub(b[i],a[i]);
+  const origin=V.mix(centroid(a),centroid(b),.5);
+  const n=V.unit(V.cross(u,v)),normal=V.dot(n,V.sub(a[i],origin))<0?V.mul(n,-1):n;
+  const at=(x,y,h)=>V.add(V.mix(V.mix(a[i],a[j],x),V.mix(b[i],b[j],x),y),V.mul(normal,h));
+  function strip(x0,x1,y0,y1,h,col,e=0){
+   quad(m,at(x0,y0,h),at(x1,y0,h),at(x1,y1,h),at(x0,y1,h),col,e,origin);
+  }
+  function rib(x0,x1,y0,y1,h,col){
+   const rim=d=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>at(x,y,d));
+   const foot=rim(-.5),top=rim(h),inside=at((x0+x1)/2,(y0+y1)/2,h*.5);
+   for(let k=0;k<4;k++){
+    const l=(k+1)%4;
+    quad(m,foot[k],foot[l],top[l],top[k],k%2?dark:bronze,0,inside);
+   }
+   cap(m,top,col,.045,inside);
+  }
+  return {strip,rib};
+ }
  // Octagonal upper and lower armour belts surround a recessed equatorial
  // section. Three long, tapering spars leave open space between their tips.
  const belt=[[-208,-4],[-161,-110],[-14,-155],[162,-110],[205,29],[157,115],[-15,153],[-157,115]];
  const face=(outline,y,sx=1,sz=1)=>outline.map(([x,z])=>[x*sx,y,z*sz]);
  function loft(rings,colors){
-  const center=ring=>V.mul(ring.reduce((sum,q)=>V.add(sum,q),[0,0,0]),1/ring.length);
   for(let n=1;n<rings.length;n++){
-   const a=rings[n-1],b=rings[n],inside=V.mix(center(a),center(b),.5);
+   const a=rings[n-1],b=rings[n],inside=V.mix(centroid(a),centroid(b),.5);
    for(let i=0;i<a.length;i++){const j=(i+1)%a.length;quad(m,a[i],a[j],b[j],b[i],colors[n-1],0,inside)}
   }
   const first=rings[0],last=rings.at(-1);
-  cap(m,first,colors[0],0,center(rings[1]));cap(m,last,colors.at(-1),0,center(rings.at(-2)));
+  cap(m,first,colors[0],0,centroid(rings[1]));cap(m,last,colors.at(-1),0,centroid(rings.at(-2)));
  }
  const upperDeck=[[-123,-10],[-104,-55],[-14,-72],[126,-55],[145,8],[125,53],[-14,55],[-104,54]];
  const lowerDeck=[[-118,-10],[-104,-55],[-33,-61],[126,-74],[153,8],[128,53],[2,52],[-104,52]];
  const ring=y=>face(belt,y,1,.99);
- loft([face(lowerDeck,-98,1,.97),ring(-39),face(belt,-11,.87,.87),face(belt,10,.87,.87),ring(39),face(upperDeck,98,1,.925)],
-  [bronze,ceramic,dark,ceramic,bronze]);
+ const decks=[face(lowerDeck,-98,1,.97),ring(-39),face(belt,-11,.87,.87),face(belt,10,.87,.87),ring(39),face(upperDeck,98,1,.925)];
+ loft(decks,[ceramic,bronze,dark,bronze,ceramic]);
+ // The four pitched cases occupy the middle of the long faces. Run the
+ // armour jambs up their sides and keep their bearing surfaces bare.
+ for(const [a,b] of [[decks[1],decks[0]],[decks[4],decks[5]]]){
+  for(let i=0;i<belt.length;i++){
+   const {strip,rib}=cladding(a,b,i),nearEnd=i===1||i===5,nearStart=i===2||i===6;
+   rib(nearStart?.47:.015,nearEnd?.53:.985,.016,.092,2.8,edge);
+   if(!nearStart)rib(.05,.124,.09,.98,3,bronze);
+   if(!nearEnd)rib(.87,.944,.09,.98,3,bronze);
+   const bays=nearEnd?[.15]:nearStart?[.55]:[.15,.54];
+   for(const x of bays){
+    rib(x,x+.29,.19,.91,2,dark);
+    strip(x,x+.29,.27,.32,2.36,edge,.11);
+    for(let k=0;k<4;k++){
+     const u=x+.025+.066*k;
+     strip(u,u+.038,.47,.8,2.5,k===0?cold:warm,.45);
+    }
+   }
+  }
+ }
  // The joint between both shells is open-faced. Each sunken facet has a
  // short row of ceramic conductor covers, separate from the outer armour.
  for(let i=0;i<belt.length;i++){
@@ -54,7 +100,7 @@ function buildSphereCityPlatform({mesh,quad,cap,tube}){
   const point=(t,y,depth)=>V.add(V.mix(...ends,t),V.add([0,y,0],V.mul(normal,depth)));
   for(const t of [.12,.40,.68]){
    quad(m,point(t,-5,.2),point(t+.21,-5,.2),point(t+.21,6,.2),point(t,6,.2),dark,0,[0,0,0]);
-   quad(m,point(t+.015,2,.37),point(t+.18,2,.37),point(t+.18,3.2,.37),point(t+.015,3.2,.37),'#8daea0',.25,[0,0,0]);
+   quad(m,point(t+.015,-1,.7),point(t+.18,-1,.7),point(t+.18,4,.7),point(t+.015,4,.7),t===.40?cold:warm,.68,center);
   }
  }
  const crossSection=(center,across,up,wide,high)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>
@@ -72,7 +118,18 @@ function buildSphereCityPlatform({mesh,quad,cap,tube}){
    const center=V.mix(root,tip,t);if(t<1)center[1]=.7;
    return crossSection(center,across,up,w,h);
   });
-  loft([socket,...slices],[bronze,ceramic,bronze,edge]);
+  loft([socket,...slices],[ceramic,steel,bronze,edge]);
+  for(let side=0;side<4;side++){
+   const {strip,rib}=cladding(socket,slices[0],side);
+   rib(.09,.25,.04,.96,2.2,bronze);rib(.75,.91,.04,.96,2.2,bronze);
+   strip(.43,.57,.08,.89,1.5,edge,.26);
+   for(let k=0;k<2;k++){
+    const rail=cladding(slices[k],slices[k+1],side);
+    rail.rib(.07,.93,.08,.19,1.7,edge);
+    rail.strip(.26,.74,.23,.95,.55,dark);
+    rail.strip(.415,.585,.26,.87,.88,cold,.36);
+   }
+  }
  }
  // Stepped crowns support two different heights on each side. The upper and
  // lower towers exchange sides. Their terminal plates follow the hinge tilt.
@@ -89,13 +146,48 @@ function buildSphereCityPlatform({mesh,quad,cap,tube}){
   loft([[0,reach-span,slot%2?32:41],[.58,(reach-span)*.39,18],[1,.15,1]].map(([t,d,w])=>{
    const c=ribAt(t);return [V.add(c,[0,0,-w]),V.add(c,[outward*d,0,0]),V.add(c,[0,0,w])];
   }),[bronze,ceramic]);
-  for(let side=0;side<4;side++){
-   const j=(side+1)%4,axis=V.unit(V.sub(V.mix(foot[side],foot[j],.5),V.mix(base,roof,.12)));
-   const point=(u,v,h)=>V.add(V.mix(V.mix(foot[side],foot[j],u),V.mix(neck[side],neck[j],u),v),V.mul(axis,h));
-   for(const u of [.14,.82]){
-    quad(m,point(u,.12,.5),point(u+.045,.12,.5),point(u+.045,.89,.5),point(u,.89,.5),dark,0,base);
-    quad(m,point(u+.009,.16,.65),point(u+.026,.16,.65),point(u+.026,.83,.65),point(u+.009,.83,.65),edge,0,base);
+  if(slot%2===0){
+   // The two tall stations have wraparound watch galleries. They project
+   // past the tapered buttress and stop well below the turret bearing.
+   const seat=V.mix(base,roof,.705),axis=b[1];
+   const deck=h=>V.add(seat,V.mul(axis,h));
+   for(const [low,high,r0,r1,col,e] of [
+    [-30,-19,48,65,steel,.02],[-19,-15,65,66,edge,.16],[-15,13,61,59,dark,0],
+    [13,17,70,70,edge,.23],[17,20,70,65,bronze,0],[20,28,65,45,steel,.04]
+   ])tube(m,deck(low),deck(high),r0,r1,col,24,e);
+   const rail=(i,h,r)=>mountToWorld([Math.cos(i*Math.PI/12)*r,h,Math.sin(i*Math.PI/12)*r],seat,b,1);
+   for(let k=0;k<24;k++){
+    const pane=(u,y)=>rail(k+u,y,61-y/14);
+    quad(m,pane(.14,-12),pane(.86,-12),pane(.86,11),pane(.14,11),k%6?warm:cold,.52,seat);
+    tube(m,rail(k,-15,62),rail(k,13,65),2.3,1.5,bronze,5,.08);
    }
+  }
+  for(let side=0;side<4;side++){
+   const {strip,rib}=cladding(foot,neck,side);
+   for(const u of [.025,.85]){
+    rib(u,u+.125,.01,.985,4.3,bronze);
+    strip(u+.011,u+.037,.02,.98,4.8,edge,.19);
+   }
+   // Double-height observation deck over stacked service floors. Pillars
+   // and eaves end below the swivel plate, leaving the whole bore arc clear.
+   rib(.15,.85,.04,.96,1.25,dark);
+   const floors=slot%2?3:6;
+   for(let k=0;k<floors;k++){
+    const v=.08+.59*k/floors;
+    strip(.15,.85,v,v+.022,1.8,steel);
+    for(let n=0;n<5;n++){
+     const u=.18+n*.134,lit=(slot*3+k+n+side)%5;
+     strip(u,u+.102,v+.035,v+.058,1.88,lit?warm:steel,lit?.58:0);
+    }
+   }
+   rib(.01,.99,.65,.71,7,edge);
+   rib(.01,.99,.91,.973,8,bronze);
+   strip(.012,.988,.934,.955,8.5,edge,.28);
+   for(let n=0;n<7;n++){
+    const u=.168+n*.097;
+    strip(u,u+.063,.73,.89,1.95,n%3?warm:cold,.64);
+   }
+   for(const u of [.26,.55,.75])rib(u,u+.04,.71,.91,4,bronze);
   }
  }
  // Saddle shoes on the four pitched belt faces close the slight gap between

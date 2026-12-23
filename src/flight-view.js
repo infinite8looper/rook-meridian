@@ -183,8 +183,8 @@ function drawPilotHull(r,jumpDrive=0){
     drawCustodyGear(flight.pos,flight.direction,smoothStep(clamp((49-dist(flight.pos,pad))/29,0,1)));
   }
   if(p.cellCustody==='Rook'){
-   const cradle=mountToWorld([0,-.78,-.35],flight.pos,flight.direction,2.25);
-   r.mesh('choir-cell',Landmarks.lairCell,cradle,.145,flight.direction);r.glow(cradle,'#b7a2db',.45);
+   // The same keel fit and latched cell continue into the release shot.
+   drawSphereFilmCell(r,ship().model,{pos:flight.pos,basis:flight.direction,scale:pilotHullScale},0);
   }
 }
 function regionArt(){if(p.system==='Magellan'&&p.wayfarerSurvey)return 'wayfarer';let house=sys().house.toLowerCase();if(p.system==='Sigma-17')return 'haven';return outerSphereActive()?'frontier':inLairPocket()||chartedJuniper()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':(chartedFurnace()||p.system==='Omega-3'&&p.riftSurvey)?'rift':p.system==='Alaska'?'frostline':chartedHeartwater()?'frontier':p.system==='New Tokyo'&&p.hoshinSurvey?'greenwater':p.system==='Kyushu'&&p.azureSurvey?'frontier':p.system==='Tau-23'&&p.verdantSurvey?'kusari':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}

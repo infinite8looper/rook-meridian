@@ -169,7 +169,7 @@ function sphereFilmTrafficPose(key,time,s=null,frames=new Map()){
 // Its luminous throat is recessed behind the rim, never ahead of the jet.
 function sphereFilmNozzle(body,origin,r,length,sides){
  const dark=[.18,.16,.31],enamel=[.46,.43,.69],band=[.68,.62,.89],hot=[.71,.87,1];
- sphereFilmTurnedPart(body,origin,[0,0,1],[
+ Landmarks.turnedPart(body,origin,[0,0,1],[
   [.4*r,0],[.36*r,.51*r,hot,1.15],[.36*r,.8*r,band,.83],
   [.07*r,.91*r,dark,.3],[0,r,hot,.7],[0,1.16*r,band,.29],
   [.14*r,1.31*r,enamel,.11],[.28*r,1.32*r,dark,.1],

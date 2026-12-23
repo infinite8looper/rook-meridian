@@ -1,0 +1,96 @@
+{
+  "source": "eb623ffb",
+  "pilot": "sphere300/print/film-shot-0.json",
+  "inputs": [
+    "reentry301/nine/at0-4.25.jpg",
+    "scope303/shots/at360-3.9.jpg",
+    "mantle303/key/at260-4.734.jpg"
+  ],
+  "revisions": [
+    "eb623ffb",
+    "833eae6a",
+    "c78e600b"
+  ],
+  "camera": [
+    {
+      "time": 4.25,
+      "eye": [
+        -10872.0648900871,
+        -1656.9012635215743,
+        7582.710194404151
+      ],
+      "basis": [
+        [
+          -0.8167183492076175,
+          -0.00008161974232768349,
+          -0.5770365078621985
+        ],
+        [
+          0.10315184353906062,
+          0.9838717973477556,
+          -0.1461368658422301
+        ],
+        [
+          -0.5677418737789882,
+          0.17887503940436875,
+          0.8035377309349003
+        ]
+      ],
+      "fov": 0.4212101275315428
+    },
+    {
+      "time": 39.9,
+      "eye": [
+        -13981.361082802548,
+        -6390.727,
+        12878.819681528663
+      ],
+      "basis": [
+        [
+          -0.8111908826772256,
+          0,
+          -0.5847814564957952
+        ],
+        [
+          0.48049915170221025,
+          0.5699591480892173,
+          -0.666533671109622
+        ],
+        [
+          -0.3333015407627151,
+          0.8216730307789184,
+          0.46234566442845176
+        ]
+      ],
+      "fov": 0.7504158558301225
+    },
+    {
+      "time": 30.734,
+      "eye": [
+        -13144.590912960324,
+        -5155.846174797611,
+        8856.677081445046
+      ],
+      "basis": [
+        [
+          -0.9214590657038064,
+          0.10932523945860305,
+          -0.37277497535320825
+        ],
+        [
+          0.23929831522651424,
+          0.9156520911812461,
+          -0.3229822971080036
+        ],
+        [
+          -0.3060220687499804,
+          0.38681938929263876,
+          0.8698972660637865
+        ]
+      ],
+      "fov": 0.43065133043576265
+    }
+  ],
+  "prompt": "Use case sketch-to-render. Create a photoreal cinematic wide 16:9 keyframe reference for Rook Meridian, an original spaceflight game. Follow the FIRST screenshot exactly for viewpoint, composition, dimensions, framing, orientation and silhouette of the enormous suspended orbital city. The second and third screenshots are other angles of the very same city, to clarify its 3D structure ONLY. Show ONLY the first angle, no panels, grids, UI, titles or watermarks. Keep the background, the extremely distant interior of a dark sphere with minute golden concentric city lights and a very diffuse gold sun flare at far upper right. Improve the city modeling and contrast to extreme photorealistic space cinema quality. We are looking at its side from slightly below. A sprawling, kilometer-scale inverted bristling crown in cool blue-black titanium, smoke green glass, warm aged pewter, burnt bronze edges. Four monumental radial causeways end in deep recessed dark rectangular tram tunnels. Make the projecting one at center right recognizable. Five fanning groups of smaller radial fluted wards with deep grooves underneath taper toward the submerged cylindrical emitter at the lowest center. Replace simple cones with extraordinary ornate tapered clustered spires, tiered like art deco skyscrapers with flanking buttresses, antennae, mechanical couplings and bronze-lit ribs. Lesser interlocking thin towers, galleries and multi-level bridge structures give a lived-in silhouette; sharp deep contact shadows, dramatically rim-lit from top right, incredibly intricate architectural detail in the shade, industrial trusswork with illuminated decks. Include thousands of tiny glowing amber and cool white apartment windows, restrained turquoise guide lamps running along the sides of viaducts. Size cues should suggest enormous scale, no large garish lights, no fog that hides detail. Keep the tiny surrounding station pylons and the cut green crystal on the right. No other objects. Exact same crop as screenshot one.",
+  "usage": "Match the side elevation at 4.25 s, particularly the three tall spires centered at x=.456, .472 and .497 and the forward tramway. Keep the four collidable recessed terminals and original camera. Modeling study only. Nothing composited over the game."
+}
