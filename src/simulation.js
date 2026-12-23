@@ -1811,6 +1811,7 @@ function updateFlight(dt){
   // Leave room for the launch to pull away from the tender and cross
   // our bow. The pilot can engage the tractor while still slowing down.
   if(stationary&&auto.rescueBoat===2&&littleMayRequest(p.mission?.expeditionState))stop=tractorReach*.65;
+  if(stationary&&auto.plasmaFeed)stop=plasmaAttackRange();
   const holeDock=(dock||f.autoMode==='use')&&surveyedHolePassage(auto);
   if(ringDock||relayDock||holeDock||builtDock||f.autoMode==='formation')stop=0;
   if(tracking)stop=auto.r+220;
@@ -2245,6 +2246,7 @@ function updateLocalWorld(dt,playerFrom){
     if(s?.vigilArray?.gateWatch||s?.prisonEscape)clearFoldWing(e,start,dt,rescueGate());
     else if(s?.vigilArray&&s.phase==='scramble')clearFoldWing(e,start,dt);
     else if(s?.prisonReturn)clearRecoveryTraffic(e,start,dt,s.prisonReturn);
+    else if(s?.plasmaWatch)clearPlasmaTraffic(e,start,dt);
    }
    const opponent=victim?.kind==='lane'||victim?.bellStation||victim&&e.stationStriker&&reachWingAtStation()?{pos:dest}:victim||f;
    if(e.perimeterWatch){updateDefenseBattery(e,opponent,dt);continue}

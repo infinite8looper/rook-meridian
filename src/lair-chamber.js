@@ -210,7 +210,9 @@ function chamberHelmPoint(from,to){
  if(z< -425)return null;
  const side=from[0]<-10?-1:1;
  if(z>850)return [side*190,0,825];
- if(z>605)return [side*433,0,578];
+ // Allow for drift while turning onto the straight. Pointing directly
+ // at the 433 m track on entry let a Lintel hit the wall at z ≈ 500.
+ if(z>605)return [side*396,0,578];
  if(z>235)return [side*433,0,215];
  if(z>0)return [side*190,0,-25];
  return [0,0,-550];

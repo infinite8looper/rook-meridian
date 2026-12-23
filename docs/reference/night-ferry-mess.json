@@ -1,0 +1,21 @@
+[
+  {
+    "file": "assets/art/night-ferry-guarantee.webp",
+    "references": [
+      "assets/art/night-ferry-mess.webp",
+      "assets/art/night-ferry-saucer.webp",
+      "assets/art/night-ferry-messenger.webp"
+    ],
+    "prompt": "Frame from an original realistic cinematic game. Create one wide 16:9 full-bleed still. Match the existing metal watch mess environment in ref 1 exactly, retain lighting, window, hatch, hanging lamp, scratched table, physical mugs. Earlier in this scene ONLY two men at the table. Substitute the faces and COSTUMES from refs 2 and 3. Ward (ref 3 lean darker-skinned man with cropped hair, navy twill jacket with two pale stripes on sleeve, worn brown harness) seated at LEFT looks quietly across to Rook (man from ref 2 on right, curly brown hair, tan open neck long sleeve shirt, sleeves rolled to elbows, no jacket) seated at RIGHT. Same seating as first ref. Empty hatch, no Kade yet. Medium close two shot, both faces near upper third with breathing room, rare moment of camaraderie and regret between longtime friends who can barely afford two coffees, half-smiling, intimate eye contact. Ward has laid one worn creased folded work order and a faded coffee ticket between them, steel cups, arms resting naturally on steel mess table. Keep lower quarter visually quiet for a later game interface. Match gritty fine photoreal material detail of refs 2 and 3, amber and steel-blue, lived-in, film still. No text, graphic elements, border, watermarks or overlays."
+  },
+  {
+    "file": "assets/art/night-ferry-briefing.webp",
+    "references": [
+      "assets/art/night-ferry-mess.webp",
+      "assets/art/night-ferry-saucer.webp",
+      "assets/art/night-ferry-messenger.webp",
+      "assets/art/night-ferry-recorder.webp"
+    ],
+    "prompt": "One cinematic film still, full bleed wide 16:9. Later in the exact same industrial spacecraft mess from image 1, same steel table and worn creased work order, steel mugs, hatch and lights, keep the same seating and character IDs but match the newer FACES AND OUTFITS from images 2-4. 3 people at the table, medium close shot. At far left Ward from ref 3 (cropped hair, navy uniform, brown shoulder harness) leans forward quietly listening with serious expression, center Rook the handsome curly dark brown haired man from ref 2 in his tan shirt no jacket seated looking towards Kade. On RIGHT, Kade (short black pixie hair, exact face, dark flight suit, badge from ref 4, NO white pauldrons) is now seated on her own stool leaning at the table, turned to look seriously at Rook as she briefs him. Between them on the table is the small well-used portable reel-to-reel recorder from ref 4 glowing amber. Keep faces above vertical midpoint with space overhead, leave bottom quarter quiet for future game dialogue. Detailed physical photorealism and weathered amber and cool steel palette as in refs 2 & 3. No interface, no titles, no watermarks, no legible writing, no borders."
+  }
+]

@@ -102,13 +102,66 @@ function reinforcePlasmaSector(e,s){
  r.reserves[sector]=wave+1;plasmaFormation(s,sector,wave,true);
 }
 function shellBatteryAwake(r){return r?.contactAt!=null&&r.clock-r.contactAt>=3}
+function plasmaPatrolCenter(e){
+ const patrol=e.plasmaGuard==='S'?shellFeeds[e.plasmaGroup]:shellPatrolFixes[e.plasmaGuard][e.plasmaGroup];
+ const center=plasmaPoint(...patrol);
+ if(e.plasmaGuard!=='S')center[1]+=e.plasmaGuard==='U'?250:-250;
+ return center;
+}
+function plasmaPatrolCovers(e,point,center=plasmaPatrolCenter(e)){
+ const radius=(e.plasmaReserve||e.plasmaReturn)&&e.plasmaGuard!=='S'?2000:1500;
+ return dist(center,point)<=radius;
+}
+function plasmaAttackLead(e){
+ // A patrol returning to its sector cannot accept the attack order.
+ // Use the saved role to break ties even if Continue reordered the ships.
+ const available=q=>q.plasmaGuard&&q.plasmaGuard!=='J'&&q.passSlot===0&&
+  !q.dead&&!q.docked&&q.cloak<=.15;
+ if(!available(e))return false;
+ const range=dist(e.pos,flight.pos);
+ if(range>=1500||!plasmaPatrolCovers(e,flight.pos))return false;
+ return !flightActors().some(q=>{
+  if(q===e||!available(q))return false;
+  const other=dist(q.pos,flight.pos);
+  return (other<range||other===range&&q.expeditionRole<e.expeditionRole)&&plasmaPatrolCovers(q,flight.pos);
+ });
+}
 function plasmaVictim(e,s){
  if(e.plasmaBattery)return flight;
  const role=e.expeditionRole;
  if(role==='ward'||role==='kade')return plasmaEscortVictim(e,s.plasmaWatch);
  if(!e.plasmaGuard)return null;
- if(e.passSlot===0||e.passSlot===3)return flight;
+ if(e.passSlot===0||e.passSlot===3){
+  if(prefs.difficulty==='Ace'||e.plasmaGuard==='J')return flight;
+  // On the standard flight a single local patrol makes the attack pass.
+  // The other sections pin the escorts. The batteries still cover the rim.
+  if(plasmaAttackLead(e))return flight;
+ }
  return expeditionShip(e.passSlot%2?'kade':'ward')||flight;
+}
+function clearPlasmaTraffic(e,start,dt){
+ // The wing, patrols and gunboats use different steering routines.
+ // Resolve their closing speeds in the same frame after each move.
+ const buffer=e.plasmaGunboat?65:14;
+ for(const other of flightActors()){
+  if(other===e||!other.expeditionRole||other.dead||other.docked)continue;
+  const clearance=buffer+(other.structure||other.plasmaGunboat?other.r:14);
+  if(Math.abs(start[0]-other.pos[0])<clearance+50)limitTrafficClosure(e,start,other,dt,clearance,54);
+ }
+ limitTrafficClosure(e,start,flight,dt,buffer+16,54);
+ // Stay outside the dish and its projecting ribs. Pass over the crown,
+ // under the keel or around the rim, preserving tangential velocity.
+ const [x,y,z]=V.sub(start,lairCenter);
+ if(Math.abs(y)>500)return;
+ const radius=Math.hypot(x,z),rim=radius-2270,deck=Math.abs(y)-300;
+ const gap=Math.max(rim,deck)-buffer;
+ if(gap>150)return;
+ const axis=rim>deck?[x/radius,0,z/radius]:[0,Math.sign(y)||1,0];
+ const change=-Math.max(-54,gap*3)-V.dot(e.vel,axis);
+ if(change>0){
+  e.vel=V.add(e.vel,V.mul(axis,change));
+  e.pos=V.add(e.pos,V.mul(axis,change*dt));
+ }
 }
 function movePlasmaDefense(e,s,dt){
  const r=s.plasmaWatch;
@@ -125,11 +178,9 @@ function movePlasmaDefense(e,s,dt){
   if(e.plasmaGunboat){updateDefenseBattery(e,foe,dt);return true}
   return false;
  }
- const patrol=e.plasmaGuard==='S'?shellFeeds[e.plasmaGroup]:shellPatrolFixes[e.plasmaGuard][e.plasmaGroup];
- const center=plasmaPoint(...patrol);
- if(e.plasmaGuard!=='S')center[1]+=e.plasmaGuard==='U'?250:-250;
+ const center=plasmaPatrolCenter(e);
  const foe=plasmaVictim(e,s),range=dist(e.pos,foe.pos);
- if(dist(center,foe.pos)>((e.plasmaReserve||e.plasmaReturn)&&e.plasmaGuard!=='S'?2000:1500)){
+ if(!plasmaPatrolCovers(e,foe.pos,center)){
   const angle=r.clock*.055+e.passSlot*1.4+e.plasmaGroup;
   steerPatrol(e,V.add(center,[220*Math.sin(angle),110*Math.cos(angle*.7),240*Math.cos(angle)]),e.plasmaGunboat?105:185,dt);return true;
  }

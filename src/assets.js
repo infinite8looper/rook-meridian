@@ -152,6 +152,8 @@ globalThis.SIRIUS_ART={
   "art/night-ferry-wrist.webp": "assets/art/night-ferry-wrist.webp",
   "art/night-ferry-orders.webp": "assets/art/night-ferry-orders.webp",
   "art/night-ferry-messenger.webp": "assets/art/night-ferry-messenger.webp",
+  "art/night-ferry-guarantee.webp": "assets/art/night-ferry-guarantee.webp",
+  "art/night-ferry-briefing.webp": "assets/art/night-ferry-briefing.webp",
   "art/night-ferry-bunk.webp": "assets/art/night-ferry-bunk.webp",
   "art/night-ferry-introduction.webp": "assets/art/night-ferry-introduction.webp",
   "art/night-ferry-letter.webp": "assets/art/night-ferry-letter.webp",

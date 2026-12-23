@@ -14,6 +14,35 @@ function launch(){
  return run;
 }
 
+for(const [key,role] of [['F4','Kade'],['F2','Ward']]){
+ test(key+' settles astern of '+role+' inside Night Ferry’s broad radius without crossing the hull',()=>{
+  const run=launch();
+  run(`const carrier=world.find(e=>e.cellCarrier),lead=expeditionShip('${role.toLowerCase()}'),f=flight;
+   const heading=()=>V.basis(lead.yaw,lead.pitch,lead.roll);
+   const offset='${key}'==='F2'?[-34,0,-Math.max(65,vesselReach(lead)+56)]:[-36,0,-54];
+   const seat=()=>mountToWorld(offset,lead.pos,heading(),1);
+   // Follow becomes available when the escort starts moving at 19 s.
+   if('${key}'==='F2')watch().clock=18.9;
+   focusId=lead.id;keyFlight('${key}',{});
+   const originalImpact=resolveHullImpact;
+   let hits=0,error=0,alignment=1;
+   resolveHullImpact=(...args)=>{hits++;return originalImpact(...args)};
+   for(let i=0;i<200;i++){
+    updateFlight(.05);
+    if(i<160)continue;
+    error=Math.max(error,dist(f.pos,seat()));
+    alignment=Math.min(alignment,V.dot(f.direction[2],heading()[2]));
+   }`);
+  assert.ok(run('!carrier.dead&&dist(seat(),carrier.pos)<berthBodyRadius(carrier)'));
+  assert.equal(run('hits'),0);
+  assert.ok(run('f.auto===lead.id&&error<1&&alignment>.999&&f.speed<1'),
+   run('JSON.stringify({error,alignment,speed:f.speed,mode:f.autoMode})'));
+  // A course through the keel still requires a detour.
+  assert.ok(run(`world=[carrier];const across=V.sub(V.mul(carrier.pos,2),f.pos);
+   !!autopilotObstacle({pos:across},f)`));
+ });
+}
+
 test('Go To clears the actual rotated rock face and flies the open space above its slab',()=>{
  const run=launch();
  const result=JSON.parse(run(`JSON.stringify((()=>{

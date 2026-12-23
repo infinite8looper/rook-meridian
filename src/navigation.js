@@ -1503,6 +1503,11 @@ function autopilotObstacle(auto,f,goal=auto.pos){
     f.miningDetour=!!e.miningDrifter;
     f.avoidJets=t<1/2.4;
    }
+  }else if(e.carrier&&hasFixedBerth(e)){
+   // A wing slot off the flank can be well inside the carrier's
+   // bow-to-stern radius. Steer away only from the actual hull.
+   skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),
+    sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet'){
    const radius=e.avoidRadius||(hasFixedBerth(e)?berthBodyRadius(e):e.r);
    if(coast&&e.kind==='rock'&&!e.miningCell&&!e.outerRockCell&&!e.avoidRadius)checkDrift(e);

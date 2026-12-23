@@ -287,6 +287,65 @@ function lairRoomBrief(room){
  if(key==='sound')return 'Sound the glyphs to test the reading.';
  return 'Stay with Senet and Quill at the reader.';
 }
+// The two sides of the slip, the spare cup and both commitments belong to the pilot.
+// Measure the matching recording when possible, using its duration for silent reading.
+const messSeconds={
+ seal:10.64,glass:6.4,messSlip:9.76,messDebt:3.6,messSignature:7.2,bunk:7.68,pay:7.68,
+ messSide:6.32,messMugs:6.24,cupHome:10,cupWatch:8.112,cupFound:8.352,messChair:3.44,
+ messJob:5.92,messTerms:11.84,offer:6.24,messRefit:8.08,messReturn:4.48,messUnpaid:2.14,
+ signed:6.96,messList:6.64,messReceipt:4.56,messBench:4.321,need:9.28,messSize:7.2,
+ source:12.08,messCradle:10.24,messRoute:7.2,aboard:6.56
+};
+function sampleMessSpeech(dt=0){
+ const cue=p?.messCue;
+ if(!cue||lastPortTab!=='lair'||lairRoom()!=='offer'||lairLine('offer')!==cue.key)return;
+ const [actor,line]=lairTalk[cue.key],time=AudioDeck.recordedTime?.(VoiceBank.key(line,actor));
+ cue.age=Number.isFinite(time)?time:cue.age+dt;
+ return cue;
+}
+function updateMessDialogue(dt){
+ const cue=sampleMessSpeech(dt);if(!cue)return;
+ const {key}=cue,length=messSeconds[key];
+ if(Object.hasOwn(cupIssuers,key)||['messDebt','messSignature','offer','aboard'].includes(key)){
+  cue.age=Math.min(cue.age,length);return;
+ }
+ if(cue.age>=length+.45&&!AudioDeck.isSpeaking())lairAction('next');
+}
+function watchMessScene(key,scene){
+ const signals=key==='seal'||key==='glass';
+ const shot=signals?(key==='seal'?'orders':'recorder'):
+  ['messSlip','messDebt','messSignature','bunk','pay','messSide','messMugs'].includes(key)||Object.hasOwn(cupIssuers,key)?'guarantee':'briefing';
+ const alt={orders:'Four dispatches on the desk in signals.',recorder:'Kade listens beside the portable recorder.',
+  guarantee:'Rook and Ward sit over two coffees and a work order.',briefing:'Kade joins Rook and Ward with the bench recording.'};
+ return {...scene,art:'night-ferry-'+shot,place:signals?'Night Ferry · signals office':scene.place,
+  alt:alt[shot],unshaded:true,...(!scene.paper&&{layout:'story-illustration cedar-gallery watch-mess'})};
+}
+function plasmaLoadout(){
+ const torpedo=i=>U.secondaries[i]?.kind==='torpedo';
+ const owned=ownership('launcher'),stock=dealerStock('launcher');
+ const index=torpedo(p.secondary)?p.secondary:owned.find(torpedo)??stock.find(torpedo);
+ const item=cartridges.get('launcher/'+index);
+ if(!item)return {note:'Ask the dealer about torpedoes.',label:'Visit the dealer first'};
+ const spec=item.spec,fitted=index===p.secondary,held=owned.includes(index);
+ const count=roundsAboard(item),missing=roundLimit-count;
+ const reason=(!held&&marketRestriction('launcher',spec))||(missing&&cartridgeRestriction(item));
+ const cost=(held?0:spec.price)+missing*item.price;
+ const note=(fitted?'':held?'Mount ':'Fit ')+spec.name+' · '+count+'/'+roundLimit+' torpedoes'+
+  (reason?' · '+reason:cost?' · '+(held?'Refill ':'Kit + rounds ')+num(cost)+' cr'+(cost>p.credits?' (short '+num(cost-p.credits)+')':''):'');
+ return {index,item,held,fitted,missing,note,label:fitted?(missing?'Inspect torpedoes':'Visit the dealer first'):'Inspect '+spec.name};
+}
+function inspectPlasmaKit(){
+ const kit=plasmaLoadout();
+ if(kit.fitted&&kit.missing){
+  Object.assign(ammoDesk,{id:kit.item.id,selling:false,quantity:roundOffer(kit.item,false).limit||1});
+  armTab='ammo';
+ }else{
+  counter.stock=kit.held?'hold':'dealer';
+  counter.selected.launcher=kit.index;
+  armTab=kit.fitted?'guns':'secondary';
+ }
+ stationPage('outfit');
+}
 function showLairRoom(turnOrder=false){
  const room=lairRoom();if(!room)return;
  p.lairVisit=room;
@@ -294,7 +353,7 @@ function showLairRoom(turnOrder=false){
  if(room==='lab'&&['negative','recorder'].includes(key))return showFolioEvidence(key);
  let actions=act(key===keys.at(-1)?'Return to the concourse':'Continue','next',true);
  if(room==='lab'&&key==='answer')actions+=act('Replay the two notes','listen');
- if(key==='offer')actions=act('Rig the tractor cradle','sign',true)+act('Visit the dealer first','later');
+ if(key==='offer')actions=act('Rig the tractor cradle','sign',true)+act(plasmaLoadout().label,'later');
  if(key==='choose')actions=act('Read the field print','print',true)+act('Play the ward tape','tape');
  if(key==='sound'){AudioDeck.prepareFolio?.();actions=act('Sound the glyphs','sound',true)}
  if(key==='lit')actions+=act('Sound them again','listen');
@@ -320,7 +379,7 @@ function showLairRoom(turnOrder=false){
  }
  if(room==='pad'&&p.mission.lairRecalled?.includes(key))
   return showApproachRecording('lair',scene,lairTalk[key],keys.indexOf(key),p.mission.lairRecalled.length);
- if(room==='offer'&&['seal','glass'].includes(key))scene={...scene,place:'Night Ferry · signals office',art:'night-ferry-letter'};
+
  if(room==='offer'&&['messSlip','messDebt','messSignature','messReceipt'].includes(key)){
   const reverse=key==='messSignature'||key==='messReceipt';
   if(key==='messSignature')p.wardOrder??={guarantee:true};
@@ -330,7 +389,14 @@ function showLairRoom(turnOrder=false){
   if(key==='messSignature')actions=act('Put it beside the cups','next',true);
  }
  if(room==='lab'&&keys.indexOf(key)>keys.indexOf('sound'))scene={...scene,art:'folio-network'};
- showPortDialogue('lair',scene,lairTalk[key],actions,0,undefined,null,key==='offer'?ferryPreflight():'');
+ let offset=0;
+ if(room==='offer'){
+  scene=watchMessScene(key,scene);
+  if(p.messCue?.key!==key)p.messCue={key,age:0};
+  offset=p.messCue.age>=messSeconds[key]?null:p.messCue.age;
+  if(key==='aboard')actions=act('Take the carrier into the cloud','next',true);
+ }
+ showPortDialogue('lair',scene,lairTalk[key],actions,offset,undefined,null,key==='offer'?ferryPreflight()+' '+plasmaLoadout().note:'');
 }
 function lairAction(action){
  const room=lairRoom();if(!room||mode!=='station'||lastPortTab!=='lair')return;
@@ -354,7 +420,7 @@ function lairAction(action){
  }
  if(key==='offer'){
   if(action==='sign')startMission('story',11,{signed:true});
-  if(action==='later'){p.lairDeferred=true;delete p.lairServicePaid;p.lairBookmark='messRefit';AudioDeck.stopVoice();stationPage('outfit');save()}return;
+  if(action==='later'){p.lairDeferred=true;delete p.lairServicePaid;p.lairBookmark='messRefit';delete p.messCue;AudioDeck.stopVoice();inspectPlasmaKit();save()}return;
  }
  if(room==='lab'&&['lit','answer'].includes(key)&&action==='listen'){playFolioIntervals(key==='answer');return}
  if(key==='choose'){if(!['tape','print'].includes(action))return;p.lairReading=action}
@@ -370,6 +436,7 @@ function lairAction(action){
  }
  delete p.lairVisit;delete m.lairLine;AudioDeck.stopVoice();
  if(room==='offer'){
+  delete p.messCue;
   // The carrier carries the docked pilot to the isolated lair pocket.
   if(p.lairServicePaid||p.wardOrder?.charges?.length)m.clerkPaid=true;
   delete p.lairDeferred;delete p.lairServicePaid;m.lairChart=2;m.plasmaRocks=2;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
@@ -580,7 +647,7 @@ function lairOrders(){
    if(!left||!feed?.lairFeed)return ['Generators down. Clear the rim.',countdown];
    const gap=Math.ceil(dist(flight.pos,feed.pos)),integrity=Math.ceil(100*feed.health/feed.maxHealth);
    const cue=target()!==feed?'N to select':gap>gun().range?(flight.auto===feed.id?'Closing · '+gap+' m':'F2 to approach'):
-    'Strafe and fire · '+integrity+'% hull';
+    'Strafe and fire · '+integrity+'% hull'+(U.secondaries[p.secondary]?.kind==='torpedo'&&p.missiles?' · Q torpedo':'');
    return [left+' of 3 live · '+cue,countdown+' · '+DisplayNames.text(feed.name)];
   }
   if(s.phase==='core'){
@@ -663,14 +730,16 @@ function plasmaDeckNote(){
  const gunnery=!trial.range?'Arm a forward gun before attacking the generators.':
   (trial.limited?'The reactor can’t sustain the full bank. Compare firing tests at the dealer. ':'')+
   'Keep moving across each generator while firing. All armed forward guns reach '+num(trial.range)+' m.';
- const last=m.lastApproach;
+ const last=m.lastApproach,kit=plasmaLoadout();
  const summary=last?'<p><b>Last flight</b> · '+(last.cell?'Cell recovered before loss':last.core?'Reached the upper lock':
   'Shield generators cleared '+num(last.feeds)+' / 3')+' · '+(m.apertureLost?'Time ran out':last.held?'Aperture held':apertureTime(last))+
   '<br>Left aboard · '+num(last.bots)+(last.bots===1?' bot':' bots')+' · '+num(last.bats)+(last.bats===1?' battery':' batteries')+'</p>':'';
  return '<article class="dockbanner silver-wire"><span class="eyebrow">Night Ferry · '+(m.apertureLost?'Aperture lost':'Flight line')+'</span>'+
   '<h2>Ward’s work order</h2><p>'+message+'</p>'+summary+'<p>'+(last?'Ready now · ':'')+lines.map(esc).join(' · ')+'</p>'+
-  '<p>'+gunnery+'</p>'+button('Visit equipment dealer','armtab:guns','smallBtn')+
-  (last?button('Repair & resupply','service','smallBtn'):'')+
+  '<p>'+gunnery+' Use Q for torpedoes, F for shields and G for hull repairs.</p>'+
+  '<p>'+esc(kit.note)+'. Use guns between shots. With 50 Starbreakers, budget 16 per generator and keep two in reserve.</p>'+
+  (!kit.fitted||kit.missing?button(esc(kit.label),'plasmaKit','smallBtn'):'')+
+  button('Visit equipment dealer','armtab:guns','smallBtn')+button('Repair & resupply','service','smallBtn')+
   (p.wardOrder?.guarantee?button(p.wardOrder.charges?.length?'Read the order and receipt':'Read the old work order','wardOrder','smallBtn'):'')+'</article>';
 }
 function restartLairRaid(fromRecorder=false){
@@ -765,8 +834,12 @@ function lairVictim(e){
 function moveLairShip(e,dt){
  const s=lairState(),phase=s.phase,role=e.expeditionRole;
  if(s.colonyRescue)return moveColonyRescue(e,s,dt);
- if(s.plasmaWatch&&(e.plasmaGuard||e.plasmaBattery))return movePlasmaDefense(e,s,dt);
- if(e.plasmaEscort)return movePlasmaEscort(e,s,dt);
+ if(s.plasmaWatch&&(e.plasmaGuard||e.plasmaBattery||e.plasmaEscort)){
+  const start=e.pos;
+  const moved=e.plasmaEscort?movePlasmaEscort(e,s,dt):movePlasmaDefense(e,s,dt);
+  if(moved&&start!==e.pos)clearPlasmaTraffic(e,start,dt);
+  return moved;
+ }
  if(e.lairFeed)return true;
  if(e.cellGunboat||e.rescueCapital){
   const victim=lairVictim(e)||flight;
@@ -821,12 +894,15 @@ function lairSealActive(lower=false){
 function lairFeedDetour(target,pos,axis,distance){
  if(!target.lairFeed)return null;
  const at=V.sub(pos,lairCenter),goal=V.sub(target.pos,lairCenter);
+ const bearing=Math.atan2(at[0],at[2]),turn=normAngle(Math.atan2(goal[0],goal[2])-bearing);
  // From between the ridges a chord toward the outer rim can itself
  // intersect a plate. Clear the crest before turning across the shell.
  if(target.plasmaFeed&&at[1]>0&&at[1]<285&&Math.hypot(at[0],at[2])<1500)
   return lairOffset([at[0],345,at[2]]);
- if(!lairSurface(pos,axis,distance))return null;
- const bearing=Math.atan2(at[0],at[2]),turn=normAngle(Math.atan2(goal[0],goal[2])-bearing);
+ // Do not cut the final corner just because a single ray between
+ // ribs is clear. Approach the generator from outside its own sector.
+ const crossing=target.plasmaFeed&&Math.abs(turn)>.22&&at[1]<600;
+ if(!crossing&&!lairSurface(pos,axis,distance))return null;
  const next=bearing+clamp(turn,-.52,.52);
  const radius=lairExtent()+115;return lairOffset([Math.sin(next)*radius,Math.max(at[1],290),Math.cos(next)*radius]);
 }
