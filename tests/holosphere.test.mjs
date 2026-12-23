@@ -2,6 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from './helpers/legacy-game.mjs';
 
+test('the emergency gyro keeps a lock in front of opaque structure in both seats',()=>{
+ const run=game();
+ run(`
+  flight.view='cockpit';renderer.canvas.width=800;
+  mode='flight';simTime=100;damageProjector(1);
+  const copies=[],marks=[];
+  const face={save(){},restore(){},scale(){},clearRect(){},drawImage(layer){copies.push(layer)}};
+  projectorLayer={hidden:false,parentNode:ui,getContext:()=>face};
+  const stroke=new Proxy({translate(x,y){marks.push([x,y])}},{get:(obj,k)=>obj[k]||(()=>{})});
+  const glass={};canopyProjection={layer:glass,ink:stroke};
+  windshieldInk=()=>stroke;windshieldBox=()=>()=>false;
+  aimAt=()=>null;focusId='lower';world.push({id:focusId,kind:'enemy',pos:[0,0,100]});
+  sensorVisible=()=>true;renderer.project=()=>({x:.5,y:.75,z:100});
+  drawCockpitProjector(800,500,{aft:false});
+ `);
+ assert.ok(run('projectorLayer.hidden&&!copies.length&&!marks.length'));
+ run('simTime+=.65;for(const aft of [false,true])drawCockpitProjector(800,500,{aft})');
+ assert.ok(run('!projectorLayer.hidden&&!projectorSample&&!projectorFringe&&!projectorField'));
+ assert.ok(run('marks.length===2&&marks.every(([x,y])=>x===400&&y===375)'));
+ assert.ok(run('copies.length===4&&copies.every(layer=>layer===glass)'));
+});
+
 test('the starter catches raised metal and leaves the view and display apertures unlit',()=>{
  const run=game();
  run(`

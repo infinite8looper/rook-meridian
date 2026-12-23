@@ -18,15 +18,16 @@ function arrival(system,name){
    Object.assign(flight,{pos:from,yaw,pitch,roll,direction:V.basis(yaw,pitch,roll),
     speed:0,vel:[0,0,0],throttle:0});
    if(viaMap)navigate(port);else maneuver('dock',port);
-   let length=0,wait=0,crawl=0;
+   let length=0,wait=0,crawl=0,elapsed=0;
    for(let i=0;i<25/dt&&mode==='flight'&&!transit&&flight.auto!=null;i++){
+    elapsed+=dt;
     const before=flight.pos.slice();
     if(dist(before,fix)<48)wait+=dt;
     updateFlight(dt);
     if(flight.speed<10&&!transit)crawl+=dt;
     length+=dist(before,flight.pos);
    }
-   return {length,wait,crawl,hits};
+   return {length,wait,crawl,hits,elapsed};
   }
  `);
  return run;
@@ -86,6 +87,26 @@ for(const side of [-1,1]){
  });
 }
 
+test('an oblique charted approach joins the gate directly without a dogleg at the outer fixes',()=>{
+ const run=arrival('Hamburg','New Berlin jump gate');
+ const flight=run(`
+  const from=builtGatePoint(port,[1750,200,-2900]);
+  approach(from,port.pos,.05,true)`);
+ const summary=JSON.stringify(flight);
+ assert.ok(run('transit?.e===port&&transit.travelSign===1&&insideBuiltGateDock(port,flight.pos)'),summary);
+ assert.ok(flight.length<run('dist(from,flight.pos)')+5&&flight.elapsed<13&&!flight.hits,summary);
+});
+
+test('a pilot just outside the bore banks into alignment without backing out of the gate',()=>{
+ const run=arrival('Hamburg','New Berlin jump gate');
+ const flight=run(`
+  const from=builtGatePoint(port,[-60,0,-300]),axes=V.basis(port.yaw,port.pitch,port.roll);
+  approach(from,port.pos,.05)`);
+ const summary=JSON.stringify(flight);
+ assert.ok(run('transit?.e===port&&transit.travelSign===1&&ringAttitudeReady(flight.direction,axes[2],axes[1])'),summary);
+ assert.ok(flight.length<115&&flight.elapsed<3.2&&flight.crawl<.15&&!flight.hits,summary);
+});
+
 test('a gate casing blocking both diagonals gets a short outward clearance leg',()=>{
  const run=arrival('Hamburg','New Berlin jump gate');
  const flight=run(`
@@ -94,7 +115,7 @@ test('a gate casing blocking both diagonals gets a short outward clearance leg',
   result`);
  const summary=JSON.stringify(flight);
  assert.ok(run('transit?.e===port&&transit.travelSign===1'),summary);
- assert.ok(flight.length<1050&&!flight.hits,summary);
+ assert.ok(flight.length<650&&flight.elapsed<7&&!flight.hits,summary);
 });
 
 test('a straight trade lane approach couples in motion at its first aligned clearance',()=>{

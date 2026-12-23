@@ -1868,11 +1868,11 @@ function prepareProjectorLabels(w,h,sw,sh){
  }
 }
 function drawCockpitProjector(w,h,frame,layout=false){
- const boot=projectorIgnition();
+ const boot=projectorIgnition(),online=projectorOnline(),aux=!online&&backupSightPower()>0;
  // The shell spends 200 ms dark. Give the seat its first frame before
  // allocating the raster layers and projecting thousands of vertices.
  // Warm them in the second half of that interval, before the first spark.
- if(!projectorOnline()||!renderer.canvas.width||boot?.age<-.1){
+ if(!online&&!aux||!renderer.canvas.width||boot?.age<-.1){
   if(projectorLayer)projectorLayer.hidden=true;
   projectorSample=null;return;
  }
@@ -1885,12 +1885,22 @@ function drawCockpitProjector(w,h,frame,layout=false){
  if(projectorLayer.parentNode!==ui)ui.appendChild(projectorLayer);
  projectorLayer.hidden=false;
  const factor=renderer.gl?Math.min(1,1440/w,1100/h):Math.min(1,900/w,660/h),width=Math.max(1,Math.round(w*factor)),height=Math.max(1,Math.round(h*factor));
- projectorFringe??=document.createElement('canvas');
- projectorField??=document.createElement('canvas');
- for(const layer of [projectorLayer,projectorFringe,projectorField]){
+ const fitSurface=layer=>{
   if(layer.width!==width||layer.height!==height){layer.width=width;layer.height=height}
+ };
+ fitSurface(projectorLayer);
+ const g=projectorLayer.getContext('2d',{willReadFrequently:!renderer.gl});
+ g.clearRect(0,0,width,height);
+ // A damaged projector loses the grid and full sensor return. Its gyro
+ // still drives the same eye-side sight, above the live deck screens.
+ if(aux){
+  projectorSample=null;
+  g.save();g.scale(width/w,height/h);drawBackupSight(w,h,frame,g);g.restore();
+  return;
  }
- const g=projectorLayer.getContext('2d',{willReadFrequently:!renderer.gl}),mask=projectorMask(plate,layout);
+ fitSurface(projectorFringe??=document.createElement('canvas'));
+ fitSurface(projectorField??=document.createElement('canvas'));
+ const mask=projectorMask(plate,layout);
  const cos=Math.cos(frame.roll),sin=Math.sin(frame.roll);
  const controls=plate.controls??projectorControls(plate,layout);
  const coverage=(x,y,caption=false)=>{
@@ -1908,7 +1918,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
   }
   return mask.coverage[index*4+3]/255;
  };
- g.save();g.clearRect(0,0,width,height);g.scale(width/w,height/h);
+ g.save();g.scale(width/w,height/h);
  const optics=cockpitOptics(w,h,frame),field=projectorField.getContext('2d',{willReadFrequently:!renderer.gl});
  const integrity=projectorIntegrity(),tick=Math.floor(simTime*(14+16*integrity));
  // Store one vector scan at the emitter's native resolution. The flight

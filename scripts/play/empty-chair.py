@@ -19,6 +19,18 @@ def visit(page, base, pilot, folder, choice):
     press(page, "dock:arch")
     photo = choice == "photograph"
     answer = "handle" if photo else "hearing"
+    if page.evaluate("p.mission.archRecalled.length>1"):
+        page.wait_for_function("archPlayback?.strip && archPlayback.offset>.18")
+        assert page.locator(".cedar-inspection").count() == 1
+        press(page, "arch:hold")
+        offset = page.evaluate("archPlayback.offset")
+        page.wait_for_timeout(180)
+        assert page.evaluate("archPlayback.paused && archPlayback.offset") == offset
+        press(page, "arch:play")
+        page.wait_for_function("n=>archPlayback.offset>n+.1", arg=offset)
+        press(page, "arch:next")
+        press(page, "arch:previous")
+        assert page.evaluate("p.mission.archLine===0")
     for cue in page.evaluate("archLines('home')"):
         key = answer if cue == "handle" else cue
         if key == "fury":

@@ -122,8 +122,8 @@ function applyProjectileImpact(b,hit,pilotFrom=null,stepFraction=1){
 // and pilotDamageGain() is shared by collisions and environmental hazards.
 function pilotIncomingFireScale(shot){
  if(shot.who!=='enemy'||shot.mineBlast)return 1;
- // With pilotDamageGain this lands 27% / 35.1% / 135% on Cadet / Pilot / Ace.
- return prefs.difficulty==='Cadet'?.6:prefs.difficulty==='Pilot'?.45:1;
+ // With pilotDamageGain this lands 22.5% / 30.42% / 135% on Cadet / Pilot / Ace.
+ return prefs.difficulty==='Cadet'?.5:prefs.difficulty==='Pilot'?.39:1;
 }
 // A cruiser and its escorts can land forty hits during one turn. Give
 // the pilot time to return fire without changing the first hit or the
@@ -132,7 +132,7 @@ function pilotIncomingFireScale(shot){
 function recentPilotFireLoss(){
  const recent=flight.incomingFire;
  if(!recent||simTime<recent.time)return 0;
- return Math.max(0,recent.loss-(simTime-recent.time)*.14);
+ return Math.max(0,recent.loss-(simTime-recent.time)*.10);
 }
 function resolveProjectileContact(b,hit){
  if(hit.player){
@@ -145,7 +145,7 @@ function resolveProjectileContact(b,hit){
   const prior=assist?recentPilotFireLoss():0;
   // Keep at least ten percent of each follow-up hit. The pressure
   // fades in simulation time, independent of browser refresh rate.
-  const scale=pilotIncomingFireScale(b)*(1-.9*smoothStep(clamp((prior-.22)/.16,0,1)));
+  const scale=pilotIncomingFireScale(b)*(1-.9*smoothStep(clamp((prior-.20)/.13,0,1)));
   const shield=p.shield,hull=p.hull;
   takeHit(hullDamage*scale,b.weaponKind,(b.shieldDamage??b.damage)*scale,hit,b.exposedBlast);
   if(assist&&(p.shield<shield||p.hull<hull)){
