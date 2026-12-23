@@ -432,9 +432,12 @@ test('the two laundry receipts join under Kade’s hand and remain legible in th
  run(`mountViewer=()=>{};p=newPilot('classic');
  Object.assign(p,{chapter:10,rank:17,port:'Battleship Night Ferry',system:'Texas',ferryCrossed:true,rescueBookmark:'proof'});
  spawnLocal();showPresidentialRoom()`);
- assert.match(run('ui.innerHTML'),/linen-ticket apart[\s\S]*Match the torn edges/);
+ assert.match(run('ui.innerHTML'),/linen-ticket apart[\s\S]*Join the two halves/);
+ assert.match(run('flightLineBrief()'),/Join the two halves.*both signatures/);
  run("presidentialAction('next');const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')");
  assert.equal(run("rescueLine('brief')"),'live');
+ assert.match(run('flightLineBrief()'),/Kade recognizes/);
+ assert.ok(run("[rescueTalk.proof,rescueTalk.live].every(([actor,line])=>VoiceBank.clips[VoiceBank.key(line,actor)])"));
  assert.match(run('ui.innerHTML'),/linen-ticket joined[\s\S]*loop below the name/);
  run("for(let i=0;i<10&&rescueLine('brief')!=='offer';i++)presidentialAction('next');presidentialAction('later')");
  assert.equal(run('p.rescueBookmark'),'offer');

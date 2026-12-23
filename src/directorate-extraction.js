@@ -224,7 +224,7 @@ function kesselTableBrief(room){
  if(room==='deck'){
   if(key==='copies')return 'Hand the plans to Hasumi. Anja’s signature is on the copy.';
   if(key==='missing'&&amberKeyOffer())return 'Decide how Niko’s key will reach Anja’s sister. Mail it or carry it back to Amber Rest.';
-  if(key==='invitation')return 'Return to the concourse to collect your flight pay.';
+  if(key==='invitation')return 'Collect your flight pay and join Ward below deck. Stay aboard Night Ferry for the crossing.';
   return p.kesselPlans==='Vigil'?'Stay for the flight deck briefing with Ward and Orrel.':'Meet Hasumi on the flight deck to deliver both sets of plans.';
  }
  if(key==='read')return 'Ask what Emil remembers, or take your hand back. Either choice lets you continue.';
@@ -567,6 +567,27 @@ function amberShot(key){
   cost:'cost',promise:'cost',carbon:'copy'})[key]||'print-room';
  return {art:'amber-'+tag,alt:amberFrames[tag]};
 }
+// Keep the rolls with Rook until the handover. The remaining exchanges
+// are keyed to the line, not its index, so the rescue variants can resume
+// on the right side of the counter.
+const ferryDeckViews={
+ deck:'Rook arrives with two blue rolls on Night Ferry’s flight deck.',
+ 'sail-room':'Otto looks at Hasumi, who has both sets of plans under his hand.',
+ collar:'Ellis Ward greets Rook and inspects the battered collar of his flight jacket.',
+ pressure:'Admiral Orrel faces Rook beside the little star pressed into the hatch.',
+ isar:'Rook looks Orrel in the eye across the open hatch.',
+ colonel:'Kade teases Ward as the three pilots meet again by the rail.'
+};
+function ferryDeckShot(key){
+ const view=({
+  berth:'deck',laboratories:'deck',moved:'deck',paper:'deck',copies:'deck',
+  signedFor:'sail-room',remaining:'sail-room',missing:'sail-room',
+  reunion:'collar',labs:'pressure',theft:'pressure',switch:'pressure',
+  was:'isar',chair:'pressure',survey:'pressure',politics:'isar',guns:'pressure',
+  rest:'colonel',tidalSail:'pressure',invitation:'colonel'
+ })[key]||'deck';
+ return {art:'night-ferry-'+view,alt:ferryDeckViews[view]};
+}
 function showKesselRoom(turning=false){
  const room=kesselRoom();if(!room)return;
  p.kesselAtTable=true;
@@ -587,16 +608,25 @@ function showKesselRoom(turning=false){
  const act=(text,action,primary=false)=>button(text,'kessel:'+action,primary?'act primary':'act');
  const last=key===lines.at(-1);
  let buttons=act(last?'Return to the concourse':key==='copies'?'Hand the plans to Hasumi':'Continue','next',true);
+ if(room==='deck'&&key==='invitation')buttons=act('Collect pay and join Ward','next',true);
  if(key==='offer'||key==='choiceAgain')buttons=act('Bring von Kessel out','sign',true)+act('Give me some time','later');
  if(last&&['decline','deferAgain'].includes(p.kesselConversation))buttons=act('Leave the table','next',true);
  if(key==='passport'&&p.mission?.kesselRevision>=2)buttons=act(p.mission.addressCopied?'Take Kade’s copy':'Take the folded address','next',true);
  if(key==='read')buttons=act('Ask what Emil remembers','yes',true)+act('Take your hand back','stop');
- if(room==='deck'&&key==='copies'&&Array.isArray(p.amberWatches?.aboard)){
-  return showPortDialogue('kessel',{...kesselRooms.deck,paper:nightFerryRegister()},talk[key],buttons);
- }
- if(key==='missing'&&amberKeyOffer()){
-  buttons=act('Mail Niko’s key to Anja’s sister','next',true)+act('Carry it back to Amber Rest','carry');
-  return showPortDialogue('kessel',{...kesselRooms[room],paper:morningKeyTag()},talk[key],buttons);
+ if(room==='deck'){
+  const frame=ferryDeckShot(key);
+  for(const cue of lines.slice(lines.indexOf(key)+1)){
+   const next=ferryDeckShot(cue);
+   if(next.art!==frame.art){Art.cache('art/'+next.art+'.webp');break}
+  }
+  let paper;
+  if(key==='copies'&&Array.isArray(p.amberWatches?.aboard))paper=nightFerryRegister();
+  if(key==='missing'&&amberKeyOffer()){
+   buttons=act('Mail Niko’s key to Anja’s sister','next',true)+act('Carry it back to Amber Rest','carry');
+   paper=morningKeyTag();
+  }
+  const layout='story-illustration cedar-gallery pressure-deck';
+  return showPortDialogue('kessel',{...kesselRooms.deck,...frame,layout,paper,unshaded:true},talk[key],buttons);
  }
  if(room==='map'){
   const frame=spireBarFrame(key);

@@ -49,6 +49,28 @@ test('regular opponents follow the first visit route, even without a shop or aft
  assert.ok(run("!regionalPatrolModels(Regions.profile('New York').hostileModels,1).includes(28)"));
 });
 
+test('starter banks can clear local raiders without losing their opening grace period',()=>{
+ const {run}=game();
+ run(`
+  p=newPilot('free');world=[];entityId=9000;p.system='New York';
+  localProfile=Regions.profile(p.system);Math.random=seeded('starter bank');
+  const pos=[0,0,430],fit=expectedCombatFit({});
+  const seconds=e=>e.health/fit.armorDps+e.shield/fit.shieldDps;
+  const starter=makeEnemy(pos);
+  const stock=makeEnemy(pos,false,0,{model:starter.model});
+  p.mission={source:'job',def:{targetFaction:'Test raiders'}};
+  const job=makeEnemy(pos,true);
+  prefs.difficulty='Cadet';
+  const cadet=makeEnemy(pos,true);
+  prefs.difficulty='Ace';
+  const ace={health:stock.health,shield:stock.shield};
+  equipRegionalRaider(ace,1.35);
+ `);
+ assert.ok(run('seconds(stock)>7&&seconds(ace)===seconds(stock)'));
+ assert.ok(run('[starter,job].every(e=>seconds(e)>4&&seconds(e)<5.3&&e.health===e.maxHealth)'));
+ assert.ok(run('seconds(cadet)<seconds(job)&&[starter,job,cadet].every(e=>e.openingWatch==null)'));
+});
+
 test('an unusually strong mixed fighter bank cannot spend both starter bars in one pass',()=>{
  const {run}=game();
  run(`

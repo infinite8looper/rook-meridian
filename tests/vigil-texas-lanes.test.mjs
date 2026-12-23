@@ -99,3 +99,23 @@ test('a trailing escort finishes its first passage before following the next ord
  run(`for(let t=0;t<1700&&wing('ward').npcLane?.exit!==ring(19).id;t++)updateFlight(.04)`);
  assert.ok(run("wing('ward').npcLane?.entry===ring(12).id&&wing('ward').npcLane.exit===ring(19).id"));
 });
+
+test('Ward brakes across the pilot’s path when a rock diverts him inside his wing slot',()=>{
+ const run=departure();
+ run(`
+  const ward=wing('ward'),dt=1/30;
+  flight.pos=[0,1e5,0];flight.vel=[0,0,565];flight.direction=V.basis();
+  // Ward has just cleared a boulder to port and is sliding back towards
+  // his starboard seat at about 90 m/s relative to the pilot.
+  ward.pos=V.add(flight.pos,[-34,0,0]);ward.vel=V.add(flight.vel,[90,0,0]);
+  let gap=Infinity;
+  for(let frame=0;frame<180;frame++){
+   const before=V.sub(ward.pos,flight.pos);
+   flight.pos=V.add(flight.pos,V.mul(flight.vel,dt));
+   moveRescueShip(ward,dt);
+   gap=Math.min(gap,segmentGap(before,V.sub(ward.pos,flight.pos),[0,0,0]));
+  }
+ `);
+ assert.ok(run('gap>20'),run('gap'));
+ assert.ok(run("dist(ward.pos,mountToWorld(vigilEscortSlot('ward'),flight.pos,flight.direction,1))<21"));
+});

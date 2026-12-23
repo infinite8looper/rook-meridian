@@ -232,7 +232,8 @@ function rescueRoomBrief(room){
 function flightLineBrief(){
  if(lastPortTab!=='president')return 'Concourse → Speak to Orrel when you’re ready to leave Night Ferry.';
  const key=rescueLine('brief');
- if(key==='proof')return 'Match the torn edges of the laundry ticket. Check the signature with Kade.';
+ if(key==='proof')return 'Choose “Join the two halves” to show Kade both signatures on the laundry ticket.';
+ if(key==='live')return 'Look at the loop below each name. Kade recognizes the president’s handwriting.';
  if(key==='offer')return 'Choose “Bring the president home” to join the rescue, or “Let me refit first” to visit the ship dealers.';
  if(key==='lead')return 'Return to the concourse to launch with Kade and Ward.';
  return 'Stay on the flight line. Orrel has news from the prison infirmary.';
@@ -629,7 +630,7 @@ function showPresidentialRoom(closing=false){
  if(room==='brief')scene=flightLineScene(lines,key);
  if(room==='brief'&&['proof','live'].includes(key)){
   scene={...scene,paper:infirmaryTicket(key==='live')};
-  if(key==='proof')actions=act('Match the torn edges','next',true);
+  if(key==='proof')actions=act('Join the two halves','next',true);
  }
  if(room==='ward')scene=infirmaryScene(lines,key);
  if(room==='report')scene=recoveryDeckScene(lines,key);
@@ -1011,6 +1012,10 @@ function downriverTally(s){
 }
 function rescueFireCue(e=obj(),select='N'){
  if(!e||target()!==e)return select+' to select';
+ // A held assisted burst pauses between contacts, even at point-blank
+ // range. The orders and the projected gun cue must agree on how to resume.
+ if(flight.trackedBurst&&keys.has('KeyJ')&&canTrackContact(e)&&
+    (flight.auto!==e.id||flight.autoMode!=='track'))return 'F2 to track · Keep holding J';
  if(dist(flight.pos,e.pos)<=gun().range)return 'In range · Aim and fire';
  return flight.auto===e.id?'Closing on target':'F2 to track';
 }
@@ -1296,7 +1301,8 @@ function moveRescueShip(e,dt){
  if(s.vigilDeparture){
   // Carry both wing slots through the aperture. Steering directly to
   // the jump point stacks both escorts in the pilot’s flight path.
-  followWingSlot(e,dt,vigilEscortSlot(role));return true;
+  const clearance=Math.min(35,Math.max(24,trafficClearance(e)+pilotModelRadius()+6));
+  followWingSlot(e,dt,vigilEscortSlot(role),flight,null,180,1,clearance);return true;
  }
  if(e.rescueBoat!==undefined){
   if(e.rescueBoat===2&&s.prisonEscape?.may&&!s.prisonEscape.may.outcome){

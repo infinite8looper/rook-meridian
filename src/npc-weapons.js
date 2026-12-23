@@ -128,13 +128,16 @@ function equipRegionalRaider(e,difficulty){
  // Keep the hull's shield ratio and some of the difference between models.
  // Missed shots, evasion and shield types still determine real fight time.
  const target=4*difficulty;
- if(seconds<=0||seconds>=target)return;
+ // On early routes the stock hull can take over ten seconds of direct
+ // hits from starter guns. Ease that excess too, without giving those
+ // ships the faster opening response or reducing Ace defences.
+ if(seconds<=0||seconds>=target&&prefs.difficulty==='Ace')return;
  const gain=(target/seconds)**.75;
  e.maxHealth=e.health=Math.round(e.health*gain);
  e.shield=Math.round(e.shield*gain);
  // If the pilot shoots first, let this fighter answer before the next
  // pass. Preserve the normal grace period for a pilot who hasn't fired.
- if(prefs.difficulty!=='Cadet')e.openingWatch=simTime+e.fire;
+ if(seconds<target&&prefs.difficulty!=='Cadet')e.openingWatch=simTime+e.fire;
 }
 function npcSalvoDamage(e,weapon,count){
  if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e)||e.foundryPass!==undefined||e.prisonBatteries||sphereInterceptor(e)||e.frontierSlot!=null)return weapon.damage;
