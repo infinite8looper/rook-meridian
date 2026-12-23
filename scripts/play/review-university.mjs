@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop,sortie,tidal,sail]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop,sortie,tidal,sail,reunion]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -352,6 +352,23 @@ try{
   await add(copy,'wing-mend','sliding-rescueAmbush-regroup-52','Repair call','Listen for the signal to regroup, then request the repair berth with N and F3.',(p,m)=>m?.expeditionState?.phase==='regroup',null,10);
   await add(direct,'wing-shop','sliding-rescueAmbush-approach-90','The lower berth','Wait for Selvedge Two to release the approach.',(p,m)=>m?.expeditionState?.vigilAmbush?.near,null,10);
   await add(copy,'wing-bunk','sliding-arrival','Inside the repair berth','Let the approach recording finish before you answer.',(p,m)=>p.port==='Buffalo Base'&&m?.step===3,null,10);
+ }
+ if(reunion){
+  const direct=join(reunion,'photograph'),copy=join(reunion,'remember');
+  const cue=key=>(p,m)=>m?.step===3&&m.rescueLine===key;
+  const phase=key=>(p,m)=>m?.expeditionState?.phase===key;
+  await add(direct,'bunk-kade','reunion-chair','A seat at the bench','Let Kade finish. Look for the hook above bunk 47.',cue('chair'),null,10);
+  await add(copy,'bunk-choice','reunion-choose','Five minutes with Strider','Read the note from Hearth and choose which question to ask.',cue('choose'),null,10);
+  await add(direct,'bunk-wall','reunion-wall','The unsent letters','Listen to the end of the story about the piano.',cue('wall'),null,10);
+  await add(copy,'bunk-ticket','reunion-ticket','Two halves of a ticket','See what became of the laundry ticket from Night Ferry.',cue('ticket'),null,10);
+  await add(copy,'bunk-launch','departure','Back to the flight deck','Launch and listen for Kade’s signal before selecting the inner fold.',(p,m)=>p.port==='Buffalo Base'&&m?.step===4,null,10);
+  await add(direct,'bunk-split','rescueShortcut-start-21','The flight splits','Watch Selvedge fall in behind Strider. Use N and F3 for the inner fold.',phase('start'),null,10);
+  await add(copy,'bunk-cross','rescueShortcut-course-58','Through the inner fold','Watch for Kade to port and Ward to starboard on exit.',phase('course'),null,10);
+  await add(direct,'bunk-exit','across','Below the fold','Wait for Kade to find the receiver, then approach the gas collector with N and F2.',phase('start'),null,10);
+  await add(copy,'bunk-dish','rescueFence-dish-13','The listening station','Use N and F2 to close with the collector. Wait for weapons clearance.',phase('dish'),null,10);
+  await add(direct,'bunk-fight','rescueFence-scramble-41','Six interceptors','Fire on the receiver and track targets with N and F2. Hold J in range with aim assist on.',phase('scramble'),null,10);
+  await add(copy,'bunk-muster','rescueFence-muster-136','Return to Greyfin','Rejoin Strider at the cruisers. Use N and F2 if the approach breaks off.',phase('muster'),null,10);
+  await add(direct,'bunk-fence','array','The mine passage','Use N and F2 to follow the cleared route toward the gate.',phase('fence'),null,10);
  }
  await reviewStarts(resolve(site),starts);
 }finally{

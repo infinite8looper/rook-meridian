@@ -1575,6 +1575,39 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .cedar-gallery .hearth-dialogue p{margin-bottom:.7em}
 }
 
+/* Keep the hook rubbing beside Kade's reply, clear of both choices. */
+.strider-gallery .timing-strip strong{color:var(--signal);margin-right:.45em}
+.strider-gallery .timing-strip{margin:.35em 0 0;text-align:left}
+@media(orientation:landscape) and (min-width:921px) and (min-height:541px){
+ .strider-gallery .hearth-dialogue:has(.timing-strip){row-gap:5px}
+ .strider-gallery .actions:has(.timing-strip){display:contents}
+ .strider-gallery .timing-strip{grid-area:3/1}
+ .strider-gallery .actions:has(.timing-strip) .act{grid-area:1/2/3;align-self:end}
+ .strider-gallery .actions:has(.timing-strip) .act+.act{grid-area:3/2;align-self:start}
+}
+@media(orientation:landscape) and (max-width:920px),(orientation:landscape) and (max-height:540px){
+ #ui.strider-gallery .hearth-top{inset:auto}
+ #ui.strider-gallery .hearth-top h1{margin:0}
+ #ui.strider-gallery .timing-strip{font-size:13px;line-height:1.24;margin:0;padding:4px 6px}
+ #ui.strider-gallery:has(.timing-strip){gap:5px;overflow:auto}
+ #ui.strider-gallery .hearth-dialogue:has(.timing-strip) p{font-size:14px;margin:3px 0 6px}
+}
+
+@media(orientation:landscape) and (max-height:365px){
+ #ui.strider-gallery:has(.timing-strip) .hearth-top{
+  position:fixed;inset:6px max(46vw,275px) auto max(10px,env(safe-area-inset-left));z-index:1
+ }
+}
+@media(orientation:landscape) and (max-height:540px){
+ #ui.address-reading:has(.linen-ticket){
+  display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);grid-template-rows:auto minmax(0,1fr);
+  gap:6px 2vw;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))
+ }
+ #ui:has(.linen-ticket) .hearth-top{grid-column:1/-1}
+ #ui .linen-ticket{margin:0 auto;width:min(91%,88dvh);font-size:clamp(9px,min(1.4vw,2.6dvh),13px)}
+ #ui:has(.linen-ticket) .hearth-dialogue{padding:10px;width:100%;align-self:center}
+ #ui:has(.linen-ticket) .hearth-dialogue p{font-size:15px;line-height:1.32;margin:5px 0 8px}
+}
 /* The board is held up by the hatch. Keep Orrel visible above the dialogue. */
 #ui.address-reading:has(.ferry-board){background:linear-gradient(90deg,#03101963,transparent 67%);backdrop-filter:none;gap:8px}
 .ferry-board{

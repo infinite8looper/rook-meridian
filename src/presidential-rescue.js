@@ -459,6 +459,34 @@ function wardGlass(key,closing){
   </g>
  </svg>`;
 }
+// The last radio line plays over the wide view. Cut to the speaker at
+// the bench, and only reveal the remembered room after Rook asks.
+const repairBerthShots={
+ roster:'Rook and Strider at the machine shop counter, three loose nameplates on the steel beside the ledger.',
+ strider:'Captain Strider turns to Kade in the light of the machinist’s lamp.',
+ kade:'Kade looks across at Strider, a smile just breaking through.',
+ bunks:'The brass hook at bunk 47 is empty. The next bunks still have their plates.',
+ signatures:'The back of the duty roster is covered with the crew’s signatures.',
+ letters:'Bundles of unsent letters on an upright piano beside a photograph of a brother and sister.',
+ linen:'A sort slip is pinned to a white shirt. A folded note peeks out of its pocket.',
+ parcel:'Kade walks out to the repair bay. On the bench lies a cap with a white stitch under its peak.'
+};
+function repairBerthShot(key){
+ const shot=({boots:'strider',chair:'kade',crew:'bunks',duty:'signatures',frequency:'strider',
+  choose:'roster',aunt:'bunks',wall:'letters',ticket:'roster',nurse:'linen',ready:'parcel'})[key]||'roster';
+ return {art:'badlands-'+shot,alt:repairBerthShots[shot]};
+}
+function repairBerthScene(lines,key){
+ const scene=repairBerthShot(key);
+ // The choice can sit open indefinitely. Do not load a branch until
+ // it has been selected, or show its illustration in the other answer.
+ const next=lines[lines.indexOf(key)+1];
+ if(next&&key!=='choose'){
+  const shot=repairBerthShot(next);
+  if(shot.art!==scene.art)Art.cache('art/'+shot.art+'.webp');
+ }
+ return {...presidentialRooms.roster,...scene,layout:'story-illustration cedar-gallery strider-gallery',unshaded:true};
+}
 function showPresidentialRoom(closing=false){
  const room=presidentialRoom();if(!room)return;
  if(room==='brief'&&!p.mission&&p.ferryCrossed)p.rescueOfferOpen=true;
@@ -474,6 +502,10 @@ function showPresidentialRoom(closing=false){
   recordBuffaloCheckpoint();
   if(m.striderDeckCue?.key!==key)m.striderDeckCue={key,age:0};
   offset=m.striderDeckCue.age;
+  // Let a matching live take run through touchdown without seeking or
+  // reloading the file. A later Continue starts the take at its saved age.
+  if(m.rescuePending?.includes(key)&&AudioDeck.isSpeaking()&&
+     Number.isFinite(AudioDeck.recordedTime?.(VoiceBank.key(rescueTalk[key][1],rescueTalk[key][0]))))offset=null;
   if(offset>=(striderDeckSeconds[key]??badlandsCallSeconds[key]??Infinity))offset=null;
  }
  const act=(label,action,primary=false)=>button(label,'president:'+action,primary?'act primary':'act');
@@ -483,8 +515,9 @@ function showPresidentialRoom(closing=false){
  if(key==='letters')actions=act('Slip the plate into the envelope','next',true);
  if(key==='linen')actions=act('Address the reply to the laundry','next',true);
  if(key==='choose')actions=act('Ask about the missing crew','aunt',true)+act('Ask about the laundry ticket','ticket');
- if(key==='choose'&&p.bunkRail?.found)actions='<aside class="timing-strip">'+bunkHookNote()+'</aside>'+actions;
- let scene=presidentialRooms[room];
+ if(key==='choose'&&p.bunkRail?.found)actions='<aside class="timing-strip"><strong>Rook’s notes</strong> '+esc(bunkHookNote())+'</aside>'+actions;
+ let scene=room==='roster'?repairBerthScene(lines,key):presidentialRooms[room];
+ if(room==='roster'&&key==='ticket')scene={...presidentialRooms.roster,paper:infirmaryTicket()};
  if(room==='brief'&&['proof','live'].includes(key)){
   scene={...scene,paper:infirmaryTicket(key==='live')};
   if(key==='proof')actions=act('Match the torn edges','next',true);
@@ -550,6 +583,19 @@ function plotRescueCourse(){
  const e=routeTarget()||laneRoutePort(ferryName);if(e)objectiveId=focusId=e.id;
  notify('Orrel is waiting aboard Night Ferry.');save();
 }
+// The last approach order can still be playing as the berth goes dark.
+// Keep its place across the change from the radio to the deck dialogue.
+function carryBadlandsOrder(m,key){
+ const watch=m.expeditionState?.vigilAmbush,length=badlandsCallSeconds[key];
+ if(!watch||!length||watch.calls[0]!==key)return;
+ if(radio?.orderBook===watch)rememberFlightOrderRecording();
+ const cue=watch.orderRecording;
+ if(cue?.key!==key)return;
+ const [actor,line]=rescueTalk[key];
+ const elapsed=Number.isFinite(cue.remaining)?length+.35-cue.remaining:
+  cue.voice===VoiceBank.key(line,actor)?cue.time:null;
+ if(Number.isFinite(elapsed))m.striderDeckCue={key,age:clamp(elapsed,0,length)};
+}
 function landRescueLeg(){
  if(p.mission.expeditionState?.prisonArrival){stopFrostlineRecall(p.mission.expeditionState.prisonArrival);rememberPrisonWing(p.mission.expeditionState)}
  if(p.mission.expeditionState?.prisonReturn&&!p.mission.prisonSettled){
@@ -559,6 +605,7 @@ function landRescueLeg(){
  }
  const m=p.mission,calls=[...(m.expeditionState?.vigilAmbush?.calls||[]),...(m.expeditionCalls||[])];
  if(rescueTalk[m.rescueOnAir]?.[1]===radio?.line&&AudioDeck.isSpeaking())calls.unshift(m.rescueOnAir);
+ carryBadlandsOrder(m,calls[0]);
  m.rescuePending=calls;m.expeditionCalls=[];delete m.rescueOnAir;finishExpeditionLeg();
 }
 function migratePresidentialRescue(){

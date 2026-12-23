@@ -303,6 +303,10 @@ function spawnLocal(restore=false,arrival=null){
  flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
  buildStage(false,true);
  if(arrival?.e?.rescueMouth==='departure'&&p.mission?.expeditionState?.vigilAmbush)releaseVigilWing();
+ if(arrival?.pairedFold&&p.mission?.expeditionState?.vigilArray){
+  releaseVigilWing();
+  p.mission.expeditionState.vigilArray.pairedFold=true;
+ }
  if(!p.mission){
   const goal=routeTarget()||invitedPort();
   // Dispatch prefers a selected port to the nearest one. On Continue,
@@ -975,6 +979,11 @@ function startPilot(slot){
   // A live contract may have progressed through several objectives
   // under the same step. The initial tracker or freight log is behind us.
   if(p.mission.arrest||p.mission.recovery){notify('Flight log restored · Check Orders');return}
+  // The receiver, regroup and mine passage share a single step.
+  // Keep the radio free for the restored wing call and use the live order.
+  if(step()?.president&&p.mission.expeditionState?.leg===step().expedition){
+   notify('Flight log restored · '+rescueOrders()[0]);return;
+  }
   const guide=quillFlightGuide();
   // Wick's unattended beacon has no controller. Orders keeps the live
   // docking command, including when Continue restores an active approach.
@@ -2201,6 +2210,7 @@ function updateLocalWorld(dt,playerFrom){
      (laneVictim&&!laneOffline(laneVictim)&&laneVictim)||(reliefShips&&e.bountyLeg!=null?patrolCoverTarget(e,reliefShips,range):escort&&(!escort.registerLead||e.registerRaider)&&dist(escort.pos,e.pos)<range*.85&&escort);
    const dest=victim?.bellStation?berthFrame(victim).mouth:e.stationStriker&&victim===watchPort()&&reachWingAtStation()?reachLeakPoint(victim,e.passSlot):victim?.kind==='lane'?laneBrackets(victim)[0]:victim?victim.pos:pred,vec=V.sub(dest,e.pos),bearing=Math.atan2(vec[0],vec[2]),phase=simTime*.52+e.t0;
    const freeFlightPass=!p.mission&&!e.mission&&!e.structure&&!e.capital&&npcHullSpec(e);
+   const start=e.pos;
    if(e.defenseFoe&&!e.bombRun&&p.mission?.sunwardFlight?.squadron)flyPaleAttackPass(e,dest,dt);
    else if(e.amberWing==='press')flyPressPass(e,dest,dt);
    else if(e.forgeInterceptor!=null)flyForgeInterceptor(e,dest,dt);
@@ -2217,6 +2227,7 @@ function updateLocalWorld(dt,playerFrom){
     e.yaw=e.veilSlot!=null&&supportTarget&&range<200?friendlyPassYaw(e,yaw,pace,turn):yaw;
     e.vel=V.mul(V.basis(e.yaw,e.pitch)[2],pace);e.pos=V.add(e.pos,V.mul(e.vel,dt));
    }
+   if(e.expeditionRole&&!e.structure&&p.mission?.expeditionState?.vigilArray&&p.mission.expeditionState.phase==='scramble')clearFoldWing(e,start,dt);
    const opponent=victim?.kind==='lane'||victim?.bellStation||victim&&e.stationStriker&&reachWingAtStation()?{pos:dest}:victim||f;
    if(e.perimeterWatch){updateDefenseBattery(e,opponent,dt);continue}
    updateNpcEquipment(e,V.unit(vec),dt,opponent);

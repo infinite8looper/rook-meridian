@@ -516,11 +516,14 @@ function finishPortalTransit(t){
   if(t.e.destination==='Cambridge')p.scholarsReachSurvey=1;
   if(t.e.destination==='Magellan'&&(p.slot==='free'||p.mission?.outlaw?.collector?.cleared))p.wayfarerSurvey=1;
   const destination=t.e.destination;
+  // The near-side pilots are retired by finishExpeditionLeg. Only a
+  // wing already at the mouth can fly out together at the lower end.
+  const pairedFold=t.e.rescueMouth==='shortIn'&&p.mission?.expeditionState?.vigilFold&&vigilWingReady(t.e);
   if(bellCrossing(t.e))finishBellLeg(destination);
   else if(expeditionCrossing(t.e))finishExpeditionLeg(destination);
   else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage(destination);
   if(t.passagePhase==='out'&&!p.mission&&surveyPilotEligible())observeContact(t.e,'Outbound passage');
-  arrive(destination,{e:t.e,previous,axis:t.axis,holePassage:t.passagePhase==='out'});
+  arrive(destination,{e:t.e,previous,axis:t.axis,holePassage:t.passagePhase==='out',pairedFold});
   if(p.ternPost)receiveTern(previous,t.e);
   if(p.mailCrossing)receiveLonghand(previous,t.e);
   populateAsterArrival(flight.pos);populateIronmereLaneArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);populateDriftWatch(flight.pos);populateHollowWatch(flight.pos);

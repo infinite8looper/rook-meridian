@@ -246,3 +246,51 @@ test('at Selvedge the hook on Strider’s rail explains the brass sample without
   assert.equal(run("remembered.includes('double')"),stamp);
  }
 });
+
+test('touchdown carries a live approach take or silent reading clock into the reunion only once',()=>{
+ for(const voiced of [true,false]){
+  const run=rescuePilot(3);
+  run(`const m=p.mission,watch={calls:['berth'],heard:[]},[actor,words]=rescueTalk.berth;
+   m.expeditionState={vigilAmbush:watch};m.rescuePending=['berth'];
+   const voiced=${voiced},takes=[];
+   radio={orderBook:watch,flightOrder:'berth',line:words,speaker:actor,orderVoiced:voiced,time:badlandsCallSeconds.berth+.35-2.95};
+   AudioDeck.recordedTime=voice=>voiced&&voice===VoiceBank.key(words,actor)?2.75:null;
+   AudioDeck.isSpeaking=()=>voiced;
+   AudioDeck.speak=(line,speaker,at)=>takes.push(at);
+   carryBadlandsOrder(m,'berth');delete m.expeditionState;radio=null;showPresidentialRoom()`);
+  const age=voiced?2.75:2.95;
+  assert.ok(Math.abs(run('m.striderDeckCue.age')-age)<.001);
+  assert.equal(run('takes.length'),voiced?0:1);
+  run("AudioDeck.recordedTime=()=>null;AudioDeck.isSpeaking=()=>false;save();reopen()");
+  assert.ok(Math.abs(run('takes.at(-1)')-age)<.001);
+ }
+});
+
+test('a recording from a different order cannot advance the repair berth clock',()=>{
+ const run=rescuePilot(3);
+ run(`const watch={calls:['berth'],orderRecording:{key:'berth',voice:'stale',time:6}};
+ const mission={expeditionState:{vigilAmbush:watch}};
+ carryBadlandsOrder(mission,'berth')`);
+ assert.equal(run("mission.striderDeckCue"),undefined);
+ run("watch.orderRecording={key:'third',remaining:1};carryBadlandsOrder(mission,'berth')");
+ assert.equal(run("mission.striderDeckCue"),undefined);
+});
+
+test('the two answers restore the right pictures and only the laundry question shows the torn ticket',()=>{
+ for(const [reply,question,memory] of [['duty','aunt','letters'],['frequency','ticket','linen']]){
+  const run=rescuePilot(3,reply);
+  run("save();reopen()");
+  for(const [key,art] of [['boots','strider'],['chair','kade'],['crew','bunks'],[reply,reply==='duty'?'signatures':'strider'],
+   ['choose','roster'],[question,question==='aunt'?'bunks':'roster'],[question==='aunt'?'wall':'nurse',memory],['ready','parcel']]){
+   assert.equal(run("line()"),key);
+   assert.equal(run("storyBackdrop"),'badlands-'+art);
+   assert.equal(run("ui.innerHTML.includes('linen-ticket')"),key==='ticket');
+   if(art===memory){
+    run("save();reopen()");
+    assert.equal(run("storyBackdrop"),'badlands-'+art);
+   }
+   run("doAction('president:"+(key==='choose'?question:'next')+"')");
+  }
+  assert.equal(run("p.mission.step"),4);
+ }
+});
