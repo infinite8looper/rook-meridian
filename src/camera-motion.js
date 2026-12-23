@@ -144,14 +144,20 @@ function leaveFlightBroadcast(reason){
  else if(cordonCameraActive()){p.mission.escapeFlight.manualCamera=true;delete flight.broadcastReturn;save();updateHUD();return}
  else if(depotCameraActive())p.mission.assault.rally.manualCamera=true;
  else if(strikeCameraActive())p.mission.strike.manualCamera=true;
- else if(wagerFinishCameraActive())p.mission.wagerRace.payout.manualCamera=true;
+ else if(wagerFinishCameraActive()){
+  p.mission.wagerRace.payout.manualCamera=true;
+  delete flight.broadcastReturn;save();updateHUD();return;
+ }
  else if(wagerRematchCameraActive()){
   p.mission.wagerRace.regrid.manual=true;
   manualFlight();
+  // Return from the remote race feed on a cut, including a manual skip.
+  delete flight.broadcastReturn;save();updateHUD();return;
  }
  else if(wagerDepartureCameraActive()||wagerGridCameraActive()){
   const outbound=wagerDepartureCameraActive();p.mission.wagerRace.manualCamera=true;
   if(outbound&&getE(flight.auto)?.wagerGrid)manualFlight();
+  if(!outbound&&p.mission.wagerRace.attempt===2){delete flight.broadcastReturn;save();updateHUD();return}
  }
  else if(kesselCameraActive()&&forgeDepartureBroadcast(expeditionState()))p.mission.expeditionState.forgeSortie.cameraSkipped=true;
  else if(examinerCameraActive())p.mission.expeditionState.examinerFlight.manualCamera=true;
@@ -206,8 +212,8 @@ function flightCamera(dt){
  if(depotCameraActive())return depotCamera(chase);
  if(strikeCameraActive())return strikeCamera(chase);
  if(sphereCameraActive())return sphereCouplingCamera(chase);
- if(wagerFinishCameraActive())return wagerFinishCamera(chase);
- if(wagerRematchCameraActive())return wagerRematchCamera(chase);
+ if(wagerFinishCameraActive())return wagerFinishCamera();
+ if(wagerRematchCameraActive())return wagerRematchCamera();
  if(wagerDepartureCameraActive())return wagerDepartureCamera();
  if(wagerGridCameraActive())return wagerGridCamera(chase);
  if(carrierDropCameraActive())return carrierDropCamera();

@@ -202,7 +202,7 @@ const rescueTalk={
 };
 
 const presidentialRooms={
- brief:{title:'The laundry ticket',place:'Night Ferry · flight line',art:'night-ferry-deck',button:'Speak to Orrel'},
+ brief:{title:'The laundry ticket',place:'Night Ferry · flight line',art:'night-ferry-relief',button:'Speak to Orrel'},
  roster:{title:'The empty bunks',place:'Badlands · repair berth',art:'badlands-roster',button:'Find Captain Strider'},
  ward:{title:'The visitors’ door',place:'Frostline · prison infirmary',art:'prison-ward',button:'Enter the infirmary'},
  report:{title:'The open envelope',place:'Night Ferry · recovery deck',art:'night-ferry-letter',button:'Meet the president'}
@@ -570,6 +570,25 @@ function recoveryDeckScene(lines,key){
  return {...presidentialRooms.report,art:'night-ferry-'+shot,alt:recoveryDeckShots[shot],
   layout:'story-illustration cedar-gallery recovery-gallery',unshaded:true};
 }
+// The ship changed systems overnight. Keep the earlier blueprint welcome
+// in Forge Vale. These interior angles also work for old Hamburg saves.
+const flightLineCuts={
+ bunk:'relief',ashore:'relief',
+ proof:'infirmary-slip',live:'infirmary-slip',terms:'infirmary-slip',question:'infirmary-slip',
+ promise:'infirmary-slip',roster:'infirmary-slip',alive:'infirmary-slip',
+ sail:'other-bay',offer:'wingmen',lead:'wingmen'
+};
+const flightLineShots={
+ relief:'Ward leans against the jamb beside Rook’s bunk. Behind them a ladder leads to the top berth.',
+ 'infirmary-slip':'Orrel watches Kade across the table. Rook studies two halves of a laundry ticket.',
+ 'other-bay':'Hasumi says goodbye to Rook beneath the hangar crane.',
+ wingmen:'Ward and Kade flank Rook on the flight line. A flight suit hangs from a pipe behind Ward.'
+};
+function flightLineScene(lines,key){
+ const shot=flightLineCuts[key]||'relief',next=flightLineCuts[lines[lines.indexOf(key)+1]];
+ if(next&&next!==shot)Art.cache('art/night-ferry-'+next+'.webp');
+ return {...presidentialRooms.brief,art:'night-ferry-'+shot,alt:flightLineShots[shot]};
+}
 function showPresidentialRoom(closing=false){
  const room=presidentialRoom();if(!room)return;
  if(room==='brief'&&!p.mission&&p.ferryCrossed)p.rescueOfferOpen=true;
@@ -607,6 +626,7 @@ function showPresidentialRoom(closing=false){
  if(key==='choose'&&p.bunkRail?.found)actions='<aside class="timing-strip"><strong>Rook’s notes</strong> '+esc(bunkHookNote())+'</aside>'+actions;
  let scene=room==='roster'?repairBerthScene(lines,key):presidentialRooms[room];
  if(room==='roster'&&key==='ticket')scene={...presidentialRooms.roster,paper:infirmaryTicket()};
+ if(room==='brief')scene=flightLineScene(lines,key);
  if(room==='brief'&&['proof','live'].includes(key)){
   scene={...scene,paper:infirmaryTicket(key==='live')};
   if(key==='proof')actions=act('Match the torn edges','next',true);

@@ -783,11 +783,24 @@
     const fuselage=[[-1.5,.13,.14,.055],[-1.12,.27,.22,.066],[-.46,.44,.30,.075],
       [.36,.45,.312,.072],[.94,.389,.265,.066],[1.42,.278,.216,.066],
       [1.45,.273,.21,.066],[1.94,.126,.108,.06],[2.24,.019,.021,.055]];
-    curvedShell(m,0,fuselage,false,(j,k)=>j===5?soot:k>=12?bronze:k===0||k===11?rim:gold);
+    const nose=curvedShell(m,0,fuselage,false,(j,k)=>j===5?soot:k>=12?bronze:k===0||k===11?rim:gold);
     cockpit(m,0,.308,.725,.91,'#172e3d',true,true);
     // Single dorsal rudder seated in a rolled spine above the aft fairing.
     tube(m,[0,.222,-1.34],[0,.352,-.21],.05,.083,bronze,10);
     fin(m,[[0,.34,-.46],[0,.77,-1.44],[0,.754,-1.56],[0,.164,-1.37]],.048,gold,soot);
+    m.hollisHull=true;
+    // Reinforced leading edge of the fin, with a bronze inspection band.
+    tube(m,[0,.34,-.46],[0,.77,-1.44],.018,.012,rim,8);
+    fin(m,[[0,.57,-.995],[0,.63,-1.132],[0,.63,-1.498],[0,.57,-1.479]],.053,soot,bronze);
+    // The nose service collar is concentric with the end of the bonnet.
+    for(const side of [-1,1]){
+      const angle=side>0?.17:Math.PI-.17;
+      for(const j of [6,7]){
+        const a=nose(fuselage[j],angle),b=nose(nose.section(j,.5),angle),c=nose(fuselage[j+1],angle);
+        tube(m,a,b,.012,.010,rim,6);
+        tube(m,b,c,.010,.008,rim,6);
+      }
+    }
     for(const side of [-1,1]){
       const x=.404*side;
       const pod=[[-1.815,.173,.173,.05],[-1.60,.236,.236,.05],[-1.24,.269,.269,.05],
@@ -810,6 +823,21 @@
         plate(u,v,.227,.864,.019,.023,gold);
       }
       for(const v of [.07,.93])tube(m,wing(.24,v,.018),wing(.965,v,.018),.015,.008,rim,6);
+      // Separate access covers around the cooling pack. Seat the fins
+      // inside a dark coaming and keep both rows clear of the gun shoe.
+      for(const [a,b] of [[.264,.414],[.50,.685]]){
+        plate(a,b,.46,.775,.023,.011,'gun',soot);
+        for(let j=0;j<6;j++){
+          const t=.48+.046*j;
+          plate(a+.01,b-.01,t,t+.019,.032,.013,j%2?'steel':bronze,soot);
+        }
+        plate(a,b,.765,.782,.033,.013,rim);
+      }
+      plate(.694,.822,.387,.58,.023,.012,'#ae562e');
+      for(let i=0;i<3;i++)plate(.716+i*.031,.732+i*.031,.428,.532,.027,.006,'#f5d79a');
+      for(const u of [.448,.83]){
+        plate(u,u+.013,.24,.86,.025,.012,'steel');
+      }
       // Rolled tip, flush landing lamps and two hinges on the aileron.
       tube(m,wing(1,0,-.036),wing(1,1,-.036),.043,.048,bronze,8);
       for(const [a,b] of [[.438,.54],[.55,.62],[.882,.932]]){

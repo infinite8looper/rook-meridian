@@ -154,6 +154,9 @@ export function auditStory({ledger}={}){
      const art=roomTables[key][s[key]]?.art;
      if(!art)issue('missing '+key+' '+s[key]);
      else images.add('art/'+art+'.webp');
+     if(key==='rescueRoom'&&s[key]==='brief'){
+      for(const shot of run('Object.values(flightLineCuts)'))images.add('art/night-ferry-'+shot+'.webp');
+     }
     }else if(key&&!['refugeRoom','wagerRoom','bellRoom'].includes(key))issue('unmapped '+key);
     return {index:i,kind:s.kind,order:s.text,displayOrder:display(s.text),system:display(system),berth:s.kind==='dock'?display(s.targetName):undefined,room:key&&s[key]};
    });

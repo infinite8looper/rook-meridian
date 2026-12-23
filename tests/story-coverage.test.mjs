@@ -15,6 +15,14 @@ test('both campaigns stage their orders, berths and principal room assets in the
   }
  }
  const classic=chapters.filter(c=>c.slot==='classic');
+ for(const chapter of chapters){
+  for(const plate of chapter.artwork){
+   if(plate.cover!=null)assert.ok(plate.cover<=1,chapter.title+' needs a larger source for '+plate.art);
+  }
+ }
+ const flightLine=classic[10].artwork.map(a=>a.art);
+ for(const name of ['relief','infirmary-slip','other-bay','wingmen'])assert.ok(flightLine.includes('art/night-ferry-'+name+'.webp'));
+ assert.ok(!flightLine.includes('art/night-ferry-deck.webp'));
  assert.equal(classic[0].dispatch.gain,0);
  assert.equal(classic[1].dispatch.gain,3500);
  assert.ok(classic[0].roles.includes('kade'));
