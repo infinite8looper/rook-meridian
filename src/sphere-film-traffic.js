@@ -184,37 +184,21 @@ function sphereFilmNozzle(body,origin,r,length,sides){
 // The original 1.254 km body has a long stern, a tapered forward lobe and
 // three swept claws around its waist. The film uses a separately sculpted mesh.
 function sphereFilmBattleship(){
- const body={p:[],n:[],c:[],e:[],exhaust:[]};
- function loft(profile,bearing,sides,claw){
-  const rings=profile.map(([z,r,w,h])=>Array.from({length:sides},(_,i)=>{
-   const a=2*Math.PI*i/sides,across=w*Math.cos(a),out=r+h*Math.sin(a);
-   const vein=Math.pow(Math.max(0,Math.cos(a*(claw?3:5)+Math.sin(z*.011))),10);
-   return {p:[out*Math.cos(bearing)-across*Math.sin(bearing),out*Math.sin(bearing)+across*Math.cos(bearing),z],
-    color:[.28+.22*vein,.24+.34*vein,.64+.27*vein],light:.24+.29*vein};
-  }));
-  for(let j=1;j<rings.length;j++)for(let i=0;i<sides;i++){
-   const next=(i+1)%sides,a=rings[j-1][i],b=rings[j-1][next],c=rings[j][next],d=rings[j][i];
-   for(const fan of [[a,c,b],[a,d,c]]){
-    const normal=V.unit(V.cross(V.sub(fan[1].p,fan[0].p),V.sub(fan[2].p,fan[0].p)));
-    for(const vertex of fan){body.p.push(...vertex.p);body.n.push(...normal);body.c.push(...vertex.color);body.e.push(vertex.light)}
-   }
-  }
- }
  const spindle=[[-586,18],[-553,21],[-520,13],[-475,16],[-359,36],[-277,48],[-234,45],
   [-140,76],[-58,87],[-11,84],[24,55],[75,32],[130,38],[160,49],[175,83],[264,93],[353,79],
   [447,47],[491,33],[510,18],[527,20],[547,17],[565,6],[641,.2]];
- loft(spindle.map(([z,w])=>[z,0,w,.92*w]),0,36,false);
- sphereFilmNozzle(body,[0,0,-612],18,36,36);
  const claws=[[-97,52,12,8],[-73,64,23,11],[-40,83,26,16],[0,102,20,15],[55,124,17,14],
-  [100,132,12,13],[156,130,8,11],[221,123,5,7],[307,113,.3,.3]];
- for(const bearing of [Math.PI/2,Math.PI*7/6,Math.PI*11/6])loft(claws,bearing,18,true);
+  [100,132,12,13],[169,132,9,11],[293,122,7,9],[400,103,4.5,6],[492,84,.4,.45]];
+ const body=Landmarks.choirCapital(spindle,claws);
+ body.exhaust=[];
+ sphereFilmNozzle(body,[0,0,-612],18,36,36);
  return body;
 }
 function sphereFilmFighterSkin(){
- const mesh=shipMesh(38),c=Array.from(mesh.c,(channel,i)=>clamp(channel*[.92,.88,1.32][i%3]+[.07,.09,.15][i%3],0,1));
+ const mesh=shipMesh(38),c=Array.from(mesh.c,(channel,i)=>clamp(channel*[.94,.98,1.12][i%3]+[.04,.06,.09][i%3],0,1));
  // Leave gameplay geometry intact. The three live engine roots are inside
  // the recurved arms. Extend the liners to the stern so exhaust clears them.
- const body={...mesh,p:Array.from(mesh.p),n:Array.from(mesh.n),c,e:Array.from(mesh.e,value=>.22+.78*value),exhaust:[]};
+ const body={...mesh,p:Array.from(mesh.p),n:Array.from(mesh.n),c,e:Array.from(mesh.e,value=>.026+.974*value),exhaust:[]};
  for(const {x,y,z,r} of mesh.exhaust||[]){
   const exit=contactTree(mesh).lo[2]-.5*r;
   sphereFilmNozzle(body,[x,y,exit],r,z-exit,14);
@@ -266,7 +250,8 @@ function drawSphereTrafficMesh(r,kind,pos,basis,slot){
  const fit=sphereTrafficMeshFit(kind,slot);
  if(!sphereTrafficInView(r,pos,fit.radius))return;
  const rock=typeof kind==='number';
- r.mesh(fit.key,fit.build,mountToWorld(fit.offset,pos,basis,1),fit.scale,basis,rock?3:7,'#ffffff',rock?'art/material-rock.webp':'art/material-choir.webp');
+ const finish=rock?3:{mode:7,signal:[0,0,0,kind==='battleship'?3:2]};
+ r.mesh(fit.key,fit.build,mountToWorld(fit.offset,pos,basis,1),fit.scale,basis,finish,'#ffffff',rock?'art/material-rock.webp':'art/material-choir.webp');
 }
 function drawSphereTrafficExhaust(r,pose,time){
  const {key,kind,pos,basis}=pose,track=filmTrafficTracks[key];

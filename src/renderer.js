@@ -2662,11 +2662,27 @@ class SpaceRenderer{
      vec3 sky=reflect(-view,n2)*orient;
      float gloss=pow(max(0.,dot(sky,normalize(vec3(-.38,.86,-.48)))),27.);
      float edge=pow(max(0.,dot(sky,normalize(vec3(.3,.5,.87)))),35.);
-     float mottling=detail(loc*1.78,normalize(localN)).g;
+     float mottling=detail(loc*(1.78*materialScale),normalize(localN)).g;
      float shimmer=clamp(.52+.61*mottling+.32*(mat.r-.5),.36,1.3);
      albedo*=shimmer*shimmer;
      serviceLight=col*em*.40+vec3(.10,.15,.24)*film*polish*.46+albedo*.13;
      serviceLight+=(vec3(.44,.52,.62)*gloss+vec3(.52,.43,.30)*edge)*polish*shimmer;
+     if(shellSignal.w>2.5){
+      // The capital is more than a kilometre long. Break the broad plates
+      // into ridges with a metre-scale pearly grain tied to the hull.
+      vec3 grain=detail(loc*.034+vec3(.31,.73,.15),normalize(localN));
+      float relief=clamp(1.18+3.3*(mottling-.34)+1.9*(grain.b-.34),.58,1.85);
+      albedo*=relief;
+      serviceLight*=mix(relief,1.,smoothstep(.10,.45,em));
+      vec3 hullN=normalize(localN);
+      float glint=pow(max(0.,dot(sky,normalize(vec3(-.46,.82,.36)))),9.);
+      float scoring=pow(max(0.,cos(.36*loc.z+4.*grain.r+1.6*mottling)),7.);
+      float seam=smoothstep(.14,.38,col.r);
+      serviceLight+=albedo*(.086+.14*scoring);
+      serviceLight+=vec3(.66,.54,.40)*glint*seam*relief;
+      serviceLight+=vec3(.24,.61,.52)*pow(max(0.,-hullN.z),3.)*seam*relief;
+      serviceLight+=vec3(.34,.27,.20)*polish*pow(clamp(grain.r*1.45,0.,1.),5.)*film;
+     }
     }else if(mode==7&&shellSignal.w>0.){
      // Carved shell. Read the grain in object space so it stays fixed
      // through a bank. Bronze seams polish differently from the plates.
@@ -2971,6 +2987,7 @@ class SpaceRenderer{
      vec3 rail=(lamp*(.21+back*.66)+lilac)*(.13*horizon+edge*1.64);
      float gleam=pow(max(0.,dot(n2,normalize(view+vec3(-.65,.3,.27)))),16.);
      linear*=mix(.52,1.,stone);
+     if(mode==7&&shellSignal.w>2.5)rail*=.25;
      linear+=coat*(1.-stone*.52)+rail*(.42+ao*.58)+(.004+.075*albedo)*gleam*(.86+bleed);
     }
     if(blastLight.w>0.){
