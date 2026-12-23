@@ -74,7 +74,23 @@ function colonyVictim(e){
  const foes=colonyFoes().filter(q=>q.cloak<.15&&q.fuseAt==null);
  return nearest(foes,e.pos);
 }
+function clearColonyTraffic(e,start,dt){
+ // Interceptors launch astern of the gunboats. Retain lateral motion
+ // while slowing the closing component on both the run in and the pass.
+ const buffer=e.gunboat?e.r:14;
+ for(const other of flightActors()){
+  if(other===e||!other.expeditionRole||other.dead||other.docked)continue;
+  const clearance=buffer+(other.gunboat?other.r:14);
+  if(Math.abs(start[0]-other.pos[0])<clearance+50)limitTrafficClosure(e,start,other,dt,clearance,54);
+ }
+ limitTrafficClosure(e,start,flight,dt,buffer+16,54);
+}
 function moveColonyRescue(e,s,dt){
+ const start=e.pos,moved=flyColonyRescue(e,s,dt);
+ if(moved&&start!==e.pos&&!e.npcPort)clearColonyTraffic(e,start,dt);
+ return moved;
+}
+function flyColonyRescue(e,s,dt){
  const r=s.colonyRescue;
  if(e.colonyWatch!=null){
   const at=r.revealed[e.colonyWatch];e.cloak=at==null?1:clamp(1-(r.clock-at)/2.4,0,1);
@@ -85,7 +101,10 @@ function moveColonyRescue(e,s,dt){
  const foe=colonyVictim(e);
  if(foe){
   const gap=dist(e.pos,foe.pos);
-  if(e.evacHeavy){if(gap>720)steerPatrol(e,foe.pos,120,dt);updateDefenseBattery(e,foe,dt);return true}
+  if(e.evacHeavy){
+   if(gap>720)steerPatrol(e,foe.pos,120,dt);else e.vel=[0,0,0];
+   updateDefenseBattery(e,foe,dt);return true;
+  }
   if(gap>650){steerPatrol(e,foe.pos,e.expeditionFoe?295:380,dt);return true}
   return false;
  }
@@ -111,7 +130,14 @@ function colonyObjective(s){
  const lock=target(),current=obj();
  if(visibleColonyFoe(lock))return lock;
  if(visibleColonyFoe(current))return current;
- return nearest(colonyFoes().filter(visibleColonyFoe))||expeditionShip('kade');
+ const foes=colonyFoes().filter(visibleColonyFoe);
+ // Four losses from the first watch open Kessel's route. Give the
+ // pilot a fighter mark before committing to a long gunboat duel.
+ if(prefs.difficulty!=='Ace'&&s.colonyRescue.kesselAt==null){
+  const screen=nearest(foes.filter(q=>q.colonyWatch===0&&!q.capital));
+  if(screen)return screen;
+ }
+ return nearest(foes)||expeditionShip('kade');
 }
 const colonyCallSeconds={
  crossing:6.56,jam:7.92,sight:4.08,kessel:8.16,baronWing:5.92,
@@ -128,7 +154,9 @@ function updateColonyRescue(s,dt){
  if(r.clock>=30){reveal(1);queueFlightOrders(r,'sight')}
  const losses=group=>s.lost.filter(role=>role.startsWith('colony-'+group+'-')).length;
  if(losses(0)>=4&&r.kesselAt==null){
-  reveal(2);r.kesselAt=r.clock;cellPhase('relief');queueFlightOrders(r,'kessel','baronWing','baronRoom');
+  // A fast pilot can clear the screen before the 30 s warning.
+  // Kade must spot the running lights before Otto answers her.
+  reveal(2);r.kesselAt=r.clock;cellPhase('relief');queueFlightOrders(r,'sight','kessel','baronWing','baronRoom');
  }
  if(losses(1)>=4)reveal(3);
  if(r.clock>=65||r.kesselAt!=null&&r.clock-r.kesselAt>=30)for(let i=0;i<5;i++)reveal(i);

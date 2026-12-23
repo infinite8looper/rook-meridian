@@ -2247,6 +2247,7 @@ function updateLocalWorld(dt,playerFrom){
     else if(s?.vigilArray&&s.phase==='scramble')clearFoldWing(e,start,dt);
     else if(s?.prisonReturn)clearRecoveryTraffic(e,start,dt,s.prisonReturn);
     else if(s?.plasmaWatch)clearPlasmaTraffic(e,start,dt);
+    else if(s?.colonyRescue)clearColonyTraffic(e,start,dt);
    }
    const opponent=victim?.kind==='lane'||victim?.bellStation||victim&&e.stationStriker&&reachWingAtStation()?{pos:dest}:victim||f;
    if(e.perimeterWatch){updateDefenseBattery(e,opponent,dt);continue}
