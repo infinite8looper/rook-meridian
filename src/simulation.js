@@ -2271,6 +2271,7 @@ function updateLocalWorld(dt,playerFrom){
   if(!transit&&e.special==='arch'&&!e.cedarRetreat&&range<900)collideArchRock(e);
   if(!transit&&((e.kind==='station'&&e.special==='arch'&&!hasFixedBerth(e)&&range<e.r+3)||(e.kind==='planet'&&range<e.r))){let normal=range>0?V.mul(delta,1/range):[0,1,0];f.pos=V.add(e.pos,V.mul(normal,e.r+5));const impact=V.dot(f.vel,normal);if(impact<0){f.vel=V.sub(f.vel,V.mul(normal,impact*1.5));if(f.speed>35&&simTime-f.lastHit>1.4)takeHit(Math.min(18,f.speed*.07))}}
  }
+ if(p.mission?.expeditionState?.ridgeFlight&&mode==='flight'&&f===flight)separateRidgeTraffic(traffic,playerFrom,dt);
  ageNpcCruiseDisruptions(dt);
  if(step()?.kind==='hunt'&&p.system===p.mission.system)updateHunt(dt);
  if(recoveringAshby()&&!prisonerTow){updatePodRecovery(dt);if(mode!=='flight')return}

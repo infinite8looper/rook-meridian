@@ -109,7 +109,7 @@ const evacuationTalk={
 const evacuationRooms={
  home:{title:'After the watch',place:'Hearth · arrivals bar',art:'hearth-afterwatch',button:'Meet Kade and Ward'},
  offer:{title:'The requisition',place:'Juniper Beacon · command laboratory',art:'folio-network',button:'Speak to Orrel'},
- pad:{title:'The last lighter',place:'Juniper Beacon · evacuation apron',art:'juniper-evacuation',button:'Inspect the fitted core'},
+ pad:{title:'The last lighter',place:'Juniper Beacon · evacuation apron',art:'juniper-hatch',alt:'Quill and Senet watch Rook inspect the socket beneath the service hatch.',button:'Inspect the fitted core'},
  briefing:{title:'Four flights',place:'Night Ferry · flight deck',art:'night-ferry-introduction',button:'Join the flight briefing'}
 };
 function evacuationRoom(){
@@ -341,6 +341,48 @@ function evacuationBrief(room){
  if(key===evacuationLines(room).at(-1))return room==='home'?'Step out onto the concourse.':'Return to the flight line.';
  return place.place+' · '+place.title;
 }
+// Instrument choices, departures and signatures wait for the pilot even
+// after the recording ends. The other replies follow their installed takes.
+const evacDurations={
+ map:8,benchPhoto:10.08,benchTape:10.32,pin:6.8,bearing:9.2,walk:9.28,
+ counter:7.921,secondLook:6.72,glass:8.24,wing:5.92,hull:10.16,sign:5.281,docket:9.92,
+ padWind:7.84,pump:6.24,alarm:8.24,leave:8.32,key:9.28,launch:5.04,
+ socket:9.2,print:5.68,tape:5.84,confirm:6.4,fasten:4.48,manifest:9.44,count:6.72,
+ apronRamp:5.04,apronCase:9.04,apronSeat:9.76,breakoff:6.96,ridgeReceipt:4.081,
+ ridgePad:6.56,run:5.44,ridgeFirst:4.321,liftFinal:7.84,liftGate:5.44,received:5.44
+};
+const evacHolds=new Set(['benchPhoto','benchTape','walk','secondLook','hull','docket','launch','confirm','apronCase','count']);
+function startEvacSpeech(room,key){
+ if(!evacDurations[key]){delete p.evacCue;return 0}
+ if(p.evacCue?.key!==key||p.evacCue.room!==room)p.evacCue={room,key,age:0};
+ return p.evacCue.age>=evacDurations[key]?null:p.evacCue.age;
+}
+function sampleEvacSpeech(dt=0){
+ const cue=p?.evacCue;
+ if(!cue||lastPortTab!=='evac'||cue.room!==evacuationRoom()||cue.key!==evacuationLine(cue.room)||!evacDurations[cue.key])return;
+ const [actor,line]=evacuationTalk[cue.key],at=AudioDeck.recordedTime?.(VoiceBank.key(line,actor));
+ cue.age=Number.isFinite(at)?at:cue.age+dt;
+ return cue;
+}
+function updateEvacDialogue(dt){
+ const cue=sampleEvacSpeech(dt);
+ if(!cue||evacHolds.has(cue.key))return;
+ if(cue.age>=evacDurations[cue.key]+.45&&!AudioDeck.isSpeaking())evacuationAction('next');
+}
+const runwayShots={
+ padWind:['kite','The wind on the ridge','Rook and Kade look down at a small blue glider tied beside the fuel cart.'],
+ pump:['kite','The wind on the ridge','The braided line runs from the glider’s nose to a ring in the wet concrete.'],
+ alarm:['tower','Above the ice','From the control tower, three ships cross the glacier. The warning scope picks up their tracks.'],
+ leave:['tower','Clear the labs','Warning lights shine across the control desk and the runway.'],
+ key:['crate','One more seat','Quill holds the gate while Senet leaves her instruments beside the boarding ramp.'],
+ launch:['scramble','Under my wing','Kade calls from the steps of her fighter, the canopy open behind her.']
+};
+function runwayScene(key){
+ const keys=evacuationLines('offer'),[art,title,alt]=runwayShots[key],next=runwayShots[keys[keys.indexOf(key)+1]];
+ if(next&&next[0]!==art)Art.cache('art/juniper-'+next[0]+'.webp');
+ return {place:'Juniper Beacon · mountain runway',title,alt,art:'juniper-'+art,
+  layout:'story-illustration cedar-gallery juniper-reading',unshaded:true};
+}
 function showEvacuationRoom(){
  const room=evacuationRoom();if(!room)return;
  p.evacVisit=room;
@@ -354,14 +396,21 @@ function showEvacuationRoom(){
   const choices=key==='terms'?button('Keep the number','evac:keep','act primary')+button('Leave it for tomorrow','evac:later','act'):button(key==='free'?'Step out onto the concourse':key==='pardon'?'Join Kade at the arrivals bar':'Continue','evac:next','act primary');
   showPortDialogue('evac',scene,sphereTalk[key],choices);return;
  }
- const labels={map:'Read the bearing',walk:'Go to the stores counter',docket:'Take the clearance to the runway'};
+ const closing=room==='pad'&&key==='fasten'&&portMotion?.drawRoom===drawJuniperApron&&!portMotion.still&&
+  (portMotion.closedAt==null||portMotion.awaitLock);
+ if(closing){
+  portMotion.awaitLock=true;delete p.evacCue;AudioDeck.stopVoice();
+  return showPortDialogue('evac',evacuationRooms.pad,['Service hatch','Closing the latch…'],'',null);
+ }
+ const offset=startEvacSpeech(room,key);
+ const labels={launch:'Return to the flight line',map:'Read the bearing',walk:'Go to the stores counter',docket:'Take the clearance to the runway'};
  const fitting=room==='pad'&&key==='confirm'&&p.ridgePass?.cleared;
  const actions=fitting?button('Live engine','evac:engine','act','Link the live engine')+button('Cradle copy','evac:cradle','act','Load the cradle copy')+button('Ask Senet','evac:secure','act','Ask Senet to fit the core'):
- key==='hull'?button('Accept the flight','evac:sign','act primary')+button('Visit the dealer first','evac:later','act'):
+ key==='hull'?button('Fly the '+ship().name,'evac:sign','act primary')+button('Visit the dealer','evac:later','act'):
  ['benchPhoto','benchTape'].includes(key)?folioReader(key==='benchTape'):
  button(labels[key]||(key==='confirm'?'Secure the core':key===keys.at(-1)?'Return to the flight line':'Continue'),'evac:'+(key==='confirm'?'secure':'next'),'act primary');
  let scene=evacuationRooms[room];
- if(room==='offer'&&scene.art==='folio-network'&&['map','benchPhoto','benchTape','pin','bearing','walk'].includes(key))
+ if(room==='offer'&&['map','benchPhoto','benchTape','pin','bearing','walk'].includes(key))
   scene={...scene,title:'Quill’s map',alt:juniperShots['folio-network'],unshaded:true,layout:'story-illustration cedar-gallery juniper-reading'};
  if(room==='briefing'&&schoolCallLines().includes(key)){
   const {plate,buttons}=schoolPhone(key);
@@ -373,20 +422,26 @@ function showEvacuationRoom(){
   scene={...scene,place:'Juniper Beacon · stores counter',title:'Flight requisition',art:'juniper-requisition'};
  if(room==='offer'&&['counter','glass','wing'].includes(key))
   scene={...scene,unshaded:true,layout:'story-illustration cedar-gallery juniper-reading',alt:'Orrel and Ivers at the stores counter beside an open hangar.'};
+ if(room==='offer'&&['glass','wing'].includes(key))
+  scene={...scene,art:'juniper-governor',alt:'At the counter, Senet shows Kade the windings of a governor and a punched paper strip.'};
  if(room==='offer'&&['secondLook','hull','sign','docket'].includes(key)){
   if(key==='sign'||key==='docket')signRidgePass();
   scene={...scene,paper:ridgeSlip(key)};
  }
  if(fitting)scene={...scene,paper:ridgeSlip(key)};
- if(room==='offer'&&['padWind','pump','alarm','leave','key','launch'].includes(key))
-  scene={...scene,place:'Juniper Beacon · mountain runway',title:'The wind on the ridge',art:'juniper-runway'};
+ if(room==='offer'&&runwayShots[key])scene=runwayScene(key);
+ if(room==='offer'&&key==='docket')Art.cache('art/juniper-kite.webp');
  if(room==='briefing'&&key==='deckSeat')scene={...scene,title:'Late for the briefing',place:'Night Ferry · crew mess',art:'night-ferry-mess'};
  else if(room==='briefing'&&!p.mission.evacRecalled?.includes(key))scene={...scene,paper:ferryWatchBoard(key)};
  if(room==='pad'&&key==='apronCase'&&p.juniperLeaf)scene={...scene,paper:juniperLeaf(true)};
+ if(room==='pad'&&key==='apronSeat')Art.cache('art/juniper-ramp.webp');
+ if(room==='pad'&&key==='count')scene={...scene,title:'One more at the stairs',art:'juniper-ramp',
+  alt:'Senet looks up from the manifest. A teacher carrying a small case climbs the ramp.',
+  unshaded:true,layout:'story-illustration cedar-gallery juniper-reading'};
  if(room!=='offer'&&p.mission?.evacRecalled?.includes(key))
-  return showApproachRecording('evac',scene,evacuationTalk[key],keys.indexOf(key),p.mission.evacRecalled.length);
+  return showApproachRecording('evac',scene,evacuationTalk[key],keys.indexOf(key),p.mission.evacRecalled.length,offset);
  if((key==='map'||key==='socket')&&p.lairReading==='tape')AudioDeck.prepareFolio?.();
- showPortDialogue('evac',scene,evacuationTalk[key],actions);
+ showPortDialogue('evac',scene,evacuationTalk[key],actions,offset);
  if(scene.art==='folio-network')backdrop.querySelector?.('.folio-light')?.refit?.();
 }
 // The camera occupies the artwork pane. The interactive pins stay in the UI
@@ -482,6 +537,7 @@ function lightFolioNetwork(camera){
 function evacuationAction(action){
  const room=evacuationRoom();if(!room||mode!=='station'||lastPortTab!=='evac')return;
  const key=evacuationLine(room),m=p.mission;
+ if(key==='fasten'&&portMotion?.awaitLock)return;
  if(room==='briefing'&&schoolCallLines().includes(key)){
   if(key==='schoolPage'||key==='schoolTrace'){
    if(action==='key')action='knock';
@@ -541,7 +597,7 @@ function evacuationAction(action){
  if(key==='hull'){
   if(action==='sign')startMission('story',12,{signed:true});
   if(action==='later'){
-   p.evacDeferred=true;p.evacBookmark='secondLook';counter.selected.ship=U.ships.findIndex(h=>h.registry==='Anubis');counter.stock='dealer';
+   delete p.evacCue;p.evacDeferred=true;p.evacBookmark='secondLook';counter.selected.ship=U.ships.findIndex(h=>h.registry==='Anubis');counter.stock='dealer';
    AudioDeck.stopVoice();stationPage('ships');save();
   }
   return;
@@ -555,7 +611,10 @@ function evacuationAction(action){
   if(!['engine','cradle','secure'].includes(action))return;
   if(action==='engine'&&!direct){
    const hint=ui.querySelector('.ridge-slip em');
-   if(hint)hint.textContent='No match. Use the cradle copy.';
+   if(hint){
+    hint.textContent='No match. Use the cradle copy.';
+    hint.closest?.('.ridge-slip')?.classList.add('rejected');
+   }
    if(portMotion?.drawRoom===drawJuniperApron)portMotion.rejectedAt=portMotion.t;
    sound('scan');return;
   }
@@ -571,7 +630,7 @@ function evacuationAction(action){
  if(room==='home'&&key!=='bulletin')enterHearthReunion();
  if(room==='home'&&key==='wardBar')p.wardRollRead=true;
  if(room==='home'&&key==='free')log(p.orderContact?'Orrel left his private number with Rook on Hearth.':'Orrel left an open invitation at the Hearth arrivals bar.');
- if(room==='offer'&&key==='walk'){p.evacBookmark='counter';AudioDeck.stopVoice();stationPage('market');return}
+ if(room==='offer'&&key==='walk'){delete p.evacCue;p.evacBookmark='counter';AudioDeck.stopVoice();stationPage('market');return}
  if(room==='offer'&&key==='docket'){
   signRidgePass();p.ridgePass.cleared=true;
   setCampaignStandings([['The Order',60],['Liberty Security Force',60],['Liberty Navy',60]],'Juniper flight clearance');
@@ -596,7 +655,7 @@ function evacuationAction(action){
  }
  if(room==='briefing'&&p.juniperFerryChart)m.sortieChart=1;
  if(room==='pad'){m.liftChart=1;p.juniperSurvey=1;p.juniperFerryChart=1;evacuationSector()}
- delete p.evacVisit;delete m.evacLine;delete m.evacRecalled;AudioDeck.stopVoice();progressStage();if(room!=='home')stationPage('concourse');save();
+ delete p.evacVisit;delete p.evacCue;delete m.evacLine;delete m.evacRecalled;AudioDeck.stopVoice();progressStage();if(room!=='home')stationPage('concourse');save();
 }
 
 const evacuationFerry=[-18600,2100,-20900],evacuationGate=[-9000,670,-38500];
@@ -876,8 +935,30 @@ function evacHeavyContact(e,from,axis,limit=Infinity){
 }
 function landEvacuationFlight(){
  const m=p.mission,r=m.expeditionState?.ridgeFlight||m.expeditionState?.liftRun;
- if(r)for(const key of r.calls){const [speaker,line]=evacuationTalk[key];recordTransmission(line,speaker)}
- m.evacRecalled=(m.expeditionCalls||[]).slice();
- if(evacuationTalk[m.evacOnAir]?.[1]===radio?.line&&AudioDeck.isSpeaking())m.evacRecalled.unshift(m.evacOnAir);
+ const ridge=!!m.expeditionState?.ridgeFlight;
+ const arrival=ridge?['breakoff','ridgeReceipt','ridgePad','run','ridgeFirst']:['liftFinal','liftGate','received'];
+ const recalled=(m.expeditionCalls||[]).filter(key=>evacuationTalk[key]);
+ // Keep combat reports in the recorder. Only replay the outstanding
+ // approach calls at the hatch, starting where the pilot lost the channel.
+ if(r)for(const key of r.calls){
+  const [speaker,line]=evacuationTalk[key];
+  recordTransmission(line,speaker);
+  if(!arrival.includes(key))continue;
+  if(radio?.orderBook===r&&radio.flightOrder===key){
+   if(radio.orderVoiced?!AudioDeck.isSpeaking():radio.time<=0)continue;
+   rememberFlightOrderRecording();
+   const rec=r.orderRecording,seconds=(ridge?ridgeCallSeconds:liftCallSeconds)[key];
+   if(rec?.key===key){
+    const age=rec.time??Math.max(0,seconds+.35-rec.remaining);
+    // The caption timer includes a silent tail. A fully displayed
+    // caption needs no fraction-of-a-word replay on the next deck.
+    if(!radio.orderVoiced&&age>=evacDurations[key]-.1)continue;
+    if(Number.isFinite(age))p.evacCue={key,age,room:ridge?'pad':'briefing'};
+   }
+   recalled.unshift(key);
+  }else recalled.push(key);
+ }
+ if(evacuationTalk[m.evacOnAir]&&evacuationTalk[m.evacOnAir][1]===radio?.line&&AudioDeck.isSpeaking())recalled.unshift(m.evacOnAir);
+ m.evacRecalled=[...new Set(recalled)];
  m.expeditionCalls=[];finishExpeditionLeg();
 }

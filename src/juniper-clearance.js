@@ -21,11 +21,12 @@ function signRidgePass(){
   pass.ready={hull:Math.floor(100*p.hull/maxHull()),bats:p.bats,bots:p.bots};
  }
 }
-function ridgeTrace(engine){
+function ridgeTrace(engine,compare){
  // Punch one hole per bit so two copies can be checked by eye.
  const bars=Array.from({length:32},(_,i)=>{
   const y=(engine.id>>>i)&1?5:18;
-  return '<circle cx="'+(4+i*8)+'" cy="'+y+'" r="2.45"/>';
+  const changed=compare&&((compare.id^engine.id)>>>i&1);
+  return '<circle'+(changed?' class="different"':'')+' cx="'+(4+i*8)+'" cy="'+y+'" r="2.45"/>';
  }).join('');
  return '<svg aria-hidden="true" viewBox="0 0 256 23" fill="currentColor">'+bars+'</svg>';
 }
@@ -37,8 +38,8 @@ function ridgeSlip(key){
  return '<article class="ridge-slip'+(sealed?' sealed':fitting?' fitting':'')+'">'+
   '<header>Juniper Beacon <b>'+esc(pass.number)+'</b></header>'+
   '<section><small>Recovery · tractor cradle</small><strong>'+juniperPlate(source)+'</strong>'+
-  (source?ridgeTrace(source):'')+'<small>Ridge flight · E. Rook</small><strong>'+juniperPlate(engine)+'</strong>'+
-  ridgeTrace(engine)+'<em role="status">'+(fitting?'Use the original engine signal':status)+'</em></section>'+
+  (source?ridgeTrace(source,fitting&&engine):'')+'<small>Ridge flight · E. Rook</small><strong>'+juniperPlate(engine)+'</strong>'+
+  ridgeTrace(engine,fitting&&source)+'<em role="status">'+(fitting&&source?'Match the recovery signal':status)+'</em></section>'+
   '<footer><div>'+(pass.partial?'On file':'Yard charges')+' · '+num(total)+' cr<br>'+
   (pass.signed?'E. Rook · signed':'Hull '+Math.floor(100*p.hull/maxHull())+'% · '+(p.bats||0)+' batteries')+'</div>'+
   (sealed||pass.cleared?'<b>Ivers · Cleared<br>'+esc(pass.number)+'</b>':'')+'</footer></article>';

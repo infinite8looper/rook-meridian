@@ -66,10 +66,11 @@ function setStoryBackdrop(art,{alt,unshaded,cut=false}={}){
  if(alt){camera.setAttribute('role','img');camera.setAttribute('aria-label',alt)}
  if(art==='hearth-private-number')camera.classList.add('booth-card');
  if(art==='folio-network')lightFolioNetwork(camera);
- if(art==='juniper-evacuation'){
+ if(art==='juniper-hatch'){
   camera.classList.add('evac-camera');
   openPaintedRoomMotion(camera,art,shade,drawJuniperApron,true);
  }
+ if(art==='juniper-tower')openPaintedRoomMotion(camera,art,'none',drawJuniperTower,true);
  if(art==='juniper-runway')openPaintedRoomMotion(camera,art,shade,drawJuniperRunway,true);
  if(art==='juniper-pump')openTerraceWater(camera,unshaded?'none':shade);
  if(art==='night-ferry-mess')openPaintedRoomMotion(camera,art,shade,drawSlateSteam);
