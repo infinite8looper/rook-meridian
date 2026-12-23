@@ -162,6 +162,7 @@ try{
  if(refuge){
   await add(refuge,'drift-jump','fleetRun-open-orders-F3','Through the oxygen ice','Queue the jump from Orders. Wait for both scientists and for clearance from Shear.',(p,m)=>!p.port&&m.step===5&&m.expeditionState?.phase==='open',null,6);
   await add(refuge,'verdant-approach','refugeRun-start-orders-F3','Verdant Gate approach','Request docking and follow the clearance into Verdant Gate.',(p,m)=>!p.port&&p.system==='Tau-23'&&m.step===6,null,6);
+  if(existsSync(join(refuge,'verdant-clear.json')))await add(refuge,'gallery-queue','verdant-clear','Follow Long Measure','Let Quill land, then watch the shutters open for Rook.',(p,m)=>!p.port&&p.system==='Tau-23'&&m.step===6&&m.expeditionState?.verdantApproach?.waiting,null,6);
   await add(refuge,'refuge','arrival','Behind the yellow line','Listen to Kade on the landing deck. Continue to the chart room.',(p,m)=>p.port==='Cali Base'&&m.step===7,'dock:krell',6);
  }
  if(pilotLight){

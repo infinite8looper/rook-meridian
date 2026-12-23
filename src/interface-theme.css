@@ -2097,6 +2097,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #ui.flight .deck-stage :is(.compact-target-tools,.compact-status-tools){justify-content:flex-start}
 @media(pointer:coarse){#ui.flight :is(.target-switch,.status-switch,.compact-target-tools,.compact-status-tools) button{min-height:32px}}
 
+/* Keep combat vitals above the fold on the short aft display. Let the
+   first lines share the row with the switch without shrinking its hit area. */
+@media(orientation:landscape) and (max-height:390px) and (max-width:960px){
+ #ui.flight[data-aft]:not([data-target-folded=true]) .external-instruments>.targetpanel:has(.sensor-reading){max-width:26vw;padding:4px}
+ #ui.flight[data-aft]:not([data-target-folded=true]) .external-instruments>.targetpanel:has(.sensor-reading) .target-switch{float:left;margin-right:4px}
+ #ui.flight[data-aft] .external-instruments .sensor-reading{font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+ #ui.flight[data-aft] .external-instruments .sensor-reading .minilabel{font-size:10px;letter-spacing:.04em}
+ #ui.flight[data-aft] .external-instruments .sensor-reading b{font-size:13px;margin:2px 0}
+ #ui.flight[data-aft] .external-instruments .sensor-reading small{font-size:10px;line-height:1.2;letter-spacing:0}
+}
+
 /* Personal correspondence has its own paper trail beside the station terminals. */
 .green-copy{border-left:3px solid #88cea9;background:linear-gradient(110deg,#102b2af5,#0b1b26ee);max-width:44rem}
 .green-copy .eyebrow{color:#a4dbbd}

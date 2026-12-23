@@ -4,10 +4,21 @@
 // faces local -Z, clear of both the rock and the two outer pressure galleries.
 function visitVerdantGate(port,r,basis,t=worldClock){
  const at=v=>mountToWorld(v,port.pos,basis,1);
- r.mesh('verdant-basalt',()=>Models.rock(171,false,false,true),at([0,2,38]),125,basis,3);
- r.mesh('verdant-west-spur',()=>Models.rock(97,false,false,true),at([-67,1,-13]),59,basis,3);
- r.mesh('verdant-east-spur',()=>Models.rock(105,false,false,true),at([58,-20,-40]),49,basis,3);
- r.mesh('verdant-colony',Landmarks.verdantColony,port.pos,1,basis,9);
+ r.mesh('verdant-basalt',Landmarks.verdantBasalt,port.pos,1,basis,3);
+ r.mesh('verdant-colony',Landmarks.verdantColony,port.pos,1,basis,{mode:9,cityTime:t});
+ if(r.glow&&r.cam?.eye){
+  const eye=V.sub(r.cam.eye,port.pos);
+  // Do not project the lights through the far side of the asteroid.
+  if(V.dot(eye,basis[2])< -125&&V.len(eye)<1600){
+   for(const [x,y] of [[25,54],[15,63],[38,49]])r.glow(at([x,y+5.35,-105.28]),'#ffac5c',5.8);
+   for(const side of [-1,1]){
+    for(const [x,y,z] of [[20,-18.7,-126.5],[7.2,29.1,-120],[39,-12.8,-125],[32,-37,-106]])
+     r.glow(at([side*x,y,z]),'#ffa964',5.7);
+    for(let i=0;i<(side<0?4:3);i++)for(const offset of [-1,1])
+     r.glow(at([side*(side<0?51.8:50.35)+offset*(side<0?44:38)*.29,7.57+11.5*i,-125+1.7*i]),'#ffc588',3.4);
+   }
+  }
+ }
  const dish=V.basis(.32*Math.sin(t*.16),.62+.12*Math.cos(t*.13)).map(v=>worldWeaponAxis(v,basis));
  r.mesh('verdant-port-dish',Landmarks.hollowTrackingDish,at([-54,68,-96]),9,dish,9);
 }
@@ -21,6 +32,7 @@ const verdantDefense=[
  ['Beryllium guard','Bretonia Mining and Manufacturing',[[10834,0,21402],[10816,0,20100]]]
 ];
 function placeVerdantSurvey(){
+ Art.cache('art/verdant-basalt.webp');Art.cache('art/verdant-rooms.webp');
  placeSurveyPorts(verdantPorts);
  Object.assign(laneRoutePort('Cali Base'),{verdantGate:true,r:200});
  for(const [name,faction,positions] of verdantDefense)for(const [i,pos] of positions.entries()){

@@ -2,6 +2,8 @@ globalThis.SIRIUS_ART={
   "art/sable-pool.webp": "assets/art/sable-pool.webp",
   "art/newgate-spikes.webp": "assets/art/newgate-spikes.webp",
   "art/newgate-mine-belt.webp": "assets/art/newgate-mine-belt.webp",
+  "art/verdant-rooms.webp": "assets/art/verdant-rooms.webp",
+  "art/verdant-basalt.webp": "assets/art/verdant-basalt.webp",
   "art/verdant-south-water.webp": "assets/art/verdant-south-water.webp",
   "art/verdant-water-ice.webp": "assets/art/verdant-water-ice.webp",
   "art/ironmere-carbon.webp": "assets/art/ironmere-carbon.webp",

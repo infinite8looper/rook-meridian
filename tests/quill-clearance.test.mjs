@@ -32,6 +32,37 @@ for(const [name,system,step] of [['Juniper Hollow','Tau-29',3],['Verdant Gate','
   }
  });
 
+ if(system==='Tau-23')test('Shear clearance covers the station and its lookouts through final capture only',()=>{
+  const run=approach();
+  run(`p.rep.Outcasts=-85;
+   const lookout=world.find(e=>e.verdantBattery&&e.faction==='Outcasts');
+   const admitted=()=>[port,lookout].every(e=>contactDisposition(e)==='Friendly')&&dockingAllowed(port)`);
+  assert.ok(run('admitted()'));
+  run('quillLands()');
+  assert.ok(run("admitted()&&step().kind==='dock'&&factionStanding('Outcasts')===-85"));
+  assert.ok(run("lookout.aggressed=true;isHostile(lookout)"));
+  assert.ok(run("lookout.aggressed=false;objectiveId=null;contactDisposition(port)==='Hostile'&&!dockingAllowed(port)"));
+ });
+
+ test(name+' queues the pilot behind Long Measure before later traffic, without trapping the leader',()=>{
+  for(const earlier of [false,true]){
+   const run=approach();
+   run(`const lead=expeditionShip('quill'),pending=arrival();
+    pending.waiting=true;flight.auto=null;lead.pos=berth.exit.slice();
+    if(${earlier})flight.portRequest={port:port.id,kind:'inbound',ticket:++portQueueTicket};
+    moveQuillToBerth(lead,pending,.05);
+    const reserved=flight.portRequest?.ticket;
+    const late={npcPort:{port:port.id,phase:'queue',ticket:++portQueueTicket}};
+    world.push(late);
+    moveQuillToBerth(lead,pending,.05)`);
+   assert.ok(run("lead.npcPort.phase==='approach'&&lead.npcPort.ticket<reserved&&reserved<late.npcPort.ticket"));
+   assert.ok(run("flight.portRequest.ticket===reserved&&portCorridorBusy(port,late)"));
+   run("lead.npcPort.phase='docked';quillLands()");
+   assert.ok(run("flight.portRequest?.ticket===reserved&&!portCorridorBusy(port)&&portCorridorBusy(port,late)"));
+   assert.ok(run("manualFlight();!flight.portRequest&&!portCorridorBusy(port,late)"));
+  }
+ });
+
  test(name+' respects a cancelled approach when Quill lands',()=>{
   const run=approach();
   run('manualFlight();quillLands()');
