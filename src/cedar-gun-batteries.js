@@ -9,9 +9,14 @@ for(const spec of [cedarMainGun,cedarDefenseGun,cedarFlakGun]){
  spec.range=spec.muzzle*spec.lifetime+(spec.motorAccel||0)*(spec.motorBurn||0)*(spec.lifetime-(spec.motorBurn||0)/2);
 }
 
+// Match the 1.25 by 1.05 mountBase shoe. A point seat can land on a rail
+// or the side of a deckhouse with the barrel buried in the outer hull.
+const cedarCapitalGunSize=.042;
+const cedarCapitalGunFoot=[.625*cedarCapitalGunSize,.525*cedarCapitalGunSize];
+
 // Native CMP hardpoint positions and neutral axes, transformed through each
 // Cmpnd/Cons/Fix parent to the root. The current hull faces positive Z.
-const cedarGunLayouts={capital:{bounds:cedarCapitalBounds,size:.042,mounts:[
+const cedarGunLayouts={capital:{bounds:cedarCapitalBounds,size:cedarCapitalGunSize,mounts:[
  ['k101','K1-01',cedarMainGun,[-45.866,-26.87,20.294],[-0.951,0,0.309],[-0.262,0.53,-0.807],[-50,135]],
  ['k102','K1-02',cedarMainGun,[-45.866,35.475,20.294],[-0.951,0,0.309],[-0.262,-0.53,-0.807],[-135,50]],
  ['k103','K1-03',cedarMainGun,[-45.824,-26.737,-34.186],[-0.957,-0.009,-0.29],[-0.255,0.5,0.828],[-135,50]],
@@ -30,7 +35,7 @@ const cedarGunLayouts={capital:{bounds:cedarCapitalBounds,size:.042,mounts:[
  ['k308','K3-08',cedarDefenseGun,[-0.009,-75.643,158.786],[0,-0.966,0.259],[0,0.259,0.966],[-10,10]],
  ['k309','K3-09',cedarDefenseGun,[-0.009,-48.941,-133.204],[0,-0.267,-0.964],[0,-0.964,0.267],[-20,20]],
  ['k310','K3-10',cedarDefenseGun,[-0.009,-65.611,-70.094],[0,-0.701,0.713],[0,-0.713,-0.701],[-20,20]]
-].map(([key,label,spec,origin,up,forward,yaw])=>({key,label,spec,origin,up,forward,yaw,turret:true}))}};
+].map(([key,label,spec,origin,up,forward,yaw])=>({key,label,spec,origin,up,forward,yaw,turret:true,foot:cedarCapitalGunFoot}))}};
 function cedarGunLayout(e){
  if(e?.helmstead)return helmsteadLayout;
  if(e?.recoveryCapital&&typeof recoveryCruiserLayout!=='undefined')return recoveryCruiserLayout;

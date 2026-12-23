@@ -2906,6 +2906,17 @@ class SpaceRenderer{
      rough=mix(.64-.24*salt,.27,bare);
      n2=normalize(n2+orient*vec3(scores-.5,salt-.5,0.)*.12);
     }
+    if(mode==0&&em==0.&&(surveySurface==3.||surveySurface==18.||surveySurface==19.)){
+     // Brushed alloy under baked enamel. Grain follows the fore-aft
+     // direction and the breaks move with the panels, even during a roll.
+     vec2 localSheet=vec2(loc.z,.76*loc.x+.91*loc.y);
+     float satin=caseGrain(localSheet*vec2(42.,390.));
+     float wear=caseGrain(localSheet*vec2(153.,82.));
+     float slab=caseGrain(floor(localSheet*vec2(4.,9.)));
+     albedo*=mix(.82,1.05,slab)*(.84+.23*satin+.12*wear);
+     rough=clamp(.28+.26*rough+.12*(satin-.5),.25,.68);
+     caseMetal=.57;
+    }
     if(surveySurface==4.&&mode==0&&em==0.){
      // Mainspring's rivet lines follow the skin, not a screen-space
      // projection. Unroll the fuselage and the two motor cowlings;
@@ -3089,6 +3100,18 @@ class SpaceRenderer{
       linear=linear*.49+albedo*(vec3(.15,.19,.28)+vec3(3.9,2.63,1.54)*pow(slope,3.5));
      }
      linear*=mix(.52,1.,stone);
+     if(mode==0&&(surveySurface==3.||surveySurface==18.||surveySurface==19.)){
+      // Broad copper reflection from the underside of the city. A cooler
+      // return below the wing keeps the silhouette legible in eclipse.
+      vec3 dome=normalize(vec3(-.46,.75,-.48));
+      float bounce=max(0.,dot(dome,n2));
+      float streak=pow(max(0.,dot(n2,normalize(view+dome))),48.);
+      float up=smoothstep(-.23,.52,n2.y);
+      vec3 gold=vec3(1.,.70,.43);
+      linear+=albedo*ao*(gold*(.082+.39*bounce)+vec3(.06,.108,.19)*(1.-up));
+      linear+=gold*(.12+.09*albedo)*streak;
+      rail+=gold*.13*horizon;
+     }
      if(mode==7&&shellSignal.w>2.5)rail*=.25;
      linear+=coat*(1.-stone*.52)+rail*(.42+ao*.58)+(.004+.075*albedo)*gleam*(.86+bleed);
     }
@@ -3187,6 +3210,20 @@ class SpaceRenderer{
       float keys=smoothstep(.19,.24,fract(deck.z*28.))*step(.33,fract(deck.x*57.));
       float clear=smoothstep(.265,.318,rail.y);
       linear=linear*vec3(.86,.92,.96)+vec3(.98,.48,.135)*clear*console*(.08+.87*keys);
+     }
+     if(mode==0&&(surveySurface==18.||surveySurface==19.||surveySurface==3.)){
+      // Two depths of detail below the reflected canopy. Keep the
+      // coaming low and the instrument lamps inside their metal sills.
+      vec3 v=(view*orient)/max(.25,nv);
+      float deckHeight=surveySurface==19.?.381:surveySurface==18.?.211:.285;
+      vec3 inside=loc-.11*v;
+      float side=smoothstep(.09,.16,abs(inside.x))*(1.-smoothstep(.19,.26,abs(inside.x)));
+      float sill=exp(-abs(inside.y-deckHeight)*57.)*side;
+      float lamps=smoothstep(.22,.30,fract(inside.z*22.))*(1.-step(.84,fract(inside.z*22.)));
+      float reflection=dot(refl,normalize(vec3(-.64,.73,.23)));
+      float strip=exp(-abs(reflection-.37)*56.)+.23*exp(-abs(reflection-.43)*36.);
+      linear+=vec3(.94,.52,.18)*(.68*sill*lamps+.45*strip)
+        +vec3(.28,.49,.76)*.20*pow(1.-nv,2.);
      }
      if(mode==0&&abs(em+1.375)<.01){
       // Sundial's frosted observation deck. Reproject the bulkheads,
@@ -4426,7 +4463,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.choirCrystal?17:obj.m.choirMantle?16:obj.m.badlandsWorks?15:obj.m.badlandsStone?14:obj.m.amberWorks?13:obj.m.amberStone?12:obj.m.spireStone?11:obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
+  const surveySurface=obj.m.choirCrystal?17:obj.m.choirMantle?16:obj.m.badlandsWorks?15:obj.m.badlandsStone?14:obj.m.amberWorks?13:obj.m.amberStone?12:obj.m.spireStone?11:obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.escortDrive?(obj.m.exhaust.length===3?18:19):obj.m.hollisHull?4:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }

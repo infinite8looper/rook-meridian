@@ -1,0 +1,13 @@
+{
+  "source": "78dcb1e4 with the escort flight upgrades",
+  "pilot": "sphere300/print/film-shot-56.json",
+  "timeSeconds": 20.1,
+  "inputs": [
+    "wing306/escort/at435.jpg",
+    "wing306/final/ward-keel.jpg",
+    "wing306/final/kade-keel.jpg",
+    "wing306/final/otto-keel.jpg"
+  ],
+  "prompt": "Make a second VFX reference for the original Rook Meridian spaceship game. Landscape 16:9 cinematic frame. Preserve exactly the camera, ship shapes and positions of the FIRST supplied in-game frame, above all the delta craft seen from below upper right: depicted exactly at this same angle and scale. The second view shows the same delta fighter in detail, third and fourth show its companions in the sequence for shared industrial materials only. Do not add other ships, markings, UI, text, border or labels. Target photoreal sci-fi spaceflight still, with an intricate machined physical miniature detailed finish, tons of tiny metal seams, bolts, recesses, colored enamel, realistic light. This is a design pass to establish the functional UNDERBELLY hardware of the upper right triangular fighter. Focus there. Include slim metallic warm bronze capped landing gear covers, a clearly recessed belly utility port, rows of delicate bright narrow amber status lights on the keel, radiator strips, stepped perforated thermal vanes wrapping around the undersides of the engine cylinders, paneled dark leading edges with small vents beneath the wings. Keep the pictured external rocket tubes, position of glass and nose probe, hull edges, engine pods and their width unchanged. No new large protrusions. Preserve the orange-yellow sun behind the wing and the other craft below in its lavender shield. High local contrast, silver-blue metallic reflections, incredibly intricate panel detail and full shadow range that brings out dimensionality. The small spaceships should be large enough to support a pilot so scale details accordingly. No text anywhere.",
+  "usage": "Underside material and plating study. Keep authored ship positions, armament and flight geometry in engine."
+}

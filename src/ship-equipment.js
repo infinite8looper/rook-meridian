@@ -93,9 +93,12 @@ function gunShoeCasting(mesh,seat,scale,ventral){
  }
  visit(contactTree(mesh));
  let casting=null;
- if(panels.length&&!singleFlatPanel){
+ // The shoulder of a heavy escort gun surrounds the hinge. Fit a
+ // taller continuous shoe so the breech clears the skin even at rest.
+ const pedestal=mesh.escortDrive?.085:0;
+ if(panels.length&&(!singleFlatPanel||pedestal)){
   const base=Items.mountBase(),fitted={p:base.p.slice(),n:base.n.slice(),c:base.c.slice(),e:base.e.slice()};
-  const rise=Math.max(0,high[1]-.004),pivot=.19+rise;
+  const rise=pedestal+Math.max(0,high[1]-.004),pivot=.19+rise;
   const bottom=v=>[v[0]/.36,(v[1]-pivot-.012)/.36,v[2]/.36];
   // A narrow strut meets the full shoe by widening towards the top flange.
   const top=v=>[v[0]*.625/Math.max(.001,v[0]<0?-low[0]:high[0]),-.54,
@@ -118,8 +121,34 @@ function gunShoeCasting(mesh,seat,scale,ventral){
    triangle(top(a),bottom(b),bottom(a));triangle(top(a),top(b),bottom(b));
   }
   casting={key:'fitted-gun-shoe-'+(++gunShoeSerial),model:()=>fitted,rise};
+  if(pedestal)casting.stop=escortGunStop(mesh,seat,scale,pivot,ventral);
  }
  byScale.set(scale,casting);return casting;
+}
+// Test the muzzle shroud as well as the bore. Work in the local casting
+// frame so a loaded aim, a banked turn and the first shot all agree.
+function escortGunStop(mesh,seat,scale,height,ventral){
+ const pivot=V.add(seat.surface,V.mul(seat.normal,height/scale)),up=seat.normal;
+ const sign=ventral?-1:1;
+ return local=>{
+  const yaw=Math.atan2(local[0],local[2]),x=Math.sin(yaw),z=Math.cos(yaw);
+  const right=worldWeaponAxis([z,0,-x],seat.basis);
+  const pitch=sign*Math.asin(clamp(local[1],-1,1));
+  // The physical depression stop keeps the recoil slide off its own
+  // casting. Check adjacent engine pods and fins separately.
+  let elevation=Math.max(-.16,pitch);
+  for(;;){
+   const c=Math.cos(elevation),candidate=pitch===elevation?local:[x*c,sign*Math.sin(elevation),z*c];
+   if(elevation>=Math.PI/2)return candidate;
+   const axis=worldWeaponAxis(candidate,seat.basis);
+   const down=V.unit(V.sub(V.mul(axis,V.dot(up,axis)),up));
+   const under=V.add(pivot,V.mul(down,.106/scale));
+   const blocked=pos=>meshContact(mesh,pos,axis,.735/scale);
+   if(!blocked(pivot)&&!blocked(under)&&!blocked(V.add(under,V.mul(right,.087/scale)))&&
+     !blocked(V.add(under,V.mul(right,-.087/scale))))return candidate;
+   elevation=Math.min(Math.PI/2,elevation+Math.PI/36);
+  }
+ };
 }
 const turretSockets=new WeakMap();
 function turretSocket(model,slot,mesh=shipMesh(model)){
@@ -214,6 +243,21 @@ function playerSocket(slot,turret,craft=flight){return weaponSocketFrame(ship().
 function equipmentAimBasis(axis,hullBasis,ventral=false){
  const up=V.mul(hullBasis[1],ventral?-1:1);let right=V.cross(up,axis);if(V.len(right)<.001)right=hullBasis[0];right=V.unit(right);return [right,V.unit(V.cross(axis,right)),axis];
 }
+// Both the ray and swept-hull visitors consume a uniform world scale.
+// Keep the standard receiver immutable and transform the compact build once.
+const escortReceivers=new WeakMap();
+function escortReceiver(weapon){
+ const mesh=Items.mountedWeapon(weapon);
+ if(!escortReceivers.has(mesh)){
+  const scale=[.314,.29,.225],p=mesh.p.map((v,i)=>v*scale[i%3]),n=mesh.n.slice();
+  for(let i=0;i<n.length;i+=3){
+   const normal=V.unit([n[i]/scale[0],n[i+1]/scale[1],n[i+2]/scale[2]]);
+   for(let j=0;j<3;j++)n[i+j]=normal[j];
+  }
+  escortReceivers.set(mesh,{...mesh,p,n});
+ }
+ return escortReceivers.get(mesh);
+}
 function renderArticulatedWeapon(index,anchor,axis,center,hullBasis,ventral=false,r=renderer,shoe=null,writ=false,lift=0){
  const up=V.mul(hullBasis[1],ventral?-1:1),planar=V.sub(axis,V.mul(up,V.dot(axis,up))),yawAxis=V.len(planar)>.001?V.unit(planar):hullBasis[2];
  const base=ventral?[V.mul(hullBasis[0],-1),up,hullBasis[2]]:hullBasis;
@@ -221,7 +265,13 @@ function renderArticulatedWeapon(index,anchor,axis,center,hullBasis,ventral=fals
   equipmentAimBasis(axis,hullBasis,ventral),base,shoe,lift);
  r.mesh(shoe?.key||'equipment-base',shoe?.model||Items.mountBase,anchor,.36,base);
  r.mesh('equipment-yoke',Items.mountYoke,anchor,.36,equipmentAimBasis(yawAxis,hullBasis,ventral));
- r.mesh(index===0?'mounted-gun-0-standard':'mounted-gun-'+index,()=>Items.mountedWeapon(U.guns[index]),center,.36,equipmentAimBasis(axis,hullBasis,ventral));
+ // The recoil slide runs through the bearing. The escort's shorter
+ // receiver puts the trunnions aft of centre, still ending at the
+ // same .72 m muzzle in both the simulation and the renderer.
+ const short=shoe?.stop,at=short?V.add(center,V.mul(axis,.27)):center;
+ const key=short?'mounted-gun-compact-'+index:index===0?'mounted-gun-0-standard':'mounted-gun-'+index;
+ r.mesh(key,()=>short?escortReceiver(U.guns[index]):Items.mountedWeapon(U.guns[index]),at,
+  short?1:.36,equipmentAimBasis(axis,hullBasis,ventral));
 }
 function markMountFired(owner,key){
  owner.mountFired=owner.mountFired||{};owner.mountShots=owner.mountShots||{};owner.mountFired[key]=simTime;owner.mountShots[key]=(owner.mountShots[key]||[]).filter(time=>simTime-time<.25);owner.mountShots[key].push(simTime);
@@ -273,7 +323,7 @@ function updatePlayerEquipment(dt){
 function playerMountPose(slot,turret,spec,craft=flight){
  const {anchor:seat,basis,shoe}=playerSocket(slot,turret,craft);
  const key=turret?'t'+slot:String(slot),local=craft.mountAim?.[key]?.axis||[0,0,1];
- const axis=worldWeaponAxis(local,basis),recoil=mountRecoil(craft,key);
+ const axis=worldWeaponAxis(shoe?.stop?shoe.stop(local):local,basis),recoil=mountRecoil(craft,key)*(shoe?.stop?.10:1);
  // Pose once for rendering, muzzle, ship sweeps and ammunition. The foot
  // stays on the gun shoe while its bearing clears the wing and drive.
  const writ=!turret&&spec?.registry==='Justice Mk I';

@@ -280,25 +280,44 @@ function drawSphereFilmCell(r,model,pose,time,frame){
  }
 }
 
+// Keep film gas history out of the saved battle state. Estimate translation
+// from the actual path, so exhaust shed in a turn keeps its old heading and
+// forward momentum. A camera cut never changes the carrier's velocity.
+const sphereFilmDrives=new WeakMap();
+function sphereFilmDrive(s,role){
+ let drives=sphereFilmDrives.get(s);
+ if(!drives){drives={};sphereFilmDrives.set(s,drives)}
+ const body=drives[role]??={id:hash(role)%256};
+ const t0=Math.max(0,s.age-1/120),t1=Math.min(sphereFilmDuration,s.age+1/120);
+ const a=sphereFilmShipPose(role,t0),b=sphereFilmShipPose(role,t1);
+ body.vel=V.mul(V.sub(b.pos,a.pos),1/(t1-t0));
+ return body;
+}
+
 function drawSphereFilmAllies(r,s,camera){
  for(const role of ['rook','ward','kade','orrel','otto']){
   const player=role==='rook',actor=player?null:expeditionShip(role);
   if(!player&&!actor)continue;
   const model=player?ship().model:actor.model;
-  const registry=player?ship().registry:role==='otto'?'Valkyrie':'Anubis';
+  const registry=player?ship().registry:Models.names[model];
   const flightScale=player?pilotHullScale:actor.scale||pilotHullScale;
   const pose=player&&camera.cellPose||sphereFilmHullPose(model,registry,sphereFilmShipPose(role,s.age),flightScale);
   const {pos,basis,scale}=pose,factor=scale/flightScale;
   if(player)drawSphereFilmArtifact(r,s.age,pose,scale);
   if(!sphereFilmVisible(camera,pos,scale*12))continue;
   const power=Math.max(...sphereFilmEngineRuns[role].map((_,i)=>sphereFilmEnginePower(role,i,s.age)));
-  drawShip(model,pos,scale,basis,player?ship().livery||null:skinFor(actor),power,r,false,false,s.age,(slot,ports)=>sphereFilmSocketPower(role,slot,ports,s.age));
+  const finish=player?pilotHullFinish():npcHullFinish(actor);
+  drawShip(model,pos,scale,basis,player?ship().livery||null:skinFor(actor),power,r,false,false,s.age,
+   (slot,ports)=>sphereFilmSocketPower(role,slot,ports,s.age),finish,0,sphereFilmDrive(s,role));
   const fittings=sphereFilmFittingRenderer(r,pos,factor);
   if(player){
    visitPlayerEquipment({pos,direction:basis},fittings);
    drawSphereFilmCell(r,model,pose,s.age,camera.cellFrame);
   }else{
-   renderNpcEquipment({...actor,pos,yaw:Math.atan2(basis[2][0],basis[2][2]),pitch:Math.asin(clamp(basis[2][1],-1,1)),
+   // The battle can finish during recoil or a tracking pass. Stow the
+   // weapons relative to the craft without mutating the saved encounter.
+   renderNpcEquipment({...actor,pos,mountAim:null,mountAxes:null,mountFired:null,mountShots:null,
+    yaw:Math.atan2(basis[2][0],basis[2][2]),pitch:Math.asin(clamp(basis[2][1],-1,1)),
     roll:Math.atan2(basis[0][1],basis[1][1])},fittings);
   }
  }

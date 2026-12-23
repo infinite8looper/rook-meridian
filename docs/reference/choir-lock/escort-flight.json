@@ -1,0 +1,34 @@
+{
+  "source": "78dcb1e4",
+  "pilot": "sphere300/print/film-shot-0.json",
+  "inputs": [
+    "wing306/source/ward-bow.jpg",
+    "wing306/source/ward-stern.jpg",
+    "wing306/source/otto-bow.jpg",
+    "wing306/source/otto-stern.jpg",
+    "wing306/source/kade-bow.jpg"
+  ],
+  "views": {
+    "bow": [
+      -4,
+      2.5,
+      5.8
+    ],
+    "stern": [
+      3.6,
+      2.45,
+      -6
+    ],
+    "target": [
+      0,
+      0.02,
+      0
+    ],
+    "fov": 0.672,
+    "units": "local hull coordinates"
+  },
+  "renderer": "drawShip with live finish and renderNpcEquipment on the current escort, t=7, thrust 0.35",
+  "tool": "ImageGen",
+  "prompt": "For the original Rook Meridian spaceflight game, generate one extremely high detail technical VFX reference sheet 3:2 landscape divided into two columns and three rows on continuous dark slate studio background. Six matching large-scale physical hero miniature spaceship photographs, each centered in its own cell, spacecraft fill cell nearly edge to edge with no cropping. NO typography, no borders, no stars, no extra objects. Use supplied in-game renders in EXACT order, LEFT the front 3/4 view facing toward bottom left, RIGHT the rear 3/4 view with engines facing bottom left. Each row shows the SAME craft twice, identical proportions and materials. Preserve the models and camera angles very carefully. TOP row from images 1 and 2, Ward's Jackal Crown, a broad short delta wing, central smoked canopy, TWO sharply inward banked short fins, exactly THREE exhausts in triangular arrangement, small central lower exhaust amber, two larger outer ones cold white blue. Pearl grey with jade green and warm dark brass stripes. MIDDLE row from images 3 and 4, Otto's Sturmkrone, an armored sage green heavy fighter with a long pointed nose probe to the left, one tall canted dorsal fin, VERY SHORT winglets, two massive armored side engine pods, exactly TWO large cylindrical amber engine exhausts and a CLOSED oval armored service door in between. BOTTOM row from image 5, including a matching reverse of this view, Kade's Breakwater, elegant silver and blued gunmetal compact twin fin craft with warm dark copper trim around the dark canopy, two blue exhausts and a slimmer tail. Preserve the pictured hardpoints. Show the intricacies of real constructed machinery to inform a geometry rebuild, faceted bronze-edged recessed viewports with faint interior seat shapes, sprung gun pods, fitted embossed access panels with contrasting bright catches, vents, rings, bolts, pipe runs, rolled alloy edges, tiny warm industrial lamps, narrow painted scale markings at cockpit, realistic patina. Amber key from top right, cool rim light, brighter details on dark tones. No constant long plumes, just light within the bells. Produce sophisticated, plausible, crisply lit spacecraft photography, not graphic design.",
+  "usage": "Geometry and material study only. Preserve each actual weapon, socket count, flight envelope and existing engine axes. Keep the three fins of Ward’s ship in both views. The study is inconsistent between angles."
+}

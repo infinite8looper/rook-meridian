@@ -246,16 +246,25 @@ function pressureDriveLight(canvas=false,cool=false){
  }
  return m;
 }
-function drawDriveCollars(r,mesh,pos,scale,basis,power,portDriveOut=false){
- for(const socket of mesh.exhaust||[]){
-  if(!socket.cuff)continue;
-  const opening=portDriveOut&&socket.x<0?0:clamp(power/3.5,0,1);
+function drawDriveCollars(r,mesh,pos,scale,basis,power,portDriveOut=false,socketPower=null){
+ for(const [i,socket] of (mesh.exhaust||[]).entries()){
+  if(!socket.cuff&&!socket.liner)continue;
+  const thrust=portDriveOut&&socket.x<0?0:socketPower?socketPower(i,mesh.exhaust):power;
+  const opening=clamp(thrust/3.5,0,1);
+  if(socket.liner){
+   if(thrust>0){
+    const center=mountToWorld([socket.x,socket.y,socket.throat],pos,basis,scale);
+    const size=scale*socket.liner*(.30+.21*Math.sqrt(opening))*smoothStep(Math.min(1,thrust/.12));
+    r.mesh(socket.cool?'cool-drive-light':'pressure-drive-light',()=>pressureDriveLight(!r.gl,socket.cool),center,size,basis);
+   }
+   continue;
+  }
   const radius=scale*socket.cuff,width=radius*(.94+.085*opening);
   const at=mountToWorld([socket.x,socket.y,socket.z+socket.cuff*(.12-.24*opening)],pos,basis,scale);
   r.mesh('engine-petal-cuff',Models.nozzleCuff,at,[width,width,radius],basis);
   if(opening>0&&socket.throat!=null){
    const center=mountToWorld([socket.x,socket.y,socket.throat],pos,basis,scale);
-   r.mesh(socket.cool?'cool-drive-light':'pressure-drive-light',()=>pressureDriveLight(!r.gl,socket.cool),center,radius*(.48+.17*Math.sqrt(opening))*Math.sqrt(smoothStep(Math.min(1,power/.12))),basis);
+   r.mesh(socket.cool?'cool-drive-light':'pressure-drive-light',()=>pressureDriveLight(!r.gl,socket.cool),center,radius*(.48+.17*Math.sqrt(opening))*Math.sqrt(smoothStep(Math.min(1,thrust/.12))),basis);
   }
  }
 }
