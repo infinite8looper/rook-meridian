@@ -173,3 +173,38 @@ test('a late raider can return fire against the Choir refit without exhausting t
  assert.ok(run('low<maxShield()&&low>0&&p.hull===maxHull()'));
  assert.equal(run('cuts'),0);
 });
+
+test('postwar Dispatch quotes a separate reinforced wing and keeps the signed fit on Continue',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};renderPortVista=()=>{};p=newPilot('classic');
+ Object.assign(p,{port:'Manhattan',system:'New York',chapter:13,pardonGranted:true,rank:20,dispatchRevision:1,
+  dispatchVisit:63,dispatchRefresh:0,contracts:21,credits:215387});
+ spawnLocal();stationPage('dispatch');
+ const list=terminalJobs(),index=list.findIndex(job=>veteranBounty(job)),ordinary=list[index],cash=p.credits;`);
+ assert.ok(run('index>=0&&terminalDeskBody(list).includes("vetposting:")'));
+ run(`doAction('vetposting:'+index);const signed=p.mission.def;save();startPilot('classic');`);
+ assert.ok(run('p.credits===cash&&p.mission.def.veteranPatrol&&p.mission.def.reward===Math.round(ordinary.reward*1.5)'));
+ assert.ok(run('!ordinary.veteranPatrol&&ordinary.key===signed.key'));
+ run(`const stage=p.mission.def.steps[0],s=p.mission.bounty;
+ s.ships=[];spawnBountyWing(stage,s);
+ const veteran=world.find(e=>e.bountySlot===0),fit=expectedCombatFit(veteran);
+ const local=makeEnemy([0,0,430],true,0,{model:veteran.model});
+ p.ship=7;p.credits=0;p.mounts=[];
+ const unchanged=fit===expectedCombatFit(veteran);`);
+ assert.ok(run('unchanged&&fit.hull.name==="Needlefish"&&expectedCombatFit(local).hull.name==="Waylark"'));
+ assert.ok(run('veteran.model===local.model&&veteran.health>local.health&&veteran.shield>local.shield'));
+});
+
+test('local bounties keep a safe offer and the frontier advertises its own regional equipment',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');p.chapter=13;
+ const job={title:'Lookout',system:'New York',reward:2000,bountySeed:'test',steps:bountySteps(3)};
+ const locked=veteranBounty(job);p.pardonGranted=true;
+ const far={...job,system:'Omicron Gamma'};
+ const wing=veteranBounty(job);`);
+ assert.ok(run('!locked&&wing.reward===3000&&job.reward===2000'));
+ assert.ok(run('!veteranBounty(far)&&bountyAdvice(far).includes("Mako")&&bountyAdvice(far).includes("Glutrot Mk II")'));
+ assert.ok(run('!veteranBounty({...job,terminal:true,terminalType:"installation"})'));
+ assert.ok(run('!veteranBounty({...job,steps:[{kind:"escort"}]})'));
+ assert.ok(run('p.slot="free";!veteranBounty(job)'));
+});
