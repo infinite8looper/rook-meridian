@@ -60,7 +60,7 @@ tick("act('back')");
 write('card');
 tick("act('log');order('card')");
 assert.ok(tick("page==='notebook'&&ui.innerHTML.includes('relief:turn')"));
-tick("order('read3')");
+tick("order('file')");
 assert.ok(tick("page==='log'&&file().phase==='claim'"));
 tick("act('back')");
 write('decision');

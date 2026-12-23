@@ -75,23 +75,8 @@ export default async function review(play){
  if(!await read('paperClass().paper.delivered')){
   if(await read('p.port!=='+JSON.stringify(hospital)))await go(hospital,'paper','deck');
   await panel();await play.shot('duty');
-  // Read the visible timetable, independently of the game solution.
-  const grid=await read("[...ui.querySelectorAll('.paper-case tbody tr')].map(row=>[...row.querySelectorAll('td')].map(c=>c.innerText==='Free'))");
-  const counts=grid[0].map((_,i)=>grid.filter(row=>row[i]).length);
-  assert.equal(counts.filter(n=>n===3).length,1);
-  if(choice==='air'){
-   await ask('time'+counts.indexOf(1));assert.ok(await read('paperClass().paper.retry'));
-   await play.shot('retry');await ask('time'+counts.indexOf(3));
-  }else{
-   const route=grid.map((row,j)=>[row.findIndex((b,i)=>b&&counts[i]===1),j]).sort(([a],[b])=>a-b);
-   if(!await read('paperClass().paper.stamps.length')){
-    await ask('bag'+route[2][1]);assert.ok(await read('paperClass().paper.retry'));
-    await play.shot('retry');await ask('bag'+route[0][1]);await checkpoint('stamp');
-    await play.loadSave(play.output+'/stamp.json');
-    assert.deepEqual(await read('paperClass().paper.stamps'),[route[0][1]]);
-   }
-   for(const [,j] of route.slice(await read('paperClass().paper.stamps.length')))await ask('bag'+j);
-  }
+  await ask('deliver');
+  if(choice==='bag')assert.equal(await read('new Set(paperClass().paper.stamps).size'),3);
   assert.ok(await read('paperClass().paper.delivered'));
   assert.match(await read("ui.querySelector('.paper-case h2').innerText"),choice==='air'?/Radio booked/:/Bag sealed/);
   await checkpoint('posted');

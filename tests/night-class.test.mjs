@@ -121,7 +121,7 @@ test('Ruth remembers an introduction across a save and keeps teaching after paym
 });
 
 for(const route of ['air','bag']){
- test('The seventh paper · '+route+' requires three accounts, a correct roster and a return to Ruth',()=>{
+ test('The seventh paper · '+route+' keeps interviews, delegates the roster and returns to Ruth',()=>{
   const storage=new Map(),run=tutorial(storage);
   run(`act('dock:bar');talk();act('paper:start');ask('begin');act('paper:start')`);
   assert.ok(run('!nightClassState().paper'));
@@ -142,18 +142,20 @@ for(const route of ['air','bag']){
    paperDestination().name==='Battleship Broadland'&&offers===JSON.stringify(quietOccupants())`));
   const desk=tutorial(storage,true);
   const schedule='const paper=paperClass().paper,r=paperRoster(),order=[0,1,2].sort((a,b)=>r.handoffs[a]-r.handoffs[b]);';
-  desk(`land('Battleship Broadland');${schedule}
-   act('paper:'+('${route}'==='air'?'time'+r.handoffs[0]:'bag'+order[1]));`);
-  assert.ok(desk('paper.retry&&!paper.delivered&&paper.stamps.length===0&&new Set([...r.handoffs,r.breakAt]).size===4'));
-  if(route==='bag')desk("act('paper:bag'+order[0]);act('paper:bag'+order[0])");
+  desk(`${schedule}act('paper:deliver');`);
+  assert.ok(desk('!paper.delivered'));
+  desk("land('Battleship Broadland')");
+  assert.match(desk('paperDesk()'),/paper:deliver/);
+  assert.doesNotMatch(desk('paperDesk()'),/paper:(time|bag)\d/);
+  if(route==='bag')desk('paper.retry=true;paper.stamps=[order[0]]');
   desk('save()');
   const finish=tutorial(storage,true);
   finish(schedule);
   assert.equal(finish('JSON.stringify(r)'),desk('JSON.stringify(r)'));
-  if(route==='bag'){
-   assert.equal(finish('paper.stamps.length'),1);
-   finish("act('paper:bag'+order[1]);act('paper:bag'+order[2])");
-  }else finish("act('paper:time'+r.breakAt)");
+  finish("act('dock:concourse');act('paper:deliver');act('paper:deliver')");
+  assert.ok(finish('!paper.retry'));
+  if(route==='bag')assert.ok(finish('JSON.stringify(order)===JSON.stringify(paper.stamps)'));
+  else assert.match(finish('paperDesk()'),/Radio booked/);
   assert.ok(finish("paper.delivered&&!paper.finish&&paperDestination().name==='Cambridge'"));
   finish("act('paper:finish');back();act('paper:finish');act('paper:finish');save()");
   assert.ok(finish(`paper.finish==='${route==='air'?'live':'chain'}'&&!p.mission&&p.credits===6500&&

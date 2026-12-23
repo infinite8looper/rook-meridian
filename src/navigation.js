@@ -123,7 +123,12 @@ function ringIntercept(e,f,trafficExit=null){
   const radius=transitFrameRadius(e)+reach+38;
   if(segmentGap(f.pos,point,e.pos)<radius-12){
    leg.bypass=point;
-   leg.point=V.add(e.pos,V.mul(side,radius));
+   // The nose turns toward the exit once the bypass clears. Leave room
+   // for that turn on the entry side so the lateral jets cannot pull
+   // the ship back across the rim before it has cleared the hoop.
+   const shoulder=V.add(e.pos,V.mul(side,radius));
+   const lead=Math.min(distance*.85,(-depth+offset)*.48);
+   leg.point=trafficExit?shoulder:V.sub(shoulder,V.mul(axis,lead));
   }
  }
  return leg;

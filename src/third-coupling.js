@@ -12,8 +12,7 @@ const couplingText={
  strip:'Two fills, eleven minutes apart. J. Lorn drew the first. M. Rhun drew the second and signed for the spare cab key.',
  train:'Find the Milk Run east of Beryl Works Two. Read the chalk on the fixed couplings. They stay on the frame even if the pods have gone.',
  chalk:shiftMarks.map(([n,hand,count])=>n+' / '+hand+' / '+count).join('    ·    '),
- match:'Which wagon did Min take over first? Select the coupling to copy its shift time.',
- miss:'That chalk mark fails the handover check. Look for the first change of initials along the train.',
+ match:'The scanner found Min’s initials on wagons 03 and 04. File the handover in the pilot log.',
  finding:'Min took the key at 02:10. Lorn was still paying off the cab and could lose his share for taking an unlisted driver. His boy lives on it.',
  local:'Crown Industrial will split the existing payment between the families today. Bring the copy to Amber Hollow. The notice will still carry just one name.',
  witness:'For a second claim, find Deep Pocket a kilometre below the mine bank. The pilot kept his cab camera running on long watches. Read the seat recorder, then carry the film through the Drift-31 gate to the Stonecutters Guild at Cedar Hollow.',
@@ -33,15 +32,15 @@ function couplingCardNote(){
  if(s?.phase==='claim')return couplingText.finding;
  return 'I laid the rubbings in wagon order. The chalk counts are on the front. Turn it over to see who signed each one. J. Lorn drew the first flask and Min Rhun the second.';
 }
-function couplingAnswers(){
- return shiftMarks.map(([n],i)=>button('Wagon '+n,'relief:read'+(i+1),'smallBtn')).join('');
+function couplingReceipt(){
+ return button('File Min’s handover','relief:file','act primary');
 }
 function couplingCardControls(){
  const s=p.reliefHand;
  if(!hasCouplingCard())return '';
  return button('Turn the card over','relief:turn','act')+
   '<details><summary>Read both sides</summary>'+shiftMarks.map(([n,hand,count])=>'<p>Wagon '+n+' · '+count+' marks · '+hand+'</p>').join('')+'</details>'+
-  (s.phase==='match'&&!p.mission?'<p aria-live="polite">'+(s.wrong?couplingText.miss:couplingText.match)+'</p>'+couplingAnswers():'');
+  (s.phase==='match'&&!p.mission?'<p aria-live="polite">'+couplingText.match+'</p>'+couplingReceipt():'');
 }
 function couplingUnion(){return p.system==='Tau-31'&&p.port===couplingCedar}
 function couplingOffer(){
@@ -94,11 +93,10 @@ function couplingLog(){
  if(s.phase==='match'||s.phase==='claim'||s.choice)notes.push(couplingText.chalk);
  if(s.phase==='claim'||s.choice)notes.push(couplingText.finding);
  if(s.film)notes.push(couplingText.film);
- if(s.wrong)notes.push(couplingText.miss);
  notes.push(couplingMemo(s));
  let controls=hasCouplingCard()?button('Inspect shift card','relief:card','smallBtn'):'';
  if(s.phase==='match'&&!p.mission){
-  controls+=couplingAnswers();
+  controls+=couplingReceipt();
  }else for(const e of couplingRoutes(s)){
   const near=e.kind==='wreck'&&inInteractionRange(e,flight.pos);
   const verb=near?'Inspect ':e.kind==='gate'?'Cross ':e.kind==='station'?'Dock at ':'Fly to ';
@@ -113,7 +111,7 @@ function couplingOrders(){
  const targets=couplingRoutes(s);
  if(!targets.length)return;
  if(p.system==='Tau-31'&&!s.film)return [couplingTitle+' · Return to Drift-23','Pilot log → Cross the gate to resume the search.'];
- if(s.phase==='match')return ['Read Min’s handover time.','Pilot log → Choose the first wagon she signed.'];
+ if(s.phase==='match')return ['Read Min’s handover time.','Pilot log → File Min’s handover.'];
  const e=targets.find(q=>q.id===focusId)||targets[0];
  if(e.kind==='wreck')return [couplingTitle+' · '+e.name,inInteractionRange(e,flight.pos)?'Scan now · O or Inspect in Pilot log':'Pilot log → Fly to the marked position.'];
  return [couplingTitle+' · '+DisplayNames.text(e.name),'Pilot log → Choose where to file.'];
@@ -157,15 +155,12 @@ function couplingAction(key){
   save();stationPage('concourse');return;
  }
  if(mode!=='menu'||(page!=='log'&&!viewing)||!s||s.choice)return;
- if(s.phase==='match'&&/^read[1-4]$/.test(key)){
-  s.wrong=key!=='read3';
-  if(!s.wrong){s.phase='claim';couplingMark('witness');log(couplingTitle+' · '+couplingText.finding)}
+ if(s.phase==='match'&&key==='file'){
+  delete s.wrong;s.phase='claim';couplingMark('witness');log(couplingTitle+' · '+couplingText.finding);
   save();
-  if(viewing){
-   if(s.wrong){const feedback=ui.querySelector('#shift-card p[aria-live]');if(feedback)feedback.textContent=couplingText.miss}
-   else if(stack.at(-1)==='log')back();
-   else openPage('log',false);
-  }else logPage();
+  if(!viewing)logPage();
+  else if(stack.at(-1)==='log')back();
+  else openPage('log',false);
   return;
  }
  if(viewing)return;

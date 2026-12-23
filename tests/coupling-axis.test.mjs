@@ -41,7 +41,7 @@ function range(){
 
 test('a lateral or reverse lane approach goes around the frame, enters nose first and releases down the line',()=>{
  const run=range();
- for(const [x,y,z,dt] of [[270,0,0,.05],[0,0,72,.05],[-80,0,46,.033],[120,30,370,.05],[0,104,-50,.016],[0,0,-500,.05]]){
+ for(const [x,y,z,dt] of [[270,0,0,.05],[0,0,72,.05],[-80,0,46,.033],[43,0,46,1/60],[-93,0,46,1/60],[0,43,46,.05],[30,-30,46,1/60],[120,30,370,.05],[0,104,-50,.016],[0,0,-500,.05]]){
   const r=run('approach("lane",['+[x,y,z]+'],'+dt+')');
   const details=JSON.stringify({x,y,z,r});
   assert.ok(!r.stalled&&!r.hit&&!r.impact&&!r.behind,details);

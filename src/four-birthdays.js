@@ -18,7 +18,7 @@ function birthdayJob(){
   rankRequired:8,reward:2100,birthdays:true,
   brief:'Els Linn · “Remember the boy who swept the lab? His name’s Pip Orr. The list you found puts him at '+birthdayCounter+'. Take these four cards to Dispatch. He’s moved so often they’ll need the redirections. Keep the seals intact.”',
   steps:[{kind:'dock',system:p.system,targetName:birthdayCounter,birthdayHandoff:true,
-   text:'Carry Pip’s four sealed cards to '+birthdayCounter+'. Trace his old addresses at Dispatch.'}]};
+   text:'Carry Pip’s four sealed cards to '+birthdayCounter+'. Hand the cards to Dispatch before his ferry leaves.'}]};
 }
 function birthdayAtCounter(){
  return p.mission?.source==='job'&&p.mission.def?.birthdays&&step()?.birthdayHandoff&&
@@ -54,14 +54,6 @@ function birthdayOffice(){
  if(p.port||!canRouteToBerth(laneRoutePort('Leeds')))return '';
  return button(reply?'Dock at Greyhaven with Pip’s reply':'Dock at Greyhaven for Els’s cards','birthday:home','act');
 }
-function birthdayTray(){
- const rows=birthdayMarks.slice(),rand=seeded('Pip Orr/'+p.hullRegistry);
- for(let i=rows.length-1;i>0;i--){
-  const j=Math.floor(rand()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]];
- }
- if(rows.every((r,i)=>r===birthdayMarks[i]))rows.reverse();
- return rows;
-}
 // Ink impressions from the four collection points, on the outside of the mail.
 function birthdaySeal(id){
  const mark={
@@ -75,19 +67,17 @@ function birthdaySeal(id){
 function birthdayDesk(){
  const s=p.mission.postBag||{},n=s.count||0;
  const head='<article class="leftcard section birthday-desk"><span class="eyebrow">Registered post · Pip Orr</span><h2>Four birthdays</h2>';
- const chain='<ol class="post-route">'+birthdayMarks.map(([,from,to],i)=>'<li'+(i<n?' class="inked"':'')+'>'+ (i<n?to:'· · ·')+'</li>').join('')+'</ol>';
- if(n===4)return head+chain+'<p>Through the glass a man in a yellow coat lets the ferry line run round a bollard. The clerk opens the hatch. “Post for you, Pip.”</p>'+
+ const chain='<ol class="post-route">'+birthdayMarks.map(([,,to])=>'<li class="inked">'+to+'</li>').join('')+'</ol>';
+ if(n===4)return head+'<p class="post-scene">Through the glass a man in a yellow coat lets the ferry line run round a bollard. The clerk opens the hatch. “Post for you, Pip.”</p>'+
   '<p>He weighs the envelopes in his hand. “Mum always puts a coin in. She’ll think I’ve forgotten her birthday too.”</p>'+
-  '<p>He signs for all four. The ferry leaves in ten minutes.</p><div class="actions">'+
-  button('Lend him the office phone','birthday:phone','act primary')+button('Take his reply to Els at the Greyhaven bar','birthday:reply')+'</div></article>';
- const wanted=birthdayMarks[n][1];
- const cards=birthdayTray().filter(row=>birthdayMarks.indexOf(row)>=n).map(([id,from,to,detail])=>
-  '<button type="button" class="post-card" data-action="birthday:'+id+'" aria-label="Forward from '+from+' to '+to+'">'+
-  birthdaySeal(id)+'<span class="post-name">P. Orr</span><s>'+from+'</s><b>'+to+'</b><small>'+detail+'</small></button>').join('');
- const comment=s.wrong?'“That one starts at the '+s.wrong.toLowerCase()+'. Try the one from the '+wanted.toLowerCase()+'. The seal stays on.”':
-  n?birthdayMarks[n-1][4]:'“I remember the lad. Slept in the broom store at Beckford. What came after that?”';
- return head+'<p>Follow the crossed-out addresses in order. Choose the envelope sent to <strong>'+wanted+'</strong> before it was redirected.</p>'+
-  chain+'<p role="status">'+esc(comment)+'</p><div class="post-tray">'+cards+'</div></article>';
+  '<p class="post-scene">He signs for all four. The ferry leaves in ten minutes.</p><div class="actions">'+
+  button('Lend him the office phone','birthday:phone','act primary')+button('Carry his reply to Els','birthday:reply')+'</div>'+chain+'</article>';
+ const cards=birthdayMarks.map(([id,from,to,detail,memory])=>
+  '<article class="post-card" data-seal="'+id+'">'+birthdaySeal(id)+
+  '<span class="post-name">P. Orr</span><s>'+from+'</s><b>'+to+'</b><small>'+detail+'</small><small>'+memory+'</small></article>').join('');
+ return head+'<p>“Pip Orr? He’s on the night ferry. I’ll call him over. Keep the seals on.”</p>'+
+  button('Hand over all four cards','birthday:deliver','act primary')+
+  '<details><summary>Pip’s forwarding addresses</summary><div class="post-tray">'+cards+'</div></details></article>';
 }
 function birthdayAction(key){
  if(key==='home'){
@@ -99,10 +89,9 @@ function birthdayAction(key){
  if(mode!=='station'||lastPortTab!=='dispatch'||!birthdayAtCounter())return;
  const s=p.mission.postBag??={count:0};
  if(s.count<4){
-  const i=birthdayMarks.findIndex(row=>row[0]===key);
-  if(i<s.count)return;
-  if(i===s.count){s.count++;delete s.wrong}
-  else s.wrong=birthdayMarks[i][1];
+  if(key!=='deliver')return;
+  // Also accept a partial bundle from an older save.
+  s.count=4;delete s.wrong;
   stationPage('dispatch');save();return;
  }
  if(key!=='phone'&&key!=='reply')return;
