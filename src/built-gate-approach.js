@@ -82,13 +82,16 @@ function abeamGateFixes(gate,travelSign,x,y,depth){
   }
   return high;
  }
- if(!blocked(flight.pos,builtGateDockPoint1))return [];
- const outer=-builtGateDockPoint2[2];
+ // A lateral arrival can merge just inside the admission sphere.
+ // Leave space for the fitted mount. The actual admission still
+ // requires a clear swept course and the correct heading.
+ const outer=-builtGateDockPoint2[2],capture=-builtGateDockMount[2]+builtGateDockRadius-20;
+ const join=range=>[builtGateDockMount[0],builtGateDockMount[1],-range];
+ if(!blocked(flight.pos,join(capture)))return [join(capture)];
  if(!blocked(flight.pos,builtGateDockPoint2)){
   // The tip of a projecting spar can obstruct just the end of the
-  // diagonal. Join the line as close to the inner fix as it permits.
-  const join=range=>[builtGateDockPoint1[0],builtGateDockPoint1[1],-range];
-  return [join(firstClear(-builtGateDockPoint1[2],outer,r=>blocked(flight.pos,join(r))))];
+  // diagonal. Join the line at the first clear depth.
+  return [join(firstClear(capture,outer,r=>blocked(flight.pos,join(r))))];
  }
  // Both diagonals hit the casing. Clear its face before turning in.
  const bend=firstClear(-depth,outer,r=>blocked(worldPoint([x,y,-r]),builtGateDockPoint2));
@@ -97,10 +100,13 @@ function abeamGateFixes(gate,travelSign,x,y,depth){
 function newBuiltGateApproach(gate){
  const b=V.basis(gate.yaw,gate.pitch,gate.roll),[x,y,z]=localWeaponAxis(V.sub(flight.pos,gate.pos),b);
  const travelSign=builtGateTravelSign(gate,flight.pos),depth=z*travelSign,path=[];
- const centered=Math.hypot(x-builtGateDockMount[0],y-builtGateDockMount[1])<60;
- if(depth<=builtGateDockPoint2[2])path.push(builtGateDockPoint2);
- else if(!centered)path.push(...abeamGateFixes(gate,travelSign,x,y,depth));
- if(!centered||depth<builtGateDockPoint1[2]-10)path.push(builtGateDockPoint1);
+ const cross=Math.hypot(x-builtGateDockMount[0],y-builtGateDockMount[1]);
+ if(cross>=60&&cross>builtGateDockPoint1[2]-depth){
+  path.push(...abeamGateFixes(gate,travelSign,x,y,depth));
+ }else{
+  if(depth<=builtGateDockPoint2[2])path.push(builtGateDockPoint2);
+  if(depth<builtGateDockPoint1[2]-10)path.push(builtGateDockPoint1);
+ }
  path.push(builtGateDockMount);
  return {gate:gate.builtGate.id,points:path.map(point=>builtGateFacePoint(point,travelSign)),at:0,travelSign};
 }

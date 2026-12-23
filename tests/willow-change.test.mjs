@@ -12,20 +12,21 @@ function market(alive=true){
  const brass=k=>doAction('brass:'+k),desk=()=>doAction('weigh:desk');
  const visit=(system,port)=>{p.system=system;p.port=port;spawnLocal();stationPage('bar')};
  const resume=()=>{save();startPilot('classic');stationPage('bar')};
- const openScale=()=>{brass('lift-2');brass('open')};
+ const openScale=()=>brass('open');
  const state=()=>p.weighHouse,stock=p.credits;`);
  return run;
 }
-test('an old private tally leads back to the rack, never to the public relief stub',()=>{
+test('Ista resumes a partial tally and weighs an old unbalanced roll in one step',()=>{
  const r=market(false);
- r("desk();resume();brass('open');brass('lift-3');brass('supper');brass('post')");
- assert.ok(r("state().lift===3&&!state().roll&&!state().ticket&&!state().post&&ui.innerHTML.includes('leads left')"));
- r("visit('California','California Minor');brass('lift-2')");
- assert.ok(r("weighHouseAddress()&&!state().roll&&rellStatementLog().includes('third weight')"));
- r("visit('California','Los Angeles');openScale();brass('mass-0');brass('mass-1');brass('count-13');brass('return')");
- assert.ok(r("willowMass(state().bits)===150&&!state().ticket&&!state().countedRoll&&page==='notebook'"));
- r("visit('California','California Minor');openPage('notebook');brass('mass-0')");
- assert.ok(r("willowMass(state().bits)===150&&willowScalePanel().includes('Return to the weigh house')"));
+ r("Object.assign(state(),{counted:false,tried:7});resume()");
+ assert.ok(r("ui.innerHTML.includes('weigh:check')&&!ui.innerHTML.includes('weigh:7')"));
+ r("doAction('weigh:check');desk();Object.assign(state(),{roll:true,bits:3,guess:12});resume()");
+ r("visit('California','California Minor');openScale();brass('weigh')");
+ assert.ok(r("weighHouseAddress()&&state().bits===3&&!state().countedRoll"));
+ r("visit('California','Los Angeles');openScale();brass('supper')");
+ assert.ok(r("!state().ticket&&willowScalePanel().includes('brass:weigh')"));
+ r("brass('weigh')");
+ assert.ok(r("willowMass(state().bits)===135&&!state().guess&&state().countedRoll&&!state().tried"));
 });
 test('relief fares and free pilots cannot spend the ward’s change',()=>{
  const r=market();
@@ -36,9 +37,7 @@ test('relief fares and free pilots cannot spend the ward’s change',()=>{
 });
 for(const keep of ['return','supper'])test('one paid seat, one reply and the original account stays private · '+keep,()=>{
  const r=market(keep==='supper');
- r("desk();openScale();brass('mass-0');resume();brass('open');brass('mass-2');brass('mass-3');brass('count-14')");
- assert.ok(r("willowMass(state().bits)===135&&state().guess===14&&willowScalePanel().includes('Take it off')"));
- r("brass('count-13');brass('mass-0');resume();brass('open');brass('"+keep+"');brass('return');brass('supper');brass('post')");
+ r("desk();openScale();brass('weigh');resume();brass('open');brass('"+keep+"');brass('return');brass('supper');brass('post')");
  assert.equal(r('state().ticket'),keep);
  assert.ok(r("!state().post&&p.credits===stock&&!p.mission&&!state().disclosure&&!p.rellStatement.signed"));
  r("visit('New York','Manhattan');doAction('weigh:stub')");
@@ -58,12 +57,12 @@ test('pan posts follow the beam pivots and the damped needle settles with the lo
   const sign=Math.sign(v[0]);
   return Math.abs(v[0]-.9*sign*basis[0][0])<1e-6&&Math.abs(v[1]-(origin[1]+.265+.9*sign*basis[0][1]))<1e-6;
  });
- tick();const rack=findPart('weight-0')[2];brass('mass-0');
+ tick();const rack=findPart('weight-0')[2];brass('weigh');
  for(let i=0;i<8;i++)tick();`);
  assert.ok(r("rack[0]>willowRackX(4)&&rack[1]===-.4&&findPart('weight-0')[2][1]>.6&&attached()"));
- r("brass('mass-2');brass('mass-3');let aligned=true;for(let i=0;i<80;i++){tick();aligned&&=attached()}");
+ r("let aligned=true;for(let i=0;i<80;i++){tick();aligned&&=attached()}");
  assert.ok(r("aligned&&Math.abs(scaleView.rig.angle)<.0001&&Math.abs(findPart('weight-0')[2][1]-.288)<.0001"));
- r("globalThis.matchMedia=()=>({matches:true});const reduced=willowScaleModel({mesh(){}});brass('mass-1');reduced.extra()");
+ r("globalThis.matchMedia=()=>({matches:true});const reduced=willowScaleModel({mesh(){}});state().bits|=2;reduced.extra()");
  assert.ok(r("reduced.rig.steps[1]===1&&reduced.rig.angle===willowTilt(185)"));
 });
 

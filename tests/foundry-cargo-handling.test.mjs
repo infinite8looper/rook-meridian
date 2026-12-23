@@ -83,7 +83,7 @@ test('the Larch rescue fixes survive Continue, the pad keeps its original orders
   spawnLocal();stationPage('bar');secondCopyAction('call');secondCopyAction('permit');
   p.system='California';p.port='Willard Research Station';spawnLocal();stationPage('bar');`);
  assert.match(run('ui.innerHTML'),/Two receipts in my hand/);
- run("secondCopyAction('crew');secondCopyAction('oldplate');reload();stationPage('bar')");
+ run("secondCopyAction('crew');p.secondCopy.step='oldplate';save();reload();stationPage('bar')");
  assert.match(run('ui.innerHTML'),/Struck from service/);
  run("secondCopyAction('newplate');secondCopyAction('crew')");
  assert.match(run('ui.innerHTML'),/receiving line is blank/);

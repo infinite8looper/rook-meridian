@@ -54,7 +54,7 @@ test('the examiner needs signed full loads on one registered hull in order, even
  const paper=JSON.stringify(book());again();`);
  assert.ok(run('JSON.stringify(book())===paper&&book().receipt.lines[0].received===157'));
  assert.ok(run("!p.asterWaybills.some(b=>b.carrier==='Long Watch 17')&&liftLog().includes('Long Watch 17')"));
- run("talk('mo');lift('ship-1');lift('sheet-1')");
+ run("talk('mo');lift('ship-1');lift('certify')");
  assert.ok(run('JSON.stringify(book())===paper'));
 });
 
@@ -69,17 +69,17 @@ test('the concourse leads to the right witness and a reused registration cannot 
  run("lift('next');again();home()");
  assert.ok(run("!book().arrival&&!book().receipt&&book().question==='shore'"));
  run("stampHull(liftRoom.port,12);stampHull(spindleRoom.port,12);cedar();desk();lift('meet')");
- assert.ok(run("book().receipt.hullBirth===12&&ui.innerHTML.includes('lift:sheet-1')"));
+ assert.ok(run("book().receipt.hullBirth===12&&ui.innerHTML.includes('lift:certify')"));
 });
 
 for(const post of ['silver','cedar'])test('Pia takes the '+post+' post only on a later landing and can offer real work there',()=>{
  const run=arrive();
  run(`inbound();home();talk('mo');lift('take');lift('phone');lift('float');again();
  const question=book().question;cedar();talk('uli');
- const start=p.credits;lift('${post}');const early=!book().post;lift('sheet-0');again();talk('uli');`);
- assert.ok(run("early&&question==='float'&&book().wrong&&!book().passed&&ui.innerHTML.includes(liftLines.uli.wrong)"));
- run(`lift('sheet-1');lift('${post}');lift('${post}');rotate();again()`);
- assert.ok(run(`book().post==='${post}'&&p.credits-start===1350&&!seat('pia')`));
+ const start=p.credits;lift('${post}');const early=!book().post;book().wrong=true;again();talk('uli');`);
+ assert.ok(run("early&&question==='float'&&!book().passed&&ui.innerHTML.includes('lift:certify')&&!ui.innerHTML.includes('lift:sheet-')"));
+ run(`lift('certify');lift('certify');lift('${post}');lift('${post}');rotate();again()`);
+ assert.ok(run(`book().post==='${post}'&&!book().wrong&&p.credits-start===1350&&!seat('pia')`));
  run(`${post==='silver'?'cedar()':'silver()'};const wrongPort=seat('pia');${post}();
  const arrived=seat('pia');again();p.rep[guild]=-35;talk('pia');`);
  assert.ok(run("!wrongPort&&arrived&&seat('pia')&&!book().met"));

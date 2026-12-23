@@ -320,11 +320,18 @@ function gunPowerPercent(spec,hull){
 // Fixed-percent guns don't scale down on larger plants. A bank of four
 // Violet Lance VIIs used to cost 111.2% just to discharge once. Regulate
 // their continuous demand so rapid beams and slower lances both benefit.
-// Guns rated in power units still draw their exact cost from the hull.
 function pilotGunPowerPercent(spec,hull){
  const draw=gunPowerPercent(spec,hull),demand=draw*spec.rate;
- if(spec.powerUsage!=null||demand<=3)return draw;
- return (3+1.5*Math.log1p((demand-3)/1.5))/spec.rate;
+ const cost=spec.powerUsage!=null||demand<=3?draw:(3+1.5*Math.log1p((demand-3)/1.5))/spec.rate;
+ if(!hull||prefs.difficulty==='Ace')return cost;
+ // Even unit-rated guns can overload small reactors on high-class hulls.
+ // Ease the last tenth of each socket's budget toward five full volleys
+ // and two seconds of continuous fire before recharge. Use installed
+ // sockets so switching a gun off never makes the others more expensive.
+ const slots=hull.mounts+(hull.turrets||0);
+ const limit=Math.min(20,50/spec.rate)/slots;
+ const margin=limit*.1,excess=cost-(limit-margin);
+ return excess>0?limit-margin/(1+excess/margin):cost;
 }
 function reactorRechargePercent(hull){
  const {capacity,recharge}=ShieldMarkets.powerPlant(hull);

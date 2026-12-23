@@ -677,7 +677,8 @@ function drawContact(e,r,camera,t){
     visitMargravineSections(e,age,(key,build,pos,scale,axes)=>r.mesh(key,build,pos,scale,axes));
     if(age<3.2&&range<2300)drawDefenseBattery(e,r,t);break;
    }
-   r.mesh(e.krellFlag?'sundial-battleship':'ids-margravine',e.krellFlag?Landmarks.sundial:Landmarks.margravine,e.pos,e.scale,rot);
+   if(e.krellFlag)drawSundialHull(p.mission?.expeditionState,e,r,rot);
+   else r.mesh('ids-margravine',Landmarks.margravine,e.pos,e.scale,rot);
    if(e.krellFlag){
      drawSundialLights(p.mission?.expeditionState,e,r,rot,range);
      drawSundialScars(p.mission?.expeditionState,e,r,rot,range);

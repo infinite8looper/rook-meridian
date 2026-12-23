@@ -11299,7 +11299,7 @@
     const m=mesh(),rand=grow(2518+slot*97),segments=28;
     const ring=Array.from({length:segments},(_,i)=>{
       const angle=i*TAU/segments,span=.7+.36*rand(),x=Math.cos(angle)*span,y=Math.sin(angle)*span;
-      return [[x*.21,y*.14,.009],[x*.116,y*.072,.018],[x*(.06+.09*rand()),y*(.06+.047*rand()),.032+rand()**2*.103]];
+      return [[x*.121,y*.102,.014],[x*.062,y*.045,.018],[x*(.027+.067*rand()),y*(.026+.051*rand()),.029+rand()**2*.06]];
     });
     for(let i=0;i<segments;i++){
       const [a,b,c]=ring[i],[d,e,f]=ring[(i+1)%segments];
@@ -11310,16 +11310,120 @@
         tube(m,c,f,.004,.002,i%3?'#fa9944':'#b54022',5,i%3?.65:.18);
       }
     }
-    for(const x of [-.06,-.016,.049]){
+    for(const x of [-.037,-.016,.029]){
       const tip=[x+.014*rand(),.008-rand()*.04,.035+rand()*.035];
       tube(m,[x,-.09,.022],tip,.007,.005,'#726859',6);
       tube(m,tip,add(tip,[0,.003,.003]),.005,.004,'#ffc48a',6,.9);
     }
     return m;
   }
+  // Cut only the rendered outer skin. The flight and missile contact mesh
+  // remains the intact pressure hull, including while the other rounds fly.
+  function sundialBreach(source,at,end,normal,seed){
+    const m=mesh(),random=grow(7301+seed*109),centre=midway(at,end),half=Math.hypot(...sub(end,at))*.5;
+    const along=half>.001?unit(sub(end,at)):unit(cross(normal,[0,1,0]));
+    const across=unit(cross(normal,along)),out=unit(cross(along,across));
+    const point=(u,v,w)=>add(centre,add(scale(along,u),add(scale(across,v),scale(out,w))));
+    // The damaged bay has a hard inner wall behind the frame members.
+    // Clip the projecting triangles by the six sides of the opening.
+    // Split just the intersecting triangles, preserving flat normals and UV.
+    m.surfaceAtlas=source.surfaceAtlas;m.uv=[];m.sundialHull=m.canvasDepth=m.canvasAssembly=m.canvasLitHull=true;
+    const planes=[[along,half+.096],[scale(along,-1),half+.096],[across,.077],[scale(across,-1),.077],[out,.13],[scale(out,-1),.16]];
+    const distance=(v,[n,h])=>dot(n,v)-dot(n,centre)-h;
+    const vertex=k=>[source.p[k],source.p[k+1],source.p[k+2],source.uv[k/3*2]??-1,source.uv[k/3*2+1]??0];
+    function append(i,a,b,c){
+      if(Math.hypot(...cross(sub(b,a),sub(c,a)))<1e-9)return;
+      for(const v of [a,b,c]){
+        m.p.push(v[0],v[1],v[2]);m.n.push(source.n[i],source.n[i+1],source.n[i+2]);
+        m.c.push(source.c[i],source.c[i+1],source.c[i+2]);const uv=m.e.length*2;
+        m.e.push(source.e[i/3]);m.uv[uv]=v[3];m.uv[uv+1]=v[4];
+      }
+    }
+    const lo=Math.min(at[2],end[2])-.16,hi=Math.max(at[2],end[2])+.16;
+    for(let i=0;i<source.p.length;i+=9){
+      const p=source.p,z=(p[i+2]+p[i+5]+p[i+8])/3;
+      const dark=source.e[i/3]===-1.375&&p[i]*centre[0]>0&&z>=lo&&z<=hi;
+      if(!dark&&Math.max(p[i+2],p[i+5],p[i+8])>=lo-.14&&Math.min(p[i+2],p[i+5],p[i+8])<=hi+.14){
+        let poly=[vertex(i),vertex(i+3),vertex(i+6)];
+        if(!planes.some(plane=>poly.every(v=>distance(v,plane)>0))){
+          for(const plane of planes){
+            if(poly.length<3)break;
+            const inside=[],outside=[];
+            for(let j=0;j<poly.length;j++){
+              const a=poly[j],b=poly[(j+1)%poly.length],da=distance(a,plane),db=distance(b,plane);
+              (da>0?outside:inside).push(a);
+              if((da>0)!==(db>0)){
+                const v=a.map((x,k)=>x+(b[k]-x)*da/(da-db));
+                inside.push(v);outside.push(v);
+              }
+            }
+            for(let k=2;k<outside.length;k++)append(i,outside[0],outside[k-1],outside[k]);
+            poly=inside;
+          }
+          continue;
+        }
+      }
+      const base=m.p.length/3*2;
+      for(let j=i;j<i+9;j++){m.p.push(p[j]);m.n.push(source.n[j]);m.c.push(dark?.044:source.c[j])}
+      for(let j=i/3;j<i/3+3;j++)m.e.push(dark?0:source.e[j]);
+      const uv=i/3*2;
+      if(source.uv[uv]>=0)for(let j=0;j<6;j++)m.uv[base+j]=source.uv[uv+j];
+    }
+    // Bake the scorch gradient into the actual torn plates, including the
+    // newly clipped vertices. Adjacent unbroken hull sections keep their finish.
+    for(let i=0;i<m.e.length;i++){
+      if(!(m.uv[2*i]>=0))continue;
+      const q=sub(m.p.slice(i*3,i*3+3),centre);
+      const d=Math.hypot(Math.max(0,Math.abs(dot(q,along))-half),dot(q,across),dot(q,out));
+      if(d>.41)continue;
+      const f=.15+.85*Math.max(0,Math.min(1,(d-.09)/.32));
+      for(let j=0;j<3;j++)m.c[3*i+j]*=f;
+    }
+    const n=Math.ceil((2*half+.192)/.033),length=half+.096,black='#100e10';
+    const sheet=(a,b,c,d,color,e=0)=>quad(m,point(...a),point(...b),point(...c),point(...d),color,e,point(0,0,-.24));
+    // Fold the two lips away from the longitudinal split. Carry the
+    // liner through the torn edges so oblique views cannot see space.
+    sheet([-length,-.10,-.115],[length,-.10,-.115],[length,.10,-.115],[-length,.10,-.115],black);
+    for(const sign of [-1,1]){
+      const x=sign*length;
+      sheet([x,-.08,-.12],[x,.08,-.12],[x,.08,.026],[x,-.08,.026],'#392924');
+      let prior;
+      for(let i=0;i<=n;i++){
+        const u=length*(i*2/n-1),peak=.015+random()**2*.055;
+        const v=sign*(.048+random()*.037),lip=sign*(.103+random()*.04);
+        const row=[[u,sign*.077,-.12],[u,v,peak],[u,lip,.014]];
+        if(prior){
+          sheet(prior[0],row[0],row[1],prior[1],shade('#442b26',.22+random()*.56));
+          sheet(prior[1],row[1],row[2],prior[2],shade('#56443c',.44+.95*random()));
+          if(random()<.55)tube(m,point(...prior[1]),point(...row[1]),.0022,.001,'#ff7123',5,.26+.46*random());
+        }
+        prior=row;
+      }
+    }
+    for(let j=0;j<=n;j+=3){
+      const u=length*(j*2/n-1);
+      tube(m,point(u,-.09,-.035),point(u+.018,.085,-.061),.009,.008,'#504741',6);
+    }
+    for(let k=0;k<4;k++){
+      let last;
+      for(let j=0;j<=n;j++){
+        const u=length*(j*2/n-1);
+        const q=point(u,.019*(k-1.5)+.015*Math.sin(u*17+2*k),-.018+.024*Math.sin(11*u+k));
+        if(last)tube(m,last,q,.003,.003,k%2?'#a45332':'#676064',6,k===1?.22:0);
+        last=q;
+      }
+    }
+    return m;
+  }
+  function damagedSundial(breaches){
+    let hull=cache.sundial??=sundial();
+    for(const {at,end,normal,slot} of breaches)hull=sundialBreach(hull,at,end,normal,slot);
+    return hull;
+  }
   function sundial(){
     const m=mesh(),random=grow(5543),ivory='#adaba1',iron='#454953',oxide='#a8532a',bronze='#ad7950',shadow='#191e26';
     m.canvasDepth=m.canvasAssembly=m.canvasLitHull=true;m.canvasTileScale=.042;
+    m.surfaceAtlas='art/sundial-armor.webp';m.uv=[];m.sundialHull=true;
     // Keep the two bows open. The step between the armoured decks
     // carries the service trunk, passenger lights and weather seals.
     const section=[[-3.23,.61,.47],[-2.85,.75,.60],[-2.38,.77,.63],[.56,.77,.60],[1.9,.55,.41],[3.5,.25,.22],[3.72,.17,.14]];
@@ -11345,7 +11449,19 @@
             const stripe=(i===3&&(row===2||row===9)||i===5&&row===3);
             const trench=j===1||j===7||j===8||j===0,grate=(j===5||j===9)&&((i===3&&row<2)||(i===4&&row===2));
             const base=trench?iron:j>8?'#646974':paint();
+            const plateStart=m.p.length;
             panel(a,b,c,d,.008,grate?shadow:base);
+            if(!grate&&!trench&&j<9){
+              // Each course of the actual hull gets its own access plates.
+              // Preserve the orientation of the hatches along the length.
+              const tile=(i*71+j*5+row*3+col*7+(side>0?11:0))%16;
+              const corners=[face(a,c,.008),face(b,c,.008),face(b,d,.008),face(a,d,.008)];
+              for(let k=plateStart;k<m.p.length;k+=3){
+                const at=corners.findIndex(v=>v[0]===m.p[k]&&v[1]===m.p[k+1]&&v[2]===m.p[k+2]);
+                m.uv[k/3*2]=(tile%4+(at===1||at===2?.992:.008))/4;
+                m.uv[k/3*2+1]=(Math.floor(tile/4)+(at>=2?.992:.008))/4;
+              }
+            }
             if(grate){
               for(let g=0;g<9;g++)panel(.05,.95,c+g*(d-c)/9,c+(g+.41)*(d-c)/9,.018,iron);
               for(const x of [.08,.92])panel(x-.02,x+.02,c,d,.022,steel);
@@ -15496,6 +15612,7 @@
     sternFittings:()=>cache.sternFittings??=sternFittings(),
     lockPetal:()=>cache.lockPetal??=buildLockPetal({mesh,quad,tri,tube}),
     generatorCovers:seed=>cache['generator covers '+seed]??=outerSphereGenerator(seed,true),
+    damagedSundial,
     splitPlate:slot=>cache['shear plate '+slot]??=splitPlate(slot),
     bellSleeve:()=>cache.bellSleeve??=bellSleeve(),
     quayLens:()=>cache.quayLens??=quayLens(),

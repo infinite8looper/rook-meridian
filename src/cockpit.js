@@ -1803,17 +1803,27 @@ let projectorSample=null,projectorCaptions=null;
 let sillStencil=null;
 function projectorOccluder(plate,layout){
  const {im,fit,width,height}=plate;
- if(plate.aft||layout!=='portrait')return im;
+ if(plate.aft||!layout)return im;
+ const portrait=layout==='portrait';
+ const controls=portrait?null:plate.controls??projectorControls(plate,layout);
+ if(!portrait&&!controls.length)return im;
  // Round only the cache key. Subpixel changes during a lean or bank should
  // not rebuild the aperture and edge masks every frame.
  const w=Math.round(width/4),h=Math.round(height/4);
- if(sillStencil?.im===im&&sillStencil.w===w&&sillStencil.h===h&&sillStencil.frame===fit.frame)
+ if(sillStencil?.im===im&&sillStencil.layout===layout&&sillStencil.w===w&&sillStencil.h===h&&sillStencil.frame===fit.frame)
   return sillStencil.canvas;
  const canvas=document.createElement('canvas');canvas.width=700;canvas.height=394;
  const g=canvas.getContext('2d');
- g.drawImage(im,0,0,700,394);g.scale(700,394);
- paintSillFrame(g,fit,width,height);
- sillStencil={im,frame:fit.frame,w,h,canvas};
+ g.drawImage(im,0,0,700,394);
+ if(portrait){
+  g.scale(700,394);paintSillFrame(g,fit,width,height);
+ }else{
+  // The inboard switch trays and target dials cover real sky. Include
+  // them in the return stencil, so the pilot can see through them too.
+  g.fillStyle='#fff';
+  for(const box of controls)g.fillRect(...box);
+ }
+ sillStencil={im,layout,frame:fit.frame,w,h,canvas};
  return canvas;
 }
 function projectorMask(frame,layout){
@@ -2134,14 +2144,6 @@ function drawCockpitProjector(w,h,frame,layout=false){
   fringe.drawImage(projectorIgnitionRaster.rim,0,0,width,height);
   fringe.restore();
   g.save();g.globalCompositeOperation='destination-over';g.drawImage(projectorFringe,0,0);g.restore();
- }
- // The auxiliary hardware projects above the painted sill and masks the
- // transparent windshield just as the original instrument bezels do.
- if(layout&&plate.fit.frame==='fighter'){
-  g.save();g.scale(width/w,height/h);g.translate(w/2,h/2);g.rotate(frame.roll);
-  g.translate(frame.left,frame.top);g.scale(frame.width/700,frame.height/394);
-  for(let i=0;i<fighterRotors.length;i++)g.clearRect(...fighterRotorBox(i,layout,plate.width,plate.height));
-  g.restore();
  }
  // The pilot sees the same transparent ink over glass, mullions, the
  // instrument bay and the rear plate. Mask only the supplemental returns.

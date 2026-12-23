@@ -1184,6 +1184,10 @@ function inInteractionRange(e,pos){
 function fieldRange(e){if(tractorSalvage(e))return tractorReach;return e.r+(e.kind==='planet'?140:e.kind==='station'?85:e.kind==='gate'||e.kind==='hole'||e.kind==='lane'?75:e.kind==='salvage'?115:105)}
 function navigate(e){
  if(!e||refuseVeilReturn(e))return;
+ // The map and the out-of-range interaction also ask to dock. Get a
+ // bay assignment before plotting the route, just as the Dock key does.
+ // Re-selecting the current autopilot contact still cancels the order.
+ if(flight.auto!==e.id&&(e.kind==='planet'||e.kind==='station')&&hasFixedBerth(e))return maneuver('dock',e);
  const hold=heldDockOrder();
  if(hold)delete hold.record[hold.key];
  navigateContact(e);
@@ -1572,9 +1576,15 @@ function nearestCombatTarget(contacts=sensedHostiles()){
  if((marked?.bellFoe&&!marked.gunboat&&longMeasureWatch())||
     (p?.mission?.passage?.phase==='fight'&&passageWatch()))
   return nearest(contacts.filter(isFlightVessel))||marked;
+ const s=p.mission?.expeditionState;
+ // Shear is handling the flagship. R picks up the fighters making a
+ // pass at us. N and the Orders panel still designate the command ship.
+ if(s?.phase==='fleet'&&s.fieldDeparture?.battle&&marked?.sundialScreen){
+  const attacker=nearest(contacts.filter(sundialInterceptor));
+  if(attacker&&dist(attacker.pos,flight.pos)<dist(marked.pos,flight.pos))return attacker;
+ }
  // Both blockade ships stay marked for identification. During the evacuation
  // the escort can actually draw the fighters off Downriver.
- const s=p.mission?.expeditionState;
  if(marked?.prisonBlockship&&s?.prisonEscape&&(s.phase==='blockade'||s.phase==='evacuate')){
   const pursuit=contacts.filter(nearbyPrisonFighter);
   if(pursuit.length){
@@ -1777,7 +1787,9 @@ function updateFlight(dt){
  }
  // Best path ends with Go To. Capture the same axis as Dock so a
  // pilot accepting clearance on arrival is already looking into the ring.
- const intercept=dock&&auto.lanternMine||(stationary||dock)&&auto.orbitalChart?.berthOrigin;
+ // Retain the long arrival for a pilot rounding the globe, but never
+ // send a local arrival back out to the distant orbital intercept.
+ const intercept=dock&&auto.lanternMine||(stationary||dock)&&auto.orbitalChart?.berthOrigin&&f.orbitalIntercept===auto.id;
  const gallery=port&&auto.cedarRetreat&&(stationary||dock);
  const approach=gallery?cedarApproach(auto,f,intended):intercept?berthInterceptCourse(auto,f,intended):null;
  // Aim one second ahead of the moving slot. The vector to that point
@@ -1923,6 +1935,10 @@ function updateFlight(dt){
    }
    if(entry){
     const {axis,up}=entry;
+    // A diagonal can reach clearance while the pilot is still
+    // banking. Let a ship that started inside the bore take an
+    // immediate clearance when traffic moves out of the way.
+    if(builtDock&&f.builtApproach.points.length>1)galleryReady=ringAttitudeReady(f.direction,axis,up);
     berthUp=inboundDeck(frame[2],axis,up);
     if(!entry.bypass&&d<145){
      const [yaw,pitch]=pilotAimError(frame,axis);
@@ -1935,7 +1951,7 @@ function updateFlight(dt){
      lift=clamp(V.dot(velocity,frame[1])/64,-1,1);
      if(!builtDock){
       const settled=d<4&&f.speed<7;
-      const moving=dock&&d<48&&inboundCapture(f,error,axis)&&inInteractionRange(auto,f.pos);
+      const moving=(dock||f.autoMode==='use')&&d<48&&inboundCapture(f,error,axis)&&inInteractionRange(auto,f.pos);
       galleryReady=(settled||moving)&&ringAttitudeReady(f.direction,axis,up);
      }
     }

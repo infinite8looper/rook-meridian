@@ -1,5 +1,5 @@
 // Start with an actual landing at Verdant Reach. Follow Windfall between
-// systems, count the trays at Receiving and fly home with the signed tag.
+// systems, collect the drum at Receiving and fly home with the signed tag.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
@@ -154,12 +154,11 @@ if(payroll){
  tick("doAction('dock:dispatch');doAction('courierdesk:call')");
  record('signedcopy');
  tick("doAction('dock:dispatch')");
- // Choose from the visible register. The second charge for the same
- // counterfoil reverses the duplicate without voiding the original.
- const desk=tick('ui.innerHTML'),code=tick('p.mission.courier.counterfoil');
- const times=[...desk.matchAll(/(02:\d\d) · (F-\d{4})/g)].filter(row=>row[2]===code).map(row=>row[1]).sort();
- assert.equal(times.length,2);
- assert.ok(tick("const pre=p.credits;doAction('courierdesk:cancel-"+times[1]+"');p.credits===pre+2650&&p.chairRun.payroll.time==='"+times[1]+"'"));
+ // Merrit finds the duplicate in the scanned counterfoil register.
+ const choices=[...tick('ui.innerHTML').matchAll(/data-action="courierdesk:cancel-(02:\d\d)"/g)];
+ assert.equal(choices.length,1);
+ const time=choices[0][1];
+ assert.ok(tick("const pre=p.credits;doAction('courierdesk:cancel-"+time+"');p.credits===pre+2650&&p.chairRun.payroll.time==='"+time+"'"));
  tick("doAction('dock:concourse')");
 }
 record('receiving');

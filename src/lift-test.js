@@ -19,7 +19,6 @@ const liftLines={
  },
  uli:{
   check:'The ship came in loaded and left loaded. She only ran the hook for one of those jobs. Which load am I signing for?',
-  wrong:'That one came off at Silver Landing. I need the count we took off here. She’s been waiting quite long enough. Try again.',
   pass:'That’s my mark on the bottom. She’s passed. They’ll pay her fare to either post. You’ve seen both yards. Where would you send a good pair of hands?',
   silver:'I’ll send her my old chalks. When you see her, ask her to leave a little space on the board for the quiet ones.',
   cedar:'I’d best clear her a locker. There’s one with a pair of boots still in it. I’ll take them home tonight.'
@@ -144,7 +143,7 @@ function liftNote(){
    'Pia accepted the '+port+' post. Meet her in the bar on your next landing there.';
  }
  if(s.passed)return 'Pia passed. Recommend a post to Uli at Cedar Anchor.';
- if(s.receipt)return 'Both receipts are here. Show Uli Sorn at the Cedar Anchor bar the load Pia put aboard at Silver Landing.';
+ if(s.receipt)return 'Both receipts are here. Ask Uli Sorn at the Cedar Anchor bar to sign for Pia’s load.';
  if(!s.arrival)return 'In Aster scan a loaded transport bound for Silver Landing within 2 km. Join formation through the gate. Stay until it unloads.';
  return s.arrival.carrier+' · Scan its new load within 2 km after it leaves Silver Landing. Join formation to Cedar Anchor and stay until it unloads. If you miss it, take another inbound receipt to Mo.';
 }
@@ -185,7 +184,7 @@ function liftDesk(){
 function liftSpeech(person){
  const s=p.liftBook;
  if(person===liftOperator&&quietCanTalk(person)&&s?.post)return [liftLines.pia[s.post]];
- if(person===spindleRoom.byId.get('uli')&&s?.receipt)return [liftLines.uli[s.post||(s.passed?'pass':s.wrong?'wrong':'check')]];
+ if(person===spindleRoom.byId.get('uli')&&s?.receipt)return [liftLines.uli[s.post||(s.passed?'pass':'check')]];
  if(person!==liftRoom.people[0])return [];
  if(!s)return [liftLines.mo.offer];
  if(s.post)return [liftLines.mo[s.post]];
@@ -208,8 +207,7 @@ function liftAside(person){
   }
  }else if(person===spindleRoom.byId.get('uli')&&!s.post){
   if(!s.passed){
-   prompt='Which tally is for the cargo Pia loaded at Silver Landing?';
-   for(const [i,b] of [s.arrival,s.receipt].entries())controls+=btn(DisplayNames.text(b.port)+' · '+b.lines.map(row=>row.received+' × '+DisplayNames.text(row.name)).join(', '),'sheet-'+i);
+   controls=button('Give Uli the Cedar Anchor receipt','lift:certify','act primary');
   }else{
    prompt='Pia will take Guild work in the bar at the post you recommend. This is a permanent choice.';
    controls=btn('Teach at Silver Landing','silver')+btn('Work the tugs at Cedar Anchor','cedar');
@@ -254,9 +252,8 @@ function liftAction(key){
    log('A lift of her own · '+liftNote());
   }else return;
  }else if(room===spindleRoom&&v.selected==='uli'&&s?.receipt){
-  if(!s.passed&&(key==='sheet-0'||key==='sheet-1')){
-   if(key==='sheet-0')s.wrong=true;
-   else {s.passed=true;delete s.wrong;log('A lift of her own · Uli stamped Pia’s licence.')}
+  if(!s.passed&&key==='certify'){
+   s.passed=true;delete s.wrong;log('A lift of her own · Uli stamped Pia’s licence.');
   }else if(s.passed&&(key==='silver'||key==='cedar')){
    s.post=key;
    s.after=p.regionalBarArrivals?.[key==='silver'?liftRoom.port:spindleRoom.port]||0;

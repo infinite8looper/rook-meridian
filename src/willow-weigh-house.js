@@ -192,9 +192,7 @@ function weighHouseBody(tab){
  }else if(!s.counted){
   const clue=alive?'Milo puts a dented cup on the scales.':'I remember it hitting the deck. The dent is still there.';
   body='<p>'+clue+'</p>'+speech+willowInterview(s,alive)+
-    '<p>Check both tickets. How many people actually sat on our bench?</p>'+willowEvidence(s)+
-    (s.tried?'<p role="status">'+(s.tried===5?'The ward counted people who came through its door. What did the galley count?':'One man needed two cups. We only count him once.')+'</p>':'')+
-    '<div class="actions">'+[5,6,7].map(n=>button(n+' passengers','weigh:'+n,'act')).join('')+'</div>';
+    willowEvidence(s)+button('Compare the tickets with Ista','weigh:check','act primary');
  }else{
   body=speech+'<p>'+(p.rellStatement?.signed?'Kade has the signed account from the gate. I can send the bare count on the same channel.':
      'The relief office accepts the count with a pilot’s signature. I can leave the names here.')+'</p>'+
@@ -236,22 +234,20 @@ function weighHouseAction(key){
  if(key==='listen'){willowPlay(...willowLines());return}
  const s=p.weighHouse;
  if(s?.sent)return;
- let play=true;
  if(!s&&key==='open'){p.weighHouse={};fileHavenCup()}
  else if(s&&!s.counted){
   const family=p.sunwardWitness==='saved'?'sister':'brother';
   if(['ward','cups',family,willowPermit()].includes(key)||key==='number'&&p.rellCopy&&s.reply==='held'){
    s.reply=key;s[key]=true;
-  }else if(['5','6','7'].includes(key)){
-   if(key==='6'){s.counted=true;delete s.tried;delete s.reply}
-   else{s.tried=Number(key);play=false}
+  }else if(key==='check'){
+   s.counted=true;delete s.tried;delete s.reply;
   }else return;
  }else if(s?.counted&&['desk','fare'].includes(key)){
   s.sent=key;
   log('Willow Reach · '+weighHouseNote());
  }else return;
  save();refreshStation();ui.querySelector('.weigh-house')?.scrollIntoView?.({block:'center'});
- if(play)willowPlay(...willowLines());
+ willowPlay(...willowLines());
 }
 
 // The private count stays in the market. The money belongs to the ward,
@@ -262,21 +258,17 @@ function willowChangeNote(s){
   'The sixth passenger came through Hearth. In his envelope I found a clean spoon wrapped in a napkin. “I put two chairs together and slept until they came round with the soup.”':
   'A rubbing of a brass token on the back of a Hearth arrival slip. “I got home.” Underneath, in the boy’s square hand, “I’ve started the next roll.”';
  if(s?.ticket)return 'One passage to Hearth. '+(s.ticket==='supper'?'I put the change on his meal card.':'The change went back to the boy.')+' Check for mail at the Hearth arrivals bar.';
- if(s?.roll)return 'Ista keeps this balance for the small stuff. Weigh the sealed roll at the Willow Reach bar. Paper weighs 5 g. Each token weighs 10 g.';
+ if(s?.roll)return 'Ista keeps this balance for the small stuff. Ask her to weigh the sealed roll at the Willow Reach bar.';
  return 'The boy from the ward left something at the Willow Reach bar. We promised to leave word under the third weight from the left.';
 }
 function willowCounter(s,alive){
- const rack=willowMasses.map((g,i)=>'<button type="button" data-action="brass:lift-'+i+'" aria-label="Lift weight '+(i+1)+', '+g+' grams">'+g+' g</button>').join('');
- const under=['An orange pip pressed flat.','The blue string runs on beneath the next weight.','',
-  'A scrap of old ticket. The string leads left.','A ring of clean wood where the brass has worn it smooth.'];
  const family=alive?'Milo keeps a mug here now. It has two handles, one for each of us.':
   'They put Milo’s cup back on the hook by the scales. Ista washes it with the others every night.';
- const find='<p>A loop of blue string pokes out of the rack. '+(alive?'Milo':'Ista')+' taps the counter three times. Where did we agree to leave word?</p>'+
-  '<div class="willow-weights" aria-label="Lift a weight">'+rack+'</div><p role="status">'+(under[s.lift]||'Lift one of the five weights.')+'</p>'+
-  '<details><summary>Remember the promise</summary>'+willowQuote(alive?'promise':'memory')+'</details>';
+ const find='<p>'+(alive?'Milo':'Ista')+' lifts the third weight. A loop of blue string slides out. There’s a roll of tokens on the end.</p>';
  const slip='<div class="willow-slip">For the man who got off before the steps. We pooled our ferry tokens. Please keep the seal on or they won’t take them.<br>— Bed 4, window side</div>';
  return '<article class="leftcard section weigh-house"><span class="eyebrow">Willow Reach · The weigh house</span><h2>Small change</h2>'+
-  (s.ticket?'<p>'+esc(willowChangeNote(s))+'</p>':s.roll?slip+button('Weigh the sealed roll','brass:open','act primary'):find)+
+  (s.ticket?'<p>'+esc(willowChangeNote(s))+'</p>':(s.roll?'':find)+slip+
+   button(s.countedRoll?'Choose how to spend the change':'Show Ista the roll','brass:open','act primary'))+
   '<p>'+family+'</p><details><summary>Ista’s arrangement</summary>'+willowQuote('desk')+willowListen()+'</details>'+button('Inspect the cup','weigh:inspect')+'</article>';
 }
 function atWillowPost(){
@@ -299,16 +291,10 @@ function willowScalePanel(){
  if(!s?.roll||s.sent!=='desk')return '';
  if(s.ticket)return '<p class="willow-slip">Early boat · Willow Reach to Hearth<br>One seat paid in full · '+(s.ticket==='supper'?'Hot supper':'Change returned')+'</p>';
  if(!weighHouseHere())return '<p>Return to the weigh house on Willow Reach to use the brass weights.</p>';
- const mass=willowMass(s.bits),level=mass===willowRollMass;
- const weights=willowMasses.map((g,i)=>'<button type="button" data-action="brass:mass-'+i+'" aria-pressed="'+!!(s.bits&1<<i)+'">'+g+' g</button>').join('');
- const result=level?'Level. How many tokens are inside?':mass<willowRollMass?'Roll heavier. Add weight.':'Brass heavier. Remove weight.';
- const answer=[12,13,14].map(n=>button(n+' tokens','brass:count-'+n,'smallBtn')).join('');
- const hint=s.guess===12?'Only subtract the wrapper once.':s.guess===14?'The paper adds weight. Take it off the total before dividing.':'';
  if(s.countedRoll)return '<div class="willow-slip">13 tokens · Passage costs 12<br>The early boat leaves at six. One token left.</div><p>The boy wrote “for the crossing” on the roll.</p><div class="actions">'+
   button('Buy supper aboard','brass:supper')+button('Return the change','brass:return')+'</div>';
- return '<p>Balance the sealed roll. Tap to place a weight opposite the roll or take it off.</p>'+
-  '<div class="willow-weights">'+weights+'</div><p aria-live="polite"><b>'+mass+' g</b> · '+result+'</p>'+
-  (level?'<p>Paper 5 g · Each token 10 g</p><div class="actions">'+answer+'</div><p role="status">'+hint+'</p>':'');
+ return '<p>Ista puts the sealed roll on the pan. “I can tell you what’s in here without breaking the seal.”</p>'+
+  button('Have Ista check the roll','brass:weigh','act primary');
 }
 function willowChangeAction(key){
  const s=p?.weighHouse,choice=JSON.stringify(['artifact',willowScaleId]);
@@ -321,13 +307,8 @@ function willowChangeAction(key){
    return;
   }
   if(!weighHouseHere()||s.ticket)return;
-  if(/^lift-[0-4]$/.test(key)&&!s.roll){
-   s.lift=Number(key.at(-1));
-   if(s.lift===2){s.roll=true;s.bits=0;delete s.lift}
-   save();refreshStation();setFocusAction(s.roll?'brass:open':'brass:'+key,true);
-   ui.querySelector('.weigh-house')?.scrollIntoView?.({block:'nearest'});return;
-  }
-  if(key!=='open'||!s.roll)return;
+  if(key!=='open')return;
+  if(!s.roll){s.roll=true;s.bits=0;delete s.lift}
   recordObservation('artifact',willowScaleId,'Ista’s balance','Willow Reach · Fish market');
   save();notebookGroup='artifact';notebookChoice=choice;openPage('notebook');
   const top=globalThis.matchMedia?.('(max-height:500px)').matches?'#modelbox':'.notebook-layout .product';
@@ -336,12 +317,10 @@ function willowChangeAction(key){
  if(!s.roll||s.ticket||!weighHouseHere()||mode!=='menu'||page!=='notebook'||notebookChoice!==choice||counter.view?.key!==willowScaleId)return;
  const level=willowMass(s.bits)===willowRollMass;
  let focus=key;
- if(!s.countedRoll&&/^mass-[0-4]$/.test(key)){
-  s.bits^=1<<Number(key.at(-1));delete s.guess;
- }else if(level&&!s.countedRoll&&/^count-1[234]$/.test(key)){
-  const n=Number(key.slice(6));
-  if(n===13){s.countedRoll=true;delete s.guess;focus='supper'}
-  else s.guess=n;
+ if(!s.countedRoll&&key==='weigh'){
+  // Ista sets 100, 25 and 10 grams on the working model. Discard any
+  // partial load on an older pilot without disturbing a paid ticket.
+  s.bits=0b01101;s.countedRoll=true;delete s.guess;focus='supper';
  }else if(level&&s.countedRoll&&['supper','return'].includes(key)){
   s.ticket=key;log('Willow Reach · '+willowChangeNote(s));
  }else return;
@@ -350,7 +329,7 @@ function willowChangeAction(key){
  if(panel){
   panel.innerHTML=willowScalePanel();
   setFocusAction('brass:'+focus,true);
-  if(level||willowMass(s.bits)===willowRollMass||!key.startsWith('mass-'))panel.scrollIntoView?.({block:'nearest'});
+  panel.scrollIntoView?.({block:'nearest'});
  }
  const note=$('#brass-note');if(note)note.textContent=willowChangeNote(s);
 }

@@ -9,7 +9,6 @@ const yardBellLines={
  start:'I’ve got a little music box with three empty pins. Can you bring me the three notes from the night shift?',
  out:'The clocks on the cradles keep running when the power goes off. Take the time off the clock.',
  ready:'Have a go. She always liked the part where the late crew answers.',
- wrong:'That got the baby upstairs going. Let’s try it in the order the crews went home.',
  right:'There. She used to hum that last one with her cheek against the pipe.',
  home:'I left the box on her pillow. This morning she was still holding it.',
  wire:'We put it on the house line. I came home to find every kid on the stairs, waiting for the last note.'
@@ -50,7 +49,7 @@ const yardBellRoom=(()=>{
 
 function yardBellStage(){
  const s=p.yardBells;
- return !s?'start':s.ending||(!s.samples.every(Boolean)?'out':s.tuned?'right':s.missed?'wrong':'ready');
+ return !s?'start':s.ending||(!s.samples.every(Boolean)?'out':s.tuned?'right':'ready');
 }
 function yardBellSpeech(person){
  if(person.id!=='arlen')return [];
@@ -91,7 +90,8 @@ function yardBellNote(){
  const missing=s.berths.filter((n,i)=>!s.samples[i]);
  return missing.length?'Silver Harbor Shipyard · Scan assembly '+(missing.length===1?'berth ':'berths ')+missing.join(', ')+
   ' in Frostline. Select objective (N), Go To (F2), then Scan (O). Stay within 380 m for three seconds. Return to Evan Arlen at the bar.':
-  'Take the recordings to Evan Arlen at the Silver Harbor Shipyard bar. Set the pins from earliest to latest by the clocks on the beams.';
+  s.tuned?'Tell Evan Arlen at the Silver Harbor Shipyard bar where to play the tune.':
+  'Bring the recordings to Evan Arlen at the Silver Harbor Shipyard bar. He can tune the box from the shift clocks.';
 }
 function yardBellLog(){
  return p.yardBells?'<article class="card"><h3>When the crews go home</h3><p>'+esc(yardBellNote())+'</p>'+yardBellSlips()+
@@ -191,18 +191,15 @@ function yardBellBox(){
  if(!s)return '<p>Launch and scan three assembly berths, then bring their recordings back to this table. You can take other work along the way.</p>'+
   button('Take the empty box','yardbell:start','act primary');
  if(stage==='out')return yardBellSlips()+'<p>'+esc(yardBellNote())+'</p>';
+ if(!s.tuned)return '<p>Arlen checks the three shift clocks against your recordings.</p>'+yardBellSlips()+
+  '<div class="actions">'+button('Have Arlen tune the box','yardbell:tune','act primary')+'</div>';
  const etched=s.pins.map(i=>s.berths[i]);
  const pins='<div class="bell-cylinder" role="img" aria-label="Pins in order, '+esc(etched.join(', ')||'none set')+'">'+
   [0,1,2].map(i=>'<b'+(i<etched.length?' class="set"':'')+'>'+(etched[i]??'·')+'</b>').join('')+'</div>';
  const play=button('Play the box','yardbell:play','act');
  if(s.ending)return pins+'<p>'+esc(yardBellNote())+'</p>'+play;
- if(s.tuned)return pins+'<p>Arlen has enough wire to run the tune into every flat on the landing. Or he can take the box home for his little girl.</p>'+
+ return pins+'<p>Arlen has enough wire to run the tune into every flat on the landing. Or he can take the box home for his little girl.</p>'+
   '<div class="actions">'+button('Leave it by her pillow','yardbell:home','act primary')+button('Connect the house line','yardbell:wire','act')+play+'</div>';
- return '<p>Set the pins in clock order, earliest first. Each pin plays its own beam. Test all three together.</p>'+
-  yardBellSlips()+pins+'<div class="actions">'+s.berths.map((n,i)=>s.pins.includes(i)?'':
-   button('Pin '+n,'yardbell:pin'+i,'act')).join('')+
-  (s.pins.length?button('Lift last pin','yardbell:lift','act'):'')+
-  (s.pins.length===3?button('Test the tune','yardbell:test','act primary'):'')+'</div>';
 }
 function yardBellAction(key){
  if(key==='copy'&&page==='log'&&p.yardBells?.tuned){
@@ -224,19 +221,13 @@ function yardBellAction(key){
   if(s.ending||!['home','wire'].includes(key))return;
   s.ending=key;s.arrival=p.regionalBarArrivals[p.port];log('When the crews go home · '+yardBellNote());
  }else{
-  if(!s.samples.every(Boolean))return;
-  if(/^pin[012]$/.test(key)){
-   const i=Number(key.slice(-1));if(s.pins.includes(i))return;
-   s.pins.push(i);sound('yard-bell',{notes:[yardBellKeys[i]]});
-  }else if(key==='lift'&&s.pins.length){s.pins.pop();s.missed=false}
-  else if(key==='test'&&s.pins.length===3){
-   s.tuned=s.pins.every((n,i)=>n===s.order[i]);s.missed=!s.tuned;
-   sound('yard-bell',{notes:s.pins.map(i=>yardBellKeys[i])});
-  }else return;
+  if(key!=='tune'||!s.samples.every(Boolean))return;
+  s.pins=s.order.slice();s.tuned=true;delete s.missed;
+  sound('yard-bell',{notes:s.pins.map(i=>yardBellKeys[i])});
  }
  save();stationPage('bar');
- if(key==='lift'||key.startsWith('pin')||key==='test'){
+ if(key==='tune'){
   ui.querySelector('.yard-bells .actions')?.scrollIntoView({block:'nearest',behavior:'instant'});
  }
- if(['start','test'].includes(key))AudioDeck.playConversation('Evan Arlen',[yardBellLines[yardBellStage()]]);
+ if(['start','tune'].includes(key))AudioDeck.playConversation('Evan Arlen',[yardBellLines[yardBellStage()]]);
 }

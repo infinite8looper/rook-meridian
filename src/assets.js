@@ -336,6 +336,7 @@ globalThis.SIRIUS_ART={
   "art/material-hull-surface.webp": "assets/art/material-hull-surface.webp",
   "art/built-gate-cladding.webp": "assets/art/built-gate-cladding.webp",
   "art/planetary-berth-panels.webp": "assets/art/planetary-berth-panels.webp",
+  "art/sundial-armor.webp": "assets/art/sundial-armor.webp",
   "art/material-hull.webp": "assets/art/material-hull.webp",
   "art/material-rock-surface.webp": "assets/art/material-rock-surface.webp",
   "art/material-lair-generator.webp": "assets/art/material-lair-generator.webp",

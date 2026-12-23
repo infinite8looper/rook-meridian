@@ -126,8 +126,10 @@ test('Windfall uses the booked hold, survives both gate tunnels and signs while 
  assert.ok(run(`for(let i=0;i<600&&wind();i++)updatePortDeparture(.05);
   !wind()&&p.chairRun.phase==='signed'&&ui.innerHTML.includes('chair:slip')`));
  assert.ok(run(`reload();const price=p.credits,units=p.chairRun.scan;
-  order('window');order('slip'+(units-12));p.credits===price&&p.chairRun.wrong&&!p.chairRun.matched`));
- assert.ok(run(`order('slip'+units);reload();ui.innerHTML.includes('chair:window')`));
+  order('window');order('slip'+(units-12));p.credits===price&&!p.chairRun.matched`));
+ assert.ok(run(`p.chairRun.wrong=true;reload();ui.innerHTML.split('chair:slip').length===2&&
+  ui.innerHTML.includes('chair:slip'+units)&&!ui.innerHTML.includes('Wrong drum')`));
+ assert.ok(run(`order('slip'+units);reload();!p.chairRun.wrong&&ui.innerHTML.includes('chair:window')`));
  assert.ok(run(`order('window');order('home');reload();p.credits===price+1000&&p.chairRun.choice==='window'&&!wind()`));
  assert.ok(run(`order('hand');p.chairRun.phase==='home'`));
  assert.ok(run(`arrive('Colorado');dockAt(origin());order('hand');ui.innerHTML.includes('stayed awake')`));
@@ -214,12 +216,15 @@ test('A paid courier case and a signed shipment survive the same crossing and se
   reload();courierDeskReady()&&p.chairRun.phase==='signed'&&!wind()`));
  assert.ok(run(`doAction('dock:dispatch');doAction('courierdesk:call');doAction('courierdesk:F-0');
   p.credits===cash&&!p.chairRun.payroll&&p.mission.courier.called`));
- assert.ok(run(`const charges=chairCharges(p.mission.courier),valid=charges.filter(row=>row.code===code);
-  const cancel=row=>doAction('courierdesk:cancel-'+row.time);
-  cancel(charges.find(row=>row.code!==code));ui.innerHTML.includes('Different counterfoil')&&p.credits===cash`));
- assert.ok(run(`cancel(valid[0]);reload();p.mission.courier.dispute.includes('first weighing')&&!p.chairRun.payroll`));
- assert.ok(run(`doAction('dock:dispatch');cancel(valid[1]);cancel(valid[1]);reload();
-  p.credits===cash+2650&&!p.mission&&courierLoad()===0&&p.chairRun.payroll.code===code`));
+ assert.ok(run(`const seal=p.mission.courier.seal;
+  const times=[0,1,2].filter(i=>i!==seal%3).map(i=>'02:'+(11+seal%30+i*4));
+  const cancel=time=>doAction('courierdesk:cancel-'+time);
+  cancel(times[0]);p.mission.courier.dispute='Keep the first weighing';reload();
+  p.credits===cash&&!p.chairRun.payroll`));
+ assert.ok(run(`doAction('dock:dispatch');ui.innerHTML.split('courierdesk:cancel-').length===2&&
+  ui.innerHTML.includes('courierdesk:cancel-'+times[1])&&!ui.innerHTML.includes('Keep the first weighing')`));
+ assert.ok(run(`cancel(times[1]);cancel(times[1]);reload();
+  p.credits===cash+2650&&!p.mission&&courierLoad()===0&&p.chairRun.payroll.code===code&&p.chairRun.payroll.time===times[1]`));
  assert.ok(run(`doAction('dock:concourse');order('slip'+p.chairRun.scan);order('home');reload();
   p.credits===cash+3650&&chairLetter(p.chairRun).includes(code)&&chairLetter(p.chairRun).includes('green stripe')`));
 });

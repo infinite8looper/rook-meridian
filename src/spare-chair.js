@@ -27,37 +27,29 @@ function chairPayNote(s){
  if(s.payroll.private)return ' Merrit gave each worker a sealed pay envelope. The only thing he put on the board was a note thanking the crew of '+s.payroll.tug+'.';
  return ' Merrit posted the correction for '+s.payroll.code+' by the clock. There’s a line of tea mugs on the sill, one for each worker who stayed to check Friday’s pay.';
 }
-// The register is a list of charges. Two belong to one physical load.
-// The first entry is legitimate even though it bears the disputed number.
-function chairCharges(s){
+// Merrit recognises the second weighing. Keep the original ledger times
+// even for an older pilot who had already disputed one of the charges.
+function chairDuplicate(s){
  const tug=p.fennClaim?.inquiry?.tug||(s.seal%2?'Sedge':'Marigold');
- const other='F-'+(1000+(s.seal*7+538)%9000);
- const start=11+s.seal%30;
- const charges=[s.counterfoil,s.counterfoil,s.counterfoil];
- charges[s.seal%3]=other;
- return charges.map((code,i)=>({code,tug,time:'02:'+String(start+i*4).padStart(2,'0')}));
+ const index=s.seal%3===2?1:2; // The unrelated load occupied row seal % 3.
+ return {code:s.counterfoil,tug,time:'02:'+(11+s.seal%30+index*4)};
 }
 function chairPayDesk(s){
- const charges=chairCharges(s),tug=charges[0].tug;
+ const {tug,time}=chairDuplicate(s);
  const heading='Merrit Fenn · '+num(p.mission.def.reward)+' cr';
  if(!s.called)return chairSlip(heading,'Voss signed for one 40 tonne load on '+tug+'. The payroll ledger lists three charges. Call Merrit to check the tug against the original.',
   button('Call Merrit Fenn','courierdesk:call','act primary'));
- const slips=charges.map(({code,time})=>button(time+' · '+code,'courierdesk:cancel-'+time,'act')).join('');
  return chairSlip(tug+' · '+s.counterfoil+' · 40 t',
-  (s.dispute||'Keep the first charge for this load.')+' Cancel the later entry with the same counterfoil.',slips)+
+  'Merrit found the second charge at '+time+'. The first weighing stays on file.',
+  button('Have Merrit cancel the duplicate','courierdesk:cancel-'+time,'act primary'))+
   '<p class="small">'+esc(heading)+' · '+esc(courierTalk.payroll[1])+'</p>';
 }
 function cancelChairCharge(s,action){
- const rows=chairCharges(s),chosen=rows.find(row=>action==='cancel-'+row.time);
- if(!chosen)return false;
- if(chosen.code!==s.counterfoil)s.dispute='Different counterfoil. That was a separate load.';
- else if(chosen===rows.find(row=>row.code===s.counterfoil))s.dispute='That was the first weighing. Keep it.';
- else{
-  p.chairRun.payroll={...chosen,seal:s.seal,private:p.fennClaim?.decision==='appeal'};
-  log('Friday’s pay · '+chosen.tug+' · Duplicate '+chosen.time+' cancelled · '+chosen.code);
-  return true;
- }
- save();stationPage('dispatch');return false;
+ const duplicate=chairDuplicate(s);
+ if(!s.counterfoil||action!=='cancel-'+duplicate.time)return false;
+ p.chairRun.payroll={...duplicate,seal:s.seal,private:p.fennClaim?.decision==='appeal'};
+ log('Friday’s pay · '+duplicate.tug+' · Duplicate '+duplicate.time+' cancelled · '+duplicate.code);
+ return true;
 }
 function chairSlip(title,body,actions=''){
  return '<article class="section leftcard quay-pair chair-slip"><header><span class="eyebrow">The spare chair · '+title+
@@ -93,9 +85,9 @@ function chairNote(){
  if(s.phase==='lost')return 'Windfall missed the run. Return to Miri’s desk at Verdant Reach for the next sailing.';
  if(s.phase==='signed'){
   if(p.mission?.def?.chairPayroll&&p.system==='New York'&&!p.port)
-   return step()?.courierReceipt?'Iven has unloaded. Bring the weighbill to Juniper Reach Dispatch. The slips for his drum are on the concourse.':
+   return step()?.courierReceipt?'Iven has unloaded. Bring the weighbill to Juniper Reach Dispatch. Collect his drum on the concourse.':
     'Iven has unloaded. Use the courier course to reach the outer freight relay. Scan within 520 m and bring the counterfoil back to Juniper Reach.';
-  return 'Iven has unloaded at Juniper Reach in Meridian. Open the freight slips on the concourse to claim the drum.';
+  return 'Iven has unloaded at Juniper Reach in Meridian. Claim the drum at Receiving on the concourse.';
  }
  if(s.phase==='home')return 'You earned '+num(s.paid)+' cr. Bring the signed tag back to Miri at Verdant Reach in Red Mesa. She wants to know where the chair ended up.';
  if(s.phase==='done')return chairLetter(s);
@@ -106,8 +98,8 @@ function chairNote(){
  const call=chairGateMessage(chairGateCall(carrier));
  if(call)return call;
  if(carrier?.backhaul&&carrier.formedUp&&!sensorVisible(carrier))return 'Windfall has the next clearance. Follow Iven through the Meridian gate and look for him at Juniper Reach.';
- if(chairDestination()&&chairShip())return 'Windfall is still inbound. Stay here at Receiving until the clerk posts the three slips.';
- if(p.system==='New York'&&chairShip())return 'Stay with Windfall until it docks. Ask for your own berth at Juniper Reach, then find the matching freight slip on the concourse.';
+ if(chairDestination()&&chairShip())return 'Windfall is still inbound. Stay here at Receiving until the clerk posts the slip.';
+ if(p.system==='New York'&&chairShip())return 'Stay with Windfall until it docks. Ask for your own berth at Juniper Reach, then claim the drum on the concourse.';
  if(chairTrace()==='New York')return 'Windfall took the Meridian gate. '+(p.system==='Colorado'?'Request docking at the gate to follow him. ':'')+'Meet Iven at Juniper Reach Station.';
  if(!chairShip()){
   const call=p.asterCalls?.find(c=>Number.isFinite(c.chairDeparture));
@@ -168,7 +160,7 @@ function chairDesk(receipt){
   if(p.mission)return '';
   if(!chairAvailable())return '';
   return chairSlip('Miri Oakes · Threshold Freight',
-   'We pack kitchen chairs in empty copper drums. One lost its tag. Fly with Iven to Juniper Reach and match his cargo to a slip. 800 cr, plus 200 for a scan.',
+   'We pack kitchen chairs in empty copper drums. One lost its tag. Fly with Iven to Juniper Reach and claim his drum. 800 cr, plus 200 for a scan.',
    button('Fly alongside Windfall','chair:book','act primary'));
  }
  if(chairPayrollJob())return chairSlip('Passage booked',chairNote()+' The night crew also needs a courier.',
@@ -181,15 +173,13 @@ function chairDesk(receipt){
  if(chairDestination()&&s.phase==='flight'){
   const status=chairArrivalStatus();
   if(status)return chairSlip('Windfall · Incoming freight',
-   'You can visit the market or the bar while Iven flies in. The slips will be here when his hold clears.',
+   'You can visit the market or the bar while Iven flies in. The clerk will set his drum aside when his hold clears.',
    '<output data-chair-arrival>'+esc(status)+'</output>');
  }
  if(chairDestination()&&s.phase==='signed'){
-  const count=s.received,items=[count-12,count,count+3];
-  const controls=items.map((_,i)=>items[(i+s.order)%3]).map(n=>button(Math.floor(n/12)+' trays · '+n%12+' loose','chair:slip'+n,'act')).join('');
   if(!s.matched)return chairSlip('Juniper Reach · Receiving',
-   (s.wrong?'Wrong drum. ':'')+(s.scan!=null?'Windfall scan · '+s.scan+' relay parts.':'Clerk’s count · '+s.received+' relay parts. Base pay only.')+
-   ' Count 12 per tray plus loose parts. Which slip matches?',controls);
+   'Windfall · '+s.received+' relay parts. '+(s.scan===s.received?'The clerk matched your scan. 200 cr bonus.':'The clerk counted the load. Base pay only.'),
+   button('Claim Iven’s drum','chair:slip'+s.received,'act primary'));
   return chairSlip('Iven Kett · On the back of the slip',
    'Alec Thane’s boy stands on a bucket to watch his dad land. Mine sits on the kitchen steps, saving me a place. Who gets the chair?',
    button('Leave it at the watch window','chair:window','act')+button('Send it home with Iven','chair:home','act'));
@@ -228,7 +218,7 @@ function chairFlightOrders(){
   return ['Meet Windfall outside Verdant Reach.','Pilot log → Fly to rendezvous'];
  }
  if(!p.mission&&!routeEnd&&s.phase==='signed'&&p.system==='New York')
-  return ['Iven has unloaded at Juniper Reach.','Pilot log → Chart · Dock to check the slips'];
+  return ['Iven has unloaded at Juniper Reach.','Pilot log → Chart · Dock to claim the drum'];
 }
 function chairAction(key){
  if(key==='plot'&&mode==='menu'&&page==='log'){
@@ -265,12 +255,12 @@ function chairAction(key){
   stationPage('dispatch');showCommissionBrief(jobs().findIndex(job=>job.chairPayroll));return;
  }
  if(key==='book'&&!p.mission&&chairAvailable()&&(!s||s.phase==='lost')&&!chairShip()){
-  const order=hash('Windfall/'+p.hullRegistry+'/'+(s?.count||0));
-  p.chairRun={phase:'booked',count:52+order%37,order:Math.floor(order/37)%3,payroll:s?.payroll};
+  const count=52+hash('Windfall/'+p.hullRegistry+'/'+(s?.count||0))%37;
+  p.chairRun={phase:'booked',count,payroll:s?.payroll};
   log('Miri Oakes · Booked alongside Windfall for Juniper Reach');
  }else if(chairDestination()&&s?.phase==='signed'){
-  if(!s.matched&&/^slip\d+$/.test(key)){
-   s.matched=Number(key.slice(4))===s.received;s.wrong=!s.matched;
+  if(!s.matched&&s.received&&key==='slip'+s.received){
+   s.matched=true;delete s.wrong;
   }else if(s.matched&&['window','home'].includes(key)){
    s.choice=key;s.phase='home';
    s.paid=s.scan===s.received?1000:800;

@@ -172,9 +172,9 @@ Use fresh folders and fly one lap at a time. The script preserves real autosaves
 
 ## Follow Shear flight to Verdant Gate
 
-* [The Sundial](http://127.0.0.1:9222/print234/review-starts.html?start=sundial) approaches the scientists. Look for the movement Quill spots behind the windows.
-* [Shear flight](http://127.0.0.1:9222/print234/review-starts.html?start=shear) joins on the frequency. [The torpedo run](http://127.0.0.1:9222/print234/review-starts.html?start=salvo) follows Shear Two’s round to the hull. Watch which plates tear open as the captain orders a damage report.
-* [Protect the transports](http://127.0.0.1:9222/print234/review-starts.html?start=sundial-fight) returns control at the start of the battle. Track and fire from the cockpit, then [follow the survey flight through the ice](http://127.0.0.1:9222/print234/review-starts.html?start=drift-jump).
+* [The Sundial](http://127.0.0.1:9222/print274/review-starts.html?start=sundial) approaches the scientists. Look for the movement Quill spots behind the windows.
+* [Shear flight](http://127.0.0.1:9222/print274/review-starts.html?start=shear) joins on the frequency. [The torpedo run](http://127.0.0.1:9222/print274/review-starts.html?start=salvo) follows Shear Two’s round to the hull. Watch [the strikes](http://127.0.0.1:9222/print274/review-starts.html?start=impact). At [the breach](http://127.0.0.1:9222/print274/review-starts.html?start=breach), compare the torn plate, two streams of escaping gas and emergency lights with [the lighting study](reference/sundial/breach.webp).
+* [Protect the transports](http://127.0.0.1:9222/print274/review-starts.html?start=sundial-fight) returns control at the start of the battle. Track and fire from the cockpit, then [follow the survey flight through the ice](http://127.0.0.1:9222/print234/review-starts.html?start=drift-jump).
 * [Verdant Gate approach](http://127.0.0.1:9222/print234/review-starts.html?start=verdant-approach) begins in the next system. Use Dock from Orders. [Behind the yellow line](http://127.0.0.1:9222/print234/review-starts.html?start=refuge) opens on the landing deck.
 
 ## Across Azure Coast
@@ -324,7 +324,7 @@ For a fresh private build, run `node scripts/play/review-night-ferry.mjs <site> 
 
 * [Meet Otto under the hangar roof](http://127.0.0.1:9222/print261/review-starts.html?start=arrivals). Let the landing conversation play. On [page one](http://127.0.0.1:9222/print261/review-starts.html?start=leaf), trace the glider or give Kade the page directly.
 * Compare [the night desk](http://127.0.0.1:9222/print261/review-starts.html?start=desk) with [the saved ticket](http://127.0.0.1:9222/print261/review-starts.html?start=ticket). [Release the sling](http://127.0.0.1:9222/print261/review-starts.html?start=hand) when Senet has the cell, then go to the lab from the concourse.
-* [Choose the evidence](http://127.0.0.1:9222/print261/review-starts.html?start=choose). At [the reader](http://127.0.0.1:9222/print261/review-starts.html?start=negative), turn the field print until its break faces the lamp. On [the recorder](http://127.0.0.1:9222/print261/review-starts.html?start=recorder), look for Ivers counting occupied beds. Try a wrong answer, ask for help and save before confirming. The instrument should still show what your companion found when you return.
+* Let [Rowan file the print](http://127.0.0.1:9222/print272/review-starts.html?start=print) or [Ivers identify the recording](http://127.0.0.1:9222/print272/review-starts.html?start=voice). Save before confirming. The instrument should still show what your companion found when you return.
 * [Sound the glyphs](http://127.0.0.1:9222/print261/review-starts.html?start=sound). Replay the notes under [the projection](http://127.0.0.1:9222/print261/review-starts.html?start=lit), then leave the Folio in the lab. Check Quill’s map with [the photograph](http://127.0.0.1:9222/print261/review-starts.html?start=map) or [the tape](http://127.0.0.1:9222/print261/review-starts.html?start=echo).
 
 The [six new paintings](reference/juniper-lab.json) are stills. The projection and evidence controls run in the game. Build the private menu with `node scripts/play/review-juniper-lab.mjs <site> <earned-pilots>`.

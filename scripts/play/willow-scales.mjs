@@ -71,10 +71,10 @@ export default async function willowScales(play){
     const permit=await read('willowPermit()');
     await line('weigh:'+permit,permit);
     if(permit==='held')await line('weigh:number','number');
-    await line('weigh:ward','ward');await act('weigh:5');
-    await line('weigh:cups','cups');await act('weigh:7');await play.shot('exchange');
-    assert.ok(await read("p.weighHouse.ward&&p.weighHouse.cups&&p.weighHouse.tried===7&&document.querySelector('.willow-roll').scrollWidth<=document.querySelector('.willow-roll').clientWidth+1"));
-    await line('weigh:6','counted');await play.shot('counted');await store('counted');
+    await line('weigh:ward','ward');
+    await line('weigh:cups','cups');await play.shot('exchange');
+    assert.ok(await read("p.weighHouse.ward&&p.weighHouse.cups&&!p.weighHouse.tried&&document.querySelector('.willow-roll').scrollWidth<=document.querySelector('.willow-roll').clientWidth+1"));
+    await line('weigh:check','counted');await play.shot('counted');await store('counted');
    }
    await line('weigh:fare','fare');await store('ticket');
   }

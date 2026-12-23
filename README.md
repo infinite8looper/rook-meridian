@@ -275,7 +275,7 @@ Leave one unit free in your hold. At the issuing port, accept a courier job from
 
 | Offer | What the recipient needs |
 | --- | --- |
-| Sealed manifest | Scan the freight relay. At the destination, call Merrit Fenn at Dispatch and file the counterfoil recorded on your waybill. The night shift’s pay depends on matching the two records. |
+| Sealed manifest | Scan the freight relay. At the destination, call Merrit Fenn at Dispatch and file the counterfoil recorded on your waybill. Merrit checks the records and releases the night shift’s pay. |
 | Priority courier | Join the relief tender in formation for four uninterrupted seconds to stamp Orla Pike’s roster. The sailing clock then runs through flight and docking. Tap **Sailing** to read the waybill. |
 | Diplomatic pouch | Hail the registry launches and compare their spoken replies with the cover sheet in **Ship → Cargo**. Approach the matching launch, transmit the seal, then deliver the deposition to Voss. Sending the seal to the wrong witness ends the contract. |
 
@@ -344,7 +344,9 @@ Repair supplies have hull-specific storage limits. Buy or sell them in the servi
 
 Switching tabs during a station conversation pauses the line. Returning resumes it at the same word. Rook and Kade use conversational reference performances for the Hearth bar and equipment bay. After a jump, the ship computer names the destination in a recording made for that system. The browser plays finished MP3s from GitHub Pages. Device speech is available in Options. The searchable cast page is rebuilt from the installed recordings on each deployment. [Listen to the cast](https://infinite8looper.github.io/rook-meridian/docs/voice-review.html) · [Voice production and individual retakes](docs/VOICE-PRODUCTION.md)
 
-Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Greenwater dealers also carry the class 3 **Parting Saw**. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
+On **Pilot** and **Cadet**, a full reactor can power at least five volleys from a fully fitted gun bank before recharge or other power draws. The sight tells you when a target is out of range or the guns are still aligning. In the battle at the Sundial, press **R** to pick up a closer fighter attacking you, **F2** to track and hold **J** to fire. Press **N** to return to the mission target.
+
+Equipment dealers sell three classes each of **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** beam weapons. Greenwater dealers also carry the class 3 **Parting Saw**. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
 In **The Hollow Choir**, start at the Hearth arrivals bar. Ask Kade about Lonner or about work, meet her at the equipment counter, and decide when to take the Waylark. You can leave either conversation and resume it later. The pilot log keeps the exchange, and Kade remembers your concern in Chapter 2. Launch to meet Ward and witness the Isar’s arrival. You can leave the station’s exterior camera feed with **Return to flight**. After the battle and recovery sweep, ride the marked trade lane to the depot. Select the Alder, Rowan, or Larch and press **F4** to take a formation slot. When the relay jams, protect the transports until the downstream ring comes back online. A second flight gives chase. Stay with the freight crews all the way to Foundry. On the landing pad you can collect your advance, ask second-watch engineer Iona why she held the tow switch, and refit for the rescue patrol.
 
