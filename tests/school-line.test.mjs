@@ -84,3 +84,22 @@ test('the school phone resumes a recording and waits at every choice and departu
  assert.equal(run('p.mission.step'),4);
  assert.equal(run('next();p.mission.step'),5);
 });
+
+test('launch orders come before optional passenger work after the carrier briefing',()=>{
+ const r=aboard();
+ r(`p.wardRecorder='Vigil';p.downriverBoats={escaped:[0,1,2],lost:[]};
+  p.mission.step=5;delete p.mission.evacLine;stationPage('concourse');`);
+ assert.ok(r(`ui.innerHTML.includes('nightList:start')&&ui.innerHTML.includes('Join Orrel within 320 m')&&
+  ui.innerHTML.indexOf('Clear the home gate')<ui.innerHTML.indexOf('nightList:start')`));
+});
+
+test('reviewing spare guns leaves a single-gun pilot in control of the refit',()=>{
+ const r=aboard();
+ r(`AudioDeck.unlock=()=>{};p.mission.step=5;delete p.mission.evacLine;p.ship=U.ships.findIndex(s=>s.mounts>=3);
+  p.gun=0;p.mounts=[0];p.gunOwned=[0];p.gunStock={0:3};const balance=p.credits;stationPage('concourse')`);
+ assert.ok(r("ui.innerHTML.includes('lockerReview')"));
+ r("doAction('lockerReview')");
+ assert.ok(r("lastPortTab==='outfit'&&ui.innerHTML.includes('fit:locker')&&p.mounts.length===1&&p.credits===balance"));
+ r("doAction('fit:locker');doAction('dock:concourse')");
+ assert.ok(r("p.mounts.length===3&&p.credits===balance&&!ui.innerHTML.includes('lockerReview')"));
+});

@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+// Use real destinations, fittings, helm, clearance and capture. Isolate
+// the approach from traffic so a legitimate queue can't skew the timings.
+function arrival(system,name){
+ const {run}=game();
+ run(`
+  Math.random=seeded('dock266');p.slot='free';arrive('${system}');
+  const port=world.find(e=>e.name==='${name}');
+  world=world.filter(e=>e===port||e.kind==='lane');
+  const impact=resolveHullImpact;let hits=0;
+  resolveHullImpact=(...a)=>{hits++;return impact(...a)};
+  function approach(from,fix,dt){
+   const heading=V.unit(V.sub(fix,from));
+   const yaw=Math.atan2(heading[0],heading[2]),pitch=Math.asin(heading[1]),roll=2.95;
+   Object.assign(flight,{pos:from,yaw,pitch,roll,direction:V.basis(yaw,pitch,roll),
+    speed:0,vel:[0,0,0],throttle:0});
+   maneuver('dock',port);
+   let length=0,wait=0,crawl=0;
+   for(let i=0;i<25/dt&&mode==='flight'&&!transit&&flight.auto!=null;i++){
+    const before=flight.pos.slice();
+    if(dist(before,fix)<48)wait+=dt;
+    updateFlight(dt);
+    if(flight.speed<10&&!transit)crawl+=dt;
+    length+=dist(before,flight.pos);
+   }
+   return {length,wait,crawl,hits};
+  }
+ `);
+ return run;
+}
+
+for(const [port,start,hz] of [
+ ['Newark Station',[0,0,2000],20],
+ ['Manhattan',[1600,300,300],30],
+ ['Battleship Platte',[1600,300,300],20]
+]){
+ test(port+' receives a banked ship in motion on its first approach',()=>{
+  const run=arrival('New York',port);
+  const flight=run(`
+   const b=berthFrame(port),from=mountToWorld(${JSON.stringify(start)},b.exit,b.basis,1);
+   approach(from,b.exit,1/${hz})`);
+  const summary=JSON.stringify(flight);
+  assert.ok(run("mode==='approach'&&flight.sequence.port===port&&inInteractionRange(port,flight.pos)"),summary);
+  assert.ok(run('ringAttitudeReady(flight.direction,V.mul(b.axis,-1),b.basis[1])'),summary);
+  assert.ok(flight.wait<=(start[0]===0?1/hz:.8)&&flight.crawl<.15,summary);
+  assert.ok(flight.length<Math.hypot(...start)&&!flight.hits,summary);
+ });
+}
+
+for(const side of [-1,1]){
+ test('Hamburg gate joins the near face from abeam without a detour or stop, sign '+side,()=>{
+  const run=arrival('Hamburg','New Berlin jump gate');
+  const flight=run(`
+   const side=${side},axes=V.basis(port.yaw,port.pitch,port.roll);
+   const from=builtGatePoint(port,[1600,300,side*300]);
+   const inner=builtGatePoint(port,builtGateFacePoint(builtGateDockPoint1,-side));
+   approach(from,port.pos,.05)`);
+  const summary=JSON.stringify(flight);
+  assert.ok(run('transit?.e===port&&transit.travelSign===-side&&insideBuiltGateDock(port,flight.pos)'),summary);
+  assert.ok(run('ringAttitudeReady(flight.direction,V.mul(axes[2],-side),axes[1])'),summary);
+  const viaFix=run('dist(from,inner)+dist(inner,flight.pos)');
+  assert.ok(flight.length<viaFix+15&&flight.crawl<.15&&!flight.hits,summary);
+ });
+}
+
+test('a gate casing blocking both diagonals gets a short outward clearance leg',()=>{
+ const run=arrival('Hamburg','New Berlin jump gate');
+ const flight=run(`
+  const from=builtGatePoint(port,[-375,20,-70]);
+  const result=approach(from,port.pos,.05);
+  result`);
+ const summary=JSON.stringify(flight);
+ assert.ok(run('transit?.e===port&&transit.travelSign===1'),summary);
+ assert.ok(flight.length<1050&&!flight.hits,summary);
+});
+
+test('a straight trade lane approach couples in motion at its first aligned clearance',()=>{
+ const run=arrival('Colorado','New York jump gate → Pueblo Station · 1');
+ const flight=run(`
+  const axis=V.unit(V.sub(getE(port.mate).pos,port.pos));
+  const from=V.sub(port.pos,V.mul(axis,2000));
+  approach(from,port.pos,.05)`);
+ const summary=JSON.stringify(flight);
+ assert.ok(run('transit?.e===port&&ringAttitudeReady(flight.direction,axis,laneFrameUp(port,axis))'),summary);
+ assert.ok(run('inInteractionRange(port,flight.pos)&&V.dot(flight.vel,axis)>40'),summary);
+ assert.ok(flight.length<1950&&!flight.hits&&!flight.crawl,summary);
+});
+
+test('a pilot approaching the back of a twin relay rounds the frame and boards facing the lane',()=>{
+ const run=arrival('Texas','New York jump gate → Houston · 1');
+ const flight=run(`
+  const exit=getE(port.mate),axis=V.unit(V.sub(exit.pos,port.pos)),mouth=texasLaneBore(port,axis);
+  const from=V.add(mouth,V.mul(axis,1200));
+  let backward=false;
+  const tick=updateFlight;
+  updateFlight=dt=>{
+   const depth=V.dot(V.sub(flight.pos,mouth),axis);
+   tick(dt);
+   const rel=V.sub(flight.pos,mouth);
+   if(depth>=0&&V.dot(rel,axis)<0&&V.len(V.cross(rel,axis))<210)backward=true;
+  };
+  approach(from,mouth,.05)`);
+ const summary=JSON.stringify(flight);
+ assert.ok(run('!backward&&transit?.e===port&&V.dot(transit.axis,axis)>.9999'),summary);
+ assert.ok(run('ringAttitudeReady(flight.direction,axis,laneFrameUp(port,axis))'),summary);
+ assert.ok(run('V.dot(V.sub(transit.from,mouth),axis)<0&&dist(transit.from,mouth)<=fieldRange(port)'),summary);
+ assert.equal(flight.hits,0);
+});

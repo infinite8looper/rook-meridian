@@ -60,6 +60,37 @@ test('a kill during the countdown cancels its five markers without preventing a 
  assert.ok(run("r().opened!=null&&!world.some(e=>e.spherePart==='cityField')"));
 });
 
+test('the automatic high arc reveals the streets and shield before assigning crystal targets, including on reload',()=>{
+ const run=enterCity();
+ run(`until(()=>r().bearing);
+  const city=innerObjective(expeditionState());
+  flight.auto=city.id;flight.autoMode='goto';cross();
+  const orbit=cityHoldingCourse(city),called=r().city;
+  until(()=>r().heard.includes('innerStreets'));reload();
+  until(()=>expeditionState().phase==='feeds');
+  const heard=r().heard.filter(key=>['innerStreets','innerGlass','innerBusy','innerFive'].includes(key));`);
+ assert.ok(run('orbit&&called&&r().clock-r().near>=60'));
+ assert.deepEqual(Array.from(run('heard')),['innerStreets','innerGlass','innerBusy','innerFive']);
+});
+
+test('a pilot who receives targets from outside the city does not get the first-sight calls after moving in',()=>{
+ const run=enterCity();
+ run(`until(()=>r().bearing);cross();flight.pos=innerInlet.slice();
+  until(()=>expeditionState().phase==='feeds');reload();
+  flight.pos=V.add(innerCity,[0,7000,0]);tick(.05);`);
+ assert.ok(run("!hasLine('innerStreets')&&!hasLine('innerGlass')"));
+});
+
+test('older perimeter saves drop the late exchange unless Kade already started it',()=>{
+ const run=enterCity();
+ run(`r().marked=true;r().city=true;
+  r().calls=['innerCover','innerStreets','innerGlass'];reload();
+  const late=r().calls.slice();
+  r().calls=['innerStreets','innerGlass'];reload();`);
+ assert.deepEqual(Array.from(run('late')),['innerCover']);
+ assert.deepEqual(Array.from(run('r().calls')),['innerStreets','innerGlass']);
+});
+
 test('attacking from outside the perimeter leaves the timer available on the first approach',()=>{
  const run=enterCity();
  run(`until(()=>r().bearing);fire(3);reload();cross();tick(60.05);`);

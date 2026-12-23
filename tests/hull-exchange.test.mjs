@@ -97,11 +97,11 @@ function juniperDealer(){
 test('a replacement Jackal Crown previews and fits compatible locker guns without trading any equipment',()=>{
  const run=juniperDealer();
  run(`const original=JSON.stringify(p),stock=refitItems();enter()`);
- assert.match(run('ui.innerHTML'),/Fitted from your locker.*2 × Violet Lance I.*Returned to locker · 4 × Violet Lance VII/);
+ assert.match(run('ui.innerHTML'),/Fitted from your locker.*3 × Violet Lance I.*Returned to locker · 4 × Violet Lance VII/);
  assert.ok(run("doAction('exchangecancel');JSON.stringify(p)===original"));
  run('enter();const proposed=JSON.stringify(hullExchangeQuote(to,{}).fit.forward);complete()');
  assert.ok(run('p.ship===to&&refitItems()===stock&&JSON.stringify(p.mounts)===proposed'));
- assert.ok(run('p.gun===p.mounts[0]&&p.mounts.length===6&&gunCopies(p.mounts,spare)===2&&!p.mounts.includes(lance)'));
+ assert.ok(run('p.gun===p.mounts[0]&&p.mounts.length===6&&gunCopies(p.mounts,spare)===3&&!p.mounts.includes(lance)'));
  assert.ok(run('forwardGunTrial().damage>6*forwardGunTrial([0],{}).damage'));
  assert.ok(run("startPilot('classic');refitItems()===stock&&JSON.stringify(p.mounts)===proposed"));
 });
@@ -124,7 +124,7 @@ test('an existing Jackal pilot can explicitly fill vacant sockets from owned spa
  assert.match(run('ui.innerHTML'),/From your locker.*Fill empty mounts · 0 cr/);
  run("doAction('fit:locker')");
  assert.ok(run('refitItems()===original&&p.mounts.length===6&&p.gun===0&&p.mounts[0]===0&&p.mounts[2]===spare'));
- assert.ok(run('gunCopies(p.mounts,spare)===2&&gunSocketWear(weaponMounts()[2])===1'));
+ assert.ok(run('gunCopies(p.mounts,spare)===3&&gunSocketWear(weaponMounts()[2])===1'));
  assert.doesNotMatch(run('ui.innerHTML'),/fit:locker/);
  assert.ok(run("const fitted=JSON.stringify(p.mounts);doAction('fit:locker');startPilot('classic');refitItems()===original&&JSON.stringify(p.mounts)===fitted"));
 });

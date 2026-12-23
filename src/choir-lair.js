@@ -282,8 +282,8 @@ function lairRoomBrief(room){
   return 'Oversee the handover of the cell to Senet at the runway.';
  }
  if(key==='choose')return 'Choose the field print or the ward tape to help Senet read the Folio.';
- if(key==='recorder')return 'Find the president counting occupied beds, then mark her voice. Ivers can help.';
- if(key==='negative')return 'Turn the print until its gap faces the brass lamp, then set it in the reader. Rowan can help.';
+ if(key==='recorder')return 'Let Ivers mark her voice to hear what was recorded beneath it.';
+ if(key==='negative')return 'Let Rowan file the print to reveal the return mark.';
  if(key==='sound')return 'Sound the glyphs to test the reading.';
  return 'Stay with Senet and Quill at the reader.';
 }

@@ -84,3 +84,9 @@ test('Drum indexes one sixth of a turn and lifts only the current clapper',()=>{
  r('cylinderRun++');
  assert.equal(r("cylinderHammer(m,118,2)"),0);
 });
+
+test('Uli can finish a partially tuned cylinder without six pin selections',()=>{
+ const r=workshop();
+ r("player('ask');player('pin2');player('finish')");
+ assert.ok(r("cylinderState().stage==='carry'&&cylinderState().pins===cylinderScore()"));
+});

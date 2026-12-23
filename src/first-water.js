@@ -87,7 +87,7 @@ function swimLead(){
  const s=p.swimSchool;
  if(!s||s.told||!breakfastPilot())return '';
  if(s.crossed)return 'Tell Ora Pell how the lesson went at Slate Anchor Station in Wayfarer.';
- if(s.floats)return 'At the Sable Anchor bar in Lens Reach, work the float line. Help a beginner reach the far rail by answering six signals.';
+ if(s.floats)return 'At the Sable Anchor bar in Lens Reach, let the instructor take the line or work the reel yourself.';
  if(s.class)return 'Sell Consumer Goods at Sable Anchor Station in Lens Reach. Hearth sells the floats. Go via Red Mesa.';
  if(s.water)return 'Find Tavi Sess at the Indigo Rest bar in Northwake.';
  return 'Sell Water at Indigo Rest Station in Northwake. From Wayfarer go via Meridian and Cinder Reach.';
@@ -159,9 +159,9 @@ function swimBody(tab){
   '<p class="small">Either way, bring Consumer Goods from Hearth for the floats. We sell diamonds here if you want a paying load home.</p>'+swimWarning('sable'),
   act('Hold an open lesson','open')+act('Book after hours · '+num(cost)+' cr','night',p.credits<cost));
  if(desk==='signed')return card((s.mail==='crew'&&!night?'<p>“'+swimLines.collection+'”</p>':'')+'<p>“'+(night?swimLines.private:swimLines.public)+'”</p>'+swimInstructions());
- if(desk==='finish')return card('<div class="tank-window" aria-hidden="true"></div>'+swimTrack(6)+'<p><b>One full length.</b> You lock the reel as the swimmer takes the far rail.</p>'+(night?'<p>The swimmer leaves her boots by the ladder and goes back for a second length. The toes are capped in the yellow enamel of Slate Anchor freight.</p>':
+ if(desk==='finish')return card('<div class="tank-window" aria-hidden="true"></div>'+swimTrack(6)+'<p><b>One full length.</b> '+(s.instructor?'The instructor locks':'You lock')+' the reel as the swimmer takes the far rail.</p>'+(night?'<p>The swimmer leaves her boots by the ladder and goes back for a second length. The toes are capped in the yellow enamel of Slate Anchor freight.</p>':
   '<p>The grandstand is on its feet. A grey-haired man in a borrowed cap waves to his grandchildren from the far end.</p>')+swimInstructions()+swimReturnOffers());
- return card(swimLine(s),[-1,0,1].map((move,i)=>button(['Reel in','Hold','Pay out'][i],'swim:'+s.stroke+'/'+move,'act swim-key',
+ return card(button('Let the instructor take the line','swim:instructor','act primary')+swimLine(s),[-1,0,1].map((move,i)=>button(['Reel in','Hold','Pay out'][i],'swim:'+s.stroke+'/'+move,'act swim-key',
   ['Reel in · one pull · take up slack','Hold · two pulls · keep the line steady','Pay out · three pulls · let out rope'][i])).join(''));
 }
 
@@ -209,6 +209,9 @@ function swimAction(key){
   if(p.credits<fee)return;
   p.credits-=fee;s.class=key;s.stroke=0;swimAddress('sable');
   log('First water · '+(fee?'Private lesson · '+num(fee)+' cr':'Public lesson')+' at Sable Anchor. Bring Consumer Goods.');
+ }else if(desk==='line'&&key==='instructor'){
+  s.stroke=swimSignals(s).length;s.crossed=true;s.instructor=true;delete s.retry;
+  log('First water · The instructor took the line. Tell Ora at Slate Anchor.');
  }else if(desk==='line'){
   const pulls=swimSignals(s);
   if(![-1,0,1].some(move=>key===s.stroke+'/'+move))return;

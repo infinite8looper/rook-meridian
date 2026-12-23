@@ -53,8 +53,8 @@ function showFolioEvidence(key,action){
  const ready=tape?i===1:turn===2;
  const act=(label,id,primary=false)=>button(label,'lair:'+id,primary?'act primary':'act');
  const paper=tape?folioWardSpool(i):fieldNegative(turn,action==='turn');
- const task=tape?'Find Ivers counting the occupied beds. Mark her voice to hear the two notes underneath.':
-  'Turn the print until the gap in the square faces the brass lamp below. Then set it in the reader.';
+ const task=tape?'Ivers knows where she counted the occupied beds. She can mark the recording while I listen for the two notes.':
+  'Rowan can set the print in the reader. The gap in the square goes against the brass lamp.';
  const tip=tape?'That’s Ellis on the service channel. Listen for the president’s voice.':'The lamp is still behind solid stone. Find the open side of the square.';
  let hint=task;
  if(tape&&ready){
@@ -64,9 +64,11 @@ function showFolioEvidence(key,action){
  }else if(ready&&m.readerGuided){
   hint='Rowan turned the photograph half a turn. The gap now faces the lamp. Set the print in the reader.';
  }
- const buttons=(!tape?act('Turn 90°','turn',!ready):'')+
-  (tape&&i==null?'':act(tape?'Mark this voice':'Set the print','file',ready))+
-  (ready?'':act(tape?'Ask Ivers to find it':'Ask Rowan to turn it','next'));
+ // The crew can handle the instrument in one action. Keep a partially
+ // inspected print or recording available to pilots returning to the lab.
+ const buttons=(ready?'':act(tape?'Let Ivers mark her voice':'Let Rowan file the print','crew',true))+
+  (!tape?act('Turn 90°','turn'): '')+
+  (tape&&i==null?'':act(tape?'Mark this voice':'Set the print','file',ready));
  AudioDeck.stopVoice();
  showPortDialogue('lair',{...juniperScene('lab',key),layout:'address-reading',title:tape?'The duty book':'The return mark',paper},
   ['Rook',action==='file'?tip:hint],buttons,null,'Rook’s notes');
@@ -79,6 +81,10 @@ function handleFolioEvidence(key,action){
  }
  if(!tape&&action==='turn'){
   m.readerTurn=((m.readerTurn??0)+1)%4;showFolioEvidence(key,'turn');return false;
+ }
+ if(action==='crew'){
+  if(tape)m.readerCue=1;else m.readerTurn=2;
+  m.readerGuided=true;action='file';
  }
  if(action!=='file'&&action!=='next')return false;
  const matched=tape?m.readerCue===1:m.readerTurn===2;

@@ -194,3 +194,14 @@ test('the transfer magazine is readable in Free Flight without a forged presiden
  assert.deepEqual(Array.from(run('[initial[0],start[0],mid[0],end[0]]')),[2,2,4,5]);
  assert.ok(run("JSON.stringify(initial)===JSON.stringify(start)&&JSON.stringify(mid[1])!==JSON.stringify(end[1])&&JSON.stringify(mid[2])!==JSON.stringify(end[2])"));
 });
+
+test('the crew can file either source straight from a restored partial reading',()=>{
+ for(const source of ['print','tape']){
+  const run=reader(source);
+  run("act(p.lairReading==='print'?'turn':'cue0');restore()");
+  assert.match(run('ui.innerHTML'),/data-action="lair:crew"/);
+  run("act('crew');restore()");
+  assert.ok(run("p.folioStudy.guided&&p.folioStudy.source===p.lairReading&&p.cellCustody==='Senet'"));
+  assert.equal(run("lairLine('lab')"),source==='print'?'corner':'answer');
+ }
+});

@@ -117,7 +117,7 @@ test('a late worker keeps the pilot’s active stencil and releases unused bitma
    terminate(){stopped++}
    postMessage(message){this.message=message}
   };
-  const layer={close(){closed++}},shell={edge:layer,core:layer,sight:layer,field:layer,metal:layer};
+  const layer={close(){closed++}},shell={edge:layer,core:layer,field:layer,metal:layer};
   const plot={},send=(index,glass)=>jobs[index].onmessage({data:{glass,shell,plot:index?null:plot}});
   const first=warmGlassStencils(im,fit,false,()=>true);
   if(jobs[0].message.deck!==flightDecks[fit.frame]||jobs[0].message.aft)return false;
@@ -130,7 +130,7 @@ test('a late worker keeps the pilot’s active stencil and releases unused bitma
   if(projectorMasks.get(rear)!=='active'||!jobs[1].message.aft||jobs[1].message.points)return false;
   const third=warmGlassStencils(im,fit,false,()=>false);
   send(2,3);await third;
-  return stopped===3&&closed===10&&windshieldMasks.get(im)===1;
+  return stopped===3&&closed===8&&windshieldMasks.get(im)===1;
  })()`));
 });
 

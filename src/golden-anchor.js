@@ -50,7 +50,7 @@ function goldenBrief(){
  if(key==='beacon')return (s?.ridge||p.mission.ridgeEcho?'The ridge light is a reflection. ':'The entrance is under the shelf. ')+'Track the light below the shelf to descend.';
  if(!s)return key==='away'?'Evacuate the excavation with Senet.':'Continue with Kade and Senet at the dig.';
  if(key==='dig'&&broughtBlueCopy())return 'Senet wants the field number. Hand Senet the blue copy or let Kade answer to keep it.';
- if(key==='panelCut')return s.rakingLight?'The light catches a second cut. Choose Trace the shallow correction.':'Lower the work light to see the shallow cut before tracing it.';
+ if(key==='panelCut')return s.rakingLight?'The light catches a second cut. Choose Trace the shallow correction.':'Ask Senet to read the cut or lower the work light to inspect it.';
  if(key==='rackCall')return 'Open the hatch for the panel rack. It fits on the service rails even with a full hold.';
  if(key==='rackRelease')return 'The panels are secure. Choose Launch with Senet to review the evacuation plan.';
  if(goldenStops[key])return goldenStops[key][0]+'.';
@@ -96,9 +96,9 @@ function showGoldenScene(reframe=false){
   (key==='beacon'?goldenReceiver(s):'')+
   (present?modelViewerControls(docketFace(false)[0]):tally?modelViewerControls('Nell’s count · six from the trench, two from the lamps'):inspection?modelViewerControls('Western trench · the third crescent'):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
   (key==='beacon'&&!s.ridge?shortcut('Check the ridge reflection','ridge'):'')+
-  (inspection?shortcut(s.rakingLight?'Raise the work light':'Lower the work light','light'):'')+
+  (inspection?button('Ask Senet to read the cut','expedition:read-cut','act primary')+shortcut(s.rakingLight?'Raise the work light':'Lower the work light','light'):'')+
   (present?shortcut('Hand Senet the blue copy','give-docket'):'')+
-  button(present?'Let Kade answer':key==='canyonGear'&&(s.travel||0)<895?'Skip landing':action[0],'expedition:'+action[1],'act primary','',inspection&&!s.rakingLight)+'</div></section>';
+  button(present?'Let Kade answer':key==='canyonGear'&&(s.travel||0)<895?'Skip landing':action[0],'expedition:'+action[1],inspection?'act':'act primary','',inspection&&!s.rakingLight)+'</div></section>';
  if(present||tally)frameDocket(tally);
  if(inspection){
   frameFieldObject(senetPanelEntry,.06,1.24);
@@ -121,6 +121,9 @@ function goldenAction(action){
    log('Golden Anchor · Six in the trench, two on the lamp run. Nell Ives answered from below the shelf.');
   }else s.lampMiss=true;
   showGoldenScene(true);return;
+ }
+ if(key==='panelCut'&&action==='read-cut'){
+  s.rakingLight=true;action='trace';
  }
  if(key==='panelCut'&&action==='light'){
   s.rakingLight=!s.rakingLight;if(counter.view)counter.view.raking=s.rakingLight;

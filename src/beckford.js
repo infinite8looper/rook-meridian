@@ -105,7 +105,8 @@ function wardConversation(connected){
   ({answer:'Match each crew to a room.',offer:'Take the first report.',go:'Room list sent to the tug.',
    stay:'Ada will board last.',repeat:'Request sent · Hang up.'})[call];
  const label=call==='offer'?'Pick up the call':ready?(w.patched===w.mask?'Call the mate':'Next patient'):call==='repeat'?'Hang up':'Continue';
- const keys=(!match?button(label,'beckford:advance','act primary'):'')+
+ const keys=(match?button('Let Ada assign the rooms','beckford:assign','act primary'):
+  button(label,'beckford:advance','act primary'))+
   button(call==='wrong'?'Hear the patient report':'Listen again','beckford:again','smallBtn')+
   (call==='repeat'?'':button('Back to the lab','beckford:hang','smallBtn'));
  const plugs=wardPatients.map((_,i)=>{
@@ -152,6 +153,12 @@ function wardAction(key){
   if(!m.wardOpen||!w)return;
   if(key==='hang'||(key==='advance'&&w.line==='repeat')){
    delete m.wardOpen;showBeckford();return;
+  }
+  if(key==='assign'&&!w.sent&&(w.line==='wrong'||w.line===wardPatients[w.selected])){
+   w.patched=w.mask;
+   // Use the normal dispatch below. Only the rescued boats are eligible.
+   w.line=wardRooms.find(room=>room.boat===w.selected).key;
+   key='advance';
   }
   if(key==='advance'){
    if(w.line==='answer')w.line='offer';

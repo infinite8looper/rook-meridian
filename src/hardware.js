@@ -317,6 +317,15 @@ function jettison(index,quantity=1){
 function gunPowerPercent(spec,hull){
  return hull&&spec.powerUsage!=null?100*spec.powerUsage/ShieldMarkets.reactor(hull):spec.energy;
 }
+// Fixed-percent guns don't scale down on larger plants. A bank of four
+// Violet Lance VIIs used to cost 111.2% just to discharge once. Regulate
+// their continuous demand so rapid beams and slower lances both benefit.
+// Guns rated in power units still draw their exact cost from the hull.
+function pilotGunPowerPercent(spec,hull){
+ const draw=gunPowerPercent(spec,hull),demand=draw*spec.rate;
+ if(spec.powerUsage!=null||demand<=3)return draw;
+ return (3+1.5*Math.log1p((demand-3)/1.5))/spec.rate;
+}
 function reactorRechargePercent(hull){
  const {capacity,recharge}=ShieldMarkets.powerPlant(hull);
  return 100*recharge/capacity;

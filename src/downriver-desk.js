@@ -127,7 +127,7 @@ function playRopeStrip(strip){
 }
 function nightListNext(){
  const s=p.downriverDesk;
- if(!s?.sent)return 'Match the three names to the boats before anyone calls home. Ward left three recordings.';
+ if(!s?.sent)return 'Let Ward check the passenger list or review the recordings yourself.';
  if(s.read===7){
   if(ropeRoomReady()&&!s.ropeRoom?.sent)return 'Choose a recording for Lew’s father at Hearth passenger enquiries.';
   if(linnetPlotReady()&&!s.dispatch)return 'Take both views of Linnet’s last course to the search desk at Hearth.';
@@ -180,6 +180,7 @@ function nightListDesk(){
  }else{
   html+='<p>Open each recording. Assign one person to each boat in launch order. Check the list before it goes to Hearth.</p>'+
    '<ol class="night-boats">'+returns.map(({name,status})=>'<li>'+name+'<small>'+({clear:'Through',missing:'Missing',lost:'Boat lost',unknown:'No record'})[status]+'</small></li>').join('')+'</ol>';
+  html+=button('Let Ward check and send the list','nightList:verify','act primary');
   for(const [i,person] of nightListCrew.entries()){
    const heard=s.heard&(1<<i);
    html+='<section id="night-hear'+i+'"><div class="night-row"><h3>'+person.name+' <small>'+person.job+'</small></h3>'+
@@ -189,7 +190,7 @@ function nightListDesk(){
    html+='</section>';
   }
   const ready=s.heard===7&&!s.seats.includes(null);
-  html+='<footer>'+button('Check and send','nightList:send','act primary','',!ready)+
+  html+='<footer>'+button('Check and send','nightList:send','act','',!ready)+
    '<span role="status">'+(s.missed?'Nothing sent. '+nightListLines.again:s.seats.filter(n=>n!==null).length+' of 3 assigned')+'</span></footer>';
  }
  return html+'</article>';
@@ -214,7 +215,12 @@ function nightListAction(key){
    strip=ropeRoomStrip(key);
   }
  }
- else if(s.sent&&nightListHome()&&linnetPlotReady()&&!s.dispatch&&/^(plan|profile|echo[0-3])$/.test(key)){
+ else if(s.sent&&nightListHome()&&linnetPlotReady()&&!s.dispatch&&/^(plan|profile|plot|echo[0-3])$/.test(key)){
+  if(key==='plot'){
+   const index=linnetEchoes().findIndex(e=>!e.side&&!e.rise);
+   if(index<0)return;
+   key='echo'+index;s.views=3;
+  }
   if(key==='plan'||key==='profile'){
    s.view=key;s.views=(s.views||0)|(key==='plan'?1:2);
   }else{
@@ -242,7 +248,11 @@ function nightListAction(key){
   if(!(s.heard&(1<<i)))return;
   // Moving a plug frees the old socket. Never silently assign the displaced name.
   s.seats=s.seats.map((seat,k)=>k===i?j:seat===j?null:seat);s.missed=false;
- }else if(key==='send'&&s.heard===7&&s.seats.every(Number.isInteger)){
+ }else if(key==='verify'||key==='send'&&s.heard===7&&s.seats.every(Number.isInteger)){
+  if(key==='verify'){
+   s.seats=nightListCrew.map(person=>person.boat);
+   key='send';
+  }
   s.missed=!nightListCrew.every((person,i)=>s.seats[i]===person.boat);
   if(!s.missed){s.sent=true;log('Downriver · Sent the corrected night list to Hearth.')}
   line=nightListMessage(s,downriverReturns());
@@ -302,7 +312,8 @@ function linnetBoard(s){
   keys+=button(letter,'nightList:echo'+i,'smallBtn','Echo '+letter+' · '+(off?'off course':'on course')+' in this view',seen!==3);
  }
  return '<section class="linnet-board"><h3>The last bearing</h3><p>Linnet lost her receiver in the ice. Four echoes came back after her last fix. Find the one still on her gold course in <b>both</b> views. Send that echo to the search crew.</p>'+
-  '<div class="actions">'+button((seen&1?'✓ ':'')+'From above','nightList:plan','smallBtn'+(!profile?' active':''))+
+  '<div class="actions">'+button('Have the crew plot the intercept','nightList:plot','act primary')+
+  button((seen&1?'✓ ':'')+'From above','nightList:plan','smallBtn'+(!profile?' active':''))+
   button((seen&2?'✓ ':'')+'From the side','nightList:profile','smallBtn'+(profile?' active':''))+'</div>'+
   svg+'</svg><div class="night-echoes">'+keys+'</div><small role="status">'+
   (s.redo?'Held at the desk. Check the view from '+(s.redo==='plan'?'above.':'the side.'):

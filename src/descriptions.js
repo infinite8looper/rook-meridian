@@ -148,7 +148,7 @@ globalThis.Codex = (() => {
         text('Tracking',typeName[r.kind]||r.kind),text('Launch lock range',secondaryLockRange(r).toLocaleString('en-US')+' m'),
         text('Projectile speed',secondarySpeed(r)+' m/s'),text('Price per round',r.ammoPrice+' cr')];
     }
-    const draw=gunPowerPercent(r,hull);
+    const draw=pilotGunPowerPercent(r,hull);
     return [reading('Hull per hit',r.damage,130),reading('Shield per hit',r.shieldDamage,190),text('Fire rate',`${+r.rate.toFixed(2)} shots/s`),...(r.turret&&r.turnRate?[text('Traverse',Math.round(r.turnRate*180/Math.PI)+'°/s')]:[]),text('Reactor draw',`${+draw.toFixed(2)}% / shot`),text('Range',`${+r.range.toFixed(1)} m`),text('Projectile speed',`${+r.projectileSpeed.toFixed(1)} m/s`),text('Hull output',`${+(r.damage*r.rate).toFixed(1)} / s`),text('Draw at full fire',`${+(draw*r.rate).toFixed(1)}% / s`)];
   }
   return Object.freeze({describe,metrics});

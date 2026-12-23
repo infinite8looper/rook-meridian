@@ -149,3 +149,13 @@ for(const [port,cost,margin] of [['cedar',525,825],['silver',345,1005]]){
   assert.ok(cold("!p.mission&&p.log.filter(l=>l.includes('motor shop')).length===1"));
  });
 }
+
+test('the instructor can finish a lesson after a missed signal without changing freight or pay',()=>{
+ const r=setup();
+ r(`p.swimSchool={water:true,class:'night',floats:true,stroke:2,retry:true};land('sable');
+ const before=JSON.stringify([p.credits,p.cargo]);`);
+ assert.match(r("swimBody('bar')"),/swim:instructor/);
+ r("choose('instructor');choose('instructor')");
+ assert.ok(r("p.swimSchool.crossed&&p.swimSchool.stroke===6&&desk()==='finish'&&before===JSON.stringify([p.credits,p.cargo])"));
+ assert.equal(r("p.log.filter(s=>s.includes('instructor took the line')).length"),1);
+});

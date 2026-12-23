@@ -415,7 +415,10 @@ function stationPage(tab,receipt){
   body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:arch','act primary')+'</article>'+body;
  }
  if(['concourse','bar'].includes(tab)){
-  if(tab==='concourse'&&!watch)body=nightListInvitation()+greyfinMail()+body;
+  if(tab==='concourse'&&!watch){
+   const mail=nightListInvitation()+greyfinMail();
+   body=p.mission?body+mail:mail+body;
+  }
   if(atGreyfinDesk())body=greyfinDesk()+body;
   else if(receipt==='greyfin'&&p.port==='Manhattan'&&greyfinMemory())body=greyfinReceipt(tab)+body;
  }
@@ -449,6 +452,18 @@ function stationPage(tab,receipt){
   body='<article class="leftcard section wager-entry"><span class="eyebrow">Flight orders · Greyhaven</span>'+
    '<h2>Launch with Kade</h2><p>Escort Quill and Senet across the border. Join Kade’s formation above Greyhaven.</p>'+
    button('Check supplies','service','act')+button('Launch with Kade','launch','act primary')+'</article>'+body;
+ }
+ // A return to port can reopen mid-sortie. Put the live launch order
+ // before every optional message, even in a short landscape viewport.
+ if(tab==='concourse'&&step()?.evac&&p.system===p.mission.system){
+  const launchOrder=evacuationLaunchOrder();
+  if(launchOrder){
+   const [name,order]=launchOrder,bank=p.mounts||[p.gun];
+   const spares=bank.filter(Number.isInteger).length<=1&&lockerGuns(ship(),bank).length;
+   body='<div class="dockgrid cobalt-desk"><article class="card"><span class="eyebrow">Flight orders</span>'+
+    '<h2>'+name+'</h2><p>'+order+'</p>'+button('Launch','launch','act primary')+
+    (spares?' '+button('Review spare guns','lockerReview','smallBtn'):'')+'</article></div>'+body;
+  }
  }
  if(tab==='nightList')body=nightListDesk();
  const canteen=tab==='bar'&&riftRoomAt(p.system,p.port);
@@ -1465,6 +1480,9 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='allrepairs'){if(settleRepairs('all',k))refreshStation();return}
  if(a==='replaceused'){replaceArrivalReserves(k);return}
  if(a==='onesupply'){buySingleRepairSupply(k);return}
+ if(a==='lockerReview'&&mode==='station'&&p.port&&lastPortTab==='concourse'){
+  counter.stock='hold';counter.qty=1;counter.selected.gun=p.gun;armTab='guns';stationPage('outfit');return;
+ }
  if(a==='tier'){gunTier=+k;stationPage('outfit');setFocusAction(action);return}if(a==='armtab'){counter.stock='dealer';armTab=k;stationPage('outfit');setFocusAction(action);return}if(a==='sellsupply'){sellRepairSupply(k);return}if(['supply','upgrade'].includes(a)){equipAction(a,k);return}
  if(a==='fenn'){fennClaimAction(k);return}
  if(a==='readnews'||a==='clipnews'){portNewsAction(a,k);return}
