@@ -2,6 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from './helpers/legacy-game.mjs';
 
+test('thin cockpit ribs reflect returns and neither caption pass inherits the metal stencil',()=>{
+ const run=game();
+ run(`
+  const copies=[],inkStack=[];
+  const g={
+   globalCompositeOperation:'destination-in',globalAlpha:.1,
+   save(){inkStack.push([this.globalCompositeOperation,this.globalAlpha])},
+   restore(){[this.globalCompositeOperation,this.globalAlpha]=inkStack.pop()},
+   drawImage(layer,x,y,w,h){copies.push([layer,this.globalCompositeOperation,this.globalAlpha,w,h])}
+  };
+  for(const aft of [false,true]){
+   finishProjectorInk(g,{aft,hudLayer:'lock'},1440,810,'contacts');
+   finishProjectorInk(g,{aft},844,390,null);
+  }
+ `);
+ assert.ok(run('projectorHullGain(0)===0&&projectorHullGain(101)===255&&projectorHullGain(255)===255'));
+ assert.ok(run("copies.map(c=>c[0]).join()==='contacts,lock,lock,contacts,lock,lock'"));
+ assert.ok(run("copies.every(([,op,a,w,h])=>op==='source-over'&&a>.1&&w===1440&&h===810)"));
+ assert.ok(run("!inkStack.length&&g.globalCompositeOperation==='destination-in'&&g.globalAlpha===.1"));
+});
+
 test('the emergency gyro keeps a lock in front of opaque structure in both seats',()=>{
  const run=game();
  run(`

@@ -177,11 +177,11 @@ function displayMetrics(type,o){let rows=measures(type,o),compare=type==='ship'?
 // A full capacitor can hide a mismatch for the first volley. Use the same
 // socket priority and charge checks as firePrimary, without touching the pilot.
 function forwardGunTrial(bank,standby){
- const hull=ship(),recharge=pilotReactorRate()/60;
+ const hull=ship(),recharge=pilotReactorRate();
  const guns=armedForwardGuns(bank,standby).map(g=>({g,draw:pilotGunPowerPercent(g,hull),ready:0}));
  let energy=100,damage=0,limited=false,time=0;
  for(let tick=0;tick<1200;tick++){
-  time+=1/60;energy=Math.min(100,energy+recharge);
+  time+=1/60;energy=Math.min(100,energy+(recharge+pilotAuxiliaryPower(energy))/60);
   for(const mount of guns){
    if(mount.ready>time)continue;
    if(mount.draw>energy){limited=true;continue}
@@ -203,7 +203,9 @@ function forwardGunComparison(index){
   (current.limited?' · Power limited':'')+'</summary>'+
   '<table><thead><tr><th>Forward guns</th><th>Damage</th><th>Range</th><th>Power</th></tr></thead><tbody>'+rows+'</tbody></table>'+
   '<p>Full charge, shields at full strength, trigger held, all shots hit bare hull at 60 fps. Range is the shortest active gun’s reach. Refitting arms every gun. Turrets are excluded.</p>'+
-  '<p>Reactor restores '+pilotReactorRate().toFixed(1)+'% per second. When power runs low, earlier mounts get first draw.</p></details>';
+  '<p>Reactor restores '+pilotReactorRate().toFixed(1)+'% per second.'+
+  (pilotAuxiliaryPower(0)?' Auxiliary power raises this to '+(pilotReactorRate()+pilotAuxiliaryPower(0)).toFixed(1)+'% near empty.':'')+
+  ' When power runs low, earlier mounts get first draw.</p></details>';
 }
 function refitBank(index,slot=0){let bank=(p.mounts||[p.gun]).slice(),stocks=inventoryCounts(),g=U.guns[index];if(!g||g.turret||g.tier>ship().weaponClass||!stocks[index]||slot<0||slot>bank.length||slot>=ship().mounts)return false;
  const used=gunCopies(bank,index),old=bank[slot];

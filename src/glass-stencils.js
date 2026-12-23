@@ -32,18 +32,17 @@ function projectorMetalResponse(plate,displays,out){
   out[i+3]=Math.round(35*bright+162*lip);
  }
 }
+function projectorHullGain(alpha){return clamp((alpha-48)*5,0,255)}
 function buildProjectorMask(im,deck,aft,make){
  const mask=make();mask.width=700;mask.height=394;
  const g=mask.getContext('2d',{willReadFrequently:true});
  g.drawImage(im,0,0,700,394);
- // Keep a narrow unlit gasket around each aperture when the low-resolution
- // phosphor image is magnified to the full windshield.
- g.globalCompositeOperation='destination-in';
- for(const [x,y] of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(im,x,y,700,394);
- // Instruments and their bezels also obscure the world, including where an
- // aperture in the art accepts a live DOM display. The shell passes in front.
+ // A strut can be thinner than a phosphor cell. Eroding the canopy
+ // before sampling it used to remove narrow ribs and leave a dark strip
+ // along every sill. Match the windshield's opaque threshold and retain
+ // a soft transition on the glass side of the physical edge.
  const plate=g.getImageData(0,0,mask.width,mask.height);
- for(let i=3;i<plate.data.length;i+=4)plate.data[i]=clamp((plate.data[i]-175)*4,0,255);
+ for(let i=3;i<plate.data.length;i+=4)plate.data[i]=projectorHullGain(plate.data[i]);
  g.globalCompositeOperation='source-over';g.fillStyle='white';
  const traceDisplays=ctx=>{
   ctx.beginPath();

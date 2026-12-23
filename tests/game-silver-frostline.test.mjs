@@ -705,10 +705,16 @@ test('the Amber Rest sortie deploys on Otto’s approach, releases reserves afte
  run("kill('assault1');tick()");assert.equal(run("expeditionHostiles().length"),8);
  run("kill('press0');kill('press1');tick();save();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);enterFlight();resumeExpeditionLane();s=expeditionState();r=s.amberDefense;base=laneRoutePort('Bruchsal Base');tick()");
  assert.equal(run("expeditionHostiles().length===8&&expeditionShips().filter(q=>q.amberWing==='press').length===3&&[...r.heard,...r.calls].includes('pressTwoLost')"),true);
- run("for(const e of expeditionHostiles().slice(0,7))kill(e.expeditionRole);tick()");
+ run("for(const e of expeditionHostiles().slice(0,5))kill(e.expeditionRole);tick()");
  assert.equal(run("kesselBerth()===null&&[...r.calls,...r.heard].includes('pressSeven')"),true);
+ run("for(const e of expeditionHostiles().slice(0,2))kill(e.expeditionRole);tick()");
+ assert.ok(run("kesselBerth()===null&&!r.calls.includes('pressSeven')"));
  run("kill(expeditionHostiles()[0].expeditionRole);tick()");
  assert.equal(run("kesselBerth()===base&&r.calls.includes('welcome')"),true);
+ assert.ok(run("r.calls.every(key=>key==='pressDock'||key==='welcome')"));
+ // Continue an old save with a superseded count still queued.
+ run("radio=null;r.calls.unshift('pressSeven');r.orderRecording={key:'pressSeven',remaining:4};tick()");
+ assert.ok(run("!r.orderRecording&&radio.flightOrder==='pressDock'&&!r.calls.includes('pressSeven')"));
  run("let local=expeditionShip('press2');local.pos=berthFrame(base).exit;moveKesselShip(local,.05);for(let i=0;i<1200&&!local.docked;i++)moveKesselShip(local,.05);");
  assert.equal(run("local.docked&&r.landed.includes('press2')"),true);
 });
