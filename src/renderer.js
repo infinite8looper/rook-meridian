@@ -2575,6 +2575,36 @@ class SpaceRenderer{
      rough=mix(.64-.24*salt,.27,bare);
      n2=normalize(n2+orient*vec3(scores-.5,salt-.5,0.)*.12);
     }
+    if(surveySurface==4.&&mode==0&&em==0.){
+     // Mainspring's rivet lines follow the skin, not a screen-space
+     // projection. Unroll the fuselage and the two motor cowlings;
+     // the wing panels use the same swept layout as the actual mesh.
+     float span=abs(loc.x);
+     bool fin=span<.04&&loc.y>.32&&loc.z<-.48;
+     bool wing=span>.63;
+     bool pod=span>.23&&loc.z<.26;
+     float x=span-(pod?.404:0.);
+     float az=atan(loc.y-(pod?.05:.066),x);
+     float u=clamp((span-.36)/1.365,0.,1.);
+     float v=(loc.z+1.03+.178*u)/(1.763-1.392*u);
+     vec2 uv=fin?vec2(loc.z*3.7+loc.y,loc.y*7.2):
+       wing?vec2(5.*u,3.*v):vec2((loc.z-1.435)*(pod?4.1:3.15),az*3.81972);
+     vec2 panel=floor(uv);
+     float grade=fract(sin(dot(panel,vec2(19.26,67.31)))*1873.41);
+     vec2 d=abs(fract(uv+.5)-.5);
+     float seam=min(d.x,d.y);
+     float near=1.-smoothstep(23.,72.,length(fromEye));
+     float joint=1.-smoothstep(.004,.037,seam);
+     float folded=exp(-abs(seam-.053)*64.);
+     float rivet=1.-smoothstep(.018,.047,length(d-vec2(.084,.115)));
+     float fleck=caseGrain(uv*6.3);
+     float scratches=caseGrain(uv*vec2(9.,47.)+.15*fleck);
+     float etch=near*(.40*joint+.61*rivet);
+     albedo*=max(.04,.88+near*(.46*(grade-.5)+.22*(fleck-.5)+.085*(scratches-.5))-etch);
+     albedo+=near*vec3(.18,.13,.065)*folded;
+     rough=mix(.45,.25,grade*.68+.32*fleck);
+     caseMetal=.32+.20*grade;
+    }
     if(surveySurface==2.&&mode==3&&hasTex>0.){
      // A cut exposes short, tilted shale beds. Chips perturb both their
      // colour and the direction of the specular response on fractured lips.
@@ -2718,6 +2748,16 @@ class SpaceRenderer{
      linear*=mix(vec3(.91,.98,1.),vec3(1.26,.86,.48),smoothstep(.065,.32,linear.r));
     }
     linear+=env*(f0+(1.-f0)*rim)*(.5+.5*(1.-rough))*(1.-rock*.85)+albedo*max(em,0.)*3.+serviceLight;
+     // Long specular highlights along the rolled edges of the fairings.
+     // Evaluate in ship space so the bands sweep as the gallery orbits.
+     if(surveySurface==4.&&mode==0&&em==0.){
+      vec3 reflected=refl*orient;
+      float top=pow(max(0.,dot(reflected,normalize(vec3(.24,.94,-.47)))),16.);
+      float strip=exp(-abs(dot(reflected,normalize(vec3(.28,.95,.18)))-.68)*51.);
+      float glint=pow(max(0.,dot(reflected,normalize(vec3(-.68,.60,-.40)))),54.);
+      float paint=smoothstep(.07,.48,col.r-col.b);
+      linear+=vec3(1.,.78,.49)*(.26*top+.25*strip+.89*glint)*(.31+.69*paint);
+     }
     if(em<-.5){
      float fresnel=.09+.85*pow(1.-nv,3.);
      vec3 sectorGlass=albedo*(.20+.32*nl)+env*(.20+fresnel)+vec3(.98,.90,.78)*pow(nh,180.)*.78;
@@ -2726,6 +2766,20 @@ class SpaceRenderer{
       for(int i=0;i<${maxSystemLightRays};i++){if(i>=starCount)break;linear+=starRGB[i]*pow(max(dot(n2,normalize(starRay[i]+view)),0.),180.)*.78;}
       linear=mix(sectorGlass,linear,systemAmbient.a);
      }else linear=sectorGlass;
+     if(surveySurface==4.&&mode==0){
+      // Swept laminated windscreen. The reflected bank travels across
+      // the bow as the camera rounds the ship. The sill stays behind it.
+      vec3 reflected=refl*orient;
+      float bank=dot(reflected,normalize(vec3(.25,.88,-.42)));
+      float ribbon=exp(-abs(bank-.43)*29.)+.22*exp(-abs(bank-.55)*64.);
+      float gleam=pow(max(0.,dot(reflected,normalize(vec3(-.26,.94,-.27)))),58.);
+      float sky=.5+.5*refl.y;
+      vec3 liner=loc-.066*(view*orient)/max(.23,nv);
+      float instruments=exp(-abs(liner.y-.35)*104.)*smoothstep(.10,.20,abs(liner.x));
+      linear+=vec3(.008,.024,.047)*sky*sky+env*.52;
+      linear+=vec3(.21,.78,.91)*(.32*ribbon+1.27*gleam);
+      linear+=vec3(.14,.065,.013)*instruments*step(.54,fract(liner.z*17.));
+     }
      if(surveySurface==1.&&mode==0){
       // The bridge lamps sit behind the glass. The near sill occludes
       // the console independently as the pilot flies past Quill.
@@ -3841,7 +3895,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:0;
+  const surveySurface=obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }
@@ -4476,6 +4530,19 @@ class SpaceRenderer{
     const reflectance=.29+.85*(1-nv)**3;
     const glass=(base,k)=>Math.min(1,(base**2.2+reflectance*(probe.pixels[at+k]/255)**2.2)**(1/2.2));
     red=glass(red,0);green=glass(green,1);blue=glass(blue,2);
+   }
+   if(m.hollisHull&&o.mode===0&&m.e[i/3]===-1&&!this.apronProbe){
+    // Canvas has no fragment normal. Use the mean normal of each pane
+    // and reflect the actual eye position through it, in hull space.
+    const ax=n[i]+n[i+3]+n[i+6],ay=n[i+1]+n[i+4]+n[i+7],az=n[i+2]+n[i+5]+n[i+8];
+    const x=eye[0]-(p[i]+p[i+3]+p[i+6])/3;
+    const y=eye[1]-(p[i+1]+p[i+4]+p[i+7])/3;
+    const z=eye[2]-(p[i+2]+p[i+5]+p[i+8])/3;
+    const k=2*(ax*x+ay*y+az*z)/Math.max(.00001,ax*ax+ay*ay+az*az);
+    const glint=clamp((-.26*(k*ax-x)+.94*(k*ay-y)-.27*(k*az-z))/(1.013*Math.hypot(x,y,z)||1),0,1)**14;
+    red=Math.min(1,.055+red+.27*glint);
+    green=Math.min(1,.11+green+.54*glint);
+    blue=Math.min(1,.17+blue+.61*glint);
    }
    const tag=o.finish&&m.wearFaces?.[i/9];
    if(tag){

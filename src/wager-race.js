@@ -784,16 +784,22 @@ function wagerRematchCameraActive(){
  const s=p?.mission?.wagerRace;
  return wagerIsRunning()&&s?.phase==='retry'&&s.regrid&&!s.regrid.manual&&s.time<20;
 }
-function wagerRematchCamera(chase){
- const s=wagerState(),h=wagerRival(),grid=wagerGrid();
- const pilot=lookAt(mountToWorld([35,14,-70],flight.pos,flight.direction,1),flight.pos,.70);
- const gate=wagerGate(0),back=V.unit(V.sub(h.pos,gate.pos)),side=V.unit(V.cross(back,[0,1,0]));
- const eye=V.add(h.pos,V.add(V.mul(back,47),V.add(V.mul(side,12),[0,8,0])));
- const rival=lookAt(eye,V.add(h.pos,V.mul(side,-3)),.68);
- const shots=blendCamera(pilot,rival,smoothStep(clamp((s.time-5.7)/.6,0,1)));
- const near=1-smoothStep(clamp((dist(flight.pos,grid)-180)/500,0,1));
- const approach=blendCamera(pilot,lookAt(V.add(grid,[85,42,-84]),flight.pos,.78),near);
- return blendCamera(chase,blendCamera(shots,approach,smoothStep(clamp((s.time-10.7)/.6,0,1))),smoothStep(clamp(s.time/.6,0,1))*smoothStep(clamp((20-s.time)/1.5,0,1)));
+function wagerRematchCamera(){
+ const t=wagerState().time;
+ // Race control cuts between cameras several kilometres apart. Keep each
+ // tracking offset level with the course while the hull banks beneath it.
+ if(t<6){
+  const arm=V.mix([24,9,21],[-13,19,56],smoothStep(t/6));
+  return lookAt(V.add(flight.pos,arm),flight.pos,.70);
+ }
+ if(t<11){
+  const h=wagerRival(),arm=V.mix([-12,7,-34],[-26,6,-2],smoothStep((t-6)/5));
+  return lookAt(V.add(h.pos,arm),h.pos,.68);
+ }
+ // Pull back with the returning pilot. A ship that fouled farther down
+ // the circuit may still be en route when the gallery feed cuts out.
+ const arm=V.mix([18,8,-23],[66,43,-46],smoothStep((t-11)/9));
+ return lookAt(V.add(flight.pos,arm),flight.pos,.78);
 }
 function foundersSpline(leg,start,end,t){
  const tangent=foundersTangents[leg-2];if(!tangent)return V.mix(start,end,t);
@@ -932,26 +938,78 @@ function wagerFinishCameraActive(){
  const s=p?.mission?.wagerRace;
  return wagerIsRunning()&&s?.payout&&!s.payout.manualCamera&&s.time<(s.payout.cameraRelease??Infinity);
 }
-function wagerFinishCamera(chase){
- const s=wagerState(),gate=wagerGate(0),end=s.payout.cameraRelease??Infinity;
- // Cut on the flag. Follow the winner from ahead of the timing plane,
- // then drift out to show the other racer crossing behind the winner.
- const rival=wagerRival(),gap=dist(flight.pos,rival.pos);
- const pull=smoothStep(clamp((s.time-.35)/2.4,0,1));
- const subject=V.mix(flight.pos,rival.pos,.22*pull*(1-smoothStep(clamp((gap-65)/90,0,1))));
- const offset=V.mix([23,9,49],[78,26,89],pull);
- const eye=mountToWorld(offset,flight.pos,V.basis(gate.yaw,gate.pitch,gate.roll),1);
- const shot=lookAt(eye,subject,.73);
- return blendCamera(chase,shot,smoothStep(clamp((end-s.time)/.7,0,1)));
+function wagerFinishMark(){
+ const gate=wagerGate(0),basis=V.basis(gate.yaw,gate.pitch,gate.roll);
+ return V.add(gate.pos,V.mul(basis[0],31));
+}
+function wagerFinishCamera(){
+ const s=wagerState(),t=s.time,h=wagerRival();
+ if(t<3.36){
+  // The quiet finish ends on this shot at three seconds. Frame Rook
+  // first, then admit the starboard timing mark for a close second.
+  // Use the measured split at the flag so braking can't whip the lens.
+  const gate=wagerGate(0),basis=V.basis(gate.yaw,gate.pitch,gate.roll);
+  const mark=wagerFinishMark();
+  const atFlag=s.payout.checkpoint?.race?.rivalPos;
+  const pair=atFlag?1-smoothStep(clamp((dist(atFlag,mark)-440)/260,0,1)):0;
+  const pull=smoothStep(clamp((t-.25)/2.5,0,1));
+  const target=V.mix(flight.pos,mark,(.34+.16*pull)*pair);
+  const offset=V.mix(V.mix([23,9,49],[48,24,91],pair),V.mix([54,17,34],[164,42,81],pair),pull);
+  return lookAt(mountToWorld(offset,target,basis,1),target,.73);
+ }
+ // When the range flight intervened, follow Hollis's concession and the
+ // run back to the carrier. These cameras can be kilometres from Rook.
+ if(!h.docked&&t<8.5){
+  const arm=V.mix([2,7,27],[22,4,13],smoothStep((t-3.36)/5.14));
+  return lookAt(V.add(h.pos,arm),h.pos,.68);
+ }
+ if(!h.docked&&t<15){
+  const arm=V.mix([-25,7,19],[-44,6,-10],smoothStep((t-8.5)/6.5));
+  return lookAt(V.add(h.pos,arm),h.pos,.76);
+ }
+ // Keep the last shot with the winner as the return order plays. Cut
+ // straight back to the actual helm when the race channel releases it.
+ const arm=V.mix([36,11,-22],[-19,6,-29],smoothStep(clamp((t-15)/9,0,1)));
+ return lookAt(V.add(flight.pos,arm),flight.pos,.72);
+}
+function flyWagerRunout(s,h,dt,mouth){
+ const u=s.payout;
+ // A fixed five-second cut across the last bend sent the Mainspring
+ // through battery seven. Complete the surveyed line from either of
+ // the last two legs. Older saves already on final stay on final.
+ u.runout??=s.time-dt<5&&s.rivalPassed>=wagerGateCount-2;
+ if(!u.runout){
+  if(s.time>=5)return false;
+  flyFoundersRival(h,s,dt);return true;
+ }
+ if(s.rivalPassed<wagerGateCount){
+  flyFoundersRival(h,s,dt);
+  if(s.rivalPassed<wagerGateCount)return true;
+ }
+ // Carry the measured exit velocity through the gate and bank up over
+ // the first battery. The far tangent joins the carrier approach at speed.
+ u.turnAt??=s.rivalFinish<=s.time?s.rivalFinish:0;
+ const elapsed=s.time-u.turnAt,duration=3;
+ if(elapsed-dt>=duration)return false;
+ const start=wagerFinishMark(),end=V.add(start,[650,140,170]);
+ const entry=V.unit(foundersTangents.at(-1).slice(3)),exit=V.unit(V.sub(mouth,end));
+ const slopes=[...V.mul(entry,duration*300),...V.mul(exit,duration*490)];
+ const q=clamp(elapsed/duration,0,1),a=Math.max(0,q-.0001),b=Math.min(1,q+.0001);
+ const at=t=>raceSpline(start,end,slopes,t);
+ h.pos=at(q);h.vel=V.mul(V.sub(at(b),at(a)),1/((b-a)*duration));
+ const axis=V.unit(h.vel);
+ h.yaw=Math.atan2(axis[0],axis[2]);h.pitch=Math.asin(axis[1]);h.roll=-.52*Math.sin(Math.PI*q)**2;
+ if(elapsed>duration)steerPatrol(h,mouth,490,elapsed-duration);
+ return true;
 }
 function returnFromWager(s,h,dt){
  const u=s.payout,port=laneRoutePort('Battleship Wager');
  if(s.time>=1&&!u.idled){
   u.idled=true;if(!flight.auto){flight.cruise=false;flight.charge=0;flight.throttle=0}
  }
- if(s.time<5&&s.rivalPassed<wagerGateCount)flyFoundersRival(h,s,dt);
- if(s.time>=5&&!h.docked&&!updateNpcPort(h,dt)){
-  const mouth=berthFrame(port).mouth,gap=dist(h.pos,mouth);
+ const mouth=berthFrame(port).mouth;
+ if(!h.docked&&!flyWagerRunout(s,h,dt,mouth)&&!updateNpcPort(h,dt)){
+  const gap=dist(h.pos,mouth);
   if(gap>630)steerPatrol(h,mouth,Math.min(490,170+gap*.12),dt);
   else queueNpcBerth(h,port,true);
  }
@@ -1141,14 +1199,28 @@ function wagerStartSweep(eye){
  }
  return lookAt(eye,V.add(eye,aim),2*Math.atan(Math.max(lens,width*innerHeight/(.84*innerWidth))));
 }
+function wagerRematchGridCamera(t,grid,target){
+ // Cut to the gallery's lens for this eleven-second broadcast. The pilot's
+ // seat is inside the ship, so interpolating to or from it crosses the hull.
+ const h=wagerRival(),portrait=mountToWorld([11,4,13],h.pos,V.basis(h.yaw,h.pitch,h.roll),1);
+ const wide=V.add(grid,[88,32,-120]);
+ const portraitLens=.54;
+ if(t<=3)return lookAt(portrait,h.pos,portraitLens);
+ if(t>=9)return lookAt(wide,target,.72);
+ // Orbit the Mainspring through the near-reversal in bearing. Open the
+ // distance geometrically for even magnification and rise over Rook's lane.
+ const a=V.sub(portrait,h.pos),b=V.sub(wide,h.pos),u=smoothStep((t-3)/6);
+ const start=Math.atan2(a[0],a[2]),yaw=start+normAngle(Math.atan2(b[0],b[2])-start)*u;
+ const ra=V.len(a),rb=V.len(b),range=ra*(rb/ra)**u;
+ const elevation=(1-u)*Math.asin(a[1]/ra)+u*Math.asin(b[1]/rb)+.24*Math.sin(Math.PI*u);
+ const eye=V.add(h.pos,V.mul(V.basis(yaw,elevation)[2],range));
+ // Widen the composition only once the camera has cleared Rook.
+ const aim=V.mix(h.pos,target,smoothStep(clamp((u-.54)/.46,0,1)));
+ return lookAt(eye,aim,portraitLens+(.72-portraitLens)*u);
+}
 function wagerGridCamera(chase){
  const s=wagerState(),grid=wagerGrid(),sweep=clamp(s.time/23,0,1),target=V.mix(flight.pos,wagerRival().pos,.55);
- if(s.attempt===2){
-  const h=wagerRival(),portrait=lookAt(mountToWorld([11,4,13],h.pos,V.basis(h.yaw,h.pitch,h.roll),1),h.pos,.65);
-  const gridView=lookAt(V.add(grid,[88,32,-120]),target,.72);
-  const shot=blendCamera(portrait,gridView,smoothStep(clamp((s.time-3)/2,0,1)));
-  return blendCamera(chase,shot,smoothStep(clamp(s.time/.6,0,1))*smoothStep(clamp((11-s.time)/1.5,0,1)));
- }
+ if(s.attempt===2)return wagerRematchGridCamera(s.time,grid,target);
  const eye=V.add(grid,[90-185*sweep,18+12*Math.sin(sweep*Math.PI),-69-30*Math.sin(sweep*Math.PI)]);
  let view;
  if(foundersRace()){

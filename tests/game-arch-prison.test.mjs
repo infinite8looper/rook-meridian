@@ -401,6 +401,32 @@ test('carrier reveal clips crossing faces and blends both ends of the broadcast 
  run('state.age=8');assert.equal(run('dist(kesselCamera(chase).eye,chase.eye)'),0);
 });
 
+test('the overnight conversation keeps the correct shot through evidence, goodbye and return from Repairs',()=>{
+ const run=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');
+ Object.assign(p,{chapter:10,rank:17,port:'Battleship Night Ferry',system:'Texas',ferryCrossed:true});
+ spawnLocal();showPresidentialRoom()`);
+ for(const [shot,lines] of [
+  ['relief',['bunk','ashore']],
+  ['infirmary-slip',['proof','live','terms','question','promise','roster','alive']],
+  ['other-bay',['sail']],
+  ['wingmen',['offer']]
+ ]){
+  for(const key of lines){
+   assert.equal(run("rescueLine('brief')"),key);
+   assert.equal(run('storyBackdrop'),'night-ferry-'+shot,key);
+   assert.equal(run("ui.innerHTML.includes('linen-ticket')"),['proof','live'].includes(key));
+   if(key!=='offer')run("presidentialAction('next')");
+  }
+ }
+ run("presidentialAction('later');showPresidentialRoom()");
+ assert.equal(run('storyBackdrop'),'night-ferry-wingmen');
+ run("presidentialAction('sign')");
+ assert.equal(run("rescueLine('brief')"),'lead');
+ assert.equal(run('storyBackdrop'),'night-ferry-wingmen');
+ assert.equal(run('kesselRooms.deck.art'),'night-ferry-deck');
+});
+
 test('the two laundry receipts join under Kade’s hand and remain legible in the flight log after signing',()=>{
  const run=game();
  run(`mountViewer=()=>{};p=newPilot('classic');

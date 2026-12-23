@@ -1,0 +1,42 @@
+{
+  "scene": "The laundry ticket",
+  "tool": "Built-in ImageGen",
+  "encoding": "Original size, cwebp -q 91 -m 6 -sharp_yuv",
+  "shots": [
+    {
+      "file": "assets/art/night-ferry-relief.webp",
+      "references": [
+        "assets/art/night-ferry-guarantee.webp",
+        "assets/art/night-ferry-bunk.webp",
+        "assets/art/night-ferry-roster.webp"
+      ],
+      "prompt": "Single new wide 16:9 full-bleed still for the original game Rook Meridian, aboard the carrier Night Ferry. Match the first reference’s fine-grained realistic cinematic oil painting, faces and materials exactly, no outlines. Use only the two men in reference 1. First thing in the morning, in a shallow crew sleep alcove opening onto the side of the flight deck. Two adults at the end of the night watch who know each other well. Compose a waist-up two-shot. Left at x=28% is Ellis Ward with the exact dark close-cropped hair, work shirt, sleeve stripes and harness of the left man in ref 1. He leans a shoulder against a door jamb, teasing his friend about sleeping on the upper bunk, his mouth curling with dry humor. Right at x=67% is Elias Rook in the rumpled tan shirt, sleeves rolled up as in ref 1, tousled brown curls, tired but amused, glancing back to Ward. They stand at ease facing one another at a slight angle towards camera. No papers or cups. The ladder, top and bottom bunks, caged work light and tiny star-filled porthole of ref 2 are physically behind them, small corner of the ship hangar from ref 3 visible past an open hatch. No other people. Restrained naturalistic acting, correct connected human anatomy, physically credible joint angles, human skin, worn cloth, finely resolved steel and brass. Preserve the warm amber practical lights and blue hangar light. All faces and important action within the top 60% with comfortable headroom, simple dark lower quarter as a natural continuation of the scene for a future subtitle overlay. No typography, UI, captions, border, watermarks or legible lettering. No views out to a planet. Exactly one coherent shot, not a collage."
+    },
+    {
+      "file": "assets/art/night-ferry-infirmary-slip.webp",
+      "references": [
+        "assets/art/night-ferry-roster.webp",
+        "assets/art/night-ferry-briefing.webp",
+        "assets/art/night-ferry-introduction.webp"
+      ],
+      "prompt": "Single new wide 16:9 full-bleed still for the original game Rook Meridian, aboard the carrier Night Ferry. Match the first reference’s fine-grained realistic cinematic oil painting, faces and materials exactly, no outlines. New reverse angle at the flight line, an intimate briefing at a waist-high steel plotting table beside the rail in ref 1. Show exactly three main characters, with clear separation, chest-up at eye level. On the left third is Admiral Orrel, tall older Black officer with short grey hair and exact worn indigo uniform and shoulder rank from refs 1 and 3. He looks soberly right at Kade, asking a difficult question. In the center stands Elias Rook with tousled curls and tan shirt as in ref 1, looking down, troubled. On the right third Nami Kade, young East Asian woman with short black pixie hair, dark zippered flight suit exactly as in ref 2, looks up at Orrel, intent and resolved. On the tabletop below them at y=59%, two torn halves of ONE small buff laundry receipt, lying flat together with a ragged join and a tiny faded blue pen loop. NO OTHER PAPERS. Hands away from it, no gestures. A sloping fighter wing, steel catwalk, rows of windows and distant lights in the hangar behind them. No smiles or blueprints. No other foreground characters. Restrained naturalistic acting, correct connected human anatomy, physically credible joint angles, human skin, worn cloth, finely resolved steel and brass. Preserve the warm amber practical lights and blue hangar light. All faces and important action within the top 60% with comfortable headroom, simple dark lower quarter as a natural continuation of the scene for a future subtitle overlay. No typography, UI, captions, border, watermarks or legible lettering. No views out to a planet. Exactly one coherent shot, not a collage."
+    },
+    {
+      "file": "assets/art/night-ferry-other-bay.webp",
+      "references": [
+        "assets/art/night-ferry-roster.webp",
+        "assets/art/hasumi-ferry.webp"
+      ],
+      "prompt": "Single new wide 16:9 full-bleed still for the original game Rook Meridian, aboard the carrier Night Ferry. Match the first reference’s fine-grained realistic cinematic oil painting, faces and materials exactly, no outlines. An understated, difficult personal goodbye in a high hangar with a waiting fighter and heavy travelling overhead cranes from ref 1. Two men ONLY in the foreground. Lord Hasumi, elderly Japanese man from the middle of reference 2 in his immaculate deep blue high-collared jacket with a subtle gold pin and gold buttons, white cropped hair and lines around the eyes, faces us three-quarters at x=38%. Opposite him at x=73% is Elias Rook, the younger wavy brown-haired man in the tan rolled-sleeve shirt from the middle of ref 1, in profile, listening, lips closed. Hasumi meets Rook's eyes to say goodbye before catching another ship. A slight forward inclination of Hasumi's head, a trace of sorrow, complete mutual respect. Close waist-up view, both standing straight, arms resting naturally out of sight, no props between them, no handshake. Only the two men; no tea room, no trees, no ocean, no ship windows. Restrained naturalistic acting, correct connected human anatomy, physically credible joint angles, human skin, worn cloth, finely resolved steel and brass. Preserve the warm amber practical lights and blue hangar light. All faces and important action within the top 60% with comfortable headroom, simple dark lower quarter as a natural continuation of the scene for a future subtitle overlay. No typography, UI, captions, border, watermarks or legible lettering. No views out to a planet. Exactly one coherent shot, not a collage."
+    },
+    {
+      "file": "assets/art/night-ferry-wingmen.webp",
+      "references": [
+        "assets/art/night-ferry-briefing.webp",
+        "assets/art/night-ferry-roster.webp",
+        "assets/art/night-ferry-saucer.webp"
+      ],
+      "prompt": "Single new wide 16:9 full-bleed still for the original game Rook Meridian, aboard the carrier Night Ferry. Match the first reference’s fine-grained realistic cinematic oil painting, faces and materials exactly, no outlines. Three pilots about to launch a rescue, framed together in a tight waist-up triangle at the side of the hangar in ref 2. Left Ellis Ward (the close-cropped man on the left in ref 1, exactly that navy duty shirt, harness and sleeve stripes), head turned right, quietly asking the others if they're all going. A single empty olive flight overall with a zipper hangs limp from a hanger on a hot pipe on the far left behind Ward, no helmet or gloves. Center Elias Rook, same tan rolled-sleeve shirt, tousled brown hair and strong profile as in refs 1 and 3, answering his friend, a look of quiet determination. Right Nami Kade with exactly the pixie cut and dark zippered flight suit of ref 3, already turned a little toward the awaiting fighter but looking left to her two friends. They stand side by side with room between bodies, hands lowered below frame, no physical contact. No officers, no old men, no blueprints or paper. Behind them lead the eye along illuminated deck markings and tiny amber guide lamps toward a parked fighter with a raised canopy and a neat row of chocked equipment carts. Restrained naturalistic acting, correct connected human anatomy, physically credible joint angles, human skin, worn cloth, finely resolved steel and brass. Preserve the warm amber practical lights and blue hangar light. All faces and important action within the top 60% with comfortable headroom, simple dark lower quarter as a natural continuation of the scene for a future subtitle overlay. No typography, UI, captions, border, watermarks or legible lettering. No views out to a planet. Exactly one coherent shot, not a collage."
+    }
+  ]
+}

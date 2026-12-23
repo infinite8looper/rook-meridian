@@ -1,0 +1,11 @@
+{
+  "tool": "built-in ImageGen",
+  "file": "docs/reference/wager/mainspring.webp",
+  "references": [
+    "Live browser screenshot at the start of heat two, 844 × 390, from the earned missed gate pilot",
+    "assets/art/hovis.webp",
+    "docs/reference/wager/grid.webp"
+  ],
+  "prompt": "Create a single new 16:9 full-screen cinematic materials study for my original space-racing ship, the custom Mainspring from Rook Meridian. The first image is the live 3D model. Keep the camera, pose, orientation, proportions, geometry and recognizable gold paint of that first image precise. Keep this craft in the middle at the current scale facing down and right, with the single gold swept fin on the left, sharply pointed nose on the right, same wing sweep, twin short round drives tight to the fuselage, in front of the distant metal course ring and the existing green cloud and small asteroids. The other two references are for materials, atmospheric color and level of detail only. Show the craftsmanship of a well-maintained but weathered one-off racing ship. Thin pale warm metal along the compression edges, distinct subtle but readable riveted gold access panels with dark seams and varied shades, narrow flush fins and black cooling louvers at the wing root and motor pods, small ivory inspection paint marks and copper service plates. The dominant bubble canopy should be faceted reflective deep cobalt-black smoked glass with a cool angled reflection of the green sky and a slim curved gold reinforcing arch. A few warm specular highlights on the top edges and tiny running lights. Keep the original sleek racing outline. Do not add weapons, new fins or paint logos. Render with the intricate realistic finish and rich cinematic painterly contrast of the second reference. One ship only in foreground. No UI, headings, lettering, button, people or overlays.",
+  "review": "Use rematch at 0–3 s, then 4.33 and 5.6 s. Compare silhouette, canopy bows and reflections, service edges, vents, dark bands on the fin and twin engine seats. The wider game shot preserves controls and subtitles."
+}
