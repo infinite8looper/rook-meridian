@@ -169,3 +169,25 @@ test('traffic exhaust follows the fitted rotating sockets, changes over time and
  }
  assert.equal(run("burn('special',50.624).length+burn('special',52.25).length+burn('battleship',55.437).length"),0);
 });
+
+test('the capital has complete plates with unit normals facing out of each facet',()=>{
+ const {run}=game({startFree:false});
+ run(`const fit=sphereTrafficMeshFit('battleship'),body=fit.build();
+ const valid=()=>{
+  const {p,n,c,e}=body;
+  if(p.length!==n.length||p.length!==c.length||p.length!==3*e.length||p.length%9)return false;
+  if(![p,n,c,e].every(a=>a.every(Number.isFinite)))return false;
+  for(let i=0;i<p.length;i+=9){
+   const [a,b,d]=[0,3,6].map(k=>p.slice(i+k,i+k+3));
+   const face=V.cross(V.sub(b,a),V.sub(d,a));
+   if(V.len(face)<1e-5)return false;
+   for(const k of [0,3,6]){
+    const normal=n.slice(i+k,i+k+3);
+    if(Math.abs(V.len(normal)-1)>1e-5||V.dot(normal,face)<=0)return false;
+   }
+  }
+  return true;
+ };`);
+ assert.ok(run('valid()'));
+ assert.ok(run('body===fit.build()&&body.e.some(e=>e>1)&&body.materialScale<.02'));
+});

@@ -1,0 +1,65 @@
+{
+  "source": "eb623ffb",
+  "pilot": "sphere300/print/film-shot-441.json",
+  "inputs": [
+    "reentry301/nine/at441-1.55.jpg",
+    "reentry301/nine/at441-0.24.jpg",
+    "docs/reference/choir-launch/bow.webp"
+  ],
+  "camera": [
+    {
+      "time": 44.34,
+      "eye": [
+        -13020.856762816857,
+        4855.628759430438,
+        8836.719416643664
+      ],
+      "basis": [
+        [
+          -0.8618090873304466,
+          0,
+          -0.5072327838326921
+        ],
+        [
+          0.19833048791346874,
+          0.9203886096928544,
+          -0.3369715488163057
+        ],
+        [
+          -0.4668512767024077,
+          0.39100486844495236,
+          0.7931992677087376
+        ]
+      ],
+      "fov": 0.732198230578184
+    },
+    {
+      "time": 45.65,
+      "eye": [
+        -13304.86650871437,
+        4730.176241839886,
+        8618.779028582649
+      ],
+      "basis": [
+        [
+          -0.8604650629162799,
+          0,
+          -0.5095094459384267
+        ],
+        [
+          0.19793891579140982,
+          0.9214532779230442,
+          -0.3342813818031128
+        ],
+        [
+          -0.4694891490927174,
+          0.3884891975394905,
+          0.7928783527624645
+        ]
+      ],
+      "fov": 0.748388182071965
+    }
+  ],
+  "prompt": "Use case: sketch-to-render. Create one full bleed cinematic photorealistic widescreen 16:9 frame of the original space game Rook Meridian. The FIRST screenshot at 45.65 seconds is the strict, locked framing and layout. Preserve its entire camera position, exact small left-hand ship silhouette, proportions and angle, the distant city grid, white green central energy portal and composition. The SECOND screenshot gives another angle only, slightly earlier. Make one change in the FIRST frame. Refinish the glaring purple plastic battleship at LEFT as a colossal living alien machine with a dense armor of layered fluted graphite and aged violet titanium carapace, overlapping nacre scutes, deep black grooves between interlocking rib structures, a few thin curving teal bioluminescent veins, fine ranks of tiny amber port lights that show its huge scale, and forward edges with pale patinated silver wear picking up green portal light. Reference 3 for the Choir fleet\u2019s materials and relief ONLY. Keep the FIRST ship\u2019s actual rounded swollen lobe, narrow waist and three thin swept claws, no new appendages. It is a 1250 meter giant. Neutral silver reflective steel glints over deep gunmetal purple with restrained turquoise-lit seams. No extra ships, panels, titles, HUD, watermark or typography. Do not move the portal or zoom. It should read as an actual still in the film, no diagram or inserts.",
+  "usage": "Modeling guide for the capital ship against the open aperture. No plate is composited over the game."
+}
