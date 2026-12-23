@@ -6,6 +6,14 @@ Run `uv run --offline --with playwright python scripts/play/market-scales.py SIT
 
 On [the next flight](UNIVERSITY.md#the-vahls-and-tin-kettle), check clearance during capture, coast and release. Run `node --test tests/marta-lanes.test.mjs tests/lane-pilot-clearance.test.mjs`. Check the swept hulls between ticks as well as the distances at the ticks. At lane speed, two ships can pass through one another without a damage event.
 
+### Inspect the water carrier
+
+Choose [Salt Wren’s inspection](http://127.0.0.1:9222/print290/review-starts.html?start=halt) and wait for Marta’s reply. Check the carrier to the right of the sight, inside the pillar. [Visit the second relay](http://127.0.0.1:9222/print290/review-starts.html?start=second) and compare the hull after the gate. The damage and replacement plates should stay in place. A scan should update the existing vessel entry.
+
+For close-ups, run `uv run --offline --with playwright python scripts/play/tin-kettle.py SITE PILOT OUT`. Supply the current local build and a raw classic save from the inspection hold. The script loads the pilot in an isolated browser, captures the cockpit and renders six additional angles on the same tick. Compare the result to the [design study](reference/tin-kettle/study.webp). Check the clearance above the pressure pipes, the upper turret over the starboard drive, the keel turntable, the ladder, and both flagship batteries. Recapture from the current code after changes.
+
+On [final approach](http://127.0.0.1:9222/print290/review-starts.html?start=final), verify that the ocean comes into view through the ring. Cancel and resume Go To with **N**, **F2**. In [the cleared approach](http://127.0.0.1:9222/print290/review-starts.html?start=berth), press **N**, **F3** or tap the right-hand Dock switch. Watch the entire landing. The reticle should pass through the centre, the prompt to dock should disappear, and the concourse should show **Climb the green stairs**. Check the terrace conversation with `scripts/play/market-scales.py --terrace DIR` using a `clearance-juniper.json` pilot in each branch directory.
+
 ## Sable and Cedar counter visits
 
 These [local station starts](http://127.0.0.1:9222/print285/review-starts.html?start=school) use staged free-flight pilots. Select the highlighted visit. At the pool, let the instructor take the line. Choose [Edda’s question](http://127.0.0.1:9222/print285/review-starts.html?start=edda), [play the invitation to Uli](http://127.0.0.1:9222/print285/review-starts.html?start=uli) or [bring his answer back](http://127.0.0.1:9222/print285/review-starts.html?start=reply). Each visit starts separately. [Uli’s bench](http://127.0.0.1:9222/print285/review-starts.html?start=pins) assumes the siblings have exchanged messages and the apprentices have learned to join the scraps. Ask about the clockwork and let him finish it.

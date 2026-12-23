@@ -219,6 +219,7 @@
       const p=point(row,side<0?Math.PI:0);
       tube(m,p,add(p,[side*.012*scale,0,0]),scale*.015,scale*.012,'steel',8);
     }
+    return point;
   }
   const families={
     star:    [1.66, -.95, .13, .24, '#d3cec1','#ce542a'],
@@ -882,6 +883,104 @@
     }
     return m;
   }
+  // The head, charge port and branch valve leave with the tank. The copper
+  // trunk and horseshoe saddles stay on the carrier during a changeover.
+  function baleValve(m,z){
+    const copper='#bc794e',brass='#d49e59';
+    for(let j=0;j<8;j++){
+      const a=j*TAU/8,x=.2+.089*Math.cos(a),pz=z+.089*Math.sin(a);
+      tube(m,[x,.931,pz],[x,.945,pz],.012,.010,'gun',6);
+    }
+    const path=[[.2,.93,z],[.2,1.001,z],[.193,1.028,z],[.174,1.045,z],[.146,1.05,z],
+      [.029,1.05,z],[.002,1.043,z],[-.017,1.024,z],[-.023,.998,z],[-.023,.794,z]];
+    for(let i=1;i<path.length;i++)tube(m,path[i-1],path[i],.021,.021,copper,8);
+    for(const [x,y] of [[.2,.952],[-.023,.832]]){
+      tube(m,[x,y-.017,z],[x,y+.017,z],.044,.04,'gun',10);
+      tube(m,[x,y+.012,z],[x,y+.025,z],.036,.036,brass,8);
+    }
+    box(m,[.2,.999,z],[.059,.028,.06],'steel');
+    tube(m,[.2,1.012,z],[.2,1.036,z],.023,.023,brass,6);
+  }
+  function baleHead(m,skin,z,index){
+    // Follow the welded head's loft rather than a decal on a flat quad.
+    for(const side of [-1,1]){
+      const at=(u,v)=>{
+        const row=side>0?skin.section(2,1-u):skin.section(6,u);
+        return skin([row[0]-side*.004,row[1]+.005,row[2]+.005,row[3]],side<0?Math.PI-v:v);
+      };
+      for(let j=0;j<4;j++){
+        const u=.015+j*.243;
+        quad(m,at(u,.08),at(u+.166,.08),at(u+.27,.167),at(u+.104,.167),'#ff9f32',.16,[.2,.35,z]);
+      }
+      // Drum numbers and witness marks next to the release clasps.
+      const x=.20+side*.52;
+      for(const offset of [-.26,.26]){
+        const center=z+offset;
+        box(m,[x,.25,center],[.041,.073,.075],'edge');
+        box(m,[x+side*.021,.25,center],[.009,.035,.044],'gun');
+        box(m,[x,.177,center],[.069,.08,.094],'steel');
+      }
+      for(let i=0;i<=index;i++)
+        box(m,[x,.394,z+(i-index/2)*.04],[.01,.036,.023],'#fac474',.33);
+    }
+  }
+  function baleDeck(m){
+    // Tread plates on the port catwalk. Straps over the transfer line.
+    for(let j=0;j<10;j++){
+      const z=-1.39+j*.207;
+      box(m,[-.578,.131,z],[.182,.015,.187],'gun');
+      for(let k=-2;k<=2;k++)box(m,[-.59,.141,z+k*.033],[.125,.007,.013],'steel');
+    }
+    for(const x of [-.57,-.39]){
+      tube(m,[x,.72,-1.53],[x,.741,-1.53],.02,.02,'gun',8);
+      tube(m,[x,.235,-1.53],[x,.13,-1.58],.021,.025,'steel',8);
+    }
+    // The vent hatch sits in the sloping stern, between the two drives.
+    for(const side of [-1,1]){
+      const deck=(u,v,h)=>[side*u,.12+v*.10+h,-2.05+.48*v];
+      quad(m,deck(.018,.085,.005),deck(.242,.085,.005),deck(.304,.62,.005),deck(.018,.62,.005),'gun',0,[0,0,-1.9]);
+      for(let k=0;k<6;k++){
+        const a=.122+.08*k;
+        quad(m,deck(.035,a,.011),deck(.224+a*.10,a,.011),deck(.228+a*.10,a+.04,.011),deck(.035,a+.04,.011),'steel',0,[0,0,-1.9]);
+      }
+      const x=side*.178;
+      box(m,[x,-.086,-2.056],[.247,.135,.023],'gun');
+      box(m,[x,-.083,-2.071],[.215,.105,.016],'steel');
+      box(m,[x,-.077,-2.082],[.088,.028,.012],'seam');
+      // Keel shoes straddle the central tank access panels.
+      for(const z of [-1.12,-.06,1.0]){
+        const y=-.38+(z+1.57)*.02/3.17;
+        box(m,[side*.39,y,z],[.086,.055,.58],'gun');
+        for(const dz of [-.19,.19])box(m,[side*.39,y-.029,z+dz],[.104,.026,.155],'steel');
+      }
+    }
+    for(const z of [-1.12,-.06,1.0]){
+      const y=-.38+(z+1.57)*.02/3.17;
+      box(m,[0,y-.003,z],[.598,.025,.79],'seam');
+      box(m,[0,y-.018,z],[.563,.016,.736],'steel');
+      for(const x of [-.24,.24])for(const dz of [-.25,.25])box(m,[x,y-.031,z+dz],[.041,.019,.082],'gun');
+      for(let k=-3;k<=3;k++)box(m,[0,y-.029,z+k*.056],[.34,.015,.033],'gun');
+    }
+  }
+  function baleLights(m){
+    // The bridge projects past the port bow. The opposite cluster is
+    // fixed to the starboard chine and clears the forward gun socket.
+    for(const side of [-1,1]){
+      const port=side<0,x=port?-.827:.742,y=port?.188:-.057,z=port?1.98:1.66;
+      const color=port?'#ff5641':'#5affae';
+      box(m,[x-side*.034,y,z],[.095,.117,.102],'gun');
+      box(m,[x+side*.014,y,z],[.055,.103,.072],'black');
+      const pos=[x+side*.044,y,z];
+      tube(m,[pos[0],y-.037,z],[pos[0],y+.037,z],.024,.024,color,8,.95);
+      for(const dy of [-.045,.045])box(m,[pos[0],y+dy,z],[.071,.017,.08],'edge');
+      for(const dz of [-.03,.03])box(m,[pos[0]+side*.023,y,z+dz],[.011,.088,.01],'gun');
+      (m.runningLights??=[]).push({pos,side,color});
+    }
+    for(const z of [1.07,1.48]){
+      box(m,[-.95,.382,z],[.091,.064,.129],'gun');
+      box(m,[-.996,.386,z],[.009,.029,.085],'#ffb553',.76);
+    }
+  }
   function bale(stripe='#7d9a95'){
     const m=mesh(),hull='#beac83';
     body(m,0,[[-2.05,.38,.22,-.10],[-1.57,.77,.30,-.08],[1.60,.78,.28,-.08],[2.10,.49,.21,-.06]],hull,'steel','gun');
@@ -891,13 +990,14 @@
       const stations=[[-.52,.12],[-.49,.28],[-.42,.43],[-.32,.51],[-.21,.52],[.21,.52],[.32,.51],[.42,.43],[.49,.28],[.52,.12]];
       const rings=stations.map(([offset,r])=>[z+offset,r,r,.35]);
       const claddingStart=m.p.length;
-      curvedShell(m,.20,rings,false,(j,k,n)=>k>n*.52?mix(enamel,'gun',.24):j===4&&k===3+index?mix(enamel,hull,.24):enamel);
+      const skin=curvedShell(m,.20,rings,false,(j,k,n)=>k>n*.52?mix(enamel,'gun',.24):j===4&&k===3+index?mix(enamel,hull,.24):enamel);
       m.surfaceAtlas='art/deck-engineering.webp';
       mapSurfaceTriangles(m,claddingStart,m.p.length,(x,y,pz,center)=>{
         if(Math.abs(center[2]-z)>.325)return null;
         const u=(pz-z+.325)/.65,angle=Math.atan2(y-.35,Math.abs(x-.20));
         return atlasQuarter(1,center[0]>.2?u:1-u,.5-angle/Math.PI);
       });
+      baleHead(m,skin,z,index);baleValve(m,z);
       for(const side of [-1,1]){
         // Lower pipe racks, insulated saddle frames and bolted lifting lugs.
         for(const [height,run] of [[.08,.49],[.14,.52]]){
@@ -912,7 +1012,7 @@
         }
       }
       for(const offset of [-.26,.26]){
-        ring(m,.535,.026,.048,24,collar,'z',[.20,.35,z+offset]);
+        ring(m,.535,.026,.048,24,offset<0?collar:'#d4c496','z',[.20,.35,z+offset]);
         for(const side of [-1,1])tube(m,[.2+side*.46,.13,z+offset],[.20+side*.55,.065,z+offset],.041,.057,'gun',6);
       }
       // The removable service flanges meet the next tank through a short coupling.
@@ -940,10 +1040,41 @@
       box(m,[-.48,.164,z],[.087,.14,.048],'gun');
     }
     for(const x of [-.57,-.39])tube(m,[x,.24,-1.53],[x,.72,-1.53],.017,.017,'edge',8);
-    for(const y of [.30,.44,.58,.71])tube(m,[-.57,y,-1.53],[-.39,y,-1.53],.014,.014,'gun',8);
+    for(const y of [.30,.44,.58,.71])tube(m,[-.57,y,-1.53],[-.39,y,-1.53],.014,.014,'#b2956c',8);
     for(const x of [-.57,-.39])tube(m,[x,.24,-1.53],[x,.13,-1.43],.020,.025,'gun',8);
     body(m,-.69,[[.60,.27,.27,.22],[1.22,.32,.34,.27],[1.87,.23,.26,.21],[2.05,.12,.16,.15]],hull,'edge','steel');
-    cockpit(m,-.69,.56,1.27,.67);
+    // Coaming and bowed frames sit on the same six sections as the glass.
+    const frame=cockpit(m,-.69,.56,1.27,.67);
+    for(const a of [Math.PI*.16,Math.PI*.84]){
+      let prior;
+      for(let i=0;i<=10;i++){
+        const p=frame(frame.section(Math.min(4,i>>1),i===10?1:i%2*.5),a);
+        if(prior)tube(m,prior,p,.007,.007,'edge',5);
+        prior=p;
+      }
+    }
+    const bow=k=>frame(frame.section(2,.63),k*Math.PI/14);
+    for(let k=0;k<14;k++)tube(m,bow(k),bow(k+1),.009,.009,'steel',6);
+    // Two recessed grab bars in the very shallow bow plate.
+    for(const x of [-.206,.206]){
+      box(m,[x,-.063,2.102],[.185,.104,.018],'gun');
+      box(m,[x,-.063,2.114],[.143,.068,.012],'seam');
+      for(const dx of [-.047,.047])box(m,[x+dx,-.061,2.122],[.024,.044,.035],'edge');
+      tube(m,[x-.047,-.061,2.14],[x+.047,-.061,2.14],.013,.013,'steel',8);
+    }
+    baleDeck(m);baleLights(m);
+    // The automatic fit otherwise picks the relief pipe on the rear tank.
+    // A saddle over the starboard drive takes the upper gun. The lower
+    // turntable is bolted through the keel, clear of the landing shoes.
+    m.turretPads=[[.896,-1.55],[0,-1.36]];
+    for(const [x,y,z,sign] of [[.896,.282,-1.55,1],[0,-.466,-1.36,-1]]){
+      box(m,[x,y-sign*.096,z],[.269,.125,.256],'steel');
+      tube(m,[x,y-sign*.053,z],[x,y,z],.155,.144,'gun',16);
+      ring(m,.151,.018,.021,16,'edge','y',[x,y-sign*.014,z]);
+    }
+    // The fixed starboard gun needs a level foot above the chamfer.
+    box(m,[.53,.119,1.753],[.199,.156,.234],'steel');
+    box(m,[.53,.198,1.753],[.222,.032,.214],'gun');
     for(const side of [-1,1]){
       const x=side*.79,pod=[[-2.14,.239,.238,-.1],[-2.03,.26,.255,-.1],[-1.73,.29,.30,-.08],[-1.20,.23,.24,-.07],[-.84,.17,.18,-.07]];
       curvedShell(m,x,pod,false,(row,k,n)=>row===0?'#555152':k<n/2?mix(hull,'steel',.46):'gun');
@@ -951,7 +1082,16 @@
         const angle=TAU*i/8,dx=Math.cos(angle),dy=Math.sin(angle);
         tube(m,[x+.242*dx,-.10+.242*dy,-2.11],[x+.291*dx,-.08+.301*dy,-1.73],.012,.019,'gun',6);
       }
-      engine(m,x,-.10,-2.16,.244,'gun','amber');gun(m,side*.67,-.04,1.75);
+      engine(m,x,-.10,-2.16,.244,'gun','amber');
+      // Shield the luminous throat with a convergent annulus of vanes.
+      const petal=(a,r,z)=>[x+r*Math.cos(a),-.1+r*Math.sin(a),z];
+      for(let i=0;i<24;i++){
+        const a=TAU*i/24;
+        quad(m,petal(a,.17,-2.161),petal(a+.252,.17,-2.161),petal(a+.235,.062,-2.154),petal(a+.014,.062,-2.154),
+          i%2?'#322c27':'gun',0,[x,-.10,-2.13]);
+      }
+      m.exhaust.at(-1).r=.079;
+      gun(m,side>0?.53:-.67,-.04,1.75);
     }
     return m;
   }

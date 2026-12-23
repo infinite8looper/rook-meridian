@@ -1,0 +1,27 @@
+{
+  "tool": "built-in ImageGen",
+  "prompt": "Original game Rook Meridian. A game art turnaround of one specific hard working civilian water tanker Tin Kettle. Make a 3D photographic, almost documentary model shop study. TWO horizontal panels stacked vertically, dark plain background, no labels or borders. Upper view must precisely reproduce camera and shape of reference 1 from the port bow. Lower view must precisely reproduce camera and shape of reference 2 from the starboard stern. Use this same ship; match each object position and scale exactly. No characters or people. The hull is only 22 meters long. Shallow barge. Preserve the count and arrangement of the three round teal pressure drums with grey metal barrel jackets and the light tan very shallow flat deck, offset single port crew cockpit and two engines. Preserve the tiny guns exactly. Refine utilitarian surface detail with believable purpose and engineering. Add metal framed glass to the cockpit with amber practical lights, red port and green starboard position lamps mounted in small guards, ivory inspection bands and amber stencils on turquoise drums, each cap has hex fasteners, pressure relief fitting and a short bent copper pipe. Worn oxidized copper transfer pipe, scratched paint, non-slip walkways, lamp housings, small hinged service hatches, dark recessed grilles, solid inboard supports and steps on the port access ladder, brushed aluminium. Twin ion engine pods at back with detailed dark converging nozzle petals and narrow glows. Angle of daylight shows metal and cast shadows. A well kept but very old salvage tug converted to water carrier, memorable clean outlines, NO additional engines, wings, cargo or tanks. Wide framing of the whole ship in both panels. No text, no graphic overlay, no people.",
+  "inputs": [
+    "Tanker, port bow and starboard stern, captured in WebGL from bd666ff9 in the Eisenmark freight hold. Render relative to the actor basis and scale."
+  ],
+  "eye": [
+    [
+      -4,
+      2.5,
+      4.3
+    ],
+    [
+      4,
+      2.6,
+      -4.4
+    ]
+  ],
+  "aim": [
+    0,
+    0.15,
+    0
+  ],
+  "fov": 0.61,
+  "output": "study.webp",
+  "scope": "Development reference only. Flight uses the procedural mesh."
+}

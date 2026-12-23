@@ -393,15 +393,39 @@ function defenseMount(e,i){
  }
  if(e.lanternMine)return {b,anchor:mountToWorld([i?-51:51,11,-122],e.pos,b,1)};
  if(e.collectorBattery)return {b,anchor:mountToWorld([i?-.18:.18,.50,i?-.12:.10],e.pos,b,e.r*.82)};
- if(e.model===37&&!e.veilFlagship&&!e.krellFlag&&!e.evacHeavy){
+ if(e.veilFlagship){
+  const seat=Landmarks.veilFlagship(e.name).batterySeats[i];
+  const anchor=mountToWorld(seat,e.pos,b,e.scale),size=e.scale*.24;
+  return {b,anchor,size,pivot:V.add(anchor,V.mul(b[1],size*Landmarks.flagshipCradle().pivot))};
+ }
+ if(e.model===37&&!e.krellFlag&&!e.evacHeavy){
   const seat=shipMesh(e.model).batterySeats?.[i];
   if(seat)return {b,anchor:mountToWorld(seat,e.pos,b,e.scale)};
  }
- const socket=e.krellFlag?[i?-.883:.883,.436,2.25]:e.evacHeavy?[i?-.46:.46,.47,i?-.6:.55]:e.yardBattery?[i?-.43:.43,.65,i?-.25:.25]:e.expeditionRole==='flag'||e.veilFlagship?[i?-.91:.91,.42,i?-.88:.64]:[i?-.43:.43,e.gunboat?.31:.24,i?-.65:.62];
+ const socket=e.krellFlag?[i?-.883:.883,.436,2.25]:e.evacHeavy?[i?-.46:.46,.47,i?-.6:.55]:e.yardBattery?[i?-.43:.43,.65,i?-.25:.25]:e.expeditionRole==='flag'?[i?-.91:.91,.42,i?-.88:.64]:[i?-.43:.43,e.gunboat?.31:.24,i?-.65:.62];
  const anchor=mountToWorld(socket,e.pos,b,e.scale);
  return {b,anchor};
 }
+// Clamp old saved axes as well as live tracking. A target directly over
+// the mast supplies no bearing, so hold the previous train if possible.
+function flagshipAxis(axis,b,previous=b[2]){
+ const min=-Math.PI/12,max=4*Math.PI/9,up=V.dot(axis,b[1]);
+ if(up>=Math.sin(min)&&up<=Math.sin(max))return axis;
+ const elevation=up<0?min:max;
+ let bearing=V.sub(axis,V.mul(b[1],up));
+ if(V.len(bearing)<1e-6)bearing=V.sub(previous,V.mul(b[1],V.dot(previous,b[1])));
+ const level=V.len(bearing)>1e-6?V.unit(bearing):b[2];
+ return V.add(V.mul(level,Math.cos(elevation)),V.mul(b[1],Math.sin(elevation)));
+}
 function defenseBatteryPose(e,i,barrel=e.batteryTube?.[i]??i,age=simTime-(e.batteryFlash?.[i]??-10)){
+ if(e.veilFlagship){
+  const {anchor,b,size,pivot}=defenseMount(e,i),axis=flagshipAxis(e.batteries?.[i]||b[2],b);
+  const aim=equipmentAimBasis(axis,b),race=[aim[0],b[1],V.cross(aim[0],b[1])];
+  const recoil=.13*clamp(1-age/.36,0,1);
+  const breech=mountToWorld([0,-.19,-recoil],pivot,aim,size);
+  const muzzle=mountToWorld([barrel ? .24 : -.24,.19,1.66],breech,aim,size);
+  return {anchor,b:race,axis,size,aim,age,breech,muzzle,pivot};
+ }
  if(e.outerBattery!=null||e.cityGun!=null||e.plasmaBattery){
   age=e.sphereGunnery?.slots[i]?.sinceShot??age;
   const {anchor,b}=defenseMount(e,i),wall=e.outerBattery!=null||e.plasmaBattery,axis=e.batteries?.[i]||b[2];
@@ -465,17 +489,22 @@ function updateDefenseBattery(e,victim,dt){
  for(let i=0;i<defenseGunCount(e);i++){
   if(choirBatteryDark(e,i)||(e.rockPlatform||e.perimeterWatch)&&e.fittingHealth?.['t'+i]===0)continue;
   const weapon=industrial?walkerBattery(e,i,base):defaultWeapon,damage=e.stationGuns?(e.stationGuns[i]===2?15.8:26.35):industrial?weapon.damage:defaultDamage;
-  const {b,anchor}=defenseMount(e,i),interceptPoint=intercept(victim,weapon.projectileSpeed,anchor)||victim.pos;
+  const {b,anchor,pivot=anchor}=defenseMount(e,i),interceptPoint=intercept(victim,weapon.projectileSpeed,pivot)||victim.pos;
   const lead=e.ashenwaldRig?ashenwaldBatteryAim(e,i,victim,anchor,interceptPoint,dt):interceptPoint;
-  const desired=V.unit(V.sub(lead,anchor));
+  const desired=V.unit(V.sub(lead,pivot));
   if(e.cityGun!=null&&V.dot(V.unit(V.sub(anchor,e.pos)),desired)<-.05)continue;
   const from=e.batteries[i]||b[2];
-  const axis=e.batteries[i]=e.rockPlatform?trackRockTurret(from,desired,b,dt):trackBatteryAxis(from,desired,b,dt,e.foundryBattery?weapon.turnRate:e.furnaceWatch||e.stationGuns?Math.PI/2:0);
+  const tracked=e.rockPlatform?trackRockTurret(from,desired,b,dt):trackBatteryAxis(from,desired,b,dt,e.foundryBattery?weapon.turnRate:e.furnaceWatch||e.stationGuns?Math.PI/2:0);
+  const axis=e.batteries[i]=e.veilFlagship?flagshipAxis(tracked,b,from):tracked;
   e.batteryReload[i]=Math.max(0,(e.batteryReload[i]??0)-dt);
   if(e.fire>0||e.batteryReload[i]>0||dist(anchor,victim.pos)>weapon.range)continue;
   if(!e.rockPlatform&&V.dot(desired,axis)<.96)continue;
   if(!e.rockPlatform&&(e.shelfBerth||e.shelfBattery||e.stationGuns)&&!shelfCanTrain(e,anchor,axis))continue;
   if(industrial&&!walkerClearBore(e,i,axis))continue;
+  if(e.veilFlagship){
+   const next=defenseBatteryPose(e,i,1-(e.batteryTube[i]??i%2),0);
+   if(orientedMeshContact(vesselHullMesh(e),e.pos,b,e.scale,next.muzzle,axis,weapon.range))continue;
+  }
   if(e.foundryBattery){
    if(V.dot(axis,b[1])<-.22)continue;
    const gun=defenseBatteryPose(e,i),hull=Landmarks.foundryBattery(),basis=V.basis(e.yaw,e.pitch,e.roll);
@@ -512,7 +541,8 @@ function drawDefenseBattery(e,r,t,cut=null){
    }
    continue;
   }
-  r.mesh('cruiser-gun-cradle',Landmarks.cruiserCradle,anchor,size,b,0,'#ffffff',null,0,cut);
+  if(e.veilFlagship)r.mesh('flagship-cradle',Landmarks.flagshipCradle,anchor,size,b,0,'#ffffff',null,0,cut);
+  else r.mesh('cruiser-gun-cradle',Landmarks.cruiserCradle,anchor,size,b,0,'#ffffff',null,0,cut);
   if(e.perimeterWatch&&e.fittingHealth?.['t'+i]===0)continue;
   if(e.rockPlatform){
    if(e.fittingHealth?.['t'+i]===0)continue;
