@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop,sortie,tidal]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop,sortie,tidal,sail]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -339,6 +339,19 @@ try{
   await add(direct,'tidal-key','deck-missing','The day shift','Decide how to return Niko’s key.',onDeck('missing'),'dock:kessel',9);
   await add(copy,'tidal-order','deck-was','The order to fire','Ask Orrel about the people at the windows.',onDeck('was'),'dock:kessel',9);
   await add(copy,'tidal-letter','across','A sealed deck','Listen to the new dispatch after the crossing.',p=>p.ferryCrossed&&p.amberKey==='mail',null,10);
+ }
+ if(sail){
+  const direct=join(sail,'photograph'),copy=join(sail,'remember');
+  await add(direct,'wing-proof','final-brief-proof','The other half','Listen for how the message reached the ship.',p=>p.rescueBookmark==='proof',null,10);
+  await add(copy,'wing-offer','final-brief-offer','A berth on the flight','Accept the assignment or ask for more time.',p=>p.rescueBookmark==='offer',null,10);
+  await add(direct,'wing-launch','final-departure','Off the flight deck','Launch, wait for Kade, then take the hole with N and F3.',(p,m)=>p.port&&m?.step===1,null,10);
+  await add(direct,'wing-hold','final-rescueDeparture-open-71','On the bearing','Let the approach run. Watch the escorts on either side of Rook.',(p,m)=>m?.expeditionState?.phase==='open',null,10);
+  await add(copy,'wing-cross','final-rescueDeparture-open-79','Through the aperture','Watch the wing cross, then pick up the border patrol on the far side.',(p,m)=>m?.expeditionState?.phase==='open',null,10);
+  await add(direct,'wing-clear','final-out','The Badlands exit','Kade is on the left. Ward is on the right. Stay close and engage the picket.',(p,m)=>m?.expeditionState?.phase==='ambush',null,10);
+  await add(direct,'wing-picket','sliding-rescueAmbush-ambush-15','The border picket','Track the next fighter with N and F2. With aiming assistance enabled, hold J once in range.',(p,m)=>m?.expeditionState?.phase==='ambush',null,10);
+  await add(copy,'wing-mend','sliding-rescueAmbush-regroup-52','Repair call','Listen for the signal to regroup, then request the repair berth with N and F3.',(p,m)=>m?.expeditionState?.phase==='regroup',null,10);
+  await add(direct,'wing-shop','sliding-rescueAmbush-approach-90','The lower berth','Wait for Selvedge Two to release the approach.',(p,m)=>m?.expeditionState?.vigilAmbush?.near,null,10);
+  await add(copy,'wing-bunk','sliding-arrival','Inside the repair berth','Let the approach recording finish before you answer.',(p,m)=>p.port==='Buffalo Base'&&m?.step===3,null,10);
  }
  await reviewStarts(resolve(site),starts);
 }finally{

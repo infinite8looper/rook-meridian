@@ -52,3 +52,47 @@ test('the pilot can issue a fresh F3 after clearance, wait for a missing wingmat
  run("keyFlight('F3',{});jump()");
  assert.ok(run("p.system==='New York'&&expeditionLeg()==='rescueAmbush'"));
 });
+
+test('Kade and Ward keep opposite flanks through the Meridian jump and fly out with Rook',()=>{
+ const run=launch();
+ run(`waitFor(()=>r.heard.includes('parcel'));
+  const wing=()=>['kade','ward'].map(expeditionShip);
+  const nose=V.unit([.88,.018,.474]),yaw=Math.atan2(nose[0],nose[2]),pitch=Math.asin(nose[1]);
+  Object.assign(flight,{pos:V.add(hole.pos,V.mul(nose,-75)),vel:V.mul(nose,80),
+   speed:80,yaw,pitch,roll:0,direction:V.basis(yaw,pitch)});
+  for(const [i,e] of wing().entries())Object.assign(e,{
+   pos:mountToWorld([i?45:-45,0,-14],flight.pos,flight.direction,1),vel:flight.vel.slice(),yaw,pitch,roll:0});
+  request();
+  let span=Infinity,frames=0;
+  for(;transit&&frames<300;frames++){
+   updateFlight(.05);
+   const [left,right]=wing().map(e=>V.dot(flight.direction[0],V.sub(e.pos,flight.pos)));
+   span=Math.min(span,-left,right);
+  }`);
+ assert.ok(run("frames>20&&p.system==='New York'"));
+ assert.ok(run('span>30'),String(run('span')));
+ assert.ok(run(`wing().every(e=>dist(e.vel,flight.vel)<.01&&
+  V.dot(V.basis(e.yaw,e.pitch,e.roll)[2],flight.direction[2])>.999)`));
+ run(`const kade=expeditionShip('kade'),offset=V.add(kade.pos,[17,12,9]);
+  kade.pos=offset.slice();save();startPilot('classic');`);
+ assert.ok(run("dist(expeditionShip('kade').pos,offset)<.01"));
+});
+
+test('the Badlands escorts separate on a shared attack and keep their breakaway after Continue',()=>{
+ const run=launch();
+ run(`waitFor(()=>r.heard.includes('parcel'));formUp();request();jump();
+  const pair=['kade','ward'].map(expeditionShip),origin=V.add(flight.pos,[300,0,0]);
+  // A pilot loading an old fight can inherit two nearly coincident hulls.
+  for(const e of pair)Object.assign(e,{pos:origin.slice(),vel:[0,0,0],yaw:0,pitch:0});
+  const mark=V.add(origin,[0,0,350]);
+  let gap=Infinity;
+  for(let i=0;i<400;i++){
+   for(const e of pair)flyBadlandsPass(e,mark,.05);
+   if(i>30)gap=Math.min(gap,dist(pair[0].pos,pair[1].pos));
+  }
+  const fighter=pair[0];delete fighter.pass;
+  flyBadlandsPass(fighter,fighter.pos.slice(),.05);
+  const turn=fighter.pass.slice();save();startPilot('classic');`);
+ assert.ok(run('gap>20'),String(run('gap')));
+ assert.ok(run("dist(expeditionShip('kade').pass,turn)<.001"));
+});

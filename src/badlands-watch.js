@@ -62,6 +62,20 @@ function badlandsOrders(s){
  if(s.phase==='approach')return ['Fly to the Badlands repair berth.',r.near?'Listen for Selvedge Two on the approach frequency.':'N → F3 to request landing. Watch for the red lamps inside the rock.'];
  return ['Dock at the lower repair berth (N → F3).','Selvedge Two has opened the landing lights.'];
 }
+function clearBadlandsTraffic(e,start,dt){
+ const ships=expeditionShips();
+ if(dist(start,flight.pos)<90)ships.push({pos:flight.pos,r:pilotModelRadius()});
+ separateCombatPass(e,start,dt,ships);
+}
+function flyBadlandsPass(e,point,dt){
+ const start=e.pos,escort=!e.expeditionFoe;
+ // The escorts share a firing solution but break above and below it.
+ // Keep the weapon solution on the actual target in updateLocalWorld.
+ const slot=escort?(e.expeditionRole==='kade'?0:1):e.passSlot;
+ const aim=escort?V.add(point,[0,slot?40:-40,0]):point;
+ flyCombatPass(e,aim,dt,slot);
+ clearBadlandsTraffic(e,start,dt);
+}
 function moveBadlandsPilot(e,s,dt){
  if(e.watchSlot!=null){
   if(dist(e.pos,e.watchPost)>10)steerPatrol(e,e.watchPost,85,dt);
@@ -72,18 +86,22 @@ function moveBadlandsPilot(e,s,dt){
   const hole=rescueMouth('entry'),d=dist(e.pos,hole.pos);
   releaseBadlandsMine(e,s.vigilAmbush);
   if(d>1000){
-   const to=V.unit(V.sub(e.pos,hole.pos));steerPatrol(e,V.add(hole.pos,V.mul(to,650)),e.expeditionFoe?305:330,dt);return true;
+   const start=e.pos,to=V.unit(V.sub(start,hole.pos));
+   delete e.pass;
+   steerPatrol(e,V.add(hole.pos,V.mul(to,650)),e.expeditionFoe?305:330,dt);
+   clearBadlandsTraffic(e,start,dt);return true;
   }
   // When a pilot leaves the fight the picket remains on its assigned side of the hole.
   if(dist(flight.pos,hole.pos)>1600&&!rescueVictim(e)){e.vel=V.mul(e.vel,Math.exp(-3*dt));return true}
   return false;
  }
+ const start=e.pos;
  if(s.vigilAmbush.near){
   const port=laneRoutePort('Buffalo Base'),basis=berthFrame(port).basis;
   const at=mountToWorld([e.expeditionRole==='kade'?-90:90,45,790],port.pos,basis,1);
-  steerPatrol(e,at,320,dt);return true;
- }
- followWingSlot(e,dt,e.expeditionRole==='kade'?[-45,0,-14]:[45,0,-14]);return true;
+  steerPatrol(e,at,320,dt);
+ }else followWingSlot(e,dt,vigilEscortSlot(e.expeditionRole));
+ clearBadlandsTraffic(e,start,dt);return true;
 }
 function holdBadlandsBerth(s,port){
  const r=s.vigilAmbush;

@@ -700,6 +700,18 @@ function bringCarrierToMeridian(){
  const carrier=campaignDockTarget({carrier:true,targetName:ferryName});placeRecoveryFerry(carrier,m.expeditionState?.prisonReturn);carrier.gunIndex=reliefGunIndex(true);return carrier;
 }
 function rescueGateOffset(offset){return V.add(rescueGate().pos,offset)}
+function vigilEscortSlot(role){return [role==='kade'?-45:45,0,-14]}
+// Only a live crossing supplies an exit attitude. A restored encounter
+// already has individual positions, including pilots who broke formation.
+function releaseVigilWing(){
+ for(const role of ['kade','ward']){
+  const e=expeditionShip(role);
+  if(!e)continue;
+  e.pos=mountToWorld(vigilEscortSlot(role),flight.pos,flight.direction,1);
+  e.vel=flight.vel.slice();
+  e.yaw=flight.yaw;e.pitch=flight.pitch;e.roll=flight.roll;
+ }
+}
 function buildRescueFlight(){
  const s=expeditionState(),phase=s.phase,leg=s.leg,home=s.checkpoint||rescueOrigin();
  const lower=s.vigilArray;
@@ -1112,11 +1124,9 @@ function moveRescueShip(e,dt){
  if(s.vigilArray&&chartedFrostline()&&s.phase==='fence'){const moved=moveFrostlineConvoy(e,s,dt);if(moved!==null)return moved}
  if(s.vigilArray){const handled=moveBadlandsArray(e,s,dt);if(handled!==null)return handled}
  if(s.vigilDeparture){
-  if(transit?.e===rescuePortal()){
-   const hole=transit.e,remaining=Math.max(dt,transit.align+transit.duration-transit.age);
-   steerPatrol(e,hole.pos,Math.max(140,dist(e.pos,hole.pos)/remaining),dt);return true;
-  }
-  followWingSlot(e,dt,role==='kade'?[-45,0,-14]:[45,0,-14]);return true;
+  // Carry both wing slots through the aperture. Steering directly to
+  // the jump point stacks both escorts in the pilot’s flight path.
+  followWingSlot(e,dt,vigilEscortSlot(role));return true;
  }
  if(e.rescueBoat!==undefined){
   if(e.rescueBoat===2&&s.prisonEscape?.may&&!s.prisonEscape.may.outcome){
