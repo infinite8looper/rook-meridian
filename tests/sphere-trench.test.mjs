@@ -43,7 +43,11 @@ test('the high crossing clears the tallest spire and a fast descent still strike
  assert.ok(run('wall.p.every((v,i)=>i%3!==1||v<outerSpireLimit)'));
  assert.ok(run('!meshContactTrees.has(wall)&&flight.pos[1]===2700'));
  run('flight.pos=[1433,700,0];sweepSphereFlight([1433,2700,0])');
- assert.ok(run('meshContactTrees.has(wall)&&flight.pos[1]>=836&&flight.pos[1]<865'));
+ // Measure the actual top of the redesigned pressure pylon in world space.
+ const tip=run('trenchShell.pos[1]+Math.max(...wall.wallSites.slice(0,4).map(s=>s.base[1]+s.h))');
+ assert.equal(tip,1116);
+ assert.ok(run('meshContactTrees.has(wall)'));
+ assert.ok(run('flight.pos[1]')>=tip&&run('flight.pos[1]')<tip+12);
 });
 
 test('looking over the rim clears gradually above the deck without changing the sensor envelope',()=>{

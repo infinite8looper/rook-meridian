@@ -12,6 +12,31 @@ const outerBatterySites=[
 const outerBatteryFrames=[];
 function outerBatteryBasis(i){return outerBatteryFrames[i]??=riftRockBasis(outerBatterySites[i].slice(3))}
 const outerStar={pos:[-32480,12000,-6630],radius:2000,lightPos:[-32480,12000,-6630]};
+// Bake a world-space mask once per graphics context. The lamp and the
+// bases are in different frames (shell origin 175 m below the lock).
+function wallShadowMap(){
+ const map=document.createElement('canvas');
+ map.width=map.height=2048;
+ const ctx=map.getContext('2d'),span=81920;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,map.width,map.height);
+ ctx.scale(map.width/span,map.height/span);ctx.translate(span/2,span/2);
+ const [sx,sy,sz]=outerStar.lightPos;
+ for(const {base:[x,y,z],w,h} of Landmarks.sphereShell().wallSites){
+  const k=h/(sy+175-y-h),dx=(x-sx)*k,dz=(z-sz)*k;
+  ctx.save();ctx.translate(x,z);ctx.rotate(Math.atan2(dz,dx));
+  const length=Math.hypot(dx,dz),fade=ctx.createLinearGradient(0,0,length,0);
+  fade.addColorStop(0,'#252525');fade.addColorStop(.7,'#606060');fade.addColorStop(1,'#999');
+  ctx.fillStyle=fade;
+  ctx.beginPath();
+  for(const [t,r] of [[0,-1.65],[.22,-.86],[1,-.13],[1,.13],[.22,.86],[0,1.65]])ctx.lineTo(length*t,w*r);
+  ctx.closePath();ctx.fill();
+  const foot=ctx.createRadialGradient(0,0,1.3*w,0,0,2.3*w);
+  foot.addColorStop(0,'rgba(0,0,0,.83)');foot.addColorStop(1,'transparent');
+  ctx.fillStyle=foot;ctx.fillRect(-2.3*w,-2.3*w,4.6*w,4.6*w);
+  ctx.restore();
+ }
+ return map;
+}
 const outerGeneratorHull=50000*.15;
 const outerTowerHull=1e35;
 const outerSeconds={...sphereLossSeconds,outerSight:8.08,outerWall:8.64,outerWay:4.24,outerCourse:7.76,outerLock:8.32,outerAssign:9.12,outerOne:2.72,outerTwo:6.32,
@@ -24,6 +49,13 @@ function outerSphereActive(){return p?.system==='Omicron Major'&&expeditionLeg()
 // optical only, never change the interception or contact ranges.
 function outerSphereViewFog(eye,local){
  const above=smoothStep(clamp((eye[1]-1100)/4800,0,1));
+ // The outer cloud stops at the inlet. Let the distant city resolve
+ // behind the leaves as they retract without changing sensor range.
+ if(local.density&&eye[1]<320&&outerLockWindow(eye)){
+  const inside=smoothStep(clamp((320-eye[1])/300,0,1))*
+   smoothStep(clamp((260-Math.hypot(eye[0],eye[2]))/90,0,1));
+  if(inside)return {...local,density:local.density*(1-inside)};
+ }
  if(!local.density||!above)return local;
  return {...local,density:local.density*(1-.92*above)};
 }
@@ -240,6 +272,31 @@ function outerObjective(s){
  if(r.wingsAt!=null)return r.course?expeditionShip('kade'):null;
  return r.course?expeditionMark('Approach beyond the ochre moon',outerMoonFix):null;
 }
+// The wall recirculates the pilot's fire. Feedback builds in one well
+// at a time and cools when the pilot has to break away. Integrate only
+// between real impacts, never once per barrel or during a reload.
+// Leave enough time for one long-range lance to recharge even on the
+// stock Jackal with its close-range mounts still armed.
+const outerFeedHold=3.25;
+function outerFeedHeat(i,r=p.mission?.expeditionState?.outerFlight){
+ const circuit=r?.feedback;
+ if(!circuit||circuit.feed!==i)return 0;
+ return clamp(circuit.heat-Math.max(0,r.clock-circuit.last-outerFeedHold)*.55,0,1);
+}
+function overloadOuterFeed(e){
+ const r=p.mission?.expeditionState?.outerFlight;
+ if(!r||r.cutAt!=null)return;
+ const previous=r.feedback,feed=e.feedIndex;
+ const elapsed=previous?.feed===feed?r.clock-previous.last:Infinity;
+ if(elapsed<=0)return;
+ const dt=elapsed<=outerFeedHold?elapsed:0,heat=outerFeedHeat(feed,r);
+ const next=Math.min(1,heat+dt/3);
+ r.feedback={feed,last:r.clock,heat:next};
+ // Rates are fractions of the installed capacity per second at peak.
+ const rate=prefs.difficulty==='Cadet'?.025:prefs.difficulty==='Ace'?.01:.02;
+ const ramp=Math.min(dt,(1-heat)*3);
+ e.health-=e.maxHealth*rate*(ramp*(heat+next)*.5+dt-ramp);
+}
 function outerVictim(e,s){
  if(e.outerRaid!=null||e.outerGuard!=null)return sphereFighterTarget(e,s.outerFlight);
  if(e.spherePart||s.phase==='cross'&&s.aligned&&!e.expeditionFoe)return null;
@@ -447,22 +504,59 @@ function requestOuterLock(e){
  maneuver('goto',expeditionMark('Outer airlock · approach',point));return true;
 }
 function startOuterLock(r){
- r.lock={age:0,from:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll};
+ const lock={age:0,from:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll};
+ // A pilot who flew down beside the sill can still request the lock.
+ // Only centre above the seat, inside the clear throat or below the
+ // folded leaves. Keep the initial attitude while backing off the rim.
+ const [x,y,z]=lock.from;
+ if(Math.hypot(x,z)>100&&y<60&&y>-150){
+  const door=world.find(e=>e.exteriorAirlock);
+  const via=[[x,60,z],[x,-150,z]].find(pos=>{
+   const path=fittedPilotSweep(lock.from,pos,{...flight,pos});
+   return !visitSphereHardware(door,path.mesh);
+  });
+  if(!via){
+   delete r.dockRequested;
+   notify('Move clear of the pressure seat before docking.');return;
+  }
+  lock.via=via;lock.clearTime=Math.max(.5,Math.abs(via[1]-y)/90);
+ }
+ r.lock=lock;
  flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;flight.vel=[0,0,0];
  sound('dock');save();
 }
 function flyOuterLock(s,dt){
  const r=s.outerFlight,lock=r.lock;lock.age+=dt;
- if(outerDoorTravel(s)<outerDoorDuration)lock.age=Math.min(lock.age,2.4);
- const align=smoothStep(clamp(lock.age/2.4,0,1)),entry=[0,Math.min(330,lock.from[1]),0];
- const descent=clamp((lock.age-2.4)/5,0,1);
- poseCoreLock(V.add(V.mix(lock.from,entry,align),[0,(-440-entry[1])*descent,0]),lock.yaw,lock.pitch+(-Math.PI/2-lock.pitch)*align,lock.roll*(1-align));
+ const clear=lock.clearTime||0,start=lock.via||lock.from,previous=flight.pos;
+ if(outerDoorTravel(s)<outerDoorDuration)lock.age=Math.min(lock.age,clear+2.4);
+ const align=smoothStep(clamp((lock.age-clear)/2.4,0,1)),entry=[0,Math.min(330,start[1]),0];
+ // Join the constant release speed without a sudden kick at the sill.
+ const t=clamp((lock.age-clear-2.4)/5,0,1),descent=t*t*(2-t);
+ const pos=lock.age<clear?V.mix(lock.from,start,smoothStep(lock.age/clear)):
+  V.add(V.mix(start,entry,align),[0,(-440-entry[1])*descent,0]);
+ poseCoreLock(pos,lock.yaw,lock.pitch+(-Math.PI/2-lock.pitch)*align,lock.roll*(1-align));
+ if(dt>0){flight.vel=V.mul(V.sub(pos,previous),1/dt);flight.speed=V.len(flight.vel)}
  if(descent>=1){
   flight.vel=[0,(-440-entry[1])/5,0];flight.speed=V.len(flight.vel);flight.throttle=clamp(flight.speed/ship().speed,0,1);
   delete r.lock;s.crossed=true;save();
  }
 }
 
+// Look through the throat in the same frame of reference as the
+// receiving ship. The sector's cloud bank ends at the pressure boundary.
+function outerLockWindow(eye){
+ if(expeditionState()?.phase!=='cross'||dist(eye,outerLockFix)>1450)return null;
+ return {down:true,z:445,radius:277,sky:'art/sky-dyson.webp'};
+}
+function drawReceivingCity(r,t){
+ // Render the actual skyline, only visible through the mouth. Invert
+ // the pilot transfer rotation. No target or collision in this sector.
+ const [x,y,z]=V.sub(innerCity,innerInlet),eye=r.cam.eye;
+ if(Math.hypot(eye[0],eye[2])>250||eye[1]>320)return;
+ const pos=[x,-z,y],basis=[[1,0,0],[0,0,1],[0,-1,0]];
+ r.mesh('sphereCity',Landmarks.sphereCity,pos,2.1,basis,{mode:8,cityTime:t},'#ffffff','art/sphere-district.webp');
+ r.mesh('cityField',Landmarks.cityField,pos,4650/920,basis,0,'#ffffff');
+}
 function drawSphereLockMist(w,h){
  const s=p.mission?.expeditionState;
  let density=0;
@@ -470,5 +564,5 @@ function drawSphereLockMist(w,h){
   density=smoothStep(clamp((-flight.pos[1]-210)/190,0,1));
  else if(s?.receivingMist>0)density=smoothStep(clamp(s.receivingMist/1.3,0,1));
  if(!density)return;
- pen.save();pen.globalAlpha=density;pen.fillStyle='#233133';pen.fillRect(0,0,w,h);pen.restore();
+ pen.save();pen.globalAlpha=.25*density;pen.fillStyle='#86baae';pen.fillRect(0,0,w,h);pen.restore();
 }

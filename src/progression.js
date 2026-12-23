@@ -35,7 +35,7 @@ function restoreDeliveryCommissions(){
   }
  }
 }
-function pilotWorth(){let value=p.credits+hullAllowance();const stock=inventoryCounts();for(const [id,count] of Object.entries(stock)){
+function pilotWorth(){let value=p.credits+hullAllowance();const stock=gunInventory();for(const [id,count] of Object.entries(stock)){
   const resale=Math.floor((U.guns[id]?.price||0)*.6);value+=resale*count;
   if(U.guns[id]&&p.gunWear?.[id])for(const damage of p.gunWear[id])if(damage>0)value-=Math.min(resale,gunRepairCost(id,damage));
  }

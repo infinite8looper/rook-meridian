@@ -240,3 +240,42 @@ test('airlock reminders reset on approach, suppress formation calls and stay off
   flight.pos=[0,200,0];poll(.01);reload();flight.pos=[0,4000,0];poll(120);`);
  assert.ok(run('progress&&grouped&&inside&&r().dockReminderOff&&!r().dockReminder'));
 });
+
+test('generator feedback follows real hits on one circuit, including a slow recharging lance',()=>{
+ const run=outerFlight();
+ run(`prefs.difficulty='Normal';
+  const feed=i=>expeditionShip('feed'+i);
+  const tap=(i=0,pilot=true)=>hurt(feed(i),1,0,'energy',pilot);
+  const pulse=(dt,i=0)=>{tick(dt);tap(i)};
+  tap();pulse(1);pulse(2);`);
+ // One second to the first recharge, then two more. The area under
+ // the three second ramp is 1.5 s at full charge, regardless of cadence.
+ assert.ok(run('near(feed(0).health,7500-3-225)&&near(outerFeedHeat(0),1)'));
+ run('reload();const left=feed(0).health;tap();tap();tap()');
+ assert.ok(run('near(outerFeedHeat(0),1)&&near(feed(0).health,left-3)'));
+ run('pulse(2.5)');
+ assert.ok(run('near(feed(0).health,left-4-375)'));
+ run('tap(1,false)');
+ assert.ok(run('outerFeedHeat(1)===0&&outerFeedHeat(0)===1'));
+ run('tap(1)');
+ assert.ok(run('outerFeedHeat(0)===0&&outerFeedHeat(1)===0&&feed(1).health===7498'));
+ run('pulse(3,1);const waiting=feed(1).health;tick(6)');
+ assert.ok(run('outerFeedHeat(1)===0&&feed(1).health===waiting'));
+ run('tap(1)');
+ assert.ok(run('feed(1).health===waiting-1&&outerFeedHeat(1)===0'));
+});
+test('the four well lights follow surviving generators and the shield drains before opening',()=>{
+ const run=outerFlight();
+ run(`const plate=world.find(e=>e.spherePart==='sphereShell'),dome=world.find(e=>e.spherePart==='outerDome');
+  const material=part=>{let mat;drawSpherePart(part,{gl:true,mesh:(k,m,p,r,b,v)=>mat=v},r().clock);return mat};
+  const wells=()=>material(plate).feeds.join();
+  const hit=i=>hurt(expeditionShip('feed'+i),1,0,'energy');
+  hit(1);tick(3);hit(1);`);
+ assert.equal(run('wells()'),'1,2,1,1');
+ assert.equal(run('material(dome).charge'),1);
+ run('lose(1);lose(3)');
+ assert.equal(run('wells()'),'1,0,1,0');
+ run('lose(0);lose(2);tick(2.5)');
+ assert.equal(run('wells()'),'0,0,0,0');
+ assert.ok(run('near(material(dome).charge,.5)'));
+});

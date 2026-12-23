@@ -823,7 +823,8 @@ function renderWorld(camera,cinematic=false,foreground=null){
  const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
  const core=inLairCore(),plasma=inLairPocket()&&p.mission.lairChart&&!core;
  if(core)coreLighting.update(p.mission.expeditionState.plasmaWatch.clock);
- const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
+ const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:
+  outerSphereActive()?outerLockWindow(camera.eye):null;
  // New Tokyo uses the same underlying panorama outside the race nebula.
  if(p.system==='Dublin')camera={...camera,greenwater:true};
  if(r.gl&&chartedGreyhavenSky()&&!portal){
@@ -863,6 +864,7 @@ function renderWorld(camera,cinematic=false,foreground=null){
   drawContact(e,r,camera,t);
  }
  r.projectorContact=null;r.canvasBody=null;
+ if(portal?.down)drawReceivingCity(r,t);
  if(camera.morning)drawMorningRounds(r,camera.morning);
  if(p.system==='California')drawSunwardBreakup(r);
  if(chartedVeil())r.glow(veilSuns[1].pos,'#d3f4ff',veilSuns[1].radius*2.8);

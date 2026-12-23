@@ -3450,24 +3450,53 @@
       panel(square(a),square(b),radial(b,3200,0),radial(a,3200,0),'#929a96');
       if(i%2===0)tube(m,radial(a,276,-237),radial(a,276,-2),3,3,ice,5,.65);
     }
-    // The four high spires flank the lock outside the channel. Their ribs
-    // stand on the roof, clear of the accessible floor and the gun sockets.
-    for(let i=0;i<4;i++){
-      const a=TAU*i/4,p=radial(a,1433,deck);
-      tube(m,p,add(p,[0,613,0]),91,86,'#626d72',6);
-      tube(m,add(p,[0,613,0]),add(p,[0,628,0]),86,48,'#a5b0ac',6);
-      tube(m,add(p,[0,628,0]),add(p,[0,914,0]),46,35,'#7d888a',6);
-      tube(m,add(p,[0,914,0]),add(p,[0,940,0]),35,19,'#aeb9b9',6);
+    // The four pressure pylons and the outlying radiator masts use the
+    // same footprint for collision, the distant silhouette and cast shade.
+    m.wallSites=[];
+    function pylon(base,w,h,sides,beacon,central){
+      const at=t=>add(base,[0,h*t,0]);
+      const band=(a,b,u,v,color,em=0)=>tube(m,at(a),at(b),u*w,v*w,color,sides,em);
+      m.wallSites.push({base,w,h});
+      band(-.18,.075,1.6,1.46,'#394656');
+      band(.075,.19,1.46,.78,'#717a7d');
+      band(.19,.78,.69,.31,'#344353');
+      band(.78,.95,.31,.13,'#81919b');
+      band(.95,1,.14,.08,beacon,.87);
+      if(!central&&distant)return;
+      // A folded rib has two shoulders and a narrow polished ridge.
+      // Keep the feet inside the plinth so there are no free struts.
+      for(let j=0;j<(central?8:4);j++){
+        const a=j*TAU/(central?8:4);
+        const vertex=(t,r,s)=>add(at(t),radial(a,r*w,0,s*w));
+        const foot=vertex(.068,1.53,0),elbow=vertex(.32,.88,0),tip=vertex(.86,.25,0);
+        for(const sign of [-1,1]){
+          const A=vertex(.069,1.28,.18*sign),B=vertex(.32,.55,.105*sign),C=vertex(.86,.20,.038*sign);
+          const inside=vertex(.27,.38,-sign*.22);
+          quad(m,foot,A,B,elbow,sign<0?'#697785':'#9d917e',0,inside);
+          quad(m,elbow,B,C,tip,sign<0?'#42596b':'#bcc1b5',0,inside);
+        }
+      }
+      if(central){
+        band(.19,.207,.81,.79,'#d8a462');
+        band(.732,.751,.39,.38,'#a2e9ff',.38);
+        for(let j=0;j<8;j++){
+          const a=(j+.5)*TAU/8;
+          for(let k=0;k<5;k++){
+            const t=.27+k*.068,r=.69-(t-.19)*.38/.59;
+            const v=(y,s)=>add(at(y),radial(a,(r+.007)*w,0,s*w));
+            quad(m,v(t,-.032),v(t,.032),v(t+.044,.032),v(t+.044,-.032),ice,.68,base);
+          }
+        }
+      }
     }
+    for(let i=0;i<4;i++)pylon(radial(TAU*i/4,1433,deck),105,1220,8,amber,true);
     const rng=grow(820);
     for(let i=0;i<140;i++){
-      const a=i*2.39996,r=3200+Math.pow(rng(),1.6)*34000,h=100+rng()*880,
-        base=radial(a,r,-Math.max(0,(r-2800)*.024)),width=70+rng()*270;
-      tube(m,add(base,[0,-250,0]),base,width*1.4,width*1.7,'#636b70',8);
-      tube(m,base,add(base,[0,h*.18,0]),width*1.6,width,'#929794',8);
-      tube(m,add(base,[0,h*.18,0]),add(base,[0,h,0]),width*.73,width*.48,'#838c8d',8);
-      tube(m,add(base,[0,h,0]),add(base,[0,h*1.04,0]),width*.49,width*.42,'#b3d1cd',8,.18);
-      if(i%4===0)tube(m,add(base,[0,h,0]),add(base,[0,h*1.55,0]),width*.32,5,'#8f9c9e',8);
+      const a=i*2.39996,r=3200+Math.pow(rng(),1.6)*34000,h=100+rng()*880,width=70+rng()*270;
+      // Follow the actual two slopes of the deck rather than a tangent
+      // that buries short towers partway around the second course.
+      const y=r<12000?-(r-3200)/88:-100-(r-12000)*800/26000;
+      pylon(radial(a,r,y),width,Math.max(width*1.5,h)*(i%4===0?1.48:1),8,ice,false);
     }
     // Don't fold the texture at the vertices. A single triangle on the
     // outer slope can span 28 repeats. Folding its endpoints first stretches
@@ -3616,6 +3645,31 @@
         // Flanged external coolant returns descend the back of the pressure shell.
         const rim=radial(a,423,-201),knee=radial(a,325,-229),foot=radial(a,305,-381);
         tube(m,rim,knee,3.2,3.2,'#8a8c7b',8);tube(m,knee,foot,3.2,3.2,'#757967',8);
+      }
+    }
+    // Three inspection decks are part of the casing on both sides.
+    // Keep every lip outside the 245 m transfer limit plus hull clearance.
+    // Winding faces into the lumen, including on the Canvas path.
+    for(let k=0;k<3;k++){
+      const depth=193+k*96;
+      for(let i=0;i<72;i++){
+        const a=i*TAU/72,b=(i+1)*TAU/72;
+        const lamp=k===0?'#ffb258':k===1?'#d6e8b1':'#71e2df';
+        const band=(lo,r0,hi,r1,col,e=0,pad=0)=>{
+          const u=a+pad,v=b-pad;
+          quad(m,radial(u,r0,-depth-lo),radial(v,r0,-depth-lo),
+            radial(v,r1,-depth-hi),radial(u,r1,-depth-hi),col,e,
+            radial((u+v)*.5,290,-depth-(lo+hi)*.5));
+        };
+        band(-19,275,-9,264,i%4?'#65716e':'#b29160');
+        band(-9,264,-4,262,'#29363b');
+        band(-4,262,1,262,i%6?lamp:'#263a40',i%6?.78:0,.0025);
+        band(1,262,9,262,'#46565a');
+        band(9,262,16,275,'#25363b');
+        if(k<2&&i%3===0){
+          tube(m,radial(a,271,-depth-11),radial(a,271,-depth-83),2,2,'#a79b82',6);
+          band(27,273,67,273,lamp,.56,.038);
+        }
       }
     }
     return m;

@@ -1,0 +1,10 @@
+{
+  "scene": "The outside of the Choir sphere",
+  "file": "docs/reference/choir-wall.webp",
+  "references": [
+    "First cockpit frame of the Lintel five seconds after the home gate, earned Juniper tracing pilot (local review 264)",
+    "assets/art/material-dyson.webp",
+    "assets/art/hovis.webp"
+  ],
+  "prompt": "Create a 16:9 cinematic production design reference for the original browser game Rook Meridian. Use the first reference's exact viewpoint toward a vast curving alien machine sphere with a circular stronghold at its nadir. The FIRST reference is a screenshot: remove the cockpit, HUD, all labels, and all ship traffic to reveal a full external view of this 3D environment. Aim the camera gently downward. Top 18% is black and indigo nebula space, rim of the sphere a long sweeping arc high in the frame, bottom 82% is the surface. Pressure lock a dark small round opening at 50% across, 50% down, surrounded by four power wells in a square and four high slender, fluted angular metal spires attached firmly to the ground. Ring of lower maintenance spires made of folded skeletal buttresses and radiator stacks further outside, following the perspective faithfully. Keep the scale HUGE and believable, the horizon fading away with a thin luminous arctic turquoise atmospheric edge. Deep blue oil-dark armour in staggered interlocking radial courses, nested rings of real intricate structural surface detail with great scale variation, broad flat areas of worn hull material like second reference separated by deep black seams and arterial trenches containing tight constellations of pale cyan lights, dotted amber conduits, beacons on spires and scattered orange industrial heat vents. Directional ochre sunlight from upper right picks out the raised edges and throws long soft shadows. Third reference supplies the exceptional detail, contrast and slightly painterly tactile photorealism only, no race gates or ships. No UI, captions, text or signatures."
+}

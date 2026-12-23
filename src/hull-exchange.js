@@ -1,6 +1,35 @@
 'use strict';
 // The draft belongs to this dealer visit. Only the completed exchange reaches the pilot record.
 let hullExchange=null;
+function exchangeLoadout(hull){
+ const forward=[],turrets=[],stored=[];
+ for(const i of p.mounts||[p.gun]){
+  const g=U.guns[i];
+  if(!g)continue;
+  if(!g.turret&&g.tier<=hull.weaponClass&&forward.length<hull.mounts)forward.push(i);
+  else stored.push(i);
+ }
+ for(const i of p.turretMounts||[]){
+  const g=U.guns[i];
+  if(!g)continue;
+  if(g.turret&&g.tier<=hull.weaponClass&&turrets.length<(hull.turrets||0))turrets.push(i);
+  else stored.push(i);
+ }
+ // Respect deliberate partial loadouts. Only replace a completely empty
+ // bank, falling back to the dealer's starter gun if the locker is bare.
+ const refit=!forward.length;
+ if(refit)forward.push(...lockerGuns(hull,forward));
+ const starter=!forward.length;
+ if(starter)forward.push(0);
+ return {forward,turrets,stored,refit,starter};
+}
+function exchangeArmament({forward,turrets,stored,refit,starter}){
+ const source=starter?'Starter gun included':refit?'Fitted from your locker':'Transferred';
+ return '<h2>Weapons</h2><p>'+source+' · '+gunList(forward)+'</p>'+
+  (turrets.length?'<p class="small">Turrets transferred · '+gunList(turrets)+'</p>':'')+
+  (stored.length?'<p class="small">Returned to locker · '+gunList(stored)+'</p>':'')+
+  '<p class="small">Refit · 0 cr. No weapons sold. Change mounts in Guns → Your inventory.</p>';
+}
 function hullExchangeQuote(index,offered){
  const capacity=U.ships[index].cargo+6*p.up.hold,lines=[];
  let units=0,proceeds=0,aboard=0;
@@ -10,7 +39,7 @@ function hullExchangeQuote(index,offered){
   units+=sell;proceeds+=sell*bid;aboard+=count;
  }
  const retained=load()-units,cost=shipCost(index);
- return {lines,capacity,retained,reserved:load()-aboard,proceeds,cost,balance:p.credits+proceeds-cost};
+ return {lines,capacity,retained,reserved:load()-aboard,proceeds,cost,balance:p.credits+proceeds-cost,fit:exchangeLoadout(U.ships[index])};
 }
 function beginHullExchange(index){
  if(!p.port||p.ship===index||!dealerStock('ship').includes(index)||marketRestriction('ship',U.ships[index]))return;
@@ -57,10 +86,15 @@ function showHullExchange(){
    '<div class="lot">'+controls+'</div><span data-exchange-line="'+id+'">'+exchangeLineText(count,sell,bid)+'</span></div>';
  }).join('');
  const problem=hullExchangeProblem(quote,hull);
- const body='<article class="card exchange-card"><h2>'+esc(ship().name)+' → '+esc(hull.name)+'</h2><p>Hull price '+num(hullListPrice(draft.index))+
+ const fittings=quote.fit;
+ const change=fittings.starter?'Starter gun included':
+  fittings.refit?fittings.forward.length+' / '+hull.mounts+' guns fitted from your locker':
+  fittings.stored.length?fittings.stored.length+(fittings.stored.length===1?' weapon':' weapons')+' returned to your locker':'';
+ const body='<article class="card exchange-card"><h2>'+esc(ship().name)+' → '+esc(hull.name)+'</h2>'+
+  (change?'<p class="small">'+change+' · 0 cr</p>':'')+'<p>Hull price '+num(hullListPrice(draft.index))+
   ' cr · Trade-in applied '+num(hullListPrice(draft.index)-quote.cost)+' cr · Hull balance '+num(quote.cost)+' cr</p>'+
-  '<div class="exchange-details">'+(rows?'<section><h2>Cargo transfer</h2>'+rows+'</section>':'')+'<section><div id="exchangeTotals">'+hullExchangeTotals(quote)+'</div>'+
-  '<p id="exchangeProblem" class="small">'+esc(problem)+'</p></section></div></article>';
+  '<div class="exchange-details"><section>'+(rows?'<h2>Cargo transfer</h2>'+rows:exchangeArmament(fittings))+'</section><section><div id="exchangeTotals">'+hullExchangeTotals(quote)+'</div>'+
+  '<p id="exchangeProblem" class="small">'+esc(problem)+'</p>'+(rows?exchangeArmament(fittings):'')+'</section></div></article>';
  shell('Ship dealer','Review exchange',body,button('Cancel','exchangecancel')+button('Complete exchange','exchangecomplete','act primary','',!!problem),'','dock');
  for(const input of ui.querySelectorAll('[data-exchange-good]')){
   input.oninput=()=>adjustHullExchange(Number(input.dataset.exchangeGood),Number(input.value));
