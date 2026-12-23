@@ -125,6 +125,15 @@ function pilotIncomingFireScale(shot){
  // With pilotDamageGain this lands 27% / 39% / 135% on Cadet / Pilot / Ace.
  return prefs.difficulty==='Cadet'?.6:prefs.difficulty==='Pilot'?.5:1;
 }
+// A cruiser and its escorts can land forty hits during one turn. Give
+// the pilot time to return fire without changing the first hit or the
+// damage from scattered shots. Track actual lost protection, so a miss,
+// a shot stopped by cover or a hit on a fitting spends no hull allowance.
+function recentPilotFireLoss(){
+ const recent=flight.incomingFire;
+ if(!recent||simTime<recent.time)return 0;
+ return Math.max(0,recent.loss-(simTime-recent.time)*.14);
+}
 function resolveProjectileContact(b,hit){
  if(hit.player){
   // Include crossfire, rounds already in flight and their blast damage.
@@ -132,8 +141,20 @@ function resolveProjectileContact(b,hit){
   if(b.who==='enemy'&&!b.mineBlast&&p.system==='Dublin'&&wagerTrafficTruce(getE(b.source)))return;
   if(b.disrupt)disruptPlayerCruise();
   const gun=b.gunSpec||U.guns[b.weaponIndex],hullDamage=gun?.munitionHull>0?pilotHullUnits(gun.munitionHull*b.damage/gun.damage):b.damage;
-  const scale=pilotIncomingFireScale(b);
-  takeHit(hullDamage*scale,b.weaponKind,(b.shieldDamage??b.damage)*scale,hit,b.exposedBlast);return
+  const assist=b.who==='enemy'&&!b.mineBlast&&prefs.difficulty!=='Ace';
+  const prior=assist?recentPilotFireLoss():0;
+  // Keep at least ten percent of each follow-up hit. The pressure
+  // fades in simulation time, independent of browser refresh rate.
+  const scale=pilotIncomingFireScale(b)*(1-.9*smoothStep(clamp((prior-.22)/.16,0,1)));
+  const shield=p.shield,hull=p.hull;
+  takeHit(hullDamage*scale,b.weaponKind,(b.shieldDamage??b.damage)*scale,hit,b.exposedBlast);
+  if(assist&&(p.shield<shield||p.hull<hull)){
+   const lost=(shield-p.shield)/Math.max(1,maxShield())+(hull-p.hull)/maxHull();
+   // One large strike alone isn't sustained fire. Even the largest
+   // shield pulse leaves the next impact at its normal strength.
+   flight.incomingFire={time:simTime,loss:Math.min(.45,prior+Math.min(.20,lost))};
+  }
+  return;
  }const e=hit.entity,player=b.who==='player';
  const attacker=player?'player':b.damageOwner??combatAttackerId(getE(b.source));
  if(e.coldStoreCase!=null){hitColdStoreCase(e,Math.fround(b.damage/.15));return}
