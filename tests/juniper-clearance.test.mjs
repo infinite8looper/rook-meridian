@@ -56,3 +56,13 @@ test('live engine and unlabelled legacy cradle both work without invented charge
  older("act('cradle')");
  assert.ok(older("p.folioMounted&&!p.ridgePass.direct&&!p.cradleEngine"));
 });
+
+test('Senet’s assisted fitting waits for the real apron latch before Continue',()=>{
+ const run=counter();
+ run("sign();pad();act('secure');act('next')");
+ assert.ok(run("portMotion.awaitLock&&evacuationLine('pad')==='fasten'"));
+ run("const tick=n=>{for(let i=0;i<n;i++)portMotion.drawRoom(portMotion,1/30)};tick(30);act('next')");
+ assert.ok(run("portMotion.awaitLock&&evacuationLine('pad')==='fasten'"));
+ run("tick(6);act('next')");
+ assert.ok(run("!portMotion.awaitLock&&evacuationLine('pad')==='manifest'"));
+});

@@ -15,7 +15,17 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   if(mode==='cine'){if(p.mission?.transferDeck)completedSteps++;advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
   if(mode==='station'&&flight.portRequest?.kind==='launch'){updatePortDeparture(.5);continue;}
   if(mode==='station'){if(evacuationRoom()&&p.mission?.index===12){
-   const before=p.mission.step;showEvacuationRoom();while(p.mission?.step===before)evacuationAction(({terms:'keep',confirm:'secure'})[evacuationLine(evacuationRoom())]||'next');
+   const before=p.mission.step;showEvacuationRoom();
+   while(p.mission?.step===before){
+    const room=evacuationRoom(),key=evacuationLine(room);
+    // The browser draws the apron between clicks. Drive the same latch
+    // here, including the interval in which Continue is disabled.
+    if(key==='fasten'&&portMotion?.awaitLock){
+     for(let frame=0;frame<60&&portMotion?.awaitLock;frame++)portMotion.drawRoom(portMotion,1/30);
+    }
+    evacuationAction(({terms:'keep',confirm:'secure'})[key]||'next');
+    if(p.mission?.step===before&&evacuationLine(room)===key)throw Error('Evacuation stalled in '+room+' at '+key);
+   }
    completedSteps++;continue;
   }if(lairRoom()&&p.mission?.index===11){
    const before=p.mission.step;showLairRoom();while(p.mission?.step===before)lairAction(({choose:'tape',sound:'sound'})[lairLine(lairRoom())]||'next');
