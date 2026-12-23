@@ -185,8 +185,7 @@ function steerPrisonBreakout(e,s,dt){
    if(role==='strider'&&r.ramAt!=null&&target){
     const range=dist(e.pos,target.pos);
     if(range<1000&&r.ramAxis){
-     r.contactGap??=greyfinContactGap(e,target,r.ramAxis);
-     steerPatrol(e,V.sub(target.pos,V.mul(r.ramAxis,r.contactGap)),300,dt);
+     closeGreyfin(e,target,r,dt);
     }else steerPatrol(e,target.pos,r.heard.includes('turnAway')?125:48,dt);
     return true;
    }
@@ -221,9 +220,9 @@ function prisonHullHit(e,s){
  r.tenderHits=(r.tenderHits||0)+1;
  if(r.tenderHits===3){r.fireAt=r.clock;queueFlightOrders(r,'downriverHit');save()}
 }
-function losePrisonShip(s,role,size){
+function losePrisonShip(s,role,size,blast=size){
  const e=expeditionShip(role);if(!e)return;
- effect3D('detonation',e.pos,size);burst(e.pos,'#ffc588',38,size*.7);soundAt('explosion',e.pos,{size});
+ effect3D('detonation',e.pos,blast);burst(e.pos,'#ffc588',38,size*.7);soundAt('explosion',e.pos,{size});
  e.dead=true;delete s.ships[role];if(!s.lost.includes(role))s.lost.push(role);
 }
 // The after compartment feeds the second launch's radio. Until there
@@ -413,34 +412,169 @@ function updatePrisonGateBattle(s){
  if(r.heard.includes('manualHelm')&&s.phase==='evacuate'){s.manualCamera=false;rescuePhase('sacrifice')}
  if(r.ramAt!=null&&r.closeAt==null&&lead&&target&&dist(lead.pos,target.pos)<=1000){r.closeAt=r.clock;save()}
  if(r.closeAt!=null&&r.clock-r.closeAt>=1&&r.fuseAt==null){
-  r.fuseAt=r.clock;for(const ship of [lead,target,expeditionShip('block0')])if(ship)effect3D('detonation',ship.pos,ship.r*.65);
+  // The first deck fire stays attached to the blockship. Greyfin
+  // still has hundreds of metres to travel before physical contact.
+  r.fuseAt=r.clock;
+  const vent=target&&prisonHullSeats(target)[2];
+  if(vent)effect3D('detonation',mountToWorld(vent,target.pos,V.basis(target.yaw,target.pitch,target.roll),target.scale),34);
   queueFlightOrders(r,'strikeFlash');save();
  }
  if(r.fuseAt!=null&&r.clock-r.fuseAt>=3&&!p.striderFell){
-  for(const role of ['strider','block1','block0'])losePrisonShip(s,role,role==='strider'?190:230);
+  const record=e=>({pos:e.pos.slice(),basis:V.basis(e.yaw,e.pitch,e.roll),scale:e.scale});
+  if(lead&&target)r.wreck={lead:record(lead),target:record(target)};
+  losePrisonShip(s,'strider',190,76);
+  losePrisonShip(s,'block1',230,108);
+  losePrisonShip(s,'block0',230);
   p.striderFell=true;log('Frostline gate · Captain Strider stayed aboard the Greyfin.');save();
  }
  if(r.fuseAt!=null&&r.clock-r.fuseAt>=21)queueFlightOrders(r,'gap','gatePassage');
  if(s.phase!=='open'&&r.heard.includes('gatePassage'))rescuePhase('open');
  playPrisonEscapeOrders(r);
 }
-// Sample both hulls on the same lines through the bow. Aiming at October's
-// centre put the two bridges inside each other for the last second.
-function greyfinContactGap(lead,target,axis){
+// Both pilots and the remote channel see the same strike. Determine it
+// from the two hulls, not the one-second warning at a kilometre out.
+function greyfinCollision(lead,target,axis){
  const bow=shipMesh(lead.model),hull=shipMesh(target.model);
  const a=V.basis(lead.yaw,lead.pitch,lead.roll),b=V.basis(target.yaw,target.pitch,target.roll);
  const back=V.mul(axis,-1);
- let gap=0;
+ let gap=0,pos;
  for(let x=-9;x<=9;x+=3)for(let y=-5;y<=7;y+=2){
   const origin=mountToWorld([x,y,0],target.pos,a,1);
   const nose=orientedMeshContact(bow,target.pos,a,lead.scale,V.add(origin,V.mul(axis,100)),back);
   if(!nose)continue;
-  const side=orientedMeshContact(hull,target.pos,b,target.scale,V.add(origin,V.mul(back,200)),axis);
-  if(side)gap=Math.max(gap,300-nose.distance-side.distance);
+  const start=V.add(origin,V.mul(back,200));
+  const side=orientedMeshContact(hull,target.pos,b,target.scale,start,axis);
+  if(!side)continue;
+  const span=300-nose.distance-side.distance;
+  if(span<=gap)continue;
+  gap=span;pos=V.add(start,V.mul(axis,side.distance));
  }
- return gap||lead.scale*2+target.scale;
+ return {gap:gap||lead.scale*2+target.scale,pos:pos||V.sub(target.pos,V.mul(axis,target.scale))};
+}
+function closeGreyfin(lead,target,r,dt){
+ if(!r.strikePoint){
+  const hit=greyfinCollision(lead,target,r.ramAxis);
+  r.contactGap??=hit.gap;r.strikePoint=hit.pos;
+ }
+ const berth=V.sub(target.pos,V.mul(r.ramAxis,r.contactGap));
+ const remaining=dist(lead.pos,berth);
+ if(!steerPatrol(lead,berth,300,dt)||r.strikeAt!=null)return;
+ // Backdate to the fraction of this simulation step where the bow hit.
+ r.strikeAt=r.clock-Math.max(0,dt-remaining/300);
+ soundAt('explosion',r.strikePoint,{size:78});
+}
+function greyfinStrike(s,eye){
+ const r=s?.prisonEscape;
+ if(r?.strikeAt==null||!r.strikePoint||!r.ramAxis)return;
+ const age=r.clock-r.strikeAt,point=r.strikePoint;
+ if(age<0||age>3.2||dist(eye,point)>3500)return;
+ const side=V.unit(V.cross([0,1,0],r.ramAxis)),up=V.cross(r.ramAxis,side);
+ const pos=V.add(point,V.mul(side,10));
+ const reach=148*Math.exp(-age*1.82)+56*(1-smoothStep(clamp(age/2,0,1)));
+ return {age,point,side,up,axis:r.ramAxis,light:{pos,reach}};
+}
+// Hot fragments escape along the sides of the bow. Hold each particle's
+// birth time, direction, mass and velocity fixed over the entire take.
+function drawGreyfinStrike(renderer,hit){
+ const {age,point,axis,side,up}=hit;
+ const roll=seeded('Greyfin shear');
+ const heat=Math.exp(-age*1.35);
+ for(const sign of [-1,1]){
+  const source=V.add(point,V.mul(side,sign*11));
+  const flare=heat*(1+.16*Math.sin(41*age+sign));
+  renderer.glow(source,'#ff7323',76*flare);
+  renderer.glow(source,'#fff1a5',23*flare);
+  for(let i=0;i<110;i++){
+   const t=age-roll()**3*.83,life=.25+roll()**2*1.65;
+   const size=.11+.48*roll()**3,theta=roll()*Math.PI*2;
+   const speed=23+121*roll(),blast=roll()*58;
+   if(t<0||t>life)continue;
+   const lateral=V.add(V.mul(up,Math.sin(theta)*speed),V.mul(side,sign*(blast+Math.abs(Math.cos(theta))*speed)));
+   const v=V.add(lateral,V.mul(axis,-.48*speed+Math.cos(theta)*18));
+   const tip=V.add(source,V.mul(v,t)),f=1-t/life;
+   const tail=V.add(source,V.mul(v,Math.max(0,t-.072*f)));
+   const color=f>.94?'#ffe891':f>.64?'#ff9027':'#ce4118';
+   renderer.beam(tip,tail,color,size*f);
+   if(i%3===0)renderer.glow(tip,color,(size*8+1)*f);
+   if(i%9===0)renderer.mesh('greyfin-plate',()=>Models.greyfinRemnant(false),tip,
+    size*2.2*smoothStep(Math.min(1,f*6)),V.basis(theta+2*t,sign*4*t,theta+t));
+  }
+ }
+}
+// Separated sections rotate about their own centres rather than orbiting
+// the detonation. Velocities and angular rates are in ship coordinates.
+const frostlineSections=[
+ [35,0,-1.8,[0,3,-22],[.105,.058,-.153]],
+ [35,1,-.315,[-3,-4,-8],[.047,.042,.072]],
+ [35,2,1.425,[-6,9,0],[-.119,-.12,.155]],
+ [36,0,-1.595,[10,-4,-24],[.071,-.071,.11]],
+ [36,1,-.35,[15,4,-2],[.038,-.046,-.065]],
+ [36,2,1.24,[13,-1,19],[-.115,.06,.115]]
+];
+function frostlineSectionPose(wreck,piece,age){
+ const [model,group,z,drift,spin]=piece,source=model===35?wreck.lead:wreck.target;
+ const {pos,basis,scale}=source;
+ const pivot=mountToWorld([0,0,z],pos,basis,scale);
+ const center=mountToWorld(drift,pivot,basis,age);
+ const axes=V.basis(...V.mul(spin,age)).map(v=>mountToWorld(v,[0,0,0],basis,1));
+ return {pos:mountToWorld([0,0,-z],center,axes,scale),basis:axes,scale,model,group};
+}
+function drawFrostlineSections(renderer,wreck,age){
+ const heat=Math.exp(-age*.75);
+ for(const piece of frostlineSections){
+  const {pos,basis,scale,model,group}=frostlineSectionPose(wreck,piece,age);
+  const stern=model===35&&!group;
+  renderer.mesh(stern?'greyfin-stern':'frostline-'+model+'-'+group,()=>Models.frostlineWreck(model,group),pos,scale,basis);
+  if(heat<.012)continue;
+  const cuts=model===35?[-1.49,.86]:[-1.19,.49];
+  for(const dir of [-1,1]){
+   const z=cuts[dir<0?group-1:group];
+   if(z==null)continue;
+   for(let i=-3;i<=3;i++){
+    const source=mountToWorld([i*.217,.08*Math.cos(i),z+.058*dir],pos,basis,scale);
+    const width=(.7+.22*Math.sin(16*age+i*3))*scale*heat;
+    renderer.glow(source,'#ff6324',width);
+    renderer.glow(source,'#fff0ab',width*.39);
+   }
+  }
+ }
+}
+// Jets start along the two parting seams. Only their roots move with the
+// ships. Ejecta keep the velocity they had at release.
+function drawFrostlineVents(renderer,wreck,age){
+ if(age>=3.6||!renderer.beam)return;
+ const rand=seeded('October manifold');
+ for(const [index,x,y,z] of [[4,-.74,.09,-1.19],[4,.48,.31,-1.19],[4,-.56,.11,.49],[1,.44,.16,.86],[1,-.44,.16,-1.49]]){
+  const piece=frostlineSections[index];
+  const center=frostlineSectionPose(wreck,piece,age),sign=Math.sign(x);
+  const nozzle=mountToWorld([x,y,z],center.pos,center.basis,center.scale);
+  const power=Math.exp(-age*1.65);
+  renderer.glow(nozzle,'#ff8328',power*center.scale*1.72);
+  for(let j=0;j<48;j++){
+   const birth=rand()**2*1.12,t=age-birth,life=.33+rand()**2*1.7;
+   const speed=42+rand()*128,tilt=.26+rand()*.7,spread=(rand()-.5)*.44;
+   const size=.08+.37*rand()**3;
+   if(t<0||t>=life)continue;
+   const origin=frostlineSectionPose(wreck,piece,birth);
+   const from=mountToWorld([x,y,z],origin.pos,origin.basis,origin.scale);
+   const velocity=mountToWorld([sign,tilt,spread], [0,0,0],origin.basis,speed);
+   const tip=V.add(from,V.mul(velocity,t)),strength=1-t/life;
+   const tail=V.add(from,V.mul(velocity,Math.max(0,t-.094*strength)));
+   renderer.beam(tip,tail,strength>.77?'#ffe5a0':'#ff722d',size*strength);
+   if(j%3===1)renderer.glow(tip,'#ff953e',6*strength);
+   if(j%7===0&&t<.62){
+    const f=t/.62;
+    renderer.card?.('art/fx-detonation.webp',tip,9+f*19,j+t*.55,sign,.46*(1-f)**2,true);
+   }
+  }
+ }
 }
 function greyfinSternPosition(s,age){
+ const wreck=s.prisonEscape.wreck;
+ if(wreck){
+  const pose=frostlineSectionPose(wreck,frostlineSections[0],age);
+  return mountToWorld([0,0,-1.8],pose.pos,pose.basis,pose.scale);
+ }
  const forward=s.prisonEscape.ramAxis;
  const gap=(s.prisonEscape.contactGap??129)+1.8*32;
  return V.add(V.sub(s.impact,V.mul(forward,gap+age*3.2)),[0,age*1.5,0]);
@@ -448,12 +582,22 @@ function greyfinSternPosition(s,age){
 // Debris has the same clock as the transmission, including after Continue.
 function drawGreyfinWake(renderer,s){
  const r=s?.prisonEscape;
+ // Distribute the six cuts across separate approach frames. A save
+ // restored on the cut can still build a missing section on demand.
+ if(r?.ramAt!=null&&r.fuseAt==null&&s.phase==='sacrifice'){
+  const part=frostlineSections[Math.floor(s.age*2)];
+  if(part)Models.frostlineWreck(part[0],part[1]);
+ }
  if(r?.fuseAt==null||!r.ramAxis||!s.impact)return;
  const age=r.clock-r.fuseAt-3;
  if(age<0||age>90||dist(renderer.cam.eye,s.impact)>3500)return;
  const stern=greyfinSternPosition(s,age),heading=Math.atan2(r.ramAxis[0],r.ramAxis[2]);
- const basis=V.basis(heading+.128*age,.03*age,-.18*age);
- renderer.mesh('greyfin-stern',()=>Models.greyfinRemnant(true),stern,32,basis);
+ const basis=r.wreck?frostlineSectionPose(r.wreck,frostlineSections[0],age).basis:V.basis(heading+.128*age,.03*age,-.18*age);
+ if(r.wreck){
+  drawFrostlineSections(renderer,r.wreck,age);
+  drawFrostlineVents(renderer,r.wreck,age);
+ }else renderer.mesh('greyfin-legacy-stern',()=>Models.greyfinRemnant(true),stern,32,basis);
+ const start=r.wreck?greyfinSternPosition(s,0):stern;
  const heat=Math.exp(-age*.15);
  for(let i=-2;i<=2;i++){
   const seat=mountToWorld([i*.19,.08*Math.sin(i),.37],stern,basis,32);
@@ -461,7 +605,7 @@ function drawGreyfinWake(renderer,s){
  }
  for(let i=0;i<60;i++){
   const a=i*2.4,b=Math.sin(i*7.1),v=V.unit([Math.cos(a),b,Math.sin(a)]);
-  const origin=V.mix(s.impact,stern,(i%7)/7);
+  const origin=V.mix(s.impact,start,(i%7)/7);
   const pos=V.add(origin,V.mul(v,25+(3+i%17)*age));
   const size=.5+(i%9)**2*.102;
   renderer.mesh('greyfin-plate',()=>Models.greyfinRemnant(false),pos,size,V.basis(a+age*b,age*.35+i,age*.23));
@@ -487,7 +631,7 @@ function prisonRamCamera(s){
   const forward=r.ramAxis||[0,0,1],side=V.unit(V.cross([0,1,0],forward));
   const last=lead?.pos||V.sub(end,V.mul(forward,r.contactGap??129));
   const focus=V.mix(end,last,.48),span=dist(last,end);
-  const eye=V.add(focus,V.add(V.mul(side,215+span*.75),[0,81+span*.16,0]));
+  const eye=V.add(focus,V.add(V.mul(side,182+span*.75),[0,76+span*.16,0]));
   const age=r.fuseAt==null?-1:r.clock-r.fuseAt-3;
   if(age>=0&&r.ramAxis){
    const pan=smoothStep(clamp(age/12,0,1)),stern=greyfinSternPosition(s,age);

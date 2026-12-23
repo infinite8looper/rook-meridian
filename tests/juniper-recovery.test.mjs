@@ -60,3 +60,37 @@ test('Kade and Ward keep their hulls apart while engaging the same interceptor',
   }`);
  assert.ok(run('nearestGap>kade.r+ward.r'),String(run('nearestGap')));
 });
+
+test('an early N then F2 waits out the first cloak without firing on Kade',()=>{
+ const run=arrival();
+ run(`updateLairFlight(1.1);
+  const kade=expeditionShip('kade');
+  keyFlight('KeyN',{});keyFlight('F2',{});keys.add('KeyJ');
+  let rounds=0;
+  const mark=markMountFired;
+  markMountFired=(e,...args)=>{if(e===flight)rounds++;mark(e,...args)};`);
+ assert.ok(run("first.every(e=>e.cloak>.9)&&flight.colonyMark===kade.id&&flight.auto===kade.id"));
+ assert.match(run("lairOrders().join(' ')"),/Tracking on sight/);
+ run("for(let i=0;i<30;i++)updateFlight(.05)");
+ assert.equal(run('rounds'),0);
+ run("for(let i=0;i<16;i++)updateFlight(.05)");
+ assert.ok(run("visibleColonyFoe(target())&&!target().capital&&flight.auto===focusId&&flight.autoMode==='track'&&!flight.colonyMark"));
+});
+test('choosing a different contact during the reveal cancels the queued objective',()=>{
+ const run=arrival();
+ run(`updateLairFlight(1.1);keyFlight('KeyN',{});focusId=expeditionShip('ward').id;
+  for(let i=0;i<50;i++)updateFlight(.05)`);
+ assert.ok(run("!flight.colonyMark&&target()===expeditionShip('ward')&&visibleColonyFoe(obj())"));
+});
+
+test('relief draws the later interceptors while the original wings keep attacking',()=>{
+ const run=arrival();
+ run(`const attackers=colonyFoes().filter(e=>e.passSlot===1);
+  const aimedAtPilot=()=>attackers.filter(e=>colonyVictim(e)===flight).length`);
+ assert.equal(run('aimedAtPilot()'),5);
+ run("r.kesselAt=5;buildColonyRescue(state);const otto=expeditionShip('otto')");
+ assert.ok(run('otto&&aimedAtPilot()===2&&attackers.every(e=>colonyVictim(e)===(e.colonyWatch<2?flight:otto))'));
+ assert.equal(run("prefs.difficulty='Cadet';aimedAtPilot()"),2);
+ assert.equal(run("prefs.difficulty='Ace';aimedAtPilot()"),5);
+ assert.equal(run("prefs.difficulty='Pilot';otto.dead=true;aimedAtPilot()"),5);
+});

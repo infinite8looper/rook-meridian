@@ -43,6 +43,12 @@ function placeJuniperColony(planet){
  world=world.filter(e=>e.kind!=='rock'||e.mission);
  planet.r=planet.scale=2000;planet.landingRing=juniperFix(1500,0,-2191);
 }
+// Rebuilding a watch on Continue used to expose a fully visible target
+// for one frame, then drop the lock as soon as flight simulation resumed.
+function colonyCloak(r,group){
+ const at=r.revealed[group];
+ return at==null?1:clamp(1-(r.clock-at)/2.4,0,1);
+}
 function buildColonyRescue(s){
  const r=s.colonyRescue,gun=U.guns.findIndex(g=>g.name==='Ghost Current'),allyGun=U.guns.findIndex(g=>g.name==='Lucero Mk II');
  const slots=[[0,0,0],[-50,10,63],[50,10,63],[-85,-20,125],[85,-20,125]];
@@ -52,7 +58,7 @@ function buildColonyRescue(s){
    const heavy=i===0,role='colony-'+group+'-'+i;
    rescueActor(role,'Choir '+(heavy?'gunboat':'interceptor')+' '+(group+1)+' · '+(i+1),heavy?39:38,form.position(offset),heavy?1500:240,true,
     {colonyWatch:group,passSlot:i,capital:heavy,gunboat:heavy,evacHeavy:heavy,scale:heavy?18:3,r:heavy?65:8,
-     blockadeFoe:true,faction:'Nomads',gunIndex:gun,gunLoadout:[gun,gun,gun],shield:0,yaw:form.yaw,pitch:form.pitch,cloak:r.revealed[group]==null?1:0});
+     blockadeFoe:true,faction:'Nomads',gunIndex:gun,gunLoadout:[gun,gun,gun],shield:0,yaw:form.yaw,pitch:form.pitch,cloak:colonyCloak(r,group)});
   }
  }
  for(const [i,role] of ['kade','ward'].entries()){
@@ -68,7 +74,13 @@ function buildColonyRescue(s){
 function colonyFoes(){return expeditionShips().filter(e=>e.colonyWatch!=null)}
 function colonyVictim(e){
  if(e.colonyWatch!=null){
-  // Four to seven of the attacking ships can take the player's track at a time.
+  // Once Otto arrives the last three wings have to screen his guns.
+  // The first two flights keep attacking the player. Ace retains the
+  // concentrated attack by all five, even after relief arrives.
+  if(e.passSlot===1&&e.colonyWatch>=2&&prefs.difficulty!=='Ace'){
+   const otto=expeditionShip('otto');
+   if(otto)return otto;
+  }
   return (e.passSlot===1||e.passSlot===0&&e.colonyWatch<2)?flight:expeditionShip(e.passSlot===2?'kade':e.passSlot===4&&expeditionShip('otto')?'otto':'ward')||flight;
  }
  const foes=colonyFoes().filter(q=>q.cloak<.15&&q.fuseAt==null);
@@ -93,7 +105,7 @@ function moveColonyRescue(e,s,dt){
 function flyColonyRescue(e,s,dt){
  const r=s.colonyRescue;
  if(e.colonyWatch!=null){
-  const at=r.revealed[e.colonyWatch];e.cloak=at==null?1:clamp(1-(r.clock-at)/2.4,0,1);
+  e.cloak=colonyCloak(r,e.colonyWatch);
   if(e.cloak>.15||e.fuseAt!=null){e.vel=[0,0,0];return true}
  }
  if(e.npcPort)return updateNpcPort(e,dt);
@@ -139,6 +151,27 @@ function colonyObjective(s){
  }
  return nearest(foes)||expeditionShip('kade');
 }
+// N during the first reveal requests the next fighter. Carry an explicit
+// Go To across the brief handoff. A pilot just following Kade keeps doing so.
+function queueColonyMark(s){
+ const r=s.colonyRescue,kade=expeditionShip('kade');
+ if(r.revealed[0]==null||r.clock-r.revealed[0]>2.5||!kade||obj()!==kade||visibleColonyFoe(colonyObjective(s)))return false;
+ focusId=kade.id;
+ flight.colonyMark=kade.id;
+ notify('Waiting for the first Choir contact · F2 to track on sight');
+ return true;
+}
+function acquireColonyMark(s){
+ const id=flight.colonyMark;
+ if(id==null)return;
+ const r=s.colonyRescue,follow=flight.auto===id&&flight.autoMode==='goto';
+ if(s.phase==='fight'&&r.clock-r.revealed[0]<2.6&&focusId===id&&(!flight.auto||follow)){
+  if(!visibleColonyFoe(obj()))return;
+  focusId=objectiveId;
+  if(follow)maneuver('track',obj());
+ }
+ delete flight.colonyMark;
+}
 const colonyCallSeconds={
  crossing:6.56,jam:7.92,sight:4.08,kessel:8.16,baronWing:5.92,
  baronRoom:5.44,baronAim:7.6,clear:3.6,owe:7.2,colonyRidge:6.96,
@@ -169,6 +202,7 @@ function updateColonyRescue(s,dt){
  // Kade is the initial rendezvous. Replace her marker on the first
  // visible attacker and on each burn-out, without stealing manual aim.
  if((s.phase==='fight'||s.phase==='relief')&&obj()!==colonyObjective(s))selectExpedition(true);
+ acquireColonyMark(s);
  if(s.phase==='relief'&&!colonyFoes().length){
   for(const q of expeditionShips())q.health=Math.max(q.health,q.maxHealth*.5);
   cellPhase('homeward');queueFlightOrders(r,'clear','owe');selectExpedition();

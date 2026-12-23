@@ -688,6 +688,7 @@ function lairOrders(){
   text.homeward='Use Go To for Juniper Beacon. Approach the landing ring.';
   if(s.phase==='fight'||s.phase==='relief'){
    const e=colonyObjective(s);
+   if(!visibleColonyFoe(e)&&flight.colonyMark!=null)return ['Waiting for a Choir contact.',flight.auto===flight.colonyMark?'Tracking on sight · hold J':'F2 to track on sight'];
    if(!visibleColonyFoe(e))return ['Stay with Kade.','Watch for ships breaking cloak.'];
    const cue=target()!==e?'N to select':flight.auto!==e.id?'F2 to track':dist(flight.pos,e.pos)>gun().range?'Closing on target':'Aim and fire';
    return [text[s.phase],DisplayNames.text(e.name)+' · '+cue];
@@ -787,6 +788,10 @@ function plasmaDeckNote(){
   'Both boots accounted for. I’ve tied your wrench set to the cradle. You can pay me back by bringing the whole lot home.';
  const lines=['Forward mounts '+used+' / '+hull.mounts,'Shield batteries '+p.bats+' / '+hull.repairCapacity,'Nanobots '+p.bots+' / '+hull.repairCapacity];
  if(worn)lines.unshift(worn.name+' at '+worn.integrity+'% integrity');
+ const low=[p.bots<hull.repairCapacity&&'nanobots',p.bats<hull.repairCapacity&&'shield batteries'].filter(Boolean);
+ const radiation='<p><strong>Radiation damages the hull even with shields up.</strong> '+
+  (low.length?'Use Repair &amp; resupply to stock up on '+low.join(' and ')+'. ':'')+
+  'Save nanobots for the passage to the cell.</p>';
  const trial=forwardGunTrial();
  const gunnery=!trial.range?'Arm a forward gun before attacking the generators.':
   (trial.limited?'The reactor can’t sustain the full bank. Compare firing tests at the dealer. ':'')+
@@ -796,7 +801,7 @@ function plasmaDeckNote(){
   'Shield generators cleared '+num(last.feeds)+' / 3')+' · '+(m.apertureLost?'Time ran out':last.held?'Aperture held':apertureTime(last))+
   '<br>Left aboard · '+num(last.bots)+(last.bots===1?' bot':' bots')+' · '+num(last.bats)+(last.bats===1?' battery':' batteries')+'</p>':'';
  return '<article class="dockbanner silver-wire"><span class="eyebrow">Night Ferry · '+(m.apertureLost?'Aperture lost':'Flight line')+'</span>'+
-  '<h2>Ward’s work order</h2><p>'+message+'</p>'+summary+'<p>'+(last?'Ready now · ':'')+lines.map(esc).join(' · ')+'</p>'+
+  '<h2>Ward’s work order</h2><p>'+message+'</p>'+summary+'<p>'+(last?'Ready now · ':'')+lines.map(esc).join(' · ')+'</p>'+radiation+
   '<p>'+gunnery+' Use Q for torpedoes, F for shields and G for hull repairs.</p>'+
   '<p>'+esc(kit.note)+'. Use guns between shots. With 50 Starbreakers, budget 16 per generator and keep two in reserve.</p>'+
   (!kit.fitted||kit.missing?button(esc(kit.label),'plasmaKit','smallBtn'):'')+
