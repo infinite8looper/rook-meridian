@@ -22,7 +22,8 @@ test('ten hinged leaves share one pose for rendering, ship contacts and projecti
  run('clearLock()');
  assert.equal(run("state().phase"),'cross');
  assert.ok(run('ray(0,40)>470&&ray(0,40)<480'));
- assert.ok(run('ray(0,205)>500')); // Fixed pressure seat bridges the surrounding annulus.
+ assert.ok(run('Math.abs(ray(0,205)-498.7)<.001')); // Raised radial rib.
+ assert.equal(run('ray(10,205)'),514); // Recessed deck between the ribs.
  run('flight.pos=[0,330,0];updateSphereFlight(1.6)');
  assert.ok(run('Math.abs(outerDoorAngle(runDoor().doorTravel)-.8256)<1e-6'));
  assert.equal(run('ray(0,20)'),undefined);
@@ -32,7 +33,7 @@ test('ten hinged leaves share one pose for rendering, ship contacts and projecti
  assert.ok(run('Math.abs(panels()[0].basis[2][1]-Math.sin(.8256))<1e-6'));
  run('updateSphereFlight(2);');
  assert.equal(run('ray(0,75)'),undefined);
- assert.ok(run('ray(0,165)>475'));
+ assert.ok(run('Math.abs(ray(0,165)-470.1)<.001')); // Crown of the actuator sleeve.
  run('flight.pos=[0,850,0];updateSphereFlight(.5);const closing=runDoor().doorTravel;save();startPilot("classic");updateSphereFlight(.5)');
  assert.ok(run('Math.abs(runDoor().doorTravel-(closing-.5))<1e-9'));
  run('flight.pos=[0,330,0];updateSphereFlight(.5)');
@@ -85,4 +86,34 @@ test('the descent sees the receiving skyline in the same frame as the exit',()=>
  assert.ok(run("meshes[1].name==='cityField'&&meshes[1].size===4650/920"));
  // Below the moving petals the full transfer cylinder remains clear.
  assert.equal(run('sphereContact(door(),[245,-165,0],[0,-1,0],270)?.distance'),undefined);
+});
+
+test('the release tick cannot offer another descent, even on Continue',()=>{
+ for(const reload of [false,true]){
+  const run=setup();
+  run('clearLock();flight.pos=[0,330,0];requestOuterLock(door());updateSphereFlight(4);updateSphereFlight(3.5);');
+  if(reload)run('startPilot("classic")');
+  assert.ok(run('state().crossed&&!runDoor().lock'));
+  assert.equal(run('sphereHelmControl()'),undefined);
+  assert.equal(run('sphereOrders()[0]'),'Airlock clear.');
+  run('requestOuterLock(door())');
+  assert.ok(run('!runDoor().lock&&flight.speed===154'));
+  run('updateSphereFlight(1/30)');
+  assert.equal(run('expeditionLeg()'),'sphereCity');
+ }
+});
+
+test('debris through the open lock matches the city on entry without adding contacts',()=>{
+ const run=setup();
+ run(`clearLock();flight.pos=[0,330,0];requestOuterLock(door());updateSphereFlight(4);updateSphereFlight(3.5);
+  const id=entityId,count=world.length,preview=receivingStones();`);
+ assert.ok(run('preview.length>0&&entityId===id&&world.length===count&&preview===receivingStones()'));
+ run(`updateSphereFlight(1/30);updateInnerDebris(0);
+  const actual=new Map(world.filter(e=>e.mantleCell).map(e=>[e.spireStone,e]));`);
+ assert.ok(run(`preview.every(stone=>{
+  const e=actual.get(stone.spireStone);
+  return e&&e.geologySeed===stone.geologySeed&&e.r===stone.r&&
+   dist(receivingFrame(V.sub(e.pos,innerInlet)),stone.pos)<1e-6&&
+   asteroidBasis(e).every((v,i)=>dist(receivingFrame(v),stone.riftAxes[i])<1e-6)
+ })`));
 });

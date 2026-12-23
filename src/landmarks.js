@@ -4667,6 +4667,72 @@
     }
     return m;
   }
+  // The ten load paths line up with the actual pressure-leaf pivots.
+  // All of the machinery is outboard of the moving gasket. Positive y
+  // is toward the approaching ship. The service galleries sit below it.
+  function outerHingeDeck(m){
+    const iron='#323b46',lip='#9a998e',gold='#baa16b',rail='#66717a',voids='#141d27';
+    const step=TAU/10;
+    for(let bay=0;bay<10;bay++){
+      const axis=Math.PI/2-bay*step;
+      const at=(r,y,x=0)=>radial(axis,r,y,x);
+      const arc=(r0,r1,y0,y1,a,b,c,e=0)=>{
+        const row=y=>[radial(a,r0,y),radial(b,r0,y),radial(b,r1,y),radial(a,r1,y)];
+        const A=row(y0),B=row(y1),mid=midway(mean(A),mean(B));
+        join(m,A,B,shade(c,.48));quad(m,...B,c,e,mid);
+      };
+      for(let k=0;k<8;k++){
+        const a=axis+step*(k/8-.5),b=a+step/8,mid=(a+b)*.5;
+        arc(178,208,-22,-14,a+.001,b-.001,k%2?'#414a51':'#4e5355');
+        arc(210,252,-21,-12,a+.001,b-.001,voids);
+        // Alternate warm induction cabinets and blue guide segments.
+        arc(192,198,-15,-8,a+.001,b-.001,rail);
+        arc(193,197,-8,-7.6,a+.004,b-.004,k===3||k===4?'#263338':'#94dfed',k===3||k===4?0:.68);
+        arc(202,205,-14,-9,a,b,lip);
+        arc(248,259,-16,-7,a+.0012,b-.0012,rail);
+        arc(251,253,-7,-5,a,b,lip);
+        // Recessed supply and return lines around the outside of the casing.
+        arc(260,275,-16,-4,a+.0006,b-.0006,k%2?iron:voids);
+        for(const r of [264,269,273]){
+          tube(m,radial(a,r,-2),radial(b,r,-2),1.6,1.6,r===269?gold:rail,6);
+        }
+        arc(260,275,-5,.3,a-.004,a+.004,rail);
+        arc(208,248,-13,-4,a-.004,a+.004,rail);
+        arc(214,231,-12,-7,mid-.025,mid+.025,k%3?iron:rail);
+        arc(235,243,-12,-6,mid-.023,mid+.023,iron);
+        for(let j=-1;j<=1;j++){
+          const q=mid+.012*j;
+          arc(237,240,-6,-5.6,q-.003,q+.003,(j+bay+k)%5?'#ffb655':voids,(j+bay+k)%5?.82:0);
+        }
+        if(k%2===0){
+          arc(174,263,-15,0,a-.012,a+.012,iron);
+          arc(181,257,0,1.3,a-.008,a+.008,rail);
+          arc(218,252,1.3,1.6,a-.003,a+.003,lip);
+        }
+      }
+      // A fan of tapered fins under the ram distributes the hinge load.
+      const fan=(a,r,y)=>at(144+Math.cos(a)*r,y,Math.sin(a)*r);
+      for(let k=0;k<18;k++){
+        const a=(k/18-.5)*Math.PI,b=a+Math.PI/18;
+        const plate=(r,h,y)=>[fan(a,r,y),fan(a,h,y),fan(b,h,y),fan(b,r,y)];
+        for(const [r,h,y,c] of [[3,32,17,iron],[30,34,20,lip]]){
+          const A=plate(r,h,1),B=plate(r,h,y),mid=midway(mean(A),mean(B));
+          join(m,A,B,shade(c,.52));quad(m,...B,c,0,mid);
+        }
+        tube(m,fan(a,6,17),fan(a,30,17),.46,1.05,rail,5);
+      }
+      // Bolted outer sleeves and twin guide rods sit above the flutes.
+      for(const [r0,r1,width,c] of [[133,140,5.4,gold],[140,148,4.2,lip],[148,151,6.1,iron],
+        [151,165,5.3,rail],[165,168,5.9,gold],[168,176,4.1,iron]]){
+        tube(m,at(r0,24),at(r1,24),width,width,c,12);
+      }
+      for(const side of [-1,1]){
+        tube(m,at(142,24,side*5.2),at(171,24,side*5.2),.86,.86,gold,6);
+        tube(m,at(152,27.9,side*2.3),at(164,27.9,side*2.3),.8,.8,'#ffbf5a',6,.71);
+        tube(m,at(171,22,side*4),at(171,12,side*9),2.1,3.2,rail,7);
+      }
+    }
+  }
   function outerPressureSeat(){
     const m=mesh(),sides=10,pivot=129.142,half=Math.PI/sides;
     m.surfaceAtlas='art/material-dyson.webp';m.uv=[];
@@ -4697,6 +4763,7 @@
         tube(m,radial(u,226,-20),radial(v,226,-20),1.1,1.1,'#a4cfc3',6,.52);
       }
     }
+    outerHingeDeck(m);
     return m;
   }
   function outerPressureLeaf(){

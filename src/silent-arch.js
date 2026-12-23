@@ -87,25 +87,32 @@ function updateSilverRocks(){
  streamSurveyStones('Silent Arch','silverCell',silverFields,silverStones,
   (pos,r)=>silverOpenings.some(q=>dist(q.pos,pos)<q.r+r*1.6)||silverWatchPosts.some(q=>dist(q,pos)<r*1.6+80));
 }
-function streamSurveyStones(system,tag,fields,slots,excluded){
- const cell=400,grid=flight.pos.map(v=>Math.floor(v/cell)),key=grid.join(',');
- if(flight[tag]===key)return;flight[tag]=key;
- const active=new Set(),known=flight[tag+'s']||new Set();
+// The view down an open lock samples the receiving grid without adding
+// contacts, allocating entity IDs or touching the current flight's save.
+function visitSurveyCells(system,tag,fields,slots,excluded,point,grid,known,emit){
+ const cell=400,active=new Set();
  for(const field of fields){
-  if(dist(flight.pos,field.pos)>(field.r||Math.max(...field.axes))+field.reach+cell)continue;
+  if(dist(point,field.pos)>(field.r||Math.max(...field.axes))+field.reach+cell)continue;
   const rings=Math.ceil(field.reach/cell);
   for(let x=-rings;x<=rings;x++)for(let y=-rings;y<=rings;y++)for(let z=-rings;z<=rings;z++){
    const index=[grid[0]+x,grid[1]+y,grid[2]+z],center=index.map(n=>(n+.5)*cell);
-   if(dist(flight.pos,center)>field.reach+cell/2||!zoneDepth(field,center))continue;
+   if(dist(point,center)>field.reach+cell/2||!zoneDepth(field,center))continue;
    const id=field.name+'/'+index.join(',');active.add(id);if(known.has(id))continue;
    const random=seeded(system+'/'+id);if(random()<field.empty)continue;
    for(const [i,[dx,dy,dz,size]] of slots.entries()){
     const pos=V.add(center,[dx*200,dy*200,dz*200]),r=size*.5,stone=id+'/'+i,model=Math.floor(random()*24),yaw=random()*2*Math.PI;
     if(p.spireMined?.[stone]||excluded(pos,r))continue;
-    add('rock',field.fragmentName||field.name+' planetary fragment',pos,{[tag]:id,spireStone:stone,r,scale:r,model,yaw,spin:0,ore:2,good:field.ore,fieldRock:true});
+    emit(field.fragmentName||field.name+' planetary fragment',pos,{[tag]:id,spireStone:stone,r,scale:r,model,yaw,spin:0,ore:2,good:field.ore,fieldRock:true});
    }
   }
  }
+ return active;
+}
+function streamSurveyStones(system,tag,fields,slots,excluded){
+ const grid=flight.pos.map(v=>Math.floor(v/400)),key=grid.join(',');
+ if(flight[tag]===key)return;flight[tag]=key;
+ const active=visitSurveyCells(system,tag,fields,slots,excluded,flight.pos,grid,flight[tag+'s']||new Set(),
+  (name,pos,props)=>add('rock',name,pos,props));
  world=world.filter(e=>!e[tag]||active.has(e[tag]));flight[tag+'s']=active;
 }
 

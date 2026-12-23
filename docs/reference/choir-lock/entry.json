@@ -1,0 +1,65 @@
+{
+  "source": "3082c06f",
+  "pilot": "sphere300/tape/outer-sphereBarrier-cross-4-lock-213.json",
+  "inputs": [
+    "lock300/raw/at2.5.jpg",
+    "lock300/raw/at4.65.jpg",
+    "docs/reference/choir-wall.webp"
+  ],
+  "camera": [
+    {
+      "time": 2.5,
+      "eye": [
+        -0.46150546829099864,
+        324.58528000000007,
+        0.772665970997498
+      ],
+      "basis": [
+        [
+          0.8585177455527754,
+          0,
+          0.512783853656665
+        ],
+        [
+          -0.512783853656665,
+          6.123233995736766e-17,
+          0.8585177455527754
+        ],
+        [
+          -3.139895525175398e-17,
+          -1,
+          5.256905045512041e-17
+        ]
+      ],
+      "fov": 1.08
+    },
+    {
+      "time": 4.65,
+      "eye": [
+        -0.46150546829099864,
+        66.75771000000037,
+        0.772665970997498
+      ],
+      "basis": [
+        [
+          0.8585177455527754,
+          0,
+          0.512783853656665
+        ],
+        [
+          -0.512783853656665,
+          6.123233995736766e-17,
+          0.8585177455527754
+        ],
+        [
+          -3.139895525175398e-17,
+          -1,
+          5.256905045512041e-17
+        ]
+      ],
+      "fov": 1.08
+    }
+  ],
+  "prompt": "Use case: sketch-to-render. A single wide 16:9 photoreal cinematic production concept frame to guide a fully modeled location in the original spaceflight game Rook Meridian. Use the first in-game image as EXACT locked layout and projection. Preserve the camera, centering, dimensions of the open golden decagonal iris, the golden ring deep down, the existing annulus and all concentric layers. Second image is a closer reference showing the aperture during descent. Third is artwork reference for the technology and color of the colossal construct this pressure door is embedded into. This is an alien machine the size of a solar system. No text, pilots, ships, HUD or decoration in the open bore. Do not plug this hole, keep the dark, impossibly distant city lights visible below the opening. Main change: make the current empty flat brown bands SURROUNDING the bright yellow iris into enormously intricate structural elements. Detailed radial load-bearing segmented gunmetal coffers and graduated fluted concentric housings. Ten gold edge-lit door sections inset into a deep rail, crisp pale chamfered faces, paired piston hinges, intricate fan-shaped actuator saddles. Many thin ribbed coolant pipes, terraces of deep shadows, tiny luminous ice-blue utility strips, dotted amber lights on receding decks give a clear sense of vast scale. Realistic distressed layered titanium and soot, controlled specular highlights, subdued blue-grey tones, golden yellow light spilling onto the nearest rim. Make the image vivid and crisp. No hazy bloom obscuring details. Preserve original shapes and open center, same flat-on viewpoint looking down through the throat. This is a machinery shot. No new ring outlines in the bore.",
+  "usage": "ImageGen reference for modeling the ten hinge beds and casing. The flight renderer draws live geometry."
+}

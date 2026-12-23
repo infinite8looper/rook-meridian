@@ -3465,7 +3465,7 @@ class SpaceRenderer{
     sky+=vec3(.94,.57,.24)*pulse*lights*windows*latitude*districtMix;
    }
   }
-  if(city>.5&&stellarColor.g>0.)sky=mix(sky,vec3(.80,1.,.77)*dot(sky,vec3(.27,.62,.11)),.54);
+  if(city>.5&&(receiving||stellarColor.g>0.))sky=mix(sky,vec3(.80,1.,.77)*dot(sky,vec3(.27,.62,.11)),.54);
   float sun=max(dot(d,normalize(vec3(-.52,.68,-.49))),0.);
   if(stellarRadius==0.)sky+=vec3(1.,.75,.49)*(.18*pow(sun,85.)+1.35*pow(sun,2600.));
   if(!receiving&&fogDensity>0.)sky=mix(cloudLight(tex,d,eye,fogColor,1.e7),sky,exp(-fogDensity*(sheetEye.w>0.?.65*cloudPath(d,1.e7):skyFogPath)));
@@ -3476,7 +3476,7 @@ class SpaceRenderer{
    float limb=sqrt(max(0.,1.-radial*radial));
    float core=(1.-smoothstep(.97,1.025,radial))*(.57+.23*limb+.20*granules);
    float glow=exp(-max(0.,radial-.85)*1.85),mist=1.-exp(-fogDensity*900.);
-   if(choirClock.x>=0.)sky=choirStar(sky,d,radial);
+   if(choirClock.x>=0.&&portalDown<.5)sky=choirStar(sky,d,radial);
    else if(giantPhase>=0.){
     // Convection turns slowly across the giant. Its orange limb stays distinct from the corona.
     vec2 st=vec2(atan(surface.x,surface.z)/6.283185+.5+giantPhase,asin(clamp(surface.y,-1.,1.))/3.14159+.5);
@@ -3896,6 +3896,16 @@ class SpaceRenderer{
   }
   this.ctx.drawImage(view.canvas,0,0,w,h);
  }
+ // A view through a pressure door shares the camera and depth buffer
+ // but receives light from the other side of the threshold.
+ setPortalLight(star){
+  this.stellar=star;
+  const gl=this.gl;
+  if(!gl)return;
+  const light=star?V.unit(V.sub(star.lightPos||star.pos,this.cam.eye)):[-.52,.68,-.49];
+  gl.uniform3fv(this.loc(this.geo,'sceneLight'),light);
+  gl.uniform4f(this.loc(this.geo,'choirLight'),0,0,0,star?.choir?0:-1);
+ }
  begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1,systemLighting=null,surfaceTime=null){this.systemLighting=systemLighting;this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.holeCloudQuads=[];this.holeActivationQuads=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl;
   this.canvasShutters=null;
   this.bankLight=this.fog?.shelfWeather?.key&&!systemLighting?fragmentLighting(this.fog.shelfWeather,!!gl):null;
@@ -4103,7 +4113,7 @@ class SpaceRenderer{
   gl.uniform1f(this.loc(this.sky,'backgroundGain'),camera.backgroundGain??1);
   gl.uniform2f(this.loc(this.sky,'skyOverlap'),this.skyOverlaps?.get(sky)||0,this.skyOverlaps?.get(portal?.sky)||0);
   if(camera.cloudAxis)gl.uniform3fv(this.loc(this.sky,'cloudAxis'),camera.cloudAxis);
-  gl.uniform2f(this.loc(this.sky,'choirClock'),star?.choir?(camera.choirTime??worldClock):-1,filamentMix);
+  gl.uniform2f(this.loc(this.sky,'choirClock'),star?.choir||portal?.down?(camera.choirTime??worldClock):-1,filamentMix);
   gl.uniform1f(this.loc(this.sky,'giantPhase'),star?.giant?(worldClock*.00015)%1:-1);
   gl.uniform1f(this.loc(this.sky,'stellarHaze'),star?.haze||0);
   gl.uniform1f(this.loc(this.sky,'stellarThrough'),this.fog?.veil19Sun?.depth||0);

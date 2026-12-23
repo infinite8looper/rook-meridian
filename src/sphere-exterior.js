@@ -491,6 +491,7 @@ function outerLockTarget(e){
 function requestOuterLock(e){
  if(!outerLockTarget(e)||!outerSphereActive())return false;
  const s=expeditionState(),r=s.outerFlight;
+ if(s.crossed)return true;
  if(s.phase!=='cross'){
   if(r.cutAt==null){notify('Outer airlock shield is still carrying current');return true}
   r.dockRequested=true;notify('Docking clearance received · waiting for shield discharge');save();return true;
@@ -548,14 +549,49 @@ function outerLockWindow(eye){
  if(expeditionState()?.phase!=='cross'||dist(eye,outerLockFix)>1450)return null;
  return {down:true,z:445,radius:277,sky:'art/sky-dyson.webp'};
 }
+const receivingDebris=new WeakMap();
+function receivingFrame([x,y,z]){return [x,-z,y]}
+function receivingStones(){
+ let rocks=receivingDebris.get(flight);
+ if(rocks)return rocks;
+ rocks=[];
+ const exit=V.add(innerInlet,[0,0,440]);
+ visitSurveyCells('Choir sphere','mantleCell',[innerDebris],innerFragments,innerDebrisExcluded,
+  exit,exit.map(v=>Math.floor(v/400)),new Set(),(name,pos,props)=>{
+   const relative=V.sub(pos,innerInlet);
+   if(relative[2]<445+props.r)return;
+   // The seed uses the unrotated receiving coordinates, exactly as add().
+   const geologySeed=hash(JSON.stringify([p.system,name,pos,props.model]));
+   const riftAxes=asteroidBasis(props).map(receivingFrame);
+   rocks.push({...props,kind:'rock',pos:receivingFrame(relative),geologySeed,riftAxes});
+  });
+ receivingDebris.set(flight,rocks);
+ return rocks;
+}
 function drawReceivingCity(r,t){
  // Render the actual skyline, only visible through the mouth. Invert
  // the pilot transfer rotation. No target or collision in this sector.
- const [x,y,z]=V.sub(innerCity,innerInlet),eye=r.cam.eye;
- if(Math.hypot(eye[0],eye[2])>250||eye[1]>320)return;
- const pos=[x,-z,y],basis=[[1,0,0],[0,0,1],[0,-1,0]];
+ const eye=r.cam.eye;
+ if(Math.hypot(eye[0],eye[2])>250||eye[1]>600)return;
+ const outside=r.stellar;
+ r.setPortalLight?.({...innerSun,pos:receivingFrame(V.sub(innerSun.pos,innerInlet))});
+ drawLockInterior(r,t,eye);
+ r.setPortalLight?.(outside);
+}
+function drawLockInterior(r,t,eye){
+ const pos=receivingFrame(V.sub(innerCity,innerInlet)),basis=V.basis().map(receivingFrame);
  r.mesh('sphereCity',Landmarks.sphereCity,pos,2.1,basis,{mode:8,cityTime:t},'#ffffff','art/sphere-district.webp');
  r.mesh('cityField',Landmarks.cityField,pos,4650/920,basis,0,'#ffffff');
+ if(eye[1]>-85||!r.lens)return;
+ // The rim hides the outer cells until the camera is in the throat.
+ // Grow the near fragments out of the transfer mist behind the rim.
+ const weight=smoothStep(clamp((-eye[1]-85)/230,0,1));
+ for(const rock of receivingStones()){
+  if(distantContactOutside(rock,r.cam,r.lens))continue;
+  if(!r.gl)r.canvasBody=rock;
+  drawContact(weight===1?rock:{...rock,scale:rock.r*weight,r:rock.r*weight},r,r.cam,t);
+ }
+ r.canvasBody=null;
 }
 function drawSphereLockMist(w,h){
  const s=p.mission?.expeditionState;

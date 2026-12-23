@@ -630,17 +630,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(max-aspect-ratio:1/1){
  .story-camera{background-position:var(--portrait-focus,50%) center}
 }
-/* Keep the brass card and its lamp above both replies, including when
-   the two buttons wrap onto separate rows. */
-#backdrop:has(.booth-card){background-image:none!important;background-color:#050f17}
-.story-camera.booth-card{bottom:12%;background-position:60% center;mask-image:linear-gradient(black 88%,transparent)}
-@media(max-aspect-ratio:1/1){
- .story-camera.booth-card{bottom:41%}
-}
-@media(max-height:480px) and (orientation:landscape){
- .story-camera.booth-card{bottom:0;left:27%;mask-image:linear-gradient(90deg,transparent,black 23%)}
- #backdrop:has(.booth-card)+#ui .hearth-dialogue{align-self:flex-start;width:43vw;padding:10px 14px}
-}
 /* Keep the shutter registered to the contained 16:9 painting, including
    the black margins above or beside the glass on a short windshield. */
 .story-camera.ward-camera{container-type:size}

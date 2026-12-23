@@ -383,7 +383,7 @@ function sphereHelmControl(){
     mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait||activeSphereFilm())return;
  const e=obj(),control=(label,key,mark=e)=>({label,key,action:'spherehelm:'+key+'/'+s.leg+'/'+s.phase+'/'+mark.id});
  if(r){
-  if(r.lock)return;
+  if(r.lock||s.crossed)return;
   if(r.cutAt!=null||s.phase==='cross'){
    if(!outerLockTarget(e)||r.dockRequested&&(s.phase!=='cross'||outerLockTarget(getE(flight.auto))))return;
    return target()===e?control('Dock at outer airlock','F3'):control('Select outer airlock','KeyN');
@@ -412,6 +412,7 @@ function sphereOrders(){
  if(s.innerFlight)return innerOrders(s);
  if(s.outerFlight){
   const r=s.outerFlight;
+  if(s.crossed)return ['Airlock clear.','Hold course for the city.'];
   if(r.lock)return ['Entering the airlock.','Automatic alignment and descent.'];
   if(s.phase==='cross')return [r.dockRequested&&outerLockTarget(getE(flight.auto))?'Approaching the outer airlock.':'Dock at the outer airlock. N → F3.',outerObjective(s)?.name];
   if(r.cutAt!=null)return [r.dockRequested?'Docking clearance received.':'Request docking at the airlock. N → F3.','Entrance shield draining'];
