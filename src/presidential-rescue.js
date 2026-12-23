@@ -1051,7 +1051,7 @@ function rescueHelmControl(){
  if(!s||!step()?.president||p.port||p.mission.system!==p.system||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait)return;
  const r=s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn;
  if(!r||r.waiting||r.requested)return;
- const fighter=downriverThreat(s);
+ const fighter=downriverThreat(s)||recoveryThreat(s);
  if(fighter){
   const select=target()!==fighter;
   if(!select&&flight.auto===fighter.id)return;
@@ -1110,6 +1110,9 @@ function rescueOrders(){
  if(s.prisonEscape){
   const light=linnetRequest(s);
   if(light){
+   if(linnetSequence(light))return light.autoAt!=null?
+    ['Cover Linnet.','The lamp is signalling automatically. Keep the fighters off her.']:
+    ['Guide Linnet to the gate.','Tap Guide boat once (]). The lamp flashes twice and answers the reply.'];
    const signal=light.replyAt!=null?(s.prisonEscape.clock<light.replyAt?'Wait for Linnet’s reply.':'Flash once to guide Linnet.'):light.count?'Flash again to guide Linnet.':'Flash twice to guide Linnet.';
    return [signal,'Use the signal lamp (]) · '+Math.ceil(light.until-s.prisonEscape.clock)+' s left'];
   }

@@ -3,16 +3,18 @@
 // Use --all for all systems. The 430 m head-on start deliberately isolates
 // fighter equipment and evasive flight from other ships, cover and travel.
 // Add --wing to face three staggered arrivals and reacquire with R and F2.
+// --reaction=3 checks for a new target every three seconds. Keep J held.
 import {parseArgs} from 'node:util';
 import {game} from './seed-chapter.mjs';
 
 const {values,positionals}=parseArgs({allowPositionals:true,options:{
  hz:{type:'string',default:'30'},bank:{type:'string',default:'mixed'},
- runs:{type:'string',default:'1'},all:{type:'boolean'},wing:{type:'boolean'}
+ runs:{type:'string',default:'1'},reaction:{type:'string',default:'.85'},all:{type:'boolean'},wing:{type:'boolean'}
 }});
-const hz=Number(values.hz),runs=Number(values.runs);
+const hz=Number(values.hz),runs=Number(values.runs),reactionSeconds=Number(values.reaction);
 if(!Number.isInteger(hz)||hz<10||hz>240||!Number.isInteger(runs)||runs<1||
- !['standard','mixed','full'].includes(values.bank))throw Error('Expected --hz=10..240, --runs=1 or more, --bank=standard|mixed|full');
+ !(reactionSeconds>=.01&&reactionSeconds<=90)||
+ !['standard','mixed','full'].includes(values.bank))throw Error('Expected --hz=10..240, --runs=1 or more, --reaction=0.01..90, --bank=standard|mixed|full');
 const list=values.all?game().run('U.systems.map(s=>s.name)'):
  positionals.length?positionals:['New York','Dublin','Sigma-13','New Berlin','Omicron Gamma','Unknown Alpha'];
 console.log(['system','run','hull','bank','opponent model','outcome','seconds','lowest shield %','hull %','cut frames'].join('\t'));
@@ -42,7 +44,7 @@ for(const system of list)for(let i=0;i<runs;i++){
    if(flight.auto!==focusId||flight.autoMode!=='track')keyFlight('F2',{});
   };
   reacquire();keys.add('KeyJ');
-  const reaction=Math.round(${hz}*.85),won=()=>enemies.every(e=>e.dead);
+  const reaction=Math.max(1,Math.round(${hz}*${reactionSeconds})),won=()=>enemies.every(e=>e.dead);
   let cuts=0,lowest=p.shield;
   for(let t=0;t<(wing?90:45)*${hz}&&!won()&&p.hull>0&&mode==='flight';t++){
    if(wing&&t&&t%reaction===0)reacquire();

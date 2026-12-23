@@ -23,6 +23,28 @@ test('story benchmark equipment fits its hull and is available by the required p
  assert.equal(run("npcCombatTier({mission:false})"),1);
 });
 
+test('regional protection assumes the stock generator, even when the current pilot strips or upgrades it',()=>{
+ const {run}=game();
+ run(`
+  p=newPilot('free');p.chapter=13;
+  const matches=progressionFits.every(fit=>{
+   p.ship=U.ships.indexOf(fit.hull);
+   return fit.shield===maxShield();
+  });
+  p.system='Omicron Alpha';localProfile=Regions.profile(p.system);
+  const fit=expectedCombatFit({}),foe={kind:'enemy'},testWeapon={rate:5,damage:1000};
+  const rate=testWeapon.rate*pilotDamageGain()*pilotIncomingFireScale({who:'enemy'});
+  const seconds=()=> (fit.hull.hull+fit.shield)/(rate*npcSalvoDamage(foe,testWeapon,1));
+  const stock=seconds();
+  p.hardware.shield='empty';p.ship=0;p.up.shield=6;
+  const stripped=seconds();
+  p.mission={source:'job'};foe.mission=true;
+ `);
+ assert.ok(run('matches&&fit.shield>2*fit.hull.shield'));
+ assert.ok(run('Math.abs(stock-8)<1e-8&&stock===stripped&&seconds()===stock'));
+ assert.ok(run("p.mission={source:'story',index:11};expectedCombatFit(foe).shield===235"));
+});
+
 test('regular opponents follow the first visit route, even without a shop or after a player refit',()=>{
  const {run}=game();
  run(`
@@ -67,8 +89,21 @@ test('starter banks can clear local raiders without losing their opening grace p
   equipRegionalRaider(ace,1.35);
  `);
  assert.ok(run('seconds(stock)>7&&seconds(ace)===seconds(stock)'));
- assert.ok(run('[starter,job].every(e=>seconds(e)>4&&seconds(e)<5.3&&e.health===e.maxHealth)'));
+ assert.ok(run('[starter,job].every(e=>seconds(e)>4&&seconds(e)<4.6&&e.health===e.maxHealth)'));
  assert.ok(run('seconds(cadet)<seconds(job)&&[starter,job,cadet].every(e=>e.openingWatch==null)'));
+});
+
+test('frontier patrols survive a comparable pass from the expected post-story bank',()=>{
+ const {run}=game();
+ run(`
+  p=newPilot('free');p.chapter=13;world=[];Math.random=seeded('frontier pass');
+  const durations=['Dresden','Omicron Gamma','Unknown Alpha','Unknown Gamma'].map(system=>{
+   p.system=system;localProfile=Regions.profile(system);
+   const fit=expectedCombatFit({}),enemy=makeEnemy([0,0,430]);
+   return enemy.health/fit.armorDps+enemy.shield/fit.shieldDps;
+  });
+ `);
+ assert.ok(run('durations.every(t=>t>=3.3&&t<=4.6)'),run('durations.join(", ")'));
 });
 
 test('an unusually strong mixed fighter bank cannot spend both starter bars in one pass',()=>{

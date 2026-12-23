@@ -1602,6 +1602,12 @@ function nearestCombatTarget(contacts=sensedHostiles()){
   const attacker=nearest(contacts.filter(sundialInterceptor));
   if(attacker&&dist(attacker.pos,flight.pos)<dist(marked.pos,flight.pos))return attacker;
  }
+ // The returning carrier handles the cruisers. Keep R and the cockpit
+ // escort action on fighters during the short window before her reveal.
+ if(recoveryDefense(s)){
+  const fighter=nearest(contacts.filter(e=>e.recoveryPursuit));
+  if(fighter)return fighter;
+ }
  // Both blockade ships stay marked for identification. During the evacuation
  // the escort can actually draw the fighters off Downriver.
  if(marked?.prisonBlockship&&s?.prisonEscape&&(s.phase==='blockade'||s.phase==='evacuate')){

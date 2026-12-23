@@ -31,11 +31,29 @@ test('a working radio needs no intervention and a late hit cannot reopen the lau
  assert.ok(r('s.evacuated.includes(1)&&!r.linnet'));
 });
 
-test('the lamp needs two distinct flashes, the answering light, and a final signal',()=>{
- const r=outbound();
+test('Pilot and Cadet can guide Linnet with one tap while keeping their guns on the escort',()=>{
+ for(const difficulty of ['Pilot','Cadet']){
+  const r=outbound();
+  r("prefs.difficulty='"+difficulty+"'");
+  assert.match(r('assignmentText()'),/Guide boat once/);
+  r('waitLight(28.7);doAction("decklamp:signal");const sent=r.linnet.autoAt;waitLight(.95);signal()');
+  assert.ok(r('r.linnet.count===1&&sent!=null&&flight.signalUntil<=simTime'));
+  assert.match(r('assignmentText()'),/signalling automatically/);
+  r('resume();waitLight(.5)');
+  assert.ok(r('r.linnet.count===2&&flight.signalUntil>simTime&&!boat().signalFlash'));
+  r('waitLight(2.1);signal()');
+  assert.ok(r('boat().signalFlash&&!r.linnet.outcome'));
+  r('resume();waitLight(.95);waitLight(.2)');
+  assert.ok(r("r.linnet.outcome==='guided'&&!boat().signalFlash&&flight.signalUntil>simTime"));
+  assert.equal(r("r.calls.filter(k=>k==='linnetFound').length"),1);
+ }
+});
+
+test('Ace and existing manual exchanges keep distinct flashes, a reply and a final signal',()=>{
+ const r=outbound();r("prefs.difficulty='Ace'");
  assert.ok(r("boat()&&linnetRequest(s)&&radio.flightOrder==='linnetLight'"));
  assert.match(r('assignmentText()'),/Flash twice to guide Linnet/);
- r('signal();signal();const start=boat().pos.slice();waitLight(1);resume()');
+ r('signal();signal();const start=boat().pos.slice();waitLight(1);prefs.difficulty="Pilot";resume()');
  assert.match(r('assignmentText()'),/Flash again/);
  assert.equal(r('r.linnet.count'),1);
  assert.ok(r('dist(start,boat().pos)>90'));

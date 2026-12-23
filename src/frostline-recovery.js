@@ -58,12 +58,25 @@ function recoveryScore(r){
  return {chase:cue==='chase',gateChallenge:cue==='gateChallenge',combat:cue==='combat',
   combatCleared:cue!=='combat',victory:cue==='victory',anticipation:cue==='anticipation'};
 }
+function recoveryDefense(s){
+ return s?.phase==='challenge'&&s.prisonReturn?.heard.includes('askIvers')&&s.prisonReturn.revealAt==null;
+}
+function recoveryThreat(s){
+ if(!recoveryDefense(s))return;
+ const lock=target();
+ if(lock?.recoveryPursuit&&isHostile(lock)&&!(lock.cloak>=.99)&&sensorVisible(lock))return lock;
+ const foe=nearestCombatTarget();
+ if(foe?.recoveryPursuit)return foe;
+}
 function recoveryFlightOrders(s){
  const r=s.prisonReturn;
  if(r.waiting)return ['Landing queued. Hold for Kade.','Esc to cancel'];
  if(r.heard.includes('carrierInvitation'))return ['Dock aboard Night Ferry (N → F3).',s.phase==='berth'?'The carrier has opened the berth.':'Wait for Kade’s landing light.'];
- if(r.heard.includes('carrierWake'))return ['Stay clear of Night Ferry’s guns.','Wait for Orrel’s landing clearance.'];
- if(r.heard.includes('askIvers'))return ['Protect Kade and the president.','Fire on approaching fighters. Keep the middle of the passage clear.'];
+ if(r.revealAt!=null||r.heard.includes('carrierWake'))return ['Stay clear of Night Ferry’s guns.','Wait for Orrel’s landing clearance.'];
+ if(r.heard.includes('askIvers')){
+  const fighter=recoveryThreat(s);
+  return ['Protect Kade and the president.','Fire on approaching fighters. '+(fighter?rescueFireCue(fighter,'R'):'Keep the middle of the passage clear.')];
+ }
  if(r.mouthAt!=null)return ['Hold at the mouth of the mine passage.','Listen to the challenge on the fleet channel.'];
  if(r.heard.includes('homePursuit'))return ['Get the president out of the mine passage.','N → F2 to follow the white lights out of the passage.'];
  return ['Stay with the surviving escort.','Listen for Ward on the far side of the gate.'];
