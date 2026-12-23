@@ -43,3 +43,22 @@ test('a previous shield-bearing save keeps its remaining protection, mission lan
  const r=returnFlight();r(`flag().shield=23;flag().health=701;flag().yaw=.62;flag().roll=.07;const before=expeditionShips().map(e=>e.expeditionRole).sort().join();const location=flag().pos.slice();resume();`);
  assert.ok(r("flag().shield===23&&flag().health===701&&flag().yaw===.62&&flag().roll===.07&&flag().helmstead&&dist(location,flag().pos)===0&&expeditionShips().map(e=>e.expeditionRole).sort().join()===before"));
 });
+
+test('the forward windows follow both tapered flanks without floating or disappearing under the armour',()=>{
+ const r=returnFlight();
+ r(`const hull=vesselHullMesh(flag()),lit=[0,0],bridge=[0,0],blocked=[],unsupported=[];
+ for(let i=0;i<hull.e.length;i+=3){
+  if(hull.e[i]<.2)continue;
+  const at=j=>hull.p.slice(3*(i+j),3*(i+j)+3);
+  const point=V.mul(V.add(at(0),V.add(at(1),at(2))),1/3),normal=hull.n.slice(3*i,3*i+3);
+  const [x,y,z]=point;
+  if(y>40&&y<57&&normal[2]>.99)bridge[y>50?1:0]++;
+  if(z<0||Math.abs(y)>15)continue;
+  if(z>196)lit[x<0?0:1]++;
+  if(!meshContact(hull,V.sub(point,V.mul(normal,.004)),V.mul(normal,-1),.2))unsupported.push(point);
+  if(meshContact(hull,V.add(point,V.mul(normal,.001)),normal,2))blocked.push(point);
+ }`);
+ assert.ok(r('lit.every(n=>n>20)&&bridge.every(n=>n>8)'));
+ assert.equal(r('unsupported.length'),0,r('JSON.stringify(unsupported.slice(0,3))'));
+ assert.equal(r('blocked.length'),0,r('JSON.stringify(blocked.slice(0,3))'));
+});

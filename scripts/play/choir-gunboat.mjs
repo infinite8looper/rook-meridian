@@ -38,9 +38,12 @@ const result=run(`
   if(i%pollFrames===0){
    if(!target()||!isHostile(target())||flight.autoMode!=='track'){
     keyFlight('KeyN',{});
-    if(target()&&isHostile(target())&&(flight.autoMode!=='track'||flight.auto!==focusId))keyFlight('F2',{});
+    // An early N queues the first contact while the screen is decloaking.
+    // Give the pilot the same F2 + held J handoff as the browser controls.
+    if(flight.colonyMark!=null?flight.auto!==flight.colonyMark:
+     target()&&isHostile(target())&&(flight.autoMode!=='track'||flight.auto!==focusId))keyFlight('F2',{});
    }
-   if(isHostile(target()))keys.add('KeyJ');else keys.delete('KeyJ');
+   if(flight.colonyMark!=null||isHostile(target()))keys.add('KeyJ');else keys.delete('KeyJ');
   }
   updateFlight(1/30);
   if(flight.gunLimitedAt===simTime)cuts++;

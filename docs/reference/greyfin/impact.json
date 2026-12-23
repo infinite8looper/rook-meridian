@@ -1,0 +1,115 @@
+{
+  "scene": "Greyfin and October",
+  "purpose": "Production reference only. Playback draws both ships, their lighting and the debris in live flight.",
+  "replay": {
+    "step": "rescueEscape",
+    "phase": "sacrifice",
+    "pilot": "escape297/photograph/single-rescueEscape-sacrifice-161.json",
+    "seed": "pass298",
+    "size": [
+      1280,
+      720
+    ],
+    "fps": 30,
+    "method": "Restore a copy in the classic slot. Seed the game before startPilot. Advance updateFlight in 1/30 s increments from this save and draw renderWorld(rescueCamera(null),true). Camera samples describe the source images before final hull fitting."
+  },
+  "frames": [
+    {
+      "image": "contact.webp",
+      "inputs": [
+        {
+          "elapsedSeconds": 33.4,
+          "camera": {
+            "eye": [
+              65523.64837695046,
+              250.63863818257272,
+              33935.91507175277
+            ],
+            "basis": [
+              [
+                0.15342065151869194,
+                -0.0,
+                0.9881609705344471
+              ],
+              [
+                -0.3062720459056386,
+                0.9507556449488482,
+                0.04755141948117227
+              ],
+              [
+                -0.9394996208537577,
+                -0.3099414518871266,
+                0.1458655504831264
+              ]
+            ],
+            "fov": 0.9
+          }
+        },
+        {
+          "elapsedSeconds": 27,
+          "camera": {
+            "eye": [
+              65174.89075857104,
+              152.65528390266866,
+              32911.723519438805
+            ],
+            "basis": [
+              [
+                -0.14762115199750003,
+                0,
+                0.989043980560486
+              ],
+              [
+                -0.10032396604671366,
+                0.9948421388923046,
+                -0.014973994819099182
+              ],
+              [
+                -0.9839426290793527,
+                -0.10143529308965674,
+                -0.1468597425989389
+              ]
+            ],
+            "fov": 0.8038629124450684
+          }
+        }
+      ],
+      "prompt": "Use case: sketch-to-render. Produce one original wide 16:9 high fidelity cinematic game production keyframe, at the precise instant of bow contact in deep space. The first input is the locked composition, camera and silhouettes. The second is a geometry reference for the smaller ship's side and bridge ONLY. Preserve ALL first image placements and sizes. The smaller dark gunmetal cruiser at left flies right and strikes flank of larger warship exactly at image center, a tiny white hot wedge of light and fan of molten fragments rip sideways at this tearing seam. The larger heavy broad vessel on the right extends diagonally toward viewer and lower right, engines and 3 short blue ion wakes pointing to lower right, several recessed exhaust bells, armored side pontoons. Make this read like a very large carefully kitbashed practical effects miniature from a serious movie. Precise high contrast clustered microdetailing, inlaid panel trenches, irregular light and dark plates, inset heat sinks, black maintenance channels, thin brass and worn oxide warning bands, brightly lit rows of tiny crew windows and bridge slit windows, antenna arrays, gun batteries with cylindrical barrels and turrets on deck. Make the nearby large vessel especially impressive. Molten light rakes the dark plates near the point of collision. Keep the small deck fire. Vast mysterious dim petrol-teal nebula with subtle depth, pinprick stars, one distant white sun and tiny transiting moon top left. Keep the black space and negative space of the first image. No text, UI, graphics, logos, no extra large ships, never a planet surface, no people."
+    },
+    {
+      "image": "rupture.webp",
+      "inputs": [
+        "contact.webp",
+        {
+          "elapsedSeconds": 35,
+          "camera": {
+            "eye": [
+              65488.68806232266,
+              244.89188464114235,
+              33940.98538223882
+            ],
+            "basis": [
+              [
+                0.15342065151872777,
+                -0.0,
+                0.9881609705344414
+              ],
+              [
+                -0.32381823558688155,
+                0.9447825741481375,
+                0.05027561921466588
+              ],
+              [
+                -0.9335972654142514,
+                -0.32769786020970476,
+                0.144949158069348
+              ]
+            ],
+            "fov": 0.9
+          }
+        }
+      ],
+      "prompt": "Use case: illustration-story. Single wide 16:9 production reference for the next keyframe of this original cinematic game shot. Image one is the earlier approved visual reference keyframe of the two colliding ships, maintain its exact ships, camera pose and coordinates. Image two is the rough in-game blockout for the new instant, with the positions of the two burns and the small stern remnant on left. Depict 1.6 seconds after contact, with the reactors blowing out sideways and the hulls separating at several fractures. Preserve the torn-apart remains of the original ships so that massive recognizable sections drift apart, rather than the almost empty shot of the blockout. Around the blasts, ragged ribbons of torn metal trail off blackened ship sections tumbling away. Keep some left-ship broadside, the bridge of October, and its large three-engine tail on the right, engines gone dark, torn off and canted a little. Orange light from the two fires shines on the surviving parts. Chipped plates, scorched ribs, panels, many fine glowing debris streaks tapering away. Luminous hot golden orange vapor streams and pinprick embers fan from the contact point instead of giant spherical fireballs. Preserve the existing teal backdrop, star on upper left and negative space. High detail practical miniature film effects. No letters, no HUD, no other ships or figures."
+    }
+  ]
+}

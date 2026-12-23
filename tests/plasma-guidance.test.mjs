@@ -12,6 +12,25 @@ function raid(){
  return run;
 }
 
+test('Night Ferry warns about radiation before the plasma sortie and updates as reserves are bought',()=>{
+ const run=wagerVisit();
+ run(`p=newPilot('classic');Object.assign(p,{chapter:11,system:'Omicron Beta',port:ferryName,credits:190000,bots:1,bats:0,
+  mission:{source:'story',index:11,step:1,n:0,system:'Omicron Beta',lairRevision:1,lairChart:2}});
+  spawnLocal();stationPage('concourse');
+  const stock=k=>{for(let i=0;i<10&&p[k]<ship().repairCapacity;i++)doAction('supply:'+k)};
+  const card=()=>ui.innerHTML;`);
+ assert.match(run('card()'),/Radiation.*hull.*shields/);
+ assert.match(run('card()'),/Repair &amp; resupply.*nanobots and shield batteries/);
+ run("doAction('service');stock('bots');doAction('dock:concourse')");
+ assert.match(run('card()'),/Repair &amp; resupply.*stock up on shield batteries/);
+ run("doAction('service');stock('bats');doAction('dock:concourse');resume()");
+ assert.ok(run('p.bots===ship().repairCapacity&&p.bats===ship().repairCapacity'));
+ assert.doesNotMatch(run('card()'),/stock up on/);
+ assert.match(run('card()'),/Save nanobots for the passage/);
+ run("p.mission=null;p.system='New York';spawnLocal();stationPage('concourse')");
+ assert.doesNotMatch(run('card()'),/Save nanobots for the passage|Radiation.*hull.*shields/);
+});
+
 test('Orrel gives the pilot a survey fix, then the helm retires it when the attack begins',()=>{
  const run=raid();
  assert.match(run('brief()'),/Orrel.*collapse/);
@@ -55,8 +74,10 @@ test('the vent lock suppresses helm input and the chamber offers a tractor only 
  const run=raid();
  run(`Object.assign(raidWatch(),{clock:150,foldAt:40,contactAt:105,revealAt:115,shieldsDown:131});
  p.mission.ferryClear=true;raidState().lost.push('feed0','feed1','feed2');cellPhase('lip');
- flight.pos=obj().pos.slice();updateLairFlight(.1);resume()`);
+ flight.pos=obj().pos.slice();updateLairFlight(.1);const notes=[];notify=msg=>notes.push(msg);resume()`);
  assert.match(run('brief()'),/vent to open/);
+ assert.equal(run('notes.at(-1)'),run("'Flight log restored · '+lairOrders()[0]"));
+ assert.ok(run("!radio?.line?.startsWith('Flight log restored')"));
  assert.equal(run('helmLabel()'),'');
  run("for(let i=0;i<55;i++)updateLairFlight(.1);clearFlightTarget();tapHelm()");
  assert.equal(run('helmLabel()'),'Enter chamber');
@@ -125,6 +146,9 @@ test('Juniper marks visible attackers, respects manual selection and switches to
  assert.equal(run('helmLabel()'),'Request landing');
  run("tapHelm()");
  assert.ok(run("flight.autoMode==='dock'&&helmLabel()===''"));
+ run("const notes=[];notify=msg=>notes.push(msg);resume()");
+ assert.match(run('notes.at(-1)'),/Flight log restored · Land at Juniper Beacon with the cell/);
+ assert.ok(run("!radio?.line?.startsWith('Flight log restored')"));
 });
 
 test('a manually chosen Juniper fighter remains the contact after Continue and other losses',()=>{

@@ -820,7 +820,8 @@ function renderWorld(camera,cinematic=false,foreground=null){
  else if(outerSphereActive())r.fog=outerSphereViewFog(camera.eye,r.fog);
  else if(p.system==='California'&&p.copperSurvey)r.fog=copperSurfaceAir(camera.eye,r.fog);
  const ruptures=forgeRuptures(p.mission?.expeditionState?.forgeSortie,camera.eye);
- const flash=(camera.collectorShot==='hull'&&collectorRuptureLight())||detonationLight(ruptures?eventsFX.concat(ruptures):eventsFX,camera.eye);
+ const strike=greyfinStrike(p.mission?.expeditionState,camera.eye);
+ const flash=(strike?.light.reach>25&&strike.light)||(camera.collectorShot==='hull'&&collectorRuptureLight())||detonationLight(ruptures?eventsFX.concat(ruptures):eventsFX,camera.eye);
  if(flash)camera={...camera,blastLight:flash};
  const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
  const core=inLairCore(),plasma=inLairPocket()&&p.mission.lairChart&&!core;
@@ -872,7 +873,7 @@ function renderWorld(camera,cinematic=false,foreground=null){
  if(ruptures)for(const effect of ruptures)drawForgeRupture(r,effect);
  if(chartedVeil())r.glow(veilSuns[1].pos,'#d3f4ff',veilSuns[1].radius*2.8);
  if(p.system==='Kyushu'&&p.azureSurvey){const companion=azureSuns[1];r.glow(companion.pos,'#ffe6c0',companion.radius*2.8)}
- if(chartedPrison()){drawPrisonDrift(r);drawGreyfinWake(r,p.mission?.expeditionState);drawLittleMay(r,p.mission?.expeditionState)}
+ if(chartedPrison()){drawPrisonDrift(r);if(strike)drawGreyfinStrike(r,strike);drawGreyfinWake(r,p.mission?.expeditionState);drawLittleMay(r,p.mission?.expeditionState)}
  if(innerSphereActive())drawInnerDrift(r);
  drawAsterCloudBanks(r,camera,t);drawVeil19Burnthrough(r,camera);drawVeil19Clearing(r,camera);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
  if(p.system==='Magellan'&&p.wayfarerSurvey)drawWayfarerTail(r,camera);

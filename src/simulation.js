@@ -1000,6 +1000,11 @@ function startPilot(slot){
   if(step()?.kessel&&p.mission.expeditionState?.leg===step().expedition&&p.mission.system===p.system){
    notify('Flight log restored · '+kesselOrders()[0]);return;
   }
+  // The same step covers combat, clearance and landing. Keep the
+  // restored radio channel free and use the pilot's current order.
+  if(step()?.lair&&p.mission.expeditionState?.leg===step().expedition&&p.mission.system===p.system){
+   notify('Flight log restored · '+lairOrders()[0]);return;
+  }
   const guide=quillFlightGuide();
   // Wick's unattended beacon has no controller. Orders keeps the live
   // docking command, including when Continue restores an active approach.
@@ -2101,7 +2106,7 @@ function updateFlight(dt){
  if(!keys.has('KeyJ')||!prefs.assist)f.trackedBurst=false;
  if(firePressed||mouse.fire||keys.has('KeyJ')||stick.fire){
   const tracked=keyboardTrackSight();
-  if(tracked)f.trackedBurst=true;
+  if(tracked||prefs.assist&&f.colonyMark!=null&&keys.has('KeyJ'))f.trackedBurst=true;
   if(f.trackedBurst&&!tracked&&!mouse.fire&&!firePressed&&!stick.fire&&!touchShot){
    // Selecting the next hostile isn't a firing solution. Keep the bank
    // charged until F2 reacquires it or the pilot releases J for free aim.
