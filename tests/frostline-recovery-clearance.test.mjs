@@ -18,6 +18,26 @@ function atMouth(){
  return run;
 }
 
+test('the return helm selects and tracks a fighter during cover and retires the action on reveal',()=>{
+ const run=atMouth();
+ run(`buildFrostlineRecovery(s);clearFlightTarget();
+  const helm=()=>rescueHelmControl(),tap=()=>doAction(helm().action);
+  const pursuit=expeditionShip('mouthScreen0'),closer=expeditionShip('helmstead');
+  pursuit.pos=V.add(flight.pos,[0,0,600]);closer.pos=V.add(flight.pos,[0,0,380]);`);
+ assert.ok(run('!helm()'));
+ run("r.heard.push('askIvers');finishRecoveryOrder(r,'askIvers')");
+ assert.match(run('helm().action'),/^rescuehelm:KeyR/);
+ assert.match(run('assignmentText()'),/R to select/);
+ run('tap()');
+ assert.ok(run('target()===pursuit'));
+ assert.match(run('helm().action'),/^rescuehelm:F2/);
+ run('const previous=helm().action;tap()');
+ assert.ok(run("flight.auto===pursuit.id&&flight.autoMode==='track'&&!helm()"));
+ run("manualFlight();r.revealAt=r.clock;rescuePhase('reveal');doAction(previous)");
+ assert.ok(run('!flight.auto&&!helm()'));
+ assert.match(run('assignmentText()'),/Stay clear of Night Ferry/);
+});
+
 test('the return orders distinguish the challenge, defense, carrier guns and landing light',()=>{
  const run=atMouth();
  assert.match(run('assignmentText()'),/Hold at the mouth/);

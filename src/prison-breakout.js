@@ -233,14 +233,28 @@ function linnetRequest(s){
  const run=s?.prisonEscape,light=run?.linnet;
  return light&&!light.outcome&&run.clock<light.until&&expeditionShip('boat1')?light:null;
 }
+// Pilot and Cadet key the ship's lamp once. The sequencer sends the
+// second pulse, waits for the launch and confirms after the reply fades.
+// Keep Ace and partially signalled older saves on the manual protocol.
+function linnetSequence(light){
+ return light.autoAt!=null||prefs.difficulty!=='Ace'&&!light.count&&light.replyAt==null;
+}
+function confirmLinnet(run){
+ run.linnet.outcome='guided';
+ queueFlightOrders(run,'linnetFound');
+ log('Linnet answered my lamp. She’s turning back towards the gate.');
+}
 function answerLinnet(s){
  const light=linnetRequest(s);if(!light)return;
  const run=s.prisonEscape;
- if(light.replyAt!=null){
+ if(light.autoAt!=null)return;
+ if(linnetSequence(light)){
+  light.autoAt=run.clock;light.count=1;
+  // A request accepted at the end of optical range still gets its reply.
+  light.until=Math.max(light.until,run.clock+4.5);
+ }else if(light.replyAt!=null){
   if(run.clock<light.replyAt)return;
-  light.outcome='guided';
-  queueFlightOrders(run,'linnetFound');
-  log('Linnet answered my lamp. She’s turning back towards the gate.');
+  confirmLinnet(run);
  }else if(++light.count===2)light.replyAt=run.clock+2.1;
  save();
 }
@@ -249,6 +263,21 @@ function updateLinnet(s){
  if(!light||light.outcome)return;
  const boat=expeditionShip('boat1');
  if(!boat)return;
+ if(light.autoAt!=null){
+  const age=run.clock-light.autoAt;
+  if(age>=1.25&&light.count===1){
+   light.count=2;light.replyAt=light.autoAt+3.35;
+  }
+  // Restore any remaining portion of a flash after Continue. Use the
+  // mission clock, which also stops during a pause or a menu.
+  const pulse=age>=1.25?age-1.25:age;
+  if(pulse<.8)flight.signalUntil=simTime+.8-pulse;
+  if(age>=4.35){
+   flight.signalUntil=simTime+.8;boat.signalFlash=false;
+   confirmLinnet(run);
+   save();return;
+  }
+ }
  boat.signalFlash=light.replyAt!=null&&run.clock>=light.replyAt&&run.clock<light.replyAt+.85;
  if(run.clock<light.until)return;
  // Out of optical range in the ice. Leave a last fix for Ward. This

@@ -43,6 +43,7 @@ function lanternLampReading(port){
 }
 function flashPilotSignal(){
  if(mode!=='flight'||transit||warp||simTime<(flight.signalUntil||0))return;
+ if(linnetRequest(p.mission?.expeditionState)?.autoAt!=null)return;
  flight.signalUntil=simTime+.8;
  if(requestRiftWatch())return;
  if(p.mission?.expeditionState?.prisonEscape)answerLinnet(p.mission.expeditionState);

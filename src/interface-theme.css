@@ -956,7 +956,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 /* On a short touch screen a finger can span half the glass height.
    Give the key its own column and keep the dials still as notices expire. */
 @media(pointer:coarse) and (max-height:700px){
- .deck-center:has(.flight-console[data-open=false]):not(:has(.console-sensor,>.courier-clock:not([hidden]))) {
+ .deck-center:has(.flight-console[data-open=false]):not(:has(.console-sensor,>.linnet-key,>.courier-clock:not([hidden]))) {
   grid-template-rows:minmax(0,1fr) 40px;
   &>:is(canvas,.deck-instruments,.deck-radio,.deck-threat:not([hidden])){grid-column:1/2}
   &>.deck-radio{grid-row:1/-1}
@@ -966,7 +966,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  /* The radio strip is only 15 screen pixels tall at 568 × 320.
     Use the full depth of the display for its touch key. Preserve
     special convoy, order and clock layouts with their own controls. */
- .deck-center:has(.flight-console[data-open=false]):has(.comms:not(.hidden)):not(:has(.console-sensor,>.courier-clock:not([hidden]),.deck-convoy:not([hidden]),.deck-bridges)){
+ .deck-center:has(.flight-console[data-open=false]):has(.comms:not(.hidden)):not(:has(.console-sensor,>.linnet-key,>.courier-clock:not([hidden]),.deck-convoy:not([hidden]),.deck-bridges)){
   --threat-span:clamp(100px,var(--deck-touch),144px);
   &>.deck-threat:not([hidden]){
    grid-row:1/-1;align-self:stretch;justify-self:start;height:auto;width:var(--threat-span);
@@ -3386,9 +3386,14 @@ button.ward-row i{right:auto;left:-11px}
   & .console-sensor:enabled:not(.console-bearing){color:#ffe1a4;border:2px solid #d69e56;background:linear-gradient(#423628,#211e18)}
   & .console-bearing{flex:0 1 155px;min-width:var(--deck-touch,44px)}
  }
+ /* Rescue shares the lower row with Controls. Keep the button on
+    the projected glass, clear of both the speaker and threat strip. */
+ #ui.flight .deck-center:has(>.linnet-key):has(.flight-console[data-open=false])>.linnet-key{
+  min-height:var(--deck-touch,44px);font-size:23px;line-height:1.05;padding:2px 6px
+ }
  /* A live helm command takes the full lower row. Grow the radio toward
     the windscreen so the threat strip and the touch keys stay separate. */
- #ui.flight .deck-center:has(.flight-console[data-open=false]):has(.console-sensor,>.courier-clock:not([hidden])):has(.comms:not(.hidden)){
+ #ui.flight .deck-center:has(.flight-console[data-open=false]):has(.console-sensor,>.linnet-key,>.courier-clock:not([hidden])):has(.comms:not(.hidden)){
   overflow:visible;grid-template-rows:max-content auto;align-content:end;
   &>canvas{display:none}
   &>.deck-radio{position:relative;top:auto;max-height:140px;background:#091c20f5;touch-action:pan-y}

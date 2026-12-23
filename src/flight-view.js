@@ -1425,12 +1425,14 @@ function updateEvacuationKey(s){
  key.dataset.action='decklamp:signal';
  const now=s.prisonEscape.clock,waiting=light.replyAt!=null&&now<light.replyAt;
  const stage=waiting?'wait':light.replyAt!=null?'reply':light.count?'second':'first';
- const instruction={first:'Flash twice',second:'Flash again',wait:'Wait for reply',reply:'Flash once'}[stage];
+ const automatic=light.autoAt!=null;
+ const instruction=automatic?(stage==='reply'?'Reply received':stage==='wait'?'Waiting for reply':'Signalling'):
+  linnetSequence(light)?'Guide boat · Auto (])':{first:'Flash twice',second:'Flash again',wait:'Wait for reply',reply:'Flash once'}[stage];
  const label='Linnet · '+instruction+' · '+Math.ceil(light.until-now)+'s';
  if(key.textContent!==label)key.textContent=label;
  key.title=label+' · Signal lamp (])';
  key.dataset.phase=stage;
- key.disabled=waiting||simTime<(flight.signalUntil||0)||!!(transit||warp||flight.sequence);
+ key.disabled=automatic||waiting||simTime<(flight.signalUntil||0)||!!(transit||warp||flight.sequence);
 }
 let canopyProjection=null;
 // The glass is retained across launches and measured in physical pixels.

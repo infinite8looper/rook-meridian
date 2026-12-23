@@ -30,7 +30,10 @@ const progressionFits=[
  // mounts so a pilot with a mixed bank can still bring down a raider.
  const standard=secondaryGun?U.guns.find(g=>g.name===secondaryGun):weapon;
  const output=g=>g.damage*g.rate,field=g=>(g.shieldDamage||g.damage)*g.rate;
- return {hull,weapon,standard,tier:Math.min(hull.weaponClass,weapon.tier),
+ // A purchased ship carries its yard generator. Expansion hulls with no
+ // listed kit use their own field, just as hullShieldKit does at launch.
+ const shield=ShieldMarkets.kit(hull)?.shieldPoints??hull.shield;
+ return {hull,shield,weapon,standard,tier:Math.min(hull.weaponClass,weapon.tier),
   armorDps:output(weapon)+(hull.mounts-1)*output(standard),
   shieldDps:field(weapon)+(hull.mounts-1)*field(standard)};
 });
@@ -132,7 +135,12 @@ function equipRegionalRaider(e,difficulty){
  // hits from starter guns. Ease that excess too, without giving those
  // ships the faster opening response or reducing Ace defences.
  if(seconds<=0||seconds>=target&&prefs.difficulty==='Ace')return;
- const gain=(target/seconds)**.75;
+ // Starter hulls can last twice as long as frontier hulls against their
+ // respective banks. Tighten that spread on Pilot. Keep the lower target
+ // for mixed banks where projectile misses already cost an extra pass.
+ const tighten=prefs.difficulty==='Pilot'&&(seconds>target||fit.weapon===fit.standard);
+ const exponent=tighten ? .9 : .75;
+ const gain=(target/seconds)**exponent;
  e.maxHealth=e.health=Math.round(e.health*gain);
  e.shield=Math.round(e.shield*gain);
  // If the pilot shoots first, let this fighter answer before the next
@@ -157,13 +165,16 @@ function npcSalvoDamage(e,weapon,count){
  const shieldFactor=(weapon.shieldDamage||weapon.damage)/weapon.damage;
  // Use the stronger conversion on each socket. Otherwise mixing a
  // shield breaker with an armour gun can exceed both individual limits.
- const protection=(fit.hull.hull+fit.hull.shield)/Math.max(hullFactor,shieldFactor);
+ // Regional patrols meet the off-the-lot ship. Keep the lower story
+ // limit for legacy pilots and long, scripted waves with allied escorts.
+ const patrol=!e.mission||p.mission?.source==='job';
+ const field=patrol?fit.shield:Math.min(fit.shield,fit.hull.shield);
+ const protection=(fit.hull.hull+field)/Math.max(hullFactor,shieldFactor);
  const pilotGain=.78*.39; // pilotDamageGain × pilotIncomingFireScale, independent of current preference
  const rate=pilotGain*count*weapon.rate;
  const ceiling=protection/(8*rate);
  // A lightly armed patrol gets at most a quarter more output. Avoid
  // boosting authored encounters or changing the damage of friendly guns.
- const patrol=!e.mission||p.mission?.source==='job';
  const service=patrol?Math.min(damage*1.25,protection/(24*rate)):0;
  return Math.min(ceiling,Math.max(damage,service));
 }
