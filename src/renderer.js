@@ -1499,7 +1499,14 @@ class SpaceRenderer{
      float range=length(fromEye);
      float aerial=.63*(1.-exp(-.0017*range));
      vec3 red=mix(vec3(.98,.68,.53),vec3(.68,.47,.48),smoothstep(200.,1330.,range));
-     result=mix(result*vec3(1.12,.98,.86),red,aerial);
+     // Skylight falls away beneath the landing shelf. Pool task light
+     // under each fluorescent fitting and let the rear wall recede.
+     float shade=smoothstep(1.,13.,loc.z)*(1.-smoothstep(6.,9.,loc.y));
+     vec3 delta=vec3(mod(loc.x+26.,6.)-3.,loc.y-3.58,loc.z-21.45);
+     float pool=exp(-dot(delta.xz,delta.xz)*.19)*step(-26.,loc.x)*step(loc.x,4.);
+     vec3 cool=vec3(.71,.91,1.)*pool*(.36+.68*max(0.,dot(nn,normalize(-delta))))*step(loc.y,3.58);
+     result*=mix(vec3(1.12,.98,.86),vec3(.45,.50,.55)+cool,shade*(1.-em));
+     result=mix(result,red,aerial);
     }
     if(mode==5&&cityTime>=0.){
      if(loc.x>69.5&&loc.x<72.85&&loc.z>=19.49&&loc.z<46.){
@@ -1689,6 +1696,49 @@ class SpaceRenderer{
       if(tinPart==3.&&loc.y<.141&&abs(loc.z)<.129&&abs(loc.x)<.21)
        metal*=.53+.43*smoothstep(.012,.113,loc.y);
       result=metal;
+     }
+    }
+    if(surveySurface==5.){
+     // Golden Anchor. Local coordinates stay in metres for the scale,
+     // soft contact patches and matte foam in the open lid.
+     vec2 stock=loc.xy+loc.z*vec2(.43,.98);
+     float grit=caseGrain(stock*540.);
+     float wear=caseGrain(stock*64.);
+     float fibre=caseGrain(stock*vec2(18.,720.));
+     vec3 ref=reflect(-view,nn);
+     float rim=pow(1.-clamp(dot(nn,view),0.,1.),3.);
+     float strip=pow(max(dot(ref,normalize(vec3(-.3,.7,-.35))),0.),12.);
+     float shine=.04+.56*strip+.27*rim;
+     bool foam=loc.x>.524&&loc.x<1.236&&loc.y>1.264&&loc.y<1.806&&loc.z>.394&&loc.z<.422;
+     if(foam){
+      float lift=clamp((.421-loc.z)*42.,0.,1.);
+      result=vec3(.072,.062,.059)+(.18*lift+.062*grit)*vec3(.95,.82,.69);
+     }else{
+      bool paper=loc.x>-.29&&loc.x<.37&&loc.y>1.06&&loc.y<1.064&&surfaceUV.x>=0.;
+      bool top=abs(loc.y-1.012)<.0006&&nn.y>.99;
+      if(paper){
+       vec3 ink=clamp((paint-vec3(.78,.71,.61))*3.2+vec3(.68,.61,.50),.05,1.);
+       result=ink*(.89+.16*max(nn.y,0.));
+       // Thin pencil shadow along the paper.
+       vec2 d=loc.xz-vec2(-.086,-.287),lead=vec2(.205,.079);
+       float gap=length(d-lead*clamp(dot(d,lead)/dot(lead,lead),0.,1.));
+       result*=.54+.46*smoothstep(.006,.024,gap);
+      }else if(top){
+       vec2 p=loc.xz;
+       float stove=length(max(abs(p-vec2(-.90,-.12))-vec2(.28,.26),0.));
+       float book=length(max(abs(p-vec2(.04,-.15))-vec2(.345,.24),0.));
+       float kit=length(max(abs(p-vec2(.94,.03))-vec2(.466,.435),0.));
+       float cup=max(length(p-vec2(-.49,-.30))-.069,0.);
+       float tags=min(length(max(abs(p-vec2(.536,-.465))-vec2(.066,.038),0.)),
+                   min(length(max(abs(p-vec2(.946,-.489))-vec2(.066,.038),0.)),
+                       length(max(abs(p-vec2(1.054,-.58))-vec2(.066,.038),0.))));
+       float gap=min(min(min(stove,book),min(kit,cup)),4.*tags);
+       float ao=.27+.73*(1.-exp(-gap*24.));
+       result*=ao*(.59+.36*wear+.23*grit);
+      }else{
+       result*=.84+.13*grit+.09*fibre+.19*wear;
+       if(surfaceUV.x<0.||loc.x<-.6)result+=vec3(1.,.78,.52)*shine*(.40+.23*fibre);
+      }
      }
     }
     if(hasRelief>.5&&nn.y>.35&&abs(loc.y-workSurfaceY)<.0045){
@@ -3895,7 +3945,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
+  const surveySurface=obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }

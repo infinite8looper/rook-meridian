@@ -19,15 +19,16 @@ function descent(){
  return run;
 }
 
-test('the lamp reply persists through the count and the two panels fit even with a full hold',()=>{
+test('the crew decodes the signal and a single hail persists through the count and the two panels fit even with a full hold',()=>{
  const run=descent();
- run("reach('beacon');act('lamp-2')");
- assert.ok(run("!p.goldenLampReply&&!ui.innerHTML.includes('expedition:lamp-2')"));
- run("act('ridge');act('lamp-6');resume()");
- assert.match(run('ui.innerHTML'),/after the gap/);
+ run("reach('beacon');act('hail')");
+ assert.ok(run("!p.goldenLampReply&&!ui.innerHTML.includes('expedition:hail')"));
+ run("act('ridge');visit().lampMiss=true;save();resume()");
+ assert.match(run('ui.innerHTML'),/Hail Nell Ives/);
+ assert.doesNotMatch(run('ui.innerHTML'),/expedition:lamp-|Send six|after the gap/);
  assert.match(run('ui.innerHTML'),/6 \+ 2/);
- run("act('lamp-8');act('lamp-2');act('lamp-6');resume()");
- assert.ok(run("!!p.goldenLampReply&&!visit().lampMiss&&!ui.innerHTML.includes('expedition:lamp-')"));
+ run("act('hail');act('hail');resume()");
+ assert.ok(run("!!p.goldenLampReply&&!visit().lampMiss&&!ui.innerHTML.includes('expedition:hail')"));
  assert.match(run('ui.innerHTML'),/NELL IVES/);
  run("act('shelf');reach('panelCut');act('light');act('trace');reach('rackCall');act('stow')");
  assert.match(run('observationNote(senetPanelEntry)'),/left the lamp on/);
@@ -37,9 +38,9 @@ test('the lamp reply persists through the count and the two panels fit even with
  assert.ok(run("p.senetPanels==='aboard'&&load()===holdSize()&&ui.innerHTML.includes('Hold '+load()+' / '+holdSize())"));
 });
 
-test('direct descent remains available after a missed count and an explicit skip cuts to the ground',()=>{
+test('direct descent remains available without hailing and an explicit skip cuts to the ground',()=>{
  const run=descent();
- run("reach('beacon');act('ridge');act('lamp-6');act('shelf');reach('canyonGear')");
+ run("reach('beacon');act('ridge');act('shelf');reach('canyonGear')");
  assert.match(run('ui.innerHTML'),/Skip landing/);
  run("act('next');resume()");
  assert.ok(run('!p.goldenLampReply&&visit().parkCut&&visit().travel===895'));
@@ -76,4 +77,32 @@ test('checking the ridge keeps the canyon live and an early answer does not skip
  assert.ok(run("atReceiver===1&&first>0&&visit().travel>first&&visit().travel-first<2"));
  run('for(let i=0;i<380;i++)updateGoldenScene(.05)');
  assert.ok(run('visit().travel>525&&visit().travel<620'));
+});
+
+test('steam starts at the spout, drifts with time and fades under the awning',()=>{
+ const {run}=game({startFree:false});
+ const result=run(`(()=>{
+  const view={basis:V.basis()},capture=t=>{
+   const cards=[];
+   goldenFieldSteam({glow(){},card:(path,pos,width,angle,flip,a)=>cards.push({path,pos,width,a})},view,15,t);
+   return cards;
+  };
+  const a=capture(0),b=capture(.4);
+  return a.length===9&&V.len(V.sub(a[0].pos,[5.167,1.376,901.1]))<.0001&&a[0].a===0&&
+   a.every((c,i)=>/^vent-smoke[/][012]$/.test(c.path)&&c.pos[1]<1.72&&c.a>=0&&c.a<.36&&c.pos[1]!==b[i].pos[1])&&
+   a[4].pos[0]<a[0].pos[0]&&a[4].width>a[0].width&&a[4].a>a[8].a;
+ })()`);
+ assert.ok(result);
+});
+
+test('canyon dust respects opaque depth and leaves clear sky and the work lamp alone',()=>{
+ const {run}=game({startFree:false});
+ const result=run(`(()=>{
+  const raster=Object.create(DeckRaster.prototype);
+  raster.depth=[0,1/4,1/45,1/700];raster.frame={data:new Uint8ClampedArray(16).fill(32)};
+  raster.canyonAir();
+  const p=raster.frame.data;
+  return p.slice(0,8).every(x=>x===32)&&p[8]>32&&p[12]>p[8]&&p[12]>p[14]&&p[15]===32;
+ })()`);
+ assert.ok(result);
 });

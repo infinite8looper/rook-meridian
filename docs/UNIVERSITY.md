@@ -39,10 +39,12 @@ These extra starts appear after adding the onward flight folders below.
 * [Rift-3](http://127.0.0.1:9222/print234/review-starts.html?start=rift). Check Orders, pass through the gate, then listen for the Glass Anchor controller.
 * [Glass Anchor hold](http://127.0.0.1:9222/print234/review-starts.html?start=hold). The four freighters waiting off the station share one amber label to keep the glass clear. Select a ship to see its name. The university has special clearance to continue when the controller finishes speaking.
 * [Golden Anchor approach](http://127.0.0.1:9222/print234/review-starts.html?start=approach). Follow the landing ring marker. Hold while Kade calls the ground.
-* [Four wakes](http://127.0.0.1:9222/print234/review-starts.html?start=fight). N selects a hostile. Track the lead circle and hold J to fire. G uses a repair bot. This pilot starts with hull damage and no decoys or missiles. During reload the target panel reports the remaining time for a loaded launcher. Watch for the four fighters to separate and turn back for another pass. Once Kade rejoins, follow Orders to the pad.
-* [The western cut](http://127.0.0.1:9222/print234/review-starts.html?start=cut) starts above the wash. Take your time at the receiver. Cut your beacon to isolate the lower flash train, count the pulses after the gap, send your answer and track the lower light. The reply is optional. Let the approach play to see the landing or use **Skip landing** to cut to the workbench.
+* [Four wakes](http://127.0.0.1:9222/print273/review-starts.html?start=fight). R selects a hostile. Press F2 to track it and hold J to fire. **Out of range** and **Aligning guns** mean the bank is waiting for a shot. Power stays available until the weapons fire. G uses a repair bot. This pilot starts with hull damage and no decoys or missiles. During reload the target panel reports the remaining time for a loaded launcher. Watch for the four fighters to separate and turn back for another pass. Once Kade rejoins, follow Orders to the pad.
+* [The western cut](http://127.0.0.1:9222/print273/review-starts.html?start=cut) starts above the wash. Track the lower light to reach the dig. To hear from the crew first, ask Kade to check the ridge and hail Nell Ives. Let the approach play to see the landing or use **Skip landing** to cut to the workbench.
 
-Compare the [first-frame design](reference/university/western-cut.webp) and [Imagegen inputs and prompt](reference/university/western-cut.json) with the two ships in flight. The ground, sun, work lights, dust and aircraft stay in the game renderer through the receiver check. The terrain uses a less detailed mesh and per-face haze when WebGL is unavailable. The trench and loading scenes still use paintings.
+Compare the [first-frame design](reference/university/western-cut.webp) and [Imagegen inputs and prompt](reference/university/western-cut.json) with the two ships in flight. The ground, sun, work lights, dust and aircraft stay in the game renderer through the receiver check. Without WebGL, the terrain uses a lighter mesh. Dust follows the depth of the terrain, ships and landing deck. The trench and loading scenes still use paintings.
+
+[Check the signal](http://127.0.0.1:9222/print273/review-starts.html?start=beacon) or [start beside the table](http://127.0.0.1:9222/print273/review-starts.html?start=bench). Compare the [table study](reference/golden-field-table.webp) and [ImageGen prompt](reference/golden-field-table.json) with the steam above the spout, the cores and the tags. Watch the two landing circles from the approach. The drive wash should die away as the gear settles. [Go straight to the evacuation](http://127.0.0.1:9222/print273/review-starts.html?start=evacuate) to check the worker count and launch.
 
 ## Senet and the crew
 
@@ -51,7 +53,7 @@ Compare the [first-frame design](reference/university/western-cut.webp) and [Ima
 * [Check Nell’s pencil marks](http://127.0.0.1:9222/print234/review-starts.html?start=tally). You gave the paper to Senet and answered the lamp crew. Choose **Launch with Senet** to read the report.
 * [Compare the other report](http://127.0.0.1:9222/print234/review-starts.html?start=evacuate). Rook kept the copy and never answered the signal. The workers and panels still get out. **Continue to launch** begins the escape.
 
-For a menu with all seventeen starts, run the following after collecting the earlier pilots. The second flight tests the restored fight instructions. Use a separate folder with the other question's departure save and `--service` to compare the radio call and a fully supplied run.
+For a menu with the landing and evacuation starts, run the following after collecting the earlier pilots. The second flight tests the restored fight instructions. Use a separate folder with the other question's departure save and `--service` to compare the radio call and a fully supplied run.
 
 ```sh
 fly_anchor() {

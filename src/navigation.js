@@ -839,7 +839,7 @@ function aimAt(frame,spec,origin){
  const near=focus?frame.project(focus.pos):null,look=solution&&frame.project(solution);
  if(keyboardTrackSight()){
   if(!look||look.z<=0||dist(origin,solution)>spec.range)
-   return {hit:forwardPoint(spec.range||800),x:.5,y:.5,assist:false,blind:true};
+   return {hit:forwardPoint(spec.range||800),x:.5,y:.5,assist:false,blind:true,outOfRange:!!look&&look.z>0};
   return {hit:solution,x:look.x,y:look.y,assist:true};
  }
  if(!touchShot&&flight.consoleSight&&focus&&(isHostile(focus)||focus.miningDrifter)&&!(look?.z>0)){

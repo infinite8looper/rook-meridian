@@ -700,7 +700,7 @@ async function preparePreview(scene){
  }else if(scene.kind==='goldenGround'){
   mission(4,'quillRoom','dig');p.riftSurvey=1;p.mission.universityOffer=true;spawnLocal();
   beginGoldenVisit();const visit=p.mission.goldenVisit;
-  Object.assign(visit,{room:scene.room,travel:scene.travel||0,shotTime:7,rakingLight:scene.cue==='panelCut',briefing:!!scene.briefing});
+  Object.assign(visit,{room:scene.room,travel:scene.travel||0,settled:scene.travel===895?3:0,shotTime:7,rakingLight:scene.cue==='panelCut',briefing:!!scene.briefing});
   p.mission.quillLine=goldenLines().indexOf(scene.cue);
   if(p.mission.quillLine<0)throw Error('Unknown Golden Anchor cue '+scene.cue);
   showGoldenScene();

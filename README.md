@@ -656,7 +656,7 @@ Four rings carry you 22.5 km into Glass Anchor. Beyond the station, Kade reads t
 
 ![Four Directorate fighters emerging above Golden Anchor’s orbital landing ring](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-decloak.webp?capture=dc291c81421e2316)
 
-Once the sky is clear, follow Kade below the cloud deck in your own ship. A reflection on the ridge can lead you astray. The weaker return takes you to a receiving shed under the rock. Someone has left a kettle on. Deeper in the cut you can hear someone working.
+Once the sky is clear, follow Kade below the cloud deck in your own ship. Follow the lower light to reach a receiving shed under the rock. If you ask Kade to check the ridge, she filters out the reflection so you can hail the lamp crew. Someone has left a kettle on. Deeper in the cut you can hear someone working.
 
 ![Rook and Kade descending between the sandstone banks toward the receiving shed](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-canyon.webp?capture=d5bfe20402b6a8fe)
 
@@ -664,7 +664,7 @@ Once the sky is clear, follow Kade below the cloud deck in your own ship. A refl
 
 ![Senet’s field log, core samples and kettle on the workbench at Golden Anchor](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-workbench.webp?capture=ce2d55aa72cb6ea5)
 
-![Choosing which canyon reflection to follow on the descent to Golden Anchor](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-descent.webp?capture=b35807697f0af63c)
+![Tracking the lower light on the descent to Golden Anchor](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-descent.webp?capture=b35807697f0af63c)
 
 ![Senet showing Rook and Kade where the inscription changed hands](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-dig.webp?capture=948251fc4282649e)
 

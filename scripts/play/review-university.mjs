@@ -1,5 +1,6 @@
 // Build a temporary menu only from private pilots earned in Chrome or the game runtime.
 import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
 import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -31,10 +32,13 @@ try{
   await add(yards,'rift','yards-2-start-orders','Out to Rift-3','Open Orders and take the gate. Watch for Kade on the other side.',(p,m)=>!p.port&&m.step===1&&m.expeditionState.route===2);
   await add(yards,'hold','field-1-clearance','Glass Anchor hold','Watch the amber brackets as Kade asks why the freighters are waiting. Keep the channel open for landing instructions.',(p,m)=>!p.port&&m.step===2&&m.expeditionState.phase==='clearance');
   await add(yards,'approach','field-1-approach-orders','The landing shelf','Use Orders to approach Golden Anchor. Keep watching the ring as Kade calls down.',(p,m)=>!p.port&&m.step===2&&m.expeditionState.phase==='approach');
-  await add(yards,'fight','fight-4','Four wakes','Select a hostile with N. Aim at the lead circle and hold J to fire. G spends a repair bot. This pilot has no missiles or decoys.',(p,m)=>!p.port&&!p.cm&&!p.missiles&&m.step===2&&m.expeditionState.phase==='fight');
+  await add(yards,'fight','fight-4','Four wakes','Select a hostile with R. Aim at the lead circle and hold J to fire. G spends a repair bot. This pilot has no missiles or decoys.',(p,m)=>!p.port&&!p.cm&&!p.missiles&&m.step===2&&m.expeditionState.phase==='fight');
  }
  if(landing)await add(landing,'cut','arrival','The western cut','Hear Rook’s report as the two ships enter the cut. Then look for Senet.',(p,m)=>p.port==='Sprague'&&p.quillSigned&&m.step===3);
  if(give){
+  // Older earned runs predate the close-up and receiver checkpoints.
+  if(existsSync(join(give,'beacon.json')))await add(give,'beacon','beacon','Two lights','Follow the lower light to descend or ask Kade to check the ridge and hail Nell.',(p,m)=>m.goldenVisit.room==='canyon'&&m.quillLine===3);
+  if(existsSync(join(give,'fieldFootsteps.json')))await add(give,'bench','fieldFootsteps','The field table','Check the kettle, paper log and core tags. Follow Kade to the trench.',(p,m)=>m.goldenVisit.room==='canyon'&&m.quillLine===8&&m.goldenVisit.travel>=895);
   await add(give,'senet','dig','The western trench','Senet asks about the field number. Hand over the copy or let Kade answer.',(p,m)=>p.port==='Sprague'&&m.goldenVisit.room==='trench'&&m.quillLine===0);
   await add(give,'worklight','panelCut','The third crescent','Lower the light and compare the two panels. Look just above the last crescent on the notched slab.',(p,m)=>p.docketCustody==='senet'&&m.goldenVisit.room==='trench'&&!m.goldenVisit.rakingLight);
   await add(give,'tally','rackRelease','Nell’s count','Look below the stamps on the blue copy. Choose Launch with Senet to check the evacuation report.',p=>p.docketCustody==='tally'&&p.goldenLampReply==='aboard');

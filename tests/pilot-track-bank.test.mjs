@@ -19,15 +19,21 @@ test('J leads the tracked fighter, waits for the barrel and fires from the actua
  assert.ok(run('keyboardTrackSight()===bogey&&sight().assist&&sight().hit[0]>22'));
  run('advance(1)');
  assert.ok(run('!bolts.length'));
+ assert.equal(run('gunChargeReadout(flight,simTime).text'),'ALIGNING GUNS');
  run('advance(70)');
  assert.ok(run('bolts.length&&bolts[0].vel[0]>45'));
+ assert.ok(run('!flight.gunWait'));
 });
 test('an aft pass and a tracked target beyond gun range do not drain the bank',()=>{
  const run=track();
  run('bogey.pos=[0,0,-210];advance(5)');
  assert.ok(run('sight().blind&&!bolts.length'));
+ assert.equal(run('gunChargeReadout(flight,simTime).text'),'ALIGNING GUNS');
  run('bogey.pos=[0,0,1100];advance(90)');
  assert.ok(run('sight().blind&&!bolts.length&&flight.energy===100'));
+ assert.equal(run('gunChargeReadout(flight,simTime).text'),'OUT OF RANGE');
+ assert.equal(run("keys.delete('KeyJ');gunChargeReadout(flight,simTime)"),null);
+ assert.equal(run("keys.add('KeyJ');focusId=null;gunChargeReadout(flight,simTime)"),null);
 });
 test('manual aim, the rear view, changing marks and disabling assist override the tracking sight',()=>{
  const run=track();

@@ -15,26 +15,22 @@ const senetPanelEntry={type:'artifact',id:'golden-anchor-panels',name:'Golden An
 // Keep the trace readable without animation or colour discrimination.
 const goldenMuster={trench:6,lamps:2};
 function goldenReceiver(s){
- const tested=s.ridge,answered=p.goldenLampReply,wrong=s.lampMiss;
+ const tested=s.ridge,answered=p.goldenLampReply;
  const train=(start,count,pitch)=>Array.from({length:count},(_,j)=>start+j*pitch);
  const ship=train(4,3,6).concat(train(54,3,6));
  const lamp=train(5,goldenMuster.trench,7).concat(train(75,goldenMuster.lamps,7));
  const channel=(name,peaks,summary)=>'<div class="cut-channel"><span>'+name+'</span>'+
   '<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">'+
   '<path d="M0 8 '+peaks.map(x=>'H'+x+'l1 -6h2l1 6').join(' ')+' H100"/></svg><span>'+summary+'</span></div>';
- const answer=(n,label)=>button(label,'expedition:lamp-'+n,'act');
- const total=goldenMuster.trench+goldenMuster.lamps;
  const readout=answered?'NELL IVES · Two of us on the lamp run, confirmed. I’ll keep the lower light on for you.':
-  !tested?'Find the light with its own power. Check the ridge by cutting your beacon for one sweep.':
-  wrong?'No match. The first group counts the trench. Send only the flashes after the gap.':
-  'Crew check · Trench first, lamp run second. How many workers are on the lamp run?';
+  tested?'Six in the trench, two on the lamp run. Lower light confirmed.':
+  'Follow the low shelf to reach the dig. Kade can check the ridge signal on the way in.';
  return '<section class="cut-scope" aria-label="Survey receiver"><header>GA 4716 · Survey receiver<b>'+
   (answered?'Reply received':tested?'Beacon cut':'Live sweep')+'</b></header>'+
-  channel('Ship beacon',tested?[]:ship,tested?'Off':'3 + 3')+
-  channel('Upper ridge',tested?[]:ship.map(x=>x+2),tested?'Echo':'3 + 3')+
+  (tested?'':channel('Ship beacon',ship,'3 + 3')+channel('Upper ridge',ship.map(x=>x+2),'3 + 3'))+
   channel('Low shelf',lamp,goldenMuster.trench+' + '+goldenMuster.lamps)+
   '<p role="status">'+readout+'</p>'+
-  (tested&&!answered?'<div class="actions">'+answer(6,'Send six')+answer(2,'Send two')+answer(total,'Send eight')+'</div>':'')+'</section>';
+  (tested&&!answered?'<div class="actions">'+button('Hail Nell Ives','expedition:hail','act')+'</div>':'')+'</section>';
 }
 function goldenBrief(){
  if(!p.port){
@@ -46,7 +42,7 @@ function goldenBrief(){
  if(lastPortTab!=='expedition')return 'Choose Visit The western trench on the Concourse to find Senet.';
  if(s?.briefing)return 'Eight workers are aboard Senet’s freighter. Your ship carries the panels. Choose Continue to launch.';
  const key=s?goldenCue():expeditionLines('dig')[p.mission.quillLine||0];
- if(key==='beacon'&&s?.ridge&&!p.goldenLampReply)return 'The ridge is a reflection. Track the light below the shelf to descend. Optional · Send the count after the gap.';
+ if(key==='beacon'&&s?.ridge&&!p.goldenLampReply)return 'The ridge is a reflection. Track the light below the shelf to descend. Optional · Hail Nell Ives.';
  if(key==='beacon')return (s?.ridge||p.mission.ridgeEcho?'The ridge light is a reflection. ':'The entrance is under the shelf. ')+'Track the light below the shelf to descend.';
  if(!s)return key==='away'?'Evacuate the excavation with Senet.':'Continue with Kade and Senet at the dig.';
  if(key==='dig'&&broughtBlueCopy())return 'Senet wants the field number. Hand Senet the blue copy or let Kade answer to keep it.';
@@ -91,11 +87,11 @@ function showGoldenScene(reframe=false){
   camera?.style.setProperty('--subject',(subjects[actor]||50)+'%');camera?.style.setProperty('--framing',1.065);
  }else{setBackdrop('');overlay.style.display='none'}
  const shortcut=(label,id)=>button(label,'expedition:'+id,'act');
- ui.className='hearth-meeting golden-visit'+(s.room==='trench'?' golden-trench':'')+(key==='beacon'?' golden-receiver':'')+(inspection||present||tally?' golden-inspection':'');
+ ui.className='hearth-meeting golden-visit'+(s.room==='trench'?' golden-trench':'')+(key==='beacon'?' golden-receiver':s.room==='canyon'?' golden-approach':'')+(inspection||present||tally?' golden-inspection':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Golden Anchor</span><h1>'+goldenRooms[s.room].title+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
   (key==='beacon'?goldenReceiver(s):'')+
   (present?modelViewerControls(docketFace(false)[0]):tally?modelViewerControls('Nell’s count · six from the trench, two from the lamps'):inspection?modelViewerControls('Western trench · the third crescent'):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
-  (key==='beacon'&&!s.ridge?shortcut('Check the ridge reflection','ridge'):'')+
+  (key==='beacon'&&!s.ridge?shortcut('Ask Kade to check the ridge','ridge'):'')+
   (inspection?button('Ask Senet to read the cut','expedition:read-cut','act primary')+shortcut(s.rakingLight?'Raise the work light':'Lower the work light','light'):'')+
   (present?shortcut('Hand Senet the blue copy','give-docket'):'')+
   button(present?'Let Kade answer':key==='canyonGear'&&(s.travel||0)<895?'Skip landing':action[0],'expedition:'+action[1],inspection?'act':'act primary','',inspection&&!s.rakingLight)+'</div></section>';
@@ -115,11 +111,9 @@ function goldenAction(action){
   progressStage();launch();return;
  }
  if(key==='beacon'&&action==='ridge'&&!s.ridge){s.ridge=true;s.time=0;showGoldenScene();return}
- if(key==='beacon'&&s.ridge&&!p.goldenLampReply&&['lamp-2','lamp-6','lamp-8'].includes(action)){
-  if(action==='lamp-'+goldenMuster.lamps){
-   p.goldenLampReply='answered';delete s.lampMiss;
-   log('Golden Anchor · Six in the trench, two on the lamp run. Nell Ives answered from below the shelf.');
-  }else s.lampMiss=true;
+ if(key==='beacon'&&s.ridge&&!p.goldenLampReply&&action==='hail'){
+  p.goldenLampReply='answered';delete s.lampMiss;
+  log('Golden Anchor · Six in the trench, two on the lamp run. Nell Ives answered from below the shelf.');
   showGoldenScene(true);return;
  }
  if(key==='panelCut'&&action==='read-cut'){
@@ -257,6 +251,19 @@ function goldenDust(r,camera,t,hulls){
   }
  }
 }
+// The only heat still on at the abandoned station is the kettle.
+// Start at the actual end of the spout, then rise and drift under the fly.
+function goldenFieldSteam(r,camera,cx,time){
+ const axes=[camera.basis[0],V.mul(camera.basis[1],1.36)];
+ for(let i=0;i<9;i++){
+  const age=(time*.72+i/9)%1;
+  const drift=age*(.13+.046*Math.sin(time*3.3-age*6));
+  const pos=[cx-9.833-drift,1.376+age*.34,901.10-.065*age];
+  r.card('vent-smoke/'+i%3,pos,.043+.155*age,age+i,i%2?1:-1,.35*Math.sin(Math.PI*age),true,axes);
+ }
+ r.glow([cx-9.30,1.694,901.63],'#c98142',.084);
+ r.glow([cx-10.71,2.775,904.33],'#ffc268',.29);
+}
 function renderGoldenCanyon(s){
  const last=895,z=s.travel||0;
  // Hold at the search and landing fixes while the pilot works the receiver or disembarks.
@@ -275,31 +282,48 @@ function renderGoldenCanyon(s){
  const onFoot=park&&(s.parkCut||goldenCue()==='fieldFootsteps');
  // Cut on Kade opening the hatch. The next camera is at standing eye height
  // beside the worktable, facing the rig and the path to Senet's trench.
- const camera=onFoot?lookAt([cx-8.0,1.79,899.4+Math.min(1,s.time*.15)*.16],[cx-9.09,1.29,901.70],.95):
-  lookAt(V.mix(eye,V.add(at,[15.6+sweep*.6,5.05,-17.8]),settle),V.add(at,[0,1,6]),.91);
- camera.workLamps=[onFoot?[-9.3,1.695,6.74,.16]:[-18,7.315,18,1],[21,7.315,18,1]].map(([x,y,d,power])=>[cx+x,y,last+d,power]);
+ const compact=r.canvas?.clientHeight<=520;
+ // Make room for the receiver at the bottom of a shallow viewport.
+ // Use travelled distance so choosing a response never jolts the camera.
+ const aimY=compact?-7+6*smoothStep(clamp((z-555)/185,0,1)):1;
+ const camera=onFoot?lookAt([cx-8.0,1.79,899.4+Math.min(1,s.time*.15)*.16],[cx-9.09,compact?.995:1.20,901.70],.95):
+  lookAt(V.mix(eye,V.add(at,[15.6+sweep*.6,5.05,-17.8]),settle),V.add(at,[0,aimY,6]),.91);
+ camera.closeupDetail=onFoot;camera.canyonHaze=!onFoot;
+ const lamps=onFoot?[[-9.3,1.695,6.74,.77],[-8.1,2.8,5.3,.22],[-10.71,2.78,9.33,.55]]:
+   [[-18,7.315,18,1],[21,7.315,18,1],[-9.3,1.695,6.74,.40]];
+ camera.workLamps=lamps.map(([x,y,d,power])=>[cx+x,y,last+d,power]);
  r.begin(camera,'art/sky-golden-canyon.webp','#e4b58f',prefs.quality);
- r.mesh('golden-canyon-strata',()=>Landmarks.goldenCanyon(!!r.gl),[0,0,0],20,null,12,'#ffffff','art/material-canyon.webp');
- r.mesh('golden-canyon-bluff',Landmarks.goldenBluff,[course(last),0,last],20,null,12,'#ffffff','art/material-canyon.webp');
- if(!r.gl&&r.beginForeground){r.finish();r.beginForeground()}
+ // The close camera is inside the enclosed cut. The two ships and
+ // their landing gear are behind it. Draw the near surfaces first on
+ // the GPU so the covered part of the yard can fail the depth test.
+ // Use one depth buffer for the valley and the deck. A separate
+ // pass used to show piers through the near mesa.
+ if(!onFoot){
+  r.mesh('golden-canyon-strata',()=>Landmarks.goldenCanyon(!!r.gl),[0,0,0],20,null,12,'#ffffff','art/material-canyon.webp');
+  r.mesh('golden-canyon-bluff',Landmarks.goldenBluff,[course(last),0,last],20,null,12,'#ffffff','art/material-canyon.webp');
+ }
+ const table=()=>r.mesh('golden-survey-bench',Landmarks.goldenSurveyBench,[cx-9,0,last+6.5],1,null,27);
+ if(r.gl)table();
  r.mesh('golden-cut-face',Landmarks.goldenCutFace,[cx,0,last],1,null,12,'#ffffff','art/material-canyon.webp');
  r.mesh('golden-canyon-pad',Landmarks.goldenPad,[cx,0,last],1,null,{mode:5,canyonPad:true},'#ffffff',null,goldenShelfLight(z,cx,[pilot,wing],V.sub(camera.eye,[cx,0,last])));
- r.mesh('golden-survey-bench',Landmarks.goldenSurveyBench,[cx-9,0,last+6.5],1,null,9);
+ if(!r.gl)table();
  for(const [x,cz,type,finish] of [[-9,9,'cases',2],[21,4,'bottles',1],[-20,8,'power',0]]){
-  r.mesh('apron service '+type+finish,()=>Landmarks.apronServiceCart(type,finish),[cx+x,0,last+cz],1,V.basis(.24*x));
+  r.mesh('apron service '+type+finish,()=>Landmarks.apronServiceCart(type,finish),[cx+x,0,last+cz],1,V.basis(.24*x),27);
+ }
+ if(onFoot){
+  goldenFieldSteam(r,camera,cx,s.shotTime||0);
+  r.finish(true);return;
  }
  for(let i=0;i<18;i++)for(const side of [-1,1]){
   const pt=[cx+side*32,1.044,last+24-i*8];r.glow(pt,'#ffd99a',1+.55*Math.max(0,Math.cos(i*.7-s.shotTime*2)));
  }
  // Distant approach lamps on the front corners of the apron.
- if(!onFoot){
-  const blink=.3+.7*Math.max(0,Math.cos(s.shotTime*3.75))**6;
-  for(const sign of [-1,1]){
-   const foot=[cx+sign*38,1.02,last-109];
-   r.glow(foot,'#ffae5b',blink*clamp(dist(camera.eye,foot)*.009,.34,8));
-  }
-  goldenDust(r,camera,s.shotTime,[pilot,wing]);
+ const blink=.3+.7*Math.max(0,Math.cos(s.shotTime*3.75))**6;
+ for(const sign of [-1,1]){
+  const foot=[cx+sign*38,1.02,last-109];
+  r.glow(foot,'#ffae5b',blink*clamp(dist(camera.eye,foot)*.009,.34,8));
  }
+ goldenDust(r,camera,s.shotTime,[pilot,wing]);
  drawShip(6,wing.pos,pilotHullScale,wing.basis,null,.8*wing.wash,r);
  drawShip(ship().model,pilot.pos,pilotHullScale,pilot.basis,ship().livery||null,.9*pilot.wash,r,false,false,worldClock,null,pilotHullFinish());
  const gear=smoothStep(clamp((z-768)/95,0,1));
