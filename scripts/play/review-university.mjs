@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -267,6 +267,28 @@ try{
   await add(start,'veil-screen','confirmed-kesselVeil-screen-101','The interceptors','Keep your guns on a fighter with Track. Check your fire when a friendly ship passes.',(p,m)=>m?.step===2&&m.expeditionState.phase==='screen',null,9);
   await add(join(veil,'taper','photograph'),'veil-withdraw','kesselVeil-withdraw-171','Between the warships','Request the crossing with Orders. Watch the turn past Winter Chain and Switchback.',(p,m)=>m?.step===2&&m.expeditionState.phase==='withdraw',null,9);
   await add(start,'eisenmark-market','confirmed-land','Above the scales','Visit the weighmaster’s stall with the address still in your pocket.',(p,m)=>m?.step===4&&p.kesselAddress==='original',null,9);
+ }
+ if(scales){
+  const direct=join(scales,'photograph'),copy=join(scales,'remember');
+  await add(direct,'emil-chair','frost','The other side of the scales','Turn toward Emil and ask about the missing house.',(p,m)=>m?.kesselLine==='frost','dock:kessel',9);
+  await add(copy,'emil-reading','read','The red handle','Ask about the memory or take your hand back. Either way Emil answers in chalk.',(p,m)=>m?.kesselLine==='read'&&!p.kesselReading,'dock:kessel',9);
+  await add(direct,'emil-slate','slate','A name left out','Read the slate with the brass uncovered. Leave the name out of the book.',(p,m)=>m?.kesselLine==='slate'&&p.kesselReading==='yes','dock:kessel',9);
+  await add(copy,'emil-cover','slate','The brass cover','Check that Emil respected your answer. Continue with Greta for directions.',(p,m)=>m?.kesselLine==='slate'&&p.kesselReading==='stop','dock:kessel',9);
+  await add(copy,'emil-stairs','terrace','The green stairs','Listen to Greta. Look for Marta above the landing ring after launch.',(p,m)=>m?.kesselLine==='terrace'&&p.vahlSlateRead,'dock:kessel',9);
+ }
+ if(marta){
+  const direct=join(marta,'photograph'),copy=join(marta,'remember');
+  await add(direct,'marta-relay','fixed-kesselPapers-lane-0-fly-12','Tin Kettle','Take relay 40 with Marta. Watch her move into line ahead of you.',(p,m)=>m?.step===5&&m.expeditionState.phase==='lane',null,9);
+  await add(direct,'marta-inspection','fixed-kesselPapers-inspect-0-fly-45','Salt Wren','Hold for customs clearance. Listen to the freight channel.',(p,m)=>m?.step===5&&m.expeditionState.phase==='inspect',null,9);
+  await add(copy,'marta-water','fixed-kesselWater-start-0-fly-84','The waterworks run','Follow Marta through two freight lanes toward Juniper Rest.',(p,m)=>m?.step===6&&!p.port,null,9);
+  await add(copy,'marta-landing','fixed-juniper','Above the west terraces','Climb the green stairs at Juniper Rest. Ask about the house.',(p,m)=>m?.step===7&&p.port==='Holstein',null,9);
+ }
+ if(terrace){
+  const direct=join(terrace,'photograph','terrace'),copy=join(terrace,'remember','terrace');
+  await add(copy,'otto-coat','coat','The empty stool','Find the coat on the pump. Ask Otto about the Vahls.',(p,m)=>m?.step===7&&p.port==='Holstein','dock:kessel',9);
+  await add(direct,'otto-wire','wire','The first courier','Listen to what happened to Otto’s nephew.',(p,m)=>m?.kesselLine==='wire','dock:kessel',9);
+  await add(direct,'otto-water','wet','Over the spillway','Watch the water at the bearing while Rook talks about Tidehaven.',(p,m)=>m?.kesselLine==='wet','dock:kessel',9);
+  await add(copy,'otto-stairs','leave','The lower terrace','Follow Otto down the stairs. Launch to continue.',(p,m)=>m?.kesselLine==='leave','dock:kessel',9);
  }
  await reviewStarts(resolve(site),starts);
 }finally{

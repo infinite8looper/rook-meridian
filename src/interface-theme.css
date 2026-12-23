@@ -453,18 +453,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  }
 }
 .hearth-dialogue .actions{display:flex;flex-wrap:wrap;gap:.55rem}
-#ui.hearth-meeting.weighing-slate .hearth-dialogue{
- color:#f1edd6;border:3px solid #93633b;outline:1px solid #362519;
- background:repeating-linear-gradient(176deg,#cdebe00a,transparent 1px 4px),linear-gradient(120deg,#263938,#192c2c 60%,#243638);
- box-shadow:inset 0 0 0 1px #ebb37075,inset 0 0 28px #081114ad,0 4px 22px #0009
+.emil-writing{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+ fill:none;stroke:#fff3d6;stroke-linecap:round;stroke-linejoin:round
 }
-.weighing-slate .hearth-dialogue p{color:#fff5de}
-.emil-writing{margin:.3em 0 .12em;color:#fff3d6;font-size:clamp(21px,2.1vw,29px);line-height:1.2;word-spacing:.08em}
-.emil-writing svg{display:inline-block;height:1.1em;vertical-align:middle;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round}
-.slate-transcript{margin:0 0 .6rem;font-size:14px;color:#bce1de}
-.slate-transcript summary{cursor:pointer;padding:.45em 0;width:fit-content}
+@media(forced-colors:active){.emil-writing{display:none}}
 @media(prefers-reduced-motion:no-preference){
  .emil-writing path{animation:slate-stroke 75ms ease-out backwards}
+ .story-dissolve .emil-writing path{animation:none}
+ .story-dissolve .emil-writing{animation:clear-slate .38s ease-in-out forwards}
+ @keyframes clear-slate{
+  from{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+  to{clip-path:polygon(100% 0,100% 0,100% 100%,92% 100%)}
+ }
  @keyframes slate-stroke{from{opacity:0;stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
 }
 .rell-record{padding:10px 13px;margin:0 0 12px;border:1px solid #99d9ef40;background:#08141fbb;color:#d5e4ed;font:15px/1.4 var(--sans)}

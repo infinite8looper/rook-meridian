@@ -345,8 +345,28 @@ function npcLaneFromEntry(e,entry,exit){
  const length=dist(e.pos,end);
  const lane={entry:entry.id,exit:exit.id,start:e.pos.slice(),end,axis,age:0,duration:1+length/1200,startYaw:e.yaw||0,startPitch:e.pitch||0,startSpeed:clamp(V.dot(e.vel||[0,0,0],axis),0,90)};
  if(entry.texasRing>=12&&entry.texasRing<=19&&p.texasLaneRaidSurvey)lane.raidEntrySpeed=V.len(e.vel||[0,0,0]);
- if(entry.gridRings){const ride=gridLaneRide(entry,e.pos,e.vel||[0,0,0],end,axis,90,slot);lane.gridRide=ride;lane.duration=ride.duration}
+ if(entry.gridRings){
+  if(e.expeditionRole==='marta'&&transit?.e===entry&&fitMartaLane(e,entry,lane,transit))return lane;
+  const ride=gridLaneRide(entry,e.pos,e.vel||[0,0,0],end,axis,90,slot);lane.gridRide=ride;lane.duration=ride.duration;
+ }
  return lane;
+}
+// The relay throat takes one hull at a time. Tin Kettle is already ahead
+// when Rook couples. Stay in front and finish capture on the same tick:
+// even a single frame of lag becomes an overtake at 2,500 m/s.
+function fitMartaLane(e,entry,lane,pilot){
+ if(!pilot?.gridRide)return false;
+ const remaining=pilot.gridRide.capture.duration-pilot.age;
+ if(remaining<.16||V.dot(V.sub(e.pos,entry.pos),lane.axis)<0)return false;
+ // A save made partway through capture leaves less time to take the
+ // lead. Allow a shorter run, still clear of the pilot's 95 m release.
+ const lead=V.mul(lane.axis,clamp(remaining*180,60,95));
+ lane.end=V.add(lane.end,lead);
+ const ride=gridLaneRide(entry,e.pos,e.vel,lane.end,lane.axis,90,lead);
+ ride.duration+=remaining-ride.capture.duration;
+ ride.capture.duration=remaining;
+ Object.assign(lane,{gridRide:ride,age:0,duration:ride.duration,start:e.pos.slice(),startYaw:e.yaw,startPitch:e.pitch});
+ return true;
 }
 function releaseNpcLane(e){
  const axis=e.npcLane.axis;
@@ -360,6 +380,41 @@ function nextLaneAge(lane,dt){
  const next=lane.age+dt;
  return next>=lane.duration-1e-9?lane.duration:next;
 }
+// A regional ship may already be riding the line when the pilot couples.
+// Keep the pilot's path through the single bore, with opposing traffic
+// above it and overtaking traffic below. Preserve the lane clock and use
+// the same smooth displacement as an escort spreading out after Continue.
+function separateLaneTraffic(e,entry,lane){
+ if(!lane.gridRide||lane.spread||e.regionalSlot==null||e.mission||twinLaneRelay(entry)||!(entry.scale>1))return;
+ const axis=lane.axis;
+ let oncoming=true;
+ if(transit){
+  if(!transit.lane||!transit.axis||transit.formation===e.id||!transit.e?.gridRings?.includes(entry.id))return;
+  oncoming=V.dot(axis,transit.axis)<0;
+ }else{
+  // Clear the exit before a docking pilot reaches its near face. At that
+  // point there may be less than one tick until the two bows meet.
+  if(lane.duration-lane.age>2||dist(flight.pos,lane.end)>1200)return;
+  if(flight.autoMode!=='dock'||flight.auto!==lane.exit){
+   // An aligned hand-flown approach can engage the relay immediately.
+   // Reserve space before the pilot presses Dock, just as on autopilot.
+   const mouth=getE(lane.exit),rel=V.sub(flight.pos,mouth.pos);
+   const depth=V.dot(rel,axis);
+   if(depth<0||depth>400||V.dot(flight.vel,axis)>-10||
+      V.dot(flight.direction[2],axis)>-.95||V.len(V.sub(rel,V.mul(axis,depth)))>20)return;
+  }
+ }
+ const along=V.dot(V.sub(flight.pos,e.pos),axis);
+ if(oncoming&&along<0)return;
+ const up=V.basis(Math.atan2(axis[0],axis[2]),Math.asin(clamp(axis[1],-1,1)))[1];
+ const slot=V.mul(up,(oncoming?1:-1)*Math.min(12,entry.scale*.75));
+ // Late couplings have less room. Bound the lateral speed at 120 m/s
+ // instead of snapping a freighter to the far side of the aperture.
+ const closing=V.len(e.vel)+Math.max(250,V.len(flight.vel));
+ const duration=clamp((Math.abs(along)-vesselReach(e)-pilotModelRadius())/closing,.15,.8);
+ lane.spread={start:lane.age,slot,duration};
+ lane.end=V.add(lane.end,slot);
+}
 function updateNpcLane(e,dt){
  const lane=e.npcLane;if(!lane)return false;
  const entry=getE(lane.entry),exit=getE(lane.exit);
@@ -370,6 +425,7 @@ function updateNpcLane(e,dt){
  const freight=e.asterTrade&&(e.asterLeg==='south'||e.asterLeg==='north');
  if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos)||
     freight&&asterLaneOccupied(e,exit,lane.axis,2500*(.35+dt)+160))return freight?releaseAsterTrain(e,dt):releaseNpcLane(e);
+ separateLaneTraffic(e,entry,lane);
  lane.age=nextLaneAge(lane,dt);
  const pose=npcLanePose(lane,lane.age);
  if(laneBlockedByPilot(e,pose,dt))return freight?releaseAsterTrain(e,dt):releaseNpcLane(e);
@@ -381,9 +437,9 @@ function npcLanePose(lane,age){
  if(lane.gridRide){
   const pose=gridLanePose(lane.gridRide,age),a=smoothStep(Math.min(1,age/.6));
   if(lane.spread){
-   const {start,slot}=lane.spread,t=clamp((age-start)/.8,0,1);
+   const {start,slot,duration=.8}=lane.spread,t=clamp((age-start)/duration,0,1);
    pose.pos=V.add(pose.pos,V.mul(slot,smoothStep(t)));
-   pose.vel=V.add(pose.vel,V.mul(slot,6*t*(1-t)/.8));
+   pose.vel=V.add(pose.vel,V.mul(slot,6*t*(1-t)/duration));
   }
   return {...pose,yaw:lane.startYaw+normAngle(Math.atan2(lane.axis[0],lane.axis[2])-lane.startYaw)*a,pitch:lane.startPitch+(Math.asin(clamp(lane.axis[1],-1,1))-lane.startPitch)*a};
  }

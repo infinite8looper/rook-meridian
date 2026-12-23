@@ -46,13 +46,13 @@ test('bearing drips accelerate, strike their own ledge and leave room for the to
   const fall=-at(0).impact;
   return [d,at(fall/2),at(fall),at(fall+.23),at(d.period)];
  })`);
- assert.ok(rows.some(([d])=>d.top<320)&&rows.some(([d])=>d.top>410));
+ assert.ok(rows.some(([d])=>d.top<320)&&rows.some(([d])=>d.top>400));
  for(const [d,mid,hit,splash,reset] of rows){
   assert.ok(Math.abs((mid.y-d.top)*4-(d.bottom-d.top))<1e-6);
   assert.ok(mid.impact<0&&hit.impact===0&&splash.impact>0);
   assert.ok(mid.length<hit.length);
   assert.ok(Math.abs(splash.y-d.bottom)<1e-6);
-  assert.ok(hit.x>730&&hit.x<781&&hit.y<454);
+  assert.ok(hit.x>737&&hit.x<765&&hit.y<432);
   assert.equal(reset.y,d.top);
  }
 });

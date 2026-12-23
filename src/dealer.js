@@ -211,12 +211,19 @@ function serviceReceipt(order,title){
   charges.map(c=>'<div><span>'+esc(c.item.replace(/^1 shield batteries$/,'1 shield battery').replace(/^1 nanobot canisters$/,'1 nanobot canister').replace(/^1 rounds · /,'1 round · '))+(c.lots>1?' · '+num(c.lots)+' lots':'')+'</span><b>'+num(c.paid)+' cr</b></div>').join('')+
   '<div><strong>Paid to the clerk</strong><b>'+num(charges.reduce((s,c)=>s+c.paid,0))+' cr</b></div></section>':'';
 }
+// Reserve 100 for fittings that need no repairs. Keep the usual rounding
+// for partial integrity and never round a paid repair quote down.
+function weaponIntegrity(wear,capacity=1){
+ if(wear<=0)return 100;
+ if(wear>=capacity)return 0;
+ return Math.min(99,ceilCaseReading(100*(1-wear/capacity)));
+}
 function weakestFitting(){return wornFittings()[0]}
 function wornFittings(){
  const parts=weaponMounts().map(m=>({name:U.guns[m.index].name,socket:m.key,
-  integrity:ceilCaseReading(100*(1-gunSocketWear(m)/gunConditionScale(m.index)))}));
+  integrity:weaponIntegrity(gunSocketWear(m),gunConditionScale(m.index))}));
  const launcher=p.launcherOwned.indexOf(p.secondary);
- if(launcher>=0)parts.push({name:U.secondaries[p.secondary].name,socket:'launcher',integrity:Math.ceil(100*(1-launcherWear(launcher)))});
+ if(launcher>=0)parts.push({name:U.secondaries[p.secondary].name,socket:'launcher',integrity:weaponIntegrity(launcherWear(launcher))});
  const engine=fittedPilotThruster();
  const generator=fittedShieldCase();
  if(generator?.wear)parts.push({name:shieldModel(generator.id).name,socket:'Shield generator',integrity:shieldCaseIntegrity(generator)});
@@ -237,7 +244,7 @@ function gunRepairRows(){
   wear.forEach((damage,copy)=>{
    if(!(damage>0)||copy>=(stock[index]||0))return;
    const cost=gunRepairCost(index,damage),location=fitted[copy]?.label||'Locker '+(copy-fitted.length+1);
-   const health=ceilCaseReading(100*(1-damage/gunConditionScale(index)));
+   const health=weaponIntegrity(damage,gunConditionScale(index));
    rows.push('<div class="equiprow"><span>'+esc(location+' · '+U.guns[index].name)+' · '+health+'% integrity</span>'+
     button('Repair · '+num(cost)+' cr','repairgun:'+index+':'+copy,'smallBtn','',p.credits<cost)+'</div>');
   });
@@ -306,7 +313,7 @@ function launcherRepairRows(){
  for(const [copy,index] of p.launcherOwned.entries()){
   const wear=launcherWear(copy);if(!wear)continue;
   const fitted=index===p.secondary&&copy===p.launcherOwned.indexOf(index);
-  const label=(fitted?'Fitted':'Locker')+' · '+U.secondaries[index].name+' · '+Math.ceil(100*(1-wear))+'% integrity';
+  const label=(fitted?'Fitted':'Locker')+' · '+U.secondaries[index].name+' · '+weaponIntegrity(wear)+'% integrity';
   const cost=launcherRepairCost(copy);
   rows.push('<div class="equiprow"><span>'+esc(label)+'</span>'+
    button('Repair · '+num(cost)+' cr','repairlauncher:'+copy,'smallBtn','',p.credits<cost)+'</div>');
@@ -363,7 +370,7 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  else if(type==='gun'){let g=o,stock=inventoryCounts()[idx]||0,bank=p.mounts||[p.gun],used=mountedGuns().filter(i=>i===idx).length,locked=g.tier>ship().weaponClass,cost=g.price;let cannot=(!held&&(p.credits<cost||!!restriction)),spare=stock-used;
  const swapPrimary=bank[0]===idx&&spare>0&&gunWear(idx,0)!==gunWear(idx,used);
  actions='<div class="actions">'+(!held?button('Buy to locker · '+num(cost)+' cr','transact','act primary','',cannot):'')+(g.turret?button('Mount turret','fit:turret','act','',locked||spare<1||nextGunSocket(p.turretMounts||[])>=(ship().turrets||0)):button(swapPrimary?'Swap primary with spare':bank[0]===idx?'Primary equipped':'Mount as primary','fit:primary','act','',locked||spare<1||(bank[0]===idx&&!swapPrimary))+button('Add to bank','fit:add','act','',locked||spare<1||nextGunSocket(bank)>=ship().mounts))+(held?button('Sell spare · '+num(spareGunPrice(idx,used))+' cr','sellware','smallBtn','',spare<=0):'')+(used&&(g.turret||bank.length>1)?button('Unmount one','unfit','smallBtn'):'')+'</div>';
- notes='<p class="small">Owned '+stock+' · Mounted '+used+' · '+(g.turret?p.turretMounts||[]:bank).filter(Number.isInteger).length+' / '+(g.turret?(ship().turrets||0):ship().mounts)+(g.turret?' turret hardpoints':' gun hardpoints')+(spare>0&&gunWear(idx,used)>0?' · Next spare '+ceilCaseReading(100*(1-gunWear(idx,used)/gunConditionScale(idx)))+'% integrity':'')+(locked?' · Requires a class '+g.tier+' hull.':'')+'</p>'
+ notes='<p class="small">Owned '+stock+' · Mounted '+used+' · '+(g.turret?p.turretMounts||[]:bank).filter(Number.isInteger).length+' / '+(g.turret?(ship().turrets||0):ship().mounts)+(g.turret?' turret hardpoints':' gun hardpoints')+(spare>0&&gunWear(idx,used)>0?' · Next spare '+weaponIntegrity(gunWear(idx,used),gunConditionScale(idx))+'% integrity':'')+(locked?' · Requires a class '+g.tier+' hull.':'')+'</p>'
  }else{
   const copy=p.launcherOwned.indexOf(idx),owned=copy>=0,equipped=p.secondary===idx,spare=spareLauncherCopy(idx);
   const swap=equipped&&spare>=0&&launcherWear(spare)!==launcherWear(copy);
@@ -372,7 +379,7 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
   actions='<div class="actions">'+button(label,'transact','act primary','',disabled)+
    (held&&spare>=0?button('Sell launcher · '+num(launcherResale(spare))+' cr','sellware','smallBtn'):'')+'</div>';
   notes='<p class="small">Magazine '+(equipped?p.missiles:p.ammo?.[idx]||0)+' rounds · Reload '+num(o.ammoPrice)+' cr / round'+
-   (owned?' · '+Math.ceil(100*(1-launcherWear(copy)))+'% integrity':'')+'</p>';
+   (owned?' · '+weaponIntegrity(launcherWear(copy))+'% integrity':'')+'</p>';
  }
  if(type==='gun'&&!o.turret&&o.tier<=ship().weaponClass)notes+=forwardGunComparison(idx);
  if(o.missionLoot)notes+='<p class="small">Recovered equipment · Unavailable from dealers</p>';

@@ -173,6 +173,9 @@ test('Emil writes his answer without speaking, and remembers the boundary on a l
    spawnLocal();stationPage('kessel');kesselRoomAction('${decision}');kesselRoomAction('next');
    const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');stationPage('kessel')`);
   assert.equal(run('p.mission.kesselLine'),'slate');
+  assert.equal(run('storyBackdrop'),decision==='yes'?'eisenmark-slate':'eisenmark-covered');
+  assert.equal(run("vahlShot('frost').art"),'eisenmark-chair');
+  assert.equal(run("vahlShot('read').art"),'eisenmark-contact');
   assert.match(run('ui.innerHTML'),decision==='yes'?/won’t put him in the book/:/I’ve let go/);
   const chalkComplete=()=>run(String.raw`(()=>{
    const text=ui.innerHTML.match(/<p>([^<]*)<\/p>/)[1],ink=slateWriting(text);
@@ -183,8 +186,10 @@ test('Emil writes his answer without speaking, and remembers the boundary on a l
   assert.ok(run("spoken.includes('Elias Rook')&&!spoken.includes('Emil Vahl')"));
   run("kesselRoomAction('next')");
   assert.ok(run("p.vahlSlateRead&&p.mission.kesselLine==='forgive'"));
+  assert.equal(run('storyBackdrop'),'eisenmark-released');
   run("p.chapter=10;p.mission=null;showKesselVisit()");
   assert.match(run('ui.innerHTML'),decision==='yes'?/I kept my word/:/cover over the brass/);
+  assert.equal(run('storyBackdrop'),decision==='yes'?'eisenmark-covered':'eisenmark-letter');
   if(decision==='yes')assert.ok(chalkComplete());
   assert.ok(run("!spoken.includes('Emil Vahl')"));
   run("advanceKesselVisit()");
@@ -205,6 +210,7 @@ test('Eisenmark keeps interrupted calls, remembers consent and files a recovered
  run("while(kesselVisit()==='letter')advanceKesselVisit()");
  assert.equal(run('kesselVisit()'),null);run('p.cargo[warClaim.name]=1;showKesselVisit()');
  assert.equal(run('kesselVisit()'),'claim');
+ assert.equal(run('storyBackdrop'),'eisenmark-counterfoil');
  run("while(kesselVisit()==='claim')advanceKesselVisit()");
  assert.equal(run('p.kesselClaimFiled&&p.kesselLetterRead'),true);assert.equal(run('kesselVisit()'),null);
 });

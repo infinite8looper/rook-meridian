@@ -32,7 +32,7 @@ function slateWriting(words){
  if([...words].some(c=>c!==' '&&!slateLetters[c]))return '';
  const rand=seeded('Emil Vahl · '+words);
  let elapsed=0;
- return words.split(' ').map(word=>{
+ const runs=words.split(' ').map(word=>{
   let advance=2;
   const strokes=[...word].map(c=>{
    const [width,path]=slateLetters[c],x=advance.toFixed(1),y=(rand()-.5).toFixed(2);
@@ -45,6 +45,22 @@ function slateWriting(words){
   }).join('');
   elapsed+=22;
   const width=Math.ceil(advance)+1;
-  return '<svg aria-hidden="true" viewBox="0 -1 '+width+' 22" style="width:'+width/20+'em">'+strokes+'</svg>';
- }).join(' ');
+  return {width,strokes};
+ });
+ // Lay out once in pen units. The viewBox shares the exact aspect and
+ // letterboxing of the painted table at any viewport size.
+ const rows=[{width:0,ink:''}];
+ for(const {width,strokes} of runs){
+  let row=rows.at(-1);
+  if(row.width&&row.width+width>242){
+   row={width:0,ink:''};rows.push(row);
+  }
+  row.ink+='<g transform="translate('+row.width+' 0)">'+strokes+'</g>';
+  row.width+=width+6;
+ }
+ const scale=Math.min(4,568/(rows.length*25),960/Math.max(...rows.map(r=>r.width)));
+ const ink=rows.map(({ink},i)=>'<g transform="translate(0 '+(i*25)+')">'+ink+'</g>').join('');
+ return '<svg class="emil-writing" aria-hidden="true" viewBox="0 0 1672 941">'+
+  '<g transform="translate(835 466) rotate(-2.35) skewX(1) scale('+scale+') translate(-119 '+(4-rows.length*12.5)+')">'+
+  ink+'</g></svg>';
 }

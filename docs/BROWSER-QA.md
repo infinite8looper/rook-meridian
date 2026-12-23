@@ -1,5 +1,11 @@
 # Local browser verification
 
+## The Vahls and Tin Kettle
+
+Run `uv run --offline --with playwright python scripts/play/market-scales.py SITE PILOTS OUT` against a built game with earned `photograph/final-land.json` and `remember/final-land.json` pilots at Eisenmark. The recording clock must advance for each speaker. The slate must remain silent through reload. Check the printed caption against every letter and keep the hands and the edge of the plate visible on desktop and landscape touch.
+
+On [the next flight](UNIVERSITY.md#the-vahls-and-tin-kettle), check clearance during capture, coast and release. Run `node --test tests/marta-lanes.test.mjs tests/lane-pilot-clearance.test.mjs`. Check the swept hulls between ticks as well as the distances at the ticks. At lane speed, two ships can pass through one another without a damage event.
+
 ## Helm and Cedar Spire
 
 Run `node --test tests/helm-*.test.mjs tests/formation-heading.test.mjs tests/stationary-pilot-contact.test.mjs tests/pilot-combat-pressure.test.mjs` for the close approaches. Check the swept hull as well as final position. A ship can finish at the right coordinates having hit the berth en route. Test both banks and both travel directions, and the heading through the stop. The scripted leader tests use the real pilot controls with a prescribed leader path.
@@ -2813,11 +2819,11 @@ Run `node scripts/play/quiet-window.mjs <build> <output> webgl --film` for the 4
 
 ## Juniper Rest pump terrace
 
-**Open visual issue.** Compare the `reference`, `first`, `second` and `third` PNGs for each viewport. In Watch1929 and Watch1930 the faces and Otto’s grip showed zero visible motion as light moved over roughly two thirds of the sampled wet stone. The coat grip falls outside the portrait crop. See [the measurement procedure](BACKGROUND-MOTION.md#checking-a-conversation-against-moving-water). This is a baseline for the cast review after Senet approval.
+On Juniper Rest, choose **Climb the green stairs**. Check [Otto’s invitation](../assets/art/juniper-coat.webp), his account of the wire, [the unattended pump](../assets/art/juniper-pump.webp) and the descent. Check the feet, shoulder patch, dressing, coat and stool against the [reference sequence](reference/west-terraces/guide.json). All the character shots are still illustrations. The water moves only on the empty terrace as Rook asks about Tidehaven. Reduced motion keeps that frame still too.
 
-In Chapter Ten, land at Juniper Rest and choose **Climb the green stairs**. At the right of von Kessel, water falls from the pipe and over the stepped spillway. Light breaks into foam at the lower lips. At the left, small wind-driven crests move across the harbor below the mooring rail. The wet stone between Rook and von Kessel reflects the moving light. The painted faces, boat, pipes and rails remain stationary. The narrow portrait framing shows the wet walkway between the two figures. Reduced-motion mode retains the original still.
+Use the market check above with `--terrace DIR` where DIR contains `photograph/clearance-juniper.json` and `remember/clearance-juniper.json` earned through the inspection and the two freight lanes. It verifies recorded playback starts, the caption, the terrace clock and departure on both branches. It uses reduced motion for the phone pass.
 
-Run `node scripts/play/juniper-terrace.mjs <build> <output> webgl --film` to enter the conversation from a chapter-appropriate Holstein concourse, record eight seconds of the scene at desktop and portrait sizes. Repeat with `canvas` for the fallback. The check measures changed photographed pixels against the three water masks, verifies that the normal station clock runs, advances the conversation and returns from the flight menu. The film samples 32 frames per game second. Refraction updates 16 times per second and drips update 32 times. [Original terrace painting](../assets/art/juniper-pump.webp)
+Run `node scripts/play/juniper-terrace.mjs <build> <output> webgl --film` to isolate motion on desktop and landscape mobile. Repeat with `canvas` for the fallback. Omit `--film` for three still samples and a control. Verify the stool, sleeve and parked ship stay fixed, the water changes inside each of the four regions, and the flight menu returns to the same cue. The film samples 32 frames per game second. Refraction updates 16 times per second and drips update 32 times. [Measurement procedure](BACKGROUND-MOTION.md#checking-a-conversation-against-moving-water).
 
 ## Slate Landing noodle counter
 

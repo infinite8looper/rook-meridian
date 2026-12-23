@@ -111,3 +111,18 @@ test('physical wear at exact percentage and credit boundaries keeps scan reading
  assert.ok(run('gunRepairRows().includes("10% integrity")'));
  assert.equal(run('gunRepairCost(justice,gunSocketWear(playerMount)+.00001)'),226);
 });
+
+test('even a small paid repair shows up on the fitting and the work order',()=>{
+ const {run}=game();
+ run(`const unit=weaponMounts()[0],unitIndex=unit.index,small=gunConditionScale(unitIndex)*.002;
+  p.gunWear={[unitIndex]:[small]};p.launcherOwned=[p.secondary=0];p.launcherWear=[.001]`);
+ assert.equal(run("wornFittings().filter(x=>x.integrity===99).length"),2);
+ for(const rows of ['gunRepairRows()','launcherRepairRows()']){
+  assert.match(run(rows),/99% integrity/);
+  assert.doesNotMatch(run(rows),/100% integrity/);
+ }
+ assert.ok(run("gunRepairCost(unitIndex,small)>0&&launcherRepairCost(0)>0"));
+ assert.equal(run("weaponIntegrity(0)"),100);
+ assert.equal(run("weaponIntegrity(.9999)"),1);
+ assert.equal(run("weaponIntegrity(1)"),0);
+});

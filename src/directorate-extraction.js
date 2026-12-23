@@ -180,7 +180,7 @@ const kesselDeckTalk = {
 const kesselRooms={
  map:{place:'Brass Spire · station bar',title:'Three rings on Sunday',art:'spire-border-papers',button:'Meet Hasumi and Kade'},
  scales:{place:'Eisenmark landing market',title:'The Vahls’ scales',art:'eisenmark-scales',button:'Visit the weighmaster’s stall'},
- terrace:{place:'Juniper Rest · west terraces',title:'The pump keeper',art:'juniper-pump',button:'Climb the green stairs'},
+ terrace:{place:'Juniper Rest · west terraces',title:'The pump keeper',art:'juniper-coat',button:'Climb the green stairs'},
  shop:{place:'Amber Rest Station',title:'Two copies',art:'amber-print-room',button:'Find the rebel print room'},
  deck:{place:'Battleship Night Ferry',title:'The pressure test',art:'night-ferry-deck',button:'Meet the flight deck crew'}
 };
@@ -323,22 +323,50 @@ function showKesselAddress(turning){
   button('Slip it into your pocket','kessel:next','act primary')+'</div></section>';
  ensurePadFocus();if(!turning)AudioDeck.speak(line,actor);save();
 }
+// The hand stays on the brass until Rook answers. After the slate, never
+// cut back to a picture of Emil holding on, even on a later visit.
+function vahlFrame(key,returning=false){
+ const covered=returning||p.kesselReading==='stop';
+ if(key==='slate')return [covered?'covered':'slate',covered?
+  'Emil’s slate beside the leather cap over the brass contact.':'Emil’s slate and the chalk beside the bare brass contact.'];
+ if(returning)return ['ticket','carbonCopy','stamp'].includes(key)?
+  ['counterfoil','The Vahls examine the Ilex passenger record at the families’ desk.']:
+  ['letter','Greta and Emil have a letter for Rook. The brass is covered.'];
+ if(['scale','hands','left'].includes(key))return ['scales','Rook rests his right hand on a brass contact next to Greta’s scales.'];
+ if(['frost','knock'].includes(key))return ['chair','Rook has turned in his chair to face Emil.'];
+ if(['read','yes','stop'].includes(key))return ['contact','Emil lays his hand over Rook’s on the brass.'];
+ return ['released','Greta leans forward to speak. Emil has gone back to his scales.'];
+}
+function terraceFrame(key){
+ if(key==='leave')return ['wet','Otto leads the way down the wet steps toward his ship.'];
+ if(key==='wet')return ['pump','The coat hangs over the motor. Water runs over the spillway and drips from the bearing.'];
+ if(key==='wire'||key==='consent')return ['wire','Otto turns to Rook as he tells him about his first courier.'];
+ return ['coat','Otto and Rook stand by the pump on the west terrace.'];
+}
+function vahlShot(key,returning=false){
+ const [name,alt]=vahlFrame(key,returning);
+ const lines=returning?kesselVisitKeys():kesselRoomLines('scales');
+ for(const cue of lines.slice(lines.indexOf(key)+1)){
+  const next=vahlFrame(cue,returning)[0];
+  if(next!==name){Art.cache('art/eisenmark-'+next+'.webp');break}
+ }
+ return {...(returning?kesselVisitRoom:kesselRooms.scales),art:'eisenmark-'+name,alt,
+  unshaded:true,layout:'story-illustration cedar-gallery'};
+}
 // Emil writes his own answer. Keep the room and the sound of the market,
 // and never send the chalk text to the voice or mouth animation systems.
-function showEmilReply(tab,room,returning){
+function showEmilReply(tab,returning){
  const stopped=p.kesselReading==='stop';
  const words=returning?'I remember the man at the door. I still don’t know his name. I thought you might like to know I kept my word.':
   stopped?'I’ve let go. The brass is covered. You can stay where you are. I’ll move the scales.':
   'Yes. I remember the man at the door. I don’t know his name. I won’t ask you for it, and I won’t put him in the book.';
  const label=returning?'Give Emil the chalk back':stopped?'Make room on the counter':'Wipe the slate clean';
  AudioDeck.stopVoice();
- showPortDialogue(tab,room,['Emil Vahl',words],button(label,tab+':next','act primary'),null,'Emil Vahl · On the weighing slate');
- ui.classList.add('weighing-slate','story-illustration');
- const line=ui.querySelector('.hearth-dialogue p'),chalk=slateWriting(words);
- if(chalk&&line?.insertAdjacentHTML&&!globalThis.matchMedia?.('(forced-colors: active)').matches){
-  line.insertAdjacentHTML('beforebegin','<div aria-hidden="true" class="emil-writing">'+chalk+'</div>'+
-   '<details class="slate-transcript"><summary>Transcript</summary></details>');
-  line.previousElementSibling.append(line);
+ showPortDialogue(tab,vahlShot('slate',returning),['Emil Vahl',words],button(label,tab+':next','act primary'),null,'Emil Vahl · On the weighing slate');
+ // The caption doubles as a live transcript on small screens and in forced colors.
+ const camera=backdrop.querySelector('.story-camera');
+ if(camera?.insertAdjacentHTML&&!camera.querySelector('.emil-writing')){
+  camera.insertAdjacentHTML('beforeend',slateWriting(words));
  }
 }
 // The harbour interceptors (press0…4) and the compositors who leave with
@@ -478,7 +506,7 @@ function showKesselRoom(turning=false){
  p.kesselAtTable=true;
  if(room==='map'&&!p.mission)openKesselInvitation();
  const key=kesselCurrent(room),lines=kesselLines(room),talk=room==='deck'?kesselDeckTalk:kesselTalk;
- if(room==='scales'&&key==='slate')return showEmilReply('kessel',kesselRooms.scales,false);
+ if(room==='scales'&&key==='slate')return showEmilReply('kessel',false);
  if(room==='shop'&&key==='manifest'&&chartedForge())return showPrintManifest();
  if(room==='map'&&key==='address'&&p.mission?.kesselRevision>=2){
   p.kesselAddress??=p.mission.addressCopied?'copy':'original';
@@ -511,6 +539,24 @@ function showKesselRoom(turning=false){
    if(next!==frame){Art.cache('art/'+next.art+'.webp');break}
   }
   return showPortDialogue('kessel',{...kesselRooms.map,...frame,unshaded:true,layout:'story-illustration cedar-gallery'},talk[key],buttons);
+ }
+ if(room==='terrace'){
+  const [name,alt]=terraceFrame(key);
+  for(const cue of lines.slice(lines.indexOf(key)+1)){
+   const next=terraceFrame(cue)[0];
+   if(next!==name){Art.cache('art/juniper-'+next+'.webp');break}
+  }
+  return showPortDialogue('kessel',{...kesselRooms.terrace,art:'juniper-'+name,alt,
+   unshaded:true,layout:'story-illustration cedar-gallery'},talk[key],buttons);
+ }
+ if(room==='scales'){
+  // Carry the ink into the outgoing dissolve only if the player has
+  // actually read it. Never finish a skipped message in a flash.
+  const ink=key==='forgive'&&p.kesselReading==='yes'&&backdrop.querySelector('.story-camera .emil-writing');
+  const complete=ink?.getAnimations?.({subtree:true}).length===0;
+  showPortDialogue('kessel',vahlShot(key),talk[key],buttons);
+  if(complete)backdrop.querySelector('.story-dissolve')?.append(ink);
+  return;
  }
  showPortDialogue('kessel',kesselRooms[room],talk[key],buttons);
  ui.classList.add('story-illustration');
@@ -1051,7 +1097,7 @@ function kesselLog(){
   (Number.isInteger(p.kesselShipsDestroyed)?'<p>Yard report · '+p.kesselShipsDestroyed+' of '+(p.kesselShipTotal||3)+' prototypes destroyed.</p>':'')+'</section>';
 }
 
-const kesselVisitRoom={place:'Eisenmark landing market',title:'The families’ desk',art:'eisenmark-scales'};
+const kesselVisitRoom={place:'Eisenmark landing market',title:'The families’ desk',art:'eisenmark-letter'};
 function kesselVisit(){
  if(p.slot!=='classic'||p.chapter<10||p.system!=='New Berlin'||p.port!=='New Berlin')return null;
  if(!p.kesselLetterRead)return 'letter';
@@ -1064,9 +1110,8 @@ function kesselVisitKeys(){
 function showKesselVisit(){
  if(!kesselVisit())return;
  const keys=kesselVisitKeys(),key=keys[p.kesselVisitLine||0],last=key===keys.at(-1);
- if(key==='slate')return showEmilReply('kesselVisit',kesselVisitRoom,true);
- showPortDialogue('kesselVisit',kesselVisitRoom,kesselTalk[key],button(last?'Leave the stall':'Continue','kesselVisit:next','act primary'));
- ui.classList.add('story-illustration');
+ if(key==='slate')return showEmilReply('kesselVisit',true);
+ showPortDialogue('kesselVisit',vahlShot(key,true),kesselTalk[key],button(last?'Leave the stall':'Continue','kesselVisit:next','act primary'));
 }
 function advanceKesselVisit(){
  const visit=kesselVisit();if(!visit||lastPortTab!=='kesselVisit'||mode!=='station')return;

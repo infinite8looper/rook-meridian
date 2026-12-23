@@ -1951,7 +1951,7 @@ These built-in ImageGen edits were checked in the game at 1440 × 900. Each prom
 | [Lonner’s warning](../assets/art/hearth-apron-warning.webp) | Turn Rook’s shoulders toward Lonner and relax his arms at his sides. Restore the ship panels where the hands used to be. |
 | [The equipment clerk](../assets/art/hearth-witness.webp) | Seat both people on the bottom stair, with four boots resting on the hangar floor. Give Rook one hand for the paper and one resting on his thigh. |
 | [The pad standoff](../assets/art/hearth-pad-standoff.webp) | Lay Kez on his side with shoulders, hips and legs aligned. Let him turn his head toward Rook and offer the stone with his free hand. |
-| [Juniper Rest](../assets/art/juniper-pump.webp) | Pull back to show Rook and von Kessel standing beside the pump. Keep wet stone visible under and around both pairs of boots. |
+| [Juniper Rest](../assets/art/juniper-coat.webp) | Pull back to show Rook and von Kessel standing beside the pump. Keep wet stone visible under and around both pairs of boots. |
 | [Verdant Gate](../assets/art/krell-hangar.webp) | Place the case on a wheeled trolley. Separate the two men at its handles and show each man’s two boots and their contact with the floor. |
 | [Quill’s reunion](../assets/art/quill-reunion.webp) | Rest Senet’s nearer hand on the case, leaving space between her fingertips and the notebook. Have Quill support the covers himself. |
 | [Senet’s field prints](../assets/art/senet-field.webp) | Stand Rook in profile with his nearer hand in his pocket and his far arm behind his torso. Keep Senet holding the two prints. |
