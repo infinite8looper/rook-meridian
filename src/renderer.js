@@ -2714,36 +2714,86 @@ class SpaceRenderer{
      if(em>0.)serviceLight+=col*(.18+1.55*moving+1.8*charge);
     }
     if(mode==8&&cityTime>=0.){
-     // Deck plates and occupied galleries stay in city coordinates while
-     // the camera flies underneath. Fade unresolved floors into broad light.
-     float distanceToDeck=length(fromEye);
-     // Radial seams turn with the suspended avenues. Window slots only
-     // belong on vertical walls, with marker lamps under the floor.
+     // Address the city in metres. The decks and their maintenance lamps
+     // follow each gallery, including the undersides seen in the film.
+     vec3 bronze=vec3(1.,.53,.21),guide=vec3(.16,.73,.9);
+     float radius=length(loc.xz),distanceToDeck=length(fromEye);
+     float angle=atan(loc.z,loc.x+.0001);
      bool horizontal=abs(localN.y)>.68;
-     float radius=length(loc.xz);
-     vec2 deck=horizontal?vec2(atan(loc.z,loc.x+.0001)*40.743665,radius/48.):tuv/vec2(62.,35.);
-     deck.x+=.5*mod(floor(deck.y),2.);
-     vec2 index=floor(deck),inset=abs(fract(deck)-.5);
-     vec3 h=fract(index.xyx*vec3(.1031,.1030,.0973));
-     h+=dot(h,h.yzx+33.33);
-     float block=fract((h.x+h.y)*h.z);
-     float bevel=smoothstep(.41,.49,max(inset.x,inset.y));
-     float nearDeck=1.-smoothstep(4700.,16500.,distanceToDeck);
-     albedo*=mix(1.,(.89+.47*block)*(1.-bevel*.56),nearDeck);
-     rough=mix(.43,.76,block);
-     float strip=(1.-smoothstep(.025,.095,abs(inset.y-.23)))*(1.-smoothstep(.28,.43,inset.x));
-     float pane=1.-smoothstep(.32,.48,abs(fract(deck.x*6.)-.5));
-     float shift=smoothstep(.74,.92,sin(cityTime*(.27+.23*block)+block*147.));
-     float lit=step(.53,block)*(.94-.78*shift);
-     float lamps=horizontal?.35*(1.-smoothstep(.05,.17,length(inset)))*smoothstep(150.,500.,radius):
-       strip*mix(.58,pane,nearDeck);
-     serviceLight=mix(vec3(.48,.29,.14),vec3(.17,.35,.32),step(.8,block))
-       *lit*nearDeck*(lamps+.008);
-     if(horizontal)serviceLight+=albedo*vec3(.13,.17,.17);
-     if(em>.3){
-      float pulse=fract(length(loc.xz)/330.-cityTime*.21);
-      serviceLight+=col*(.36+.59*(1.-smoothstep(.0,.18,abs(pulse-.5))));
+     float run=horizontal?radius:abs(localN.x)>.64?loc.z:loc.x;
+     float along=horizontal?angle*max(120.,floor(radius/64.)*64.):loc.y;
+     vec2 face=vec2(run,along);
+     vec2 story=face/vec2(58.,30.);
+     vec2 plate=abs(fract(story)-.5);
+     float id=caseGrain(floor(story)+floor(loc.y/80.));
+     float gap=smoothstep(.425,.49,max(plate.x,plate.y));
+     float line=1.-smoothstep(.025,.07,abs(plate.y-.38));
+     float fine=1.-smoothstep(3600.,15400.,distanceToDeck);
+     float shade=.39+.7*id;
+     float spot=max(0.,dot(normalize(localN),normalize(vec3(-.93,.72,-.17))));
+     albedo=pow(col*(.76+.54*mat),vec3(2.2))*shade*(1.-gap*.58);
+     albedo+=vec3(.18,.096,.04)*line*(.24+.5*spot);
+     rough=.31+.37*id;
+     caseMetal=.45;
+     n2=normalize(mix(n2,nn,.82));
+     // Each lit room has a distinct clock. Average the mullions into the
+     // glass at long range instead of sampling subpixel bars on the move.
+     float room=caseGrain(floor(face/vec2(12.,24.)));
+     float activeRoom=smoothstep(.24,.34,room)*smoothstep(-.94,-.78,sin(room*213.+cityTime*(.13+.09*id)));
+     activeRoom=mix(.34+.42*activeRoom,activeRoom,fine);
+     float lightRow=1.-smoothstep(.035,.164-.052*fine,abs(fract(along/24.)-.59));
+     float glass=1.-smoothstep(.24,.42,abs(fract(run/12.)-.5));
+     float skyline=mix(.22+.37*glass,glass,fine);
+     vec3 candle=mix(bronze,vec3(.72,.84,1.),step(.86,room));
+     if(em< -5.5){
+      // Edge channels on the deep radial aprons. A dark band divides
+      // each wall between the long office decks and their cornices.
+      float tier=fract(loc.y/86.);
+      float rim=1.-smoothstep(.018,.064,abs(tier-.14));
+      albedo*=.13+.57*smoothstep(.32,.45,tier);
+      albedo+=vec3(.14,.081,.045)*rim;
+      serviceLight=candle*lightRow*skyline*activeRoom*.27*step(.34,tier);
+     }else if(em< -4.5){
+      float track=abs(fract(angle*46.)-.5);
+      float crossbar=smoothstep(.055,.14,abs(fract(run/73.)-.5));
+      float lamps=(1.-smoothstep(.03,.15,abs(track-.28)))*crossbar;
+      serviceLight=candle*lamps*(.068+.52*activeRoom)*skyline;
+      albedo*=.42+.54*crossbar;
+     }else if(em< -3.5){
+      float spindle=abs(fract(run/22.)-.5);
+      float slit=1.-smoothstep(.18,.36,spindle);
+      serviceLight=bronze*(.009+.41*slit)*(.31+.76*id);
+     }else if(em< -2.5){
+      float window=abs(fract(radius/32.)-.5);
+      float tram=abs(fract(radius/920.-cityTime*.065)-.5);
+      serviceLight=guide*((.047+.19*room)*(1.-smoothstep(.18,.31,window))+
+       .34*(1.-smoothstep(.02,.061,tram)));
+      albedo*=.36;
+     }else if(em< -1.5){
+      float mullion=abs(fract((radius<219.?angle*21.645:run/17.))-.5);
+      serviceLight=candle*(.026+.65*(1.-smoothstep(.18,.34,mullion)))*(.36+.79*activeRoom);
+      albedo*=.18;
+     }else if(em< -.5){
+      albedo*=.31;
+      serviceLight=candle*lightRow*skyline*activeRoom*(.095+.62*id)*step(.21,room);
+     }else if(em>.3){
+      float flash=smoothstep(.84,.99,sin(cityTime*3.1+floor(radius/101.)));
+      serviceLight=col*(.13+.44*flash);
+     }else{
+      serviceLight=candle*lightRow*skyline*activeRoom*.18;
      }
+    }
+    if(mode==20&&surveySurface==17.&&loc.y<91.){
+     // Broad polished emerald facets. Tilt the inclusion bands through
+     // the volume so a cut exposes different striations on every side.
+     n2=nn;
+     float face=dot(localN,vec3(.65,.21,-.54));
+     float glint=pow(abs(dot(reflect(-view,n2),normalize(vec3(.81,-.09,.49)))),8.);
+     float flaws=abs(fract(dot(loc,vec3(.004,.008,-.013))+face+view.z*.17)-.5);
+     float slit=(1.-smoothstep(.0,.025,flaws))*step(.08,face);
+     albedo*=.89+.23*flaws;
+     rough=.14;caseMetal=.22;
+     serviceLight=vec3(.14,.79,.32)*(.0007+.005*face*face+.021*slit+.028*glint);
     }
     if(mode==8&&outerPlate){
      // Use metres for cuts and lamp pitch. The broadest grooves are
@@ -3033,7 +3083,8 @@ class SpaceRenderer{
      if(surveySurface==16.){
       // The rock faces have a diffuse return. Only chipped edges catch
       // the bright rim. Don't wash the shadowed side in the sky reflection.
-      rail*=.24;
+      rail*=.56;
+      rail+=vec3(1.,.57,.28)*horizon*(.02+.31*back)*cover;
       float slope=max(0.,dot(n2,normalize(light+vec3(.0,.52,.0))));
       linear=linear*.49+albedo*(vec3(.15,.19,.28)+vec3(3.9,2.63,1.54)*pow(slope,3.5));
      }
@@ -3068,6 +3119,19 @@ class SpaceRenderer{
      // Amber glints on the side nearest the ochre sun.
      linear*=mix(vec3(.91,.98,1.),vec3(1.26,.86,.48),smoothstep(.065,.32,linear.r));
     }
+    if(mode==8&&cityTime>=0.){
+     // Grazing warm key on the fluted piers, reflected cool light in
+     // the channels. Preserve the shadow between lamps on adjacent ribs.
+     vec3 key=normalize(vec3(-.83,.52,-.5));
+     float incidence=max(0.,dot(n2,key));
+     float edge=pow(1.-nv,3.);
+     float glint=pow(max(0.,dot(n2,normalize(view+key))),26.);
+     linear=min(linear,vec3(.81))*.21+albedo*(vec3(.07,.10,.15)+vec3(1.32,1.02,.69)*incidence)+
+      vec3(1.,.71,.41)*(glint*.018+edge*(.011+.23*incidence));
+    }
+    if(mode==20&&surveySurface==17.&&loc.y<91.){
+     linear+=vec3(.38,.99,.81)*(.041*rim+.059*pow(max(0.,dot(n2,normalize(view+light))),28.));
+    }
     linear+=env*(f0+(1.-f0)*rim)*(.5+.5*(1.-rough))*(1.-rock*.85)+albedo*max(em,0.)*3.+serviceLight;
      // Long specular highlights along the rolled edges of the fairings.
      // Evaluate in ship space so the bands sweep as the gallery orbits.
@@ -3079,7 +3143,9 @@ class SpaceRenderer{
       float paint=smoothstep(.07,.48,col.r-col.b);
       linear+=vec3(1.,.78,.49)*(.26*top+.25*strip+.89*glint)*(.31+.69*paint);
      }
-    if(em<-.5){
+    // City material channels also use negative tags. Their light must
+    // survive the glass pass used on fighter canopies.
+    if(em<-.5&&!(mode==8&&cityTime>=0.)){
      float fresnel=.09+.85*pow(1.-nv,3.);
      vec3 sectorGlass=albedo*(.20+.32*nl)+env*(.20+fresnel)+vec3(.98,.90,.78)*pow(nh,180.)*.78;
      if(systemAmbient.a>0.){
@@ -3436,7 +3502,7 @@ class SpaceRenderer{
   }
   vec3 choirStar(vec3 sky,vec3 ray,float radial){
    float edge=radial-1.;
-   vec3 haze=vec3(.95,.94,.41)*(.18*exp(-abs(edge)*3.2)+.23*exp(-abs(edge)*14.));
+   vec3 haze=vec3(1.,.63,.24)*(.24*exp(-abs(edge)*2.7)+.33*exp(-abs(edge)*14.));
    if(edge>.39)return sky+haze;
    float t=choirClock.x;
    vec3 across=ray-dot(ray,stellarAxis)*stellarAxis;
@@ -3451,9 +3517,9 @@ class SpaceRenderer{
    float fibrils=choirCells(p.yzx*7.7+.33*fine+.013*t);
    float granulation=choirCells(p*19.+.18*fibrils);
    float energy=coarse*.62+fine*.35+fibrils*.47+granulation*.24;
-   vec3 disk=mix(vec3(.54,.52,.29),vec3(1.,.99,.71),smoothstep(.56,1.13,energy));
+   vec3 disk=mix(vec3(.65,.32,.06),vec3(1.,.93,.61),smoothstep(.56,1.13,energy));
    float flares=smoothstep(.96,1.22,energy)+.25*smoothstep(.52,.70,fibrils);
-   disk+=vec3(.11,.13,.26)*flares+vec3(.045,.05,.072)*face;
+   disk+=vec3(.18,.19,.27)*flares+vec3(.045,.06,.079)*face;
    // Tangential curls in the low corona. Carry luminous loops across
    // the limb instead of stacking a second white disk on the sky.
    float w=max(edge,0.);
@@ -3463,7 +3529,7 @@ class SpaceRenderer{
    float curl=choirCells(v.yzx*7.+(arch+flow)*.41+2.*w);
    float arc=exp(-abs(w-.32*max(0.,arch-.27)-.032*flow)*78.);
    float plasma=(.15+arc*1.35+smoothstep(.41,.69,curl))*smoothstep(.26,.64,flow);
-   vec3 outside=sky+haze+vec3(.98,.89,.39)*plasma*exp(-w*9.)*(1.-smoothstep(.27,.39,w));
+   vec3 outside=sky+haze+vec3(1.,.69,.28)*plasma*exp(-w*9.)*(1.-smoothstep(.27,.39,w));
    return mix(disk,outside,smoothstep(-.005,.005,edge))+vec3(.55,.65,.42)*exp(-abs(edge)*76.);
   }
   // Two banks at different inclinations. Sample in direction space so the
@@ -3528,9 +3594,9 @@ class SpaceRenderer{
     // the roofs so that individual windows merge at a distance.
     float pulse=.94+.06*sin(choirClock.x*.76+tile.x*94.+tile.y*81.);
     float lights=smoothstep(.32,.63,closeBlocks.r)*smoothstep(.14,.35,blocks.r);
-    sky*=vec3(.74,.77,.84);
+    sky*=vec3(.41,.41,.47);
     float windows=clamp((blocks.g-.12)*4.,.08,1.);
-    sky+=vec3(.94,.57,.24)*pulse*lights*windows*latitude*districtMix;
+    sky+=vec3(1.,.57,.19)*pulse*lights*windows*latitude*districtMix*1.38;
    }
   }
   if(city>.5&&(receiving||stellarColor.g>0.))sky=mix(sky,vec3(.80,1.,.77)*dot(sky,vec3(.27,.62,.11)),.54);
@@ -4052,12 +4118,18 @@ class SpaceRenderer{
       }
       this.districtPattern=c.createPattern(tile,'repeat');
      }
-     if(this.districtSky?.image!==image){
+     const night=!!(star?.choir||portal?.down);
+     if(this.districtSky?.image!==image||this.districtSky.night!==night){
       const layer=document.createElement('canvas');layer.width=image.width;layer.height=image.height;
-      const g=layer.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0);
-      g.scale(image.width/(9*district.width),image.height/(4*district.height));g.globalAlpha=.19;
+      const g=layer.getContext('2d',{willReadFrequently:true});
+      // Keep the inner sky at night on both sides of the airlock. Bake
+      // the grade once in panorama space instead of filtering every frame.
+      if(night)g.filter='grayscale(90%) sepia(25%) brightness(42%)';
+      g.drawImage(image,0,0);
+      if(night)g.filter='grayscale(100%) sepia(74%) contrast(155%) brightness(77%)';
+      g.scale(image.width/(9*district.width),image.height/(4*district.height));g.globalAlpha=night?.42:.19;
       g.fillStyle=this.districtPattern;g.fillRect(0,0,9*district.width,4*district.height);
-      this.districtSky={image,layer};
+      this.districtSky={image,layer,night};
      }
      c.save();c.globalAlpha=districtMix;panorama(this.districtSky.layer);c.restore();
     }
@@ -4078,7 +4150,7 @@ class SpaceRenderer{
     const pts=this.clipFace(ring,ring.map(pt=>this.project(pt).z),.01);
     if(pts.length>=3){c.save();c.beginPath();pts.forEach((pt,i)=>{const v=this.project(pt);if(i)c.lineTo(v.x*w,v.y*h);else c.moveTo(v.x*w,v.y*h)});c.closePath();c.clip();paint(other,cityThrough,portal.sky.startsWith('art/sky-')&&portal.sky!=='art/sky-golden-canyon.webp',portal.down?camera.basis.map(([x,y,z])=>[x,z,-y]):camera.basis);c.restore()}
    }
-   if(cityHere&&star?.color){c.save();c.globalCompositeOperation='color';c.globalAlpha=.40;c.fillStyle=star.color;c.fillRect(0,0,w,h);c.restore()}
+   if(cityHere&&star?.color&&!star.choir){c.save();c.globalCompositeOperation='color';c.globalAlpha=.40;c.fillStyle=star.color;c.fillRect(0,0,w,h);c.restore()}
    if(skyExposure<1){c.save();c.globalAlpha=1-skyExposure;c.fillStyle="#000";c.fillRect(0,0,w,h);c.restore()}
    if(this.spaceDust){c.save();c.globalCompositeOperation='screen';c.globalAlpha=.65;c.fillStyle=this.spaceDust;c.fillRect(0,0,w,h);c.restore()}
    if(this.fog?.density){
@@ -4151,6 +4223,9 @@ class SpaceRenderer{
        const opacity=.30*Math.exp(-Math.max(0,4*fraction-.85)*1.85);
        light.addColorStop(fraction,'rgba('+corona+','+opacity+')');
       }
+     }else if(star.choir){
+      light.addColorStop(.25,'#ffce7a');light.addColorStop(.29,'#ff932c92');
+      light.addColorStop(.45,'#f8a04032');light.addColorStop(1,'#e6883600');
      }else{
       light.addColorStop(.262,star.color?star.color+'aa':'#aacaf3aa');light.addColorStop(.53,star.color?star.color+'4f':'#7eacf74f');light.addColorStop(1,star.color?star.color+'00':'#619ef000');
      }
@@ -4158,7 +4233,7 @@ class SpaceRenderer{
      if(star.choir&&radius>0&&x+radius>0&&x-radius<w&&y+radius>0&&y-radius<h){
       c.save();c.translate(x,y);c.scale(radius,radius);
       c.beginPath();c.arc(0,0,1,0,Math.PI*2);c.clip();
-      c.fillStyle='#e4df98';c.fillRect(-1,-1,2,2);
+      c.fillStyle='#ecae62';c.fillRect(-1,-1,2,2);
       if(filamentMix>0){
        c.globalCompositeOperation='overlay';c.globalAlpha=.85*filamentMix;
        c.rotate(.025*(camera.choirTime??worldClock));
@@ -4351,7 +4426,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.choirMantle?16:obj.m.badlandsWorks?15:obj.m.badlandsStone?14:obj.m.amberWorks?13:obj.m.amberStone?12:obj.m.spireStone?11:obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
+  const surveySurface=obj.m.choirCrystal?17:obj.m.choirMantle?16:obj.m.badlandsWorks?15:obj.m.badlandsStone?14:obj.m.amberWorks?13:obj.m.amberStone?12:obj.m.spireStone?11:obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }

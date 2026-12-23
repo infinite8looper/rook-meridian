@@ -428,6 +428,25 @@ class DeckRaster {
   this.materials=new WeakMap();this.joints=new WeakMap();this.blocks=new WeakMap();
   this.vertices=Array.from({length:3},()=>new Float64Array(9));
  }
+ // The software flight renderer samples the same local facade in all
+ // camera views. Red stores plate reflectance, green and blue the warm
+ // and cold lamps. Filtering the three together keeps distant rows stable.
+ cityFacade(){
+  if(this.gallery)return this.gallery;
+  const tile=orbitalTile(512,512),ctx=tile.getContext('2d');
+  ctx.fillStyle='#050000';ctx.fillRect(0,0,512,512);
+  for(let y=0;y<512;y+=32)for(let x=0;x<512;x+=64){
+   const room=Math.imul(157*x+541*y+1491,2654435761)>>>8;
+   ctx.fillStyle='rgb('+(18+room%96)+',0,0)';ctx.fillRect(x+1,y+1,62,30);
+   ctx.fillStyle='#8d4700';ctx.fillRect(x+1,y+27,62,1);
+   for(let k=0;k<6;k++)if(room&(1<<k)){
+    ctx.fillStyle=room%7?'#16ee00':'#2000be';ctx.fillRect(x+5+9*k,y+12,5,6);
+   }
+  }
+  this.gallery=this.texture(tile);
+  for(const mip of this.gallery)mip.gallery=true;
+  return this.gallery;
+ }
  texture(image){
   if(!image)return null;
   let levels=this.materials.get(image);if(levels)return levels;
@@ -607,7 +626,9 @@ class DeckRaster {
   const invScale=scale.map(v=>1/v),near=.15;
   const material=(uv||mesh.azureQuay)?this.texture(Art.image(surfaceAtlas||obj.texture)):null;
   const fixture=mode===27&&camera.pressReading!=null;
-  const plated=mode===17&&mesh.canvasTileScale&&mesh.surfaceAtlas;
+  const city=mode===8&&mesh.choirCity;
+  const district=city||mode===20&&(mesh.choirCrystal||mesh.choirPlatform);
+  const plated=mesh.canvasTileScale&&(mode===17?mesh.surfaceAtlas:district?obj.texture:null);
   const cloth=mode===11,metal=mode===0||mode===5||mode===7||mode===9||!!plated||fixture;
   const detail=cloth||metal||mode===12?this.texture(Art.image(fixture?'art/hearth-motor-pool-metals.webp':cloth?obj.texture:plated||obj.texture||'art/material-hull.webp')):null;
   const [rx,ry,rz]=matrix,actor=mode===11||mode===24;
@@ -670,10 +691,11 @@ class DeckRaster {
    }
    const glazing=mode===0&&(e[i/3]===-1||e[i/3]===-1.25||e[i/3]===-1.375);
    const pod=enamel&&mesh.caseFaces[i/9];
-   const grain=!mapped&&!glazing&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?pod?enamel:detail:null;
+   const rooms=city&&e[i/3]<0;
+   const grain=rooms?this.cityFacade():!mapped&&!glazing&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?pod?enamel:detail:null;
    // Project in local coordinates so the plate and twill grain follow moving parts.
    const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55;
-   const repeat=fixture?4.2:plated?mesh.canvasTileScale:(cloth?2.4:mode===12?1.34:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
+   const repeat=rooms?1/480:fixture?4.2:plated?mesh.canvasTileScale:(cloth?2.4:mode===12?1.34:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
    const gloss=actor&&e[i/3]<-7.9&&lamps?.[2]?.[3]>0
     ? mesh.faceFit&&uv?.[2*i/3]>.819&&uv?.[2*i/3+1]>.51&&uv?.[2*i/3+1]<.70?128:e[i/3]<-9.5?56:e[i/3]<-8.5?40:24 : 0;
    for(let v=0;v<3;v++){
@@ -1099,7 +1121,7 @@ class DeckRaster {
   // perspective-correct repeat and depth test in a short inner loop.
   // The other path also handles glass, faces, floor shadows and deck lamps.
   const plainMetal=map&&grain&&!work&&!floor&&!gloss&&!panel&&opacity===1;
-  const palette=plainMetal&&Math.abs(area)>4096&&a[5]===b[5]&&a[5]===c[5]
+  const palette=plainMetal&&!map.gallery&&Math.abs(area)>4096&&a[5]===b[5]&&a[5]===c[5]
    ?this.plateColors(pixels,a[5],red,green,blue):null;
   for(let y=Math.max(0,Math.ceil(ay-.5));y<last;y++){
    const row=y+.5-ay,edge=ax+row*slope,other=y+.5<by?ax+row*upper:bx+(y+.5-by)*lower;
@@ -1109,6 +1131,18 @@ class DeckRaster {
    let u=ua+row*duY+col*duX,v=va+row*dvY+col*dvX;
    if(plainMetal){
     const tex=map.pixels,tw=map.w,th=map.h;
+    if(map.gallery){
+     for(let idx=y*w+left,end=y*w+right;idx<end;idx++,z+=dzX,lum+=dlX,u+=duX,v+=dvX){
+      if(z<=depth[idx])continue;
+      depth[idx]=z;
+      const invZ=1/z,tu=u*invZ,tv=v*invZ;
+      const t=4*(Math.floor((tv-Math.floor(tv))*th)*tw+Math.floor((tu-Math.floor(tu))*tw));
+      const light=lum*invZ*(.32+tex[t]/145),warm=tex[t+1],cool=tex[t+2],at=idx*4;
+      pixels[at]=red*light+warm+.24*cool;pixels[at+1]=green*light+.74*warm+.84*cool;
+      pixels[at+2]=blue*light+.42*warm+cool;pixels[at+3]=255;
+     }
+     continue;
+    }
     if(palette){
      const rgba=this.rgba;
      for(let idx=y*w+left,end=y*w+right;idx<end;idx++,z+=dzX,u+=duX,v+=dvX){

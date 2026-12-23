@@ -428,7 +428,11 @@ function defenseBatteryPose(e,i,barrel=e.batteryTube?.[i]??i,age=simTime-(e.batt
  }
  if(e.outerBattery!=null||e.cityGun!=null||e.plasmaBattery){
   age=e.sphereGunnery?.slots[i]?.sinceShot??age;
-  const {anchor,b}=defenseMount(e,i),wall=e.outerBattery!=null||e.plasmaBattery,axis=e.batteries?.[i]||b[2];
+  const {anchor,b,minElevation,yawLimit}=defenseMount(e,i),wall=e.outerBattery!=null||e.plasmaBattery;
+  let axis=e.batteries?.[i]||b[2];
+  // Continue can restore an older angle below a new mechanical stop.
+  if(e.cityGun!=null&&V.dot(axis,b[1])<Math.sin(minElevation))
+   axis=trackRockTurret(b[2],axis,b,8,minElevation,yawLimit);
   if(e.shellPlatformIndex>=6)return plasmaTwinPose(e,anchor,b,age);
   const aim=equipmentAimBasis(axis,b),size=(wall?59.173:57.993)/1.65,seatSize=27.84/1.06;
   const pivot=mountToWorld([-.00854,wall?9.127254:9.023407,wall?.061262:.061524],anchor,b,1);
@@ -474,8 +478,8 @@ function sphereEmitterMount(e,i){
  const spec=e.plasmaBattery?plasmaPlatformGun(e):e.outerBattery!=null?sphereTowerGuns.wall:sphereTowerGuns.city;
  return {key:'t'+i,label:'Emitter '+(i+1),turret:true,slot:i,spec,index:spec.index};
 }
-function sphereGunCanTrain(desired,b,yawLimit=Math.PI,tolerance=0){
- const legal=trackRockTurret(b[2],desired,b,8,-.17454,yawLimit);
+function sphereGunCanTrain(desired,b,yawLimit=Math.PI,tolerance=0,minElevation=-.17454){
+ const legal=trackRockTurret(b[2],desired,b,8,minElevation,yawLimit);
  return V.dot(desired,legal)>=Math.cos(tolerance)-1e-8;
 }
 function batteryRefireTime(e,weapon){if(e.foundryBattery)return 1/weapon.rate;if(isWalkerRig(e)||e.stationGuns||e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}

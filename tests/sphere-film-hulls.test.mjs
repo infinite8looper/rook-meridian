@@ -66,6 +66,32 @@ test('each engine follows its own gated start, throttle and turn/return times',(
  for(const role of ['rook','kade','ward','orrel','otto'])close(power(role,0,77.154),1.02);
 });
 
+test('the cell iris sits behind its bearing lip and each glass bay sits inside the rigid cage',()=>{
+ const {run}=game({startFree:false});
+ const row=run(`(()=>{
+  const {cell}=sphereFilmCellCradle(shipMesh(44)),{p,n,c,e}=cell,tree=contactTree(cell);
+  const lock=x=>meshContact(cell,[x,-7,0],[0,1,0]).distance;
+  const side=a=>{
+   const dir=[Math.cos(a),0,Math.sin(a)];
+   return 7-meshContact(cell,V.mul(dir,7),V.mul(dir,-1)).distance;
+  };
+  const pitch=2*Math.PI/9;
+  const bays=Array.from({length:9},(_,i)=>[side(i*pitch),side((i+.125)*pitch),side((i+.5)*pitch)]);
+  let maxRadius=0,glass=0;
+  for(let i=0;i<p.length;i+=3){
+   maxRadius=Math.max(maxRadius,Math.hypot(p[i],p[i+2]));
+   if(p[i+1]>.5&&p[i+1]<1.2&&e[i/3]>.4&&c[i+2]>c[i+1])glass++;
+   if(Math.abs(Math.hypot(n[i],n[i+1],n[i+2])-1)>1e-6)throw Error('invalid casing normal');
+  }
+  return {bays,glass,maxRadius,lip:lock(2.55),blade:lock(1.33),seat:lock(0),
+   bottom:tree.lo[1],top:tree.hi[1],finite:[p,n,c,e].every(a=>a.every(Number.isFinite))};
+ })()`);
+ assert.ok(row.finite&&row.glass>0&&row.maxRadius<=6.01);
+ close(row.top,4.8);close(row.bottom,-5);
+ assert.ok(row.lip+.3<row.blade&&row.blade<row.seat);
+ for(const [rib,flute,wall] of row.bays)assert.ok(rib>5.8&&flute>wall+.4&&flute<rib-1);
+});
+
 test('the cell clears every pilot keel and all four latches touch both surfaces',()=>{
  const {run}=game({startFree:false});
  const rows=run(`Array.from(new Set(U.ships.map(h=>h.model)),model=>{
@@ -161,4 +187,27 @@ test('Continue restores the detached cell, wake and impact without drawing a sec
   assert.ok(display.beams.length>12&&display.glows.length>8);
   assert.deepEqual(run("startPilot('classic');frame()"),display);
  }
+});
+
+test('the recovered cell retains its cage and fitted cradle in ordinary flight and on the cut to the film',()=>{
+ const {run}=game();
+ run(`
+  p.cellCustody='Rook';
+  const loot=Landmarks.lairCell(),captures=[];
+  drawShip=renderPlayerEquipment=drawManeuverJets=()=>{};
+  const probe={mesh:(key,make,pos,scale,basis)=>captures.push({key,mesh:make(),pos,scale,basis}),glow(){}};
+  const matches=U.ships.every((h,index)=>{
+   p.ship=index;captures.length=0;
+   flight.direction=V.basis(.72,-.32,.9);
+   drawPilotHull(probe);
+   const armed=captures.splice(0);
+   drawSphereFilmCell(probe,h.model,{pos:flight.pos,basis:flight.direction,scale:pilotHullScale},7.15);
+   return armed.length===3&&armed[2].mesh===loot&&armed.every((m,i)=>{
+    const shot=captures[i];
+    return m.key===shot.key&&m.mesh===shot.mesh&&m.scale===shot.scale&&dist(m.pos,shot.pos)<1e-6;
+   });
+  });
+  captures.length=0;p.cellCustody='Hypergate';drawPilotHull(probe);
+ `);
+ assert.ok(run('matches&&captures.length===0'));
 });

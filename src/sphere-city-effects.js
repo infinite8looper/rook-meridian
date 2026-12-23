@@ -1,12 +1,16 @@
 'use strict';
 
-// The original city and the five generators are unrotated solars. The model
-// hardpoints are in survey metres, independent of Meridian's city mesh scale.
+// Keep each surveyed beam on its generator lamp. Two lines pass through
+// the skyline, so mount those lenses farther out along the same line.
+const cityGeneratorLamp=[.3018,3.11684,12.4331];
 const cityBeamSockets=[
  [3242.90,.66,-720.20],[997.36,.66,2725.10],[-2377.68,.66,1703.11],
  [-3333.60,.66,-637.01],[8.60,.66,-2386.13]
-];
-const cityGeneratorLamp=[.3018,3.11684,12.4331];
+].map((socket,i)=>{
+ const reach=[0,0,0,705,1560][i];
+ const lamp=V.sub(V.add(innerCrystals[i],cityGeneratorLamp),innerCity);
+ return V.add(socket,V.mul(V.unit(V.sub(lamp,socket)),reach));
+});
 const cityCreationEmitter=V.add(innerCity,[-.025,-570.583,28.862]);
 const cityWormhole=V.add(cityCreationEmitter,[0,10535,0]);
 

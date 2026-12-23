@@ -1,0 +1,71 @@
+{
+  "source": "eff85e4f",
+  "pilot": "sphere300/print/film-shot-260.json",
+  "inputs": [
+    "city305/source/at260-4.734.jpg",
+    "docs/reference/choir-lock/skyline.webp",
+    "city305/source/at360-0.24.jpg"
+  ],
+  "revisions": [
+    "eff85e4f",
+    "skyline",
+    "eff85e4f"
+  ],
+  "camera": [
+    {
+      "time": 30.734,
+      "eye": [
+        -13144.590912960324,
+        -5155.846174797611,
+        8856.677081445046
+      ],
+      "basis": [
+        [
+          -0.9214590657038064,
+          0.10932523945860305,
+          -0.37277497535320825
+        ],
+        [
+          0.23929831522651424,
+          0.9156520911812461,
+          -0.3229822971080036
+        ],
+        [
+          -0.3060220687499804,
+          0.38681938929263876,
+          0.8698972660637865
+        ]
+      ],
+      "fov": 0.43065133043576265
+    },
+    null,
+    {
+      "time": 36.24,
+      "eye": [
+        -14530.534863925883,
+        -6690.847,
+        13656.528355529821
+      ],
+      "basis": [
+        [
+          -0.8129269166547944,
+          0,
+          -0.5823657168636635
+        ],
+        [
+          0.49618333307371626,
+          0.5235201484795184,
+          -0.6926245405093876
+        ],
+        [
+          -0.30488018656184634,
+          0.8520132945770171,
+          0.4255836201101152
+        ]
+      ],
+      "fov": 0.7504158558301225
+    }
+  ],
+  "prompt": "Generate one full bleed wide screen 16:9 cinematic game frame depicting an original orbital metropolis in Rook Meridian. Rigidly copy the FIRST game screenshot viewpoint, exact framing and orientation, with the same small twin-engine fighter and the same violet field and ribbon delivering a white-hot power cell to the round hub on the underside of the enormous suspended city. ONLY improve quality, aiming for the second image's sharp intricate photo real material quality, lights, and dense architecturally coherent detail. The second image is the exact same city viewed from another angle, match every design detail in it, including the tram tunnels and beacons, bronze and pewter ridges and exquisite graphite-and-gold details over dark metal, fluted ribbed lantern towers and ornate under-spires. The third shows the underside from farther away for geometry only. The great circular receiving hub (x66%, y64%) is a concentric assembly of gold-edged rings with teal and amber guide lamps and iris panels gathered around a small, bright lavender impact. On either side of it are clusters of fluted art deco ridges and warm sparkling windows that follow the elegant five fans of radial avenues, subtle mint and amber guide lamps, precise inward-pointing gold rails. Retain the dark faraway enclosing sky sphere with its faintly glowing spirals. Deep contrast and sense of weight. Do not change the composition. No UI, no lettering, no extra ships, no split panels or grids.",
+  "usage": "Match the receiving rings, underslung avenues, amber lanterns and radial tram signals to the 30.734 s contact frame. Preserve axis contact at local y = -472. Modeling study only. Nothing composited over the game."
+}

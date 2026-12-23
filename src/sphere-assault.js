@@ -145,14 +145,14 @@ function updateSphereBattery(e,dt,spec){
   if(e.fittingHealth?.['t'+i]===0)continue;
   if(rescan&&!candidates.length){delete s.target;continue}
   if(!rescan&&!s.target)continue;
-  const pose=defenseBatteryPose(e,i),{b,anchor,yawLimit}=defenseMount(e,i);
+  const pose=defenseBatteryPose(e,i),{b,anchor,yawLimit,minElevation=-.17454}=defenseMount(e,i);
   if(rescan){
-   const found=cedarTurretTarget(candidates,pose.muzzle,search,q=>sphereGunCanTrain(V.unit(V.sub(q.pos,anchor)),b,yawLimit,.3));
+   const found=cedarTurretTarget(candidates,pose.muzzle,search,q=>sphereGunCanTrain(V.unit(V.sub(q.pos,anchor)),b,yawLimit,.3,minElevation));
    s.target=found===flight?'pilot':found?.expeditionRole;
   }
   const victim=s.target==='pilot'?flight:s.target&&expeditionShip(s.target);if(!victim)continue;
   const lead=intercept(victim,spec.projectileSpeed,pose.muzzle)||victim.pos,desired=V.unit(V.sub(lead,pose.breech));
-  e.batteries[i]=trackRockTurret(pose.axis,desired,b,dt,-.17454,yawLimit);
+  e.batteries[i]=trackRockTurret(pose.axis,desired,b,dt,minElevation,yawLimit);
   if(!opportunity||s.cooldown>1e-8)continue;
   const aimed=defenseBatteryPose(e,i),delta=V.sub(lead,aimed.muzzle),axis=V.unit(delta);
   if(dist(aimed.muzzle,victim.pos)>=range||V.dot(aimed.axis,axis)<Math.cos(Math.PI/60))continue;

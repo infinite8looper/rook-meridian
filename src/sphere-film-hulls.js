@@ -107,36 +107,10 @@ function sphereFilmSocketPower(role,slot,ports,t){
  return strength;
 }
 
-// Revolve a section from its rear centre, around the lip, to its front
-// centre. Concave throats keep their inward-facing normals. A section row
-// describes axial distance, radius, pigment and optional self-light.
-function sphereFilmTurnedPart(mesh,origin,axis,section,sides){
- const basis=lookAt([0,0,0],axis).basis;
- let previous;
- for(const [z,r,color,em=0] of section){
-  const ring=Array.from({length:sides},(_,i)=>{
-   const a=i*2*Math.PI/sides;
-   return mountToWorld([r*Math.cos(a),r*Math.sin(a),z],origin,basis,1);
-  });
-  if(previous)for(let i=0;i<sides;i++){
-   const j=(i+1)%sides;
-   for(const [a,b,c] of [[previous[i],previous[j],ring[j]],[previous[i],ring[j],ring[i]]]){
-    const cross=V.cross(V.sub(b,a),V.sub(c,a));
-    if(V.len(cross)<1e-10)continue;
-    const normal=V.unit(cross);
-    mesh.p.push(...a,...b,...c);mesh.n.push(...normal,...normal,...normal);
-    mesh.c.push(...color,...color,...color);mesh.e.push(em,em,em);
-   }
-  }
-  previous=ring;
- }
-}
-
 const sphereCellCradles=new WeakMap();
-let sphereFilmCellMesh;
 function sphereFilmCellCradle(hull){
  if(sphereCellCradles.has(hull))return sphereCellCradles.get(hull);
- const cell=sphereFilmCellMesh??=Landmarks.lairCell(),box=contactTree(cell),ratio=.145/pilotHullScale,z=-.35;
+ const cell=Landmarks.lairCell(),box=contactTree(cell),ratio=.145/pilotHullScale,z=-.35;
  const tree=contactTree(hull),low=mountToWorld(box.lo,[0,0,z],V.basis(),ratio);
  const high=mountToWorld(box.hi,[0,0,z],V.basis(),ratio);
  // Preserve the photographed cell centre unless the pilot's keel extends
@@ -158,7 +132,7 @@ function sphereFilmCellCradle(hull){
  inspect(tree);
  const center=[0,Math.min(-.78,keel-high[1]-.06),z];
  const mesh={p:[],n:[],c:[],e:[]},base={p:[],n:[],c:[],e:[]},feet=[];
- const metal=[.43,.49,.58],bronze=[.76,.54,.28],seal=[.13,.17,.22],lamp=[.53,.92,1];
+ const metal=[.58,.53,.55],bronze=[.87,.51,.185],seal=[.14,.11,.13],lamp=[.93,.53,1];
  // Four independently seated telescoping latches and two braced sleeves.
  for(const x of [-.095,.095])for(const dz of [-.09,.09]){
   const start=[x,tree.lo[1]-1,z+dz],hit=meshContact(hull,start,[0,1,0]);
@@ -167,11 +141,13 @@ function sphereFilmCellCradle(hull){
   const foot=[x,center[1]+ratio*(cap[1]-socket.distance),z+dz];
   const h=start[1]+hit.distance-foot[1];
   feet.push({foot,h});
-  sphereFilmTurnedPart(mesh,foot,[0,1,0],[
-   [-.012,0],[-.012,.042,seal],[.08*h,.042,bronze],[.14*h,.033,metal],
-   [.18*h,.033,lamp,.52],[.21*h,.022,bronze],[.86*h,.022,metal],[.86*h,0,seal]
+  Landmarks.turnedPart(mesh,foot,[0,1,0],[
+   [-.012,0],[-.012,.042,seal],[.08*h,.042,bronze,.15],[.14*h,.033,metal],
+   [.18*h,.033,seal],[.2*h,.035,bronze,.18],[.35*h,.035,bronze,.1],[.39*h,.029,metal],
+   [.46*h,.029,lamp,.48],[.49*h,.029,seal],[.55*h,.029,bronze,.2],[.58*h,.029,lamp,.53],
+   [.61*h,.022,bronze,.12],[.86*h,.022,metal],[.86*h,0,seal]
   ],12);
-  sphereFilmTurnedPart(base,foot,[0,1,0],[
+  Landmarks.turnedPart(base,foot,[0,1,0],[
    [h+.014,.024],[.74*h,.024,seal],[.74*h,.036,metal],[.8*h,.038,bronze],
    [.9*h,.049,metal],[h+.014,.049,seal],[h+.014,.024,metal]
   ],12);
@@ -179,7 +155,7 @@ function sphereFilmCellCradle(hull){
  for(let i=0;i+1<feet.length;i+=2){
   const a=feet[i],b=feet[i+1],from=V.add(a.foot,[0,a.h*.82,.029]);
   const axis=V.sub(V.add(b.foot,[0,b.h*.82,-.029]),from),d=V.len(axis);
-  sphereFilmTurnedPart(base,from,axis,[[0,0],[0,.014,metal],[d,.014,bronze],[d,0,metal]],8);
+  Landmarks.turnedPart(base,from,axis,[[0,0],[0,.014,metal],[d,.014,bronze],[d,0,metal]],8);
  }
  const stroke=feet.length?.5*Math.min(...feet.map(f=>f.h)):0;
  const drop=Math.max(.13,center[1]-tree.lo[1]+high[1]+.12);
