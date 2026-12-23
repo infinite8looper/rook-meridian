@@ -85,7 +85,7 @@ test('each ward cut uses the prison recording, stays transcribed on restore and 
  run("act('file');act('cue0');act('cue0');act('file')");
  assert.ok(run("heard.length===3&&heard[2][1]===rescueTalk.wardWatch[1]&&!p.folioStudy&&ui.innerHTML.includes('service channel')"));
  run("act('cue1');restore()");
- assert.ok(run("heard.length===4&&heard[3][1]===rescueTalk.dutybook[1]&&ui.innerHTML.includes('six occupied beds')"));
+ assert.ok(run("heard.length===4&&heard[3][1]===rescueTalk.dutybook[1]&&ui.innerHTML.includes('six occupied beds')&&ui.innerHTML.includes('Nurse reading names')"));
  run("act('file');restore()");
  assert.ok(run("lairLine('lab')==='answer'&&p.mission.readerCue==null&&p.folioStudy.source==='tape'&&!p.folioStudy.guided&&folioLog().includes('second cut')"));
 });

@@ -150,3 +150,13 @@ test('Alpha flies a separate escort slot until the guard forms at the gate',()=>
  run("flight.pos=V.add(evacGate().pos,[0,0,2400]);updateEvacuationFlight(.1);doAction(old)");
  assert.ok(run("state().phase==='guard'&&!flight.auto&&!flight.cruise&&!flight.throttle"));
 });
+
+test('the reader enlarges the star field only when the touch targets need room',()=>{
+ const run=wagerVisit();
+ for(const [w,h] of [[303,320],[475,390],[568,320],[1024,410],[1440,650],[2560,1210]]){
+  const size=run('folioScale('+w+','+h+',true)');
+  assert.ok(run('folioScale('+w+','+h+',false)')===Math.min(w/800,h/450));
+  assert.ok(run(`folioMarks.every(([,x,y],i)=>Math.abs(x-400)*${size}+22<=${w/2}&&Math.abs(y-225)*${size}+22<=${h/2}&&
+   folioMarks.slice(i+1).every(([,u,v])=>Math.max(Math.abs(u-x),Math.abs(v-y))*${size}>=44))`));
+ }
+});
