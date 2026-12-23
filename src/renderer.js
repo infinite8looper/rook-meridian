@@ -2519,6 +2519,21 @@ class SpaceRenderer{
     }
     // The shell atlas holds world-space occlusion, never face paint.
     if(surfaceUV.x>=0.&&atlasReady>0.&&!(mode==8&&outerPlate))albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
+    if(surveySurface==11.&&atlasReady>0.){
+     // Split slate follows the excavation around the bend. Mirror the
+     // projections at their boundaries so that fine seams stay continuous.
+     vec3 q=vec3(loc.x,-loc.y,loc.z+113.)/165.+.5;
+     q=1.-abs(mod(q,2.)-1.);
+     vec3 weight=pow(abs(normalize(localN)),vec3(5.));
+     weight/=max(.001,weight.x+weight.y+weight.z);
+     vec3 strata=texture2D(surfaceAtlas,q.zy).rgb*weight.x+
+                 texture2D(surfaceAtlas,q.xz).rgb*weight.y+
+                 texture2D(surfaceAtlas,q.xy).rgb*weight.z;
+     float cut=(1.-smoothstep(48.,90.,length(loc.xy)))*smoothstep(-170.,-98.,loc.z);
+     strata=mix(vec3(dot(strata,vec3(.28,.57,.15))),strata,.78);
+     albedo=pow(strata*(1.-.55*cut)*(.86+.22*mat),vec3(2.2));
+     rough=.91;
+    }
     // Weathered ceramic armour. Vertex colour carries the flash burns at
     // the cut edges. A matte finish keeps the escaping gas readable.
     if(surveySurface==6.&&surfaceUV.x>=0.){
@@ -4118,7 +4133,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
+  const surveySurface=obj.m.spireStone?11:obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }

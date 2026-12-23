@@ -59,7 +59,9 @@ function berthFrame(port,craft=flight){
   mouthRadius=196;
  }else if(port.silverSpire){
   mouthRadius=112;
- }else if(port.brassSpire||port.badlandsQuay||port.amberRest){
+ }else if(port.brassSpire){
+  mouthRadius=171;mesh=Landmarks.spireGallery;key='spire-gallery';
+ }else if(port.badlandsQuay||port.amberRest){
   mouthRadius=171;
  }else if(port.verdantGate){
   mouthRadius=146;mesh=Landmarks.verdantGallery;key='verdant-gallery';
@@ -251,7 +253,7 @@ function shutterLeaves(port,b,visit){
  for(const sign of [-1,1])for(let i=0;i<6;i++){
   const x=(i+.5)*width*(1-open)+(half+width*.51)*open;
   const z=port.riftPier?-.55-i*.78:(lab?-.038:-1.25)-i*width*.18;
-  const leaf=port.verdantGate?Landmarks.verdantLeaf(i<2):mesh;
+  const leaf=port.brassSpire?Landmarks.spireLeaf(i===0):port.verdantGate?Landmarks.verdantLeaf(i<2):mesh;
   visit(leaf,mountToWorld([sign*x,0,z],b.mouth,b.basis,b.scale),b.basis,b.scale);
  }
 }
@@ -272,7 +274,7 @@ function renderBerth(port,r,t){
  // Projecting past the asteroid's radius, the lock misses the main
  // Canvas assembly. Depth-test all twelve moving leaves with the lock
  // itself so the back wall cannot paint over the closed pressure door.
- const separateLock=(port.verdantGate||port.slateLanding)&&!r.gl,owner=r.canvasBody;
+ const separateLock=(port.verdantGate||port.slateLanding||port.brassSpire)&&!r.gl,owner=r.canvasBody;
  if(separateLock)r.canvasBody=b.mesh();
  if(collar&&dist(r.cam.eye,b.mouth)>1450)r.mesh('landing-ring-far',Landmarks.landingRingFar,b.mouth,b.scale,b.basis,9,'#ffffff');
  else if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
@@ -280,7 +282,7 @@ function renderBerth(port,r,t){
  const shadow=!r.gl&&!cut&&hasShutters(port)&&mouthRange<Math.max(90,b.bound);
  if(shadow&&b.mesh&&!port.digBerth)(r.canvasShutters??=[]).push({mesh:b.mesh(),pos:b.mouth,basis:b.basis,scale:b.scale});
  if(mouthRange<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>{
-  const key=port.lanternMine?'lantern-shutter':port.riftPier?'rift-shutter':hasSideReceivingLock(port)?'custody-shutter':port.recoveryFerry||port.verdantGate?mesh.doorKey:port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter';
+  const key=port.lanternMine?'lantern-shutter':port.riftPier?'rift-shutter':hasSideReceivingLock(port)?'custody-shutter':port.recoveryFerry||port.verdantGate||port.brassSpire?mesh.doorKey:port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter';
   r.mesh(key,mesh,pos,scale,basis,usesInsetShutter(port)?0:9,'#ffffff',null,0,cut);
   if(shadow)(r.canvasShutters??=[]).push({mesh,pos,basis,scale});
  });
@@ -289,6 +291,29 @@ function renderBerth(port,r,t){
  const reserved=seq?.port===port||!!npc,outbound=seq?.port===port?seq.kind==='launch':npc?.npcPort.phase==='launch';
  const activeColor=reserved?(outbound?'#ffbf6a':'#80eed4'):'#95c6d6';
  if(dist(r.cam.eye,b.mouth)>2200)return;
+ if(port.brassSpire&&mouthRange<320){
+  const light=(x,y,z,c,d)=>r.glow(mountToWorld([x,y,z],b.mouth,b.basis,1),c,d);
+  const depth=V.dot(V.sub(r.cam.eye,b.mouth),b.axis);
+  for(const side of [-1,1]){
+   if(depth>8){
+    light(side*17.83,1.65,9,activeColor,2.18);
+    light(side*17.83,-7.29,9,activeColor,2.18);
+   }
+   if(depth>-33){
+    light(side*8.65,.04,-33.56,'#59fff2',1.08);
+    for(const y of [-5.71,5.8])light(side*7.96,y,-33.5,'#ffba57',1.38);
+   }
+   // Pulse the inset row toward the pilot's destination. The timing
+   // reverses with departure clearance, including a departing NPC.
+   for(let k=0;k<6;k++){
+    const z=2.48-k*6.45;
+    if(depth<z-9)continue;
+    const phase=t*4.4+(outbound?1:-1)*k*.88;
+    light(side*15.26,.12,z+.9,activeColor,1+(reserved?1.6*Math.max(0,Math.cos(phase))**5:0));
+    light(side*9,8.68,z+.87,'#ffe0a2',1.5);
+   }
+  }
+ }
  if(port.slateLanding&&mouthRange<190&&V.dot(V.sub(r.cam.eye,b.mouth),b.axis)>-33){
   const light=(x,y,z,c,d)=>r.glow(mountToWorld([x,y,z],b.mouth,b.basis,1),c,d);
   for(const [i,[u,v]] of Landmarks.slateDogCenters.entries()){
