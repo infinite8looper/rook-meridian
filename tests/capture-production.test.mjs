@@ -116,6 +116,11 @@ test('software WebGL gets time for full preview setup while ordinary still comma
  assert.equal(captureDeadline(scenes['cedar-folio-launch'],null,'still readback'),300000);
  assert.equal(captureDeadline(scenes['cedar-folio-launch']),90000);
  assert.equal(captureDeadline(scenes['cedar-service-tag'],null,'still readback'),90000);
+ assert.equal(captureDeadline(scenes['golden-anchor-workbench'],null,'still readback'),300000);
+ assert.equal(captureDeadline(scenes['golden-anchor-landing-shelf'],null,'still readback'),300000);
+ assert.equal(captureDeadline(scenes['arch-rendezvous'],null,'still readback',60000),300000);
+ assert.equal(captureDeadline(scenes['arch-rendezvous'],null,'still readback',59999),90000);
+ assert.equal(captureDeadline(scenes['arch-rendezvous'],null,'',224500),90000);
  assert.equal(captureDeadline({nativePixels:true}),300000);
  assert.equal(captureDeadline(undefined,'crossing'),300000);
 });

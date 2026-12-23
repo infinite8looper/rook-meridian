@@ -1,0 +1,9 @@
+{
+  "tool": "built-in imagegen",
+  "source": [
+    "film269/charged-open.jpg"
+  ],
+  "prompt": "Use this actual game screenshot as the fixed base for a precise original Rook Meridian flight UI concept. Keep this 16:9 framing, camera and everything in the world, canopy struts, switches, lower screens, blue spherical field and heading scale exactly as supplied. Improve only the projected red hostile target tags, giving them striking professional readability over the bright city. This is combat, attention goes to a single selected target. Create a compact, supremely legible two-line holographic lock callout directly above and linked by a fine descending leader to the existing red downward bearing arrow near (500,370) in the 1280x720 frame. Keep the middle of the screen and firing reticle clear. Exactly \"Entrance generator 1\" in warm luminous ivory, \"1.3 km\" and a tiny segmented gold strength meter on the second line. Smoked translucent dark navy with machined chamfered edges, bright coral clipped corners, tiny calibration notches, sparse scan texture and one crisp hairline of light. No bulky box. No extraneous text. Reduce clutter by giving lesser hostile contacts only little fine outlined red chevrons and de-emphasized small readable secondary labels on smoked transparent ink, no overlapping. Diegetic instrument, graceful, credible near-future industrial avionics. No new ships or machinery, logos, titles, subtitles or popups. No changes to the rest of the cockpit or the camera.",
+  "study": "lock.webp",
+  "notes": "Visual guide for combat legibility only. The game projects the live bearing, name, range, hull and available shield information. Preserve true contact positions and keep the sight clear."
+}

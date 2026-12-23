@@ -259,7 +259,7 @@ async function capture(name,url,take){
  let captureError;
  try{
   await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject});
-  let sequence=0;
+  let sequence=0,prepareMs=0;
   ws.onmessage=({data})=>{
    const msg=JSON.parse(data);
    if(msg.method==='Runtime.exceptionThrown')errors.push(msg.params.exceptionDetails.exception?.description||msg.params.exceptionDetails.text);
@@ -268,7 +268,7 @@ async function capture(name,url,take){
    if(msg.error)job.reject(Error(msg.error.message));else job.resolve(msg.result);
   };
   const send=(method,params={},stage='')=>new Promise((resolve,reject)=>{
-   const id=++sequence,timer=setTimeout(()=>reject(new CaptureCommandTimeout(name,stage?method+' ('+stage+')':method)),captureDeadline(scenes[name],take,stage));
+   const id=++sequence,timer=setTimeout(()=>reject(new CaptureCommandTimeout(name,stage?method+' ('+stage+')':method)),captureDeadline(scenes[name],take,stage,prepareMs));
    jobs.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
   });
   const evaluate=async (expression,stage)=>{
@@ -366,7 +366,8 @@ async function capture(name,url,take){
   await evaluate(await readFile(new URL('./previews/setup.js',import.meta.url),'utf8'));
   const started=Date.now();
   await evaluate('preparePreview('+JSON.stringify(scenes[name])+')','prepare '+scenes[name].kind);
-  if(Date.now()-started>10000)console.log('Prepared '+name+' in '+((Date.now()-started)/1000).toFixed(1)+'s');
+  prepareMs=Date.now()-started;
+  if(prepareMs>10000)console.log('Prepared '+name+' in '+(prepareMs/1000).toFixed(1)+'s');
   if(errors.length)throw Error(name+' '+errors.join('\n'));
   if(await evaluate("mode==='menu'&&page==='pause'"))throw Error(name+' lost focus before capture');
   async function checkDrawingBuffer(){
@@ -468,7 +469,10 @@ async function capture(name,url,take){
   const selector=scenes[name].clip;
   const clip=selector&&await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:Math.floor(r.left)-14,y:Math.floor(r.top)-12,width:Math.ceil(r.width)+28,height:Math.ceil(r.height)+24,scale:1}})()`);
   const stillFormat=scenes[name].losslessStill?{format:'png'}:{format:'webp',quality:90};
+  const readbackStart=Date.now();
   const shot=await send('Page.captureScreenshot',{...stillFormat,...(clip?{clip}:{})},'still readback');
+  const readbackMs=Date.now()-readbackStart;
+  if(readbackMs>10000)console.log('Read back '+name+' in '+(readbackMs/1000).toFixed(1)+'s');
   const pixels=Buffer.from(shot.data,'base64');
   const framePath=path.join(drafts,previewFilename(name));await writeFile(framePath,pixels);
   const sample=execFileSync('ffmpeg',['-nostdin','-loglevel','error','-threads','1','-i',framePath,'-vf','scale=32:20','-frames:v','1','-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:15000});

@@ -1138,7 +1138,7 @@ function engageFlightManeuver(kind,e,keepCourse){
   kind='goto';
  }
  if(outboundAshby()?.outbound)delete p.mission.outbound.filmPilot;
- if(kind==='goto'&&outerSphereActive()&&!(state.outerFlight?.dockRequested&&outerLockTarget(e))){notify('Outer wall interference · fly manually or join formation');return}
+ if(!track&&kind==='goto'&&outerSphereActive()&&!(state.outerFlight?.dockRequested&&outerLockTarget(e))){notify('Outer wall interference · fly manually or join formation');return}
  if(kind==='dock'&&requestOuterLock(e))return true;
  if(kind==='dock'&&!checkDocking(e))return heldDockOrder()?.target===e;
  if(e.planetRing&&kind==='dock'&&flight.auto!==e.id)nominatePlanetRing(e,flight);
@@ -1163,7 +1163,7 @@ function engageFlightManeuver(kind,e,keepCourse){
   V.dot(V.sub(e.pos,flight.pos),flight.direction[2])>0;
  if(!match){flight.cruise=false;flight.charge=0}
  flight.auto=e.id;flight.trafficHold=null;flight.autoMode=track?'track':kind;flight.engineKill=false;focusId=e.id;
- if(track&&e.miningDrifter)flight.throttle=0;
+ if(track&&(e.miningDrifter||outerSphereActive()))flight.throttle=0;
  if(kind==='formation'&&e.asterTrade&&e.npcLane&&catchAsterFormation(e))return true;
  if(kind==='dock'){
   // checkDocking already issued or denied clearance. An authorized berth

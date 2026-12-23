@@ -984,6 +984,21 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
   &>.flight-console{grid-row:1/-1;align-self:center}
   &>.deck-notice:not(:empty){position:static;overflow:auto;pointer-events:auto;touch-action:pan-y}
  }
+ /* The radio strip is only 15 screen pixels tall at 568 × 320.
+    Use the full depth of the display for its touch key. Preserve
+    special convoy, order and clock layouts with their own controls. */
+ .deck-center:has(.flight-console[data-open=false]):has(.comms:not(.hidden)):not(:has(.console-sensor,>.courier-clock:not([hidden]),.deck-convoy:not([hidden]),.deck-bridges)){
+  --threat-span:clamp(100px,var(--deck-touch),144px);
+  &>.deck-threat:not([hidden]){
+   grid-row:1/-1;align-self:stretch;justify-self:start;height:auto;width:var(--threat-span);
+   font-size:0;white-space:pre-line;box-sizing:border-box;
+   &::before{content:attr(data-compact);font:700 clamp(18px,calc(var(--threat-span)*.19),26px)/1.42 var(--mono)}
+  }
+  &>.deck-threat:not([hidden])+.deck-radio{top:0;left:var(--threat-span)}
+  #ui.flight &>.deck-threat:not([hidden])+.deck-radio .comms:not(.hidden){
+   font-size:22px;line-height:1.12;padding:6px 9px;touch-action:pan-y
+  }
+ }
  .deck-center .console-open{padding-inline:7px;font-size:21px}
 }
 @media(orientation:portrait),(orientation:landscape) and (max-height:540px){

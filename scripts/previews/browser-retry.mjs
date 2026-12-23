@@ -1,10 +1,14 @@
 // Setup can include a full flight, geometry uploads and two complete draws.
 // On hosted software WebGL it can cost more than a single video frame.
-export function captureDeadline(scene,take,stage){
+export function captureDeadline(scene,take,stage,prepareMs=0){
  // These live 3D shots can finish submitting before the software GPU
  // has drawn the pilots or the loaded ship in the receiving lock.
  const deck=scene?.kind==='cedarAudience'&&scene.cue==='cedarRestraint';
- if((scene?.recruit||deck)&&stage==='still readback')return 300000;
+ // Submission is asynchronous. Slow software draws can still be in
+ // flight when preparePreview returns (224 s on the canyon workbench).
+ // Budget the same five minutes for their readback, including a retry.
+ const canyon=scene?.kind==='goldenGround'&&scene.room==='canyon';
+ if(stage==='still readback'&&(scene?.recruit||deck||canyon||prepareMs>=60000))return 300000;
  return take||scene?.nativePixels||scene?.motion||stage?.startsWith('prepare ')?300000:90000;
 }
 
