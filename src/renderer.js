@@ -584,7 +584,7 @@ class SpaceRenderer{
   uniform vec4 harbourChart;
   uniform float surveySurface,meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,sleeveJoint;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
-  uniform vec4 shellSignal,fault;
+  uniform vec4 shellSignal,fault,shellScar;
   ${refineryFinishGL}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
   vec3 orbitalTile(sampler2D map,vec3 p,vec3 w){
@@ -2364,6 +2364,36 @@ class SpaceRenderer{
      }
     }
     vec3 serviceLight=vec3(0.);
+    if(mode==7&&shellSignal.w<0.){
+     // Unfinished five-vane hull. Follow each arm's sweep with a pair
+     // of conducting veins. Filter the fine ribs at approach distance.
+     float z=loc.z;
+     float radius=length(loc.xy);
+     float along=sin(5.*atan(loc.y,loc.x+.0001));
+     float sweep=.48+.66*smoothstep(.36,1.97,abs(z-.23));
+     float arc=radius-sweep;
+     float line=abs(abs(arc)-.093-.027*sin(6.*z));
+     float pulse=.5+.5*cos(8.*z+3.*shellSignal.x+along);
+     float nearHull=1.-smoothstep(360.,1280.,length(fromEye));
+     float vein=(1.-smoothstep(.001,.016+.015*(1.-nearHull),line))*smoothstep(.31,.85,along);
+     float flutes=sin(74.*z+27.*arc+6.*along)*nearHull;
+     float face=clamp(.5+.5*localN.y,0.,1.);
+     albedo*=vec3(1.34,1.04,1.62)*(.91+.18*face+.10*flutes);
+     caseMetal=.61;
+     rough=.31+.053*flutes;
+     float charge=.25+.75*shellSignal.y;
+     serviceLight=vec3(.39,.13,.83)*charge*((.10+.24*pulse)*vein+.66*em*(.25+pulse));
+     serviceLight+=vec3(.015,.012,.041)*face*shellSignal.z;
+     if(shellScar.w>0.){
+      float heat=shellScar.w;
+      float d=length(loc-shellScar.xyz)+.024*sin(loc.z*91.+mat.g*3.)+.026*mat.b;
+      float charred=1.-smoothstep(.12,.25,d);
+      albedo*=1.-.86*charred;
+      float core=1.-smoothstep(.04,.13,d);
+      float lip=1.-smoothstep(.0,.045,abs(d-.141));
+      serviceLight+=vec3(1.,.17,.025)*(lip+.38*charred)*heat+vec3(1.,.69,.21)*core*heat*heat;
+     }
+    }
     if(mode==7&&shellSignal.w>0.){
      // Carved shell. Read the grain in object space so it stays fixed
      // through a bank. Bronze seams polish differently from the plates.
@@ -3707,6 +3737,7 @@ class SpaceRenderer{
    const offset=star&&!star.directional?V.sub(star.lightPos||star.pos,this.cam.eye):null;
    gl.uniform4f(this.loc(p,'stellarOffset'),...(offset||[0,0,0]),offset?1:0);
   }
+  if(material?.signal?.[3]<0)gl.uniform4fv(this.loc(p,'shellScar'),material.scar||[0,0,0,0]);
   if(mode===6||mode===7)gl.uniform4fv(this.loc(p,'shellSignal'),material?.signal||(obj.m.choirCollar?[0,0,0,1]:[0,0,0,0]));
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const surface=obj.m.boothSurface;

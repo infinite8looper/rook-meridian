@@ -386,6 +386,34 @@ function currentPressFlight(){
  const s=p.mission?.expeditionState;
  return s?.leg==='kesselYard'&&s.forgeSortie&&!s.forgeSortie.legacyStrike?s:null;
 }
+// The shipyard beacon shares the lifeboat shortcut. Selecting a pilot
+// must never leave formation, break off a firing pass or start a tow.
+function pressPodReceiver(){
+ const s=currentPressFlight();
+ return (s?.phase==='attack'||s?.phase==='outbound')&&mode==='flight'&&!p.port&&
+  p.mission.system===p.system&&!flight.sequence&&!flight.dockingWait&&!transit&&!warp;
+}
+function nearestPressPod(){
+ if(!pressPodReceiver()||!p.mission.yardPatients?.length)return;
+ return nearest(world.filter(e=>e.yardTow&&!e.tractor&&sensorVisible(e)&&tractorRoom(e)),tractorOrigin());
+}
+function locatePressPod(){
+ const pod=nearestPressPod();
+ if(!pod){notify('No free pod signal in range');return}
+ focusId=pod.id;
+ notify(pod.name+' · '+displayDistance(dist(tractorOrigin(),pod.pos))+
+  (inTractorRange(pod)?' · B to tractor':' · F2 to approach'));
+}
+function pressDiversion(){
+ // The primary helm handles a pilot already selected or in tractor range.
+ // Keep the optional detour separate from continuing a strike or escape.
+ if(!pressPodReceiver()||pressRescueTarget()||getE(flight.auto)?.yardTow)return;
+ const pod=nearestPressPod();
+ if(!pod||inTractorRange(pod))return;
+ const air=Math.ceil(p.mission.yardPatients.find(w=>w.name===pod.yardPatient).oxygen);
+ return {label:'Fly to '+pod.yardPatient+' · '+air+'s',pod,
+  action:'pressdivert:'+currentPressFlight().phase+'/'+pod.id};
+}
 function pressWatchLog(active=false){
  const s=currentPressFlight(),live=!!s;
  const watch=p.amberWatches,across=Array.isArray(watch?.aboard);
@@ -897,6 +925,10 @@ function kesselObjective(){
    if(s.phase==='start')return expeditionShip('anja');
    if(s.phase==='inbound'||s.phase==='outbound')return kesselChannelFix();
    if(s.phase==='attack'&&s.forgeSortie?.firstSlip)return nearest(expeditionHostiles().filter(e=>!e.kesselHull))||expeditionShip('anja');
+   if(s.phase==='attack'&&s.forgeSortie?.engagedHull){
+    const engaged=expeditionShip(s.forgeSortie.engagedHull);
+    if(engaged?.kesselHull)return engaged;
+   }
    if(s.phase==='attack')return kesselTargets('prototype').sort((a,b)=>dist(flight.pos,a.pos)-dist(flight.pos,b.pos))[0]||expeditionShip('otto');
    return kesselNavFix();
   case 'kesselFerry':if(s.tidalFlight)return s.phase==='reveal'?laneRoutePort('Battleship Night Ferry'):s.phase==='trap'?expeditionShip('pursuit'):expeditionShip('otto');return kesselNavFix();
@@ -1103,10 +1135,13 @@ function kesselCasualty(e){
 }
 
 const slipFrameMeshes=new Map();
-function slipFrameKey(e){return (e.forgeSocket?(e.ramOuter?'cylinder-':'rod-'):'girder-')+e.size.join('/')+'/'+e.r}
-function kesselFrameMesh(e){
- const key=slipFrameKey(e);
- if(!slipFrameMeshes.has(key))slipFrameMeshes.set(key,e.forgeSocket?Landmarks.slipCoupling(e.ramLength,e.ramOuter,e.r):Landmarks.slipFrame(e.size,e.r));
+function slipFrameKey(e,compact=false){
+ if(e.forgeSocket)return (e.ramOuter?'cylinder-':'rod-')+e.ramLength;
+ return (e.forgeBroken?'wreck-':'girder-')+e.size.join('/')+'/'+e.r+(compact?'/far':'');
+}
+function kesselFrameMesh(e,compact=false){
+ const key=slipFrameKey(e,compact);
+ if(!slipFrameMeshes.has(key))slipFrameMeshes.set(key,e.forgeSocket?Landmarks.slipCoupling(e.ramLength,e.ramOuter,e.r):Landmarks.slipFrame(e.size,e.r,e.forgeBroken,compact));
  return slipFrameMeshes.get(key);
 }
 function kesselFrameContact(e,from,axis,limit=Infinity){

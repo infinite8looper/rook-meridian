@@ -10629,20 +10629,108 @@
     }
     m.p=m.p.map(v=>v/radius);return m;
   }
-  function slipFrame(size,radius){
+  // Shipyard steelwork, in metres. Normalise once for the contact tree and renderer.
+  // Keep the central apertures open. At the service towers the hydraulic ram
+  // starts at the origin and exits horizontally between two service decks.
+  function slipFrame(size,radius,broken=false,compact=false){
     const m=mesh(),[x,y,z]=size,vertical=y>z,length=vertical?y:z;
     const p=(side,h,t)=>[side*(x/2-1),vertical?t:h*(y/2-1),vertical?h*(z/2-1):t];
-    for(const side of [-1,1])for(const h of [-1,1])tube(m,p(side,h,-length/2),p(side,h,length/2),1.4,1.4,'#839294',4);
+    const paint=broken?'#423638':'#bb6030',edge=broken?'#786665':'#a9b3b6',web='#414b57';
+    const amber=broken?'#4c312b':'#ffac4d',lit=broken?0:1;
+    const bar=(a,b,r,c,n=4)=>tube(m,a,b,r,r,c,n,0,Math.PI/n);
+    const random=grow(331*length);
+    for(const side of [-1,1])for(const h of [-1,1]){
+      const a=p(side,h,-length/2),b=p(side,h,length/2);
+      tube(m,a,b,1.4,1.4,web,4);
+      if(!compact){
+        const offset=vertical?[side*1.06,0,0]:[0,h*1.06,0];
+        bar(add(a,offset),add(b,offset),.34,edge);
+      }
+    }
     const bays=Math.ceil(length/15);
     for(let j=0;j<=bays;j++){
       const a=length*(j/bays-.5),b=a+length/bays;
       for(const side of [-1,1]){
-        tube(m,p(side,-1,a),p(side,1,a),.75,.75,'#495659',4);
-        if(j<bays)tube(m,p(side,j%2?1:-1,a),p(side,j%2?-1:1,b),.8,.8,'#a29266',4);
+        bar(p(side,-1,a),p(side,1,a),.81,web);
+        const h=j%2?1:-1;
+        if(j<bays&&(!vertical||j!==2)){
+          bar(p(side,h,a),p(side,-h,b),.86,shade(edge,.66+random()*.34));
+          if(!compact)bar(p(side,-h,a),p(side,h,b),.34,web);
+        }
+        if(!compact&&j<bays){
+          const joint=p(side,h,a);
+          box(m,joint,vertical?[2.6,1.25,2.6]:[2.6,2.6,1.25],paint);
+          box(m,add(joint,[side*1.35,0,0]),[.18,.8,.8],edge);
+        }
       }
-      tube(m,p(-1,1,a),p(1,1,a),.9,.9,'#546467',4);
-      if(j%2===0)box(m,p(1,1,a),[1.1,1.1,1.8],'#e7bb77',.85);
+      bar(p(-1,1,a),p(1,1,a),.9,steel);
+      bar(p(-1,-1,a),p(1,-1,a),.68,web);
     }
+    if(vertical){
+      // Lift spine, work platforms and glazed control cabin.
+      box(m,[0,-1,-4],[4.2,57,2.15],web);
+      box(m,[0,-1,-5.14],[2.65,57,.22],paint);
+      for(const h of [-20,-7,9,19,25]){
+        box(m,[0,h,0],[13.8,1.05,13.8],web);
+        box(m,[0,h+.51,0],[14,.2,14],edge);
+        if(!compact)for(const s of [-1,1]){
+          const a=[6.62*s,h+1.77,-6.62],b=[a[0],a[1],6.62];
+          bar(a,b,.115,amber);bar([6.62,h+1.77,s*6.62],[-6.62,h+1.77,s*6.62],.115,amber);
+          for(const v of [-6.62,0,6.62]){
+            bar([a[0],h+.6,v],[a[0],a[1],v],.094,paint);
+            if(!v)bar([0,h+.6,a[0]],[0,a[1],a[0]],.094,paint);
+          }
+        }
+      }
+      box(m,[0,22,0],[12.9,5.1,12.9],web);
+      box(m,[0,20.41,0],[13.05,1.38,13.05],paint);
+      for(const side of [-1,1]){
+        for(let j=-2;j<=2;j++){
+          const light=j===1?'#9ec4cf':'#ffcd89';
+          box(m,[side*6.51,22.85,j*2.49],[.24,1.74,2.14],light,lit*(j===-1?.14:1.25));
+          box(m,[j*2.49,22.85,side*6.51],[2.14,1.74,.24],light,lit*(j===2?.16:1.05));
+        }
+        box(m,[side*4.9,27,0],[2.2,3.5,4.8],paint);
+        box(m,[side*5,31,side*5],[1.1,1.1,1.1],amber,2*lit);
+        box(m,[side*5,8.4,5.9],[1.7,.74,1.12],'#b7e8ff',2.6*lit);
+        if(!compact){
+          for(let j=0;j<3;j++){
+            const u=side*(1.15+j*.58);
+            bar([u,-27,-5.83],[u,28,-5.83],.26,j?edge:paint,7);
+          }
+          for(const h of [-17,-11,3,12,17]){
+            box(m,[side*5.74,h,3.66],[1.4,3.9,2.3],paint);
+            for(let i=-1;i<=1;i++)box(m,[side*6.49,h+i*.76,3.66],[.13,.26,1.83],web);
+          }
+          for(let j=0;j<14;j++)box(m,[side*2.77,-19+j*1.86,-5.99],[1.38,.13,.16],edge);
+        }
+      }
+    }else{
+      const top=y*.5,half=x*.5-1;
+      // Leave the centre clear for a banked fighter. Each side has its own walk.
+      for(const s of [-1,1]){
+        box(m,[s*(half-.2),top,.0],[1.46,.34,length],edge);
+        bar([s*half,top+1.36,-length*.5],[s*half,top+1.36,length*.5],.17,amber);
+        bar([s*(half-.2),-top+2,-length*.5],[s*(half-.2),-top+2,length*.5],.61,paint,6);
+        for(let j=0;j<bays;j++){
+          const step=length/bays,a=step*(j+.5)-length*.5;
+          box(m,[s*half,top+.56,a],[.53,1.68,.52],web);
+          box(m,[s*half,top+1.57,a],[.78,.55,.88],amber,1.65*lit);
+          if(compact)continue;
+          for(const end of [-1,1])box(m,[s*half,top+.66,a+end*step*.34],[.18,1.4,.18],paint);
+          if((j+s+1)%3===0){
+            box(m,[s*half,top+.84,a-2.7],[2.3,1.8,3.8],paint);
+            box(m,[s*half,top+1.81,a-2.7],[2.46,.19,4.03],edge);
+          }
+          if(j%2!==0)continue;
+          // Bundled power lines pass through the lower half of every other bay.
+          const lead=t=>[s*(half+.6),-top+5.8-3.6*4*t*(1-t),a+(t-.5)*step];
+          for(let i=0;i<6;i++)bar(lead(i/6),lead((i+1)/6),.26,dark);
+          box(m,[s*half,-top+1.1,a],[1,.56,3.6],'#bcdeff',1.7*lit);
+        }
+      }
+    }
+    m.surfaceTexture='art/material-hull.webp';m.materialScale=radius*.16;
     m.p=m.p.map(value=>value/radius);return m;
   }
   function prisonIce(seed,detail){

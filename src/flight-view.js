@@ -378,6 +378,47 @@ function drawCoastPilotLight(e,r,rot,range,t){
  r.glow(lamp,'#ff841e',size);
  r.glow(lamp,'#ffe785',size*.38);
 }
+// The lamp positions share the steelwork's local metre coordinates. The
+// fabrication arc is on the travelling face, never at the ship's pivot.
+function drawFittingSlip(e,r,rot,t,range){
+ const compact=!r.gl||range>1250;
+ r.mesh('slip-frame-'+slipFrameKey(e,compact),()=>kesselFrameMesh(e,compact),e.pos,e.r,rot);
+ if(e.forgeBroken||range>2900)return;
+ const at=point=>mountToWorld(point,e.pos,rot,1);
+ if(e.forgeSocket){
+  if(e.ramOuter||e.ramExtension!==1||range>980)return;
+  const centre=at([0,0,e.ramLength/2-.17]);
+  const phase=(t*1.44+Math.abs(e.park[0]*.043))%5;
+  if(phase>2.3)return;
+  const seam=phase*2.8,radial=V.add(V.mul(rot[0],Math.cos(seam)),V.mul(rot[1],Math.sin(seam)));
+  const tip=V.add(centre,V.mul(radial,1.89)),power=.73+.27*Math.sin(phase*87);
+  r.glow(tip,'#73cfff',6.1*power);r.glow(tip,'#fff8df',2.1);
+  if(range>630||!r.beam)return;
+  // Sparks keep the tangent of their release point and cool in flight.
+  for(let i=0;i<14;i++){
+   const age=(phase*2.7+i*.382)%1;
+   if(age>phase*2.7)continue;
+   const a=seam-age*2.8/2.7;
+   const dir=V.add(V.mul(rot[0],Math.cos(a)),V.mul(rot[1],Math.sin(a)));
+   const start=V.add(centre,V.mul(dir,1.89)),travel=V.add(V.mul(dir,4.3+2.6*Math.sin(i*53)),V.mul(rot[2],-3-2.3*Math.cos(i*29)));
+   r.beam(V.add(start,V.mul(travel,age)),V.add(start,V.mul(travel,Math.max(0,age-.14))),age<.31?'#ffefaa':'#ff772a',.10*(1-age));
+  }
+  return;
+ }
+ const tower=e.slipMember==='tower'||e.slipMember==='aft',power=.5+.5*Math.cos(t*3.8+e.forgeSlip*2);
+ if(tower){
+  for(const side of [-1,1]){
+   r.glow(at([side*5,31.5,side*5]),'#ff803b',2.3+3.3*power**6);
+   r.glow(at([side*5,8.3,6.56]),'#92dcff',4.8);
+  }
+ }else if(e.slipMember==='rail'||e.slipMember==='cross'){
+  const [x,y,z]=e.size,bays=Math.ceil(z/15);
+  for(let j=0;j<bays;j+=2){
+   const side=j%4?1:-1;
+   r.glow(at([side*(x/2-1),y/2+1.92,z*((j+.5)/bays-.5)]),'#ffa658',2.7);
+  }
+ }
+}
 function drawContact(e,r,camera,t){
  if(!r.gl&&(e.coreChamber||e.lairCell&&inLairCore()))r.canvasBody=coreFieldOrigin;
  if(e.dead||e.docked||e.beckfordFix)return;
@@ -491,7 +532,7 @@ function drawContact(e,r,camera,t){
   return;
  }
  switch(e.kind){
- case 'kesselFrame':r.mesh('slip-frame-'+slipFrameKey(e),()=>kesselFrameMesh(e),e.pos,e.r,V.basis(e.yaw,e.pitch,e.roll));break;
+ case 'kesselFrame':drawFittingSlip(e,r,rot,t,range);break;
  case 'kesselWreck':drawShip(e.model,e.pos,e.scale,rot,'#716956',0,r);break;
  case 'decoy':if(e.flareSpec)r.mesh('decoy-'+e.flareSpec.id,()=>Items.flare(e.flareSpec),e.pos,.22,rot);
  r.glow(e.pos,'#dcf9ff',3+Math.sin(t*24));r.glow(V.sub(e.pos,V.mul(V.unit(e.vel),5)),'#88dfff',2);break;
@@ -596,8 +637,18 @@ function drawContact(e,r,camera,t){
  if(e.arrayInstallation){visitArrayHardware(e,r,t);break}
  if(e.rescueDish){r.mesh('wake-tracker',Landmarks.trackingDish,e.pos,e.scale,V.basis(e.yaw+t*.06,.46));break}
  if(e.kesselHull){
-  drawShip(39,e.pos,e.scale,rot,null,0,r);
-  for(const z of [-1.2,-.6,0,.6,1.2])r.glow(mountToWorld([.13,.24,z],e.pos,rot,e.scale),'#a7a1fd',e.scale*(.08+.024*Math.sin(t*2+z)));
+  // The unfinished shell shares the collision model. Carry the light
+  // down its five vanes in hull space, including on the inverted berths.
+  const power=clamp(e.health/e.maxHealth,0,1),phase=t+e.pos[2]*.003;
+  const mark=e.forgeScorch,age=mark?Math.max(0,(p.mission?.expeditionState?.forgeSortie?.clock??mark.at)-mark.at):0;
+  const heat=mark?.local?.length===3 ? .075+1.25*Math.exp(-age*.72):0;
+  const scar=heat?[...mark.local,heat]:null;
+  r.mesh('h39',()=>shipMesh(39),e.pos,e.scale,rot,{mode:0,signal:[phase,power,e.shield>0?1:0,-1],scar});
+  if(heat>.16&&range<1500)r.glow(mountToWorld(mark.local,e.pos,rot,e.scale),'#ff8738',6*heat);
+  if(range<2200)for(const socket of shipMesh(39).exhaust||[]){
+   const {x,y,z}=socket;
+   r.glow(mountToWorld([x,y,z],e.pos,rot,e.scale),'#b894ff',e.scale*(.048+.028*Math.sin(phase*2+3*x))*power);
+  }
   break;
  }
  if(isCedarDestroyer(e)){r.mesh('crown-finch',Landmarks.cedarDestroyer,e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');drawDefenseBattery(e,r,t);break}
@@ -1250,13 +1301,14 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   text='Kade · University bar';
   hint=(carryingReply()?'Pip’s reply':'Pip’s cards')+' (optional) · Controls → Nav';
  }
- const service=$('#vale-service'),offer=valeServiceOffer();
+ const service=$('#vale-service'),offer=valeServiceOffer()||(!off&&st?.kessel&&pressDiversion());
  if(service){
   service.hidden=!offer;
   if(offer){
    if(service.dataset.action!==offer.action)service.dataset.action=offer.action;
    if(service.textContent!==offer.label)service.textContent=offer.label;
-   hint=offer.need+' · Service stop';
+   service.title=offer.pod?'Leave current course to approach '+offer.pod.name:'Optional stop for repairs and supplies';
+   if(!offer.pod)hint=offer.need+' · Service stop';
   }
  }
  const shift=!p.mission&&nightShiftApproach(),wagerLeg=!p.mission&&wagerCourseControl();
@@ -1415,6 +1467,7 @@ function exposeWindshield(w,h,frame,progress,output=pen){
 // Shared by the animation loop and footage capture. A remote camera has its
 // own caption and cuts away from the seat, instruments and projected contacts.
 function renderFlightFrame(dt){
+ pressTouchSwitch=null;
  const gateLead=drawBuiltGateCinema();
  const exteriorPassage=gateLead||!!transit?.passagePhase&&flight.view!=='cockpit';
  if(exteriorPassage){if(!ui.dataset.holeExterior)ui.dataset.holeExterior='true'}
@@ -1559,23 +1612,46 @@ function drawBridgeAir(w,h,g,visible,occupied){
  const heron=p.mission.expeditionState?.heronEscort&&yardShip('heron');
  const margin=heron&&Math.ceil(yardRescueMargin(heron));
  const size=clamp(Math.round(w/110),11,15),line=size+6,half=Math.ceil(size*6.8);
- const rows=pods.length+(margin>0?1:0),height=line*rows/2+4;
+ const press=!!currentPressFlight(),touch=press&&navigator.maxTouchPoints>0;
+ const free=press&&pressPodReceiver()&&pods.some(pod=>!pod.tow),ready=free&&pods.some(pod=>pod.ready);
+ const course=free&&getE(flight.auto)?.yardTow;
+ const guide=free&&!ready&&!course&&!pressRescueTarget();
+ const control=touch&&free&&!flight.pickingContact&&(ready?kesselHelmControl():guide?pressDiversion():null);
+ const strip=control?36:guide&&!touch?line:0;
+ const rows=pods.length+(margin>0?1:0),height=(line*rows+strip)/2+4;
  let x=Math.max(half+6,w*.28),y=h*.345;
  if(visible){
   // Search the clear part of the pane across hulls and console lean.
   let found=false;
   for(const row of [.345,.39,.30,.43,.26]){
-   for(const side of [.28,.72,.34,.66,.40,.60,.5]){
+   for(const side of press?[.34,.66,.28,.72,.40,.60,.5]:[.28,.72,.34,.66,.40,.60,.5]){
     if(!visible(w*side,h*row,half,height))continue;
+    if(press&&occupied.some(q=>Math.abs(w*side-q.x)<half+q.half&&Math.abs(h*row-q.y)<height+(q.clearance||14)))continue;
     x=w*side;y=h*row;found=true;break;
    }
    if(found)break;
   }
  }
  g.save();g.font='700 '+size+'px ui-monospace,monospace';g.textAlign='left';
+ if(press){
+  g.fillStyle='#021420cd';g.fillRect(x-half,y-height,half*2,height*2);
+  g.fillStyle='#ffda93';g.fillRect(x-half,y-height,2,height*2);
+  if(strip){
+   const center=y+line*rows/2;
+   if(control){
+    g.fillStyle='#155260';g.fillRect(x-half+3,center-strip/2,half*2-6,strip);
+    g.strokeStyle='#8ee5e9';g.lineWidth=1;g.strokeRect(x-half+3,center-strip/2,half*2-6,strip);
+    pressTouchSwitch={x:x/w,y:center/h,half:(half-3)/w,height:strip/2/h,action:control.action};
+   }
+   g.fillStyle='#9cfff0';
+   const hint=control?(ready?'TRACTOR ALL':'FLY TO '+control.pod.yardPatient.toUpperCase()):'SHIFT+N · SELECT POD';
+   g.textAlign='center';projectedText(g,hint,x,center+size*.34);g.textAlign='left';
+   occupied.push({x,y:center,half,clearance:strip/2+4});
+  }
+ }
  for(const [i,pod] of pods.entries()){
-  const baseline=y+line*(i-(rows-1)/2)+size*.34;
-  const state=pod.tow.toUpperCase()||(pod.ready?'[B] TOW':pod.meters==null?'…':pod.meters+' m');
+  const baseline=y-strip/2+line*(i-(rows-1)/2)+size*.34;
+  const state=pod.tow.toUpperCase()||(pod.ready?(touch?'IN RANGE':'[B] TOW'):pod.meters==null?'…':pod.meters+' m');
   g.fillStyle=pod.air<=20?'#ff9878':'#ffda93';
   projectedText(g,pod.name.toUpperCase()+' '+String(pod.air).padStart(3)+'s',x-half+4,baseline);
   g.fillStyle=pod.ready||pod.tow?'#9cfff0':'#d3e4ed';

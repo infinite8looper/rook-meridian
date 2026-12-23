@@ -1189,6 +1189,11 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  }
  if(a==='rescuehelm'){if(rescueHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='kesselhelm'){if(kesselHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
+ if(a==='pressdivert'){
+  const offer=pressDiversion();
+  if(offer?.action===action)maneuver('goto',offer.pod);
+  return;
+ }
  if(a==='archhelm'){if(archHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='spirehelm'){spireHelm(k);return}
  if(a==='slatehelm'){slateHelm(k);return}

@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop,sortie]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -311,6 +311,21 @@ try{
   await add(direct,'amber-cost','cost','A plate on the stairs','Hear why Otto remembers the dock.',room('cost'),'dock:kessel',9);
   await add(copy,'amber-copy','carbon','Two copies','Take the signed plans with you.',room('carbon'),'dock:kessel',9);
   await add(direct,'amber-yard','departure','Shipyard sortie','Launch with Anja. Keep the tractor ready for ejected pilots.',(p,m)=>m?.step===10&&p.kesselPlans==='Rook',null,9);
+ }
+ if(sortie){
+  const direct=join(sortie,'photograph'),copy=join(sortie,'remember');
+  const inYard=phase=>(p,m)=>m?.step===10&&m.expeditionState?.phase===phase;
+  await add(copy,'forge-rally','final-kesselYard-survey-24','Along the coast','Stay with Otto. Watch for the first turn at the survey light.',inYard('survey'),null,9);
+  await add(copy,'forge-lamps','final-kesselYard-inbound-72','Eleven lamps','Follow the bend between the fourth and fifth lights in formation.',inYard('inbound'),null,9);
+  await add(direct,'forge-four','final-kesselYard-attack-12','Slip four','Let Track finish the approach, then hold J to fire.',inYard('attack'),null,9);
+  await add(direct,'forge-voigt','final-kesselYard-attack-35','Ira’s canopy','Use B or Tractor all to pick up Ira. She has 90 seconds of air from ejection.',(p,m)=>m?.yardPatients?.[0].state==='adrift',null,9);
+  await add(direct,'forge-brand','final-kesselYard-attack-44','A detour for Lea','Fly to Brand or select her with Shift+N and approach with F2. Use B inside 1.5 km. N returns to the attack.',(p,m)=>m?.yardPatients?.some(q=>q.name==='Brand'&&q.state==='adrift'),null,9);
+  await add(direct,'forge-ribs','final-kesselYard-attack-108','The damaged hull','All five aboard. Hold J to finish the strike. Watch the marked plate, then the tower feet.',(p,m)=>m?.yardPatients?.filter(q=>q.state==='aboard').length===5,null,9);
+  await add(direct,'forge-run','final-kesselYard-outbound-141','Riveter’s run','Follow the first escape light and listen for Anja’s last call.',inYard('outbound'),null,9);
+  await add(copy,'forge-exit','final-kesselYard-outbound-263','The second channel','Keep taking the escape lights with N then F2.',inYard('outbound'),null,9);
+  await add(direct,'forge-hole','final-kesselYard-open-212','Clear of the crossing','Use N then F3. Check Otto’s position beside the jump hole.',inYard('open'),null,9);
+  await add(direct,'forge-all','final-result','Five across','Check the pilot log at Tidehaven. Listen for the reply to Otto.',(p,m)=>m?.step===11&&p.amberWatches?.aboard?.length===5,null,9);
+  await add(copy,'forge-three','final-result','Three across','Compare the crew listed in the log. The harbour report has a different outcome too.',(p,m)=>m?.step===11&&p.amberWatches?.aboard?.length===3,null,9);
  }
  await reviewStarts(resolve(site),starts);
 }finally{

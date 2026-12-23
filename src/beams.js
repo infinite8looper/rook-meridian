@@ -190,7 +190,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=nul
  if(hit?.kind==='hazard'){hit.health-=spec.damage;if(hit.health<=0)explodeHazard(hit)}
  if(hit?.kind==='enemy'){
   if(hit.depotSlot>=5&&finishDepotHit(hit))hurt(hit,1e6,1e6,'explosive',true);
-  else hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind);
+  else hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind,true,false,'player',null,end);
  }
  if(hit?.kind==='rock'){
   hit.hp=(hit.hp??26)-spec.damage;burst(end,spec.color,4,12);

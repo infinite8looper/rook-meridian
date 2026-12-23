@@ -522,6 +522,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #ui.flight .deck-terminal:has(.touch-helm) #vale-service:not([hidden])~#objectivebox{
  grid-column:1/-1;display:flex;flex-direction:column-reverse
 }
+#ui.flight .deck-terminal:has(.touch-helm) #pump-helm[hidden]+#vale-service[data-action^="pressdivert:"]:not([hidden]){
+ grid-column:1/-1;min-height:36px;font-size:13px
+}
 #ui.flight :is(#pump-helm,#vale-service):is(:hover,:focus-visible){color:white;border-color:#ffdc99}
 #ui.flight .deck-stage #pump-helm:not([hidden])~#objectivebox .minilabel{display:none}
 /* The port display has 125 logical pixels below its tabs. Share one

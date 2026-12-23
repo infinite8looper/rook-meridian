@@ -551,8 +551,10 @@ function fighterRotorBox(index,compact,width,height){
  if(!compact)return index?[x-9.2,y-8,18.4,18]:[x-6.2,y-8,15.4,18];
  const unitX=700/width,unitY=394/height,w=92*unitX,h=46*unitY;
  if(compact==='portrait')return [350+(index?41:-133)*unitX,fighterBankY(height)-72*unitY,w,h];
- const bottom=compact==='square'?222:232;
- return [350+(index?2:-94)*unitX,bottom-h,w,h];
+ // Put the two brass dials on the shoulders of the instrument panel.
+ // Leave the sight line and the transmitter strip free on short screens.
+ const square=compact==='square',center=350+(index?1:-1)*(square?113:199);
+ return [center-w/2,(square?222:251)-h,w,h];
 }
 let fighterRotorState;
 function fighterRotorReadings(){
@@ -685,6 +687,7 @@ function initialPortDisplay(){
     m&&['boardPrisoner','boardStrike','freightRecovery','wagerRace'].includes(step()?.kind))return 'orders';
  // The convoy's formation, crossing and berth controls live here.
  if(m&&['greyRun','iceRun','relayRun','fleetRun','refugeRun'].includes(step()?.expedition))return 'orders';
+ if(m&&step()?.expedition==='kesselYard'&&chartedForge())return 'orders';
  // Listening posts, scans and the rescue cradle share the Orders control.
  // The deck mounts during launch, before buildFieldSurvey creates the sites.
  if(p?.mission&&(p.mission.fieldSurvey||step()?.kind==='fieldSurvey'||p.mission.def?.patrolCall?.ward))return 'orders';
