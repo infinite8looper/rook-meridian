@@ -181,15 +181,12 @@
  .leftcard:has(.swim-relay) .tank-window{aspect-ratio:620/220}
  .swim-track{margin:8px 0}
 }
-.harbor-plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.harbor-plate{padding:0;overflow:hidden;border:1px solid #668e98;background:#08151c;color:#d4f4f0;font:600 clamp(10px,1.6vw,13px) ui-monospace,monospace;cursor:pointer}
-.harbor-plate svg{display:block;width:100%;background:repeating-linear-gradient(#5ebbd313 0 1px,transparent 1px 3px),linear-gradient(#07304c9e,#131c2d63),url(../assets/art/horizon-ocean.webp) left 50%/170% auto}
-.harbor-plate:nth-child(2) svg{background-position:center;filter:brightness(1.15)}
-.harbor-plate:last-child svg{background-position:right}
+.harbor-plate{width:min(200px,100%);margin:10px 0;overflow:hidden;border:1px solid #668e98;background:#08151c;color:#d4f4f0;font:600 13px ui-monospace,monospace}
+.harbor-plate svg{display:block;width:100%;background:repeating-linear-gradient(#5ebbd313 0 1px,transparent 1px 3px),linear-gradient(#07304c9e,#131c2d63),url(../assets/art/horizon-ocean.webp) right 50%/170% auto}
 .harbor-plate image{filter:brightness(.63) saturate(.62)}
 .harbor-plate g g{filter:drop-shadow(0 0 3px #ffb143)}
-.harbor-plate span{display:block;text-align:center;padding:7px 1px}
-.harbor-plate:hover,.harbor-plate:focus-visible{background:#204251;border-color:#ffc782;color:#ffe6bc}
+.harbor-plate figcaption{display:block;text-align:center;padding:7px 1px}
+
 .harbor-paid{padding:10px;border:1px dashed currentColor;color:#addfc9;font:600 13px/1.6 ui-monospace,monospace}
 
 /* A pair of three-position brass combs. Pin height and text mirror the sound. */
@@ -451,3 +448,8 @@
 :is(.manual-reel,.manual-cylinder,.manual-knocks){margin:.65rem 0;border-top:1px solid #87bac335}
 :is(.manual-reel,.manual-cylinder,.manual-knocks)>summary{cursor:pointer;padding:.75rem .25rem;color:#aecdd6;font-size:.9em}
 :is(.manual-reel,.manual-cylinder,.manual-knocks)>summary:hover{color:#fff1c5}
+@media (orientation:landscape) and (max-height:540px){
+ .harbor-watch:has(.harbor-plate){display:grid;grid-template-columns:minmax(0,1fr) 128px;align-items:center;gap:5px 12px}
+ .harbor-watch:has(.harbor-plate) :is(h3,p){margin:0;line-height:1.22;font-size:15px}
+ .harbor-watch .harbor-plate{grid-area:1/2/4/3;margin:0;font-size:12px}
+}

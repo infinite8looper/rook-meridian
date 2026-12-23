@@ -33,7 +33,7 @@ Mo Rill tends the counter. Three regulars rotate among the other seats. Iri Tan 
 
 Nessa Brel serves tea at the counter. Three of five regulars sit under the clock, beside the luggage rack, at the platform window or on the stage steps. Dora Hest and Pell Dain issue work, Leda Vale sells a Verdant Reach report, Basil Lent knows the yard superintendent and Ora Linn used to work with Talla. The public broker, round and terminals remain available. A trip to News or Dispatch keeps the shift intact.
 
-[The second part](BROWSER-QA.md#the-second-part) follows the supper at Verdant Reach. Ask Kit about her two guests or ask Nessa about the accordion. Choosing the quiet table or the band determines which tune Eben remembers. After the lesson, take the box to Kit, compare the two takes and bring the spool back to Nessa. Rook’s choice determines which crew gets the duet and which port plays it on future landings. The loan lives in the pilot log alongside regular paid work. The new dialogue is readable while offline recording proceeds.
+[The second part](BROWSER-QA.md#the-second-part) follows the supper at Verdant Reach. Ask Kit about her two guests or ask Nessa about the accordion. Choosing the quiet table or the band determines which tune Eben remembers. Let Nessa play Eben’s part or try the accordion yourself. She can finish a saved lesson at any point. Take the box to Kit, compare the two takes and bring the spool back to Nessa. Rook’s choice determines which crew gets the duet and which port plays it on future landings. The loan lives in the pilot log alongside regular paid work. The new dialogue is readable while offline recording proceeds.
 
 ## Silver Harbor Shipyard
 

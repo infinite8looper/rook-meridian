@@ -852,6 +852,10 @@ For a repeatable simulation, use the home save from the private table and shuttl
 
 ## The second part
 
+On the review Mac, open [The early boat](http://127.0.0.1:9222/print287/review-starts.html?start=early) and ask Nel for the print. Look for three lights and the local time under the image. At [Dev’s desk](http://127.0.0.1:9222/print287/review-starts.html?start=claim) decide whose pay to release. Both are staged visits.
+
+At [the tea urn](http://127.0.0.1:9222/print287/review-starts.html?start=tune) ask Nessa to play or open the optional instrument. She can also finish [a saved lesson](http://127.0.0.1:9222/print287/review-starts.html?start=lesson). Hear the last long note before her reply about Kit. Leaving the conversation should cut both short. Use the older visits below for manual play.
+
 [First lesson](http://127.0.0.1:8942/carrier-469/review-landscape.html?start=lesson) · [Wrong note](http://127.0.0.1:8942/carrier-469/review-landscape.html?start=waltz) · [Kit’s two takes](http://127.0.0.1:8942/carrier-469/review-starts.html?start=takes) · [The answering knock](http://127.0.0.1:8942/carrier-469/review-starts.html?start=duet) · [Between decks](http://127.0.0.1:8942/carrier-469/review-starts.html?start=boots)
 
 Select the highlighted temporary pilot. The lesson and lift examples follow the band supper. The wrong note and shuttle duet follow the private supper.

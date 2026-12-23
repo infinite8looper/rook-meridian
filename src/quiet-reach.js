@@ -270,7 +270,7 @@ function bellowsNote(){
  if(s.cut)return 'Bring Eben’s spool to Nessa in the Quiet Reach bar. She wants to play along.';
  if(s.tuned)return 'Take the accordion to Kit in the Verdant Reach Station bar. Pick a take for Nessa.';
  if(!reedScore())return 'Ask Kit in the Verdant Reach Station bar to arrange supper for Eben and Talla.';
- return 'Find Nessa at the tea urn in the Quiet Reach bar. Play Eben’s part on the little accordion.';
+ return 'Find Nessa at the tea urn in the Quiet Reach bar. Ask her to play Eben’s part.';
 }
 function bellowsLog(){
  if(!p.secondPart)return '';
@@ -280,8 +280,10 @@ function bellowsChoices(person){
  const s=p.secondPart,score=reedScore();
  if(person.id==='nessa'){
   if(!score)return s?[]:[['lead','Note Kit’s address']];
-  if(!s?.notes)return [['learn','Try the accordion']];
-  if(!s.tuned)return [['listen','Hear the tune'],['undo','Undo'],['clear','Start over']];
+  if(!s?.tuned){
+   const play=['nessa','Let Nessa play Eben’s part'];
+   return s?.notes?[play,['listen','Hear the tune'],['undo','Undo'],['clear','Start over']]:[play,['learn','Try the accordion myself']];
+  }
   if(s.cut&&!s.played)return [['play','Record the duet']];
  }else if(person.id==='kit'){
   if(!score)return [];
@@ -347,6 +349,7 @@ function bellowsAction(key){
  AudioDeck.stopConversation();
  if(key==='listen'){playReeds();return}
  if(key.startsWith('try-')){playReeds(null,key.slice(4));return}
+ if(key==='nessa'){s.notes=score.lead.slice();s.tuned=true}
  if(key==='learn'||key==='clear')s.notes=[];
  if(key==='undo')s.notes.pop();
  delete s.miss;
@@ -367,5 +370,10 @@ function bellowsAction(key){
  if(playing&&!s.tuned){
   panel?.querySelector?.('[data-action="bellows:'+key+'"]')?.focus?.({preventScroll:true});
  }else (panel?.querySelector?.('.reed-desk')||panel)?.scrollIntoView?.({block:'nearest'});
- if(!playing&&s.cut)playReeds();
+ if(key==='nessa'){
+  // Queue the reply before sounding the first note. Changing speaker or
+  // leaving the bar cancels both on the conversation channel.
+  AudioDeck.playConversation(person.name,[bellowsLine(person)],(score.lead.length-1)*340+950);
+  playReeds();
+ }else if(!playing&&s.cut)playReeds();
 }

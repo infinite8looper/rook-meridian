@@ -31,13 +31,10 @@ export default async function earlyBoat(play){
   await click('anchorwatch:'+clue);await hear(who,clue);await play.shot(clue);
  }
  if(id==='nel')await desk('nel');
- await click('anchorwatch:SOUTH');
- assert.ok(await read("p.harborWatch.miss==='SOUTH'&&!p.harborWatch.proof"));
  await resume();
- assert.ok(await read("ui.innerText.includes('Right lamps')"));
- await click('anchorwatch:WEST');await play.shot('plates');
- assert.ok(await read("ui.innerText.includes('Right time')"));
- await click('anchorwatch:EAST');await hear('nel','proof');
+ await click('anchorwatch:print');await hear('nel','proof');
+ assert.ok(await read("ui.innerText.includes('04:12 local') && p.harborWatch.proof"));
+ await play.shot('print');
  await desk('dev');await hear('dev','proof');
  await play.shot('choice');
  await click('anchorwatch:'+claim);await hear('dev',claim);

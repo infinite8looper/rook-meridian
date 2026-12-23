@@ -42,6 +42,8 @@ The `lift-test` scene has 52 new catalogue entries. Keep Uli Sorn’s existing d
 
 ## The second part
 
+Nessa Brel has 17 recorded lines across `second-part` and `second-seat`. Use `scripts/record-qwen.py --speaker "Nessa Brel" --references docs/voice-auditions/second-part --limit 20` with one `--scene` at a time. Use the default seed except for the story about Eben on her knee and the knock for the lift crew. Those two use `--seed-offset 17` for more space between phrases. Check that she finishes the accordion phrase before speaking about Kit. See [the two lesson starts](BROWSER-QA.md#the-second-part).
+
 Listen to [Nessa at the kettle](voice-auditions/second-part/nessa-brel.mp3) and [Leda making a berth](voice-auditions/second-part/leda-vale.mp3). The first takes are distinct. Nessa’s lower, measured delivery leaves a breath before “wait for the express”. Leda speaks quickly and quietly, then leaves room for each of the last two gestures. Both passed a listening check and an independent offline transcription. The regional accents are faint in both. Keep these as comparison samples when casting the group. The MP3s and adjacent JSON files are audition material only.
 
 [Dora Hest](voice-auditions/second-part/dora-hest.mp3) has a low, grainy voice and gives the retirement line a dry pause. [Basil Lent](voice-auditions/second-part/basil-lent.mp3) takes a conspicuous breath between the toast and the explanation. The words came through in both listening and offline transcription. Compare Basil with another take before casting. His Welsh inflection is hard to hear.

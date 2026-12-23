@@ -221,7 +221,7 @@ test('the hotel keeps an invitation from paid Guild work when a later offer goes
   const w=k=>act('anchorwatch:'+k);
   cycle(q=>q.id==='nel');p.rep[guild]=-1;talk('nel');w('lights');`);
  assert.ok(run("!p.harborWatch&&!ui.innerHTML.includes('The early boat')"));
- run("p.rep[guild]=0;talk('nel');w('clock');w('EAST');w('book')");
+ run("p.rep[guild]=0;talk('nel');w('clock');w('print');w('book')");
  assert.ok(run("!p.harborWatch&&ui.innerHTML.includes('anchorwatch:lights')"));
 });
 
@@ -233,13 +233,14 @@ for(const claim of ['book','cash'])test('The early boat · '+claim+' survives th
  residentMissionOutcome({barPatron:{base:'Curacao',id:person},title:'Paid watch'},'success');
  who(person);const offers=JSON.stringify(seats());
  w(person==='nel'?'lights':'clock');`);
- assert.ok(run("JSON.stringify(seats())===offers&&!ui.innerHTML.includes('anchorwatch:EAST')"));
+ assert.ok(run("JSON.stringify(seats())===offers&&!ui.innerHTML.includes('anchorwatch:print')"));
  run("if(person==='dev'){who('nel');w('lights')}else{who('dev');w('clock');who('nel')}");
- run("w('WEST');save();startPilot('free')");
- assert.ok(run("ui.innerHTML.includes('Right time')&&p.harborWatch.miss==='WEST'"));
+ run("if(person==='dev')p.harborWatch.miss='WEST';save();startPilot('free')");
+ assert.ok(run("ui.innerHTML.includes('anchorwatch:print')&&!ui.innerHTML.includes('anchorwatch:EAST')"));
  run("w('SOUTH');w('cash')");
- assert.ok(run("ui.innerHTML.includes('Right lamps')&&!p.harborWatch.claim"));
- run("w('EAST');w('book')");
+ assert.ok(run("!p.harborWatch.proof&&!p.harborWatch.claim"));
+ run("w('print');w('book')");
+ assert.match(run("ui.innerHTML"),/EAST · 04:12 local/);
  assert.ok(run("p.harborWatch.proof&&!p.harborWatch.claim&&!p.harborWatch.miss"));
  run("who('dev');w('"+claim+"');w('"+(claim==='cash'?'book':'cash')+"');act('dock:market');bar();save();startPilot('free')");
  assert.equal(run('p.harborWatch.claim'),claim);

@@ -96,3 +96,38 @@ for(const [table,cut] of [['music','car'],['private','lift']]){
   assert.equal(run('takes.length-count'),1);
  });
 }
+
+test('Nessa plays both arrangements on request, including after a partial lesson',()=>{
+ for(const table of ['music','private']){
+  const run=platform();
+  run(`talk('nessa');box('nessa');
+   const locked=!p.secondPart;
+   p.verdantSupper={time:20,table:'${table}',arrival:0,eben:true,talla:true};reload();talk('nessa');
+   if('${table}'==='music'){box('learn');box('key5');reload();talk('nessa')}`);
+  assert.ok(run("locked&&ui.innerHTML.includes('bellows:nessa')"));
+  run("box('nessa');box('nessa');reload();talk('nessa')");
+  assert.ok(run('p.secondPart.tuned&&p.secondPart.miss==null&&takes.at(-1).keys.length===8'));
+  assert.ok(run('JSON.stringify(p.secondPart.notes)===JSON.stringify(reedScore().lead)'));
+  run("arriveAt('Pueblo Station');talk('kit');box('lift')");
+  assert.equal(run("p.secondPart.cut"),'lift');
+ }
+});
+
+test('Nessa has a take for each visit and lets the final note ring before her directions',()=>{
+ const run=platform();
+ const catalog=JSON.parse(readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.speaker==='Nessa Brel');
+ const takes=JSON.parse(readFileSync('assets/voice-takes.json','utf8'));
+ assert.ok(catalog.length>=17);
+ for(const {key,text} of catalog){
+  const path=run('VoiceBank.clips['+JSON.stringify(key)+']');
+  assert.ok(path,key);
+  const recipe=takes[path.split('/').pop()];
+  assert.equal(recipe.speaker,'Nessa Brel');
+  assert.equal(recipe.text,text);
+ }
+ run(`p.verdantSupper={time:20,table:'music',arrival:0,eben:true,talla:true};talk('nessa');
+ let reply;AudioDeck.playConversation=(...args)=>reply=args;box('nessa');`);
+ assert.ok(run("reply[0]==='Nessa Brel'&&reply[1][0]===bellowsLines.nessa.tuned"));
+ const gap=run("reply[2]-1000*((takes.at(-1).keys.length-1)*takes.at(-1).beat+.85)");
+ assert.ok(gap>=90&&gap<250);
+});

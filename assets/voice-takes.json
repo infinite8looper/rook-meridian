@@ -35858,5 +35858,175 @@
         "gain": 1
       }
     ]
+  },
+  "dbf6a3eb538136676bc9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3690374123,
+    "speaker": "Nessa Brel",
+    "text": "Take it to Kit\u2019s counter at Verdant Reach. Ask Eben to put his part on this little spool. I\u2019d like to hear what he sounds like on his own.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "21a1fc8689540f7fa160.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 564264087,
+    "speaker": "Nessa Brel",
+    "text": "Eben used to sit on my knee and work the bellows. He gave up when his hands got too big for two of us to play. Try his part before you take the box up.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "60a59270eab1338fc369.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1621463664,
+    "speaker": "Nessa Brel",
+    "text": "Push and pull give you different notes on the same button. I\u2019ve written the names above the keys. Play the top strip from the left.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "84a5ee77b993107e8a28.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2225466999,
+    "speaker": "Nessa Brel",
+    "text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "11a1252deab9bed7a66c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 295773485,
+    "speaker": "Nessa Brel",
+    "text": "The drivers used to whistle for a cup. Then one did it in the tunnel and the whole line stopped for an hour.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "bf03586a235336ff368c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3204667498,
+    "speaker": "Nessa Brel",
+    "text": "The driver gave us an extra minute this morning. Enough for a second pot.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "4d7de6b2f1e9f6eed475.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1300096690,
+    "speaker": "Nessa Brel",
+    "text": "Our union secretary learnt her scales on that box. I can ask her for a seat at the next meeting.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "d8a647d65551aa9e321e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3634776022,
+    "speaker": "Nessa Brel",
+    "text": "She\u2019s put you down as my guest. You\u2019ll have to help stack chairs afterwards.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "c630a3db71268a91b30e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3325076443,
+    "speaker": "Nessa Brel",
+    "text": "That little accordion belonged to the back row of the night shuttle. Ask Kit at Verdant Reach about the two empty places. One of them\u2019s my old pupil.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "c9c6754e8e204dda2495.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3385226574,
+    "speaker": "Nessa Brel",
+    "text": "Is that his hand on the casing at the start? He always gave it a little knock for luck. Let me put the other part on.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "a3dc3a491b010e3c82c7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2749119049,
+    "speaker": "Nessa Brel",
+    "text": "I had to play sitting down. He\u2019s got that lift going so fast now. The fitters sent us a recording of their boots on the floor.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "c1d5182dcf01da02004d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3251968045,
+    "speaker": "Nessa Brel",
+    "text": "Ora played it on the way down. Nobody got out at the first stop, so she took them round again.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "3b5a7514c4c7c2050951.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 995783973,
+    "speaker": "Nessa Brel",
+    "text": "I gave the casing a knock back. I\u2019ll send the spool up to the lift. Tell me if you can hear us when the cage comes up.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "f1d80cfc165cf3819c68.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4057468156,
+    "speaker": "Nessa Brel",
+    "text": "I gave the casing a knock back. Ora can have the spool when she gets in. Listen for us next time you come down on the shuttle.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "f056e6475fb2bf0fe6ad.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4032226887,
+    "speaker": "Nessa Brel",
+    "text": "The new night driver stops here at four. I leave the kettle on and a clean pillowcase over the bench. It\u2019s a long walk back to the bunkhouse.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "dd38446b1459f3ee39a5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3711452267,
+    "speaker": "Nessa Brel",
+    "text": "Did Kit tell you what came down on the first flight? Twelve jars of peaches. I paid for six. Your friend gave me the rest.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "84821975d348994737bc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2223118709,
+    "speaker": "Nessa Brel",
+    "text": "Your passenger left a coat on that chair. Been coming back for it every morning, then finding some excuse to leave it here.",
+    "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
+    "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
   }
 }
