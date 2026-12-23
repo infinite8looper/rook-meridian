@@ -658,6 +658,7 @@ function snapshotExpedition(){
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
   ...(e.plasmaEscort?npcDriveSnapshot(e):{}),
+  ...(s.vigilAmbush&&e.pass?{pass:e.pass.slice()}:{}),
   ...(e.forgeScorch?{forgeScorch:e.forgeScorch}:{}),
   ...(e.amberWing&&s.phase!=='berth'&&e.pass?{pass:e.pass.slice()}:{}),
   ...(e.digInterdictor||e.collarPursuit?{pass:e.pass,missileStock:e.missileStock,disruptorStock:e.disruptorStock}:{}),
@@ -1422,17 +1423,23 @@ function flyDigPass(e,destination,dt){
  const lane=side*((slot<2?24:72)*clamp(dist(e.pos,destination)/450,0,1));
  const start=e.pos;
  flyCombatPass(e,V.add(destination,[lane,0,0]),dt,slot);
- // Side thrusters bleed closing speed when two attack runs cross. Only
- // the velocity toward a neighbour is constrained, so the pass continues.
- for(const other of expeditionHostiles()){
-  if(other===e||!other.digInterdictor)continue;
+ separateCombatPass(e,start,dt,expeditionHostiles().filter(q=>q.digInterdictor));
+}
+// Side thrusters bleed closing speed when two attack runs cross. Only
+// the velocity toward a neighbour is constrained, so the pass continues.
+function separateCombatPass(e,start,dt,ships){
+ // Preserve any earlier rock sweep and slide. Only apply the extra
+ // velocity correction, never reconstruct the whole step from velocity.
+ const before=e.vel;
+ for(const other of ships){
+  if(other===e)continue;
   const away=V.sub(start,other.pos),gap=V.len(away);
   if(gap>90)continue;
   const axis=gap>1e-6?V.mul(away,1/gap):[e.expeditionRole<other.expeditionRole?1:-1,0,0];
   const closing=V.dot(e.vel,axis),limit=(e.r+other.r+10-gap)*2;
   if(closing<limit)e.vel=V.add(e.vel,V.mul(axis,limit-closing));
  }
- e.pos=V.add(start,V.mul(e.vel,dt));
+ if(e.vel!==before)e.pos=V.add(e.pos,V.mul(V.sub(e.vel,before),dt));
 }
 function updateDigApproach(state){
  const contact=state.glassContact,planet=laneRoutePort('Sprague');

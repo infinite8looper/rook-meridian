@@ -302,6 +302,7 @@ function spawnLocal(restore=false,arrival=null){
  beginRaiderWatch(restore&&!arrival&&!p.port?p.loc?.raiderClock:null);
  flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
  buildStage(false,true);
+ if(arrival?.e?.rescueMouth==='departure'&&p.mission?.expeditionState?.vigilAmbush)releaseVigilWing();
  if(!p.mission){
   const goal=routeTarget()||invitedPort();
   // Dispatch prefers a selected port to the nearest one. On Continue,
@@ -2204,6 +2205,7 @@ function updateLocalWorld(dt,playerFrom){
    else if(e.amberWing==='press')flyPressPass(e,dest,dt);
    else if(e.forgeInterceptor!=null)flyForgeInterceptor(e,dest,dt);
    else if(e.digInterdictor)flyDigPass(e,dest,dt);
+   else if(e.expeditionRole&&p.mission?.expeditionState?.vigilAmbush&&p.mission.expeditionState.phase==='ambush')flyBadlandsPass(e,dest,dt);
    else if(e.registerRaider&&escort?.reliefFreighter)flyFareAttack(e,escort,dest,dt);
    else if(e.foundryPass!==undefined||freeFlightPass||e.wickPicket!=null||e.raidPilot||e.icePilot||e.collectorWing||e.academyWing||e.cordonFit||e.huntNavy&&brasswaterPatrol()||e.caseWing&&(supportTarget?.watchRaider||supportTarget?.huntFoe&&brasswaterPatrol())||e.patrolRole&&supportTarget||e.expeditionFoe&&(step()?.krell||step()?.yard||step()?.arch||step()?.kessel||step()?.president||step()?.lair)||e.strikeRole||e.escortRaider!==undefined||e.recoveryRole||(e.bountyLeg!==undefined&&!e.structure)||e.borderRole||e.arrestRole||e.disposalRole||e.warrantRole==='wing'||e.bellFoe||e.rescueAttacker||e.huntFoe||e.watchRaider||e.custodyRole||e.passageRole||e.returnRole||e.defenseRole)flyCombatPass(e,dest,dt,e.foundryPass??e.rescueSlot??e.passSlot??(e.patrolRole||freeFlightPass?e.id:undefined));
    else if(!e.structure){
