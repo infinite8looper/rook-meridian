@@ -154,6 +154,15 @@ function navigationPoint(e){
   const b=berthFrame(e);
   return mountToWorld([30,100,160],b.mouth,b.basis,1);
  }
+ // Otto approaches Night Ferry from negative local X, then brakes on
+ // the exit beacon. Wait below the opposite rail until he is inside.
+ if(isFerryBerth(e)){
+  const s=p?.mission?.expeditionState;
+  if(s?.tidalFlight&&!s.tidalFlight.landed&&s.phase==='berth'){
+   const b=berthFrame(e);
+   return mountToWorld([100,-55,140],b.mouth,b.basis,1);
+  }
+ }
  if(hasFixedBerth(e))return berthFrame(e).exit;
  // Legacy campaign carriers receive ships above their advertised hull radius.
  if(e.kind==='station')return mountToWorld([0,0,-e.r-145],e.pos,V.basis(e.yaw,e.pitch,e.roll),1);

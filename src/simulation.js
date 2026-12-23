@@ -1973,10 +1973,18 @@ function updateFlight(dt){
  }
  const raceLimited=foundersSpeedLimit();
  if(raceLimited)desiredSpeed=Math.min(desiredSpeed,300);
+ // A queued landing releases drive control. Keep the receiving door in
+ // sight during the wait, yielding the attitude controls to pilot input.
+ const waitingPort=!auto&&!yawInput&&!pitchInput&&sphere?.tidalFlight?.waiting&&kesselBerth();
+ if(waitingPort){
+  const berth=berthFrame(waitingPort,f),frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0));
+  const [yaw,pitch]=pilotAimError(frame,V.sub(berth.mouth,f.pos));
+  yawInput=yaw*3;pitchInput=pitch*3;berthUp=berth.basis[1];
+ }
  const startBasis=f.direction,rate=turn*dt*(f.cruise?.52:1);
  steerPilot(f,clamp(yawInput,-1.8,1.8)*rate,clamp(pitchInput,-1.8,1.8)*rate*.85,
   clamp(-yawInput*.47-strafe*.17,-.86,.86),dt);
- if(berthUp&&f.auto!=null)levelWithBerth(f,berthUp,dt);
+ if(berthUp&&(f.auto!=null||waitingPort))levelWithBerth(f,berthUp,dt);
  const b=f.direction;
  const wish=V.add(V.mul(b[2],desiredSpeed),V.add(V.mul(b[0],strafe*67),V.mul(b[1],lift*64)));
  const mass=model.flightMass;
