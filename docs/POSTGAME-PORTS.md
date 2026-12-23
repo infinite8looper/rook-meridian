@@ -154,7 +154,7 @@ Linen Chest and Ninth Key serve Indigo Gate. Tide Bell, White Ash and Red Net us
 
 ### The relief hand
 
-Look for a letter from Dessa Rhun on the Amber Hollow concourse in independent flight. The Milk Run lost two drivers. Only one appears on the company notice. Launch and follow the bearings in Pilot log. Inspect the blue water rack and the couplings of the train, even if someone has already stripped the cargo. Turn over the shift card in the notebook to see who signed each wagon. No cargo space is required.
+Look for a letter from Dessa Rhun on the Amber Hollow concourse in independent flight. The Milk Run lost two drivers. Only one appears on the company notice. Launch and follow the bearings in Pilot log. Inspect the blue water rack and the couplings of the train, even if someone has already stripped the cargo. Choose **File Min’s handover** in the pilot log. The scanner reads the initials. You can also turn the shift card over in the notebook to see who signed each wagon. No cargo space is required.
 
 Returning to Amber Hollow gets the families a share of the existing payment. The other route follows a hunter’s last recording to Cedar Hollow in Drift-31. You can collect the film and still choose the private settlement. The final signature closes the other route.
 

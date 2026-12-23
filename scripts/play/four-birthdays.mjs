@@ -24,30 +24,11 @@ export default async function fourBirthdays(play){
  const funds=await read('p.credits');
  await act('dock:dispatch');
  await play.shot('tray');
- const cards=await read(`Array.from(document.querySelectorAll('.post-card')).map(b=>({
-   from:b.querySelector('s').textContent,to:b.querySelector('b').textContent,action:b.dataset.action,
-   width:b.clientWidth,overflow:b.scrollWidth-b.clientWidth}))`);
- play.note(JSON.stringify(cards));assert.equal(cards.length,4);
- assert.ok(cards.every(c=>c.overflow<=1&&c.width>150));
- const from=address=>cards.find(c=>c.from===address);
- await act(from('Clock loft').action);
- assert.ok(await read("document.querySelector('.birthday-desk [role=status]').textContent.includes('broom store')&&p.mission.postBag.count===0"));
- await play.shot('miss');
- let address='Broom store';
- for(let i=1;i<=4;i++){
-  const card=from(address);
-  await act(card.action);
-  assert.equal(await read("document.querySelectorAll('.post-route li.inked').length"),i);
-  assert.equal(await read('p.credits'),funds);
-  if(i===2){
-   await play.shot('pair');await store('pair');
-   await play.loadSave(join(play.output,'pair.json'));
-   await act('dock:dispatch');
-   assert.equal(await read("document.querySelectorAll('.post-card').length"),2);
-  }
-  address=card.to;
- }
- assert.equal(address,'Night ferry');await play.shot('ferry');await store('ferry');
+ assert.equal(await read("document.querySelectorAll('.post-card[data-action]').length"),0);
+ await act('birthday:deliver');
+ assert.equal(await read("document.querySelectorAll('.post-route li.inked').length"),4);
+ assert.equal(await read('p.credits'),funds);
+ await play.shot('ferry');await store('ferry');
  await act('birthday:'+choice);
  await play.waitFor("!p.mission&&!!p.noonCopy.delivery");
  assert.equal(await read('p.noonCopy.delivery.choice'),choice);

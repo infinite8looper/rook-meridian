@@ -374,7 +374,7 @@ function paperNote(){
  if(!s)return '';
  if(s.finish)return s.finish==='live'?'Six voices in the laundry at Amber Crossing. Ruth has a radio class now.':'The crew returned Ruth’s lesson in the mail bag. They caught a mistake in her sums.';
  if(s.delivered)return 'The roster is posted. Ask Ruth at the university bar on Scholar’s Reach how the first class went.';
- if(s.route)return 'Dock at Amber Crossing Command in Scholar’s Reach. On the concourse, '+(s.route==='air'?'book a radio lesson when all three crews are free.':'route the lesson through all three crews in time order.');
+ if(s.route)return 'Dock at Amber Crossing Command in Scholar’s Reach. On the concourse, '+(s.route==='air'?'ask the watch officer to book Ruth’s broadcast.':'hand Ruth’s lesson to the mail clerk.');
  return paperLeads(s)===3?'The hospital laundry crew shared the extra paper. Tell Ruth at the university bar.':
   'Ruth gave out six papers and got seven back. Ask the watch, the mail handlers and the hospital staff at the university bar on Scholar’s Reach. '+paperLeads(s)+' of 3 accounts.';
 }
@@ -450,7 +450,6 @@ function paperAtHospital(){
 function paperDesk(){
  if(!paperAtHospital())return '';
  const s=paperClass().paper,air=s.route==='air',r=paperRoster();
- const stamp=(key,label,disabled=false)=>button(label,'paper:'+key,'smallBtn','',disabled);
  const hours=['19:00','19:30','20:00','20:30','21:00','21:30'];
  if(s.delivered){
   const receipt=air?'Radio booked · '+hours[r.breakAt]:'Bag sealed · '+s.stamps.map(i=>paperDesks[i]).join(' → ');
@@ -458,22 +457,10 @@ function paperDesk(){
    '<p>The crew signed for the lesson. Return to Ruth at the university bar on Scholar’s Reach.</p>'+
    '<p class="small">After launch, open Pilot log → The seventh paper to find the university.</p></article>';
  }
- let panel='<table><thead><tr><th>Deck</th>'+hours.map((time,i)=>'<th scope="col">'+
-  (air?stamp('time'+i,time):time)+'</th>').join('')+'</tr></thead><tbody>';
- for(const [j,t] of r.handoffs.entries()){
-  panel+='<tr><th scope="row">'+paperDesks[j]+'</th>'+hours.map((_,i)=>{
-   const open=i===r.breakAt||i===t;
-   return '<td'+(open?' class="paper-open"':'')+'>'+(open?'Free':'Duty')+'</td>';
-  }).join('')+'</tr>';
- }
- panel+='</tbody></table>';
- const help=air?'Choose the half hour when all three crews are free.':
-  'Stamp each crew in time order. Skip the shared break.';
- const retry=air?'That leaves a crew out. Find three free at once.':'Missed a handover. Find the earliest unstamped solo break.';
- const route=air?'':'<div class="actions">'+paperDesks.map((name,i)=>stamp('bag'+i,name,s.stamps.includes(i))).join('')+
-  '<span aria-live="polite">'+(s.stamps.length?s.stamps.map(i=>paperDesks[i]).join(' → '):'Awaiting first stamp')+'</span></div>';
- return '<article class="paper-case leftcard"><h2>'+(air?'Book the radio':'Stamp the lesson bag')+
-  ' <span>Hospital laundry</span></h2><p'+(s.retry?' role="status"':'')+'>'+(s.retry?retry:help)+'</p>'+panel+route+'</article>';
+ const note=air?'All three crews take their break at '+hours[r.breakAt]+'. The watch officer has a channel free.':
+  'The mail clerk will collect signatures from Wash, Press and Linen before the next shift.';
+ return '<article class="paper-case leftcard"><h2>Ruth’s lesson <span>Hospital laundry</span></h2><p>'+note+'</p>'+
+  button(air?'Book the broadcast':'Hand over the lesson bag','paper:deliver','act primary')+'</article>';
 }
 function seventhAction(key){
  const lesson=paperClass();
@@ -485,18 +472,14 @@ function seventhAction(key){
  }
  if(mode!=='station')return;
  if(lastPortTab==='concourse'&&paperAtHospital()&&!s.delivered){
-  const r=paperRoster();
-  if(s.route==='air'&&/^time[0-5]$/.test(key)){
-   s.retry=Number(key.at(-1))!==r.breakAt;
-   if(!s.retry)s.delivered=true;
-  }else if(s.route==='bag'&&/^bag[0-2]$/.test(key)){
-   const i=Number(key.at(-1));
-   if(s.stamps.includes(i))return;
-   s.retry=r.handoffs.some((t,j)=>!s.stamps.includes(j)&&t<r.handoffs[i]);
-   if(!s.retry)s.stamps.push(i);
-   if(s.stamps.length===3)s.delivered=true;
-  }else return;
-  if(s.delivered)log('The seventh paper · '+paperNote());
+  if(key!=='deliver')return;
+  if(s.route==='bag'){
+   const {handoffs}=paperRoster();
+   // The clerk completes the same receipt even after a partial handoff.
+   s.stamps=paperDesks.map((_,i)=>i).sort((a,b)=>handoffs[a]-handoffs[b]);
+  }
+  delete s.retry;s.delivered=true;
+  log('The seventh paper · '+paperNote());
   save();stationPage('concourse');
   ui.querySelector('.paper-case')?.scrollIntoView?.({block:'nearest'});
   return;

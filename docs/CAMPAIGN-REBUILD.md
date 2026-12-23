@@ -1197,7 +1197,7 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
 
 Saving the forwarding list in **Dead letters** gives the names in Els’s drawer a destination. A pilot who missed the scan keeps the original payment and can still reach the university by trading or taking another contract. There is no story requirement to carry the post.
 
-Look in **Notebook → Installations → Greyhaven orbital sorting office** after payment. The office can route Rook to a berth. Take the registered post job at Greyhaven under **Dispatch → Local contracts**. Four cards fit in the pilot’s pocket even with a full hold. At Juniper Crossing the clerk knows Pip’s first room. Follow the crossed-out addresses from there to find his boat. Try the wrong card or leave the desk halfway through. The ink and the seals should survive Continue.
+Look in **Notebook → Installations → Greyhaven orbital sorting office** after payment. The office can route Rook to a berth. Take the registered post job at Greyhaven under **Dispatch → Local contracts**. Four cards fit in the pilot’s pocket even with a full hold. At Juniper Crossing, choose **Hand over all four cards**. Dispatch calls Pip over from the ferry. Expand the forwarding addresses to see the seals and hear how the clerk remembers each job. Older pilots can hand over a partly sorted bundle in one step.
 
 Pip can call his mother from the office, or send a reply with Rook. Both pay 2,100 credits once. If carrying the reply, fly back on your own time using the same notebook route and speak to Els at the Greyhaven bar. File the note and read it in the port notebook. It should be possible to take Kade’s call even with a letter still in your pocket.
 
@@ -1230,7 +1230,7 @@ AMBER_PILOT=/path/to/second.json CLASS_FLIGHT=1 CLASS_QUESTION=after ROOK_PHONE=
 
 Ruth once let herself into a classroom with a cleaner’s key. After **One light less**, ask her about an extra answer sheet. Each of the six regulars has a different part of the story. Follow the signal with Asta or Arlo, the mail bag with Mai or Solly, and the laundry with Lo or Neri. A regular who distrusts Rook can refuse. Check the broker or return on another shift. Rook keeps each account in the pilot log. Asking both members of one pair never supplies a missing lead.
 
-The anonymous student is a group of six hospital cleaners working in shifts. Choose whether Ruth should teach over the radio or send a lesson by post. Fly to **Amber Crossing Command** and use the duty board on the concourse. A live lesson needs a common break. A mailed lesson needs the three individual handovers in order. The pilot can leave after one stamp and finish the route later. Fly home and hear what happened from Ruth. Her contact entry preserves both the astronomy result and the new ending. This runs alongside a signed contract. [Flight checks and temporary pilots](BROWSER-QA.md#the-seventh-paper)
+The anonymous student is a group of six hospital cleaners working in shifts. Choose whether Ruth should teach over the radio or send a lesson by post. Fly to **Amber Crossing Command** and visit the concourse. Choose **Book the broadcast** or **Hand over the lesson bag**. The watch officer finds a shared break or the mail clerk collects the signatures, including any already on a saved bag. Fly home and hear what happened from Ruth. Her contact entry preserves both the astronomy result and the new ending. This runs alongside a signed contract. [Flight checks and temporary pilots](BROWSER-QA.md#the-seventh-paper)
 
 #### Two bells
 

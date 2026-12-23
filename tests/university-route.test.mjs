@@ -52,7 +52,7 @@ test('choosing crew mail takes the player to the right counter without replacing
  assert.ok(run("doAction(cardAction);doAction(gate);!flight.auto&&p.mission.def.birthdays"));
  assert.ok(run("doAction(post);doAction(post);destination()===laneRoutePort(birthdayCounter).id&&!buttonNow()"));
  run(`dockAt(laneRoutePort(birthdayCounter));
- for(const k of ['broom','soap','bell','boat','reply'])doAction('birthday:'+k);
+ for(const k of ['deliver','reply'])doAction('birthday:'+k);
  launch();finishApproach();doAction(cardAction);doAction(post)`);
  assert.ok(run("carryingReply()&&!flight.auto&&buttonNow().startsWith('university:')"));
  assert.match(run("consoleMarkup('Nav')"),/Bring Pip’s reply/);

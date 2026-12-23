@@ -1905,9 +1905,7 @@ export async function dockedPolicy(ctx, s) {
       if(s.p.birthday.active&&s.p.port==='Leeds')return press('launch');
       if(s.dom.tab!=='dispatch')return press('dock:dispatch');
       if(!s.p.birthday.active)return press(s.buttons.find(b=>b.offer?.includes('Four birthdays'))?.action);
-      const address=['Broom store','Wash house','Clock loft','Pilot steps'][s.p.birthday.count];
-      return press(address?s.buttons.find(b=>b.action?.startsWith('birthday:')&&b.label.includes(address))?.action:
-        'birthday:'+opt['four-birthdays']);
+      return press(s.p.birthday.count<4?'birthday:deliver':'birthday:'+opt['four-birthdays']);
     }
   }
   if(opt['voss-visit']){

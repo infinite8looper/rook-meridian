@@ -119,7 +119,7 @@ test('Dessa needs two close inspections, a handover and a witnessed film before 
  assert.equal(run('p.reliefHand.phase'),'water');
  run(`arrive('Tau-23');flight.pos=[0,0,0];
  const tank=yard('cistern');
- openPage('log');act('scan'+tank.id);act('read3');back();
+ openPage('log');act('scan'+tank.id);act('file');back();
  inspect(couplingContact('train'));`);
  assert.equal(run('p.reliefHand.phase'),'water');
  run("inspect(tank);reload()");
@@ -130,9 +130,9 @@ test('Dessa needs two close inspections, a handover and a witnessed film before 
  assert.ok(run("card()&&notebookModel(card(),{}).mesh.surfaceAtlas==='paper/relief-hand'"));
  run(`openPage('log');act('card');counter.view={key:couplingCardId};counter.heading=counter.tilt=0;act('turn');`);
  assert.ok(run("counter.view.turn.back&&ui.innerHTML.includes('Wagon 03 · 3 marks · MR')"));
- run(`act('turn');act('read2');`);
- assert.ok(run("!counter.view.turn.back&&p.reliefHand.wrong&&p.reliefHand.phase==='match'"));
- run("act('read3');act('read4')");
+ assert.match(run('ui.innerHTML'),/relief:file/);
+ assert.doesNotMatch(run('ui.innerHTML'),/relief:read[1-4]/);
+ run("act('turn');p.reliefHand.wrong=true;act('file');act('file')");
  assert.ok(run("page==='log'&&!p.reliefHand.wrong&&p.reliefHand.phase==='claim'"));
  run("back();arrive('Tau-31');dockAt(laneRoutePort(couplingCedar));act('public')");
  assert.ok(run('!p.reliefHand.choice'));
