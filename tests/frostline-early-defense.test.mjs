@@ -136,3 +136,30 @@ test('the gate contact list distinguishes Greyfin, Rook’s wing, the trials fli
  run("reopen();const leader=expeditionShip('strider');flight.pos=V.add(leader.pos,[0,0,-200]);focusId=leader.id");
  assert.match(run('sensorReadout()'),/Concord cruiser.*CNS Greyfin/);
 });
+
+test('a fast pilot who clears both relief wings hears no late warning or orphaned reply',()=>{
+ const run=enterGateDefense();
+ run(`until(()=>r.heard.includes('fenceGuns'));clear();until(()=>playing('codes'));
+ const wave=()=>expeditionShips().filter(e=>e.expeditionRole.startsWith('gatewing'));
+ const takeWave=()=>wave().forEach(e=>hurt(e,1e7));
+ takeWave();advance(.05);
+ const second=r.secondRelief&&wave().length===4&&pending('fenceDigits');
+ takeWave();reopen();advance(.05);
+ const quiet=playing('codes')&&!wave().length&&!pending('fenceDigits')&&!pending('fenceCover');
+ until(()=>s.phase==='open')`);
+ assert.ok(run('second&&quiet'));
+ assert.equal(run("r.heard.slice(-3).join(',')"),'fenceWire,codes,accepted');
+ assert.ok(run('r.unlockedAt-r.hackAt>=50&&r.unlockedAt-r.hackAt<50.1'));
+});
+
+test('a relief warning already on the air still finishes with Kade’s reply after a reload',()=>{
+ const run=enterGateDefense();
+ run(`until(()=>r.heard.includes('fenceGuns'));clear();
+ const takeWave=()=>expeditionShips().filter(e=>e.expeditionRole.startsWith('gatewing')).forEach(e=>hurt(e,1e7));
+ takeWave();advance(.05);until(()=>playing('fenceDigits'));advance(1);
+ takeWave();advance(.05);const left=radio.time;
+ reopen();advance(0);const resumed=playing('fenceDigits')&&radio.time===left;
+ until(()=>s.phase==='open')`);
+ assert.ok(run('resumed'));
+ assert.equal(run("r.heard.slice(-5).join(',')"),'fenceWire,codes,fenceDigits,fenceCover,accepted');
+});

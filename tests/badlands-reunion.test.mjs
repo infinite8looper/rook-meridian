@@ -37,9 +37,11 @@ test('F3 at the cleared lower berth opens and saves the Strider reunion immediat
  assert.ok(run('opened&&onDeck()&&line()===landingLine&&vigilRescueLog().includes("Strider’s repair berth")'));
  // The last approach call can finish after landing. Keep it ahead of the meeting.
  assert.ok(run("landingLine==='berth'&&p.mission.rescuePending.includes('berth')"));
+ assert.equal(run('storyBackdrop'),'badlands-intercom');
  assert.doesNotMatch(run('vigilRescueLog()'),/work boots|piano|shirts to wash/);
  run("doAction('president:next')");
  assert.equal(run('line()'),'boots');
+ assert.equal(run('storyBackdrop'),'badlands-strider');
  assert.match(run('vigilRescueLog()'),/work boots/);
 });
 

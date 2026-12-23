@@ -1,0 +1,90 @@
+{
+  "tool": "ImageGen",
+  "subject": "Badlands lower dock and Strider’s approach call",
+  "references": [
+    {
+      "file": "quay.webp",
+      "kind": "model study",
+      "source": [
+        "quay296/before/angle.jpg",
+        "quay296/before/hoist.jpg",
+        "quay296/before/landing.jpg",
+        "quay296/before/shop.jpg"
+      ],
+      "camera": "Start the earned pilot break295/route-photograph-rescueAmbush-approach-184.json against cfc999d7. In Chrome 1536 x 864, isolate world.find(e=>e.badlandsQuay). Transform the eye and aim point through its yaw, pitch and roll with mountToWorld. Up is the second basis column. Use lookAt with .79 radians and renderWorld(cam,true).",
+      "views": [
+        [
+          [
+            158,
+            71,
+            -366
+          ],
+          [
+            0,
+            14,
+            -160
+          ]
+        ],
+        [
+          [
+            96,
+            57,
+            -274
+          ],
+          [
+            28,
+            43,
+            -172
+          ]
+        ],
+        [
+          [
+            0,
+            -1,
+            -267
+          ],
+          [
+            0,
+            0,
+            -153
+          ]
+        ],
+        [
+          [
+            5,
+            16,
+            -227
+          ],
+          [
+            0,
+            16,
+            -174
+          ]
+        ]
+      ],
+      "prompt": "Create one original widescreen cinematic photoreal sci-fi film production still guiding new 3D models for Rook Meridian. EXACT registration to the FIRST input view, not a montage. Lens, silhouette, position, perspective, scale and all space between props matching image 1 with identical layout. Image 2 is a closer look at the hoist, image 3 is the view from the landing corridor, image 4 shows the clothesline. Deep space carved asteroid hidden machine shop, long inhabited and still in service. Upgrade geometry and lighting to an incredibly tactile physical model. Sharply riven umber / graphite rock strata, chipped slab faces and angled crags encase the working station, delicate violet edge light separates it from the blue black nebula. Ground these modules on substantial built-up steel bracing and real catwalks INTO the rock, eliminate floating. Flank the open path to the LOWER rectangular airlock with the original two aged patina green cylindrical habitats with circular recessed fronts, amber habitation window strips, service tunnels, ribs, vents and bundled pipes, ladders, railing and tiny sodium work lights picking out each deck. Keep both red approach light strips, support with delicate steel trusses. Warm illuminated drying room with tiny laundry on line atop airlock. Separate bronze roll shutter on the higher cargo tier with functioning gantry, weathered safety-yellow lattice slew crane with hoist and a hanging hook on two lines, cables and a glass control cabin. Give scale with arrays of tiny glints, layers of mechanical human-scale structural details, contact shadows. Small pools of warm light. Dark shadows, clear foreground. No people outside. No ground or air, no captions, graphics, logos, text or ships. Widescreen 16:9.",
+      "export": "cwebp -m 6 -q 92 -sharp_yuv"
+    },
+    {
+      "file": "assets/art/badlands-slate.webp",
+      "kind": "mineral surface",
+      "source": [
+        "quay.webp"
+      ],
+      "prompt": "Make a tileable, square, edge to edge PBR mineral diffuse texture. Extract ONLY the graphite brown-violet rock on the far upper right of this image. Orthographic, neutral even illumination, high frequency sharp detail, no outlines, zero vignette, no horizon, no buildings, no metal, no windows, no fixtures, no crane, no lettering. This sample represents a 42 by 42 metre wide face of an exposed fracture in a meteorite. Realistic large stacked shear slabs run diagonally upwards left to right, split by pronounced dark strata and a secondary field of fine cross faults with rust and copper staining, areas of sharp chips and flint, sparse lighter crushed edges. Dark warm-grey rock with a few muted umber ochre surfaces, midrange value centered on 43 percent grey, dark crevices. Match opposite edges so the texture tiles seamlessly.",
+      "export": "cwebp -m 6 -resize 1024 1024 -q 90 -sharp_yuv"
+    },
+    {
+      "file": "assets/art/badlands-intercom.webp",
+      "kind": "radio pickup at the machine shop",
+      "source": [
+        "assets/art/badlands-strider.webp",
+        "assets/art/badlands-parcel.webp",
+        "quay.webp"
+      ],
+      "prompt": "Original cinematic 16:9 wide narrative illustration for Rook Meridian. A few seconds BEFORE the conversation shown in the reference paintings. Exact same Captain Strider, elderly Black man with short grizzled hair, same age, features, texture and navy coveralls as in image 1. He is the ONLY person in the frame. He is calmly talking on an old wired ship's intercom, glancing out to check a pilot's arrival, in the small laundry gallery in the workshop above the landing bay. Detailed naturalistic traditional oil painting like the first two references, crisp edges where focused, lamplight from the left, soft cool lilac reflections, blue-black shadows. Landscape composition, chest-up medium profile from his left, he stands on the left side of the picture clearly looking DOWN and to the right through a pressure window. The microphone is on a flexible stalk screwed to the sill just in front of him, with a tiny red pilot light. Hands below frame. Tiny, ordinary domestic details. A taut line of wash with a few work shirts in cream, indigo and rust clipped to it hangs INSIDE on far right at the top of the window. Looking out past him into vacuum through thick slightly misted glass, two parallel receding rows of tiny ruby approach lamps on open iron trusses converge in perspective against purple starry dark nebula, as seen FROM INSIDE the lower station looking out. Use the third reference ONLY for engineering, colors and red guide rail designs. Station is behind the camera, no external view of base or crane through this window. The approaching fighter is distant, visible only as one tiny white navigation light between the far ends of the red light rows. No other figures (no Rook or Kade yet), no people in reflections, no text, no numbers, no symbols, no watermark, no borders, no UI. Fill the entire wide frame.",
+      "export": "cwebp -m 6 -q 91 -sharp_yuv"
+    }
+  ],
+  "checks": "Register to the game cameras. Use the study for surface character and construction detail. Preserve the flight scale, clear lower opening, crane reach, working red strips and the gallery over the door. Sweep the moving hoist against the cargo shutter. Inspect the reverse and Canvas fallback too. The first two reference images remain separate from the live 3D rendering. The interior shot is an authored still."
+}

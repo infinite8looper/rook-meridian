@@ -138,6 +138,7 @@ function updateBadlandsWatch(s,dt){
   queueFlightOrders(r,'suitcase');rescuePhase('approach');
  }
  if(s.phase==='approach'&&!r.near&&dist(flight.pos,port.pos)<=3500){
+  Art.cache('art/badlands-intercom.webp');
   r.near=true;queueFlightOrders(r,'clear','selvedge','third');save();
  }
  playFlightOrders(r,rescueTalk,badlandsCallSeconds);
@@ -149,7 +150,7 @@ function updateBadlandsWatch(s,dt){
 
 function visitBadlandsQuay(port,r,basis,t=worldClock){
  r.mesh('badlands-repair-rock',Landmarks.badlandsRock,port.pos,1,basis,19);
- r.mesh('badlands-machine-shop',Landmarks.badlandsRepairQuay,port.pos,1,basis,17);
+ r.mesh('badlands-machine-shop',Landmarks.badlandsRepairQuay,port.pos,1,basis,{mode:17,cityTime:t});
  // Small, out-of-phase movements from the three fans in the drying room.
  for(let i=0;i<3;i++){
   const pitch=.12*Math.sin(1.68*t+i*2.1)+.046*Math.sin(3.13*t+i);
@@ -160,7 +161,8 @@ function visitBadlandsQuay(port,r,basis,t=worldClock){
   const at=mountToWorld([side*33,-8,-146-i*12],port.pos,basis,1);
   r.glow(at,'#ff4633',1.3+.55*Math.max(0,Math.cos(t*2+i*.7)));
  }
- const slew=V.basis(.37*Math.sin(.16*t)).map(axis=>worldWeaponAxis(axis,basis));
+ // Swing to the clear side of the shutter. The falls stay forward of its jambs.
+ const slew=V.basis(.22*Math.cos(.16*t)-.22).map(axis=>worldWeaponAxis(axis,basis));
  r.mesh('badlands-crane',Landmarks.badlandsHoist,mountToWorld([52,64,-185],port.pos,basis,1),1,slew,17);
 }
 

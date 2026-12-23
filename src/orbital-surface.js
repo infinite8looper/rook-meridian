@@ -390,7 +390,9 @@ function drawCanvasGlobe(renderer,o){
  }
  ctx.clip();
  const haze=renderer.orbitalFogSky;
- if(haze&&(distance-radius)*renderer.fog.density*.65>Math.log(510)){
+ // A sightline may pass through a clear pocket on the way to the
+ // planet. Even the longest such chord cannot exceed its diameter.
+ if(haze&&(distance-radius-2*(renderer.fog.voidRadius||0))*renderer.fog.density*.65>Math.log(510)){
   // Even the closest point transmits less than half a colour level. Paint
   // the sky once to hide farther bodies without leaving a solid-colour rim.
   ctx.fillStyle=haze;ctx.fillRect(0,0,w,h);
@@ -430,7 +432,7 @@ function drawCanvasGlobe(renderer,o){
   paintOrbitalCloud(renderer,o,bounds);
  }else if(renderer.fog?.density){
   let pathLength=Math.max(0,distance-radius);
-  if(renderer.fog.sheet)pathLength=Math.min(pathLength,dustColumn(renderer.fog,V.mul(delta,1/distance)));
+  if(distance>0)pathLength=orbitalCloudPath(renderer.fog,V.mul(delta,1/distance),pathLength);
   const column=Math.min(.65*pathLength,renderer.fog.orbitalColumn??Infinity);
   ctx.fillStyle=haze||renderer.fog.color;ctx.globalAlpha=1-Math.exp(-renderer.fog.density*column);
   ctx.fillRect(0,0,w,h);

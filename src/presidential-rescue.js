@@ -488,6 +488,7 @@ function wardGlass(key,closing){
 // The last radio line plays over the wide view. Cut to the speaker at
 // the bench, and only reveal the remembered room after Rook asks.
 const repairBerthShots={
+ intercom:'Strider calls the arrivals from the machine shop above the red approach lights.',
  roster:'Rook and Strider at the machine shop counter, three loose nameplates on the steel beside the ledger.',
  strider:'Captain Strider turns to Kade in the light of the machinist’s lamp.',
  kade:'Kade looks across at Strider, a smile just breaking through.',
@@ -498,7 +499,7 @@ const repairBerthShots={
  parcel:'Kade walks out to the repair bay. On the bench lies a cap with a white stitch under its peak.'
 };
 function repairBerthShot(key){
- const shot=({boots:'strider',chair:'kade',crew:'bunks',duty:'signatures',frequency:'strider',
+ const shot=({berth:'intercom',third:'intercom',selvedge:'intercom',clear:'intercom',boots:'strider',chair:'kade',crew:'bunks',duty:'signatures',frequency:'strider',
   choose:'roster',aunt:'bunks',wall:'letters',ticket:'roster',nurse:'linen',ready:'parcel'})[key]||'roster';
  return {art:'badlands-'+shot,alt:repairBerthShots[shot]};
 }
@@ -746,6 +747,7 @@ function placeBadlandsFolds(charted){
 function rescueSector(){
  if(p.system==='New York'&&chartedFrostline()){placeFrostlineGate();placeFrostlinePlatforms()}
  if(p.system==='New York'&&(p.vigilSurvey||!p.mission?.rescueRevision&&(p.hearthSurvey||p.slot==='free'&&p.hearthHorizon))){
+  Art.cache('art/badlands-slate.webp');
   const quay=laneRoutePort('Buffalo Base');Object.assign(quay,{badlandsQuay:true,r:266,scale:1,pos:slateSurveyPoint(...hearthPorts['Buffalo Base']),
    concourseNotice:'Machine shop receiving is at the lower berth under the red lamps. Keep the crane track clear while unloading.'});
  }
