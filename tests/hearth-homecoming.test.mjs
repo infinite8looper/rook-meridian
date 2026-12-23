@@ -22,6 +22,11 @@ for(const choice of ['keep','later']){
    assert.equal(run('ui.innerHTML'),screen,'restoring '+line);
    assert.equal(run('lastPortTab'),'evac');
    assert.equal(run('p.credits'),credits);
+   const card=['terms','keep','later'].includes(line);
+   assert.match(run('ui.className'),/story-illustration cedar-gallery juniper-reading/,line);
+   assert.equal(run("storyBackdrop==='hearth-private-number'"),card,line);
+   assert.ok(run("!!homecomingShots[storyBackdrop]"),line);
+   if(line==='terms')assert.ok(screen.includes('evac:keep')&&screen.includes('evac:later'));
    const brief=run('assignmentText()');
    if(line==='bulletin')assert.match(brief,/Meridian Wire/);
    if(line==='pardon')assert.match(brief,/Join Kade and Ward/);

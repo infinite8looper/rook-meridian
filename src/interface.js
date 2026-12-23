@@ -66,7 +66,6 @@ function setStoryBackdrop(art,{alt,unshaded,cut=false}={}){
  backdrop.style.backgroundImage=(unshaded?'':shade+',')+'url("'+Art.url('art/'+art+'.webp')+'")';
  const camera=document.createElement('div');camera.className='story-camera';camera.style.backgroundImage=backdrop.style.backgroundImage;backdrop.appendChild(camera);
  if(alt){camera.setAttribute('role','img');camera.setAttribute('aria-label',alt)}
- if(art==='hearth-private-number')camera.classList.add('booth-card');
  if(art==='folio-network')lightFolioNetwork(camera);
  if(art==='juniper-hatch'){
   camera.classList.add('evac-camera');

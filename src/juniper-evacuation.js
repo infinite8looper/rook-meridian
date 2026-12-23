@@ -410,6 +410,14 @@ function runwayScene(key){
  return {place:'Juniper Beacon · mountain runway',title,alt,art:'juniper-'+art,
   layout:'story-illustration cedar-gallery juniper-reading',unshaded:true};
 }
+const homecomingShots={
+ 'scene-manhattan':'Hearth’s towers rise beyond an open hangar.',
+ 'hearth-commendation':'President Ivers stands between Rook and Kade, each wearing a Solitary Star.',
+ 'hearth-afterwatch':'Rook, Kade and Ward share the counter beside a rain-streaked window.',
+ 'hearth-last-booth':'Rook sits across from Orrel in a booth overlooking the landing lights.',
+ 'hearth-private-number':'A brass contact card lies beside a glass on the table.',
+ 'hearth-border-envoy':'Kade introduces Rook to Petra Ilan at the bar.'
+};
 function showEvacuationRoom(){
  const room=evacuationRoom();if(!room)return;
  p.evacVisit=room;
@@ -420,6 +428,9 @@ function showEvacuationRoom(){
   if(news)Object.assign(scene,{title:'Two weeks later',place:'Hearth cityscape · Meridian Wire',art:key==='pardon'?'hearth-commendation':'scene-manhattan'});
   else if(booth)Object.assign(scene,{title:'The last booth',art:['terms','keep','later'].includes(key)?'hearth-private-number':'hearth-last-booth'});
   else if(['envoy','introduction','free'].includes(key))Object.assign(scene,{title:'The border delegation',art:'hearth-border-envoy'});
+  // Keep the medals and faces clear of the title, with room for both
+  // answers to Orrel even on the shortest landscape screens.
+  Object.assign(scene,{alt:homecomingShots[scene.art],unshaded:true,layout:'story-illustration cedar-gallery juniper-reading'});
   const choices=key==='terms'?button('Keep the number','evac:keep','act primary')+button('Leave it for tomorrow','evac:later','act'):button(key==='free'?'Step out onto the concourse':key==='pardon'?'Join Kade at the arrivals bar':'Continue','evac:next','act primary');
   showPortDialogue('evac',scene,sphereTalk[key],choices);return;
  }
