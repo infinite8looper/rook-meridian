@@ -997,7 +997,7 @@ function warmGlassStencils(im,fit,aft,current){
      }
      if(!shell)return;
      if(!current()||projectorMasks.has(im)){
-      for(const key of ['edge','core','sight','field','metal'])shell[key].close();
+      for(const key of ['edge','core','field','metal'])shell[key].close();
       return;
      }
      if(!windshieldMasks.has(im))windshieldMasks.set(im,data.glass);
@@ -1773,7 +1773,7 @@ function lightProjectorShell(ctx,layer,optics,boot,returning=false){
 let projectorLayer=null,projectorFringe=null,projectorField=null,projectorReturns=null,projectorPixelTile=null;
 let projectorSample=null,projectorCaptions=null;
 // Portrait switch trays sit above the painted sill. Include their actual
-// castings in the shell and sight stencils, leaving the slit between them
+// castings in the shell stencil, leaving the slit between them
 // clear. Use physical plate dimensions even when the HUD draws at half scale.
 let sillStencil=null;
 function projectorOccluder(plate,layout){
@@ -2083,19 +2083,6 @@ function drawCockpitProjector(w,h,frame,layout=false){
  fringe.drawImage(projectorLayer,-.65,-.4,width+1.3,height+.8);fringe.restore();
  clip(fringe,mask.edge);clip(g,mask.core);
  g.drawImage(projectorFringe,0,0);
- // Bridge only the parts occluded by solid cockpit art. Windshield ink
- // already carries this frame's raster, interference and pixel gaps.
- if(frame.sights?.length){
-  const sights=new Path2D();
-  for(const [x,y,r] of frame.sights)sights.rect(x-r,y-r,2*r,2*r);
-  fringe.save();fringe.scale(width/w,height/h);fringe.clip(sights);fringe.clearRect(0,0,w,h);
-  fringe.drawImage(canopyProjection.layer,0,0,w,h);
-  fringe.globalCompositeOperation='destination-in';
-  fringe.translate(w/2,h/2);fringe.rotate(frame.roll);
-  fringe.drawImage(mask.sight,frame.left,frame.top,frame.width,frame.height);
-  fringe.restore();
-  g.save();g.scale(width/w,height/h);g.clip(sights);g.drawImage(projectorFringe,0,0,w,h);g.restore();
- }
  // Run the grid at test brightness across the glass during warmup.
  // Once locked, leave only the faint steady windings over open space.
  const testLight=boot&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?
@@ -2131,6 +2118,9 @@ function drawCockpitProjector(w,h,frame,layout=false){
   for(let i=0;i<fighterRotors.length;i++)g.clearRect(...fighterRotorBox(i,layout,plate.width,plate.height));
   g.restore();
  }
+ // The pilot sees the same transparent ink over glass, mullions, the
+ // instrument bay and the rear plate. Mask only the supplemental returns.
+ if(frame.hudLayer)compositeFlightInk(g,frame.hudLayer,width,height);
 }
 const aftSeatLayouts={
  scout:{lamp:[.008,.456],size:.034,sill:.956},fighter:{lamp:[.10,.11],size:.08,sill:.92},

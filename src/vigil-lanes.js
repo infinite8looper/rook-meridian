@@ -31,22 +31,39 @@ function texasLaneApproach(ring,from){
  const exit=plottedLaneExit(ring)||coupledExit(ring,V.sub(ring.pos,from));
  return texasLaneBore(ring,V.sub(exit.pos,ring.pos));
 }
-// An approach from above or below the frame can meet its casing before the
-// bore. First clear the face plane, then move onto the axis of the right bore.
-function twinLaneDockPoint(ring){
- let route=flight.relayApproach;
- if(route?.ring!==ring.id){
-  const from=flight.pos,mouth=texasLaneApproach(ring,from),axis=V.basis(ring.yaw)[2],offset=V.sub(from,mouth);
-  const depth=V.dot(offset,axis),across=V.sub(offset,V.mul(axis,depth)),points=[];
-  if(V.len(across)>95){
-   const face=(depth<0?-1:1)*(220+pilotModelRadius());
-   if(Math.abs(depth)<Math.abs(face))points.push(V.add(from,V.mul(axis,face-depth)));
-   points.push(V.add(mouth,V.mul(axis,face)));
+// Both commands approach the selected socket from its inbound side.
+// The lane owns the last segment from the clearance fix to the bore.
+function twinLaneDockPoint(ring,f=flight){
+ let route=f.relayApproach;
+ if(route?.ring!==ring.id||!route.axis){
+  const from=f.pos,exit=plottedLaneExit(ring)||coupledExit(ring,V.sub(ring.pos,from));
+  if(!exit)return null;
+  const axis=V.unit(V.sub(exit.pos,ring.pos)),up=laneFrameUp(ring,axis),right=V.cross(up,axis);
+  const mouth=texasLaneBore(ring,axis),rel=V.sub(from,mouth),depth=V.dot(rel,axis);
+  const x=V.dot(rel,right),y=V.dot(rel,up),clearance=220+pilotModelRadius();
+  const point=V.sub(mouth,V.mul(axis,Math.min(110,fieldRange(ring)*.75))),points=[];
+  if(depth>90){
+   // A one-way endpoint, or a plotted interior exit, can put us behind
+   // the frame. Round the nearer side or crown of this socket instead
+   // of crossing it backwards and having to reverse inside the lane.
+   const side=x<0?-1:1,top=V.dot(V.sub(mouth,ring.pos),up)<0?-1:1;
+   const direction=Math.abs(x)>y*top?V.mul(right,side):V.mul(up,top);
+   const out=V.mul(direction,clearance+70);
+   const shoulder=V.add(mouth,out);
+   if(Math.max(Math.abs(x),y*top)<clearance+50)
+    points.push(V.add(shoulder,V.mul(axis,Math.min(depth,115))));
+   points.push(V.add(point,out));
+  }else if(Math.hypot(x,y)>95&&depth>-110){
+   // Abeam, leave the face plane before crossing the frame's outline.
+   points.push(V.sub(from,V.mul(axis,depth+clearance)));
   }
-  points.push(mouth);route=flight.relayApproach={ring:ring.id,points,at:0};
+  points.push(point,mouth);
+  route=f.relayApproach={ring:ring.id,axis,up,points,at:0};
  }
- if(route.at+1<route.points.length&&dist(flight.pos,route.points[route.at])<45)route.at++;
- return route.points[route.at];
+ if(route.at<route.points.length-2&&dist(f.pos,route.points[route.at])<30)route.at++;
+ route.bypass=route.at<route.points.length-2;
+ route.point=route.points[route.at];
+ return route.point;
 }
 // Flight dimensions are normalised to the 250 m scale used to draw each frame.
 function buildTexasRelay({mesh,box,tube}){

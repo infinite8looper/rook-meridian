@@ -28,7 +28,7 @@ function lockerGuns(hull,bank){
  for(const [key,count] of Object.entries(gunInventory())){
   const index=Number(key),g=U.guns[index];
   if(!g||g.turret||g.tier>hull.weaponClass)continue;
-  const draw=gunPowerPercent(g,hull);
+  const draw=pilotGunPowerPercent(g,hull);
   const output=g.damage*Math.min(g.rate,draw>0?share/draw:g.rate);
   const spare=Math.min(hull.mounts,count-gunCopies(bank,index));
   for(let i=0;i<spare;i++)picks.push({index,output});
@@ -178,7 +178,7 @@ function displayMetrics(type,o){let rows=measures(type,o),compare=type==='ship'?
 // socket priority and charge checks as firePrimary, without touching the pilot.
 function forwardGunTrial(bank,standby){
  const hull=ship(),recharge=pilotReactorRate()/60;
- const guns=armedForwardGuns(bank,standby).map(g=>({g,draw:gunPowerPercent(g,hull),ready:0}));
+ const guns=armedForwardGuns(bank,standby).map(g=>({g,draw:pilotGunPowerPercent(g,hull),ready:0}));
  let energy=100,damage=0,limited=false,time=0;
  for(let tick=0;tick<1200;tick++){
   time+=1/60;energy=Math.min(100,energy+recharge);
@@ -202,7 +202,7 @@ function forwardGunComparison(index){
  return '<details class="gun-trial"><summary>20 s firing test · '+num(current.damage)+' hull damage fitted'+
   (current.limited?' · Power limited':'')+'</summary>'+
   '<table><thead><tr><th>Forward guns</th><th>Damage</th><th>Range</th><th>Power</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-  '<p>Full charge, trigger held, all shots hit bare hull at 60 fps. Range is the shortest active gun’s reach. Refitting arms every gun. Turrets are excluded.</p>'+
+  '<p>Full charge, shields at full strength, trigger held, all shots hit bare hull at 60 fps. Range is the shortest active gun’s reach. Refitting arms every gun. Turrets are excluded.</p>'+
   '<p>Reactor restores '+pilotReactorRate().toFixed(1)+'% per second. When power runs low, earlier mounts get first draw.</p></details>';
 }
 function refitBank(index,slot=0){let bank=(p.mounts||[p.gun]).slice(),stocks=inventoryCounts(),g=U.guns[index];if(!g||g.turret||g.tier>ship().weaponClass||!stocks[index]||slot<0||slot>bank.length||slot>=ship().mounts)return false;

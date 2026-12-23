@@ -1280,7 +1280,7 @@ function consoleBearingReady(axis,desired,range,heldContact){
 function firePrimary(singleMount=null,settled=false,heldContact=null){if(flight.cruise||flight.charge>0||warp||transit)return;const timers=flight.gunTimers||(flight.gunTimers=[]),frame=fireFrame(),hull=ship();const firedSounds=new Set();
  const banks=[{items:p.mounts||[p.gun],turret:false},{items:p.turretMounts||[],turret:true}];
  for(const {items,turret} of banks){if(!turret&&flight.view==='turret')continue;for(let i=0;i<items.length;i++){const g=U.guns[items[i]],key=turret?'t'+i:i;if(!g||!!g.turret!==turret||g.tier>hull.weaponClass||i>=(turret?hull.turrets:hull.mounts)||(singleMount===null?!weaponEnabled(key):String(key)!==singleMount)||(timers[key]||0)>simTime)continue;
- const draw=gunPowerPercent(g,hull);if(flight.energy<draw)continue;
+ const draw=pilotGunPowerPercent(g,hull);if(flight.energy<draw)continue;
  const mountPose=playerMountPose(i,turret,g),origin=mountPose.muzzle;
  const solution=aimAt(frame,g,origin);if(settled&&solution.blind)continue;
  const delta=V.sub(solution.hit,origin),desired=V.unit(delta),axis=mountPose.axis;
@@ -1729,10 +1729,10 @@ function updateFlight(dt){
  const builtDock=(dock||f.autoMode==='use')&&surveyedBuiltGate(auto);
  const relayDock=(dock||f.autoMode==='use')&&twinLaneRelay(auto);
  const escortAim=(dock||stationary)&&greyhavenRelayAim(auto);
- const ringDock=!escortAim&&(stationary||dock||f.autoMode==='use')&&ringIntercept(auto,f);
+ const ringDock=!escortAim&&(stationary||dock||f.autoMode==='use')&&(relayDock?approachOpening(auto,f):ringIntercept(auto,f));
  if(ringDock)f.relayApproach=ringDock;
- else if(!relayDock)delete f.relayApproach;
- let intended=escortAim||ringDock?.point||(relayDock?twinLaneDockPoint(auto):builtDock?builtGateApproachPoint(auto,dt):f.autoMode==='trail'?borderTrailPoint(auto):navigationPoint(auto));
+ else delete f.relayApproach;
+ let intended=escortAim||ringDock?.point||(builtDock?builtGateApproachPoint(auto,dt):f.autoMode==='trail'?borderTrailPoint(auto):navigationPoint(auto));
  const originalGoal=intended,flagshipSlot=f.autoMode==='formation'&&auto.returnCruiser===1&&p.mission?.sunwardFlight?.squadron;
  const heronSlot=f.autoMode==='formation'&&auto.expeditionRole==='heron'&&(p.mission?.expeditionState?.heronEscort||p.mission?.expeditionState?.spireArrival);
  const liftSlot=f.autoMode==='formation'&&auto.evacTransport;
@@ -1777,15 +1777,21 @@ function updateFlight(dt){
  const trim=(following||f.autoMode==='formation')&&intended===assignedSeat&&!viewing&&!relaySlot&&!wickSlot&&dist(f.pos,intended)<110;
  if(!trim)delete f.wingOffset;
  const seatVelocity=trim?wingSeatVelocity(f,auto,intended,dt):auto.vel;
- const aim=(leadSlot||joining)&&!viewing?V.add(intended,seatVelocity):approach?.point||intended;
- const avoid=autopilotObstacle(auto,f,approach||flagshipSlot||heronSlot||auto.claimTrain||patrolSlot||leadSlot||joining?aim:originalGoal);
+ const d=dist(intended,f.pos);
+ let entry=ringDock;
+ if((stationary||dock)&&!gallery&&port&&d<5500&&hasFixedBerth(auto)){
+  const berth=berthFrame(auto,f);
+  if(dist(berth.exit,intended)<.1)entry={axis:V.mul(berth.axis,-1),up:berth.basis[1]};
+ }
+ const inbound=entry&&port&&dock&&!approach&&!awaitingBerth&&berthArrivalAim(f,entry,intended);
+ const aim=(leadSlot||joining)&&!viewing?V.add(intended,seatVelocity):approach?.point||inbound||intended;
+ const avoid=autopilotObstacle(auto,f,approach||inbound||flagshipSlot||heronSlot||auto.claimTrain||patrolSlot||leadSlot||joining?aim:originalGoal);
  // A queued pilot is already stopped. Keep the nose on the doors
  // instead of steering toward a detour around passing traffic.
  const arriving=stationary&&auto.prisonWard&&!avoid&&dist(intended,f.pos)<24;
  const holding=(awaitingBerth||arriving)&&(approach||(hasFixedBerth(auto)&&berthFrame(auto)));
  // Go To should hand the pilot a view through gate one, even on grids
  // where the launch bay is off to the side. Turn in place while braking.
- const d=dist(intended,f.pos);
  const outgoing=dock&&port&&!awaitingBerth&&finalBerthTraffic(auto,intended,d);
  const gridAim=stationary&&auto.trialGrid&&!avoid&&d<auto.r+74&&p.mission?.trial?.phase==='grid'&&p.mission.trial.gates[0].pos;
  // Sight the lower sill from the high freight holding point. Otherwise
@@ -1890,28 +1896,33 @@ function updateFlight(dt){
    desiredSpeed*=smoothStep(clamp((cosine-.28)/.55,0,1));
   }
   let galleryReady=!gallery&&!ringDock;
-  if(ringDock&&!ringDock.bypass&&!avoid&&d<105){
-   const [yaw,pitch]=pilotAimError(frame,ringDock.axis);
-   berthUp=ringDock.up;
-   yawInput=clamp(yaw*3,-1.8,1.8);pitchInput=clamp(pitch*3,-1.8,1.8);
-   desiredSpeed=clamp(V.dot(to,frame[2]),-.2*fullDrive,fullDrive);
-   strafe=clamp(V.dot(to,frame[0])/67,-1,1);
-   lift=clamp(V.dot(to,frame[1])/64,-1,1);
-   galleryReady=d<4&&f.speed<7&&ringAttitudeReady(frame,ringDock.axis,berthUp);
-  }
-  // Below the last hundred metres align with the actual mouth. Slew
-  // sideways under power instead of cutting across the threshold.
-  if((stationary||dock)&&!gallery&&!avoid&&!holding&&!outgoing&&d<110&&port&&hasFixedBerth(auto)){
-   const berth=berthFrame(auto,f);
-   if(dist(berth.exit,intended)<.1){
-    const inward=V.mul(berth.axis,-1),[yaw,pitch]=pilotAimError(frame,inward);
-    berthUp=berth.basis[1];
-    yawInput=clamp(yaw*3,-1.8,1.8);pitchInput=clamp(pitch*3,-1.8,1.8);
-    const error=V.sub(intended,f.pos);
-    desiredSpeed=clamp(V.dot(error,frame[2]),-.2*fullDrive,fullDrive);
-    strafe=clamp(V.dot(error,frame[0])/67,-1,1);
-    lift=clamp(V.dot(error,frame[1])/64,-1,1);
-    galleryReady=d<5&&f.speed<7&&V.dot(frame[2],inward)>.999&&V.dot(frame[1],berthUp)>.99;
+  // Bank while travelling, then turn onto the entry axis under lateral
+  // thrust. Preserve the separate holding, escorted and gallery courses.
+  if(!gallery&&!avoid&&!holding&&!outgoing&&d<5500){
+   if(builtDock){
+    const basis=V.basis(auto.yaw,auto.pitch,auto.roll);
+    const route=f.builtApproach,fix=route.points[route.at];
+    entry={axis:V.mul(basis[2],route.travelSign||1),up:basis[1],
+     bypass:fix[0]!==builtGateDockMount[0]||fix[1]!==builtGateDockMount[1]};
+   }
+   if(entry){
+    const {axis,up}=entry;
+    berthUp=inboundDeck(frame[2],axis,up);
+    if(!entry.bypass&&d<145){
+     const [yaw,pitch]=pilotAimError(frame,axis);
+     yawInput=clamp(yaw*3,-1.8,1.8);pitchInput=clamp(pitch*3,-1.8,1.8);
+     const error=V.sub(intended,f.pos);
+     const through=builtDock&&f.builtApproach.at<f.builtApproach.points.length-1;
+     const velocity=arrivalThrust(f,frame,axis,inbound?to:error,fullDrive,through);
+     desiredSpeed=clamp(V.dot(velocity,frame[2]),-.2*fullDrive,through?fullDrive*1.55:fullDrive);
+     strafe=clamp(V.dot(velocity,frame[0])/67,-1,1);
+     lift=clamp(V.dot(velocity,frame[1])/64,-1,1);
+     if(!builtDock){
+      const settled=d<4&&f.speed<7;
+      const moving=dock&&d<48&&inboundCapture(f,error,axis)&&inInteractionRange(auto,f.pos);
+      galleryReady=(settled||moving)&&ringAttitudeReady(f.direction,axis,up);
+     }
+    }
    }
   }
   if(gallery&&approach?.final&&!avoid&&!awaitingBerth){
@@ -2309,6 +2320,7 @@ function updateLocalWorld(dt,playerFrom){
  const sortie=p.mission?.expeditionState;
  if((sortie?.ridgeFlight||sortie?.gateSortie&&sortie.phase!=='start')&&mode==='flight'&&f===flight)separateRidgeTraffic(traffic,playerFrom,dt);
  if(sortie?.outerFlight&&mode==='flight'&&f===flight)separateOuterTraffic(traffic,playerFrom,dt);
+ if(sortie?.innerFlight&&sortie.phase!=='portalFilm'&&mode==='flight'&&f===flight)separateInnerTraffic(traffic,playerFrom,dt);
  ageNpcCruiseDisruptions(dt);
  if(step()?.kind==='hunt'&&p.system===p.mission.system)updateHunt(dt);
  if(recoveringAshby()&&!prisonerTow){updatePodRecovery(dt);if(mode!=='flight')return}

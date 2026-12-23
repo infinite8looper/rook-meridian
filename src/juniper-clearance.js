@@ -39,7 +39,7 @@ function ridgeSlip(key){
   '<header>Juniper Beacon <b>'+esc(pass.number)+'</b></header>'+
   '<section><small>Recovery · tractor cradle</small><strong>'+juniperPlate(source)+'</strong>'+
   (source?ridgeTrace(source,fitting&&engine):'')+'<small>Ridge flight · E. Rook</small><strong>'+juniperPlate(engine)+'</strong>'+
-  ridgeTrace(engine,fitting&&source)+'<em role="status">'+(fitting&&source?'Match the recovery signal':status)+'</em></section>'+
+  ridgeTrace(engine,fitting&&source)+'<em role="status">'+(fitting&&source?(engine.id===source.id?'Live engine matches':'Cradle copy available'):status)+'</em></section>'+
   '<footer><div>'+(pass.partial?'On file':'Yard charges')+' · '+num(total)+' cr<br>'+
   (pass.signed?'E. Rook · signed':'Hull '+Math.floor(100*p.hull/maxHull())+'% · '+(p.bats||0)+' batteries')+'</div>'+
   (sealed||pass.cleared?'<b>Ivers · Cleared<br>'+esc(pass.number)+'</b>':'')+'</footer></article>';

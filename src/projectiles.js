@@ -121,7 +121,9 @@ function applyProjectileImpact(b,hit,pilotFrom=null,stepFraction=1){
 // Scale only incoming fire at impact. A round can also hit a wingmate,
 // and pilotDamageGain() is shared by collisions and environmental hazards.
 function pilotIncomingFireScale(shot){
- return prefs.difficulty==='Pilot'&&shot.who==='enemy'&&!shot.mineBlast ? .75 : 1;
+ if(shot.who!=='enemy'||shot.mineBlast)return 1;
+ // With pilotDamageGain this lands 27% / 39% / 135% on Cadet / Pilot / Ace.
+ return prefs.difficulty==='Cadet'?.6:prefs.difficulty==='Pilot'?.5:1;
 }
 function resolveProjectileContact(b,hit){
  if(hit.player){

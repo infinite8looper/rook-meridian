@@ -20,7 +20,7 @@ self.onmessage=async({data:{url,deck,aft,points}})=>{
   const shell={width,height,coverage,displays};
   const transfer=[glass.buffer,coverage.buffer];
   if(displays)transfer.push(displays.buffer);
-  for(const key of ['edge','core','sight','field','metal']){
+  for(const key of ['edge','core','field','metal']){
    shell[key]=mask[key].transferToImageBitmap();
    transfer.push(shell[key]);
   }

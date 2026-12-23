@@ -60,6 +60,11 @@ function buildInnerSphere(s){
  if(r.opened!=null){
   const collapse=r.calls.indexOf('innerSecond');
   r.calls=r.calls.filter((key,i)=>i<collapse||!['innerStreets','innerGlass'].includes(key));
+ }else if(r.marked){
+  // Previous perimeter saves could also leave the first sight of the
+  // city queued behind the attack order. Finish an exchange in progress.
+  const sight=r.calls.indexOf('innerStreets');
+  if(sight>0&&sight>r.calls.indexOf('innerBusy'))r.calls=r.calls.filter(key=>key!=='innerStreets'&&key!=='innerGlass');
  }
  if(!r.solarHull){
   // Older flight records saved current hull without a maximum. Keep the
@@ -147,6 +152,37 @@ function innerVictim(e,s){
  }
  if(e.innerRaid!=null)return sphereFighterTarget(e,r);
  return nearest(expeditionHostiles().filter(q=>q.innerRaid!=null&&dist(q.pos,e.pos)<1800),e.pos);
+}
+// The city wings converge on the same intercept and cross again when
+// recalled. Use actual travel, including ships that held still this step.
+function separateInnerTraffic(traffic,playerFrom,dt){
+ if(!(dt>0))return;
+ const wings=traffic.filter(([e])=>e.expeditionRole&&isFlightVessel(e));
+ for(const [e,start] of wings)e.vel=V.mul(V.sub(e.pos,start),1/dt);
+ separateRidgeTraffic(wings,playerFrom,dt);
+ const solids=world.filter(q=>q.spherePart&&!q.dead);
+ for(const [e,start] of wings){
+  const delta=V.sub(e.pos,start),length=V.len(delta),radius=vesselReach(e);
+  if(length<1e-6)continue;
+  // A lateral break must also clear the gun platforms and the field.
+  // The field is a continuous hemisphere between the visible meridians.
+  const near=solids.filter(q=>dist(start,q.pos)<=q.r+radius+length);
+  if(!near.length||cityPatrolClear(start,e.pos,near,radius,false,true))continue;
+  let first;
+  for(const q of near){
+   const hit=q.spherePart==='cityField'?
+    sphereContact({...q,r:q.r+radius},start,V.mul(delta,1/length),length):
+    visitSphereHardware(q,(mesh,pos,basis,scale)=>sweepHullSphere(mesh,pos,V.sub(pos,delta),basis,scale,start,radius));
+   if(hit&&(!first||hit.distance<first.distance))first=hit;
+  }
+  e.pos=start.slice();
+  if(first){
+   const t=clamp((first.distance-.1)/length,0,1);
+   const end=V.add(start,V.sub(delta,V.mul(first.normal,(1-t)*V.dot(delta,first.normal))));
+   if(cityPatrolClear(start,end,near,radius,false,true))e.pos=end;
+  }
+  e.vel=V.mul(V.sub(e.pos,start),1/dt);
+ }
 }
 function moveInnerActor(e,s,dt){
  const r=s.innerFlight;
@@ -248,10 +284,16 @@ function updateInnerSphere(s,dt){
   if(r.bearing&&r.opened==null)notify('City perimeter · Keep moving and change height.');
   save();
  }
- if(destroyed<2&&r.opened==null&&range<8000&&!r.city){r.city=true;queueFlightOrders(r,'innerStreets','innerGlass');save()}
+ // The rising holding arc can stay just outside 8 km through the entire
+ // briefing. Establish the city and its shield before assigning targets.
+ const briefingDue=r.near!=null&&r.clock-r.near>=60;
+ if(!r.city&&!r.marked&&destroyed<2&&r.opened==null&&
+    (range<8000||range<cityPerimeter&&(cityHoldingCourse(getE(flight.auto))||briefingDue))){
+  r.city=true;queueFlightOrders(r,'innerStreets','innerGlass');save();
+ }
  // Recover a hit saved between its damage event and the next flight update.
  if(!r.first&&destroyed>(r.lossesAtBriefing||0))recordInnerSupplyLoss(s);
- if(r.opened==null&&r.near!=null&&!(r.briefingCancelled??r.first)&&!r.marked&&r.clock-r.near>=60){
+ if(r.opened==null&&briefingDue&&!(r.briefingCancelled??r.first)&&!r.marked){
   r.marked=true;queueFlightOrders(r,'innerBusy','innerFive','innerCover');save()
  }
  if(r.opened==null&&destroyed>=2){

@@ -1461,6 +1461,12 @@ function exposeWindshield(w,h,frame,progress,output=pen){
  const fault=projectorInterference();
  if(fault&&frame)disturbProjectorInk(ink,layer,w,h,cockpitOptics(w,h,frame),layer.width/w,fault);
  ink.save();ink.globalCompositeOperation='destination-in';ink.fillStyle=mask;ink.fillRect(0,0,w,h);ink.restore();
+ // Register the entire exposed frame for the final, eye-side composite.
+ // This record belongs to one seat frame, never a previous scan or camera.
+ if(frame&&output===pen&&projectorOnline()){frame.hudLayer=layer;return}
+ compositeFlightInk(output,layer,w,h);
+}
+function compositeFlightInk(output,layer,w,h){
  // The second, slightly displaced image is a reflection in the outer ply.
  // The primary reticle stays registered to the weapon solution.
  output.save();output.globalAlpha=.19;output.drawImage(layer,1.7,1.15,w,h);
@@ -1550,8 +1556,10 @@ function overlayFlight(){
    drawFlightSymbology(layout.w,layout.h,layout.frame,true,labelProgress);
    pen.restore();
   }else drawFlightSymbology(w,h,frame,canopy,labelProgress);
- }else if(frame&&backupSightPower()>0)drawBackupSight(w,h,frame);
- paintPilot(w,h,frame);drawFlightFlash(w,h);
+ }
+ paintPilot(w,h,frame);
+ if(!labelProgress&&frame&&backupSightPower()>0)drawBackupSight(w,h,frame);
+ drawFlightFlash(w,h);
 }
 // The emergency sight has a local gyro and can still read the selected
 // bearing. No 3D returns or contact list until backup has synchronised.
@@ -1910,7 +1918,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  if(canopy&&labelProgress>=1)projectTractorLinks(g,{height:h,contact:q=>q.z>.2?[q.x*w,q.y*h]:null});
  if(!aft&&labelProgress>=1)drawChalkFinder(w,h,g,visible,occupiedLabels);
  if(!aft&&searchActive())drawSearchReceiver(w,h,g,visible,occupiedLabels);
- const lead=!aft&&!flight.cruise&&!flight.charge&&!transit&&drawLead(w,h,g);
+ if(!aft&&!flight.cruise&&!flight.charge&&!transit)drawLead(w,h,g);
  if(!aft)drawSteeringCue(g,w,h);
  const label=(s,x,y,col,size=11,align='center')=>{
   g.save();g.translate(x,y);
@@ -1939,14 +1947,9 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  // The glass and the shell share one name per contact, even when the hull
  // straddles a pillar. The shell still completes the hidden wireframe.
  const printed=frame?(frame.glassLabels=new Set()):null;
- // Hand just the sight strokes to the inner projector, in the same optical
- // coordinates as the glass. Keep the rest of the tape off the instruments.
- if(frame)frame.sights=[];
- if(visible&&lead&&!visible(lead.x,lead.y,13,13))frame.sights.push([lead.x,lead.y,13]);
  const aim=aft?null:aimAt(renderer,gun(),flight.pos);
  if(aim){
   occupiedLabels.push({x:aim.x*w,y:aim.y*h+4,half:18,clearance:25});
-  if(visible&&!visible(aim.x*w,aim.y*h,19,19))frame.sights.push([aim.x*w,aim.y*h,19]);
  }
  const lock=target(),mission=obj()||pumpGuidance()?.target,guide=missedFrameGuide()||localCourseGuides()[0];
  if(!aft)drawFrostlinePassage(g,w,h,visible,occupiedLabels,label);
@@ -2115,7 +2118,6 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   const {rx,ry,bottom,combined}=ring?(routeFit||routeLockFit(w,h,x,y,visible)):{rx:8,ry:8,bottom:y+20};
   if(ring){
    drawRouteLock(g,x,y,rx,ry,color);routeSight={x,y,rx,ry};
-   if(visible&&!visible(x,y,rx+4,ry+4))frame.sights.push([x,y,rx+5]);
   }else{
    g.save();g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();
    if(primary){g.strokeStyle='#03121be6';g.lineWidth=4;g.stroke()}
@@ -2150,7 +2152,6 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    const reserved=occupiedLabels.length;
    if(tow)drawTractorLock(g,x,y,r,e.tractor.haul);
    else surveyScanDial(g,x,y,r,sample);
-   if(visible&&!visible(x,y,r+9,r+9))frame.sights.push([x,y,r+9]);
    // The sill can run right under the reticle. Prefer the free space
    // beside the lens to lettering over a cockpit screen.
    const title=flightCaptionSlot(visible,occupiedLabels,x,y-r-12,name.length*size*.32+3,-1);
@@ -2178,10 +2179,6 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   if(primary||important){
   if(group){
    designatedLabels.push({id:e.id,name:DisplayNames.text(e.name),x,y:y-rad-7,color,d,formation:group});continue;
-  }
-  if(primary&&visible&&!visible(x,y,rx+3,rad+3)){
-   const half=lockStroke(Math.min(rx,rad))/2;
-   for(const dx of [-1,1])for(const dy of [-1,1])frame.sights.push([x+dx*(rx-half),y+dy*(rad-half),half+3]);
   }
   const large=primary&&canopy&&w>=960;
   const nameHalf=DisplayNames.text(pilotSightName(e)).length*(large?4.3:3.7)+3;

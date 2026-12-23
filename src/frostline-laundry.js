@@ -143,7 +143,8 @@ function laundryAside(person){
  if(stage==='thanks'||stage==='seal')body=button('Look at the shirt','laundry:find','act primary');
  if(stage==='find'||stage==='retry'){
   const choices=[0,1,4].map(i=>button('Bed '+(i+1)+' · '+wardTransfers[i][0],'laundry:bed'+i,'smallBtn')).join('');
-  body='<p>Three people signed for the laundry launch. Match the shirt to the person who wore it. Check what each one told the nurse.</p>'+
+  body='<p>Hettie can check the laundry manifest against the nurse’s records.</p>'+
+   button('Ask Hettie to identify the owner','laundry:check','act primary')+
    '<details class="laundry-statements"><summary>Compare the three statements</summary>'+[0,1,4].map(i=>
     '<p><b>Bed '+(i+1)+'</b> · “'+esc(wardTransfers[i][2])+'”</p><p>'+esc(wardTransfers[i][3])+'</p>'+
     (prefs.voice?button('Play bed '+(i+1),'laundry:play'+i,'smallBtn'):'')).join('')+'</details>'+
@@ -197,6 +198,7 @@ function laundryAction(key){
  }
  let next;
  if(key==='find'&&['thanks','seal'].includes(stage))next='find';
+ else if(['find','retry'].includes(stage)&&key==='check')next='owner';
  else if(['find','retry'].includes(stage)&&['bed0','bed1','bed4'].includes(key))next=key==='bed1'?'owner':'retry';
  else if(stage==='owner'&&key==='carry')next=key;
  else if(stage==='owner'&&key==='tender'&&p.credits>=laundryFare){

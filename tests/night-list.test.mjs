@@ -114,3 +114,12 @@ test('the lamp and tow stay with their own boats through the crossing, log and f
  r("p.downriverBoats={escaped:[1,2],lost:[0]}");
  assert.doesNotMatch(r("nightListLog()+downriverBoatLog()"),/pilot with the lamp|reel that stuck|Two flashes|tractor went slack/);
 });
+
+test('Ward can send the list once without marking the recordings heard',()=>{
+ const r=desk();
+ r("openList();tap('hear0');tap('set00')");
+ assert.match(r('ui.innerHTML'),/nightList:verify/);
+ r("tap('verify');tap('verify')");
+ assert.ok(r("p.downriverDesk.sent&&p.downriverDesk.heard===1&&p.downriverDesk.seats.join()==='1,2,0'"));
+ assert.doesNotMatch(r('ui.innerHTML'),/nightList:verify/);
+});

@@ -62,23 +62,45 @@ function gateLaunchRouteClear(gate,from,exit,axis,sign){
  }
  return true;
 }
+// The swept radius covers a change of attitude during the turn. Steering
+// still checks traffic and the changing geometry throughout each leg.
+function abeamGateFixes(gate,travelSign,x,y,depth){
+ const radius=fittedPilotSweep(flight.pos,flight.pos,flight).radius+12;
+ const worldPoint=fix=>builtGatePoint(gate,builtGateFacePoint(fix,travelSign));
+ function blocked(from,fix){
+  const delta=V.sub(worldPoint(fix),from);
+  return transitPilotContact(gate,{mesh(mesh,pos,basis,scale){
+   return sweepHullSphere(mesh,pos,V.sub(pos,delta),basis,scale,from,radius);
+  }});
+ }
+ // Bisect the blocked-to-clear interval to within one steering margin.
+ function firstClear(low,high,obstructed){
+  while(high-low>16){
+   const mid=(high+low)/2;
+   if(obstructed(mid))low=mid;
+   else high=mid;
+  }
+  return high;
+ }
+ if(!blocked(flight.pos,builtGateDockPoint1))return [];
+ const outer=-builtGateDockPoint2[2];
+ if(!blocked(flight.pos,builtGateDockPoint2)){
+  // The tip of a projecting spar can obstruct just the end of the
+  // diagonal. Join the line as close to the inner fix as it permits.
+  const join=range=>[builtGateDockPoint1[0],builtGateDockPoint1[1],-range];
+  return [join(firstClear(-builtGateDockPoint1[2],outer,r=>blocked(flight.pos,join(r))))];
+ }
+ // Both diagonals hit the casing. Clear its face before turning in.
+ const bend=firstClear(-depth,outer,r=>blocked(worldPoint([x,y,-r]),builtGateDockPoint2));
+ return [[x,y,-Math.min(outer,bend+20)],builtGateDockPoint2];
+}
 function newBuiltGateApproach(gate){
  const b=V.basis(gate.yaw,gate.pitch,gate.roll),[x,y,z]=localWeaponAxis(V.sub(flight.pos,gate.pos),b);
  const travelSign=builtGateTravelSign(gate,flight.pos),depth=z*travelSign,path=[];
  const centered=Math.hypot(x-builtGateDockMount[0],y-builtGateDockMount[1])<60;
- if(centered&&depth>builtGateDockPoint2[2]){
-  if(depth<builtGateDockPoint1[2]-10)path.push(builtGateDockPoint1);
- }else{
-  if(depth>builtGateDockPoint2[2]){
-   // An abeam ship must clear the casing before turning onto Point02.
-   const side=x<builtGateDockPoint1[0]?-1:1;
-   const flank=builtGateDockPoint1[0]+side*400,spread=builtGateDockPoint1[1]+(Math.random()*2-1)*128;
-   const standOff=368+Math.max(64,pilotModelRadius()+45);
-   if(depth>-standOff&&Math.abs(x)<330&&Math.abs(y)<330)path.push([x,y,-standOff]);
-   path.push([flank,spread,builtGateDockPoint1[2]-136]);
-  }
-  path.push(builtGateDockPoint2,builtGateDockPoint1);
- }
+ if(depth<=builtGateDockPoint2[2])path.push(builtGateDockPoint2);
+ else if(!centered)path.push(...abeamGateFixes(gate,travelSign,x,y,depth));
+ if(!centered||depth<builtGateDockPoint1[2]-10)path.push(builtGateDockPoint1);
  path.push(builtGateDockMount);
  return {gate:gate.builtGate.id,points:path.map(point=>builtGateFacePoint(point,travelSign)),at:0,travelSign};
 }

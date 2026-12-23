@@ -63,12 +63,6 @@ function buildProjectorMask(im,deck,aft,make){
  }
  g.putImageData(plate,0,0);
  if(!aft)g.fill();
- // Sights must meet the glass exactly. The wireframe's inset gasket would
- // otherwise cut off a bracket lying just below the lip of the window.
- mask.sight=make();mask.sight.width=mask.width;mask.sight.height=mask.height;
- const sight=mask.sight.getContext('2d');
- sight.drawImage(im,0,0,700,394);
- if(!aft){traceDisplays(sight);sight.fill()}
  mask.field=make();mask.field.width=mask.width;mask.field.height=mask.height;
  const field=mask.field.getContext('2d');
  // Reduce gain along the line of sight and let the outer glass carry a

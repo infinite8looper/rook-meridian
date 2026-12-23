@@ -2,13 +2,47 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
-test('after the split both officers guard the port quarter through contact, a turn and reloading',()=>{
+function enterCity(){
  const {run}=game({startFree:false});
- run(`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,folioMounted:true,mission:{
+ run(`Math.random=seeded('city');p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,folioMounted:true,mission:{
   source:'story',index:12,step:7,n:0,system:'Omicron Major',evacRevision:1,sphereRevision:1,insideWall:true,sphereWing:{}}});
   spawnLocal();enterFlight();updateSphereFlight(2);
-  const state=()=>expeditionState(),k=()=>expeditionShip('kade'),w=()=>expeditionShip('ward');
-  state().innerFlight.raids=[{id:0,at:V.add(flight.pos,[0,0,1300]),count:1}];buildInnerSphere(state());
+  const state=()=>expeditionState(),k=()=>expeditionShip('kade'),w=()=>expeditionShip('ward');`);
+ return run;
+}
+
+test('Orrel and von Kessel can exchange height on the city approach without passing through each other',()=>{
+ const run=enterCity();
+ run(`const a=expeditionShip('orrel'),b=expeditionShip('otto'),r=state().innerFlight;
+  r.depart=true;r.heard.push('innerFleet');
+  const goal=V.add(innerCity,V.mul(V.unit(V.sub(innerInlet,innerCity)),4900));
+  a.pos=V.add(goal,b.innerSlot);b.pos=V.add(goal,a.innerSlot);
+  let closest=Infinity,hits=0;
+  for(let i=0;i<42;i++){
+   const startA=a.pos.slice(),startB=b.pos.slice();updateFlight(.05);
+   closest=Math.min(closest,dist(a.pos,b.pos));
+   if(movingVesselHit(b,startA,a.pos,V.sub(b.pos,startB),a))hits++;
+  }`);
+ assert.ok(run('!hits&&closest>27'));
+ assert.ok(run('dist(a.pos,V.add(goal,a.innerSlot))<1&&dist(b.pos,V.add(goal,b.innerSlot))<1'));
+});
+
+test('city escort corrections keep the wing off the field and the actual crystal mesh',()=>{
+ const run=enterCity();
+ run(`const sweep=(body,from,to)=>{
+   const ship=k();ship.pos=to.slice();
+   const clear=()=>cityPatrolClear(from,ship.pos,[body],vesselReach(ship),false,true);
+   const blocked=!clear();separateInnerTraffic([[ship,from]],null,.05);
+   return blocked&&clear()&&dist(ship.pos,from)>1;
+  };
+  const field=world.find(q=>q.spherePart==='cityField'),crystal=expeditionShip('crystal0');`);
+ assert.ok(run('sweep(field,V.add(innerCity,[0,4700,0]),V.add(innerCity,[55,4610,0]))'));
+ assert.ok(run('sweep(crystal,V.add(crystal.pos,[0,510,0]),V.add(crystal.pos,[0,-510,0]))'));
+});
+
+test('after the split both officers guard the port quarter through contact, a turn and reloading',()=>{
+ const run=enterCity();
+ run(`state().innerFlight.raids=[{id:0,at:V.add(flight.pos,[0,0,1300]),count:1}];buildInnerSphere(state());
   const raider=()=>expeditionShip('innerRaid0-0');
   flight.vel=[0,0,0];flight.direction=V.basis();
   const follow=()=>{for(const ship of [k(),w()])if(ship){advanceNpcWeapons(ship,.05);moveInnerActor(ship,state(),.05)}};

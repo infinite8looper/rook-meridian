@@ -903,3 +903,14 @@ test('the first dark ignition frame hides old projector ink without allocating n
   drawCockpitProjector(800,500,{});`);
  assert.ok(run('projectorLayer.hidden&&!projectorSample&&!projectorField&&!projectorFringe'));
 });
+
+test('the whole active sight frame is deferred until the projector is in front of the hull',()=>{
+ const r=game();
+ r(`p.projectorIntegrity=1;flight.view='cockpit';simTime=100;
+  const glassLayer={width:800,height:500},inkFrame={aft:false};
+  const copies=[];canopyProjection={layer:glassLayer,ink:{save(){},restore(){},fillRect(){}},mask:null};
+  pen.drawImage=()=>{throw Error('HUD behind the seat')};
+  exposeWindshield(800,500,inkFrame,1);
+  compositeFlightInk({save(){},restore(){},drawImage(...args){copies.push(args)}},inkFrame.hudLayer,800,500);`);
+ assert.ok(r("copies.length===2&&copies.every(row=>row[0]===glassLayer)&&copies[1].slice(1).join()==='0,0,800,500'"));
+});

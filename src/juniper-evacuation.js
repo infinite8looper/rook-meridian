@@ -172,7 +172,7 @@ function ferryWatchNotes(){
 function hearthReunionLog(){
  if(p.slot!=='classic'||(!p.pardonGranted&&p.chapter<13))return '';
  const lines=[
-  'Ward put his Solitary Star on the table next to mine. Kade kept hers pinned to her coat. Ivers signed all three pardons. Ward asked the barman for an envelope before he put his back in his pocket.',
+  'I put my Solitary Star on the table. Kade kept hers pinned to her coat. Ivers signed both pardons. Ward asked the barman for an envelope. He slid it across to me when he saw me trying to fold mine.',
   'Hasumi went home to help open the ports again. Tobin is out of the service. I can send his next letter straight to the shop. There’s still no word from von Kessel. I’ve seen him get out of worse places.',
   'The last Choir ships went through the gate. Orrel left people on watch there.'
  ];
@@ -230,7 +230,7 @@ function schoolPhone(key){
   '<'+relay+' class="school-relay">'+lights+'<span role="status">'+(line?'Connected':taps===3?'Answer · 3 taps':taps?taps+' sent':calling?'Tap here':'Line clear')+'</span></'+(canTap?'button':'div')+'>'+
   '<div class="school-lines">'+lamp('bunk','Bunk 06')+lamp('class','Class 2')+'</div></aside>';
  const action=(label,id,primary=false)=>button(label,'evac:'+id,primary?'act primary':'act');
- const buttons=canTap?action('Knock once','knock',true)+action('Ask Kade','next'):
+ const buttons=canTap?action('Let Kade signal the school','next',true)+action('Knock once','knock'):
   choosing?action('Mina’s handset','next',true)+action('Class speaker','class'):
   action(calling?'Take the call':key==='schoolBunk'||key==='schoolClass'?'Join the briefing':'Continue','next',true);
  return {plate,buttons};
@@ -272,10 +272,10 @@ function folioReader(tape){
  const pins=folioMarks.map(([id,x,y,shape,note])=>
   `<span style="left:${x/8}%;top:${y/4.5}%">${button('','evac:'+id,'folio-pin '+id,tape?note:shape)}</span>`).join('');
  const mode=tape?'tape':'print',still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- const hint=!tape?'Touch the square corner on the glass.':still?'Touch the light with the double rim.':'Touch the light that answers the first pulse.';
+ const hint=!tape?'Senet found the square from the print.':still?'Senet marked the double rim.':'Senet tracked the answering light.';
  return `<div class="folio-scope ${mode}" style="--interval:${folioInterval}s"><div>${pins}</div></div>
   <span class="folio-hint" role="status">${hint}</span>`+
-  (tape?button('Replay the notes','evac:listen','act'):'')+button('Ask Senet to guide me','evac:next','act');
+  button('Take Senet’s bearing','evac:next','act primary')+(tape?button('Replay the notes','evac:listen','act'):'');
 }
 // Slate's count is the watch BEFORE Quill lands. Don't add the lighter
 // to his four, or turn an empty place into a confirmed casualty.
@@ -309,19 +309,19 @@ function evacuationBrief(room){
  const place=evacuationRooms[room];
  if(p.evacVisit!==room)return place.place.split(' · ')[0]+' → Concourse → '+evacuationButton(room)+'.';
  const key=evacuationLine(room);
- if(key==='benchTape')return 'Listen to the two notes. Mark the answering light on the Folio or ask Senet.';
- if(key==='benchPhoto')return 'Match the four corners of the field print to a light on the Folio or ask Senet.';
+ if(key==='benchTape')return 'Take Senet’s bearing from the two notes on the tape.';
+ if(key==='benchPhoto')return 'Take Senet’s bearing from the field print.';
  if(key==='walk')return 'Take the bearing to the stores counter.';
  if(['counter','secondLook','glass','wing'].includes(key))return 'Review the flight requisition at the stores counter with Orrel.';
  if(key==='sign')return 'Check the engine and seal on the requisition before taking it to the runway.';
  if(['padWind','pump','alarm','leave','key','launch'].includes(key))return 'Stay on the runway for Kade’s launch orders.';
  if(key==='hull')return 'Accept the flight or visit the dealer before signing.';
  if(key==='docket')return 'Take your clearance to the runway.';
- if(key==='confirm')return p.ridgePass?.cleared?'Match the engine on the pass to the ship or load the cradle copy.':'Secure the core.';
+ if(key==='confirm')return p.ridgePass?.cleared?'Let Senet fit the core for this ship.':'Secure the core.';
  if(key==='schoolPage'||key==='schoolTrace'){
   const taps=p.schoolCall?.taps||0;
   if(taps===3)return 'Three taps sent. Take the call to connect the school line.';
-  return taps?'Send '+(3-taps)+' more '+(taps===2?'tap.':'taps.'):'Answer the school line with three taps.';
+  return taps?'Send '+(3-taps)+' more '+(taps===2?'tap.':'taps.'):'Let Kade signal the school or send three taps yourself.';
  }
  if(key==='schoolLine')return 'Choose where to connect the school line.';
  if(key==='schoolDesk'||key==='schoolPocket'||key==='schoolStairs')return 'Stay with Ward and Kade to reach Mina’s transport.';
@@ -411,7 +411,7 @@ function showEvacuationRoom(){
  const offset=startEvacSpeech(room,key);
  const labels={launch:'Return to the flight line',map:'Read the bearing',walk:'Go to the stores counter',docket:'Take the clearance to the runway'};
  const fitting=room==='pad'&&key==='confirm'&&p.ridgePass?.cleared;
- const actions=fitting?button('Live engine','evac:engine','act','Link the live engine')+button('Cradle copy','evac:cradle','act','Load the cradle copy')+button('Ask Senet','evac:secure','act','Ask Senet to fit the core'):
+ const actions=fitting?button('Let Senet fit the core','evac:secure','act primary')+button('Live engine','evac:engine','act','Link the live engine')+button('Cradle copy','evac:cradle','act','Load the cradle copy'):
  key==='hull'?button('Fly the '+ship().name,'evac:sign','act primary')+button('Visit the dealer','evac:later','act'):
  ['benchPhoto','benchTape'].includes(key)?folioReader(key==='benchTape'):
  button(labels[key]||(key==='confirm'?'Secure the core':key===keys.at(-1)?'Return to the flight line':'Continue'),'evac:'+(key==='confirm'?'secure':'next'),'act primary');
@@ -787,6 +787,14 @@ function evacuationHelmControl(){
   }
  }
  return {label,action:'evachelm:'+key+'/'+s.leg+'/'+s.phase+'/'+e.id};
+}
+function evacuationLaunchOrder(){
+ const leg=step()?.expedition;
+ if(leg==='choirIngress'&&p.port===ferryName)
+  return ['Clear the home gate','Join Orrel within 320 m. Follow him to the gate and attack the battleship he marks.'];
+ if(p.port!=='Toledo')return;
+ if(leg==='juniperDefense')return ['Defend Juniper Beacon','Join Amber flight above the runway. Intercept the attackers before they reach the evacuation ships.'];
+ if(leg==='juniperLift')return ['Cover the scientists','Rendezvous with the lighter and protect it all the way to Night Ferry.'];
 }
 function evacuationOrders(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;

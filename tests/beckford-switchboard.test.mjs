@@ -32,3 +32,10 @@ test('a single recovered crew hears its own report and needs one connection',()=
  assert.match(run("phone('quiet')"),/Boat 01 linked.*1 \/ 1.*Call the mate/);
  assert.match(run("phone('advance');phone('advance');phone('advance')"),/Request sent · Hang up/);
 });
+
+test('Ada can finish a partial room list for only the rescued boats',()=>{
+ const r=callBoard([false,true,true]);
+ assert.match(r("phone('quiet')"),/beckford:assign/);
+ assert.match(r("phone('assign')"),/Room list sent to the tug/);
+ assert.ok(r("p.wardLaunch.sent&&p.wardLaunch.patched===6"));
+});

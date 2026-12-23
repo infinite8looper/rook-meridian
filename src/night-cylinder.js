@@ -40,7 +40,7 @@ function cylinderLog(){
  if(!c||!['setting','carry','listen'].includes(c.stage))return '';
  const visit=c.stage==='setting'?'Uli’s parts window at Cedar Anchor in Aster':'Edda’s counter at Sable Anchor in Lens Reach';
  return '<article class="card"><h3>The night cylinder</h3><p>Return to '+visit+'. '+
-  (c.stage==='setting'?'Set the six pins to the knocks you carried between the two stations.':c.stage==='carry'?'Play the cylinder for Edda.':'Help Edda choose where to keep the cylinder.')+'</p></article>';
+  (c.stage==='setting'?'Ask Uli to set the six pins for Edda.':c.stage==='carry'?'Play the cylinder for Edda.':'Help Edda choose where to keep the cylinder.')+'</p></article>';
 }
 function cylinderNotes(c){
  const call=knockCalls[knockState().call];
@@ -78,7 +78,8 @@ function cylinderBody(person,spoken=[]){
   if(!atBench)return '';
   const attempt=c.retry==='call'||c.retry==='reply'?say(c.retry):'';
   return heading+say(knockState().call)+say(winterOrder().use)+say('offer')+say('winding')+
-   '<p>Rebuild the exchange you carried between the siblings. Press a pin to change its height. Read each row from left to right.</p>'+
+   button('Let Uli finish the cylinder','cylinder:finish','act primary')+
+   '<p>Or set the pins yourself. Press a pin to change its height and read each row from left to right.</p>'+
    cylinderPanel(c,true)+attempt+ask('test','Let Uli hear it');
  }
  const inspect=ask('inspect','Inspect the mechanism');
@@ -165,7 +166,7 @@ function cylinderAction(key){
  if(!c&&bench&&key==='ask'){
   p.nightCylinder={stage:'setting',pins:'ssssss'};
   log('The night cylinder · Set the pins at Uli’s parts window in Cedar Anchor.');
-  const speech=[];cylinderBody(spindleRoom.byId.get('uli'),speech);update('pin0',...speech);return;
+  const speech=[];cylinderBody(spindleRoom.byId.get('uli'),speech);update('finish',...speech);return;
  }
  if(!c)return;
  if(bench&&c.stage==='setting'){
@@ -174,9 +175,9 @@ function cylinderAction(key){
    pins[i]=pins[i]==='s'?'l':'s';c.pins=pins.join('');delete c.retry;
    update(key);AudioDeck.cue('cylinder-pin',i<3?-.35:.35,{kind:pins[i]==='l'?'long':'short',reply:i>=3});return;
   }
-  if(key!=='test'||!panel)return;
+  if(!['test','finish'].includes(key)||!panel)return;
   AudioDeck.stopConversation();
-  windCylinder(panel,c.pins,'test',()=>{
+  const check=()=>{
    if(c!==cylinderState()||c.stage!=='setting')return;
    if(c.pins!==cylinderScore()){
     c.retry=c.pins.slice(0,3)===cylinderScore().slice(0,3)?'reply':'call';
@@ -186,7 +187,9 @@ function cylinderAction(key){
    recordObservation('artifact','night-cylinder','The night cylinder','Uli Sorn · Cedar Anchor',{},'Kepler');
    log('The night cylinder · Play the finished cylinder for Edda at Sable Anchor in Lens Reach.');
    update('inspect',cylinderLines.uli.ready);
-  });
+  };
+  if(key==='finish'){c.pins=cylinderScore();check()}
+  else windCylinder(panel,c.pins,'test',check);
  }else if(tank&&c.stage==='carry'&&key==='give'&&panel){
   AudioDeck.stopConversation();
   windCylinder(panel,c.pins,'give',()=>{

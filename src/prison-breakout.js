@@ -127,7 +127,11 @@ function prisonPursuitTarget(e){
 function steerPrisonBoat(e,dt){
  const slot=rescueGateOffset([(e.rescueBoat-1)*24,0,0]);
  if(slot[2]-e.pos[2]>165.1){
-  steerPatrol(e,V.add(slot,[0,0,-165]),165,dt);return false;
+  // Spend only the travel time to the alignment point. The boat keeps
+  // moving on the final leg even if both legs fit in the same tick.
+  const entry=V.add(slot,[0,0,-165]),time=dist(entry,e.pos)/165;
+  if(!steerPatrol(e,entry,165,dt)||dt<=time)return false;
+  dt-=time;
  }
  return steerPatrol(e,slot,165,dt);
 }

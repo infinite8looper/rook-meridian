@@ -22,7 +22,7 @@ test('contracts and story tiers take one Pilot reduction after gun conversion an
   p.shield=0;resolveProjectileContact(shot,{player:true});
   return [fieldLoss/shield,(1000-p.hull)/hull];
  }`);
- for(const [difficulty,gain] of [['Pilot',.78*.75],['Cadet',.45],['Ace',1.35]]){
+ for(const [difficulty,gain] of [['Pilot',.78*.5],['Cadet',.45*.6],['Ace',1.35]]){
   run(`prefs.difficulty='${difficulty}'`);
   for(const encounter of ["'job',0","'story',0","'story',6","'story',12"]){
    for(const ratio of run('volley('+encounter+')'))near(ratio,gain);
@@ -32,9 +32,9 @@ test('contracts and story tiers take one Pilot reduction after gun conversion an
 
 test('loading a damaged pilot preserves the shield charge and applies current difficulty only to new hits',()=>{
  const storage=new Map();
- // A 10-point hit on the previous Pilot setting took 6.24 shield units.
- const charge=game({storage}).run('p.shield-=6.24;save();p.shield');
- for(const [difficulty,loss] of [['Pilot',5.85],['Cadet',4.5],['Ace',13.5]]){
+ // A 10-point hit on the previous Pilot setting took 5.85 shield units.
+ const charge=game({storage}).run('p.shield-=5.85;save();p.shield');
+ for(const [difficulty,loss] of [['Pilot',3.9],['Cadet',2.7],['Ace',13.5]]){
   const copy=new Map(storage);
   copy.set('sirius.prefs.3',JSON.stringify({difficulty}));
   const {run}=game({storage:copy,startFree:false});
@@ -45,12 +45,12 @@ test('loading a damaged pilot preserves the shield charge and applies current di
 
 test('a shield break carries only the unabsorbed fraction and leaves hazards at their previous strength',()=>{
  const {run}=game();
- run(`p.shield=10*.78*.75;p.hull=100;
+ run(`p.shield=10*.78*.5;p.hull=100;
   const hit={player:true},shot={who:'enemy',damage:10,shieldDamage:20};
   resolveProjectileContact(shot,hit);
   const overflow=100-p.hull;
   function loss(f){p.hull=100;f();return 100-p.hull}`);
- near(run('overflow'),5*.78*.75);
+ near(run('overflow'),5*.78*.5);
  for(const impact of [
   'takeHit(10)', "takeHit(10,'pulse')",
   'resolveProjectileContact({...shot,mineBlast:true},hit)',
@@ -71,6 +71,6 @@ test('enemy EMP scales exposed hull, fitting wear and energy once, while own bla
    return [(100-p.hull)/pilotHullUnits(event.hull),gunWear(0,0)/wear,
     (100-flight.energy)*ShieldMarkets.reactor(ship())/100/event.energy];
   }`);
- for(const ratio of run("blast('enemy')"))near(ratio,.78*.75);
+ for(const ratio of run("blast('enemy')"))near(ratio,.78*.5);
  for(const ratio of run("blast('player')"))near(ratio,.78);
 });

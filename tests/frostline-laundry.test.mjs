@@ -73,3 +73,11 @@ test('the freight passage keeps the berth selected and releases the final approa
  assert.equal(r("p.mission={};aim(west.end,yard)"),null);
  assert.equal(r("p.mission=null;p.prisonSurvey=false;aim(west.end,yard)"),null);
 });
+
+test('Hettie can identify the owner without a guess and the pilot still decides who flies',()=>{
+ const r=setup();
+ r("readLetter();tap('find');tap('check')");
+ assert.equal(r('laundryStage()'),'owner');
+ assert.equal(r("tap('carry');laundryStage()"),'carry');
+ assert.equal(r('p.credits'),200);
+});

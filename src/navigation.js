@@ -74,8 +74,8 @@ function gateTravelAxis(gate,toward,fallback){
 // Hold the chosen face while skirting the frame, even across its plane.
 function ringIntercept(e,f,trafficExit=null){
  if(e.kind!=='lane'&&e.kind!=='gate'||e.constructionFrame||e.channelLamp||e.oreAid)return null;
- // These have dedicated Dock controllers. Go To must also select the
- // correct opening, but should leave the pilot outside awaiting clearance.
+ // Dock checks direct clearance before engaging an approach. Go To
+ // always selects the opening and leaves the pilot outside it.
  if(twinLaneRelay(e)||surveyedBuiltGate(e)){
   if(trafficExit||f.autoMode!=='goto')return null;
   return approachOpening(e,f);
@@ -125,30 +125,50 @@ function ringIntercept(e,f,trafficExit=null){
 function ringAttitudeReady(frame,axis,up){
  return V.dot(frame[2],axis)>.999&&V.dot(frame[1],up)>.998;
 }
+// Carry the deck normal back through the shortest turn from the entry
+// heading to our present nose. Banking on the inbound leg leaves only
+// the turn onto the centreline at the mouth, even on a steep approach.
+function inboundDeck(nose,axis,up){
+ const k=1+V.dot(nose,axis);
+ return k<.01?up:V.sub(up,V.mul(V.add(nose,axis),V.dot(nose,up)/k));
+}
+// When arriving abeam, touch the centreline at the near edge of the
+// docking envelope. Slide the aim down the line as the pilot centres.
+// Feed this point to the obstacle planner as well as the steering servo.
+function berthArrivalAim(f,entry,fix){
+ const offset=V.len(V.cross(V.sub(fix,f.pos),entry.axis));
+ return V.sub(fix,V.mul(entry.axis,Math.min(44,offset*2)));
+}
+// The autopilot drive follows velocity with a 2.4/s response. A damped
+// position servo (natural frequency 2.5/s) cancels drift as the ship
+// slews. Preserve forward speed over collinear gate fixes when the hull
+// will still be inside the 10 m capture radius after coasting.
+function arrivalThrust(f,frame,axis,error,drive,through){
+ const response=2.4,frequency=2.5;
+ const velocity=V.sub(V.mul(error,frequency*frequency/response),V.mul(f.vel,2*frequency/response-1));
+ const along=V.dot(error,axis);
+ if(through&&along>0&&V.dot(frame[2],axis)>.999&&
+    V.len(V.cross(error,axis))<5&&V.len(V.cross(V.sub(error,V.mul(f.vel,1/response)),axis))<6){
+  const forward=V.mul(axis,drive*1.55-V.dot(velocity,axis));
+  return V.add(velocity,forward);
+ }
+ return velocity;
+}
+// The dock controller inherits the real velocity and brakes over .46 s.
+// Transfer a lined-up ship as soon as it enters the clearance envelope
+// if the end of that brake is still outside the sill and on centre.
+function inboundCapture(f,error,axis){
+ const pivot=V.sub(error,V.mul(f.vel,.23));
+ return f.speed<=95&&V.dot(f.vel,axis)>0&&V.dot(pivot,axis)>=0&&
+  V.len(V.cross(error,axis))<7&&V.len(V.cross(pivot,axis))<4;
+}
 function approachOpening(e,f){
+ if(twinLaneRelay(e))return twinLaneDockPoint(e,f)&&f.relayApproach;
  const prior=f.relayApproach;
- if(prior?.ring===e.id&&prior.axis){
-  if(prior.bypass&&dist(prior.point,f.pos)<30){
-   prior.point=prior.bypass;delete prior.bypass;
-  }
-  return prior;
- }
- if(surveyedBuiltGate(e)){
-  const sign=builtGateTravelSign(e,f.pos),axis=V.mul(V.basis(e.yaw,e.pitch,e.roll)[2],sign);
-  const point=builtGatePoint(e,builtGateFacePoint([builtGateDockMount[0],builtGateDockMount[1],builtGateDockMount[2]-150],sign));
-  return {ring:e.id,axis,point,up:laneFrameUp(e,axis)};
- }
- const exit=plottedLaneExit(e)||coupledExit(e,V.sub(e.pos,f.pos));
- if(!exit)return null;
- const axis=V.unit(V.sub(exit.pos,e.pos)),mouth=texasLaneBore(e,axis);
- const point=V.sub(mouth,V.mul(axis,Math.min(110,fieldRange(e)*.75)));
- const leg={ring:e.id,axis,point,up:laneFrameUp(e,axis)};
- const rel=V.sub(f.pos,mouth),depth=V.dot(rel,axis),offset=V.sub(rel,V.mul(axis,depth));
- if(V.len(offset)>95&&Math.abs(depth)<230){
-  leg.bypass=point;
-  leg.point=V.sub(f.pos,V.mul(axis,depth+230));
- }
- return leg;
+ if(prior?.ring===e.id&&prior.axis)return prior;
+ const sign=builtGateTravelSign(e,f.pos),axis=V.mul(V.basis(e.yaw,e.pitch,e.roll)[2],sign);
+ const point=builtGatePoint(e,builtGateFacePoint([builtGateDockMount[0],builtGateDockMount[1],builtGateDockMount[2]-150],sign));
+ return {ring:e.id,axis,point,up:laneFrameUp(e,axis)};
 }
 // Project the painted top of the frame onto the actual travel plane.
 // A reverse crossing keeps the same top, even on a tilted two-way relay.
