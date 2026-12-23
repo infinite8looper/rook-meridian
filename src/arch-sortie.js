@@ -164,7 +164,7 @@ function folioRoomBrief(room){
  const m=p.mission,i=m.archLine||0,key=archLines(room)[i];
  if(lastPortTab!=='arch')return 'Concourse → '+archRooms[room].button+'.';
  if(room==='home'){
-  if(i<m.archRecalled?.length)return 'Listen to the rest of the receiving mast recording with Kade.';
+  if(i<m.archRecalled?.length)return 'Review missed calls or close the flight log to talk to Kade.';
   if(key==='choose')return 'Choose what Sumi should tell the families about Onda.';
   if(key==='names'&&silverRescueWire())return m.readSilverWire?'Fold Yae’s reply into the chart.':'Read the lift desk reply or file it with the chart.';
   if(key==='handle'||key==='hearing'||key==='names')return 'Tell Sumi what to say at the morning roll.';
@@ -322,8 +322,11 @@ function showArchRoom(){
  const room=archRoom();if(!room)return;
  const keys=archLines(room),i=p.mission?.archLine??p.archBookmark??0,key=keys[i],d=archRooms[room];
  if(room==='home'&&i<p.mission.archRecalled?.length){
-  showApproachRecording('arch',d,archTalk[key],i,p.mission.archRecalled.length);
-  ui.classList.add('story-illustration');return;
+  const count=p.mission.archRecalled.length;
+  showApproachRecording('arch',{...d,art:'arch-recorder',title:'Receiving mast',
+   alt:'The flight recorder rests beside Onda’s key and the chipped bowl.'},archTalk[key],i,count,0,
+   i+1<count?button('Close the flight log','arch:closeLog','act'):'');
+  showArchRecorder(key,i,count);return;
  }
  const act=(label,action,primary=false)=>button(label,'arch:'+action,primary?'act primary':'act');
  let buttons=act(i===keys.length-1?(room==='chamber'?'Escape to the landing deck':'Return to the port'):'Continue','next',true);
@@ -385,6 +388,13 @@ function showArchRoom(){
 function archRoomAction(action){
  const room=archRoom();if(!room||mode!=='station'||lastPortTab!=='arch')return;
  const m=p.mission,keys=archLines(room),i=m?.archLine??p.archBookmark??0,key=keys[i];
+ if(room==='home'&&i<m.archRecalled?.length){
+  if(action==='closeLog'||action==='previous'){
+   m.archLine=action==='closeLog'?m.archRecalled.length:Math.max(0,i-1);
+   AudioDeck.stopVoice();showArchRoom();return;
+  }
+  if(action==='play'||action==='hold'){operateArchRecorder(key,action);return}
+ }
  if(room==='home'&&key==='names'){
   if(action==='wire'&&!m.readSilverWire&&silverRescueWire()){
    AudioDeck.stopVoice();m.readSilverWire=true;showArchRoom();return;

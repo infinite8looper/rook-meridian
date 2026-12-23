@@ -117,6 +117,7 @@ globalThis.SIRIUS_ART={
   "art/spire-collar.webp": "assets/art/spire-collar.webp",
   "art/spire-writing-table.webp": "assets/art/spire-writing-table.webp",
   "art/arch-hasumi-table.webp": "assets/art/arch-hasumi-table.webp",
+  "art/arch-recorder.webp": "assets/art/arch-recorder.webp",
   "art/arch-empty-chair.webp": "assets/art/arch-empty-chair.webp",
   "art/eisenmark-chair.webp": "assets/art/eisenmark-chair.webp",
   "art/eisenmark-contact.webp": "assets/art/eisenmark-contact.webp",

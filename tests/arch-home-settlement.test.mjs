@@ -69,7 +69,7 @@ for(const choice of ['photograph','remember']){
    const cue=()=>archLines('home')[p.mission.archLine||0];`);
   for(const key of ['back','table','tell','listen','choose','handle','names']){
    assert.equal(run('cue()'),key);
-   assert.equal(run('storyBackdrop'),'arch-empty-chair');
+   assert.equal(run('storyBackdrop'),key==='back'?'arch-recorder':'arch-empty-chair');
    run(key==='choose'?"doAction('arch:handle')":"doAction('arch:next')");
   }
   run("save();startPilot('classic');stationPage('arch')");
@@ -85,3 +85,33 @@ for(const choice of ['photograph','remember']){
   }
  });
 }
+
+test('reel transport conserves tape area and admits no shortcut through the supper decision',()=>{
+ const {run}=game();
+ const vertices=run('archRecorderMesh()');
+ assert.equal(vertices.length%21,0);
+ assert.ok(vertices.every(Number.isFinite));
+ for(let i=0;i<vertices.length;i+=7)assert.ok(Math.abs(Math.hypot(...vertices.slice(i+3,i+6))-1)<1e-6);
+ const poses=run('Array.from({length:101},(_,i)=>archTapePose(i/100,9))');
+ for(const [i,pose] of poses.entries()){
+  assert.ok(Math.abs(pose.left**2+pose.right**2-191**2-155**2)<1e-7);
+  if(i){
+   const prev=poses[i-1];
+   for(const [reel,angle] of [['left','a'],['right','b']]){
+    const paid=(prev[angle]-pose[angle])*(prev[reel]+pose[reel])/2;
+    assert.ok(Math.abs(paid-(pose.travel-prev.travel))<1e-6);
+   }
+  }
+ }
+ run(`renderer.card=()=>{};mountViewer=()=>{};p=newPilot('classic');
+  Object.assign(p,{chapter:8,system:'Chugoku',port:'Kyoto Base',ondaFell:true,archFolio:true,
+   folioCustody:'Rook',mission:{source:'story',index:8,step:6,n:0,system:'Chugoku',archRevision:2,archRecalled:['witness','back']}});
+  spawnLocal();stationPage('arch');const cue=()=>archLines('home')[p.mission.archLine||0];`);
+ run("doAction('arch:next');doAction('arch:previous')");
+ assert.equal(run('cue()'),'witness');
+ run("doAction('arch:closeLog');save();startPilot('classic');stationPage('arch')");
+ assert.equal(run('cue()'),'table');
+ run("doAction('arch:previous');for(let i=0;i<3;i++)doAction('arch:next');doAction('arch:closeLog')");
+ assert.equal(run('cue()'),'choose');
+ assert.equal(run('p.folioCustody'),'Rook');
+});

@@ -70,7 +70,7 @@ test('the Lintel fires its full lance bank in bursts and the HUD and dealer repo
   return realFire(actor,key,...rest)
  };
  const burstTest=level=>{
-  p.up.reactor=level;simTime=0;flight.energy=100;flight.gunTimers=[];mouse.fire=true;shots=[];
+  p.up.reactor=level;simTime=0;flight.energy=100;flight.gunTimers=[];mouse.fire=true;shots=[];delete flight.gunLimitedAt;
   const preview=forwardGunTrial();
   updateFlight(1/60);
   const opening=shots.slice(),cost=100-flight.energy;
@@ -86,7 +86,7 @@ test('the Lintel fires its full lance bank in bursts and the HUD and dealer repo
    if(low===null&&flight.energy<20)low=simTime;
   }
   mouse.fire=false;
-  return {opening,cost,cap,draw,demand,low,preview,damage:shots.reduce((s,n)=>s+n,0)*U.guns[violet].damage};
+  return {opening,cost,cap,draw,demand,low,end:flight.energy,limited:flight.gunLimitedAt!=null,preview,damage:shots.reduce((s,n)=>s+n,0)*U.guns[violet].damage};
  };
  const stock=burstTest(0),upgraded=burstTest(4);`);
  for(const report of run('[stock,upgraded]')){
@@ -96,12 +96,12 @@ test('the Lintel fires its full lance bank in bursts and the HUD and dealer repo
   assert.equal(report.draw,+((report.cost/4).toFixed(2))+'% / shot');
   assert.equal(report.demand,+((report.cost/4*3).toFixed(1))+'% / s');
   assert.equal(report.preview.damage,report.damage);
-  assert.equal(report.preview.limited,report.low!=null);
+  assert.equal(report.preview.limited,report.limited);
  }
- assert.ok(run('stock.low>5&&stock.low<10&&upgraded.low==null&&upgraded.damage>stock.damage'));
+ assert.ok(run('stock.low>18&&stock.low<20&&!stock.limited&&upgraded.low==null&&upgraded.end>95&&upgraded.damage===stock.damage'));
 });
 
-test('eight complete volleys fit every legal bank on Pilot and Cadet including mixed turrets',()=>{
+test('twelve complete volleys fit every legal bank on Pilot and Cadet including mixed turrets',()=>{
  const {run}=game();
  run(`const peak=(hull,turret,sustained)=>{
   const compatible=U.guns.filter(g=>!g.npcOnly&&!!g.turret===turret&&g.tier<=hull.weaponClass);
@@ -111,8 +111,8 @@ test('eight complete volleys fit every legal bank on Pilot and Cadet including m
  for(const difficulty of ['Pilot','Cadet','Ace']){
   run("prefs.difficulty='"+difficulty+"'");
   for(const [name,recharge,cost,flow] of run('U.ships.map(h=>[h.name,reactorRechargePercent(h),peak(h,false)+peak(h,true),peak(h,false,true)+peak(h,true,true)])')){
-   assert.ok(cost>0&&cost<(difficulty==='Ace'?50:12.5),name+' draws '+cost+'%');
-   if(difficulty!=='Ace')assert.ok(flow>0&&flow-recharge<(difficulty==='Pilot'?14:10),name+' draws '+flow+'% per second');
+   assert.ok(cost>0&&cost<(difficulty==='Ace'?50:100/12),name+' draws '+cost+'%');
+   if(difficulty!=='Ace')assert.ok(flow>0&&flow-recharge<(difficulty==='Pilot'?8:6),name+' draws '+flow+'% per second');
   }
  }
 });
@@ -148,14 +148,14 @@ test('Morrowglass can hold heavy and rapid fire while Ace retains unassisted dra
  for(const gun of ['Glutrot Mk I','Boarding Axe Mk I']){
   const pilot=run("trial('"+gun+"','Pilot')"),ace=run("trial('"+gun+"','Ace')");
   assert.ok(Math.abs(ace.cost-ace.raw)<1e-8&&ace.cost>pilot.cost);
-  assert.ok(ace.limited<1.6&&pilot.limited>6&&pilot.limited<10);
+  assert.ok(ace.limited<1.6&&pilot.limited>11&&pilot.limited<19);
   assert.equal(pilot.preview,pilot.actual);
   assert.equal(ace.preview,ace.actual);
   assert.ok(pilot.actual>ace.actual);
  }
 });
 
-test('starter patrol guns stay within the continuous budget and leave reactor upgrades useful',()=>{
+test('starter patrol guns sustain a shield rebuild and leave reactor upgrades useful',()=>{
  const {run}=game();
  run(`p.ship=U.ships.findIndex(h=>h.name==='Waylark');
  const writ=U.guns.findIndex(g=>g.name==='Writ Mk I'),second=U.guns.findIndex(g=>g.name==='Writ Mk II');
@@ -166,7 +166,7 @@ test('starter patrol guns stay within the continuous budget and leave reactor up
  for(const level of ['Pilot','Cadet']){
   run("prefs.difficulty='"+level+"';p.up.reactor=0");
   const draw=run('flow()');
-  assert.ok(draw<=run('1.2*pilotReactorRate()'));
+  assert.ok(draw<=run('1.04*pilotReactorRate()'));
   assert.ok(draw>run('pilotReactorRate()'));
   assert.equal(run('p.up.reactor=1;flow()'),draw);
   assert.ok(draw<run('pilotReactorRate()'));
@@ -182,7 +182,12 @@ test('starter patrol guns stay within the continuous budget and leave reactor up
  assert.ok(run('shots>=660&&flight.energy>35&&flight.gunLimitedAt==null'));
  run(`const lance=U.guns.findIndex(g=>g.name==='Violet Lance I');
  p.gun=lance;p.mounts=Array(3).fill(lance);shots=0;flight.gunTimers=[];flight.energy=100;
- mouse.fire=true;for(let i=0;i<30*60;i++)updateFlight(1/60);mouse.fire=false`);
- assert.ok(run('shots>=3*30*.95*U.guns[lance].rate&&flight.energy>35&&flight.gunLimitedAt==null'));
+ // A collapsing fitted field draws from the gun plant for the full
+ // rebuild. A static firing-range budget misses this sustained load.
+ p.shipyardFittings=true;delete p.hardware.shield;
+ const full=maxShield();p.shield=0;shieldCollapsed(full);
+ mouse.fire=true;for(let i=0;i<45*60;i++)updateFlight(1/60);mouse.fire=false`);
+ assert.ok(run('p.shield>.99*full&&p.shield<full'));
+ assert.ok(run('shots>=3*45*.95*U.guns[lance].rate&&flight.energy>50&&flight.gunLimitedAt==null'));
  assert.ok(run("prefs.difficulty='Ace';flow()>2*pilotReactorRate()"));
 });

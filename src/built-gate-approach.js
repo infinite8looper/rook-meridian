@@ -87,21 +87,29 @@ function abeamGateFixes(gate,travelSign,x,y,depth){
  // requires a clear swept course and the correct heading.
  const outer=-builtGateDockPoint2[2],capture=-builtGateDockMount[2]+builtGateDockRadius-20;
  const join=range=>[builtGateDockMount[0],builtGateDockMount[1],-range];
- if(!blocked(flight.pos,join(capture)))return [join(capture)];
+ // Inside the coupling depth, use the nearest point on the line. A
+ // pilot a few metres off the bore shouldn't back out to the far edge
+ // of the sphere, brake, then turn through the same space again.
+ const near=clamp(-depth,-builtGateDockMount[2],capture);
+ if(!blocked(flight.pos,join(near)))return [join(near)];
+ if(near<capture&&!blocked(flight.pos,join(capture)))return [join(capture)];
  if(!blocked(flight.pos,builtGateDockPoint2)){
   // The tip of a projecting spar can obstruct just the end of the
   // diagonal. Join the line at the first clear depth.
   return [join(firstClear(capture,outer,r=>blocked(flight.pos,join(r))))];
  }
  // Both diagonals hit the casing. Clear its face before turning in.
- const bend=firstClear(-depth,outer,r=>blocked(worldPoint([x,y,-r]),builtGateDockPoint2));
- return [[x,y,-Math.min(outer,bend+20)],builtGateDockPoint2];
+ const bend=firstClear(-depth,capture,r=>blocked(worldPoint([x,y,-r]),join(capture)));
+ const turn=[x,y,-Math.min(capture,bend+20)];
+ if(!blocked(flight.pos,turn)&&!blocked(worldPoint(turn),join(capture)))return [turn,join(capture)];
+ const escape=firstClear(-depth,outer,r=>blocked(worldPoint([x,y,-r]),builtGateDockPoint2));
+ return [[x,y,-Math.min(outer,escape+20)],builtGateDockPoint2];
 }
 function newBuiltGateApproach(gate){
  const b=V.basis(gate.yaw,gate.pitch,gate.roll),[x,y,z]=localWeaponAxis(V.sub(flight.pos,gate.pos),b);
  const travelSign=builtGateTravelSign(gate,flight.pos),depth=z*travelSign,path=[];
  const cross=Math.hypot(x-builtGateDockMount[0],y-builtGateDockMount[1]);
- if(cross>=60&&cross>builtGateDockPoint1[2]-depth){
+ if(cross>=60){
   path.push(...abeamGateFixes(gate,travelSign,x,y,depth));
  }else{
   if(depth<=builtGateDockPoint2[2])path.push(builtGateDockPoint2);

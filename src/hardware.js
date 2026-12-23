@@ -325,7 +325,7 @@ function pilotGunPowerPercent(spec,hull){
  const cost=spec.powerUsage!=null||demand<=3?draw:(3+1.5*Math.log1p((demand-3)/1.5))/spec.rate;
  if(!hull||prefs.difficulty==='Ace')return cost;
  // Even unit-rated guns can overload small reactors on high-class hulls.
- // Leave room for at least eight complete volleys. Bound the net
+ // Leave room for at least twelve complete volleys. Bound the net
  // drain during sustained fire as well, including a bank of fast beams.
  // Use installed sockets so standby never raises a live gun's cost.
  const slots=hull.mounts+(hull.turrets||0);
@@ -338,10 +338,13 @@ function pilotGunPowerPercent(spec,hull){
  // a Waylark in eight seconds, even though three Writs last a patrol.
  const assist=1-smoothStep(clamp(((spec.tier??6)-2)/4,0,1));
  const recharge=reactorRechargePercent(hull);
- const net=prefs.difficulty==='Cadet'?10:14;
+ // Budget the hardest bank for a long attack pass, even after the
+ // shield generator starts drawing from the same plant. A new pilot
+ // should be able to sustain starter fire through repeated turns.
+ const net=prefs.difficulty==='Cadet'?6:8;
  const sustained=Math.min(50,recharge+net);
- const continuous=sustained-assist*Math.max(0,sustained-1.2*recharge);
- const limit=Math.min(12.5,continuous/spec.rate)/slots;
+ const continuous=sustained-assist*Math.max(0,sustained-1.04*recharge);
+ const limit=Math.min(100/12,continuous/spec.rate)/slots;
  const margin=limit*.1,excess=cost-(limit-margin);
  return excess>0?limit-margin/(1+excess/margin):cost;
 }

@@ -1082,7 +1082,7 @@ test('incoming original gun rounds remove the matching physical armour from the 
  assert.ok(light[1]>0&&heavy[1]>0&&light[2]&&heavy[2]);
 });
 
-test('Pilot regulates the starter bank while large plants and Ace pay the rated cost',()=>{
+test('Pilot regulates high-demand fits while light loads, NPCs and Ace pay the rated cost',()=>{
  const run=game();
  run(`const hull=n=>U.ships.find(s=>s.registry===n),weapon=n=>U.guns.find(g=>g.registry===n);
  const starter=hull('Starflier'),heavy=hull('Eagle'),refit=hull('Waylark Surveyor'),justice=weapon('Justice Mk I');
@@ -1103,8 +1103,9 @@ test('Pilot regulates the starter bank while large plants and Ace pay the rated 
  const metrics=Codex.metrics('gun',justice,heavy),rated=U.guns.filter(g=>!g.npcOnly&&g.powerUsage!=null);`);
  assert.equal(run('rated.length'),144+15+2+78+1);
  assert.ok(run('weapon("Nomad Laser D10").npcOnly&&weapon("Nomad Laser D10").powerUsage===0'));
- assert.ok(run('Math.abs(ratedEarly-.509)<1e-9&&early>.44&&early<.442&&Math.abs(later-5.09*100/10400)<1e-9&&Math.abs(wreck-146.699997*100/10400)<1e-9'));
- assert.ok(run('Math.abs(npcCost-wreck)<1e-9&&restored===25'));
+ assert.ok(run('Math.abs(ratedEarly-.509)<1e-9&&early>.386&&early<.388&&Math.abs(later-5.09*100/10400)<1e-9'));
+ assert.ok(run('Math.abs(wreck-pilotGunPowerPercent(proto,heavy))<1e-9&&wreck>0&&wreck<npcCost'));
+ assert.ok(run('Math.abs(npcCost-146.699997*100/10400)<1e-9&&restored===25'));
  assert.ok(run('reactorRechargePercent(starter)===9.5&&reactorRechargePercent(heavy)===10&&reactorRechargePercent(refit)===9.5'));
  assert.ok(run('turret.powerUsage>0&&gunPowerPercent(turret,heavy)<gunPowerPercent(turret,starter)&&weapon("Nomad Energy Cannon").powerUsage===0'));
  assert.ok(run('metrics.some(m=>m.label==="Reactor draw"&&m.value==="0.05% / shot")'));

@@ -2046,7 +2046,13 @@ function updateFlight(dt){
  const startBasis=f.direction,rate=turn*dt*(f.cruise?.52:1);
  steerPilot(f,clamp(yawInput,-1.8,1.8)*rate,clamp(pitchInput,-1.8,1.8)*rate*.85,
   clamp(-yawInput*.47-strafe*.17,-.86,.86),dt);
- if(berthUp&&(f.auto!=null||waitingPort))levelWithBerth(f,berthUp,dt,auto?.cedarRetreat?1.4:undefined);
+ if(berthUp&&(f.auto!=null||waitingPort)){
+  // Match the deck during the turn onto final. At the slower formation
+  // rate a banked pilot can sit motionless in the bore waiting to roll.
+  const landing=auto&&(f.autoMode==='dock'||f.autoMode==='use')&&
+   (surveyedBuiltGate(auto)||auto.kind==='lane'||hasFixedBerth(auto));
+  levelWithBerth(f,berthUp,dt,landing||auto?.cedarRetreat?1.4:undefined);
+ }
  const b=f.direction;
  const wish=V.add(V.mul(b[2],desiredSpeed),V.add(V.mul(b[0],strafe*67),V.mul(b[1],lift*64)));
  const mass=model.flightMass;

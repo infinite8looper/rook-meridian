@@ -1559,7 +1559,6 @@ function overlayFlight(){
   }else drawFlightSymbology(w,h,frame,canopy,labelProgress);
  }
  paintPilot(w,h,frame);
- if(!labelProgress&&frame&&backupSightPower()>0)drawBackupSight(w,h,frame);
  drawFlightFlash(w,h);
 }
 // The emergency sight has a local gyro and can still read the selected
@@ -1569,7 +1568,7 @@ function backupSightPower(){
  return !projectorIntegrity()&&left>0&&flight.projectorLaunchAt==null?
   clamp((projectorBlackout-left-.28)/.22,0,1):0;
 }
-function drawBackupSight(w,h,frame){
+function drawBackupSight(w,h,frame,output){
  const left=flight.projectorRestoreAt-simTime;
  const aim=frame.aft?null:aimAt(renderer,gun(),flight.pos);
  const visible=windshieldBox(w,h,frame);
@@ -1590,7 +1589,9 @@ function drawBackupSight(w,h,frame){
  // Only the scan ticks skip, never the target centre.
  const lock=target(),q=lock&&sensorVisible(lock)&&renderer.project(pilotSightFix(lock));
  const bx=q?.x*w,by=q?.y*h;
- const bearing=q?.z>0&&bx>22&&bx<w-22&&by>22&&by<h-22&&(!visible||visible(bx,by,21,21));
+ // Only the timer needs a clear pane. Hold the actual lock over any
+ // pillar, instrument or switch tray, including in the aft seat.
+ const bearing=q?.z>0&&bx>22&&bx<w-22&&by>22&&by<h-22;
  if(bearing){
   g.save();g.translate(bx,by);g.beginPath();
   for(let i=0;i<4;i++){
@@ -1610,7 +1611,7 @@ function drawBackupSight(w,h,frame){
   projectedText(g,'AUX HUD  '+left.toFixed(1)+' s',x,y);
   break;
  }
- g.restore();exposeWindshield(w,h,frame,1);
+ g.restore();exposeWindshield(w,h,frame,1,output);
 }
 // The centre console belongs to the speaker during a call. Put the two
 // pressure-bridge transponders on the glass while the pilot can still act.

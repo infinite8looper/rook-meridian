@@ -25,8 +25,7 @@ export default async function sableLock(play){
    const e=target(),q=renderer.project(contactFix(e)),w=overlay.clientWidth,h=overlay.clientHeight;
    const scale=projectorScale(w,h);
    const r=clamp(e.r*h*scale/(2*renderer.lens[1]*q.z)+7,10,47);
-   // Read both output surfaces. A corner crossing the sill can split
-   // between the two, while a clear pane should receive only one copy.
+   // A lock stays on the eye-side surface as it crosses the sill.
    const corners=ctx=>[-1,1].flatMap(dx=>[-1,1].map(dy=>{
     const u=(q.x+dx*(r-6)/(w*scale))*ctx.canvas.width,v=(q.y+dy*(r-6)/(h*scale))*ctx.canvas.height;
     const pixels=ctx.getImageData(u-10,v-10,21,21).data;
@@ -44,9 +43,29 @@ export default async function sableLock(play){
   assert.ok(Math.abs(row.q.x-x)<.02&&Math.abs(row.q.y-y)<.02);
   await play.shot(view);
   assert.ok(row.tag,'Selected station lost its caption behind '+view);
-  assert.ok(row.counts.every((n,i)=>n+row.visible[i]>8),'Incomplete target bracket at '+view);
-  if(view==='panel')assert.ok(row.counts.every(n=>n>8),'Four corners over the central instrument');
-  if(view==='glass')assert.ok(row.counts.every(n=>n===0),'No double exposure on open glass');
+  assert.ok(row.counts.every(n=>n>8),'Incomplete eye-side target bracket at '+view);
+  if(view==='glass')assert.ok(row.visible.every(n=>n===0),'No double exposure on open glass');
+  if(view==='panel'){
+   // Interrupt the primary while the contact is still over a live screen.
+   // Only the four amber gyro marks should survive at the actual bearing.
+   await play.stage(()=>damageProjector(1));
+   await play.waitFor('backupSightPower()===1&&!projectorSample&&!projectorLayer.hidden',2000);
+   const gyro=await play.stage(()=>{
+    const q=renderer.project(pilotSightFix(target())),{width,height}=projectorLayer;
+    const g=projectorLayer.getContext('2d');
+    return [[1,0],[0,1],[-1,0],[0,-1]].map(([dx,dy])=>{
+     const x=q.x*width+dx*16*width/overlay.clientWidth,y=q.y*height+dy*16*height/overlay.clientHeight;
+     const pixels=g.getImageData(x-6,y-6,13,13).data;
+     let amber=0;
+     for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>40&&pixels[i]>200&&pixels[i+1]-pixels[i+2]>32)amber++;
+     return amber;
+    });
+   });
+   play.note('Gyro over center readout '+gyro);
+   assert.ok(gyro.every(n=>n>2),'Missing amber chevron over instrument');
+   await play.shot('aux-panel');
+   await play.waitFor('projectorOnline()&&!projectorIgnition()&&!!projectorSample',5000);
+  }
  }
  play.assertNoErrors();
 }
