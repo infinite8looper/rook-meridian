@@ -14,7 +14,7 @@ export default async function review(play){
    id:b.contact.id,label:b.textContent,line:radio.line};
  })()`);
  assert.ok(state.hit&&state.fit,JSON.stringify(state));
- assert.match(state.label,/HOSTILES? · (LEFT|RIGHT|UP|DOWN|AFT|FWD) · .*TRACK/);
+ assert.match(state.label,/HOSTILES? · (LEFT|RIGHT|UP|DOWN|AFT|FWD) · .*TARGET/);
  await play.shot('radio');
  if(process.env.TAP)await play.touch(state.x,state.y);
  else await play.clickSelector('.deck-threat');

@@ -89,3 +89,46 @@ test('ambient D10 wingmen wait for their lead and use its 2500 m assault-job rad
   expeditionShip('ward').pos=[2500,400,0];due(follower);const ordered=select(follower)===flight;`);
  assert.ok(run('waited&&acquired&&within&&beyond&&ordered'));
 });
+
+for(const interior of [false,true])test((interior?'City':'Wall')+' · R agrees with the threat strip while N keeps the power supply',()=>{
+ const run=flightTest(interior);
+ run(`
+  const pilot=hostiles()[0],supply=world.find(e=>e.${interior?'innerCrystal':'feedIndex'}!=null);
+  flight.pos=V.add(supply.pos,[0,600,1100]);
+  flight.vel=[0,0,0];flight.speed=0;flight.throttle=.5;flight.direction=V.basis();
+  flight.pitch=flight.yaw=flight.roll=0;flight.auto=null;flight.autoMode=null;
+  pilot.pos=V.add(flight.pos,[190,0,-210]);pilot.cloak=0;
+  objectiveId=focusId=supply.id;
+  const fireKey=code=>keyFlight(code,{});
+ `);
+ assert.ok(run('radioThreat(pilot)&&contactObjective(supply)'));
+ run("fireKey('KeyR')");
+ assert.ok(run('target()===pilot&&obj()===supply'));
+ assert.ok(run("pilotControlState('goto',pilot,'manual').available"));
+ run("fireKey('F2')");
+ assert.ok(run("flight.autoMode==='track'&&flight.auto===pilot.id"));
+ if(!interior){
+  assert.ok(run("!pilotControlState('goto',supply,'manual').available&&flight.throttle===0"));
+  run("const at=flight.pos.slice();for(let n=0;n<10;n++)updateFlight(.04)");
+  assert.ok(run("dist(flight.pos,at)<.01&&V.dot(flight.direction[2],[0,0,1])<.98"));
+ }
+ run("fireKey('KeyN')");
+ assert.ok(run('target()===supply'));
+});
+
+test('the live threat key differentiates selection, steering and release during a call',()=>{
+ const run=flightTest(false);
+ run(`const pilot=hostiles()[0];
+  mode='flight';flight.view='cockpit';flight.auto=null;flight.autoMode=null;
+  flight.pos=[0,500,1000];pilot.pos=[0,500,650];pilot.cloak=0;
+  focusId=null;radio={time:5};const key={dataset:{}};
+  ui.deck={threat:key};updateRadioThreat(key);
+  const tap=()=>operateDeckInstrument('threat')`);
+ assert.ok(run("key.contact===pilot&&key.dataset.compact.endsWith('TARGET')"));
+ run('tap()');
+ assert.ok(run("target()===pilot&&flight.auto==null&&key.dataset.compact.endsWith('TRACK')"));
+ run('tap()');
+ assert.ok(run("flight.auto===pilot.id&&flight.autoMode==='track'&&key.dataset.compact.endsWith('RELEASE')"));
+ run('tap()');
+ assert.ok(run("flight.auto==null&&target()===pilot&&key.dataset.compact.endsWith('TRACK')"));
+});

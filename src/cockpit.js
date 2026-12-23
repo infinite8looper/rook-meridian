@@ -463,6 +463,10 @@ function radioThreat(e){
 function receiverActive(){
  return mode==='flight'&&flight.view==='cockpit'&&radio?.time>0&&!flight.consolePage&&!flight.sequence&&!transit&&!warp&&!lookingBack()&&!activeSphereFilm();
 }
+function radioThreatAction(e){
+  if(target()!==e||!canTrackContact(e))return 'Target';
+  return flight.auto===e.id&&flight.autoMode==='track'?'Release':'Track';
+}
 function updateRadioThreat(key){
  if(!key)return;
  const contacts=receiverActive()?world.filter(radioThreat):[];
@@ -472,18 +476,35 @@ function updateRadioThreat(key){
  const e=key.contact=(crossing&&nearestCombatTarget(contacts))||nearest(contacts);
  const delta=V.sub(e.pos,flight.pos),{yaw,pitch}=standbyBearing(delta,flight.direction);
  const sector=Math.abs(pitch)>55?(pitch<0?'DOWN':'UP'):Math.abs(yaw)>135?'AFT':Math.abs(yaw)<45?'FWD':yaw<0?'LEFT':'RIGHT';
- const fix=sector+' · '+displayDistance(V.len(delta));
+ const range=displayDistance(V.len(delta)),fix=sector+' · '+range;
  const required=crossing?contacts.filter(c=>c.mission&&c.kind==='enemy').length:0;
  const count=required&&required<contacts.length?required+' REQUIRED +'+(contacts.length-required):
   contacts.length+' HOSTILE'+(contacts.length===1?'':'S');
- key.textContent=count+' · '+fix+'  ›  TRACK';
- key.title='Track '+e.name+' · '+fix;
+ const action=radioThreatAction(e),caption=count+' · '+fix+'  ›  '+action.toUpperCase();
+ if(key.textContent!==caption){
+  key.textContent=caption;
+  key.setAttribute?.('aria-label',caption);
+ }
+ const title=action+' '+e.name+' · '+fix;
+ if(key.title!==title)key.title=title;
+ // On a landscape phone the physical display is only a few dozen
+ // pixels high. Stack the bearing on the key beside the transcript.
+ if(key.dataset){
+  const compact=(required?required+' REQ':contacts.length+(contacts.length===1?' FOE':' FOES'))+'\n'+sector+'\n'+range+'\n'+action.toUpperCase();
+  if(key.dataset.compact!==compact)key.dataset.compact=compact;
+ }
 }
 function operateDeckInstrument(id){
  const deck=ui.deck;
  if(id==='threat'){
   const e=deck?.threat?.contact;
-  if(e&&receiverActive()&&world.includes(e)&&radioThreat(e))focusId=e.id;
+  if(e&&receiverActive()&&world.includes(e)&&radioThreat(e)){
+   // One tap identifies the return without breaking formation. Only
+   // the explicit Track action may take the helm.
+   if(radioThreatAction(e)==='Target')focusId=e.id;
+   else pilotCommand('goto');
+   updateRadioThreat(deck.threat);
+  }
   return;
  }
  if(mode!=='flight'||flight.view!=='cockpit'||!deck?.fit||flight.consolePage||radio?.time>0||lookingBack())return;

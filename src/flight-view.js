@@ -1916,15 +1916,43 @@ function gunChargeReadout(craft,t){
  const percent=Math.max(0,Math.floor(craft.energy));
  return {text:limited?'RELEASE TO CHARGE':'GUNS '+percent+'%',color:limited||percent<20?'#ffbd73':'#95e6ff'};
 }
-function drawGunCharge(g,w,h,aim,radius,visible,occupied,label){
+// A target overhead and the sill below can close both vertical slots.
+// Check both sides of the sight before looking farther up or down.
+function gunChargeSlot(visible,occupied,x,y,offset,half,size,w,h){
+ const clearance=Math.ceil((size+8)/2),baseline=(size-2)/2;
+ function fit(cx,cy){
+  if(cx-half<2||cx+half>w-2||cy-clearance<2||cy+clearance>h-2)return;
+  if(visible&&!visible(cx,cy,half+2,clearance+2))return;
+  if(occupied.some(o=>Math.abs(cx-o.x)<half+o.half+3&&
+    Math.abs(cy-o.y)<clearance+(o.clearance||12)+2))return;
+  return {x:cx,y:cy+baseline,half,clearance:clearance+baseline};
+ }
+ for(const side of [1,-1]){
+  const cy=y+side*(offset-size/2);
+  const slot=fit(x,cy);
+  if(slot)return slot;
+ }
+ for(const dy of [0,-18,18,-36,36,-54,54])for(const sign of [-1,1]){
+  const slot=fit(x+sign*(offset+half),y+dy);
+  if(slot)return slot;
+ }
+ for(const side of [-1,1])for(const shift of [16,32,48]){
+  const slot=fit(x,y+side*(offset+shift));
+  if(slot)return slot;
+ }
+}
+function placeGunCharge(w,h,aim,radius,visible,occupied){
  const charge=gunChargeReadout(flight,simTime);
  if(!charge)return;
  const size=clamp(Math.round(h*.024),11,15);
  const half=Math.ceil(charge.text.length*size*.32)+5;
  const x=aim.x*w,y=aim.y*h,offset=Math.max(34,radius*1.25+size+8);
- const slot=flightCaptionSlot(visible,occupied,x,y+offset,half,1,false)||
-  flightCaptionSlot(visible,occupied,x,y-offset+size,half,-1,false);
- if(!slot)return;
+ const slot=gunChargeSlot(visible,occupied,x,y,offset,half,size,w,h);
+ if(slot)return {charge,slot,half,size};
+}
+function drawGunCharge(g,reading,label){
+ if(!reading)return;
+ const {charge,slot,half,size}=reading;
  g.save();g.fillStyle='#061726d9';g.fillRect(slot.x-half,slot.y-size-3,half*2,size+8);
  g.fillStyle=charge.color;g.fillRect(slot.x-half,slot.y+3,half*2*clamp(flight.energy/100,0,1),2);
  label(charge.text,slot.x,slot.y,charge.color,size);g.restore();
@@ -2041,7 +2069,29 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  // Reserve only instruments and the sight. A moving contact caption
  // must not make the bearing arrows jump between frames.
  const instruments=occupiedLabels.slice();
- let routeSight,routeFit,courierDial;
+ let routeSight,routeFit,courierDial,combatPlate,powerReading;
+ // The selected lock is visited first. Reserve it before arranging the
+ // other ships, so a patrol crossing the rim cannot flip the plate.
+ function reserveCombatLock(e,x,y,rx,ry,detail){
+  const state=combatLockState(e);
+  if(!state)return false;
+  const mark={x,y,rx,ry,state,name:DisplayNames.text(pilotSightName(e)),detail};
+  const slot=combatLockSlot(mark,w,h,visible,occupiedLabels);
+  if(!slot)return false;
+  combatPlate={mark,slot};
+  const leader=lockLeaderClearance(mark,slot);
+  occupiedLabels.push(slot,leader,{x,y,half:rx+3,clearance:ry+6});
+  instruments.push(slot,leader);
+  // The power cue outranks ordinary contact names during a burst.
+  if(aim&&!transit&&!warp&&labelProgress>=1){
+   powerReading=placeGunCharge(w,h,aim,w>=h?clamp(.080*h,28,86):0,visible,occupiedLabels);
+   if(powerReading){
+    occupiedLabels.push(powerReading.slot);instruments.push(powerReading.slot);
+   }
+  }
+  printed?.add(e.id);
+  return true;
+ }
  // The waypoint range belongs to the lock. Protect it even when the
  // pursuing ships precede the waypoint in world order.
  if(visible&&lock?.kind==='waypoint'){
@@ -2124,7 +2174,9 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   else g.fill();
   g.restore();
   const detail=primary?((masked?'MASKED  ':'')+(pp.z<=0?(aft?'FWD  ':'AFT  '):'')+displayDistance(dist(flight.pos,fix))):'';
-  edgeContacts.push({id:e.id,name:DisplayNames.text(pilotSightName(e)),x,y:y+(primary?29:20),arrowY:y,color,priority:primary?3:e===mission?2:important?1:0,formation:group,detail});
+  if(primary&&visible&&hostile&&!masked&&reserveCombatLock(e,x,y,16,16,detail))continue;
+  edgeContacts.push({id:e.id,name:DisplayNames.text(pilotSightName(e)),x,y:y+(primary?29:20),arrowY:y,color,priority:primary?3:e===mission?2:important?1:0,formation:group,detail,
+   hostile:canopy&&hostile,d:dist(flight.pos,fix)});
   continue;
  }
  const d=dist(flight.pos,fix);
@@ -2204,6 +2256,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   if(group){
    designatedLabels.push({id:e.id,name:DisplayNames.text(e.name),x,y:y-rad-7,color,d,formation:group});continue;
   }
+  if(primary&&visible&&hostile&&!masked&&reserveCombatLock(e,x,y,rx,rad,displayDistance(d)))continue;
   const large=primary&&canopy&&w>=960;
   const nameHalf=DisplayNames.text(pilotSightName(e)).length*(large?4.3:3.7)+3;
   const reserved=occupiedLabels.length;
@@ -2309,6 +2362,9 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   }
   g.strokeStyle=color+'94';g.strokeRect(x-2,y-2,4,4);
  }
+ // Leading and crossing fighters may project brackets in front of the
+ // selected name. Print its glass after those ticks, before the sight.
+ if(combatPlate)drawCombatLock(g,combatPlate.mark,combatPlate.slot,label);
  if(aim){
   const ax=aim.x*w,ay=aim.y*h;
   const under=world.find(e=>{
@@ -2325,7 +2381,13 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    g.save();g.fillStyle=color;g.beginPath();g.arc(ax,ay,2,0,2*Math.PI);g.fill();g.strokeStyle='#08161d';g.lineWidth=1;g.stroke();g.restore();
   }else{
    drawSight(g,ax,ay,color,aim.assist,labelProgress,radius);
-   if(!onRoute&&!transit&&!warp&&labelProgress>=1)drawGunCharge(g,w,h,aim,radius,visible,occupiedLabels,label);
+   if(!onRoute&&!transit&&!warp&&labelProgress>=1){
+    if(!powerReading){
+     powerReading=placeGunCharge(w,h,aim,radius,visible,occupiedLabels);
+     if(powerReading)occupiedLabels.push(powerReading.slot);
+    }
+    drawGunCharge(g,powerReading,label);
+   }
   }
  }
  if(w>660&&flight.view!=='cockpit'){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;const [right,forward]=radarPosition(e);g.fillStyle=missionMarked(e)?'#ffbe7c':isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=right*rad*1.6,sy=forward*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
@@ -2401,12 +2463,23 @@ function edgeBearing(w,h,dx,dy,visible,primary,instruments=[],contacts=[]){
  const end={x:cx+reach*dx,y:cy+reach*dy};
  const margin=primary?16:11;
  const clear=(x,y)=>!instruments.some(p=>Math.abs(x-p.x)<p.half+margin&&Math.abs(y-p.y)<(p.clearance||14)+margin-2);
- const crowded=(x,y)=>!primary&&visible&&dy>0&&contacts.some(c=>Math.abs(c.x-x)<16&&Math.abs(c.arrowY-y)<16);
+ const crowded=(x,y)=>!primary&&visible&&contacts.some(c=>{
+  const space=c.priority===3?25:16;
+  return Math.abs(c.x-x)<space&&Math.abs(c.arrowY-y)<space;
+ });
  const glass=(x,y)=>!visible||visible(x,y,margin,margin);
  let fallback=null;
  if(glass(end.x,end.y)){
   if(clear(end.x,end.y)&&!crowded(end.x,end.y))return end;
   fallback=end;
+  // A wing high on the HUD can share one azimuth. Spread its locators
+  // along the rim before moving one down across a target or gunsight.
+  if(!primary&&visible&&dy<=0&&crowded(end.x,end.y)){
+   for(let r=8;r<=72;r+=8)for(const sign of [1,-1]){
+    const x=end.x-dy*r*sign,y=end.y+dx*r*sign;
+    if(glass(x,y)&&clear(x,y)&&!crowded(x,y))return {x,y};
+   }
+  }
   // Keep the exact azimuth. Try the space above the heading tape
   // before bringing an arrow closer to the centre of the sight.
   for(let r=reach+8;r<=reach+72;r+=8){
@@ -2448,6 +2521,104 @@ function edgeBearing(w,h,dx,dy,visible,primary,instruments=[],contacts=[]){
  }
  return fallback||last;
 }
+// Resolve a lock from the live contact each frame. No guessed shield
+// capacity for mines or structures, and no stale readout after a kill.
+function combatLockState(e){
+ if(!e||e.dead||!(e.maxHealth>0)||!Number.isFinite(e.health))return null;
+ const hull=clamp(e.health/e.maxHealth,0,1);
+ const shield=e.maxShield>0&&Number.isFinite(e.shield)?clamp(e.shield/e.maxShield,0,1):null;
+ return {hull,shield};
+}
+// Keep the bearing exactly where it projects. Search the clear panes
+// above and below it before moving the readout sideways. If space runs
+// out, let the ordinary split caption fit the remaining glass.
+function combatLockSlot(mark,w,h,visible,occupied){
+ const {x,y,rx,ry,name,detail}=mark;
+ const size=w>=960&&h>=540?15:w>=710?13:12;
+ const tall=size+8,half=Math.max(name.length*size*.31+17,detail.length*(size-1)*.31+45);
+ if(half*2>w-8)return null;
+ const lift=tall+ry+(size===15?27:14);
+ const fits=(cx,cy)=>visible(cx,cy,half+2,tall+3)&&
+  !occupied.some(o=>Math.abs(cx-o.x)<half+o.half+4&&Math.abs(cy-o.y)<tall+(o.clearance||14)+2);
+ const inward=x<w/2?1:-1;
+ for(const shift of [0,18,36,60,90,120,158]){
+  for(const sign of shift?[inward,-inward]:[1]){
+   const cx=x+shift*sign;
+   for(const dy of [-lift,lift,-lift-16,lift+16,-lift-32,lift+32]){
+    const cy=y+dy;
+    if(fits(cx,cy))return {x:cx,y:cy,half,clearance:tall+4,tall,size};
+   }
+  }
+ }
+ for(const sign of [inward,-inward]){
+  const cx=x+sign*(half+rx+22);
+  for(const dy of [0,-18,18,-36,36]){
+   if(fits(cx,y+dy))return {x:cx,y:y+dy,half,clearance:tall+4,tall,size};
+  }
+ }
+ return null;
+}
+// Reserve the leader as well as the plate. A secondary caption between
+// them used to make the pointer look like it belonged to another ship.
+function lockLeaderClearance(mark,slot){
+ const dx=mark.x-slot.x,dy=mark.y-slot.y;
+ return {x:slot.x+dx/2,y:slot.y+dy/2,half:Math.abs(dx)/2+7,clearance:Math.abs(dy)/2+8};
+}
+function combatLockMeter(g,x,y,value,ink,height){
+ // Five etched cells. Preserve partial cells so a small hit registers.
+ g.save();g.translate(x,y);g.transform(1,0,-.28,1,0,0);
+ for(let i=0;i<5;i++){
+  const n=clamp(5*value-i,0,1);
+  g.fillStyle='#ad9d815c';g.fillRect(i*9-.5,-.5,8,height+1);
+  g.fillStyle='#101c28';g.fillRect(i*9,0,7,height);
+  if(n){g.fillStyle=ink;g.fillRect(i*9,0,7*n,height)}
+ }
+ g.restore();
+}
+function drawCombatLock(g,mark,slot,label){
+ const {x,y,half:b,tall:t,size}=slot,{hull,shield}=mark.state;
+ const ink='#ff8068',gold='#ffdb96',light='#fff1cf';
+ const dx=mark.x-x,dy=mark.y-y;
+ // End the hairline outside the actual bracket or bearing arrow.
+ const reach=Math.max(Math.abs(dx)/(mark.rx+4),Math.abs(dy)/(mark.ry+4));
+ const k=1-1/reach,tx=dx*k,ty=dy*k;
+ g.save();g.translate(x,y);g.lineJoin='round';
+ g.beginPath();g.moveTo(0,0);g.lineTo(tx,ty);
+ g.lineWidth=3;g.strokeStyle='#0c131bc9';g.stroke();
+ g.lineWidth=1.25;g.strokeStyle=gold;g.stroke();
+ g.fillStyle=gold;g.fillRect(tx-1.6,ty-1.6,3.2,3.2);
+ // Faceted glass, with four separate corner lights. The shared projection
+ // supplies the moving raster and power interruptions.
+ const c=Math.round(t*.52);
+ g.beginPath();g.moveTo(c-b,-t);g.lineTo(b-c,-t);g.lineTo(b,-t+c);
+ g.lineTo(b-c,t);g.lineTo(c-b,t);g.lineTo(-b,t-c);g.closePath();
+ g.fillStyle='#08131ef2';g.fill();g.strokeStyle='#ffc99caa';g.lineWidth=1;g.stroke();
+ g.beginPath();
+ for(let v=-t+4;v<t-1;v+=3){g.moveTo(c-b,v);g.lineTo(b-c,v)}
+ g.strokeStyle='#aecdd411';g.stroke();
+ g.beginPath();g.moveTo(15-b,1);g.lineTo(b-15,1);
+ for(let i=-2;i<=2;i++){g.moveTo(i*5,-t-2);g.lineTo(i*5,3-t-(i%2?2:0))}
+ g.strokeStyle='#ffdc95aa';g.stroke();
+ g.beginPath();
+ for(const s of [-1,1]){
+  g.moveTo(s*(b-c-12),-t);g.lineTo(s*(b-c),-t);g.lineTo(s*b,c-t);
+  g.moveTo(s*(b-c-12),t);g.lineTo(s*(b-c),t);g.lineTo(s*b,t-c);
+ }
+ g.shadowBlur=5;g.shadowColor='#ff402a';g.strokeStyle=ink;g.lineWidth=2;g.stroke();
+ g.restore();
+ label(mark.name,x,y-3,light,size);
+ const gap=13,meterX=x+mark.detail.length*(size-1)*.30+gap/2-21;
+ label(mark.detail,x-(43+gap)/2,y+t-5,gold,size-1);
+ const top=y+Math.round((t-9)/2);
+ if(shield!=null)combatLockMeter(g,meterX,top,shield,'#84eeff',3);
+ combatLockMeter(g,meterX,top+(shield==null?1:5),hull,hull<=.25?'#ff7958':'#ffc246',shield==null?8:4);
+}
+function drawCombatTag(g,x,y,half){
+ g.save();g.translate(x,y);
+ g.beginPath();g.moveTo(-half+4,-12);g.lineTo(half,-12);g.lineTo(half-4,3);g.lineTo(-half,3);g.closePath();
+ g.fillStyle='#080e17b8';g.fill();g.fillStyle='#ff896f';g.fillRect(-half+2,-8,2,7);
+ g.restore();
+}
 function projectLockPlate(g,x,y,ink,b,foot){
  g.save();g.translate(x,y);g.beginPath();
  g.moveTo(-b,-5);g.lineTo(7-b,-13);g.lineTo(b-7,-13);g.lineTo(b,-5);
@@ -2456,29 +2627,43 @@ function projectLockPlate(g,x,y,ink,b,foot){
  g.fillStyle='#02101ed6';g.fill();g.strokeStyle=ink;
  g.lineWidth=1.2;g.shadowColor=ink;g.shadowBlur=5;g.stroke();g.restore();
 }
+function combatCallsign(name){
+ return name.replace(/\s+\d+(?:\s*[·-]\s*\d+)?$/,'');
+}
 function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,height,g,passingShips=[]){
  const rows=[];
- for(const contact of contacts.sort((a,b)=>b.priority-a.priority)){
+ // Keep each bearing. Spend the caption budget on the closest contacts
+ // first so distant batteries cannot displace a fighter on the tail.
+ let extraTags=width<720?2:width<1100?4:6;
+ for(const contact of contacts.sort((a,b)=>b.priority-a.priority||(a.d??Infinity)-(b.d??Infinity))){
   const half=Math.min(width/2-4,(contact.name.length+5)*3.3);
   const x=clamp(contact.x,half+3,width-half-3);
   let y=contact.y;
   for(;;){
    const occupied=rows.find(row=>Math.abs(row.y-y)<14&&Math.abs(row.x-x)<row.half+half+4);
    if(!occupied){rows.push({...contact,arrowX:contact.x,x,y,half,others:0});break}
-   if(contact.formation&&occupied.formation===contact.formation||!contact.priority&&occupied.color===contact.color&&!occupied.priority){occupied.others++;break}
+   if(contact.formation&&occupied.formation===contact.formation){occupied.others++;break}
+   if(!contact.priority&&occupied.color===contact.color&&!occupied.priority){
+    // Shared bearing does not imply a shared wing. Avoid a fictitious
+    // count of generators when a patrol is right behind one.
+    if(!contact.hostile||combatCallsign(contact.name)===combatCallsign(occupied.name)){occupied.others++;break}
+   }
    y+=15;
   }
  }
  for(const row of rows){
+  const tag=visible&&g&&row.hostile&&!row.detail;
+  if(tag&&!row.priority&&!extraTags)continue;
   const large=visible&&row.detail&&width>=960;
-  const text=row.name+(row.others?' +'+row.others:''),half=row.detail?Math.max(text.length*(large?4.3:3.8),(row.detail.length+3)*(large?4:3.4))+4:text.length*3.15+3;
+  const text=row.name+(row.others?' +'+row.others:''),half=row.detail?Math.max(text.length*(large?4.3:3.8),(row.detail.length+3)*(large?4:3.4))+4:tag?text.length*3.4+9:text.length*3.15+3;
   let {x,y}=row;
   if(visible){
    const extra=row.detail?8:0;
-   const fits=(cx,cy)=>visible(cx,cy-4+extra,half,9+extra)&&
+   const fits=(cx,cy)=>(!tag||row.priority||Math.abs(cx-row.arrowX)<half+12&&Math.abs(cy-row.arrowY)<48)&&
+    visible(cx,cy-4+extra,half,9+extra)&&
     !passingShips.some(p=>Math.abs(cy-4+extra-p.y)<p.clearance+9+extra&&Math.abs(cx-p.x)<half+p.half)&&
     !contacts.some(c=>Math.abs(cy-4+extra-c.arrowY)<(c.priority===3?25:14)+extra&&Math.abs(cx-c.x)<half+(c.priority===3?17:11))&&
-    !placed.some(p=>Math.abs(cy+extra-p.y)<(p.clearance||14)+extra&&Math.abs(cx-p.x)<half+p.half+4);
+    !placed.some(p=>Math.abs(cy+extra-p.y-(tag?4:0))<(p.clearance||14)+extra+(tag?9:0)&&Math.abs(cx-p.x)<half+p.half+4);
    let found=fits(x,y);
    for(let r=1;!found&&r<=12;r++){
     for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-.5],[1,-.5],[-1,.5],[1,.5]]){
@@ -2504,7 +2689,7 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,he
     }
    }
    if(!found)continue;
-   placed.push({x,y:y+extra,half,clearance:14+extra});printed?.add(row.id);
+   placed.push({x,y:y+extra-(tag?4:0),half,clearance:tag?9:14+extra});printed?.add(row.id);
   }
   // Keep the lock and range together when the canopy clips a corner.
   // The locator stays at its actual bearing even if the plate has to move.
@@ -2512,7 +2697,11 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,he
    const b=Math.min(half+7,x-1,width-x-1),foot=Math.min(b-9,(row.detail.length+3)*(large?4:3.4)+7);
    projectLockPlate(g,x,y,row.color,b,foot);
   }
-  label(text,x,y,row.color,large?14:row.detail?12:10);
+  if(tag){
+   drawCombatTag(g,x,y,half);
+   if(!row.priority)extraTags--;
+  }
+  label(text,x,y,tag?'#ffddbe':row.color,large?14:row.detail?12:tag?11:10);
   if(row.detail){
    let detail=row.detail;
    if(row.onPanel||Math.abs(row.arrowX-x)>half+60){

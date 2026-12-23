@@ -1597,7 +1597,13 @@ function handOffLostTarget(lost,selected,oldObjective){
 function findTarget(enemyOnly=false,direction=enemyOnly?0:1){
  const contacts=enemyOnly?sensedHostiles():world.filter(e=>e.kind!=='rock'&&sensorVisible(e));
  let selected;
- if(direction===0)selected=enemyOnly?nearestCombatTarget(contacts):nearest(contacts);
+ if(direction===0){
+  // The wall and city mark stationary power sources as enemies. Give R
+  // the close attacker on the radio strip. N and automatic handoffs
+  // retain the mission contact when the pilot wants the next supply.
+  const incoming=enemyOnly&&(outerSphereActive()||innerSphereActive())&&nearest(contacts.filter(radioThreat));
+  selected=incoming||(enemyOnly?nearestCombatTarget(contacts):nearest(contacts));
+ }
  else if(contacts.length){
   const current=contacts.findIndex(e=>e.id===focusId);
   const next=current<0?(direction>0?0:contacts.length-1):(current+direction+contacts.length)%contacts.length;
@@ -1718,9 +1724,9 @@ function updateFlight(dt){
   stationTransition('dock',auto,()=>dockAt(auto));if(mode!=='flight')return;
  }
  let berthUp,braking=false;
- // The prospecting sight turns the seat without chasing the fragment.
- // Any closing speed bleeds off under the ordinary engine brakes.
- if(auto?.miningDrifter&&f.autoMode==='track'){
+ // Track a fragment or an attacker over the trench with the attitude
+ // jets alone. The outer wall still blocks automatic forward travel.
+ if(auto&&f.autoMode==='track'&&(auto.miningDrifter||outerSphereActive())){
   const frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0));
   const [yd,pd]=pilotAimError(frame,V.sub(aimSolution(auto)||auto.pos,f.pos));
   yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);

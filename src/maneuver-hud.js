@@ -115,7 +115,7 @@ function pilotControlState(id,selection,active,hold=heldDockOrder()){
  else if(available&&id==='mouse')available=flight.view!=='turret';
  else if(available&&!cancelling&&!independent&&id!=='manual'){
   available=!!selection&&!selection.dead&&!selection.docked;
-  if(available&&id==='goto'&&outerSphereActive())available=false;
+  if(available&&id==='goto'&&outerSphereActive()&&!canTrackContact(selection))available=false;
   if(available&&id==='dock'&&outerLockTarget(selection)){
    const s=p.mission?.expeditionState;available=s?.phase==='cross'||s?.outerFlight?.cutAt!=null;
   }
@@ -150,7 +150,7 @@ function updateManeuverStrip(){
   if(id==='goto'){
    const label=approachLabel(selection),span=button.querySelector('span');
    if(span&&span.textContent!==label){span.textContent=label;button.setAttribute('aria-label',label)}
-   const hint=label==='Track'?(selection?.miningDrifter?'Brake and turn toward the cyan lead circle':'Follow this ship through a close pass'):label==='Follow'?'Match speed and hold astern':label==='Release'?'Release the contact and fly manually':pilotControls[i][4];
+   const hint=label==='Track'?(selection?.miningDrifter?'Brake and turn toward the cyan lead circle':outerSphereActive()?'Brake and face the attacker without crossing the trench':'Follow this ship through a close pass'):label==='Follow'?'Match speed and hold astern':label==='Release'?'Release the contact and fly manually':pilotControls[i][4];
    if(button.title!==hint)button.title=hint;
   }
   if(id==='wing'){
