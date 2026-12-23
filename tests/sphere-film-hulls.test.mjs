@@ -65,3 +65,51 @@ test('each engine follows its own gated start, throttle and turn/return times',(
  assert.equal(power('kade',0,56.6),0);close(power('kade',1,56.6),.32);close(power('kade',2,56.6),.32);
  for(const role of ['rook','kade','ward','orrel','otto'])close(power(role,0,77.154),1.02);
 });
+
+test('the cell clears every pilot keel and all four latches touch both surfaces',()=>{
+ const {run}=game({startFree:false});
+ const rows=run(`Array.from(new Set(U.ships.map(h=>h.model)),model=>{
+  const hull=shipMesh(model),fit=sphereFilmCellCradle(hull);
+  const {cell,center,ratio,feet,mesh}=fit;
+  // A sweep toward the keel must still be clear after .05 hull units.
+  const intrusion=sweepHullMesh(cell,center,V.add(center,[0,.05,0]),V.basis(),ratio,
+    hull,[0,0,0],V.basis(),1,true);
+  const connected=feet.every(({foot,h})=>{
+   const mid=V.add(foot,[0,h/2,0]),up=[0,1,0],down=[0,-1,0];
+   const top=meshContact(hull,mid,up),bottom=meshContact(cell,V.mul(V.sub(mid,center),1/ratio),down);
+   const strut=meshContact(mesh,V.add(mid,[-.06,0,0]),[1,0,0],.12);
+   return strut&&top&&bottom&&Math.abs(top.distance-h/2)<1e-6&&Math.abs(bottom.distance*ratio-h/2)<1e-6;
+  });
+  return {model,y:center[1],posts:feet.length,connected,clear:!intrusion,cached:fit===sphereFilmCellCradle(hull)};
+ })`);
+ for(const row of rows)assert.ok(row.clear&&row.connected&&row.posts===4&&row.cached,JSON.stringify(row));
+ for(const model of [30,44])close(rows.find(r=>r.model===model).y,-.78);
+ assert.ok(rows.find(r=>r.model===26).y<-.8);
+});
+
+test('the discharge releases the cell and retracts rigid pins into fixed sleeves on both chase hulls',()=>{
+ const {run}=game({startFree:false});
+ for(const model of [30,44]){
+  const result=run(`(()=>{
+   const model=${model},fit=sphereFilmCellCradle(shipMesh(model));
+   const pose=sphereFilmHullPose(model,Models.names[model],sphereFilmShipPose('rook',29.1),pilotHullScale);
+   function sample(t){
+    const calls={};
+    drawSphereFilmCell({mesh(key,make,at,scale){
+     calls[key]=[...localWeaponAxis(V.sub(at,pose.pos),pose.basis),scale];
+    },glow(){}},model,pose,t);
+    const base=calls['choir-cell-base-'+model],pins=calls['choir-cell-cradle-'+model];
+    return {cell:!!calls['choir-cell'],base,pins};
+   }
+   return {scale:pose.scale,stroke:fit.stroke*pose.scale,frames:[29.09,29.353,29.7,29.353].map(sample)};
+  })()`);
+  const [before,half,after,again]=result.frames;
+  assert.ok(before.cell&&!half.cell&&!after.cell&&result.stroke>0);
+  assert.deepEqual(again,half);
+  for(const frame of result.frames){
+   assert.deepEqual(Array.from(frame.base),[0,0,0,result.scale]);
+   close(frame.pins[0],0);close(frame.pins[2],0);close(frame.pins[3],result.scale);
+  }
+  close(before.pins[1],0);close(half.pins[1],result.stroke*.5);close(after.pins[1],result.stroke);
+ }
+});

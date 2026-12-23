@@ -104,10 +104,13 @@ function drawSphereFilmCity(r,s){
   r.field({pos:cityWormhole,basis:lookAt(cityWormhole,r.cam.eye).basis,radius:600+3550*opened,kind:'cityDischarge',phase:t-35.159,charge:opened});
  }
 }
+function sphereCoronaCharge(t){
+ return clamp((t-5.5)/4,0,1)*clamp((38.125-t)/3,0,1);
+}
 function drawSphereFilmArtifact(r,t,pose,scale){
  if(t<5.5||t>=38.125)return;
  const {pos,basis}=pose;
- const intensity=clamp((t-5.5)/4,0,1)*clamp((38.125-t)/3,0,1);
+ const intensity=sphereCoronaCharge(t);
  const hull=contactTree(shipMesh(ship().model)),extent=hull.hi.map((v,i)=>Math.max(Math.abs(v),Math.abs(hull.lo[i]))*scale+.32);
  const radius=Math.max(...extent)*1.23;
  r.field({pos,basis:lookAt(pos,r.cam.eye).basis,radius,kind:'folioCorona',phase:t-5.5,charge:intensity});
@@ -115,8 +118,8 @@ function drawSphereFilmArtifact(r,t,pose,scale){
  for(let i=0;i<11;i++){
   const a=i*2.39996+t*.37,b=.72*Math.sin(i*1.41+t*.48);
   const offset=[Math.cos(a)*Math.cos(b),Math.sin(b),Math.sin(a)*Math.cos(b)];
-  const point=mountToWorld(offset,pos,basis,radius*.77);
-  r.glow(point,'#9066cf',intensity*radius*(.21+.12*Math.sin(i+t*.84)));
+  const point=mountToWorld(offset,pos,basis,radius*.85);
+  r.glow(point,'#9066cf',intensity*radius*(.115+.056*Math.sin(i+t*.84)));
  }
  if(t>=29.093&&t<36.153){
   const muzzle=mountToWorld([0,0,extent[2]],pos,basis,1);
@@ -131,6 +134,8 @@ function drawSphereFilmArtifact(r,t,pose,scale){
 function renderSphereFilm(s){
  const r=renderer,aspect=(r.canvas.clientWidth||r.canvas.width)/(r.canvas.clientHeight||r.canvas.height);
  const camera=sphereFilmCamera(s.age,aspect);camera.closeupDetail=true;
+ camera.choirTime=s.age;
+ camera.cellLight={pos:sphereFilmShipPose('rook',s.age).pos,charge:sphereCoronaCharge(s.age)};
  r.fog=null;r.spaceDust=null;r.projectorContacts=null;r.projectorContact=null;r.canvasBody=null;r.riftDetail=null;
  r.begin(camera,'art/sky-dyson.webp',sys().color||'#375e46',prefs.quality,null,innerSun);
  for(const e of world){

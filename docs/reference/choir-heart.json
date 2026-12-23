@@ -1,0 +1,14 @@
+{
+  "scene": "Choir Heart · the Hypergate pursuit",
+  "file": "docs/reference/choir-heart.webp",
+  "method": "Built-in ImageGen using a live, in-game reference frame. Design study only. Converted to WebP for the art notebook.",
+  "references": [
+    "Earned photograph pilot in the Jackal Crown. Open the private chase start, 21.7 seconds into the Hypergate sequence, 1280 × 720, from print266."
+  ],
+  "prompt": "Create a cinematic material and lighting study for the supplied screenshot from my original space game Rook Meridian, 16:9 full bleed. Use the screenshot as the exact composition and geometry guide, preserving both ships' shapes, underside viewpoint, orientation, silhouettes, flight vectors, positions and scale. Preserve the off-frame violet energy bubble around the lower left ship, scattered nearby dark basalt debris, an enormous pale chartreuse luminous stellar disc behind the upper right ship, and a distant dark green concave interior megacity wall of circular mechanical districts. Remove the UI, subtitles, black bars and ALL lettering from this concept image. Improve the physical rendering of what is already there. Readable detailed pale weathered blue-gray aerospace alloy plates under the ships, machined seams, serviced gun tubes, bands on the engine nacelles, charcoal inset panels and small warm copper details. White-green rim light grazes each ship from the solar sphere and cool violet bounce wraps the hulls from the shield. Violet electrical threads and tiny sparks, thin clear translucent energy shell with fine tension lines. Star shows luminous rolling cellular turbulence, ivory center, yellow-green limb and delicate erupting edge prominences instead of a flat blown out circle. Background interior of the massive spherical city with dark gold machinery, tiny inhabited windows, wisps of haze, depth of field. Strong cinematic contrast without losing detail in the dark underside of either ship. Use grounded realistic live action VFX, extremely fine textures, no outlines, no added vehicles, no text.",
+  "check": [
+    "Compare 21.7 s from the same earned pilot. Match the real hull edges and camera framing, the rim of the star and the two levels of light under the hulls.",
+    "At 25.25 s inspect the cell cradle. At 29.093 s its retaining pins start retracting. Check clearance at 29.35 s and after release.",
+    "Repeat on the Lintel. Keep its own silhouette, mount positions and flight path. Check the captions on a 568 × 320 landscape display."
+  ]
+}

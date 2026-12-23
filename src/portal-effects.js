@@ -203,9 +203,18 @@ function drawCanvasField(r,f){
   const glow=ctx.createRadialGradient(0,0,0,0,0,1);
   for(const [at,color] of [[0,'#000'],[.46,'#08031a'],[.72,'#201044'],[.83,'#4d3d79'],[1,'#000']])glow.addColorStop(at,color);
   ctx.fillStyle=glow;ctx.globalAlpha=f.charge;ctx.fillRect(-1,-1,2,2);
-  for(let j=0;j<18;j++){
-   const angle=j*2.39996+f.phase*.11,rad=.72+.09*Math.sin(angle*3+f.phase*.4);
-   ctx.save();ctx.rotate(angle);ctx.translate(rad,0);ctx.scale(.12,.25);ctx.fillStyle=glow;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  ctx.strokeStyle='#ce94ff';ctx.lineWidth=.005;ctx.globalAlpha=.63*f.charge;
+  for(let j=0;j<3;j++){
+   ctx.beginPath();
+   for(let i=0;i<=128;i++){
+    const a=i*Math.PI/64,t=f.phase;
+    const rad=.86+.008*Math.sin(5*a-.6*t)+.005*Math.sin(9*a+.82*t);
+    const x=rad*Math.cos(a),y=rad*Math.sin(a);
+    const h=j===0?y:.42*y+.35+.054*Math.sin(4*a+.67*t);
+    const tilt=j===0?0:j===1?-.4:1.12;
+    ctx.lineTo(x*Math.cos(tilt)-h*Math.sin(tilt),x*Math.sin(tilt)+h*Math.cos(tilt));
+   }
+   ctx.stroke();
   }
   ctx.restore();return;
  }

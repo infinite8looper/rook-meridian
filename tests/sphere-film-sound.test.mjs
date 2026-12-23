@@ -14,8 +14,8 @@ function decoded(name){
  const raw=execFileSync('ffmpeg',['-v','error','-i',fileURLToPath(new URL(name+'.mp3',audioFolder)),'-ar','4000','-ac','1','-f','f32le','-'],{maxBuffer:4*1024*1024});
  return new Float32Array(raw.buffer,raw.byteOffset,raw.length/4);
 }
-function rms(samples,from,to){
- const span=samples.subarray(Math.round(from*4000),Math.round(to*4000));
+function rms(samples,from,to,rate=4000){
+ const span=samples.subarray(Math.round(from*rate),Math.round(to*rate));
  return Math.sqrt(span.reduce((sum,n)=>sum+n*n,0)/span.length);
 }
 
@@ -40,18 +40,35 @@ test('the 22 timed original performances are audible at their caption and quiet 
 });
 
 function player(){
- const requests=[],starts=[],stops=[],levels=[],mix=[];
+ const requests=[],starts=[],stops=[],levels=[],mix=[],buffers=[];
  const context={currentTime:10,
   decodeAudioData:async data=>({name:data.name,duration:86.5}),
+  createBuffer(count,n,rate){
+   const channels=Array.from({length:count},()=>new Float32Array(n));
+   const buffer={name:'pass'+buffers.length,channels,duration:n/rate,sampleRate:rate,getChannelData:i=>channels[i]};
+   buffers.push(buffer);return buffer;
+  },
   createBufferSource:()=>({connect(){},disconnect(){},start(at,offset){starts.push([this.buffer.name,at,offset])},stop(){stops.push(this.buffer.name)}}),
-  createGain:()=>{const gain={value:1,setTargetAtTime(value){this.value=value}};levels.push(gain);return {gain,connect(){},disconnect(){}}}
+  createGain:()=>{
+   const gain={value:1,events:[],setTargetAtTime(value){this.value=value},
+    setValueAtTime(value,at){this.value=value;this.events.push([at,value])},
+    linearRampToValueAtTime(value,at){this.events.push([at,value])},
+    cancelScheduledValues(at){this.events=this.events.filter(([t])=>t<at)}
+   };
+   levels.push(gain);return {gain,connect(to){gain.to=to},disconnect(){gain.to=null}};
+  }
  };
  const scope={document:{hidden:false},prefs:{music:true,voice:true},context,
-  AudioDeck:{setFilmMix(active){mix.push(active);return {context,output:{}}}},
+  output:{},AudioDeck:{setFilmMix(active){mix.push(active);return {context,output:scope.output}}},
+  V:{add:(a,b)=>a.map((x,i)=>x+b[i]),sub:(a,b)=>a.map((x,i)=>x-b[i]),dot:(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),len:a=>Math.hypot(...a)},
+  expeditionShips:()=>[2,0,1].map(innerCrystal=>({innerCrystal})),
+  innerCity:[0,0,100],cityBeamSockets:[[-40,0,0],[0,0,0],[40,0,0]],
+  sphereFilmCamera:()=>({eye:[0,0,0],basis:[[1,0,0]]}),
+  sphereFilmShipPose:(role,t)=>({pos:[(t-7)*24,0,40]}),sphereFilmEnginePower:()=>1,
   fetch:url=>new Promise(resolve=>requests.push(()=>resolve({ok:true,arrayBuffer:async()=>({name:url.split('/').at(-1)})})))
  };
  const ctx=vm.createContext(scope);vm.runInContext(src,ctx);
- return {scope,context,requests,starts,stops,levels,mix,run:code=>vm.runInContext(code,ctx)};
+ return {scope,context,requests,starts,stops,levels,mix,buffers,run:code=>vm.runInContext(code,ctx)};
 }
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 
@@ -63,7 +80,9 @@ test('repeated film callbacks and live mixer changes use one synchronized source
  assert.ok(p.starts.every(([,at,offset])=>at===10&&offset===42.5));
  p.context.currentTime+=.1;p.scope.prefs.voice=false;p.scope.prefs.music=false;
  p.run('updateSphereFilmSound(42.6,42.5)');assert.equal(p.starts.length,3);
- assert.deepEqual(p.levels.map(g=>g.value),[1,0,0]);
+ assert.deepEqual(p.levels.slice(1).map(g=>g.value),[1,0,0]);
+ assert.ok(Math.abs(p.levels[0].events.at(-1)[0]-10.14)<1e-9);
+ assert.equal(p.levels[0].events.at(-1)[1],1);
  p.run('updateSphereFilmSound(56.25,42.6,true)');
  assert.equal(p.stops.length,3);assert.equal(p.starts.length,6);
  assert.ok(p.starts.slice(3).every(([,at,offset])=>at===10.1&&Math.abs(offset-56.25)<1e-9));
@@ -93,4 +112,59 @@ test('pausing keeps decoded audio for immediate resume and leaving the film rele
  assert.ok(p.starts.slice(-3).every(([,time,offset])=>time===70&&offset===38));
  p.run('stopSphereFilmSound(true);stopSphereFilmSound()');
  assert.equal(p.run('sphereFilmAudio'),null);assert.equal(p.stops.length,6);
+});
+
+test('the portal mix preserves the impact and clears speech only once voices join the clock',async()=>{
+ const p=player(),voices=decoded('voices'),score=decoded('score'),effects=decoded('effects');
+ const gain=p.run('sphereFilmBedGain');
+ for(const [a,b] of speakerLines().slice(11,16)){
+  const bed=Math.hypot(rms(score,a,b),rms(effects,a,b))*gain(a);
+  assert.equal(gain(a),gain(b));
+  assert.ok(rms(voices,a,b)>bed*1.7,'masked speech at '+a);
+ }
+ for(const t of [30.716,36,50,66])assert.equal(gain(t),1);
+ p.run('updateSphereFilmSound(42,42,true)');
+ p.requests[0]();p.requests[1]();await flush();p.run('updateSphereFilmSound(42,42)');
+ const [bed,effectsGain,musicGain]=p.levels;
+ assert.deepEqual(bed.events,[[10,1]]);
+ assert.equal(effectsGain.to.gain,bed);assert.equal(musicGain.to.gain,bed);assert.equal(bed.to,p.scope.output);
+ p.requests[2]();await flush();p.run('updateSphereFilmSound(42,42)');
+ assert.equal(p.levels[3].to,p.scope.output);
+ assert.equal(bed.events[1][1],gain(42));
+ assert.ok(bed.events.some(([at,value])=>Math.abs(at-17.86)<1e-8&&value===1));
+ p.run('updateSphereFilmSound(38.65,42,true)');
+ assert.equal(p.levels[4].value,gain(38.65));
+});
+
+test('the surviving reactors crackle in position and pending sources stop on skip',async()=>{
+ const p=player();p.run('updateSphereFilmSound(2,2,true)');
+ p.requests.forEach(f=>f());await flush();p.run('updateSphereFilmSound(2,2);updateSphereFilmSound(2,2)');
+ assert.equal(p.starts.length,4);
+ assert.ok(Math.abs(p.starts.at(-1)[1]-10.349)<1e-9);
+ assert.ok(p.starts.at(-1)[2]<1e-9);
+ p.context.currentTime=10.8;p.run('updateSphereFilmSound(2.8,2);updateSphereFilmSound(2.8,2.8)');
+ assert.equal(p.buffers.length,3);
+ for(const [i,{channels:[l,r],sampleRate}] of p.buffers.entries()){
+  const a=rms(l,0,.125,sampleRate),b=rms(r,0,.125,sampleRate);
+  assert.equal(Math.sign(a-b),1-i);
+  assert.ok(a>.01&&b>.01);
+  assert.equal(Math.abs(l.at(-1)),0);
+ }
+ p.run('stopSphereFilmSound()');assert.equal(p.stops.length,6);
+});
+
+test('the moving pass follows the hull and resumes at the exact sample on a seek or tab return',async()=>{
+ const p=player();p.run('updateSphereFilmSound(6.75,6.75,true)');
+ p.requests.forEach(f=>f());await flush();p.run('updateSphereFilmSound(6.75,6.75)');
+ assert.deepEqual(p.starts.at(-1),['pass0',10,1.25]);
+ const {channels:[l,r],sampleRate}=p.buffers[0];
+ assert.ok(rms(l,.25,.5,sampleRate)>rms(r,.25,.5,sampleRate)*2);
+ assert.ok(rms(r,2.25,2.5,sampleRate)>rms(l,2.25,2.5,sampleRate)*2);
+ p.scope.document.hidden=true;p.run('updateSphereFilmSound(6.75,6.75)');
+ assert.equal(p.stops.length,4);
+ p.context.currentTime=50;p.scope.document.hidden=false;p.run('updateSphereFilmSound(6.75,6.75)');
+ assert.deepEqual(p.starts.at(-1),['pass1',50,1.25]);
+ assert.deepEqual(p.buffers[1].channels,p.buffers[0].channels);
+ p.run('updateSphereFilmSound(60,6.75,true)');
+ assert.deepEqual(p.starts.at(-1),['pass2',50,2.75]);assert.equal(p.stops.length,8);
 });
