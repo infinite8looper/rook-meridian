@@ -211,7 +211,7 @@ function anchorWatchNote(){
  if(w.claim==='cash')return 'The relief pilot caught the boat home with her pay. Five crews still have a fight on their hands.';
  if(w.proof)return 'I have the 04:12 arrival print. Take it to Dev Naro at Silver Anchor before he closes the book.';
  if(!w.clock)return 'Nel’s relief flies with two lamps above one. Ask Dev Naro for the time slip at Silver Anchor.';
- return 'The slip reads 06:12 on the boat. The hotel is two hours behind. '+(w.lights?'Compare the photographs':'Get the lamp pattern')+' with Nel Saal at Silver Anchor.';
+ return w.lights?'Ask Nel Saal for the arrival print at Silver Anchor.':'Take the time slip to Nel Saal at Silver Anchor. She knows the relief pilot’s boat.';
 }
 function anchorWatchLog(){
  const note=anchorWatchNote();
@@ -239,24 +239,14 @@ function anchorWatchDesk(){
  if(w?.claim&&w.claim!=='book')return '<details class="leftcard section harbor-receipt"><summary>The early boat · Last word</summary>'+body+'</details>';
  return '<article class="leftcard section"><h3>The early boat</h3>'+body+'</article>';
 }
-const harborPlates=[
- {pier:'WEST',time:'04:12',pair:false},
- {pier:'SOUTH',time:'06:12',pair:true},
- {pier:'EAST',time:'04:12',pair:true}
-];
-function anchorWatchPlate(plate){
- const {pier,time,pair}=plate,pattern=pair?'Two lamps above one':'One lamp above two';
- // The three approach cameras photograph the same class of launch.
- // Lamps sit on the cabin side, below the row of passenger windows.
- const pose=pier==='WEST'?'translate(127 1) scale(-1 1)':pier==='SOUTH'?'translate(-14 -5) scale(1.22)':'translate(-12 4) scale(1.12)';
- const lights=(pair?[[48,45],[60,45],[54,54]]:[[54,45],[48,54],[60,54]])
-  .map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2.9"/>').join('');
- return '<button type="button" class="harbor-plate" data-action="anchorwatch:'+pier+'" aria-label="'+pier+' pier at '+time+' · '+pattern+'">'+
-  '<svg viewBox="0 0 128 84" aria-hidden="true"><g transform="'+pose+'">'+
-  '<image href="assets/art/traffic-shuttle.webp" x="-1" y="14" width="138" height="50"/>'+
+// Nel recognises her own lamp repair. Keep the print with her testimony.
+function anchorWatchPlate(){
+ return '<figure class="harbor-plate"><svg viewBox="0 0 128 84" role="img" aria-label="Two lamps above one on the launch">'+
+  '<g transform="translate(-12 4) scale(1.12)"><image href="assets/art/traffic-shuttle.webp" x="-1" y="14" width="138" height="50"/>'+
   '<path d="M39 40H69L65 57H44Z" fill="#0a1723" stroke="#62635d"/>'+
-  '<g fill="#fffcce">'+lights+'</g></g><path d="M6 13V6H14 M114 6H122V13 M6 71V78H14 M114 78H122V71" fill="none" stroke="#afffff88"/></svg>'+
-  '<span>'+pier+' · '+time+'</span></button>';
+  '<g fill="#fffcce"><circle cx="48" cy="45" r="2.9"/><circle cx="60" cy="45" r="2.9"/><circle cx="54" cy="54" r="2.9"/></g></g>'+
+  '<path d="M6 13V6H14 M114 6H122V13 M6 71V78H14 M114 78H122V71" fill="none" stroke="#afffff88"/></svg>'+
+  '<figcaption>EAST · 04:12 local</figcaption></figure>';
 }
 function anchorWatchBody(person){
  const line=anchorWatchSpeech(person);
@@ -264,14 +254,10 @@ function anchorWatchBody(person){
  const w=p.harborWatch,dev=person.id==='dev',stage=anchorWatchStage(person.id);
  const ask=(key,label)=>button(label,'anchorwatch:'+key,'act');
  let detail='';
- if(stage==='start')detail=dev?ask('clock','Read the disputed time slip'):ask('lights','Ask how to spot her boat');
- else if(stage==='lights'&&w.clock){
-  const miss=w.miss==='WEST'?'Right time. The pair is on the bottom of this boat.':
-   w.miss==='SOUTH'?'Right lamps. The hotel photographs are on local time.':'';
-  detail='<p>Pick the arrival that proves she made the 05:00 handover. The ship logged 06:12, two hours ahead of the hotel.</p>'+
-   '<div class="harbor-plates">'+harborPlates.map(anchorWatchPlate).join('')+'</div>'+
-   (miss?'<p role="status">'+miss+' Try another print.</p>':'');
- }else if(stage==='clock'||stage==='lights')detail='<p class="small">'+anchorWatchNote()+'</p>';
+ if(stage==='start')detail=dev?ask('clock','Read the disputed time slip'):ask('lights','Ask about her boat');
+ else if(stage==='lights'&&w.clock)detail=ask('print','Ask Nel for the arrival print');
+ else if(stage==='clock'||stage==='lights')detail='<p class="small">'+anchorWatchNote()+'</p>';
+ else if(stage==='proof'&&!dev)detail=anchorWatchPlate()+'<p>'+anchorWatchNote()+'</p>';
  else if(stage==='proof'&&dev)detail='<p>The early boat leaves in ten minutes. A single adjustment buys her ticket home. A full review means staying here another night.</p>'+
   ask('cash','Release her pay from the till')+ask('book','File for all six crews');
  else if(stage==='settled'&&dev)detail='<p class="harbor-paid">PAID IN FULL<br>Saal · Noll · Tye · Kore · Ven · Oss</p>';
@@ -290,10 +276,7 @@ function anchorWatchAction(key){
  if(!person||!quietCanTalk(person)||!quietOccupants().some(q=>q.id===id))return;
  const stage=anchorWatchStage(id),w=p.harborWatch||{};
  if(stage==='start'&&key===(id==='dev'?'clock':'lights'))w[key]=true;
- else if(stage==='lights'&&w.clock&&harborPlates.some(plate=>plate.pier===key)){
-  if(key!=='EAST'){
-   w.miss=key;save();stationPage('bar');setFocusAction('anchorwatch:'+key);return;
-  }
+ else if(stage==='lights'&&w.clock&&key==='print'){
   delete w.miss;w.proof=true;
  }else if(stage==='proof'&&id==='dev'&&(key==='cash'||key==='book'))w.claim=key;
  else return;
@@ -301,4 +284,5 @@ function anchorWatchAction(key){
  log('The early boat · '+anchorWatchNote());
  AudioDeck.playConversation(person.name,[anchorWatchSpeech(person)]);
  save();stationPage('bar');
+ ui.querySelector('.harbor-watch')?.scrollIntoView?.({block:'nearest'});
 }
