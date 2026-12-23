@@ -96,3 +96,67 @@ test('a shield strike sets the return target but only exposed plating takes a lo
  run("hurt(expeditionShip('prototype5'),100,100,'tachyon',true)");
  assert.ok(run("kesselObjective()===expeditionShip('prototype5')"));
 });
+
+test('the prototype comes apart along its eleven authored sections without dropping or duplicating triangles',()=>{
+ const run=yard();
+ const shell=run('shipMesh(39)');
+ const pieces=run('Array.from({length:11},(_,i)=>forgeShellPiece(i))');
+ for(const attr of ['p','c','n','e']){
+  let index=0;
+  for(const part of pieces){
+   assert.ok(part.p.length>0&&part.p.length%9===0);
+   assert.equal(part.surfaceTexture,shell.surfaceTexture);
+   assert.equal(part[attr].length,part.p.length/(attr==='e'?3:1));
+   for(const value of part[attr])assert.equal(value,shell[attr][index++]);
+  }
+  assert.equal(index,shell[attr].length);
+ }
+});
+
+test('prototype blades keep their shape and their motion follows the released service heads through Continue',()=>{
+ const run=yard();
+ run(`
+  const rupture=()=>forgeRuptures(expeditionState().forgeSortie,forgeSlips[3].hull)?.[0];
+  const record=()=>{
+   const frames=[];
+   drawForgeRupture({
+    mesh:(key,_,...args)=>frames.push([key,...args]),
+    beam:(...args)=>frames.push(['ray',...args]),glow:(...args)=>frames.push(['light',...args])
+   },rupture());
+   return JSON.stringify(frames);
+  };
+  const before=ship4();
+  const pose=V.basis(before.yaw,before.pitch,before.roll);
+ `);
+ assert.ok(run('!rupture()'));
+ run("hurt(before,1e6,1e6,'laser')");
+ assert.ok(run('rupture().age===0&&rupture().slot===3'));
+ assert.ok(run(`
+  Array.from({length:11},(_,i)=>forgePiecePose(rupture(),i)).every(m=>
+   dist(m.pos,before.pos)<1e-7&&m.axes.every((v,i)=>dist(v,pose[i])<1e-7))
+ `));
+ run(`
+  r.clock+=.68;updateForgeStrike(s,.68);
+  const first=record();
+  const fan=forgePiecePose(rupture(),1);
+ `);
+ assert.ok(run('fan.pos[1]>before.pos[1]+10&&first.includes("ray")'));
+ assert.ok(run('fan.axes.every(v=>Math.abs(V.len(v)-1)<1e-7)&&dist(V.cross(fan.axes[0],fan.axes[1]),fan.axes[2])<1e-7'));
+ run('restore()');
+ assert.ok(run('record()===first&&!ship4()'));
+ assert.ok(run('expeditionState().forgeSortie.clock+=4;!rupture()'));
+});
+
+test('the inverted berths emit independently, with the same axes as their intact hulls',()=>{
+ const run=yard();
+ run(`
+  const fifth=expeditionShip('prototype4'),frame=V.basis(fifth.yaw,fifth.pitch,fifth.roll);
+  r.releasedAt={prototype4:r.clock-.67,prototype3:r.clock-1.8};
+  const events=forgeRuptures(r,forgeSlips[3].hull);
+  const inverted=events.find(f=>f.slot===4);
+ `);
+ assert.ok(run('events.length===2&&inverted.axes.every((a,i)=>dist(a,frame[i])<1e-7)'));
+ assert.ok(run('forgePiecePose(inverted,1).pos[1]<inverted.pos[1]'));
+ assert.equal(run('forgeRuptures(r,[0,0,0])'),null);
+ assert.equal(run('r.legacyStrike=true;forgeRuptures(r,fifth.pos)'),null);
+});

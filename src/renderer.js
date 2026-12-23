@@ -2615,7 +2615,31 @@ class SpaceRenderer{
      float charge=.25+.75*shellSignal.y;
      serviceLight=vec3(.39,.13,.83)*charge*((.10+.24*pulse)*vein+.66*em*(.25+pulse));
      serviceLight+=vec3(.015,.012,.041)*face*shellSignal.z;
-     if(shellScar.w>0.){
+     // Fluted overlapping plates. Anchor the relief to the actual
+     // surface coordinates so the pieces retain the same grain in flight.
+     float fold=7.8*z+3.7*arc+1.3*along+.25*mat.r+.19*sin(12.*radius+z*11.);
+     float plate=fract(fold),weld=min(plate,1.-plate);
+     float visible=1.-smoothstep(.10,.46,fwidth(fold));
+     float bevel=(1.-smoothstep(0.,.14,weld))*visible;
+     albedo*=mix(vec3(1.),vec3(.65,.72,.78),nearHull)*(1.-.53*bevel);
+     albedo+=vec3(.09,.064,.084)*visible*(1.-smoothstep(.012,.084,abs(plate-.155)));
+     n2=normalize(n2+.22*orient*vec3(loc.xy*(.35-along),1.)*bevel);
+     rough+=.16*bevel;
+     if(shellSignal.w< -1.5){
+      float hot=shellSignal.y,fade=shellSignal.z;
+      vec2 bed=loc.xy+vec2(.49,.77)*z;
+      float distortion=caseGrain(bed*9.)*.56+caseGrain(bed*31.)*.27+caseGrain(bed*109.)*.17-.5;
+      float root=.5*abs(radius-.33)+.225*abs(z+.43);
+      if(shellSignal.w< -2.5)root=.075+.84*(radius-sweep+.04)+.22*abs(z+.45);
+      if(shellSignal.w< -3.5)root=.033+.074*abs(z+.41);
+      float front=clamp(.045+root+.56*distortion,.012,.998)-fade;
+      if(front<=0.)discard;
+      float split=1.-smoothstep(.008,.128,front);
+      float lip=1.-smoothstep(.001,.038,front);
+      albedo*=1.-.75*split;
+      serviceLight*=.25*(1.-hot);
+      serviceLight+=hot*(vec3(3.,.72,.08)*split*split+vec3(7.,3.7,1.1)*lip);
+     }else if(shellScar.w>0.){
       float heat=shellScar.w;
       float d=length(loc-shellScar.xyz)+.024*sin(loc.z*91.+mat.g*3.)+.026*mat.b;
       float charred=1.-smoothstep(.12,.25,d);

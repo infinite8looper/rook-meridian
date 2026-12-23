@@ -3427,6 +3427,9 @@
     m.surfaceTexture='art/material-choir.webp';
     const spine=[[-1.65,.085,.08,0],[-1.10,.30,.20,.02],[-.42,.41,.28,.04],[.28,.37,.31,.06],[.95,.26,.22,.07],[1.65,.13,.11,.04],[2,.018,.018,.01]];
     curvedShell(m,0,spine,false,(row,k,n)=>k>n*.50?mantle:row===1||row===4?mix(skin,rib,.24):skin);
+    // Preserve the fabrication boundaries. A rupturing prototype uses
+    // these same vertices, normals and material coordinates in flight.
+    if(large)m.forgeCuts=[0,m.p.length];
     const arm=[[-1.92,.013,.018,1.09],[-1.48,.105,.083,1.05],[-1.02,.187,.162,.90],[-.54,.218,.181,.67],[-.14,.198,.16,.54],[.24,.151,.14,.50],[.58,.096,.104,.49],[.88,.048,.055,.55],[1.07,.012,.022,.63]];
     for(let k=0;k<count;k++){
       const angle=TAU*k/count+Math.PI/2,axis=[Math.cos(angle),Math.sin(angle),0],tangent=[axis[1],-axis[0],0];
@@ -3446,6 +3449,7 @@
           tube(m,c,d,.006,.006,vein,6,.42);
         }
       }
+      if(large)m.forgeCuts.push(m.p.length);
       for(let j=2;j<6;j++){
         const row=arm[j],height=row[3],z=row[0];
         // Swept attachment ribs connect to the keel and leave open channels between them.
@@ -3461,6 +3465,7 @@
           const x=v[i],y=v[i+1];v[i]=tangent[0]*x+axis[0]*y;v[i+1]=tangent[1]*x+axis[1]*y;
         }
       }
+      if(large)m.forgeCuts.push(m.p.length);
       m.exhaust.push({x:axis[0]*1.05,y:axis[1]*1.05,z:-1.48,r:.07});
     }
     return m;

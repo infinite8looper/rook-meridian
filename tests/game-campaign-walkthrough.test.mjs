@@ -321,7 +321,9 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   else if(stage.kessel){
    for(let i=0;i<600&&step()===stage;i++){
     const s=expeditionState(),goal=kesselObjective();if(!goal)throw Error('Missing extraction objective '+s.leg+'/'+s.phase);
-    flight.pos=goal.pos.slice();
+    // Marta calls for landing when both pilots reach the ring. Moving to
+    // the planet's centre leaves both ships 52 km from the approach.
+    flight.pos=s.forgeConvoy&&s.phase==='approach'?berthFrame(goal).mouth.slice():goal.pos.slice();
     if(s.forgeSortie||s.tidalFlight){
      // The orders advance when the actual pilots reach their lights and docking slots.
      for(let quarter=0;quarter<4;quarter++)for(const escort of expeditionShips().filter(e=>!e.expeditionFoe))moveKesselShip(escort,.25);

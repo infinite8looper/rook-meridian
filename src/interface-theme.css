@@ -2400,6 +2400,43 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .morning-key svg{display:block;filter:drop-shadow(1px 4px 2px #38210855);margin:.6em 0 .3em}
 .morning-key small{margin-top:0}
 .morning-key strong{font-style:italic;color:#263c5c}
+/* Night Ferry keeps its controls in the dialogue bar. The receiving sheet
+   and Niko's key belong over the illustration, outside the text flow. */
+#backdrop:has(+ #ui.pressure-deck .press-sheet) .story-camera{filter:blur(4px) brightness(.68)}
+.pressure-deck .eisenmark-slip{position:fixed;z-index:2;pointer-events:none}
+.pressure-deck .press-sheet{
+ left:50%;top:41%;transform:translate(-50%,-50%) rotate(-1deg);
+ width:min(45vw,31em);font-size:clamp(12px,min(1.3vw,2vh),18px)
+}
+.pressure-deck .morning-key{
+ top:55%;left:4vw;width:min(31vw,28em);transform:translateY(-15%) rotate(-2deg);
+ font-size:clamp(12px,min(1.18vw,1.64vh),17px)
+}
+@media(orientation:landscape) and (max-width:920px),(orientation:landscape) and (max-height:540px){
+ .pressure-deck{--scene-width:calc(100vw - max(44vw,265px))}
+ .pressure-deck .eisenmark-slip{font-size:clamp(11px,1.75vw,14px);padding:.8em 1em}
+ .pressure-deck .press-sheet{
+  left:calc(.5 * var(--scene-width));top:50%;width:min(calc(var(--scene-width) - 24px),29em);
+  max-height:94dvh;overflow:auto;pointer-events:auto;touch-action:pan-y
+ }
+ .pressure-deck .press-sheet p{margin:.6em 0}
+ .pressure-deck .press-sheet li{line-height:1.35}
+ .pressure-deck .morning-key{
+  top:auto;bottom:1.6vh;left:1.5vw;width:calc(var(--scene-width) - 3vw);
+  transform:rotate(-.6deg);padding:.5em .9em;line-height:1.2
+ }
+ .pressure-deck .morning-key span,.pressure-deck .morning-key small,.pressure-deck .morning-key i{display:none}
+ .pressure-deck .morning-key strong{margin:0;font-size:1.3em}
+ .pressure-deck .morning-key div{width:58%}
+ .pressure-deck .morning-key svg{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:37%;margin:0}
+ .pressure-deck .hearth-dialogue .act{white-space:normal}
+}
+@media(orientation:portrait){
+ .pressure-deck .press-sheet,.pressure-deck .morning-key{
+  left:50%;top:23dvh;width:min(88vw,31em);transform:translate(-50%,-50%);
+  max-height:40dvh;overflow:auto;pointer-events:auto;touch-action:pan-y
+ }
+}
 .juniper-leaf{--stock:#f3dfb8;--ink:#39302a;transform:rotate(-1.4deg);border-left:5px dotted #453526a6}
 .juniper-leaf strong{font-style:italic}
 #ui.address-reading:has(.school-phone){backdrop-filter:none;gap:12px;background:linear-gradient(95deg,#08141ec9,transparent 70%)}

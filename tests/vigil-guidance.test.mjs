@@ -148,6 +148,11 @@ test('straying at the exit gives a flyable course to Kade and restores the battl
  run("const pick=expeditionShip('watch4');focusId=pick.id;flight.pos=V.add(pick.pos,[0,0,80]);tick()");
  assert.ok(run("target()===pick&&obj()===pick"));
  assert.match(run('brief()'),/In range · Aim and fire/);
+ run("keys.add('KeyJ');flight.trackedBurst=true");
+ assert.match(run('brief()'),/F2 to track · Keep holding J/);
+ run("keyFlight('F2',{})");
+ assert.match(run('brief()'),/In range · Aim and fire/);
+ run("keys.delete('KeyJ');manualFlight()");
  run("hurt(expeditionShip('watch1'),1e6,1e6,'laser',true);resume()");
  assert.ok(run("target()===expeditionShip('watch4')&&obj()===target()"));
 });

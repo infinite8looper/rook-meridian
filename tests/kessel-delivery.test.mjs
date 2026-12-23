@@ -21,7 +21,13 @@ test('older approaches retain their assigned carrier through landing, then settl
   assert.deepEqual(Array.from(run('outside')),[null,false,17,2]);
   assert.ok(run("sequence==='dock'&&p.system===originalSystem&&p.port===ferryName&&p.mission.tidalBoarded&&p.kesselPlans==='Vigil'"));
   assert.ok(run("p.rep['The Order']===90&&p.rep.Nomads===2&&p.credits===originalCash"));
-  run(`while(p.mission)doAction('kessel:next');doAction('kessel:next');save();startPilot('classic')`);
+  run(`while(p.mission&&kesselCurrent('deck')!=='invitation')doAction('kessel:next')`);
+  assert.match(run('ui.innerHTML'),/Collect pay and join Ward/);
+  assert.match(run('assignmentText()'),/join Ward.*Stay aboard Night Ferry/);
+  assert.ok(run("[kesselDeckTalk.invitation,rescueTalk.bunk].every(([actor,line])=>VoiceBank.clips[VoiceBank.key(line,actor)])"));
+  run(`doAction('kessel:next')`);
+  assert.ok(run("lastPortTab==='president'&&rescueLine('brief')==='bunk'"));
+  run(`doAction('kessel:next');save();startPilot('classic')`);
   assert.equal(run('p.credits-originalCash'),commission-advance-balance);
   assert.equal(run('p.kesselCommission'),commission);
   assert.ok(run("p.chapter===10&&p.system==='Texas'&&p.port===ferryName&&p.ferryCrossed&&p.rep.Nomads===-90&&p.rep['The Order']===90"));
@@ -48,4 +54,16 @@ test('a historical commission can be recovered while preserving the pilot’s la
   assert.equal(run('p.credits'),10500+delta);assert.equal(run('p.kesselCommission??null'),total);
   assert.ok(run("p.chapter===12&&p.system==='Colorado'&&p.port==='Pueblo Station'&&!p.ferryCrossed&&p.rep.Nomads===9&&p.rep['The Order']===-24&&p.cargo.Gold===3"));
  }
+});
+
+test('the plans stay with Hasumi for every outcome of the yard flight',()=>{
+ const {run}=game();
+ const art=key=>run('ferryDeckShot('+JSON.stringify(key)+').art');
+ assert.equal(art('copies'),'night-ferry-deck');
+ for(const key of ['signedFor','missing','remaining'])assert.equal(art(key),'night-ferry-sail-room');
+ assert.equal(art('reunion'),'night-ferry-collar');
+ assert.equal(art('was'),'night-ferry-isar');
+ assert.equal(art('chair'),'night-ferry-pressure');
+ assert.equal(art('rest'),'night-ferry-colonel');
+ assert.ok(run("Object.keys(kesselDeckTalk).slice(5).every(key=>ferryDeckShot(key).art!=='night-ferry-deck'&&ferryDeckShot(key).alt)"));
 });

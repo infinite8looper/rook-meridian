@@ -819,7 +819,8 @@ function renderWorld(camera,cinematic=false,foreground=null){
  const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);
  else if(outerSphereActive())r.fog=outerSphereViewFog(camera.eye,r.fog);
  else if(p.system==='California'&&p.copperSurvey)r.fog=copperSurfaceAir(camera.eye,r.fog);
- const flash=(camera.collectorShot==='hull'&&collectorRuptureLight())||detonationLight(eventsFX,camera.eye);
+ const ruptures=forgeRuptures(p.mission?.expeditionState?.forgeSortie,camera.eye);
+ const flash=(camera.collectorShot==='hull'&&collectorRuptureLight())||detonationLight(ruptures?eventsFX.concat(ruptures):eventsFX,camera.eye);
  if(flash)camera={...camera,blastLight:flash};
  const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
  const core=inLairCore(),plasma=inLairPocket()&&p.mission.lairChart&&!core;
@@ -868,6 +869,7 @@ function renderWorld(camera,cinematic=false,foreground=null){
  if(portal?.down)drawReceivingCity(r,t);
  if(camera.morning)drawMorningRounds(r,camera.morning);
  if(p.system==='California')drawSunwardBreakup(r);
+ if(ruptures)for(const effect of ruptures)drawForgeRupture(r,effect);
  if(chartedVeil())r.glow(veilSuns[1].pos,'#d3f4ff',veilSuns[1].radius*2.8);
  if(p.system==='Kyushu'&&p.azureSurvey){const companion=azureSuns[1];r.glow(companion.pos,'#ffe6c0',companion.radius*2.8)}
  if(chartedPrison()){drawPrisonDrift(r);drawGreyfinWake(r,p.mission?.expeditionState);drawLittleMay(r,p.mission?.expeditionState)}

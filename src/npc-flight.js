@@ -511,7 +511,7 @@ function wingRockCourse(ship,slot,desired,dt,power,leaderSpeed){
   }
   return {desired,solids,radius};
 }
-function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight,frame=null,closingSpeed=180,power=1) {
+function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight,frame=null,closingSpeed=180,power=1,clearance=0) {
   ship.slotLeader=leader===flight?'pilot':leader.id;ship.slotTime=simTime;
   const basis=frame||leader.direction||V.basis(leader.yaw,leader.pitch,leader.roll);
   const slot=mountToWorld(offset,leader.pos,basis,1);
@@ -521,6 +521,13 @@ function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight,frame=null,clos
   const course=wingRockCourse(ship,slot,desired,dt,power,V.len(leader.vel));
   ship.vel=V.mix(ship.vel,course?.desired||desired,1-Math.exp(-dt*3.2*power));
   ship.pos=V.add(ship.pos,V.mul(ship.vel,dt));
+  if(clearance){
+    // Compare both ships at the start of the tick. The pilot already
+    // moved, sometimes by a full wingspan at cruise. Brake inward drift
+    // after a rock detour before sweeping the corrected path for rocks.
+    const previous={pos:V.sub(leader.pos,V.mul(leader.vel,dt)),vel:leader.vel};
+    limitTrafficClosure(ship,from,previous,dt,clearance,54);
+  }
   alignWingSlot(ship,dt*power,gap,basis);
   if(course?.solids){
     const hit=sweepFlightSolids(from,ship.pos,0,{solids:course.solids,craft:ship,radius:course.radius,route:true});
