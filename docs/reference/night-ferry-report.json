@@ -1,0 +1,93 @@
+{
+  "scene": "The open envelope",
+  "usage": "Ten original ImageGen stills. Keep the reference order for each shot. Export as cwebp -q 91 -m 6 -sharp_yuv. See recoveryDeckCuts in src/presidential-rescue.js.",
+  "shots": [
+    {
+      "file": "assets/art/night-ferry-steps.webp",
+      "references": [
+        "assets/art/night-ferry-introduction.webp",
+        "assets/art/prison-cape.webp",
+        "assets/art/hearth-customs-key.webp"
+      ],
+      "prompt": "Single original story painting for Rook Meridian, a grounded space drama. Create the next shot in this sequence. Match the production design, character identities and richly textured cinematic realism of the reference stills. This is Night Ferry, an old working carrier in deep space. Scuffed brushed steel, warm practical lamps, cool rim light, subtle grain, patina, handcrafted small props. No captions or titles, no interface, no watermarks, no added lettering. A single frame with a wide 16:9 landscape composition filling the image to the edges, 1672 × 941 or larger. The moment before the introduction in image 1. A quiet medium-wide shot. On the left the injured silver-haired president, identical to image 2, earring and bandaged LEFT arm in cream sling, burgundy suit, brown flight jacket draped as a cape over both shoulders with empty sleeves. She walks firmly and independently through the hatch into the recovery deck, looking at someone out of frame to our right, chin lifted in defiance of her exhaustion. A slim empty canvas stretcher with rounded tubular frame folded against the wall. Ellis Ward, the close cropped middle aged pilot on the far RIGHT of image 3 with the grey shoulder harness, walks a pace behind and to her right, listening attentively. Only these two people, clearly separated, framed from knees up. Keep his hands relaxed by his sides. Convey distance through the open hatch behind them, warm bulkhead shadows, steel ribbing, amber signal lights."
+    },
+    {
+      "file": "assets/art/night-ferry-recorder.webp",
+      "references": [
+        "assets/art/night-ferry-letter.webp",
+        "assets/art/prison-pairs.webp",
+        "assets/art/prison-duty.webp"
+      ],
+      "prompt": "Single original story painting for Rook Meridian, a grounded space drama. Create the next shot in this sequence. Match the production design, character identities and richly textured cinematic realism of the reference stills. This is Night Ferry, an old working carrier in deep space. Scuffed brushed steel, warm practical lamps, cool rim light, subtle grain, patina, handcrafted small props. No captions or titles, no interface, no watermarks, no added lettering. A single frame with a wide 16:9 landscape composition filling the image to the edges, 1672 × 941 or larger. A new angle looking along the steel table in the first image. Kade, the East Asian female pilot with a short black pixie cut on the LEFT in image 2, wearing the exact worn charcoal teal flight suit with silver wing badge, leans forward slightly to deliver news of the captain’s death to an offscreen superior. She has just set the battered compact twin-reel recorder from image 3 and the closed leather duty ledger on the table. Medium close-up of her face and upper body, eyes lifted just above camera level towards screen right. The big window and a ribbed steel wall behind her, amber caged lamp edging her hair. Near foreground recorder with its two reels catching the light. A single brass lamp at one edge. Only one person, frame hands out. Human restraint and exhaustion, expressive micro detail."
+    },
+    {
+      "file": "assets/art/night-ferry-chair.webp",
+      "references": [
+        "assets/art/night-ferry-introduction.webp",
+        "assets/art/night-ferry-letter.webp"
+      ],
+      "prompt": "Single original story painting for Rook Meridian, a grounded space drama. Create the next shot in this sequence. Match the production design, character identities and richly textured cinematic realism of the reference stills. This is Night Ferry, an old working carrier in deep space. Scuffed brushed steel, warm practical lamps, cool rim light, subtle grain, patina, handcrafted small props. No captions or titles, no interface, no watermarks, no added lettering. A single frame with a wide 16:9 landscape composition filling the image to the edges, 1672 × 941 or larger. Admiral Orrel, the older Black man on the RIGHT of the first image with short grey hair and a faded charcoal navy uniform and four narrow gold shoulder stripes. Medium shot at table height of him in three quarter view leaning slightly to draw out the single chair beside the lamp table from the second reference, an ordinary quiet act of kindness, looking left to the offscreen guest. His nearer hand rests with natural finger placement along the broad worn steel top of the chair back in the foreground. His other arm hangs down, other hand out of shot. Have him almost smiling, a glint of humility, same face, age, eyes, ears, skin tones, and exact uniform. A single person, with practical light crossing his face, the steel deck room and deep stars through a side port behind."
+    },
+    {
+      "file": "assets/art/night-ferry-plate.webp",
+      "references": [
+        "assets/art/night-ferry-letter.webp",
+        "assets/art/badlands-bunks.webp",
+        "assets/art/badlands-letters.webp"
+      ],
+      "prompt": "Single original story painting for Rook Meridian, a grounded space drama. Create the next shot in this sequence. Match the production design, character identities and richly textured cinematic realism of the reference stills. This is Night Ferry, an old working carrier in deep space. Scuffed brushed steel, warm practical lamps, cool rim light, subtle grain, patina, handcrafted small props. No captions or titles, no interface, no watermarks, no added lettering. A single frame with a wide 16:9 landscape composition filling the image to the edges, 1672 × 941 or larger. Insert shot photographed from 35 degrees above the steel table seen in the first reference, lit by the brass desk lamp at upper right. The small worn brass oval-ended rectangular engraved nameplate from a seaman’s bunk, with two screw holes and the single clearly legible engraved surname “STRIDER”, lies immediately beside a cream envelope with its flap visibly standing OPEN, and a folded piece of cream stationery. The plate is small enough to slip into the envelope. Ribbon of light glances off the engraved edges. One dark fountain pen. Quiet negative space, shallow focus. The only letters are the precisely spelled name STRIDER on the little plate. No people, no hands, no table clutter. The second image gives the bunk hardware materials. Use only the stationery and emotional tone of the third."
+    },
+    {
+      "file": "assets/art/night-ferry-fold.webp",
+      "references": [
+        "assets/art/night-ferry-letter.webp",
+        "assets/art/badlands-linen.webp"
+      ],
+      "prompt": "Single original story painting for Rook Meridian, a grounded space drama. Create the next shot in this sequence. Match the production design, character identities and richly textured cinematic realism of the reference stills. This is Night Ferry, an old working carrier in deep space. Scuffed brushed steel, warm practical lamps, cool rim light, subtle grain, patina, handcrafted small props. No captions or titles, no interface, no watermarks, no added lettering. A single frame with a wide 16:9 landscape composition filling the image to the edges, 1672 × 941 or larger. Insert shot photographed from 35 degrees above the steel table seen in the first reference, lit by the brass desk lamp at upper right. The little faded, punched paper laundry ticket with red cancellation mark from the second reference. It is torn in two and the two matching jagged edges are close together on a neatly folded rectangular stack of white cotton linen. A cream envelope with its triangular flap visibly OPEN, and a single blank cream sheet of stationery and a capped dark fountain pen beside it. Keep ticket markings small and indistinct. No one present, no hands. Fabrics, worn corners, paper fibres, natural contact shadows. Intimate and spare."
+    },
+    {
+      "file": "assets/art/night-ferry-saucer.webp",
+      "references": [
+        "assets/art/night-ferry-letter.webp",
+        "assets/art/prison-pairs.webp",
+        "assets/art/prison-rescue.webp"
+      ],
+      "prompt": "Single original story painting for Rook Meridian, a grounded space drama. Create the next shot in this sequence. Match the production design, character identities and richly textured cinematic realism of the reference stills. This is Night Ferry, an old working carrier in deep space. Scuffed brushed steel, warm practical lamps, cool rim light, subtle grain, patina, handcrafted small props. No captions or titles, no interface, no watermarks, no added lettering. A single frame with a wide 16:9 landscape composition filling the image to the edges, 1672 × 941 or larger. At the bulkhead beside the window in image 1, a tight eye-level two-shot of the two people in image 2, after the rescue. Kade, left, is a young East Asian woman in the worn dark teal flight suit with silver wings and short dark pixie haircut. Rook, right, is the curly brown-haired man from image 2, now wearing ONLY his open-necked tan work shirt with the sleeves rolled up, because he gave away his brown jacket. He does not have the jacket on. Same faces, hair, coloring and ages as image 2. She looks up at him with the smallest wry smile of gratitude, exhausted, almost in tears. His head turns naturally towards her in a sympathetic listening profile. Show them separated by a short gap at conversation distance, in mutual eye contact. In the far background at lower centre a plain cream ceramic saucer on a metal shelf beneath the porthole. A memory in the smallest detail. No other people, frame above their elbows."
+    },
+    {
+      "file": "assets/art/night-ferry-wrist.webp",
+      "references": [
+        "assets/art/night-ferry-letter.webp",
+        "assets/art/prison-cape.webp",
+        "assets/art/prison-pairs.webp"
+      ],
+      "prompt": "Single original story painting for Rook Meridian, a grounded space drama. Create the next shot in this sequence. Match the production design, character identities and richly textured cinematic realism of the reference stills. This is Night Ferry, an old working carrier in deep space. Scuffed brushed steel, warm practical lamps, cool rim light, subtle grain, patina, handcrafted small props. No captions or titles, no interface, no watermarks, no added lettering. A single frame with a wide 16:9 landscape composition filling the image to the edges, 1672 × 941 or larger. A reverse angle just above the shoulder of Rook, the young man in image 3, seated and listening. The president in burgundy suit with left arm secure in the cream sling, as in image 1, seated beside that steel desk now with NO leather coat. She turns her face up to the pilot and thanks him with a look, softly lit by the brass task lamp just outside the frame. Her silver bob, weathered face, eyes and little gold earring exactly match image 2. Close portrait of her face and shoulders, truthful humanity and strength, almost breaking but eyes clear. Her face central, her gaze toward his face, his softly blurred tan shirt shoulder and a narrow edge of curly brown hair at the very right of the picture. No other people, no hands in view."
+    },
+    {
+      "file": "assets/art/night-ferry-orders.webp",
+      "references": [
+        "assets/art/night-ferry-letter.webp",
+        "assets/art/prison-duty.webp"
+      ],
+      "prompt": "Single original story painting for Rook Meridian, a grounded space drama. Create the next shot in this sequence. Match the production design, character identities and richly textured cinematic realism of the reference stills. This is Night Ferry, an old working carrier in deep space. Scuffed brushed steel, warm practical lamps, cool rim light, subtle grain, patina, handcrafted small props. No captions or titles, no interface, no watermarks, no added lettering. A single frame with a wide 16:9 landscape composition filling the image to the edges, 1672 × 941 or larger. Tactile forensic insert of a new development on the steel table of image 1. Four separate official carbon-copy flight dispatches in a staggered fan beside the open prison duty book and compact field recorder from image 2. Each of the four flight dispatches has its own imprinted soft red circular office stamp and fountain pen signature. The last document has a thin pencilled ring around the signature. Dim illegible small ink, no large text or legible words. A sharpened ochre pencil aligned at the edge of the fourth dispatch, pointing at the questioned signature. Restrained light from the brass reading lamp rakes across the papers and dog-eared parchment. Only the table, no people or hands."
+    },
+    {
+      "file": "assets/art/night-ferry-messenger.webp",
+      "references": [
+        "assets/art/night-ferry-letter.webp",
+        "assets/art/hearth-customs-key.webp",
+        "assets/art/prison-duty.webp"
+      ],
+      "prompt": "Single original story painting for Rook Meridian, a grounded space drama. Create the next shot in this sequence. Match the production design, character identities and richly textured cinematic realism of the reference stills. This is Night Ferry, an old working carrier in deep space. Scuffed brushed steel, warm practical lamps, cool rim light, subtle grain, patina, handcrafted small props. No captions or titles, no interface, no watermarks, no added lettering. A single frame with a wide 16:9 landscape composition filling the image to the edges, 1672 × 941 or larger. Medium portrait of Ellis Ward, the close cropped male pilot on the far RIGHT of image 2, in the same navy suit with grey harness and pale stripes on the upper arms. An exhausted, mischievous half smile. He pauses to look back towards camera at a ribbed steel hatch leading out of this room towards the mess, lit from the side. Hold a closed dark brown leather prison ledger and a small stack of tan papers tucked securely under his left arm against his ribs, natural elbow and relaxed shoulder. Crop at the waist. The corridor lights beyond him recede into a distance of pipes and hard shadows and small warm utility lamps. He is the only person present. He has the exact face, haircut and proportions of the man at right in image 2."
+    },
+    {
+      "file": "assets/art/night-ferry-bunk.webp",
+      "references": [
+        "assets/art/night-ferry-mess.webp",
+        "assets/art/night-ferry-letter.webp",
+        "assets/art/badlands-bunks.webp"
+      ],
+      "prompt": "Single original story painting for Rook Meridian, a grounded space drama. Create the next shot in this sequence. Match the production design, character identities and richly textured cinematic realism of the reference stills. This is Night Ferry, an old working carrier in deep space. Scuffed brushed steel, warm practical lamps, cool rim light, subtle grain, patina, handcrafted small props. No captions or titles, no interface, no watermarks, no added lettering. A single frame with a wide 16:9 landscape composition filling the image to the edges, 1672 × 941 or larger. An intimate final insert shot inside a tiny spare sleeping cabin on the same ship as image 1. A simple blue wool blanket neatly folded on a bunk, ivory cotton pillow, the top rungs of the steel access ladder at right. A small hinged, caged amber reading light clipped to the head of the bunk is switched on, illuminating the ladder, sheets and the top rungs with a beautiful pool of warm light. Scratched steel pipework, deck paint rubbed bare on the ladder steps. A very small round porthole beyond at left with distant pinpoints of stars in black space. Echo the bunks from the third reference, but here the walls and bunks are made of the same grey steel as images 1 and 2. No people, no letters or nameplate. Quiet restful composition."
+    }
+  ]
+}

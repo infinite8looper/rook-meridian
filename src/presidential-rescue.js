@@ -412,24 +412,33 @@ const wardSeconds={
  open:5.52,wardFace:6.4,veil:8.88,wardHesitate:5.52,wardTrigger:7.52,wardTwice:6.4,wardSeal:4.4,
  alarm:7.36,curtain:6.32,wardAfter:6.8,dutybook:6.72,files:9.2,cabin:7.6
 };
+const recoveryDeckSeconds={
+ hand:8.08,homeWounded:6.8,report:6.72,homeAdmiral:7.84,name:8.24,homePeople:9.12,thanks:9.68,
+ linen:5.84,letters:5.68,homeHelm:9.28,homeQuestion:6.56,homeChange:6.4,chairback:8,
+ homeWrist:9.92,homeDispatch:9.76,map:11.84,homeSpread:10.32,homeScientist:9.36,home:6.56
+};
+function rescueSpeechCue(){
+ const m=p?.mission;
+ return m?.reportCue||m?.wardCue||m?.striderDeckCue;
+}
 // The stroke belongs to this rendering only. A restored curtain is already down.
 let closingWardPanel=null;
 function wardShutterMoving(){
  return !!closingWardPanel?.isConnected&&mode==='station'&&lastPortTab==='president';
 }
 function rescueSpeechLength(key){
- return wardSeconds[key]??striderDeckSeconds[key]??badlandsCallSeconds[key]??Math.max(3.5,rescueTalk[key][1].length*.065);
+ return recoveryDeckSeconds[key]??wardSeconds[key]??striderDeckSeconds[key]??badlandsCallSeconds[key]??Math.max(3.5,rescueTalk[key][1].length*.065);
 }
 function sampleRescueSpeech(cue,dt=0){
  const [actor,line]=rescueTalk[cue.key],time=AudioDeck.recordedTime?.(VoiceBank.key(line,actor));
  cue.age=Number.isFinite(time)?time:cue.age+dt;
 }
 function updateRescueDialogue(dt){
- const cue=p.mission?.wardCue||p.mission?.striderDeckCue;
+ const cue=rescueSpeechCue();
  if(!cue||wardShutterMoving())return;
  const key=cue.key,length=rescueSpeechLength(key);
  sampleRescueSpeech(cue,dt);
- if(key==='choose'||key==='alarm'){cue.age=Math.min(cue.age,length);return}
+ if(key==='choose'||key==='alarm'||key==='letters'||key==='linen'){cue.age=Math.min(cue.age,length);return}
  if(cue.age>=length+.45&&!AudioDeck.isSpeaking())presidentialAction('next');
 }
 // Registration in the painting's 1000 × 563 frame. The left edge of the
@@ -535,6 +544,32 @@ function infirmaryScene(lines,key){
   alt:sealed?'Metal slats cover the glass beside Kade. The latch shines green.':wardShots[shot],
   layout:'story-illustration cedar-gallery infirmary-gallery',unshaded:true};
 }
+const recoveryDeckCuts={
+ hand:'steps',homeWounded:'steps',report:'recorder',homeAdmiral:'chair',name:'introduction',
+ homePeople:'chair',thanks:'letter',letters:'plate',linen:'fold',homeHelm:'orders',
+ homeQuestion:'saucer',homeChange:'saucer',chairback:'saucer',homeWrist:'wrist',
+ homeDispatch:'orders',map:'letter',homeSpread:'wrist',homeScientist:'messenger',home:'bunk'
+};
+const recoveryDeckShots={
+ steps:'Ivers walks past an empty stretcher with Rook’s jacket over her sling. Ward follows.',
+ recorder:'Kade has set the ward recorder and the closed ledger on the recovery desk.',
+ chair:'Orrel pulls out a chair beside the brass lamp.',
+ introduction:'Orrel and Ivers meet on Night Ferry’s recovery deck.',
+ letter:'A blank sheet lies in front of Ivers. Kade stands beside her.',
+ plate:'Strider’s brass nameplate beside an open envelope.',
+ fold:'Two halves of the laundry ticket on striped linen beside an envelope.',
+ saucer:'Rook and Kade exchange a look. An empty saucer sits on the sill.',
+ wrist:'Ivers looks up at Rook from the desk.',
+ orders:'Four dispatches by the duty book. Someone has circled the fourth signature.',
+ messenger:'Ward takes the original documents through the mess hatch.',
+ bunk:'A reading lamp shines on the ladder of an empty bunk.'
+};
+function recoveryDeckScene(lines,key){
+ const shot=recoveryDeckCuts[key]||'steps',next=recoveryDeckCuts[lines[lines.indexOf(key)+1]];
+ if(next&&next!==shot)Art.cache('art/night-ferry-'+next+'.webp');
+ return {...presidentialRooms.report,art:'night-ferry-'+shot,alt:recoveryDeckShots[shot],
+  layout:'story-illustration cedar-gallery recovery-gallery',unshaded:true};
+}
 function showPresidentialRoom(closing=false){
  const room=presidentialRoom();if(!room)return;
  if(room==='brief'&&!p.mission&&p.ferryCrossed)p.rescueOfferOpen=true;
@@ -542,10 +577,10 @@ function showPresidentialRoom(closing=false){
  if(room==='ward'||room==='report')p.mission.rescueVisit=room;
  const lines=rescueLines(room),key=rescueLine(room);
  let offset=0;
- if(room==='ward'){
-  const m=p.mission;
-  if(m.wardCue?.key!==key)m.wardCue={key,age:0};
-  offset=m.wardCue.age>=rescueSpeechLength(key)?null:m.wardCue.age;
+ if(room==='ward'||room==='report'){
+  const m=p.mission,field=room==='ward'?'wardCue':'reportCue';
+  if(m[field]?.key!==key)m[field]={key,age:0};
+  offset=m[field].age>=rescueSpeechLength(key)?null:m[field].age;
  }
  if(room==='roster'){
   const m=p.mission;
@@ -577,7 +612,7 @@ function showPresidentialRoom(closing=false){
   if(key==='proof')actions=act('Match the torn edges','next',true);
  }
  if(room==='ward')scene=infirmaryScene(lines,key);
- if(room==='report'&&['hand','homeWounded','report','homeAdmiral','name','homePeople','homeHelm'].includes(key))scene={...scene,art:'night-ferry-introduction'};
+ if(room==='report')scene=recoveryDeckScene(lines,key);
  const latching=closing&&key==='curtain';
  if(latching)AudioDeck.stopVoice();
  showPortDialogue('president',scene,rescueTalk[key],actions,latching?null:offset,undefined,null,key==='offer'?ferryPreflight():'');
@@ -629,7 +664,7 @@ function presidentialAction(action){
    log('Hearth · Orrel signed a visitor pass. Strider’s sister will leave word at passenger enquiries on the landing concourse.');
   }
  }
- delete m.rescueVisit;delete m.rescueLine;delete m.rescuePending;delete m.striderDeckCue;delete m.wardCue;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
+ delete m.rescueVisit;delete m.rescueLine;delete m.rescuePending;delete m.striderDeckCue;delete m.wardCue;delete m.reportCue;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
 }
 function plotRescueCourse(){
  p.rescueCourse=true;const dest=rescueOriginSystem(),path=systemPath(p.system,dest);
