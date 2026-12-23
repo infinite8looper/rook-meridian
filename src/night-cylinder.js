@@ -79,8 +79,9 @@ function cylinderBody(person,spoken=[]){
   const attempt=c.retry==='call'||c.retry==='reply'?say(c.retry):'';
   return heading+say(knockState().call)+say(winterOrder().use)+say('offer')+say('winding')+
    button('Let Uli finish the cylinder','cylinder:finish','act primary')+
-   '<p>Or set the pins yourself. Press a pin to change its height and read each row from left to right.</p>'+
-   cylinderPanel(c,true)+attempt+ask('test','Let Uli hear it');
+   '<details class="manual-cylinder"'+(c.retry||c.pins!=='ssssss'?' open':'')+'><summary>Set the pins yourself</summary>'+
+   '<p>Press a pin to change its height and read each row from left to right.</p>'+
+   cylinderPanel(c,true)+attempt+ask('test','Let Uli hear it')+'</details>';
  }
  const inspect=ask('inspect','Inspect the mechanism');
  if(c.stage==='carry')return atBench?heading+say('ready')+'<p>Take it to Edda at Sable Anchor in Lens Reach.</p>'+inspect:
@@ -160,12 +161,14 @@ function cylinderAction(key){
  function update(focus,...takes){
   cylinderRun++;AudioDeck.stopConversation();save();stationPage('bar');
   const el=ui.querySelector('[data-action="cylinder:'+focus+'"]');
+  const panel=el?.closest?.('.manual-cylinder');
+  if(panel)panel.open=true;
   el?.scrollIntoView?.({block:'nearest'});setFocusAction('cylinder:'+focus);
   if(takes.length)AudioDeck.playConversation(bench?'Uli Sorn':'Edda Sorn',takes);
  }
  if(!c&&bench&&key==='ask'){
   p.nightCylinder={stage:'setting',pins:'ssssss'};
-  log('The night cylinder · Set the pins at Uli’s parts window in Cedar Anchor.');
+  log('The night cylinder · Ask Uli to finish the cylinder at Cedar Anchor.');
   const speech=[];cylinderBody(spindleRoom.byId.get('uli'),speech);update('finish',...speech);return;
  }
  if(!c)return;

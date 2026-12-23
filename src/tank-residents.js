@@ -182,10 +182,12 @@ function knockBody(person){
  if(!edda&&k.reply)return '<p>'+(k.call==='awake'?'“'+knockLines.wait+'”':'“'+knockLines.climb+'”')+'</p>'+
   '<p>Uli bends over the pipe. “'+call.answer+'”</p><p>'+knockWords(call.reply)+' · Bring his answer to Edda at Sable Anchor.</p>';
  const mark=k.taps||'',stamp=(edda?'back':'out')+mark.length;
+ const message=edda?call.answer:call.question;
  return '<h3>Through the floor</h3><p>'+(edda?'Edda sets the spoon beside your cup. “'+knockLines.heard+'”':'There’s a pipe under Uli’s stool. The varnish is worn away in a little circle.')+'</p>'+
-  '<details><summary>Rook’s note</summary><p>“'+(edda?call.answer:call.question)+'” · '+knockWords(edda?call.reply:call.code)+'</p></details>'+
+  '<p>“'+message+'”</p>'+button(edda?'Play Uli’s answer':'Play Edda’s message','sorn:'+(edda?'deliverReply':'deliverCall'),'act primary')+
+  '<details class="manual-knocks"'+(mark||k.miss?' open':'')+'><summary>Tap the pipe yourself</summary><p>'+knockWords(edda?call.reply:call.code)+'</p>'+
   '<p role="status">'+(k.miss?'The last knock dies away. No answer. Try again.':mark?knockWords(mark):'Tap three times.')+'</p>'+
-  '<div class="actions">'+tap(stamp+'s','Short tap')+tap(stamp+'l','Long tap')+(mark?tap(stamp+'x','Start over'):'')+'</div>';
+  '<div class="actions">'+tap(stamp+'s','Short tap')+tap(stamp+'l','Long tap')+(mark?tap(stamp+'x','Start over'):'')+'</div></details>';
 }
 function knockAction(key){
  if(mode!=='station'||lastPortTab!=='bar'||!breakfastPilot())return;
@@ -199,9 +201,17 @@ function knockAction(key){
  }else{
   if(k.done||edda!==!!k.reply)return;
   const call=knockCalls[k.call],mark=k.taps||'',stamp=(edda?'back':'out')+mark.length;
-  if(!call||!['s','l','x'].some(ch=>key===stamp+ch))return;
-  k.miss=false;k.taps=key.endsWith('x')?'':mark+key.at(-1);
-  if(k.taps)AudioDeck.cue('pipe-knock',edda?-.16:.16,{kind:key.endsWith('s')?'short':'long'});
+  const deliver=key===(edda?'deliverReply':'deliverCall');
+  if(!call||!deliver&&!['s','l','x'].some(ch=>key===stamp+ch))return;
+  k.miss=false;
+  if(deliver){
+   // An old partial take is replaced by the complete saved message.
+   k.taps=edda?call.reply:call.code;
+   AudioDeck.cue('pipe-knock',edda?-.16:.16,{pattern:k.taps});
+  }else{
+   k.taps=key.endsWith('x')?'':mark+key.at(-1);
+   if(k.taps)AudioDeck.cue('pipe-knock',edda?-.16:.16,{kind:key.endsWith('s')?'short':'long'});
+  }
   if(k.taps.length===3){
    k.miss=k.taps!==(edda?call.reply:call.code);k.taps='';
    if(!k.miss){
@@ -211,7 +221,7 @@ function knockAction(key){
   }
  }
  AudioDeck.stopConversation();save();stationPage('bar');
- if(!edda&&k?.reply)AudioDeck.playConversation(room.people[0].name,knockSpeech(room.people[0]));
+ if(!edda&&k?.reply)AudioDeck.playConversation(room.people[0].name,knockSpeech(room.people[0]),key==='deliverCall'?1530:0);
 }
 
 // A second signature on the museum cases. Padra's copy stays with her

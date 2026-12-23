@@ -59,7 +59,7 @@ function swimSale(name){
  if(!s)return;
  const port=swimPort();
  if(port==='indigo'&&name==='Water'&&!s.water){s.water=true;log('First water · Tavi Sess is waiting at the bar.')}
- if(port==='sable'&&name==='Consumer Goods'&&s.class&&!s.floats){s.floats=true;log('First water · Take the line at the bar.')}
+ if(port==='sable'&&name==='Consumer Goods'&&s.class&&!s.floats){s.floats=true;log('First water · Meet the instructor at the Sable Anchor bar.')}
  if(port==='slate'&&name==='Engine Components'&&s.crossed&&!s.told&&!s.motor){
   s.motor=true;log('First water · Freight matched your delivery with an hour in the motor shop.');
  }
@@ -135,7 +135,7 @@ function swimBody(tab){
   (actions||replay?'<div class="actions">'+actions+replay+'</div>':'')+'</article>';
  if(tab==='concourse'){
   if(s?.told||desk==='waiting'||desk==='signed'||desk==='finish')return '';
-  return card('',button(({notice:'Ask about the water run',water:'Find Tavi',class:'Meet the instructor',floats:'Check the freight',line:'Take the line',home:'Report back to Ora'})[desk],'dock:bar','act'));
+  return card('',button(({notice:'Ask about the water run',water:'Find Tavi',class:'Meet the instructor',floats:'Check the freight',line:'Meet the instructor',home:'Report back to Ora'})[desk],'dock:bar','act'));
  }
  if(tab!=='bar')return '';
  if(desk==='notice')return card('<p>“'+swimLines.notice+'”</p>'+
@@ -161,8 +161,9 @@ function swimBody(tab){
  if(desk==='signed')return card((s.mail==='crew'&&!night?'<p>“'+swimLines.collection+'”</p>':'')+'<p>“'+(night?swimLines.private:swimLines.public)+'”</p>'+swimInstructions());
  if(desk==='finish')return card('<div class="tank-window" aria-hidden="true"></div>'+swimTrack(6)+'<p><b>One full length.</b> '+(s.instructor?'The instructor locks':'You lock')+' the reel as the swimmer takes the far rail.</p>'+(night?'<p>The swimmer leaves her boots by the ladder and goes back for a second length. The toes are capped in the yellow enamel of Slate Anchor freight.</p>':
   '<p>The grandstand is on its feet. A grey-haired man in a borrowed cap waves to his grandchildren from the far end.</p>')+swimInstructions()+swimReturnOffers());
- return card(button('Let the instructor take the line','swim:instructor','act primary')+swimLine(s),[-1,0,1].map((move,i)=>button(['Reel in','Hold','Pay out'][i],'swim:'+s.stroke+'/'+move,'act swim-key',
-  ['Reel in · one pull · take up slack','Hold · two pulls · keep the line steady','Pay out · three pulls · let out rope'][i])).join(''));
+ const manual=[-1,0,1].map((move,i)=>button(['Reel in','Hold','Pay out'][i],'swim:'+s.stroke+'/'+move,'act swim-key',
+  ['Reel in · one pull · take up slack','Hold · two pulls · keep the line steady','Pay out · three pulls · let out rope'][i])).join('');
+ return card(swimLine(s,manual));
 }
 
 // The relay buffers each pull until the operator answers. No time limit,
@@ -176,7 +177,7 @@ function swimTrack(step){
  return '<div class="swim-track" role="progressbar" aria-label="Swimmer’s progress toward the far rail" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+step+'">'+
   '<span>Reel</span><div style="--across:'+(100*step/total)+'%"><i></i></div><span>Far rail</span></div>';
 }
-function swimLine(s){
+function swimLine(s,manual){
  const pulls=swimSignals(s),step=s.stroke,tugs=pulls[step]+2;
  const lamps=Array.from({length:3},(_,i)=>'<i class="'+(i<tugs?'lit':'')+'" style="--lamp:'+i+'"></i>').join('');
  const night=s.class==='night';
@@ -185,11 +186,14 @@ function swimLine(s){
   ['A man with a silver moustache dips one toe in. His grandchildren lean over the rail.','You let out rope. He pushes away from the ladder.','The float follows him out. His grandchildren wave.','You steady the line while he adjusts his borrowed cap.','You take up the slack. He starts kicking again.','You let the line run. He reaches for the far rail.'];
  const hint=['Reel in to take up slack.','Hold to keep the float steady.','Pay out to give the swimmer more rope.'][tugs-1];
  const remark=s.retry?'The instructor steadies the float. Try again. '+hint:story[step];
- return '<p class="swim-goal"><b>Help a beginner swim one length.</b> You control the rope on '+(night?'her':'his')+
-  ' float. Each tug lights one lamp. Match the number of pulls to a button. There’s no timer.</p>'+
+ return '<p class="swim-goal"><b>Help a beginner swim one length.</b> '+(step?'The instructor reaches for the reel.':story[0])+'</p>'+
   '<div class="tank-window" aria-hidden="true"></div>'+swimTrack(step)+
-  '<div aria-live="polite" aria-atomic="true"><p class="swim-reply">'+remark+'</p>'+
-  '<div class="swim-relay"><span>Signal '+(step+1)+' of '+pulls.length+'</span><div aria-hidden="true">'+lamps+'</div><b>'+tugs+(tugs===1?' pull':' pulls')+'</b></div></div>';
+  button('Let the instructor take the line','swim:instructor','act primary')+
+  '<details class="manual-reel"'+(step||s.retry?' open':'')+'><summary>Work the reel yourself</summary>'+
+  '<p>Each tug on the float lights one lamp. Match the number of pulls to a button. There’s no timer.</p>'+
+  '<div aria-live="polite" aria-atomic="true"><p class="swim-reply">'+(step||s.retry?remark:'')+'</p>'+
+  '<div class="swim-relay"><span>Signal '+(step+1)+' of '+pulls.length+'</span><div aria-hidden="true">'+lamps+'</div><b>'+tugs+(tugs===1?' pull':' pulls')+'</b></div></div>'+
+  '<div class="actions">'+manual+'</div></details>';
 }
 function swimAddress(key){
  const [system,name]=swimPorts[key];

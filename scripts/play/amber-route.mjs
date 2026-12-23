@@ -324,6 +324,7 @@ export default async function amberRoute(play){
   }
   if(lesson){
    await click('dock:bar');await play.shot('relay');
+   if(await read("!!document.querySelector('.manual-reel:not([open])')"))await play.clickSelector('.manual-reel summary');
    while(await read("swimDesk()==='line'")){
     const i=await read('p.swimSchool.stroke');
     const tugs=parseInt(await read('document.querySelector(".swim-relay b").textContent'));

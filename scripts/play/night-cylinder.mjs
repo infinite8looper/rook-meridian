@@ -27,6 +27,7 @@ export async function nightCylinder({play,read,click,checkpoint}){
   if(!await read('cylinderState()')){
    await tap('ask');
    await recorded('uli',await read('knockState().call'));await checkpoint('bench');
+   await play.clickSelector('.manual-cylinder > summary');
    await tap('test');await play.wait(950);await tap('stop');await play.wait(3250);
    assert.ok(await read("!cylinderState().retry&&cylinderState().stage==='setting'"));
    await tap('test');await recorded('uli','call');await play.shot('question');
