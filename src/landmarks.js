@@ -4931,77 +4931,85 @@
     ring(m,208,16,55,48,titanium);ring(m,196,5,60,48,ice,.72);
     return m;
   }
-  // Folded layers of olive ceramic, with glass exposed along the broken ribs.
   // Keep the profile inside the unit sphere used for broad-phase contact.
+  // One closed geodesic surface per fragment. Subdivide shared edges before
+  // cutting the stone so adjacent slabs and crater rims never open cracks.
+  // The flight mesh keeps a coarser level of the same seeded elevation map.
   function mantleFragment(seed,close=false){
-    if(close)return mantleOutcrop(seed);
-    const m=mesh(),random=grow(71381+seed*1091),sides=17,tiers=9,phase=random()*TAU;
-    const ridges=Array.from({length:sides},()=>.62+random()*.36),rows=[];
-    const bend=random()*.37-.16,twist=random()*.95-.25;
-    const widths=[.32,.57,.69,.77,.70,.74,.58,.39,.17];
-    for(let j=0;j<tiers;j++){
-      const t=j/(tiers-1),y=1.66*t-.86,row=[];
-      for(let k=0;k<sides;k++){
-        const angle=k*TAU/sides+phase+twist*t;
-        const radius=widths[j]*ridges[k]*(.89+.09*Math.cos(3*angle+6*t));
-        row.push([radius*Math.cos(angle)+bend*(t-.5),y+.035*Math.sin(2*angle+j*.5),.69*radius*Math.sin(angle)+.09*t*t]);
-      }
-      rows.push(row);
+    const random=grow(73561+seed*2551),m=mesh(),phase=random()*TAU;
+    const direction=()=>{
+      const a=random()*TAU,y=random()*2-1,r=Math.sqrt(1-y*y);
+      return [r*Math.cos(a),y,r*Math.sin(a)];
+    };
+    const plane=unit([random()-.5,.64,random()-.5]);
+    const cleavage=Array.from({length:7},()=>[direction(),.51+.34*random()]);
+    const pits=Array.from({length:9},()=>[direction(),.11+.30*random(),.09+.21*random()]);
+    const tint=['#706562','#796755','#6b6b70','#695d54','#544f51','#535763'][seed%6];
+    const bend=direction(),mass=direction(),ridge=direction();
+    const axis=[.86+.14*random(),.65+.35*random(),.74+.26*random()];
+    const verts=[],normals=[],heights=[],pore=[];
+    function site(d,rough){
+      const p=unit(d),id=verts.length;
+      verts.push(p);heights.push(rough);normals.push([0,0,0]);return id;
     }
-    cap(m,rows[0],'#4d6457',0,[0,0,0]);cap(m,rows.at(-1),'#9aaf8d',0,[0,0,0]);
-    for(let j=0;j<tiers-1;j++)for(let k=0;k<sides;k++){
-      const next=(k+1)%sides,edge=ridges[k]-ridges[next];
-      const col=edge>.17?'#819b86':edge<-.15?'#344c47':j===4?'#748572':'#596c54';
-      quad(m,rows[j][k],rows[j][next],rows[j+1][next],rows[j+1][k],shade(col,.91+.17*random()),0,[0,0,0]);
+    for(let k=0;k<3;k++)for(const sign of [-1,1]){
+      const p=[0,0,0];p[k]=sign;site(p,random()*.14-.07);
     }
-    return m;
-  }
-  // Close passes reveal the split beds inside each piece of the mantle.
-  // Keep the grain coherent across the seam and close the ends with
-  // weathered shoulders instead of stretching a flat cap over a long axis.
-  function mantleOutcrop(seed){
-    const m=mesh(),random=grow(73561+seed*2551),phase=random()*TAU,bend=random()*.28-.14;
-    const cut=random()*TAU,sides=32,tilt=.14*random()-.07;
-    const ridges=Array.from({length:sides},()=>random()*.15-.075);
-    const beds=[[.86,.13],[.81,.53],[.67,.70],[.55,.80],[.49,.86],
-      [.35,.87],[.26,.94],[.04,.98],[-.08,.97],[-.15,.95],
-      [-.2,.94],[-.35,.91],[-.58,.85],[-.73,.63],[-.79,.37],[-.83,.14]];
-    const rings=beds.map(([y,width])=>ridges.map((ridge,k)=>{
-        const a=k*TAU/sides+.09*y;
-        const edge=.82+.13*Math.cos(3*a+phase+2*y)+.065*Math.sin(7*a-phase)+ridge;
-        const seam=Math.max(0,Math.cos(4*a-phase+1.3*y))**4;
-        const r=width*(edge+random()*.12-.16*seam);
-        const fracture=.8*Math.max(0,r*Math.cos(a-cut)-.53);
-        const x=r*Math.cos(a)-fracture*Math.cos(cut)+bend*y,z=r*Math.sin(a)-fracture*Math.sin(cut);
-        const height=y+tilt*z+r*(.126*Math.sin(2*a+phase)+.047*Math.cos(5*a-phase))+random()*.033;
-        return scale([x,height,z],.98/Math.max(1,Math.hypot(x,height,z)));
-    }));
-    // A shared normal softens the broad beds. Keep a fraction of the
-    // fracture normal so small planar breaks still catch grazing light.
-    const normals=rings.map((row,j)=>row.map((p,i)=>{
-      const before=rings[j-1]?.[i]||[0,.9,0],after=rings[j+1]?.[i]||[0,-.87,0];
-      return unit(cross(sub(row[(i+1)%sides],row[(i+sides-1)%sides]),sub(after,before)));
-    }));
-    cap(m,rings[0],'#919582',0,[0,0,0]);
-    for(let j=1;j<rings.length;j++){
-      const prev=rings[j-1],row=rings[j];
-      for(let i=0;i<sides;i++){
-        const next=(i+1)%sides;
-        const stone=j===5||j===9?'#5b625d':j===6||j===10?'#77786b':'#68716a';
-        const start=m.n.length;
-        quad(m,prev[i],prev[next],row[next],row[i],shade(stone,.91+random()*.17));
-        const a=normals[j-1],b=normals[j];
-        for(const [k,n] of [a[i],a[next],b[next],a[i],b[next],b[i]].entries()){
-          const at=start+k*3,blend=unit(add(n,scale(m.n.slice(at,at+3),.17)));
-          for(let c=0;c<3;c++)m.n[at+c]=blend[c];
+    let faces=[];
+    for(const a of [0,1])for(const b of [2,3])for(const c of [4,5]){
+      faces.push(dot(verts[a],cross(verts[b],verts[c]))>0?[a,b,c]:[a,c,b]);
+    }
+    for(let step=0;step<(close?4:3);step++){
+      const mids=new Map(),next=[],noise=.165*Math.pow(.59,step);
+      function split(i,j){
+        const key=Math.min(i,j)*4096+Math.max(i,j);
+        if(!mids.has(key)){
+          const h=(heights[i]+heights[j])*.5+(random()*2-1)*noise;
+          mids.set(key,site(add(verts[i],verts[j]),h));
         }
+        return mids.get(key);
+      }
+      for(const [a,b,c] of faces){
+        const u=split(a,b),v=split(b,c),w=split(c,a);
+        next.push([a,u,w],[u,b,v],[w,v,c],[u,v,w]);
+      }
+      faces=next;
+    }
+    for(const [i,p] of verts.entries()){
+      let r=.89+heights[i]+.105*dot(mass,p);
+      for(const [n,d] of cleavage){
+        const side=dot(p,n);
+        if(side>0)r=Math.min(r,d/side+heights[i]*.41);
+      }
+      let cavity=0;
+      for(const [n,size,depth] of pits){
+        const q=Math.max(0,2-2*dot(p,n))/(size*size);
+        if(q>1.45)continue;
+        cavity=Math.max(cavity,(1-Math.min(q,1))**2*depth);
+        r+=.035*Math.max(0,1-3*Math.abs(q-.88));
+      }
+      const band=dot(plane,p)+.067*Math.sin(7*dot(p,bend)+phase);
+      r+=.028*Math.sin(band*24+phase)-.114*Math.max(0,1-Math.abs(dot(p,ridge)+.26)*9)-cavity;
+      pore.push(cavity);
+      verts[i]=p.map((v,k)=>v*axis[k]*Math.max(.24,Math.min(.989,r)));
+    }
+    const facets=faces.map(([a,b,c])=>{
+      const normal=unit(cross(sub(verts[b],verts[a]),sub(verts[c],verts[a])));
+      for(const i of [a,b,c])normals[i]=add(normals[i],normal);
+      return normal;
+    });
+    for(const [j,face] of faces.entries()){
+      const normal=facets[j],tone=.86+random()*.32;
+      for(const i of face){
+        const p=verts[i],soft=unit(normals[i]),breakage=dot(normal,soft);
+        const n=breakage>.74?unit(add(soft,scale(normal,.78))):normal;
+        const bed=dot(plane,p)+.062*Math.sin(dot(p,bend)*9+phase);
+        const col=shade(tint,tone*(1-1.8*pore[i])*(.92+.11*Math.sin(bed*34)+.25*Math.max(0,breakage-.63)));
+        m.p.push(...p);m.n.push(...n);m.c.push(...col);m.e.push(0);
       }
     }
-    cap(m,rings.at(-1),'#4b5750',0,[0,0,0]);
-    m.materialScale=.34;
-    // The fault is already cut into the silhouette. Carry its bedding to
-    // the mineral shader without applying a second displacement.
-    m.rockStrata={plane:unit([Math.cos(cut),.6,Math.sin(cut)]),depth:1,axes:[1,1,1],phase};
+    m.choirMantle=true;m.materialScale=.55;
+    m.rockStrata={plane,depth:1,axes:[1,1,1],phase};
     return m;
   }
   function cityPowerSupply(seed){

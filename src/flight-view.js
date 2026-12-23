@@ -605,7 +605,7 @@ function drawContact(e,r,camera,t){
   const key=isWayfarerIce(e)?wayfarerIceKey(e):(e.walkerGeology||'')+(e.waterIce?'drift-ice-':e.siltStone?'silt-shale-':e.prisonIceCell||e.outerRockCell&&e.ice?'frostline-spike':e.mantleCell||e.organicStone?'choir fragment ':e.ice?'ice':e.verdantStone?'greenstone':e.wagerTailings?'tailings':'r')+e.model;
   const gpu=!!r.gl,variant=asteroidVariant(e);
   r.mesh(gpu||!variant?key:e,gpu?()=>asteroidTemplate(e):()=>asteroidMesh(e),e.pos,e.scale,asteroidBasis(e),
-   e.ice?10:e.mantleCell||e.organicStone?7:e.wagerTailings?14:3,e.wickFloe?'#a5ccff':'#ffffff',e.ice?'art/orbital-ice.webp':e.mantleCell||e.organicStone?'art/material-choir.webp':null,0,null,null,gpu?variant:null);break;
+   e.ice?10:e.organicStone?7:e.wagerTailings?14:3,e.wickFloe?'#a5ccff':'#ffffff',e.ice?'art/orbital-ice.webp':e.organicStone?'art/material-choir.webp':null,0,null,null,gpu?variant:null);break;
  }
  case 'installation':visitStrikeCore(e,(key,mesh,pos,basis)=>r.mesh(key,mesh,pos,e.scale,basis));break;
  case 'wreck':if(e.cargoDepot){

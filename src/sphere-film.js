@@ -40,7 +40,7 @@ function advanceSphereFilm(s,dt){
  const previous=s.age-dt;
  if(s.age>=sphereFilmDuration){finishSphereFilm(s);return}
  advanceCityTransfer(s);
- const impact=previous<30.716&&s.age>=30.716;
+ const impact=previous<sphereCellArrival&&s.age>=sphereCellArrival;
  if(impact)deliverSphereFilmCell();
  if(impact||Math.floor(s.age/5)!==Math.floor(previous/5))save();
 }
@@ -121,21 +121,17 @@ function drawSphereFilmArtifact(r,t,pose,scale){
   const point=mountToWorld(offset,pos,basis,radius*.85);
   r.glow(point,'#9066cf',intensity*radius*(.115+.056*Math.sin(i+t*.84)));
  }
- if(t>=29.093&&t<36.153){
-  const muzzle=mountToWorld([0,0,extent[2]],pos,basis,1);
-  const end=V.mix(muzzle,cityCreationEmitter,clamp((t-29.093)/1.623,0,1));
-  const fade=clamp((36.153-t)/.85,0,1);
-  cityEffectBeam(r,muzzle,end,'#b67cf1',5.1*fade);
-  cityEffectBeam(r,muzzle,end,'#f7e7ff',1.55*fade);
-  r.glow(muzzle,'#f6d1ff',4.4*fade);
-  if(t>=30.716)r.glow(end,'#ffe5ff',420*fade);
- }
 }
 function renderSphereFilm(s){
  const r=renderer,aspect=(r.canvas.clientWidth||r.canvas.width)/(r.canvas.clientHeight||r.canvas.height);
  const camera=sphereFilmCamera(s.age,aspect);camera.closeupDetail=true;
  camera.choirTime=s.age;
- camera.cellLight={pos:sphereFilmShipPose('rook',s.age).pos,charge:sphereCoronaCharge(s.age)};
+ if(s.age<sphereCellExtinguish){
+  const h=ship();
+  camera.cellPose=sphereFilmHullPose(h.model,h.registry,sphereFilmShipPose('rook',s.age),pilotHullScale);
+  camera.cellFrame=sphereCellFrame(sphereFilmCellCradle(shipMesh(h.model)),camera.cellPose,s.age);
+  camera.cellLight={pos:camera.cellFrame.center,charge:sphereCoronaCharge(s.age)};
+ }
  r.fog=null;r.spaceDust=null;r.projectorContacts=null;r.projectorContact=null;r.canvasBody=null;r.riftDetail=null;
  r.begin(camera,'art/sky-dyson.webp',sys().color||'#375e46',prefs.quality,null,innerSun);
  for(const e of world){
