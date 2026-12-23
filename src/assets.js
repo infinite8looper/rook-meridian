@@ -184,6 +184,8 @@ globalThis.SIRIUS_ART={
   "art/night-ferry-wingmen.webp": "assets/art/night-ferry-wingmen.webp",
   "art/night-ferry-deck.webp": "assets/art/night-ferry-deck.webp",
   "art/cedar-receiving-corridor.webp": "assets/art/cedar-receiving-corridor.webp",
+  "art/cedar-vent.webp": "assets/art/cedar-vent.webp",
+  "art/cedar-valve-bare.webp": "assets/art/cedar-valve-bare.webp",
   "art/cedar-valve-mark.webp": "assets/art/cedar-valve-mark.webp",
   "art/cedar-sealed-folio.webp": "assets/art/cedar-sealed-folio.webp",
   "art/arch-audience.webp": "assets/art/arch-audience.webp",

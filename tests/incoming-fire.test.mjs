@@ -19,7 +19,7 @@ test('overlapping enemy hits ease off on Pilot and Cadet, then return to normal 
   const [first,late,recovered]=run(`prefs.difficulty='${level}';p.shield=0;
    const first=hit(10);for(let i=0;i<18;i++)hit(10);
    const late=hit(10);simTime+=4;[first,late,hit(10)]`);
-  assert.ok(Math.abs(first-(level==='Pilot'?3.9:2.7))<1e-6);
+  assert.ok(Math.abs(first-(level==='Pilot'?3.51:2.7))<1e-6);
   assert.ok(late>0&&late<first*.2);
   assert.ok(Math.abs(first-recovered)<1e-6);
  }
@@ -28,7 +28,7 @@ test('overlapping enemy hits ease off on Pilot and Cadet, then return to normal 
 test('one heavy shield strike does not soften the next hull hit',()=>{
  const run=range();
  assert.ok(run(`prefs.difficulty='Pilot';p.shield=maxShield();
-  hit(200);p.shield=0;Math.abs(hit(10)-3.9)<1e-6`));
+  hit(200);p.shield=0;Math.abs(hit(10)-3.51)<1e-6`));
 });
 
 test('a volley can break shields and kill the pilot, without reducing mines, self damage or Ace fire',()=>{

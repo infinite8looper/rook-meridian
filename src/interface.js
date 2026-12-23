@@ -59,6 +59,8 @@ function openPaintedRoomMotion(camera,art,shade,drawRoom,keepProps=false){
 function setStoryBackdrop(art,{alt,unshaded,cut=false}={}){
  if(storyBackdrop===art)return;
  const previous=storyBackdrop?backdrop.style.backgroundImage:null;
+ // Preserve the actual prop pose and framing through the crossfade.
+ const detail=(storyBackdrop==='cedar-valve-mark'||storyBackdrop==='cedar-frost')&&backdrop.querySelector('.story-camera');
  setBackdrop('dock');storyBackdrop=art;
  const shade=art==='arch-supper-chart'||art==='arch-bar-chart'||art.startsWith('brass-spire-')||art.startsWith('slate-night-')||art==='slate-noodle-counter'?'linear-gradient(0deg,#05101838,transparent 20%)':'linear-gradient(0deg,#051018 0%,transparent 42%)';
  backdrop.style.backgroundImage=(unshaded?'':shade+',')+'url("'+Art.url('art/'+art+'.webp')+'")';
@@ -76,6 +78,12 @@ function setStoryBackdrop(art,{alt,unshaded,cut=false}={}){
  if(art==='night-ferry-mess')openPaintedRoomMotion(camera,art,shade,drawSlateSteam);
  if(previous&&!cut&&backdrop.animate&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
   const still=document.createElement('div');still.className='story-dissolve';still.style.backgroundImage=previous;backdrop.appendChild(still);
+  if(detail){
+   still.style.backgroundSize=detail.style.backgroundSize;
+   still.style.backgroundPosition=detail.style.backgroundPosition;
+   const live=detail.querySelector('.cedar-inspection');
+   if(live)still.appendChild(live);
+  }
   const animation=still.animate([{opacity:1},{opacity:0}],{duration:560,easing:'ease-out'});animation.onfinish=()=>still.remove();
  }
 }

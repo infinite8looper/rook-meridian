@@ -355,6 +355,10 @@ function showArchRoom(){
  if(room==='chamber'){
   const frame=cedarGalleryFrame(key);
   showPortDialogue('arch',{...d,...frame,unshaded:true,layout:'story-illustration cedar-gallery'+(frame.art==='arch-audience'?' arch-audience':'')},archTalk[key],buttons);
+  if(frame.art==='cedar-valve-mark')showCedarTag(key);
+  else if(frame.art==='cedar-frost')showCedarPressure(key);
+  else if(key==='father')Art.cache('art/cedar-valve-bare.webp');
+  else if(key==='hand')Art.cache('art/cedar-vent.webp');
   // Warm the next distinct painting, even on a mid-conversation reload.
   for(let j=i+1;j<keys.length;j++){
    const next=cedarGalleryFrame(keys[j]);
@@ -424,7 +428,11 @@ function archRoomAction(action){
  if(key==='read'){p.folioCustody='Kade';log('The Meridian Folio · Kade accepted custody for the scientists.')}
  if(i+1<keys.length){if(m)m.archLine=i+1;else p.archBookmark=i+1;showArchRoom();return}
  delete m.archLine;if(room==='map'){delete p.archDeferred;delete m.ondaSheet}AudioDeck.stopVoice();
- if(room==='chamber'){p.archFolio=true;p.folioCustody='Rook';p.ondaFell=true;p.reliefLeadLost=!!m.archLost?.includes('relief0');log('Cedar Spire · Onda held the pressure door. The Meridian Folio is aboard.')}
+ if(room==='chamber'){
+  // A short landing can leave Onda's docking call in the old battle
+  // queue. It must never be transmitted from behind the sealed door.
+  m.expeditionCalls=[];delete m.archOnAir;
+  p.archFolio=true;p.folioCustody='Rook';p.ondaFell=true;p.reliefLeadLost=!!m.archLost?.includes('relief0');log('Cedar Spire · Onda held the pressure door. The Meridian Folio is aboard.')}
  if(room==='home'){p.rank=Math.max(17,p.rank||1);openKesselInvitation();log('Brass Spire · '+archTalk[p.ondaAccount][1])}
  progressStage();if(room==='chamber')launch();else stationPage('concourse');save();
 }
@@ -617,8 +625,10 @@ function archOrders(){
  return [orders[s.leg][phase],hint];
 }
 function updateArchFlight(dt){
- const s=expeditionState();s.age+=dt;speakExpedition();const phase=s.phase,leg=s.leg;
+ const s=expeditionState();s.age+=dt;const phase=s.phase,leg=s.leg;
+ // Escort saves use their own ordered radio log, including on reload.
  if(s.cedarEscort){updateCedarEscort(s);return}
+ speakExpedition();
  if(s.archDeparture){updateArchDeparture(s);return}
  if(s.silverFlight){updateSilverApproach(s,dt);if(['start','refuge'].includes(phase))return}
  const near=(pos,r)=>dist(flight.pos,pos)<r;

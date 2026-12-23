@@ -185,12 +185,14 @@ function berthInterceptCourse(port,craft,exit){
  const offset=clamp(along-290,0,2750)*(1-join)+2750*join;
  return {point:V.add(exit,V.mul(axis,offset)),up:basis[1],mouth};
 }
-function levelWithBerth(craft,up,dt){
+// A short final inside a mountain may start inverted with a full
+// turn still to fly. Scale both the roll limit and its settling rate.
+function levelWithBerth(craft,up,dt,rate=.7){
  const [right,top]=craft.direction;
  const x=V.dot(up,right),y=V.dot(up,top);
  if(Math.hypot(x,y)<.25)return;
  const error=normAngle((craft.controlBank||0)-Math.atan2(x,y));
- craft.roll=normAngle(craft.roll+clamp(error,-.7,.7)*dt);
+ craft.roll=normAngle(craft.roll+clamp(error*rate/.7,-rate,rate)*dt);
  craft.direction=V.basis(craft.yaw,craft.pitch,craft.roll);
 }
 function deckRoll(basis){

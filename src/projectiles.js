@@ -122,8 +122,8 @@ function applyProjectileImpact(b,hit,pilotFrom=null,stepFraction=1){
 // and pilotDamageGain() is shared by collisions and environmental hazards.
 function pilotIncomingFireScale(shot){
  if(shot.who!=='enemy'||shot.mineBlast)return 1;
- // With pilotDamageGain this lands 27% / 39% / 135% on Cadet / Pilot / Ace.
- return prefs.difficulty==='Cadet'?.6:prefs.difficulty==='Pilot'?.5:1;
+ // With pilotDamageGain this lands 27% / 35.1% / 135% on Cadet / Pilot / Ace.
+ return prefs.difficulty==='Cadet'?.6:prefs.difficulty==='Pilot'?.45:1;
 }
 // A cruiser and its escorts can land forty hits during one turn. Give
 // the pilot time to return fire without changing the first hit or the

@@ -5,7 +5,7 @@ const cedarEscortRoster=[
  ['kade','Nami Kade',6,720],['kadeWing1','Mei Hoshino',11,310],['kadeWing2','Itsuki Ono',12,330]
 ];
 const cedarContactCalls=['cedarSignal','cedarBearing','cedarIdentify','cedarGunners','cedarMyLight','cedarOnWay','cedarRoom'];
-const cedarMemorialCalls=['where','cedarAgain','cedarHeld','cedarTellMe','road','hosts','ranks'];
+const cedarMemorialCalls=['where','cedarAgain','cedarHeld','cedarTellMe','road','hosts'];
 const cedarHomeCalls=['before','cedarTwoMonths','expedition','isar'];
 const cedarLandingCalls=['clearance','cedarReadback','cedarRequest','received'];
 const cedarRoofFlight=[-38114,3050,20413];
@@ -101,14 +101,15 @@ function cedarEscortOrders(s){
 function updateCedarEscort(s){
  const r=s.cedarEscort,hasumi=expeditionShip('hasumi');
  if(s.leg==='archReturn'){
-  queueFlightOrders(r,...cedarHomeCalls);
-  if(r.heard.includes('isar')&&!r.tracks)queueFlightOrders(r,'witness','doubt','answer');
-  if(!r.tracks&&r.heard.includes('isar')&&dist(flight.pos,yardPort().pos)<2500){
+  // Radio ahead during the 15 km crossing. Keep any transmission
+  // already under way in an older save and carry unfinished conversation
+  // to the recording at Kade's table.
+  queueFlightOrders(r,...cedarLandingCalls);
+  if(p.mission.cedarAccountDue)queueFlightOrders(r,'ranks');
+  queueFlightOrders(r,...cedarHomeCalls,'witness','doubt','answer');
+  if(!r.tracks&&dist(flight.pos,yardPort().pos)<2500){
    r.tracks=[0,0];if(flight.autoMode==='formation'&&getE(flight.auto)===hasumi)manualFlight();
-   // The mast calls as soon as the flight reaches it. Finish the current sentence first.
-   const pending=r.calls.filter(k=>radio?.orderBook!==r||radio.flightOrder!==k);
-   r.calls=r.calls.filter(k=>!pending.includes(k));
-   queueFlightOrders(r,...cedarLandingCalls,...pending,'back');selectExpedition();save();
+   queueFlightOrders(r,'back');selectExpedition();save();
   }
   if(r.tracks&&r.heard.includes('received')&&s.phase!=='berth'){
    archPhase('berth');
@@ -139,7 +140,10 @@ function updateCedarEscort(s){
   for(const lead of [hasumi,kade])lead.health=Math.max(lead.health,lead.maxHealth*.75);
   queueFlightOrders(r,...cedarMemorialCalls);archPhase('regroup');
  }
- if(s.phase==='regroup'&&r.heard.includes('ranks')&&dist(hasumi.pos,[-59027,0,16706])<1000)queueFlightOrders(r,'cedarCrossNow');
+ // Begin the call on final. The wing still has to assemble inside
+ // 1 km before the passage can take the pilot. Defer the longer account
+ // until the far side so a waiting ship never blocks the aperture for it.
+ if(s.phase==='regroup'&&r.heard.includes('hosts')&&dist(hasumi.pos,archPortal().pos)<3200)queueFlightOrders(r,'cedarCrossNow');
  if(s.phase==='regroup'&&r.heard.includes('cedarCrossNow')){
   archPhase('open');
  }
@@ -186,6 +190,8 @@ function moveCedarEscort(e,s,dt){
  steerPatrol(e,fix,trailing>1800?75:trailing>700?240:490,dt);return true;
 }
 function rememberCedarCrossing(){
+ // Older flights may have heard the appointment-book account already.
+ p.mission.cedarAccountDue=!p.mission.expeditionState.cedarEscort.heard.includes('ranks');
  p.mission.cedarCrossing=Object.fromEntries(expeditionShips().filter(e=>e.cedarPilot).map(e=>[e.expeditionRole,{health:e.health,shield:e.shield}]));
 }
 

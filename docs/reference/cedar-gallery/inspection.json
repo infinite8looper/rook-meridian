@@ -1,0 +1,17 @@
+{
+  "tool": "Built-in ImageGen",
+  "edits": [
+    {
+      "source": "assets/art/cedar-valve-mark.webp",
+      "output": "assets/art/cedar-valve-bare.webp",
+      "encoder": "cwebp -sharp_yuv -q 91 -m 6",
+      "prompt": "This is a clean background plate for my original 3D space game Rook Meridian. Precisely inpaint this image to remove the hanging white tag, the small chain and all small connecting rings, including the little loop at the bottom of the handwheel. Leave the rest of the bronze valve including the entire circle of its wheel intact and unchanged. In the vacated area continue the rough dark blue rock wall in shadow and the angled brass pipe which runs behind the white tag. Keep the EXACT positions of the wheel, valve, pipes, lights, porthole, and desk, identical field of view, edge crop, warm highlights, patina, focus on the foreground brass with the soft distant room, identical rectangular landscape 16:9 composition. No other changes, no new objects, no text, no lettering, no tag, no chain. Full bleed."
+    },
+    {
+      "source": "assets/art/cedar-frost.webp",
+      "output": "assets/art/cedar-vent.webp",
+      "encoder": "cwebp -sharp_yuv -q 92 -m 6",
+      "prompt": "Create the FIRST keyframe for this last frame from my Rook Meridian game using the exact same image, except 5 seconds earlier. Surgical inpainting. The framing and locations of EVERY element, including both people, the handle, desk, lamps, viewport, floor and gauge must remain identical so the two keyframes align PERFECTLY. Through the big round window on the left, the chamber is still cold blue, but the crystalline white icicles, frost on the chair and most of the opaque mist have NOT YET formed. The wood and brass on the furniture inside the chamber is still visible, there is just the slightest icy haze. Keep the exact empty red chair, the two slumped people still exactly where they are, and the exact same dark blue tones and star field. Do not add anyone. CRITICAL: remove the ENTIRE red pointer needle from the cream-colored pressure dial at the right (both of the small red lines); retain the exact same cream background, the small brass central post and every black tick, leaving an empty dial. No numbers. The needle will be fitted in 3D later. Keep the caged amber lamp and everything else unchanged. Exactly the same cinematic painterly rendering style. Full bleed landscape widescreen 16:9."
+    }
+  ]
+}

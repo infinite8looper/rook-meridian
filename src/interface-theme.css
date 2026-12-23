@@ -1553,6 +1553,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  align-items:center;gap:2vw;padding:clamp(10px,1.5dvh,22px) 3vw;
  border-top:1px solid #be955a69;background:linear-gradient(110deg,#101d26,#071017 80%)
 }
+#backdrop .cedar-inspection{display:block;width:100%;height:100%;pointer-events:none}
 .cedar-gallery .hearth-top{flex:0 0 24%;max-width:340px;gap:5px}
 .cedar-gallery .hearth-top h1{font-size:clamp(19px,1.8vw,32px);margin:.15em 0;text-wrap:balance}
 .cedar-gallery .hearth-top .eyebrow{color:var(--signal)}

@@ -1047,9 +1047,10 @@ function dockAt(e){if(wagerIsRunning()&&(wagerState().payout||wagerState().regri
    if(archTalk[m.archOnAir]?.[1]===radio?.line&&AudioDeck.isSpeaking())pending.unshift(m.archOnAir);
    if(m.expeditionState?.cedarEscort){
     const run=m.expeditionState.cedarEscort;
-    pending.push(...run.calls.filter(k=>['witness','doubt','answer','back'].includes(k)));
+    pending.push(...run.calls);
    }
-   m.archRecalled=pending.filter(k=>['back','road','hosts','ranks','before','expedition','isar','witness','doubt','answer','clearance','received'].includes(k));m.expeditionCalls=[];
+   const record=['back','road','hosts','ranks',...cedarHomeCalls,...cedarLandingCalls,'witness','doubt','answer'];
+   m.archRecalled=[...new Set(pending.filter(k=>record.includes(k)))];m.expeditionCalls=[];
   }
   finishExpeditionLeg();
  }
@@ -1927,9 +1928,10 @@ function updateFlight(dt){
    desiredSpeed*=smoothStep(clamp((cosine-.28)/.55,0,1));
   }
   let galleryReady=!gallery&&!ringDock;
-  // Bank while travelling, then turn onto the entry axis under lateral
-  // thrust. Preserve the separate holding, escorted and gallery courses.
-  if(!gallery&&!avoid&&!holding&&!outgoing&&d<5500){
+  // Retain the gallery's rock-clear course until the final leg. The
+  // receiving lock then captures a moving ship like other fixed berths.
+  if(gallery&&approach?.final&&!awaitingBerth)entry={axis:V.mul(approach.axis,-1),up:approach.up};
+  if((!gallery||entry)&&!avoid&&!holding&&!outgoing&&d<5500){
    if(builtDock){
     const basis=V.basis(auto.yaw,auto.pitch,auto.roll);
     const route=f.builtApproach,fix=route.points[route.at];
@@ -1959,16 +1961,6 @@ function updateFlight(dt){
      }
     }
    }
-  }
-  if(gallery&&approach?.final&&!avoid&&!awaitingBerth){
-   // Point into the lock, then remove the lateral error with thrusters.
-   // Crossing the clearance sphere on an outbound leg is not a landing.
-   const inward=V.mul(approach.axis,-1),[yaw,pitch]=pilotAimError(frame,inward);
-   yawInput=clamp(yaw*3,-1.8,1.8);pitchInput=clamp(pitch*3,-1.8,1.8);
-   desiredSpeed=clamp(V.dot(to,frame[2]),-.2*fullDrive,fullDrive);
-   strafe=clamp(V.dot(to,frame[0])/67,-1,1);
-   lift=clamp(V.dot(to,frame[1])/64,-1,1);
-   galleryReady=d<2&&f.speed<4&&V.dot(frame[2],inward)>.9999;
   }
   if((gridAim||arriving&&holding)&&V.dot(frame[2],to)<.999995*aimD){
    desiredSpeed=0;f.throttle=0;f.cruise=false;f.charge=0;
@@ -2054,7 +2046,7 @@ function updateFlight(dt){
  const startBasis=f.direction,rate=turn*dt*(f.cruise?.52:1);
  steerPilot(f,clamp(yawInput,-1.8,1.8)*rate,clamp(pitchInput,-1.8,1.8)*rate*.85,
   clamp(-yawInput*.47-strafe*.17,-.86,.86),dt);
- if(berthUp&&(f.auto!=null||waitingPort))levelWithBerth(f,berthUp,dt);
+ if(berthUp&&(f.auto!=null||waitingPort))levelWithBerth(f,berthUp,dt,auto?.cedarRetreat?1.4:undefined);
  const b=f.direction;
  const wish=V.add(V.mul(b[2],desiredSpeed),V.add(V.mul(b[0],strafe*67),V.mul(b[1],lift*64)));
  const mass=model.flightMass;
