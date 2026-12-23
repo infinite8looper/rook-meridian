@@ -370,6 +370,11 @@ function sphereAttackCue(city){
  if(!guns.length)return label+'Arm a forward gun or use a launcher.';
  const reach=Math.max(...guns.map(g=>g.range));
  if(distance>reach)return label+displayDistance(distance)+' · Fly within '+num(reach)+' m.';
+ if(!city){
+  const heat=outerFeedHeat(index);
+  return label+displayDistance(distance)+' · '+health+'% hull · '+
+   (heat>0?'Overload '+Math.round(heat*100)+'% · Keep firing.':'Strafe and keep hitting the core to overload it.');
+ }
  return label+displayDistance(distance)+' · '+health+'% hull · Strafe and fire.';
 }
 function sphereHelmControl(){
@@ -525,7 +530,11 @@ function drawSpherePart(e,r,t){
  const part=e.spherePart,b=spherePartBasis(e),field=part==='cityField'||part==='sphereSeal'||part==='outerDome';
  const ceramic=e.innerCrystal!=null||e.cityGun!=null||e.plasmaBattery;
  const city=part==='sphereCity';
- const material=city?{mode:8,cityTime:t}:field?0:ceramic?20:8;
+ const outer=part==='outerDome'&&r.gl?expeditionState().outerFlight:null;
+ const material=city?{mode:8,cityTime:t}:outer?{mode:47,wallTime:t,
+  charge:outer.cutAt==null?1:clamp(1-(outer.clock-outer.cutAt)/5,0,1)}:field?0:ceramic?20:
+  part==='sphereShell'&&r.gl&&outerSphereActive()?{mode:8,wallTime:t,
+   feeds:outerFeeds.map((_,i)=>expeditionShip('feed'+i)?1+outerFeedHeat(i):0)}:8;
  const skin=city?'art/sphere-district.webp':field?null:ceramic?'art/material-choir.webp':'art/material-dyson.webp';
  if(part==='sphereShell'&&!r.gl&&dist(r.cam.eye,e.pos)>5200){
   r.mesh('sphereShellOrbit',Landmarks.distantShell,e.pos,e.scale,b,material,'#ffffff',skin);
@@ -547,7 +556,7 @@ function drawSpherePart(e,r,t){
   }
  }
  if(e.cityGun!=null||e.outerBattery!=null||e.plasmaBattery)drawDefenseBattery(e,r,t);
- if(part==='outerDome'){
+ if(part==='outerDome'&&!r.gl){
   const latitude=.10+1.35*((t*.28)%1),radius=290*Math.cos(latitude),height=e.pos[1]+143*Math.sin(latitude);
   for(let i=0;i<48;i++){
    const edge=k=>[radius*Math.cos(k*Math.PI/24),height,radius*Math.sin(k*Math.PI/24)];

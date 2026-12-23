@@ -77,3 +77,63 @@ test('editing a different line refreshes the full quote when cargo changes under
  run(`doAction('exchangemore:'+water);doAction('exchangeless:'+diamonds);doAction('exchangecomplete');`);
  assert.equal(run('p.ship===5&&p.cargo.Diamonds===1&&p.cargo.Water===23'),true);
 });
+
+function juniperDealer(){
+ const {run}=game({storage:new Map(),startFree:false});
+ run(`mountViewer=()=>{};p=newPilot('classic');
+  const hull=name=>U.ships.findIndex(h=>h.name===name);
+  const lance=U.guns.findIndex(g=>g.name==='Violet Lance VII'),spare=U.guns.findIndex(g=>g.name==='Violet Lance I');
+  const to=hull('Jackal Crown');
+  Object.assign(p,{port:'Toledo',system:'Omicron Minor',rank:20,chapter:12,evacDeferred:true,credits:19214,ship:hull('Lintel'),
+   gun:lance,mounts:[lance,lance,lance,lance],gunStock:{0:1,4:1,16:1,37:1,[spare]:3,[lance]:4},
+   gunOwned:[0,4,16,37,spare,lance],gunWear:{[spare]:[1,2,3],[lance]:[2,3,4,5]}});
+  spawnLocal();stationPage('ships');doAction('pickware:'+to);
+  const refitItems=()=>JSON.stringify([p.credits,p.cargo,p.gunOwned,p.gunStock,p.gunWear]);
+  const enter=()=>doAction('transact'),complete=()=>doAction('exchangecomplete');
+  const locker=()=>{doAction('dock:outfit');doAction('armtab:guns');doAction('stock:hold')};`);
+ return run;
+}
+
+test('a replacement Jackal Crown previews and fits compatible locker guns without trading any equipment',()=>{
+ const run=juniperDealer();
+ run(`const original=JSON.stringify(p),stock=refitItems();enter()`);
+ assert.match(run('ui.innerHTML'),/Fitted from your locker.*2 × Violet Lance I.*Returned to locker · 4 × Violet Lance VII/);
+ assert.ok(run("doAction('exchangecancel');JSON.stringify(p)===original"));
+ run('enter();const proposed=JSON.stringify(hullExchangeQuote(to,{}).fit.forward);complete()');
+ assert.ok(run('p.ship===to&&refitItems()===stock&&JSON.stringify(p.mounts)===proposed'));
+ assert.ok(run('p.gun===p.mounts[0]&&p.mounts.length===6&&gunCopies(p.mounts,spare)===2&&!p.mounts.includes(lance)'));
+ assert.ok(run('forwardGunTrial().damage>6*forwardGunTrial([0],{}).damage'));
+ assert.ok(run("startPilot('classic');refitItems()===stock&&JSON.stringify(p.mounts)===proposed"));
+});
+
+test('a stale locker preview requires a new quote and a deliberate partial bank stays partial',()=>{
+ const run=juniperDealer();
+ run('enter();p.gunStock[spare]=1;complete()');
+ assert.ok(run("page==='shipExchange'&&p.ship===hull('Lintel')&&p.credits===19214"));
+ assert.doesNotMatch(run('ui.innerHTML'),/2 × Violet Lance I/);
+ run("doAction('exchangecancel');p.mounts=[lance,null,4];enter();complete()");
+ assert.ok(run('p.ship===to&&p.mounts.length===1&&p.mounts[0]===4&&p.gun===4'));
+});
+
+test('an existing Jackal pilot can explicitly fill vacant sockets from owned spares and keep earlier guns',()=>{
+ const run=juniperDealer();
+ run(`p.ship=to;p.mounts=[0,null,spare];p.gun=0;
+  const original=refitItems();doAction('dock:outfit');doAction('armtab:guns');doAction('fit:locker');`);
+ assert.ok(run("p.mounts.length===3&&p.mounts[1]===null"));
+ run('locker()');
+ assert.match(run('ui.innerHTML'),/From your locker.*Fill empty mounts · 0 cr/);
+ run("doAction('fit:locker')");
+ assert.ok(run('refitItems()===original&&p.mounts.length===6&&p.gun===0&&p.mounts[0]===0&&p.mounts[2]===spare'));
+ assert.ok(run('gunCopies(p.mounts,spare)===2&&gunSocketWear(weaponMounts()[2])===1'));
+ assert.doesNotMatch(run('ui.innerHTML'),/fit:locker/);
+ assert.ok(run("const fitted=JSON.stringify(p.mounts);doAction('fit:locker');startPilot('classic');refitItems()===original&&JSON.stringify(p.mounts)===fitted"));
+});
+
+test('an empty locker uses the included starter and a legacy inventory is not migrated by preview',()=>{
+ const run=juniperDealer();
+ run("p.gunOwned=[lance];delete p.gunStock;const balance=p.credits;enter()");
+ assert.ok(run('!p.gunStock&&p.gunOwned.length===1'));
+ assert.match(run('ui.innerHTML'),/Starter gun included/);
+ run('complete()');
+ assert.ok(run('p.ship===to&&p.gun===0&&p.gunStock[0]===1&&p.gunStock[lance]===4&&p.credits===balance'));
+});

@@ -1434,6 +1434,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  if((p.mission?.expeditionState?.escapeCollar||p.mission?.expeditionState?.wickAssault)&&['kade','senet'].includes(e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*.1);
  if(p.hearthSurvey&&e.escapeRole)protectCordonHull(e,priorHull);
  if((e.witnessRole==='navy0'||e.witnessDeparture==='navy0')&&e.health<=e.maxHealth*.98){e.health=0;if(e.witnessDeparture)dropRellTurret(e)}
+ if(e.feedIndex!=null&&playerCredit&&hull>e.health&&e.health>0)overloadOuterFeed(e);
  recordCombatDamage(e,attacker,Math.max(0,shield-e.shield)+Math.max(0,hull-Math.max(0,e.health)));
  if(e.health>0){
   if(point)vesselImpactLight(e,point,shield>e.shield,hull>e.health);
@@ -2040,6 +2041,38 @@ function updateFlight(dt){
  if((saveTime+=dt)>8&&mode==='flight'){saveTime=0;sendAshbyInvitation();contactFromKade();contactFromWayfarer();prepareWagerCall(false);sendYardInvitation();save()}
 }
 
+// Patrols can hold position after losing their target while their last
+// commanded velocity is still set. Resolve the actual step of every wing.
+function separateOuterTraffic(traffic,playerFrom,dt){
+ if(!(dt>0))return;
+ const wings=traffic.filter(([e])=>e.expeditionRole&&isFlightVessel(e));
+ for(const [e,start] of wings)e.vel=V.mul(V.sub(e.pos,start),1/dt);
+ separateRidgeTraffic(wings,playerFrom,dt);
+ // A breakaway or separation impulse can drive a wing into the plate.
+ // Use the patrols' swept clearance test against the actual surfaces,
+ // including each of the moving petals, and slide along the first hit.
+ const solids=world.filter(e=>e.spherePart&&!e.dead);
+ for(const [e,start] of wings){
+  const radius=vesselReach(e);
+  if(Math.min(start[1],e.pos[1])>outerSpireLimit+radius)continue;
+  const delta=V.sub(e.pos,start),length=V.len(delta);
+  if(length<1e-6)continue;
+  let first;
+  for(const body of solids){
+   if(dist(start,body.pos)>body.r+radius+length)continue;
+   const hit=visitSphereHardware(body,(mesh,pos,basis,scale)=>sweepHullSphere(mesh,pos,V.sub(pos,delta),basis,scale,start,radius));
+   if(hit&&(!first||hit.distance<first.distance))first=hit;
+  }
+  if(!first)continue;
+  const travel=clamp((first.distance-.1)/length,0,1);
+  const contact=V.mix(start,e.pos,travel);
+  const tangent=V.sub(delta,V.mul(first.normal,V.dot(delta,first.normal)));
+  const end=V.add(contact,V.mul(tangent,1-travel));
+  e.pos=cityPatrolClear(start,end,solids,radius,true,true)?end:contact;
+  e.vel=V.mul(V.sub(e.pos,start),1/dt);
+ }
+}
+
 // Shared simulation for normal flight and transit; coupling changes player motion, not world time.
 function updateLocalWorld(dt,playerFrom){
  if(p.saffronPatrols?.riftCall)updateRiftCall(dt);
@@ -2275,6 +2308,7 @@ function updateLocalWorld(dt,playerFrom){
  // hold still until Orrel gives the order, then separate through the gate.
  const sortie=p.mission?.expeditionState;
  if((sortie?.ridgeFlight||sortie?.gateSortie&&sortie.phase!=='start')&&mode==='flight'&&f===flight)separateRidgeTraffic(traffic,playerFrom,dt);
+ if(sortie?.outerFlight&&mode==='flight'&&f===flight)separateOuterTraffic(traffic,playerFrom,dt);
  ageNpcCruiseDisruptions(dt);
  if(step()?.kind==='hunt'&&p.system===p.mission.system)updateHunt(dt);
  if(recoveringAshby()&&!prisonerTow){updatePodRecovery(dt);if(mode!=='flight')return}

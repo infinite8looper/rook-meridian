@@ -71,3 +71,18 @@ test('the pressure latch sounds only when it reverses and the two transfer light
  assert.equal(run("cues.filter(([name])=>name==='pressureClose').length"),1);
  assert.equal(run('sample()'),0);
 });
+
+test('the descent sees the receiving skyline in the same frame as the exit',()=>{
+ const run=setup();
+ assert.equal(run('outerLockWindow([0,330,0])'),null);
+ run(`clearLock();flight.pos=[0,330,0];updateSphereFlight(4);
+  const through=outerLockWindow(flight.pos),meshes=[];
+  drawReceivingCity({cam:{eye:[0,-240,0]},mesh:(name,make,point,size,basis)=>meshes.push({name,point,size,basis})},0);
+  const receive=([x,y,z])=>[x,z,-y],view=meshes[0];`);
+ assert.ok(run("through.down&&through.sky==='art/sky-dyson.webp'&&through.z>440"));
+ assert.ok(run('dist(V.add(innerInlet,receive(view.point)),innerCity)<1e-6'));
+ assert.ok(run('view.basis.every((axis,i)=>dist(receive(axis),V.basis()[i])<1e-6)'));
+ assert.ok(run("meshes[1].name==='cityField'&&meshes[1].size===4650/920"));
+ // Below the moving petals the full transfer cylinder remains clear.
+ assert.equal(run('sphereContact(door(),[245,-165,0],[0,-1,0],270)?.distance'),undefined);
+});

@@ -628,6 +628,8 @@ class SpaceRenderer{
     return mix(base,painted,closeness*hasRelief);
   }
   uniform bool outerPlate;
+  uniform float wallTime,wallCharge;
+  uniform vec4 wallFeeds;
   uniform float canyonPad,cityTime,wickAlarm,paneTime,boothLight,pressLoad,tinPart;
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   vec3 systemDiffuse(vec3 n){
@@ -2239,6 +2241,23 @@ class SpaceRenderer{
     float strands=sin(39.*r+3.*sin(5.*a+7.*r))+.4*sin(109.*r-8.*a);
     result=(atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col)*(.98+.02*strands);
    }
+   else if(mode==47){
+    // Ellipsoidal field. The wavefront rides the same latitude as the
+    // luminous ring in the Canvas renderer. Currents close at the pole.
+    vec3 pole=normalize(loc/vec3(290.,143.,290.));
+    float y=asin(clamp(pole.y,0.,1.)),a=atan(pole.z,pole.x+.0001);
+    vec3 normalField=normalize(orient*(pole/vec3(290.,143.,290.)));
+    float edge=pow(1.-abs(dot(normalField,view)),2.);
+    float lat=abs(y-(.10+1.35*fract(wallTime*.28)));
+    float crest=1.-smoothstep(.006,.035,lat);
+    float ripple=.5+.5*sin(43.*y-3.1*wallTime+sin(8.*a+1.7*wallTime)*pole.x);
+    float ray=pow(.5+.5*cos(40.*a+.8*sin(13.*y+wallTime)),10.)*(1.-smoothstep(.75,1.,pole.y));
+    float grid=pow(.5+.5*cos(66.*y),8.);
+    float drain=1.-smoothstep(wallCharge*1.3,wallCharge*1.3+.13,pole.y);
+    vec3 core=mix(vec3(.027,.062,.11),vec3(.063,.255,.32),wallCharge);
+    result=core+vec3(.29,.79,.93)*(crest*.78+edge*.8+.20*ripple+ray*.25+grid*.13)*drain;
+    result+=vec3(.77,.47,.17)*smoothstep(.92,1.,cos(12.*a))*(1.-smoothstep(.05,.36,y))*drain;
+   }
    else if(mode==15){
     float radius=length(loc.xz);
     float lines=.80+.13*sin(radius*520.)+.07*sin(radius*1220.);
@@ -2328,7 +2347,8 @@ class SpaceRenderer{
      ao*=.60+.40*joint;
      rough=mix(.82,rough,joint);
     }
-    if(surfaceUV.x>=0.&&atlasReady>0.)albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
+    // The shell atlas holds world-space occlusion, never face paint.
+    if(surfaceUV.x>=0.&&atlasReady>0.&&!(mode==8&&outerPlate))albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
     float caseMetal=.18*(1.-rock);
     // Four paired pressure cases. In model space each lid sits .20 above
     // its centre and the lock rods lie .166 either side of the door split.
@@ -2445,36 +2465,83 @@ class SpaceRenderer{
      }
     }
     if(mode==8&&outerPlate){
-     // Long, staggered courses following the curvature of the shell. The
-     // spires share the same datum but their service galleries run level.
-     float radius=length(loc.xz);
-     float roof=smoothstep(.91,.99,localN.y)*smoothstep(3200.,4200.,radius);
-     float range=length(fromEye);
-     rough=max(.64,rough);
-     n2=normalize(mix(n2,orient*normalize(vec3(loc.x,870000.,loc.z)),roof*.93));
+     // Use metres for cuts and lamp pitch. The broadest grooves are
+     // visible all the way back at the gate. Smaller cuts fade together.
+     float radius=length(loc.xz),range=length(fromEye);
+     float roof=smoothstep(.91,.99,localN.y);
+     float pixel=clamp(${this.planetGradients?'length(fwidth(loc.xz))*.65':'range*.0015'},1.,68.);
+     rough=.57;
+     albedo*=vec3(.49,.68,.88);
      if(roof>0.){
+      vec2 radial=loc.xz/max(1.,radius);
+      float turn=atan(loc.z,loc.x+.0001)/6.2831853;
       float ring=(radius-3200.)/1280.;
-      // 96 sectors. Wrap the index at the azimuth seam so the two
-      // halves of a staggered plate always get the same lights.
-      float spoke=atan(loc.z,loc.x)*15.278875+.5*mod(floor(ring),2.);
-      vec2 edge=abs(fract(vec2(ring,spoke)+.5)-.5);
-      float seam=min(edge.x*1280.,edge.y*radius/15.278875);
-      vec2 id=vec2(floor(ring),mod(floor(spoke),96.));
+      // Widen the bays close to the throat, with fewer spokes.
+      float sectors=radius<3200.?24.:96.;
+      float spoke=turn*sectors+.5*mod(floor(ring),2.);
+      vec2 id=vec2(floor(ring),mod(floor(spoke),sectors));
       vec3 seed=fract(id.xyx*vec3(.1031,.1030,.0973));
       seed+=dot(seed,seed.yzx+33.33);
       float plate=fract((seed.x+seed.y)*seed.z);
-      float detailFade=1.-smoothstep(14500.,43000.,range);
-      float band=(1.-smoothstep(8.,31.+range*.0006,seam))*detailFade;
-      albedo*=mix(1.,(.72+.69*plate)*(1.-.69*band),roof);
-      float lamp=1.-smoothstep(2.,12.+range*.0004,abs(seam-37.));
-      float run=fract(ring*.63+spoke*1.7+plate);
-      serviceLight=mix(vec3(.16,.44,.61),vec3(.76,.37,.11),step(.91,plate))
-         *lamp*roof*step(.73,plate)*smoothstep(.47,.56,run)*detailFade;
-     }else if(abs(localN.y)<.45&&radius>1200.){
-      float course=abs(fract(loc.y/136.)-.5);
-      albedo*=.53+.55*smoothstep(.08,.16,course);
+      vec2 pitch=vec2(1280.,6.2831853*radius/sectors);
+      vec2 cell=fract(vec2(ring,spoke));
+      vec2 edge=(.5-abs(cell-.5))*pitch;
+      float seam=min(edge.x,edge.y);
+      float scaleFade=1.-smoothstep(18000.,53000.,range);
+      float large=1.-smoothstep(14.,38.+pixel,seam);
+      float stepEdge=1.-smoothstep(1.,8.+pixel,abs(seam-42.));
+      // Offset sub-panels with a bevel towards the nearer seam.
+      vec2 fine=fract(cell*vec2(4.,3.)+vec2(.25*floor(cell.y*3.),0.));
+      float gap=min((.5-abs(fine.x-.5))*320.,(.5-abs(fine.y-.5))*pitch.y/3.);
+      float fineFade=1.-smoothstep(5200.,17000.,range);
+      float cut=1.-smoothstep(.6,3.+.5*pixel,gap);
+      float seamShade=1.-.83*large+.50*stepEdge-.47*cut*fineFade;
+      vec2 facet=edge.x<edge.y?radial*sign(cell.x-.5):vec2(-radial.y,radial.x)*sign(cell.y-.5);
+      vec2 slope2=loc.xz/870000.+facet*(.38*stepEdge+.05*(plate-.5))*scaleFade;
+      n2=normalize(mix(n2,orient*normalize(vec3(slope2.x,1.,slope2.y)),roof*.91*smoothstep(3200.,4200.,radius)));
+      albedo*=mix(1.,(.48+.98*plate)*seamShade,roof*scaleFade);
+      rough=.46+.25*plate;
+      float night=texture2D(surfaceAtlas,loc.xz/81920.+.5).r;
+      ao*=mix(1.,night,atlasReady);
+      albedo*=mix(1.,night,atlasReady);
+      // Inspection cars follow the azimuth of one course. All other
+      // lights are fixed in material space, including under camera roll.
+      float track=edge.x<edge.y?spoke:ring;
+      float slots=abs(fract(track*18.)-.5);
+      float pitchPx=min(pitch.x,pitch.y)/(18.*pixel);
+      float bulb=mix(.39,1.-smoothstep(.07,.32,slots),smoothstep(1.,3.,pitchPx));
+      float row=1.-smoothstep(1.,6.+pixel*.65,abs(seam-13.));
+      float dash=smoothstep(.37,.45,fract(track*4.+plate));
+      vec3 warm=vec3(1.,.36,.045),cool=vec3(.14,.83,1.);
+      serviceLight=mix(cool,warm,step(.39,plate))*row*dash*(.26+.76*bulb)*scaleFade*step(.32,plate);
+      float train=abs(fract(turn*8.-wallTime*.015+floor(ring)*.37)-.5);
+      serviceLight+=warm*(1.-smoothstep(.0,.008,train))*(1.-smoothstep(2.,12.+pixel,edge.x))*scaleFade;
+      if(radius<3200.){
+       // Same quadrant order as the four feed entities. A dead feed
+       // leaves a dark pit and an unpowered run all the way to the door.
+       vec2 q=abs(loc.xz);
+       float well=distance(q,vec2(1000.));
+       float feed=loc.z>0.?(loc.x>0.?wallFeeds.x:wallFeeds.y):(loc.x>0.?wallFeeds.z:wallFeeds.w);
+       float pulse=.8+.2*sin(wallTime*2.9+radius*.021);
+       float halo=1.-smoothstep(0.,536.,well);
+       float lip=1.-smoothstep(4.,18.+pixel,abs(well-467.));
+       float line=(1.-smoothstep(8.,23.+pixel,abs(q.x-q.y)))*smoothstep(456.,550.,radius)*(1.-smoothstep(862.,1010.,radius));
+       float heat=max(feed-1.,0.);
+       vec3 current=mix(cool,warm,heat);
+       serviceLight+=min(feed,1.)*current*(halo*halo*.51+lip*.39+line*.39)*pulse;
+       serviceLight+=warm*heat*(1.-smoothstep(5.,24.,abs(well-420.*fract(wallTime*.93))));
+       float collar=1.-smoothstep(3.,13.+pixel,abs(radius-479.));
+       serviceLight+=warm*collar*(.44+.38*step(.36,fract(turn*72.)));
+      }
+      // A scattering layer on the last course, following the actual
+      // curved edge so the sky stays clear above it.
+      float horizon=smoothstep(52000.,94000.,radius);
+      serviceLight+=vec3(.045,.64,.85)*horizon*horizon*(.36+2.*smoothstep(81000.,93000.,radius));
+     }else if(abs(localN.y)<.75){
+      float course=abs(fract(loc.y/112.)-.5);
+      albedo*=.42+.78*smoothstep(.08,.16,course);
       float slots=fract(dot(loc.xz,vec2(.013,.019)));
-      serviceLight=vec3(.99,.56,.21)*(1.-smoothstep(.015,.054,course))*smoothstep(.17,.32,slots)*(1.-smoothstep(9500.,19000.,range));
+      serviceLight=vec3(.99,.44,.09)*(1.-smoothstep(.015,.065,course))*smoothstep(.17,.32,slots)*(1.-smoothstep(9500.,19000.,range));
      }
     }
     if(mode==31){
@@ -2534,7 +2601,7 @@ class SpaceRenderer{
     if(mode==0&&em<-.5){n2=nn;rough=.085;albedo=pow(max(col,vec3(.001)),vec3(2.2));}
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
     if(cloudReflection>0.)env=pow(fogColor,vec3(2.2));
-    if(mode==8&&outerPlate)env=mix(env,vec3(.09,.14,.18),.89);
+    if(mode==8&&outerPlate)env=mix(env,vec3(.035,.079,.112),.94);
     if(jumpHull>0.)env=mix(env,vec3(.012,.022,.063)+vec3(.38,.59,1.)*pow(max(dot(refl,starRay[0]),0.),18.),jumpHull);
     if(roomLight!=0.){
      vec2 wallUV=vec2(.5+.495*refl.x*sign(roomLight),.5-.49*refl.y);
@@ -2624,6 +2691,10 @@ class SpaceRenderer{
      float flash=1./(1.+dot(bulb,bulb)*.19);
      float hoist=1./(1.+dot(bay-vec3(-10.,5.65,17.),bay-vec3(-10.,5.65,17.))*.12);
      linear+=vec3(1.,.078,.009)*wickAlarm*(2.4*flash+.95*hoist)*(.12+albedo);
+    }
+    if(mode==8&&outerPlate){
+     // Amber glints on the side nearest the ochre sun.
+     linear*=mix(vec3(.91,.98,1.),vec3(1.26,.86,.48),smoothstep(.065,.32,linear.r));
     }
     linear+=env*(f0+(1.-f0)*rim)*(.5+.5*(1.-rough))*(1.-rock*.85)+albedo*max(em,0.)*3.+serviceLight;
     if(em<-.5){
@@ -2828,6 +2899,7 @@ class SpaceRenderer{
    if(fogDensity>0.){
     float column=.65*cloudPath(-view,length(fromEye));
     if(mode==1&&orbitalColumn>0.)column=min(column,orbitalColumn);
+    if(mode==8&&outerPlate)column*=mix(.62,.08,smoothstep(43000.,91000.,length(loc.xz)));
     if(mode==10&&tint.b-tint.r>.1)column*=.39;
     result=mix(cloudLight(envTex,-view,eye,fogColor,length(fromEye)),result,exp(-fogDensity*column));
    }
@@ -2835,7 +2907,7 @@ class SpaceRenderer{
    if(mode==25&&em< -1.5)alpha=.44+.33*pow(1.-clamp(dot(nn,view),0.,1.),3.);
    gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
-  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float backgroundGain,skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough,stellarHaze;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float backgroundGain,skyExposure,portalRadius,portalZ,portalDown,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough,stellarHaze;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   uniform vec3 cloudAxis,industrialLimb;
   uniform float greenwater;
   uniform vec2 skyOverlap;
@@ -2882,9 +2954,18 @@ class SpaceRenderer{
    gl_FragColor=vec4(mix(sky,rose,hasTex)*backgroundGain,1.);return;
   }
   float city=cityHere;
-  if(portalRadius>0.&&abs(d.z)>.000001){
-   float depth=(portalZ-eye.z)/d.z;
-   if(depth>0.&&length(eye.xy+d.xy*depth)<portalRadius){sky=panorama(throughSky,uv,skyOverlap.y);city=cityThrough;}
+  bool receiving=false;
+  if(portalRadius>0.){
+   vec3 ray=portalDown>.5?vec3(d.x,d.z,-d.y):d;
+   vec3 origin=portalDown>.5?vec3(eye.x,eye.z,-eye.y):eye;
+   if(abs(ray.z)>.000001){
+    float depth=(portalZ-origin.z)/ray.z;
+    if(depth>0.&&length(origin.xy+ray.xy*depth)<portalRadius){
+     receiving=portalDown>.5;
+     if(receiving)uv=vec2(atan(ray.x,ray.z)/6.283185+.5,.5-asin(clamp(ray.y,-1.,1.))/3.14159);
+     sky=panorama(throughSky,uv,skyOverlap.y);city=cityThrough;
+    }
+   }
   }
   if(greenwater>.5&&interstellarMix>0.)sky=raceCloud(sky,d);
   if(city<.5)sky=nebulaLight(sky,d)*skyExposure;
@@ -2903,7 +2984,7 @@ class SpaceRenderer{
   if(city>.5&&stellarColor.g>0.)sky=mix(sky,vec3(.80,1.,.77)*dot(sky,vec3(.27,.62,.11)),.54);
   float sun=max(dot(d,normalize(vec3(-.52,.68,-.49))),0.);
   if(stellarRadius==0.)sky+=vec3(1.,.75,.49)*(.18*pow(sun,85.)+1.35*pow(sun,2600.));
-  if(fogDensity>0.)sky=mix(cloudLight(tex,d,eye,fogColor,1.e7),sky,exp(-fogDensity*(sheetEye.w>0.?.65*cloudPath(d,1.e7):skyFogPath)));
+  if(!receiving&&fogDensity>0.)sky=mix(cloudLight(tex,d,eye,fogColor,1.e7),sky,exp(-fogDensity*(sheetEye.w>0.?.65*cloudPath(d,1.e7):skyFogPath)));
   if(stellarRadius>0.){
    float radial=length(d-stellarAxis)/stellarRadius;
    vec3 surface=normalize(d-stellarAxis+stellarAxis*stellarRadius*sqrt(max(0.,1.-radial*radial)));
@@ -3168,7 +3249,7 @@ class SpaceRenderer{
  const pending=sky?this.skyJob:this.gateJob;
  const job=pending?.path===path?pending:null;
  if(job&&!job.ready)return null;
- let img=job?job.ready:path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):sky&&!this.gl?Art.panorama(path):Art.image(path);
+ let img=path==='choir-wall-shadow'?wallShadowMap():job?job.ready:path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):sky&&!this.gl?Art.panorama(path):Art.image(path);
  if(!img||!this.gl)return img;
  if(sky&&img.width>1)(this.skyOverlaps??=new Map()).set(path,skyOverlap(img.width)/img.width);
  // Each removable drive cover uses a single quadrant of this 1254px sheet.
@@ -3277,7 +3358,7 @@ class SpaceRenderer{
    Art.cache(path);
   }
  }
- drawCanvasPanorama(image){
+ drawCanvasPanorama(image,basis=this.cam.basis){
   const w=this.canvas.width,h=this.canvas.height;
   // No more samples than the original painting supplies at the optical centre.
   // Bound software work on native-density displays independently of the geometry/HUD.
@@ -3294,7 +3375,7 @@ class SpaceRenderer{
    if(this.projectedSkies.size>=4)this.projectedSkies.delete(this.projectedSkies.keys().next().value);
    this.projectedSkies.set(image,view);
   }
-  const basis=this.cam.basis,key=[pw,ph,...this.lens,...basis[0],...basis[1],...basis[2]].join();
+  const key=[pw,ph,...this.lens,...basis[0],...basis[1],...basis[2]].join();
   if(view.key!==key){
    if(!view.frame||view.canvas.width!==pw||view.canvas.height!==ph){
     view.canvas.width=pw;view.canvas.height=ph;view.frame=view.ctx.createImageData(pw,ph);
@@ -3348,8 +3429,8 @@ class SpaceRenderer{
   if(!gl){
    const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
    this.orbitalFogSky=null;
-   const paint=(image,city,orbital)=>{
-    if(image.skyPixels){this.drawCanvasPanorama(image);return}
+   const paint=(image,city,orbital,basis)=>{
+    if(image.skyPixels){this.drawCanvasPanorama(image,basis);return}
     // The orbital filament pattern is stationary in panorama coordinates. Bake it
     // once at full resolution instead of soft-light blending it every camera frame.
     let baked=null;
@@ -3368,7 +3449,7 @@ class SpaceRenderer{
      cy=clamp(image.height*(.5-Math.asin(clamp(camera.basis[2][1],-1,1))/Math.PI),sh/2,image.height-sh/2);
     const sx=image.width*w/sw,sy=image.height*h/sh,left=w/2-heading*sx,top=(sh/2-cy)*h/sh;
     const panorama=source=>{
-     if(orbital){this.drawCanvasPanorama(source);return}
+     if(orbital){this.drawCanvasPanorama(source,basis);return}
      for(let j=-1;j<2;j++){const x=left+j*sx;if(x<w&&x+sx>0)c.drawImage(source,x,top,sx,sy)}
     };
     if((!baked||filamentMix<1)&&(!city||districtMix<1))panorama(image);
@@ -3405,8 +3486,9 @@ class SpaceRenderer{
    c.fillStyle='#050b16';c.fillRect(0,0,w,h);if(tex)paint(tex,cityHere,!surfaceSky&&sky.startsWith('art/sky-'));
    if(other){
     const ring=Array.from({length:64},(_,i)=>[portal.radius*Math.cos(i*Math.PI/32),portal.radius*Math.sin(i*Math.PI/32),portal.z]);
+    if(portal.down)for(const point of ring)[point[1],point[2]]=[-point[2],point[1]];
     const pts=this.clipFace(ring,ring.map(pt=>this.project(pt).z),.01);
-    if(pts.length>=3){c.save();c.beginPath();pts.forEach((pt,i)=>{const v=this.project(pt);if(i)c.lineTo(v.x*w,v.y*h);else c.moveTo(v.x*w,v.y*h)});c.closePath();c.clip();paint(other,cityThrough,portal.sky.startsWith('art/sky-')&&portal.sky!=='art/sky-golden-canyon.webp');c.restore()}
+    if(pts.length>=3){c.save();c.beginPath();pts.forEach((pt,i)=>{const v=this.project(pt);if(i)c.lineTo(v.x*w,v.y*h);else c.moveTo(v.x*w,v.y*h)});c.closePath();c.clip();paint(other,cityThrough,portal.sky.startsWith('art/sky-')&&portal.sky!=='art/sky-golden-canyon.webp',portal.down?camera.basis.map(([x,y,z])=>[x,z,-y]):camera.basis);c.restore()}
    }
    if(cityHere&&star?.color){c.save();c.globalCompositeOperation='color';c.globalAlpha=.40;c.fillStyle=star.color;c.fillRect(0,0,w,h);c.restore()}
    if(skyExposure<1){c.save();c.globalAlpha=1-skyExposure;c.fillStyle="#000";c.fillRect(0,0,w,h);c.restore()}
@@ -3511,6 +3593,7 @@ class SpaceRenderer{
   gl.uniform1f(this.loc(this.sky,'districtMix'),districtMix);gl.uniform1f(this.loc(this.sky,'cityHere'),cityHere?1:0);gl.uniform1f(this.loc(this.sky,'cityThrough'),cityThrough?1:0);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,other||this.white);gl.uniform1i(this.loc(this.sky,'throughSky'),1);
   gl.uniform1f(this.loc(this.sky,'portalRadius'),other?portal.radius:0);gl.uniform1f(this.loc(this.sky,'portalZ'),portal?.z||0);
+  gl.uniform1f(this.loc(this.sky,'portalDown'),portal?.down?1:0);
   gl.uniform3fv(this.loc(this.sky,'spaceDust'),this.spaceDust?rgb(this.spaceDust):[0,0,0]);
   gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));if(!clearPlate)gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.uniform1i(this.loc(this.geo,'interstellarMap'),4);gl.uniform1f(this.loc(this.geo,'interstellarMix'),filamentMix);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);
@@ -3635,8 +3718,18 @@ class SpaceRenderer{
     gl.uniform4f(this.loc(p,'localLampColor['+i+']'),...lamps.colors[i],lamp.atten);
    }
   }
+  if(mode===47){
+   gl.uniform1f(this.loc(p,'wallTime'),material.wallTime);
+   gl.uniform1f(this.loc(p,'wallCharge'),material.charge);
+  }
   if(mode===31)gl.uniform2fv(this.loc(p,'refineryFinish'),material.refinery);
-  if(mode===8)gl.uniform1i(this.loc(p,'outerPlate'),key==='sphereShell');
+  if(mode===8){
+   gl.uniform1i(this.loc(p,'outerPlate'),key==='sphereShell');
+   if(key==='sphereShell'){
+    gl.uniform1f(this.loc(p,'wallTime'),material?.wallTime??0);
+    gl.uniform4fv(this.loc(p,'wallFeeds'),material?.feeds||[0,0,0,0]);
+   }
+  }
   if(mode===5)gl.uniform1f(this.loc(p,'canyonPad'),material?.canyonPad?1:0);
   if(mode===8||mode===5){
    gl.uniform1f(this.loc(p,'cityTime'),material?.cityTime??-1);
@@ -3835,7 +3928,7 @@ class SpaceRenderer{
     gl.uniform1i(this.loc(p,'surfaceAtlas'),6);
    }
   }
-  const atlasPath=firstLayers||obj.m.surfaceAtlas;
+  const atlasPath=material?.feeds?'choir-wall-shadow':firstLayers||obj.m.surfaceAtlas;
   if(!atlasPath&&this.hadSurfaceAtlas)gl.uniform1f(this.loc(p,'atlasReady'),0);
   this.hadSurfaceAtlas=!!atlasPath;
   if(atlasPath){
