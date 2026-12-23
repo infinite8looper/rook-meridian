@@ -13,7 +13,7 @@ function berthInquiry(){
  const steps=fieldSurveySteps(false);
  for(const step of steps)step.system=p.system;
  steps.push({kind:'dock',fieldHandoff:true,system:p.system,targetName:p.port,
-   text:'Bring the sealed recorder to Verdant Reach. Compare the two tow slips at Dispatch.'});
+   text:'Bring the sealed recorder to Verdant Reach. File the corrected arrival at Dispatch.'});
  return {title:'One berth, two tugs',kind:'Survey',employer:portOwner(p.port),system:p.system,
    brief:tugLead()+' Both crews have a clearance for berth six at exactly the same second. One captain has been grounded. Check the traffic clocks and bring the faulty recorder back to the yard. Keep one cargo unit free.',
    rankRequired:4,reward:3900,berthInquiry:true,fieldSeed:'Verdant Reach/tow/'+p.hullRegistry,steps};
@@ -22,28 +22,18 @@ const towSlips={west:['Sedge','W','41'],east:['Marigold','E','73']};
 function berthInquiryDesk(s){
  const [tug,tell]=towSlips[s.faulty],slips=Object.values(towSlips);
  const rows=slips.map(([name,key,no])=>'<div class="equiprow"><b>'+name+'</b><span>14:08:11 · '+key+'–'+no+'</span></div>').join('');
- const buttons=slips.map(([name])=>button('Reopen '+name,'surveyhandoff:'+name,'act')).join('');
  return '<article class="leftcard section"><span class="eyebrow">Nell Fenn · Berth six</span><h2>One berth, two tugs</h2>'+
-  '<p>“Both slips say landed. The seal tells you which repeater signed it. W is west, E is east.”</p>'+rows+
+  '<p>“Both slips say landed. I checked the seal on your recorder against the tug logs.”</p>'+rows+
   '<p>Recovered '+tell+' recorder · Outer approach sensor still occupied at 14:08:11. Clamps closed 37 seconds later.</p>'+
   (s.asked?'<p>Lane control · “'+esc(surveyRadio.clockQuestion)+'”</p>':'')+
-  (s.reopened?'<p>'+tug+' was still on approach. Its captain was holding short of the occupied berth.</p>':
-    '<p>Which entry put a tug on the ground too soon?</p>')+
-  (s.disputed?'<p role="status">That clearance came from the clock that passed inspection. Match the seal to the recorder.</p>':'')+
+  '<p>'+tug+' was still on approach. Its captain was holding short of the occupied berth.</p>'+
   '<div class="actions">'+(!s.asked?button('Who signed both clearances?','surveyhandoff:ask'):'')+
-  (s.reopened?button('File corrected arrival · '+num(p.mission.def.reward)+' cr','surveyhandoff:deliver','act primary'):buttons)+'</div></article>';
-}
-function reopenTugEntry(s,name){
- if(s.reopened||!Object.values(towSlips).some(([tug])=>tug===name))return;
- const [correct]=towSlips[s.faulty];
- if(name===correct){s.reopened=correct;delete s.disputed}
- else s.disputed=true;
- save();stationPage('dispatch');
+  button('File corrected arrival · '+num(p.mission.def.reward)+' cr','surveyhandoff:deliver','act primary')+'</div></article>';
 }
 function settleTugEntry(s){
- const claim=p.fennClaim;
- claim.inquiry={tug:s.reopened,recorder:s.faulty};
- log('Verdant Reach · '+s.reopened+' was still in the approach lane. Captain cleared to fly again.');
+ const [tug]=towSlips[s.faulty];
+ p.fennClaim.inquiry={tug,recorder:s.faulty};
+ log('Verdant Reach · '+tug+' was still in the approach lane. Captain cleared to fly again.');
 }
 function tugOfficeReply(){
  const claim=p.fennClaim;

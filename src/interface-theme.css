@@ -66,12 +66,6 @@ section.veil-roll .veil-pilot{grid-template-columns:minmax(0,1fr) 7rem}
  .veil-pilot{gap:6px;padding:8px}.veil-pilot .smallBtn{min-height:42px;padding:6px}
 }
 .faction-register{max-width:64rem}
-.ferry-strip{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:left}
-.ferry-strip th,.ferry-strip td{padding:4px 2px;border-bottom:1px solid var(--line)}
-.ferry-strip thead{color:var(--navigation)}
-.ferry-strip td:last-child,.ferry-strip th:last-child{text-align:right}
-.ferry-strip td span{display:block;width:90%;padding-bottom:4px;background:linear-gradient(90deg,transparent 79%,var(--navigation) 79% 81%,transparent 81%) bottom/100% 5px no-repeat,linear-gradient(90deg,var(--signal) var(--depth),var(--line) var(--depth)) bottom/100% 2px no-repeat}
-.ferry-strip tr:has(button:is(:hover,:focus-visible)){background:#9ee9e20f}
 .faction-row{border-top:1px solid var(--line);background:linear-gradient(105deg,#192d36ab,#09171f80)}
 .faction-row summary{display:grid;grid-template-columns:.8rem minmax(7rem,1fr) 8rem minmax(5rem,1fr);align-items:center;gap:.6rem;padding:.9rem;cursor:pointer}
 .faction-row summary:before{content:"▸";color:var(--signal)}
@@ -399,24 +393,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .noon-dial:before{background:#ffb451;transform:rotate(var(--receipt));width:6px;left:calc(50% - 3px);clip-path:polygon(0 0,100% 0,65% 100%,35% 100%)}
 .noon-dial:after{background:#dbfffa;transform:rotate(var(--hand))}
 .noon-dial>span{position:absolute;z-index:1;inset:45%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#efdbb2,#715132 70%);box-shadow:0 0 0 1px #34211b}
-@keyframes noon-wind{from{transform:rotate(var(--before))}to{transform:rotate(var(--hand))}}
-@media(prefers-reduced-motion:no-preference){.winding .noon-dial:after{animation:noon-wind .7s cubic-bezier(.23,.63,.26,1)}}
+@keyframes noon-wind{from{transform:rotate(var(--receipt))}to{transform:rotate(var(--hand))}}
+@media(prefers-reduced-motion:no-preference){.noon-desk details[open] .noon-dial:after{animation:noon-wind .7s cubic-bezier(.23,.63,.26,1)}}
 .noon-time{font:600 17px var(--mono);color:#aaf2df;background:#071419;padding:4px 8px;border-radius:3px;box-shadow:inset 0 1px 4px #000}
 .noon-time small{font:11px var(--mono);color:#9fb6bb}
-.noon-keys{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
-.noon-keys .smallBtn{margin:0;min-height:36px}
-.noon-keys button:last-child:not(:disabled){color:#ffd593;border-color:#c79659}
 .noon-paper{background:repeating-linear-gradient(0deg,#89652b0a 0 1px,transparent 1px 4px),linear-gradient(95deg,#decba3,#f3e6c9 48%,#cbba99 50%,#efdfbe 53%,#dcc59c);color:#3c3326;padding:18px 22px;box-shadow:0 4px 12px #0006}
 .noon-paper b{font:600 13px var(--mono);letter-spacing:.02em}
 .noon-desk .noon-paper p{color:#312d2a;font:italic 19px/1.45 var(--sans);margin:12px 0 0}
 @container (min-width:544px){
- .noon-keys{display:grid;width:100%;padding:0 3px}
  .noon-time{font-size:15px}
 }
-@container (min-width:720px){
- .noon-keys{display:flex}
- .noon-keys .smallBtn{font-size:13px;padding-inline:7px;min-height:44px}
-}
+.noon-desk summary{cursor:pointer;padding:12px 0;color:var(--navigation)}
 @media(min-height:521px) and (max-height:820px){
  #ui .noon-desk{padding:14px 18px}
  #ui .noon-desk h2{margin:3px 0;font-size:24px}
@@ -428,7 +415,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .noon-slip{grid-template-columns:auto 1fr;gap:5px;padding:9px}
  .noon-dial{grid-column:1;grid-row:1/3;width:86px}
  .noon-head,.noon-time{grid-column:2}
- .noon-keys{grid-column:1/-1}
  .noon-time{font-size:15px}.noon-head b{font-size:14px}
 }
 @media(max-height:520px),(max-width:520px){
@@ -444,13 +430,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .noon-slip{gap:4px;padding:6px}
  .noon-dial{width:78px}
  .noon-head b{font-size:14px}
- .noon-keys{display:flex;padding:0}
- #ui .noon-keys .smallBtn{font-size:12px;padding-inline:5px}
- @container (min-width:414px) and (max-width:543.99px){
-  .noon-slip{grid-template-columns:auto 1fr 138px}
-  .noon-keys{grid-area:1/3/3}
-  .noon-keys button{width:100%}
- }
 }
 .hearth-dialogue .actions{display:flex;flex-wrap:wrap;gap:.55rem}
 .emil-writing{
@@ -2930,7 +2909,6 @@ button.ward-row i{right:auto;left:-11px}
 .leftcard.tide-office{display:grid;grid-template-columns:minmax(315px,.85fr) minmax(380px,1.4fr);gap:clamp(16px,3vw,44px);max-width:1260px;align-items:center}
 .tide-office h2{margin:5px 0}
 .tide-office .smallBtn{min-height:40px}
-.tide-office .ferry-strip .tested{background:#f1a8571c}
 #tide-trial{border:1px solid #546b70;background:#0d1c26;box-shadow:inset 0 0 0 4px #0b131a;padding:14px;font-variant-numeric:tabular-nums;min-width:0}
 .tide-label,.tide-drive{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .tide-label{font-size:14px;color:#c3dad8;margin-bottom:10px}
@@ -2947,7 +2925,6 @@ button.ward-row i{right:auto;left:-11px}
  .tide-office .smallBtn{min-height:44px}
  #tide-trial{padding:10px}
  .tide-readings b{font-size:clamp(13px,3.6vw,17px)}
- .tide-office .ferry-strip{font-size:14px}
 }
 
 /* The lamp comparator at Willow Landing. The torn ends keep their

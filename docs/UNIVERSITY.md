@@ -4,6 +4,8 @@ Click the highlighted pilot on any review page. These local starts use disposabl
 
 ## Fly to the interview
 
+* [Three seconds to noon](http://127.0.0.1:9222/print278/review-starts.html?start=noon) opens an optional visit to Greyhaven. Els has found the handwritten sheet. Choose whether to share the time with the harbour. You can also open the three clocks to see how she found it.
+
 * [Greyhaven departure](http://127.0.0.1:9222/print234/review-starts.html?start=crossing) and [the turn at Crownwell](http://127.0.0.1:9222/print234/review-starts.html?start=gate). Open Orders to see the active leg. After each jump use the marked crossing. Orders tracks distance during the automatic approach. Cancelling returns control to the pilot.
 * [University landing](http://127.0.0.1:9222/print234/review-starts.html?start=ring). Watch for approach and clearance, then choose **Join Kade at the table** on the Concourse.
 * [Kade’s offer](http://127.0.0.1:9222/print234/review-starts.html?start=offer). Kade offers cover and a lead, with no fee. You can decline and return.
@@ -189,8 +191,8 @@ Use fresh folders and fly one lap at a time. The script preserves real autosaves
 
 ## Test the helm and assisted fire
 
-* [Tin Roof patrol](http://127.0.0.1:9222/print277/review-starts.html?start=tin-roof) starts a hard optional fight in the Waylark with the early guns. Press N to select the marked fighter, F2 to Track and hold J. With aim assistance enabled, watch the barrels wait until the target comes around. Use A and D to strafe. Tin Roof is the allied flight.
-* [Slate Landing approach](http://127.0.0.1:9222/print234/review-starts.html?start=slate-ride) resumes a separate rank 14 pilot on the line toward the station. Check the exit marker ahead, then use N and F3 to dock after release.
+* [Tin Roof patrol](http://127.0.0.1:9222/print278/review-starts.html?start=tin-roof) starts a hard optional fight in the Waylark with the early guns. Press N to select the marked fighter, F2 to Track and hold J. With aim assistance enabled, watch the barrels wait until the target comes around. Use A and D to strafe. Tin Roof is the allied flight. [Join the second wave](http://127.0.0.1:9222/print278/review-starts.html?start=tin-reserves) to check incoming rounds against the cockpit grid.
+* [Slate Landing approach](http://127.0.0.1:9222/print278/review-starts.html?start=slate-ride) resumes a separate rank 14 pilot on the line toward the station. Check the exit marker ahead, then use N and F3 to dock after release. Watch the turquoise latches on berth B-04. Compare the [flight studies](reference/tin-roof/studies.json) with the live approaches.
 
 ## Slate Landing and the night watch
 

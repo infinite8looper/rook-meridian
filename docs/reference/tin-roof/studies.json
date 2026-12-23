@@ -1,0 +1,24 @@
+{
+  "tool": "Built-in ImageGen",
+  "purpose": "Visual studies for the engine. Capture actual flight for all demos.",
+  "studies": [
+    {
+      "output": "crossfire.webp",
+      "source": "Tin Roof patrol, Waylark cockpit tracking the second Golden Petals fighter at 242 m",
+      "prompt": "Edit the attached Rook Meridian actual in-game screenshot as a visual target for the game engine. Keep the exact pilot viewpoint, original aspect ratio, cockpit, holographic grid, instruments, HUD, labels and target locations. Change only the blue white luminous blobs obscuring the targeted spacecraft. Replace with a precise burst of sleek, fast, thin, backward tapering icy cobalt tracers with violet fringes, glinting hot white narrow tips, tiny ion flecks and fine fading filaments at the tails, visibly fired from the left and right guns on the player's craft converging on the tiny distant marked enemy ship. The enemy craft should be clearly readable and fully exposed under the target brackets at center, even when firing. Restrained glow, excellent contrast against the dark. NO large orbs, no wide blooms or distracting explosions, no added UI or other changes.",
+      "fit": "Taper a short streak along each fired projectile, capped by its age. Keep the lock visible through the burst. Use actual shot headings, target size and weapon colors."
+    },
+    {
+      "output": "slate.webp",
+      "source": "Slate Landing on final approach in the Waylark after the Hoshin relay",
+      "prompt": "Use this flight screenshot as an exact frame for a design study for Rook Meridian. Keep every element of the original cockpit, transparent holographic readouts, grid and precise view and position. The nearly black area in the center visible through the windshield should show the pressure bulkhead of an orbital industrial freight berth, seen from inside the tube where the ship stops. Recessed, realistically illuminated, roughly 14 metres from the windshield. Design only this area. Japanese maritime shipyard influence. Massive circular armored cargo door, centered where the crosshair looks, worn teal steel with two interlocking shutter leaves, ring of brass and steel clamps with luminous turquoise lock lamps, warning chevrons in amber on the rising sill, overhead warm white flood lamps washing the surface, recessed channels, conduit, tiny red status lights, realistic human-scale structural details. The bulkhead fills the width of the main canopy. No people or exterior space in the center, no changes to the existing HUD, industrial, used, beautiful and convincing.",
+      "fit": "A recessed lock fixed to the end of the berth, eight illuminated clamps, warm rails and the circular pressure seal behind the projected range tag."
+    },
+    {
+      "output": "assets/art/slate-lock.webp",
+      "source": "slate.webp",
+      "prompt": "Extract ONLY the back pressure wall with its centered round door from this reference, as an orthographic 2:1 landscape texture for the back wall of a 3D shipyard model. No cockpit or canopy, no HUD, no grid, no overlay text or compass, no crosshair, no diagonals from perspective. Just a precise front elevation of the flat metal WALL filling the entire image. Composition is crucial. The huge round sea-green interlocking shutter with zig-zag vertical seam, weathered warm brass steel ring, and eight equally spaced cyan lock clamps at compass points has center exactly at (50%,50%), outside diameter 80% of the image HEIGHT. At left and right the dark industrial wall has conduits, recessed field boxes, tiny status lights, grated metal, ladder rungs, human-scale service doors, red and amber indicators, and warm overhead downlights. Clear warm pools of light. Door leaves painted with small faded white graphic of three waves left and painted B-04 right, no other text, yellow caution markings along base. Exquisite tactile metal textures, high local contrast, film quality, realistically lit with warm work lights on the cool steel. No view of floor ceiling or side walls. Outer edges are a flat dark steel rim. Wall mounted objects only.",
+      "fit": "Use the 1774 by 887 elevation to locate the gasket, dogs, service panels and lamps on the 24 by 12 m wall. The handoff remains 22 m past the mouth."
+    }
+  ]
+}

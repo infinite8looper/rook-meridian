@@ -63,7 +63,9 @@ function berthFrame(port,craft=flight){
   mouthRadius=171;
  }else if(port.verdantGate){
   mouthRadius=146;mesh=Landmarks.verdantGallery;key='verdant-gallery';
- }else if(port.hollowRelay||port.slateLanding){
+ }else if(port.slateLanding){
+  mouthRadius=112;mesh=Landmarks.slateGallery;key='slate-gallery';
+ }else if(port.hollowRelay){
   mouthRadius=112;
  }else if(port.lanternMine){
   mouthRadius=160;
@@ -270,7 +272,7 @@ function renderBerth(port,r,t){
  // Projecting past the asteroid's radius, the lock misses the main
  // Canvas assembly. Depth-test all twelve moving leaves with the lock
  // itself so the back wall cannot paint over the closed pressure door.
- const separateLock=port.verdantGate&&!r.gl,owner=r.canvasBody;
+ const separateLock=(port.verdantGate||port.slateLanding)&&!r.gl,owner=r.canvasBody;
  if(separateLock)r.canvasBody=b.mesh();
  if(collar&&dist(r.cam.eye,b.mouth)>1450)r.mesh('landing-ring-far',Landmarks.landingRingFar,b.mouth,b.scale,b.basis,9,'#ffffff');
  else if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
@@ -287,6 +289,14 @@ function renderBerth(port,r,t){
  const reserved=seq?.port===port||!!npc,outbound=seq?.port===port?seq.kind==='launch':npc?.npcPort.phase==='launch';
  const activeColor=reserved?(outbound?'#ffbf6a':'#80eed4'):'#95c6d6';
  if(dist(r.cam.eye,b.mouth)>2200)return;
+ if(port.slateLanding&&mouthRange<190&&V.dot(V.sub(r.cam.eye,b.mouth),b.axis)>-33){
+  const light=(x,y,z,c,d)=>r.glow(mountToWorld([x,y,z],b.mouth,b.basis,1),c,d);
+  for(const [i,[u,v]] of Landmarks.slateDogCenters.entries()){
+   const wave=.5+.5*Math.cos(t*3-i*Math.PI/4);
+   light((887-u)*24/1774,(443.5-v)*12/887,-33.88,'#16bfde',.65+.33*wave);
+  }
+  for(const x of [-5.5,5.5])for(const y of [-6.55,6.55])light(x,y,-33.5,'#ffc578',1.5);
+ }
  if(port.verdantGate&&V.dot(V.sub(r.cam.eye,b.mouth),b.axis)>0){
   for(const sign of [-1,1]){
    for(const [x,y,z] of [[9.7,9.33,5.56],[16.1,.34,4.81],[14.05,-7.93,4.93]]){

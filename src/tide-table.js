@@ -10,6 +10,13 @@ function tideTrial(rows,index){
  return {west:west.west,east:east.east,start:west.time,end:east.time,draft,failure,
   margin:Math.min(west.west,east.east)-draft,short:failure?draft-(failure==='west'?west.west:east.east):0};
 }
+// Neri verifies the next crossing from the recovered recorder. Older
+// pilots may have already chosen a safe sailing or tried an unsafe one.
+function schoolFerrySailing(m){
+ const rows=m.def.tideBoard,prior=m.fieldSurvey.sailing;
+ if(tideTrial(rows,prior)?.failure===null)return prior;
+ return rows.findIndex((_,i)=>tideTrial(rows,i)?.failure===null);
+}
 function tideTrialPose(trial,fraction,time){
  // A double-ended ferry. Both ends settle on the same waves as the reflected
  // house lights. Idle and a failed departure produce no propulsive wake.
@@ -26,8 +33,8 @@ function tideTrialPose(trial,fraction,time){
  return {x,speed,bridge,surface,heave:(a+b)*.5,pitch:(b-a)/9,roll:.012*Math.sin(x+.98*time)};
 }
 function tideTablePanel(m){
- const s=m.fieldSurvey,t=tideTrial(m.def.tideBoard,s.sailing??s.missed);
- const status=!t?'Test a departure on the strip to run the harbour model.':
+ const t=tideTrial(m.def.tideBoard,schoolFerrySailing(m));
+ const status=!t?'Neri is waiting for a clear tide.':
   t.failure==='west'?'The west ramp is too shallow at departure. Short by '+(t.short/10).toFixed(1)+' m.':
   t.failure==='east'?'The boat would ground on arrival. The east ramp is '+(t.short/10).toFixed(1)+' m too shallow.':
   'Both ramps clear. The school ferry can sail at '+t.start+'.';
@@ -47,7 +54,7 @@ function mountTideTable(m){
  const panel=$('#tide-trial'),canvas=panel?.querySelector?.('canvas');
  if(!canvas?.getContext||!panel.isConnected)return;
  const g=canvas.getContext('2d');if(!g)return;
- const s=m.fieldSurvey,trial=tideTrial(m.def.tideBoard,s.sailing??s.missed);
+ const trial=tideTrial(m.def.tideBoard,schoolFerrySailing(m));
  const button=panel.querySelector('button'),slider=panel.querySelector('input'),read=panel.querySelector('output');
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  let playing=!!button&&!reduced,paused=reduced,fraction=reduced?1:0,clock=0,prev=0,frame=0;

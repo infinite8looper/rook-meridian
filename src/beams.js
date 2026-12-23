@@ -211,6 +211,17 @@ function seatedBeamStart(r,from,to){
  const span=dist(from,to);if(span<1e-6)return null;
  return V.mix(from,to,Math.min(.6,seatedBeamLead/span));
 }
+// An end-on ribbon projects to a line of zero length. Give it a single
+// luminous tip, sized in screen space independently of the collision hull.
+function drawRoundTip(r,b){
+ const z=V.dot(V.sub(b.pos,r.cam.eye),r.cam.basis[2]);
+ if(z<.21)return;
+ const trail=b.builtGateSource&&b.gunSpec?.trail;
+ const color=trail?.length===2?V.mix(rgb(trail[0]),rgb(trail[1]),clamp(b.age/(b.ttl*.551724),0,1)):b.col;
+ const height=r.canvas.height,span=2*z*(r.gl?r.lens[1]:1);
+ const px=clamp((b.gunSpec?.spear||trail?2.2:.95)*height/span,5,Math.max(7,height*.017));
+ r.glow(b.pos,color,px*span/height);
+}
 function renderBeams(r){
  drawSalvageTractor(r);
  // Longer, depth-tested tracers make projectile weapons readable in motion.
@@ -234,7 +245,9 @@ function renderBeams(r){
    const middle=V.mix(tail,b.pos,.45);
    r.beam(tail,middle,tracer[2],.95);r.beam(middle,b.pos,tracer[1],1.55);continue;
   }
-  const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.055));if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.4:.22,{pulse:true});}
+  const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.065));
+  if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.55:.37,{pulse:true});
+ }
  for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const fade=Math.min(1,(b.life-age)*8),seat=b.tractor?null:seatedBeamStart(r,b.from,b.to),from=b.loose?tractorOrigin():b.tractor?forwardPoint(3):seat||b.from;if(b.split){
    const delta=V.sub(b.to,from),distance=V.len(delta),bend=V.add(from,V.mul(delta,Math.min(.36,34/Math.max(1,distance))));
    for(const side of [-1,1]){

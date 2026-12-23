@@ -82,7 +82,9 @@ test('the Sunward patrol leader drops one recoverable turret that survives a sav
  const partialTurn=Math.abs(flight.mountAim.t0.yaw);
  for(let i=0;i<90;i++)updatePlayerEquipment(1/30);
  const reserve=flight.energy;firePrimary();
- const powerPaid=Math.abs(reserve-flight.energy-778/ShieldMarkets.reactor(ship()))<1e-9;
+ const draw=reserve-flight.energy;
+ const powerPaid=draw>0&&draw<=778/ShieldMarkets.reactor(ship())+1e-9&&
+  Math.abs(draw-pilotGunPowerPercent(gunSpec,ship()))<1e-9;
  const shots=()=>bolts.filter(b=>b.who==='player'&&Math.abs(b.damage-37.400002*.15)<1e-8&&Math.abs(V.len(b.vel)-700)<.001).length;
  const first=shots();simTime+=.119;firePrimary();const cooling=shots();simTime+=.002;firePrimary();
  const shot=first===1&&cooling===1&&shots()===2;
