@@ -118,15 +118,19 @@ test('a stale locker preview requires a new quote and a deliberate partial bank 
 test('an existing Jackal pilot can explicitly fill vacant sockets from owned spares and keep earlier guns',()=>{
  const run=juniperDealer();
  run(`p.ship=to;p.mounts=[0,null,spare];p.gun=0;
-  const original=refitItems();doAction('dock:outfit');doAction('armtab:guns');doAction('fit:locker');`);
+  const expected=JSON.parse(refitItems());
+  // The first spare now leads the damage ranking and fills socket 2.
+  // Wear follows copies in socket order. The existing gun stays in 3.
+  expected[4][spare]=[2,1,3];
+  const after=JSON.stringify(expected);doAction('dock:outfit');doAction('armtab:guns');doAction('fit:locker');`);
  assert.ok(run("p.mounts.length===3&&p.mounts[1]===null"));
  run('locker()');
  assert.match(run('ui.innerHTML'),/From your locker.*Fill empty mounts · 0 cr/);
  run("doAction('fit:locker')");
- assert.ok(run('refitItems()===original&&p.mounts.length===6&&p.gun===0&&p.mounts[0]===0&&p.mounts[2]===spare'));
- assert.ok(run('gunCopies(p.mounts,spare)===3&&gunSocketWear(weaponMounts()[2])===1'));
+ assert.ok(run('refitItems()===after&&p.mounts.length===6&&p.gun===0&&p.mounts[0]===0&&p.mounts[2]===spare'));
+ assert.ok(run('gunCopies(p.mounts,spare)===3&&p.mounts[1]===spare&&gunSocketWear(weaponMounts()[1])===2&&gunSocketWear(weaponMounts()[2])===1'));
  assert.doesNotMatch(run('ui.innerHTML'),/fit:locker/);
- assert.ok(run("const fitted=JSON.stringify(p.mounts);doAction('fit:locker');startPilot('classic');refitItems()===original&&JSON.stringify(p.mounts)===fitted"));
+ assert.ok(run("const fitted=JSON.stringify(p.mounts);doAction('fit:locker');startPilot('classic');refitItems()===after&&JSON.stringify(p.mounts)===fitted"));
 });
 
 test('an empty locker uses the included starter and a legacy inventory is not migrated by preview',()=>{

@@ -45,7 +45,11 @@ document.addEventListener('keydown',e=>{if(turningPhone||$('#aboutDialog[open]')
  else if(mode==='approach'){if(code==='Escape'||code==='Enter'){e.preventDefault();finishApproach()}}else if(mode==='cine'){if(code==='Enter'||code==='Space'||code==='Escape'){e.preventDefault();if(!e.repeat)advanceScene(code==='Escape')}}
  else if(code==='Escape'){e.preventDefault();if(!e.repeat)back()}else if(['ArrowDown','ArrowRight','ArrowLeft','ArrowUp'].includes(code)){e.preventDefault();moveMenu(['ArrowUp','ArrowLeft'].includes(code)?-1:1)}else if(code==='Enter'&&!items().includes(document.activeElement)){e.preventDefault();focusedClick()}
 });
-document.addEventListener('keyup',e=>keys.delete(e.code));
+document.addEventListener('keyup',e=>{
+ keys.delete(e.code);
+ // A release and new press can both arrive between physics ticks.
+ if(e.code==='KeyJ'&&flight)flight.trackedBurst=false;
+});
 let flightPointer=null,mousePointer=false;
 const flightControl='button,a,input,select,textarea,summary,[role="button"]';
 function pointFlightMouse(e){

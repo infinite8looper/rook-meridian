@@ -173,6 +173,11 @@ function updateHeartwaterRaid(s,dt){
  if(!r.weapons&&r.heard.includes('veilGuns')){
   r.weapons=true;r.remaining=130;queueFlightOrders(r,'yardClock');yardCheckpoint('watch');recordHeartwaterCheckpoint(s);
  }
+ // The yard relay owns both pulses once it accepts the pilot's signal.
+ // Turning to face the batteries or reloading cannot interrupt it.
+ if(s.phase==='watch'&&p.yardPromise!=='roll'&&r.firstFlash!=null&&watchPulseAge(s)>=watchPulse+watchGap){
+  finishWatch(s,watchContact(s));
+ }
  if(r.weapons){
   const guns=expeditionHostiles().filter(e=>e.yardBattery).length;
   if(guns<2&&!r.first){r.first=true;delete r.remaining;queueFlightOrders(r,'one');openYardPods()}

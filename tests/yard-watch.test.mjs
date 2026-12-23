@@ -19,7 +19,7 @@ function arrive(promise){
  return run;
 }
 
-test('The scaffold answers two separate long flashes, even with a reload between them',()=>{
+test('One signal fires both scaffold pulses even after a reload and a turn away',()=>{
  const run=arrive('warn');
  run('scan(650);updateYardFlight(.4)');
  assert.ok(run("contact.watchAddress==='lamps'&&action()[2]&&yardLampLevel(s)===1"));
@@ -27,9 +27,9 @@ test('The scaffold answers two separate long flashes, even with a reload between
  assert.ok(run("s.phase==='watch'&&yardLampLevel(s)===1&&action()[2]"));
  run('updateYardFlight(1.3);scan()');
  assert.ok(run("s.phase==='watch'&&!yardLampLevel(s)&&action()[2]"));
- run('updateYardFlight(.9)');
- assert.ok(run("!action()[2]&&action()[1]==='Flash again'"));
- run('scan();updateYardFlight(.2)');
+ run('flight.pos=V.add(contact.pos,[0,0,900]);focusId=null;updateYardFlight(.9)');
+ assert.ok(run("contact.dead&&p.yardWatchResult==='warn'"));
+ run('updateYardFlight(.2)');
  assert.ok(run("p.mission.yardWatchConfirmed&&s.phase==='assault'&&yardLampLevel(s)===1"));
  assert.ok(run("!signalYardWatch(contact)&&!sensorAction(contact,140)"));
  run('updateYardFlight(1.6)');
@@ -75,11 +75,13 @@ for(const choice of ['warn','roll'])test('The receiver stays attached to its wor
  };
  draw()`);
  assert.ok(run('mounted()&&model.p.every(Number.isFinite)&&model.n.every(Number.isFinite)'));
+ assert.ok(run('model.surfaceAtlas==="art/quiet-gantry.webp"&&model.uv.length===model.p.length/3*2'));
+ assert.ok(run('model.uv.every(v=>v===-1||v>=0&&v<=1)&&model.uv.some(v=>v>.5)'));
  assert.ok(run('lights.some(l=>dist(l.pos,contact.pos)<.001)'));
  run('scan();contact=yardObjective();updateYardFlight(.3);draw()');
  assert.ok(run('mounted()&&lights.some(l=>dist(l.pos,contact.pos)<.001)'));
  if(choice==='warn')assert.equal(run('lights.filter(l=>l.size>15).length'),3);
  assert.ok(run('!p.yardWatchResult'));
- run('updateYardFlight(2.5);scan();resume()');
+ run('updateYardFlight(2.5);if(s.phase==="watch")scan();resume()');
  assert.match(run('note()'),choice==='warn'?/sister/:/radiator/);
 });
