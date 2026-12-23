@@ -57,14 +57,26 @@ function distributeAreaBlast(event,hit=null,position=null){
   }
  }finally{areaBlastBatch=null}
 }
+function installationFuseContact(e,center,radius){
+ // A projecting rib or an angled plate can trip the spherical fuse
+ // before the centreline reaches the casing. Recheck the same meshes
+ // at the detonation pose, never the installation's bounding sphere.
+ let contact=false;
+ visitGuidedFuseBody(e,(body,pos,axes,scale)=>{
+  if(!contact)contact=guidedSphereTouchesMesh(body,pos,axes,scale,center,radius);
+ },()=>{});
+ return contact;
+}
 function applyAreaBlast({event,hit,position,contacts}){
  const {shot,center}=event,primary=hit?.player?flight:hit?.entity;
  if(primary===flight||guidedBlastVessel(primary))areaBlastShip(event,primary,position(primary),hit);
  else if(primary&&!guidedBlastObjectHandled(primary)){
-  // Campaign contacts retain the centreline check on a proximity detonation.
+  // Retain the centreline rule for contacts without fitted structure geometry.
   const origin=V.add(center,V.sub(primary.pos,position(primary)));
   const assignedDepot=shot.depotTorpedo&&primary.depot&&shot.victim===primary.id;
-  if(!hit.proximity||assignedDepot||weaponRayContact(origin,V.unit(shot.vel),primary,event.warhead.fuse+.001))
+  const radius=event.warhead.fuse+.001;
+  if(!hit.proximity||assignedDepot||weaponRayContact(origin,V.unit(shot.vel),primary,radius)||
+    primary.structure&&installationFuseContact(primary,origin,radius))
    resolveProjectileContact(shot,hit);
  }
  for(const e of contacts){

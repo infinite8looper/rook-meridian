@@ -13,7 +13,7 @@ test('Night Ferry remembers the repair-counter story, a dealer visit and the acc
  assert.doesNotMatch(run("ui.innerHTML+wardOrderLog()"),/Guarantee|E\. Ward|Stay by the door/);
  run("lairAction('next')");
  assert.match(run("ui.innerHTML"),/Turn the work order over/);
- assert.equal(run("until('messSignature')"),'messSignature');assert.equal(run('storyBackdrop'),'night-ferry-mess');
+ assert.equal(run("until('messSignature')"),'messSignature');assert.equal(run('storyBackdrop'),'night-ferry-guarantee');
  assert.match(run("ui.innerHTML"),/ward-turn.*Guarantee/s);
  assert.doesNotMatch(run('wardOrderLog()'),/One of us/);
  run('reopen()');assert.equal(run("lairLine('offer')"),'messSignature');

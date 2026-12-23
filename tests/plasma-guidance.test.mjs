@@ -82,6 +82,17 @@ test('the lower lock offers a clearance course, then retires it when Ward calls 
  assert.equal(run('helmLabel()'),'Reach passage');
  run("flight.pos=V.add(cellPortal().pos,[0,0,390]);updateLairFlight(.1)");
  assert.equal(run('helmLabel()'),'Dock with passage');
+ run(`tapHelm();
+  for(let i=0;i<300&&!transit;i++)updateFlight(.05);
+  const pose=()=>JSON.stringify([flight.pos,flight.vel,flight.yaw,flight.pitch,flight.roll,transit?.age]);
+  if(transit)updateFlight(.45);
+  const before=pose();`);
+ assert.ok(run('transit?.age>0&&transit.e===cellPortal()'));
+ run("resume()");
+ assert.equal(run("pose()"),run("before"));
+ assert.ok(run("transit?.e===cellPortal()&&transit.gate===cellPortal().id"));
+ run("for(let i=0;i<100&&transit;i++)updateFlight(.05)");
+ assert.ok(run("p.system==='Omicron Minor'&&p.mission.step===2&&!transit"));
 });
 
 test('Juniper marks visible attackers, respects manual selection and switches to landing at the ring',()=>{

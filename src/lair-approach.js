@@ -98,6 +98,11 @@ function drawReturnWingLights(e,r,basis,range){
  }
 }
 const plasmaReturnWingFixes=[[-1420,-501,-1377],[-1020,-504,-1385]];
+function plasmaAttackRange(){
+ const rack=U.secondaries[p.secondary];
+ const range=rack?.kind==='torpedo'&&p.missiles?Math.min(gun().range,secondaryLockRange(rack)):gun().range;
+ return clamp(range*.65,150,520);
+}
 const plasmaReturnHeadings=[[-.0091,-.0017,.9993,.0376],[-.0091,-.0022,.9992,.0376]];
 function buildPlasmaEscorts(){
  const returning=lairState().plasmaWatch.exitAt!=null;
@@ -130,8 +135,18 @@ function movePlasmaEscort(e,s,dt){
  if(r.exitAt!=null||r.revealAt==null||r.clock-r.revealAt<1){
   // Both quick-follow orders after the lower lock name Juni's list.
   if(r.exitAt!=null?r.clock-r.exitAt<2:r.clock<19){e.vel=[0,0,0];return true}
-  followWingSlot(e,dt,[ward&&r.exitAt==null?-20:20,0,-40]);
-  if(r.exitAt!=null){
+  // If Rook explicitly joins a wingmate, let that pilot hold the
+  // rendezvous. Otherwise they each keep chasing the other's tail.
+  if(flight.auto===e.id&&(flight.autoMode==='formation'||flight.followContact===e.id)){
+   delete e.slotLeader;delete e.slotTime;
+   e.vel=[0,0,0];return true;
+  }
+  // The pilots start on opposite sides of the inverted launch deck.
+  // Stack their crossing tracks until each is on the assigned wing.
+  const cross=r.exitAt==null?clamp((22-r.clock)/1.5,0,1):0;
+  const shared=r.exitAt!=null&&p.mission.lairChart<2;
+  followWingSlot(e,dt,[ward&&!shared?-20:20,(ward?-48:0)*cross,-40]);
+  if(shared){
    // The common following offset still leaves two solid ships in the slot.
    // Separate their clearance envelopes while preserving their shared course.
    const other=expeditionShip(ward?'kade':'ward');

@@ -300,3 +300,14 @@ These browser starts use temporary pilots from both returns to Night Ferry. They
 * [Bring Ivers aboard](http://127.0.0.1:9222/print257/review-starts.html?start=post-steps) or [join the report](http://127.0.0.1:9222/print257/review-starts.html?start=post-ward). Leave the controls alone to hear each recorded line in full. Continue resumes a line in progress.
 * [Slip the plate into the letter](http://127.0.0.1:9222/print257/review-starts.html?start=post-plate) or [match the laundry ticket](http://127.0.0.1:9222/print257/review-starts.html?start=post-linen). The question you asked Strider determines who gets the reply. The scene waits for you to handle the envelope.
 * [Stay with Kade](http://127.0.0.1:9222/print257/review-starts.html?start=post-saucer), [look at the fourth signature](http://127.0.0.1:9222/print257/review-starts.html?start=post-signature), or [hear Ward out](http://127.0.0.1:9222/print257/review-starts.html?start=post-bunk). From [the concourse](http://127.0.0.1:9222/print257/review-starts.html?start=post-next), visit the mess for Ward’s work order.
+
+## Ward’s work order
+
+The [signals office](http://127.0.0.1:9222/print259/review-starts.html?start=dispatch) leads to the watch mess. Listen through the report, then turn the order over. [Ward’s signature](http://127.0.0.1:9222/print259/review-starts.html?start=debt) explains how you got off Hearth. Decide where to send the second coffee. The [two mess stills](reference/night-ferry-mess.json) use the same table, hatch, and clothing as the recovery deck sequence.
+
+* [Check your loadout](http://127.0.0.1:9222/print259/review-starts.html?start=offer). Inspect opens the dealer. The launcher and its rounds are separate purchases. Pick how many you want before confirming. Return via the bar to hear Ward’s response.
+* [Listen to the bench recording](http://127.0.0.1:9222/print259/review-starts.html?start=signed) and [brief the deck crew](http://127.0.0.1:9222/print259/review-starts.html?start=cradle). You decide when the carrier enters the cloud.
+* [On the flight line](http://127.0.0.1:9222/print259/review-starts.html?start=carrier), check the projector, weapons and reserves. The launcher inspection selects Starbreaker on this pilot. After buying it, return to the concourse and inspect torpedoes to choose a quantity.
+* [Launch with a full rack](http://127.0.0.1:9222/print259/review-starts.html?start=launch). Follow Orrel’s fix. Fire guns with **J** and torpedoes with **Q**. Plan for three generators. Save batteries for the [recovery aperture](http://127.0.0.1:9222/print259/review-starts.html?start=home).
+
+For a fresh private build, run `node scripts/play/review-night-ferry.mjs <site> <earned-pilots>` after building the site. Keep the saves and generated review menu local.

@@ -1319,6 +1319,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='carrierscan'){scanPassageCargo();return}
  if(a==='kesselVisit'&&k==='next'){advanceKesselVisit();return}
  if(a==='evac'){evacuationAction(k);return}
+ if(a==='plasmaKit'&&mode==='station'&&lastPortTab==='concourse'&&p.port===ferryName&&inLairPocket()){inspectPlasmaKit();return}
  if(a==='lair'){lairAction(k);return}
  if(a==='president'){presidentialAction(k);return}
  if(mode==='station'&&(a==='greyfinCopy'&&greyfinMemory()||

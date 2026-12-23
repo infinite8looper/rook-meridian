@@ -3894,3 +3894,22 @@ button.ward-row i{right:auto;left:-11px}
  .press-bed canvas,.press-slot::after{display:none}
  .press-paper{background:Canvas;color:CanvasText;border:1px solid CanvasText}
 }
+/* Keep the work order readable while the pilot compares the two commitments. */
+@media(orientation:landscape) and (max-width:920px),(orientation:landscape) and (max-height:540px){
+ #ui.watch-mess .hearth-brief{position:static}
+ #ui.watch-mess .hearth-brief p{
+  position:fixed;inset:auto auto max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  width:calc(min(56vw,100vw - 265px) - 20px);margin:0;transform:none;
+  background:#091720ee;padding:5px 8px;font:13px/1.24 var(--sans);text-align:left
+ }
+ #ui.watch-mess .hearth-brief:has(p)>nav{position:static}
+ #ui.watch-mess .hearth-brief:has(p) h1{padding:0}
+ #ui.address-reading:has(.coffee-ticket) .hearth-dialogue p{font-size:14px;line-height:1.25;margin:4px 0 8px}
+ #ui.address-reading:has(.coffee-ticket) .act{font-size:14px;padding:6px 8px;min-height:44px}
+}
+@media(orientation:landscape) and (max-height:380px){
+ #ui.hearth-meeting.watch-mess{gap:6px}
+ #ui.watch-mess .hearth-dialogue p{font-size:14px;line-height:1.25}
+ #ui.watch-mess .hearth-top .eyebrow{display:none}
+ #ui:has(.coffee-ticket) .hearth-dialogue{padding:6px 9px}
+}
