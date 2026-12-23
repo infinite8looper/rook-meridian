@@ -31,7 +31,7 @@ test('regional protection assumes the stock generator, even when the current pil
    p.ship=U.ships.indexOf(fit.hull);
    return fit.shield===maxShield();
   });
-  p.system='Omicron Alpha';localProfile=Regions.profile(p.system);
+  p.system='Honshu';localProfile=Regions.profile(p.system);
   const fit=expectedCombatFit({}),foe={kind:'enemy'},testWeapon={rate:5,damage:1000};
   const rate=testWeapon.rate*pilotDamageGain()*pilotIncomingFireScale({who:'enemy'});
   const seconds=()=> (fit.hull.hull+fit.shield)/(rate*npcSalvoDamage(foe,testWeapon,1));
@@ -40,7 +40,7 @@ test('regional protection assumes the stock generator, even when the current pil
   const stripped=seconds();
   p.mission={source:'job'};foe.mission=true;
  `);
- assert.ok(run('matches&&fit.shield>2*fit.hull.shield'));
+ assert.ok(run('matches&&fit.shield>1.5*fit.hull.shield'));
  assert.ok(run('Math.abs(stock-8)<1e-8&&stock===stripped&&seconds()===stock'));
  assert.ok(run("p.mission={source:'story',index:11};expectedCombatFit(foe).shield===235"));
 });
@@ -203,8 +203,31 @@ test('local bounties keep a safe offer and the frontier advertises its own regio
  const far={...job,system:'Omicron Gamma'};
  const wing=veteranBounty(job);`);
  assert.ok(run('!locked&&wing.reward===3000&&job.reward===2000'));
- assert.ok(run('!veteranBounty(far)&&bountyAdvice(far).includes("Mako")&&bountyAdvice(far).includes("Glutrot Mk II")'));
+ assert.ok(run('!veteranBounty(far)&&bountyAdvice(far).includes("Anvil Vanguard")&&bountyAdvice(far).includes("3 × Sunline VII")'));
  assert.ok(run('!veteranBounty({...job,terminal:true,terminalType:"installation"})'));
  assert.ok(run('!veteranBounty({...job,steps:[{kind:"escort"}]})'));
  assert.ok(run('p.slot="free";!veteranBounty(job)'));
+});
+
+test('the three exploration bands quote entire banks a returning pilot can buy at Hearth',()=>{
+ const {run}=game();
+ run(`
+  p=newPilot('classic');p.chapter=13;p.port='Manhattan';p.system='New York';
+  const yard=Regions.dealer(p.system,p.port);
+  const route=['Dresden','Omicron Gamma','Unknown Alpha'].map(system=>{
+   const fit=patrolBenchmark(system),{weapon,standard,hull}=fit;
+   const bank=Array.from({length:hull.mounts},(_,i)=>i?standard:weapon);
+   const job={system,bountySeed:'sample',steps:bountySteps(3)};
+   const cost=bank.reduce((total,g)=>total+g.price,hull.price);
+   const text=bountyAdvice(job);
+   const stocked=yard.ships.includes(U.ships.indexOf(hull))&&
+    bank.every(g=>!g.missionLoot&&!g.turret&&!g.npcOnly&&g.tier<=hull.weaponClass&&yard.guns.includes(U.guns.indexOf(g)));
+   const eligible=[marketRequirements('ship',hull),...bank.map(g=>marketRequirements('gun',g))]
+    .every(req=>req.rank<=18&&req.standing<=25);
+   return {fit,cost,eligible,stocked,quoted:text.includes(num(cost)+' cr')&&text.includes(hull.name)&&
+    text.includes('1 × '+weapon.name)&&text.includes((bank.length-1)+' × '+standard.name)};
+  });
+ `);
+ assert.ok(run('route.every(r=>r.eligible&&r.stocked&&r.quoted&&r.cost<=160000)'));
+ assert.ok(run('route.every(({fit},i)=>fit.tier===8+i&&fit.armorDps>progressionFits[6+i].armorDps)'));
 });

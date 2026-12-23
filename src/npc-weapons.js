@@ -21,19 +21,24 @@ const progressionFits=[
  ['Waylark','Writ Mk I'],['Waylark','Writ Mk II'],
  ['Nightjar','Writ Mk III'],['Needlefish','Violet Lance IV','Hooktooth'],
  ['Velite','Tuned Hooktooth'],['Lurcher','Longwatch Lance'],
- ['Lintel','Violet Lance VII','Windrow Mk III'],['Sturmkrone','Glutrot Mk I'],
- ['Mako','Glutrot Mk II'],['Backsword','NINTH CHOIR']
-].map(([ship,gun,secondaryGun])=>{
+ ['Lintel','Violet Lance VII','Windrow Mk III'],
+ // First independent expeditions. Both returns reached Hearth at rank 20
+ // with ~210k. Price a complete, legal mixed bank at the home yard, with
+ // cash left for stores. The last number is the regional enemy gun ceiling.
+ // Frontier fleets keep their own equipment as the pilot travels outward.
+ ['Kestrel Vanguard','Violet Lance VII','Daybreak 6',8],
+ ['Anvil Vanguard','Violet Lance VII','Sunline VII',9],
+ ['Breakwater Siege','Violet Lance VII','Sunline VII',10]
+].map(([ship,gun,secondaryGun,oppositionTier])=>{
  const hull=U.ships.find(s=>s.name===ship),weapon=U.guns.find(g=>g.name===gun);
  // A full bank of instantaneous Lances is a specialist refit. Size the
- // opposition for one Lance and ordinary projectile guns on the other
- // mounts so a pilot with a mixed bank can still bring down a raider.
+ // opposition for a mixed bank when a second weapon is specified.
  const standard=secondaryGun?U.guns.find(g=>g.name===secondaryGun):weapon;
  const output=g=>g.damage*g.rate,field=g=>(g.shieldDamage||g.damage)*g.rate;
  // A purchased ship carries its yard generator. Expansion hulls with no
  // listed kit use their own field, just as hullShieldKit does at launch.
  const shield=ShieldMarkets.kit(hull)?.shieldPoints??hull.shield;
- return {hull,shield,weapon,standard,tier:Math.min(hull.weaponClass,weapon.tier),
+ return {hull,shield,weapon,standard,homeRefit:oppositionTier!=null,tier:oppositionTier??Math.min(hull.weaponClass,weapon.tier),
   armorDps:output(weapon)+(hull.mounts-1)*output(standard),
   shieldDps:field(weapon)+(hull.mounts-1)*field(standard)};
 });
@@ -143,9 +148,9 @@ function equipRegionalRaider(e,difficulty){
  // ships the faster opening response or reducing Ace defences.
  if(seconds<=0||seconds>=target&&prefs.difficulty==='Ace')return;
  // Starter hulls can last twice as long as frontier hulls against their
- // respective banks. Tighten that spread on Pilot. Keep the lower target
- // for mixed banks where projectile misses already cost an extra pass.
- const tighten=prefs.difficulty==='Pilot'&&(seconds>target||fit.weapon===fit.standard);
+ // respective banks. Keep extra room for projectile misses during
+ // the campaign. Home refits can land most of a bank in one pass.
+ const tighten=prefs.difficulty==='Pilot'&&(seconds>target||fit.weapon===fit.standard||fit.homeRefit);
  const exponent=tighten ? .9 : .75;
  const gain=(target/seconds)**exponent;
  e.maxHealth=e.health=Math.round(e.health*gain);

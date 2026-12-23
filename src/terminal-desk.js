@@ -107,6 +107,12 @@ function bountyAdvice(job){
  if(!fighterBounty(job))return '';
  const fit=patrolBenchmark(job.system);
  if(!fit||fit.tier<4)return '';
+ if(fit.homeRefit){
+  const {hull,weapon,standard}=fit,other=hull.mounts-1;
+  const list=hull.price+weapon.price+other*standard.price;
+  return '<p class="small">Suggested fit · '+esc(hull.name+' with 1 × '+weapon.name+' and '+other+' × '+standard.name)+
+   ' · Hearth list price '+num(list)+' cr before trade-in</p>';
+ }
  const other=fit.standard===fit.weapon?'':' and '+fit.standard.name;
  return '<p class="small">Suggested fit · '+esc(fit.hull.name+' with '+fit.weapon.name+other)+'</p>';
 }
