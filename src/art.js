@@ -498,15 +498,17 @@ function drawFlightInstruments(w,h,g=pen,occupied){
 
 // Paint the pitch ladder after placing all other ink. A rolling scale
 // must yield to a name or a sight without steering its caption around.
-function drawPitchLadder(w,h,g,occupied){
+function drawPitchLadder(w,h,g,occupied,surface=null){
  if(w<720||flight.view!=='cockpit'||lookingBack())return;
- const bank=flight.roll-(flight.controlBank||0)*.5,c=Math.cos(bank),s=Math.sin(bank);
- const cx=w/2,cy=h*.46,pitch=flight.pitch*180/Math.PI;
+ const bank=surface?0:flight.roll-(flight.controlBank||0)*.5,c=Math.cos(bank),s=Math.sin(bank);
+ const cx=w/2,cy=h*(surface?.5:.46),pitch=(surface?.pitch??flight.pitch)*180/Math.PI;
  g.save();g.translate(cx,cy);g.rotate(bank);
  g.strokeStyle='#9ddfd5b0';g.fillStyle='#b9eee5';g.lineWidth=1;
  g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.shadowColor='#031218';g.shadowBlur=3;
  for(let degrees=-90;degrees<=90;degrees+=10){
-  const y=(pitch-degrees)*h/95;
+  const delta=pitch-degrees;
+  if(surface&&Math.abs(delta)>45)continue;
+  const y=surface?Math.tan(delta*Math.PI/180)*h/(2*Math.tan(surface.fov*.5)):delta*h/95;
   if(Math.abs(y)>h*.2)continue;
   const width=degrees===0?90:65,gap=38,reach=width+30;
   const mid=(gap+reach)/2,half=(reach-gap)/2;

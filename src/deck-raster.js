@@ -605,7 +605,7 @@ class DeckRaster {
   }
   const frustum=panels||this.castDetail?(this.panelVertices??=Array.from({length:3},()=>new Float64Array(12))):this.vertices;
   const invScale=scale.map(v=>1/v),near=.15;
-  const material=uv?this.texture(Art.image(surfaceAtlas||obj.texture)):null;
+  const material=(uv||mesh.azureQuay)?this.texture(Art.image(surfaceAtlas||obj.texture)):null;
   const fixture=mode===27&&camera.pressReading!=null;
   const plated=mode===17&&mesh.canvasTileScale&&mesh.surfaceAtlas;
   const cloth=mode===11,metal=mode===0||mode===5||mode===7||mode===9||!!plated||fixture;
@@ -655,7 +655,10 @@ class DeckRaster {
     if(Math.max(ax,bx,cx)<=Math.max(0,Math.min(ax,bx,cx))||Math.min(ax,bx,cx)>=this.width)continue;
     if(actor&&!deckSpanVisible(this,a,b,c))continue;
    }
-   const mapped=uv?.[2*i/3]>=0;
+   const finish=mesh.azureQuay?e[i/3]:0;
+   const quay=finish===1&&n[i+1]>.6&&Math.abs(p[i+1]-12)<.05?6:
+    finish===1||finish===2||finish===5?finish:0;
+   const mapped=!!quay||uv?.[2*i/3]>=0;
    const iris=mesh.counterPortrait&&boothEyeUV(uv,2*i/3)?3:
      mesh.boothPortrait&&camera.boothLight>0&&boothEyeUV(uv,2*i/3)?mesh.boothPortrait:0;
    let floor=mode===5&&Math.max(p[i+1],p[i+4],p[i+7])<.07?obj.deckLight:null;
@@ -925,6 +928,17 @@ class DeckRaster {
       q[5]+=outside*(.38+.25*Math.max(ny,0));q[8]*=1-outside;
      }
     }
+    if(mode===27&&mesh.azureQuay){
+     q[5]=finish===4?1.5:.59+.63*Math.max(0,-.69*nx+.71*ny-.28*nz);
+     q[8]=0;
+     if(quay){
+      // Half-scale UVs let the rasterizer choose the same mip
+      // level as the WebGL tile. Reconstruct metres for the wake.
+      const meters=quay===5?76:quay===6?70:quay===1?28:12;
+      q[3]=(side?z:x)/meters;q[4]=(vertical?z:-y)/meters;
+      if(quay===5)q[5]=1.08;
+     }
+    }
     if(mode===27&&mesh.chartDesk){
      const metal=e[k]>=2&&e[k]<=4;
      // The instrument and camera share a uniform millimetre scale.
@@ -998,7 +1012,7 @@ class DeckRaster {
     const k=blastOnTriangle(flashLocal,burst.reach,p,i,scale,n[i],n[i+1],n[i+2]);
     if(k>0)tone=[(tone?.[0]??1)*(1+2.3*k),(tone?.[1]??1)*(1+.91*k),(tone?.[2]??1)*(1+.23*k)];
    }
-   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm||!!mesh.skinFaces,!!obj.obj.m.castIndex);continue}
+   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm||!!mesh.skinFaces,!!obj.obj.m.castIndex,quay,camera.azureWake);continue}
    // Clip every interpolant before projection, including texture coordinates.
    const clip=[];
    for(let v=0;v<3;v++){
@@ -1009,10 +1023,10 @@ class DeckRaster {
      clip.push(a.map((value,k)=>value+(b[k]-value)*t));
     }
    }
-   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm||!!mesh.skinFaces,!!obj.obj.m.castIndex);
+   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm||!!mesh.skinFaces,!!obj.obj.m.castIndex,quay,camera.azureWake);
   }
  }
- triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0,tone=null,panels=null,iris=0,fittedLight=false,vertexPaint=false){
+ triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0,tone=null,panels=null,iris=0,fittedLight=false,vertexPaint=false,quay=0,wake=null){
   // Sort in projected Y (screen Y grows downward). The upper and lower spans
   // share one long edge and the same reciprocal-depth and material planes.
   if(a[1]/a[2]<b[1]/b[2])[a,b]=[b,a];
@@ -1160,6 +1174,19 @@ class DeckRaster {
      pixels[at]=red*matLight;pixels[at+1]=green*matLight;pixels[at+2]=blue*matLight;
     }else if(map){
      let su=u*invZ,sv=v*invZ;
+     if(quay){
+      // Fold a moving patch of the same material atlas on each face.
+      const size=quay===5?38:quay===6?35:quay===1?14:6;
+      su*=2*size;sv*=2*size;
+      if(quay===5){
+       const dx=su-wake[1],dz=Math.abs(sv-wake[2]);
+       if(dx>-17&&dx<145&&Math.abs(dz-4-.215*(dx+17))<2.8)light+=1.6*(145-dx)/162;
+       su+=wake[0]*1.23;sv+=wake[0]*.54+.51*Math.sin(su*.19+wake[0]);
+      }
+      const u=su/size,v=sv/size;
+      su=(quay<=2?.503:.003)+.494*Math.abs(u-2*Math.round(u*.5));
+      sv=(quay===5||quay===2?.503:.003)+.494*(quay===1&&sv<=0&&sv>=-12?1+sv/12:Math.abs(v-2*Math.round(v*.5)));
+     }
      if(this.fittedEyes&&su>.819&&sv>.51&&sv<.70){
       const shade=(Math.floor(sv*map.h)*map.w+Math.floor(su*map.w))*4+3;
       light*=map.pixels[shade]/255;

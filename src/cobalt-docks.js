@@ -133,7 +133,7 @@ function savedLanternApproach(port,sequence){
 function saveCobaltClearance(){
  const port=flight.sequence?.port||getE(flight.portRequest?.port??flight.auto);
  const lantern=savedLanternApproach(port,flight.sequence);
- const storyDock=lantern||greyhavenLanding(port,flight.sequence?.kind);
+ const storyDock=lantern||azurePier(port)||greyhavenLanding(port,flight.sequence?.kind);
  if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry&&!port?.newgatePrison&&!guildMoor(port)&&!storyDock&&!flight.sequence?.iceLift){delete p.cobaltClearance;return}
  const s=flight.sequence?.port===port?flight.sequence:null,r=flight.portRequest?.port===port.id?flight.portRequest:null;
  if(!s&&!r&&(port.newgatePrison||!(flight.auto===port.id&&flight.autoMode==='dock'))){delete p.cobaltClearance;return}
@@ -152,7 +152,7 @@ function saveCobaltClearance(){
 function resumeCobaltClearance(){
  const r=p.cobaltClearance,port=r&&(!r.system||r.system===p.system)&&(laneRoutePort(r.portName||'Nome Base')||world.find(e=>guildMoor(e)&&e.name===r.portName));
  const lantern=savedLanternApproach(port,r?.sequence);
- const storyDock=lantern||greyhavenLanding(port,r?.sequence?.kind);
+ const storyDock=lantern||azurePier(port)||greyhavenLanding(port,r?.sequence?.kind);
  if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry&&!port?.newgatePrison&&!guildMoor(port)&&!storyDock&&!(r?.sequence?.iceLift&&port&&hasCopperWorks(port)))return false;
  if(port.planetRing)p.planetRingBay=r.bay===1?1:0;
  if(isFragmentDock(port))p.cobaltBay=r.bay;

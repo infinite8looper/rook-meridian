@@ -146,3 +146,30 @@ test('Morrowglass can hold heavy and rapid fire while Ace retains unassisted dra
   assert.ok(pilot.actual>ace.actual);
  }
 });
+
+test('starter patrol guns stay within the continuous budget and leave reactor upgrades useful',()=>{
+ const {run}=game();
+ run(`p.ship=U.ships.findIndex(h=>h.name==='Waylark');
+ const writ=U.guns.findIndex(g=>g.name==='Writ Mk I'),second=U.guns.findIndex(g=>g.name==='Writ Mk II');
+ p.mounts=[writ,second,second];p.gun=writ;p.up.reactor=0;p.shield=maxShield();
+ p.turretMounts=[];p.weaponStandby={};const flow=()=>p.mounts.reduce((sum,i)=>{
+  const g=U.guns[i];return sum+pilotGunPowerPercent(g,ship())*g.rate;
+ },0);`);
+ for(const level of ['Pilot','Cadet']){
+  run("prefs.difficulty='"+level+"';p.up.reactor=0");
+  const draw=run('flow()');
+  assert.ok(draw<=run('1.2*pilotReactorRate()'));
+  assert.ok(draw>run('pilotReactorRate()'));
+  assert.equal(run('p.up.reactor=1;flow()'),draw);
+  assert.ok(draw<run('pilotReactorRate()'));
+ }
+ run("prefs.difficulty='Ace'");
+ assert.ok(Math.abs(run('flow()')-14.875)<1e-6);
+ run(`prefs.difficulty='Pilot';p.up.reactor=0;world=[];spawnClock=150;focusId=null;
+ flight.pos=[0,0,0];flight.direction=V.basis(0);flight.yaw=flight.pitch=flight.roll=0;
+ renderer.cam=null;mouse.fire=true;let shots=0;const mark=markMountFired;
+ markMountFired=(actor,...args)=>{if(actor===flight)shots++;mark(actor,...args)};
+ for(let i=0;i<30*60;i++)updateFlight(1/60);
+ mouse.fire=false`);
+ assert.ok(run('shots>=660&&flight.energy>35&&flight.gunLimitedAt==null'));
+});

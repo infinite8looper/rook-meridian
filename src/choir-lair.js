@@ -282,8 +282,12 @@ function lairRoomBrief(room){
   return 'Oversee the handover of the cell to Senet at the runway.';
  }
  if(key==='choose')return 'Choose the field print or the ward tape to help Senet read the Folio.';
- if(key==='recorder')return 'Let Ivers mark her voice to hear what was recorded beneath it.';
- if(key==='negative')return 'Let Rowan file the print to reveal the return mark.';
+ if(key==='recorder')return p.mission?.readerCue===1?
+  'Mark this voice to hear the two notes beneath Ivers’s roll call.':
+  'Let Ivers mark her voice to hear what was recorded beneath it.';
+ if(key==='negative')return p.mission?.readerTurn===2?
+  'Set the print in the reader to reveal the return mark.':
+  'Let Rowan file the print to reveal the return mark.';
  if(key==='sound')return 'Sound the glyphs to test the reading.';
  return 'Stay with Senet and Quill at the reader.';
 }

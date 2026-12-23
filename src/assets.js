@@ -201,6 +201,8 @@ globalThis.SIRIUS_ART={
   "art/brass-spire-tally.webp": "assets/art/brass-spire-tally.webp",
   "art/brass-spire-pegs.webp": "assets/art/brass-spire-pegs.webp",
   "art/hasumi-ferry.webp": "assets/art/hasumi-ferry.webp",
+  "art/azure-fjord.webp": "assets/art/azure-fjord.webp",
+  "art/azure-quay.webp": "assets/art/azure-quay.webp",
   "art/azure-headlands.webp": "assets/art/azure-headlands.webp",
   "art/hasumi-seal.webp": "assets/art/hasumi-seal.webp",
   "art/krell-chart-room.webp": "assets/art/krell-chart-room.webp",

@@ -182,7 +182,9 @@ try{
  }
  if(harbour){
   await add(harbour,'island','hail-azureHorizon','The island under the cloud','Watch the landing ring as Kade remembers the ferry. Return to flight and request landing once.',(p,m)=>!p.port&&m.step===10&&m.expeditionState?.azureFlight?.harbour,null,6);
+  if(existsSync(join(harbour,'pier.json')))await add(harbour,'pier','pier','The ferry pier','Stay at the controls through the cloud. Watch the boat and the tower on final approach.',(p,m)=>!p.port&&p.system==='Kyushu'&&m?.step===11&&p.cobaltClearance?.kind==='dock'&&p.cobaltClearance.sequence?.surfaceAge>0,null,6);
   await add(harbour,'hasumi','arrival','The ferry bar','Check the ferry ticket and the seal as Hasumi explains the missing case.',(p,m)=>p.port==='Kyushu'&&m.step===11,'dock:krell',6);
+  await add(harbour,'climb','continued','Lift off from the pier','Watch the projector start as you climb toward the orbital ring.',(p,m)=>p.port==='Kyushu'&&!m&&p.metHasumi,'launch',7);
   await add(harbour,'folio','continued','Waiting for Hasumi','Check the Mission desk above the optional letter, then visit Dispatch.',(p,m)=>p.port==='Kyushu'&&!m&&p.metHasumi,null,7);
  }
  if(patrol)await add(patrol,'tin-roof','hostile-1','Tin Roof patrol','Press N to select the marked fighter, F2 to Track and hold J to fire. Strafe and watch the shield. Tin Roof is on your side.',(p,m)=>!p.port&&p.system==='Kyushu'&&m?.def?.title==='Tin Roof patrol',null,7);
