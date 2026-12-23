@@ -366,6 +366,7 @@ function makeEnemy(pos,mission=false,i=0,spec=null){
  const structure=staticKind==='platform',capital=staticKind==='capital';
  const name=spec?.enemyName||(structure?'Defense installation':capital?'Hostile cruiser':['Rogue interceptor','Raider lead','Outlaw fighter','Corsair wing'][i%4]);
  const e=add('enemy',name,pos,{model:spec?.model??(structure?1:capital?35:[27,28,24,18][i%4]),scale:structure?10:capital?9:3,r:structure||capital?26:8,mission,structure,capital,t0:i*2.3+Math.random()*2,fire:2.5+i*.6,slow:0});
+ if(spec?.veteranPatrol)e.veteranPatrol=true;
  const tier=npcCombatTier(e);
  const contract=mission&&p.mission?.source==='job';
  if(!mission||contract)e.faction=contract&&p.mission.def?.targetFaction||localProfile.rival;
@@ -382,7 +383,10 @@ function makeEnemy(pos,mission=false,i=0,spec=null){
   const choices=localCombatGuns(e,hull);e.gunIndex=choices[(hash(e.name)+i)%choices.length];
  }else{
   fitRegionalFighter(e,hull,difficulty,i);
-  if((!mission||contract)&&spec?.model==null)equipRegionalRaider(e,difficulty);
+  // A reinforced flight keeps the posted hull models. Fit both
+  // named models and the generated reserves to the same contract.
+  const regular=(!mission||contract)&&spec?.model==null;
+  if(regular||e.veteranPatrol)equipRegionalRaider(e,difficulty);
  }
  if(/nomad/i.test(e.name)){const alienGuns=U.guns.map((g,index)=>g.kind==='nomad'&&!g.npcOnly?index:-1).filter(index=>index>=0);e.gunIndex=alienGuns[i%alienGuns.length]}
  e.shieldType??=['graviton','molecular','positron'][hash(e.faction||e.name)%3];if(!mission&&hash(e.name+e.id)%3===0)e.laneTarget=world.find(q=>q.kind==='lane'&&dist(q.pos,e.pos)<650)?.id;e.maxHealth=e.health;e.yaw=flight.yaw+Math.PI;return e}

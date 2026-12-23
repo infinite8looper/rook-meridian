@@ -52,10 +52,17 @@ const regionalFitSteps=new Map([
  ['Omega-11','Omega-41','Omicron Alpha','Omicron Theta','Omicron Gamma'],
  ['Unknown Alpha','Unknown Gamma']
 ].flatMap((names,i)=>names.map(name=>[name,i+1])));
+// Returned pilots can take a reinforced patrol in the early systems.
+// Its schedule and fire limits are fixed at signing, even on Continue.
+const veteranPatrolStep=4;
+function patrolBenchmark(system){
+ return progressionFits[regionalFitSteps.get(system)-1];
+}
 function expectedCombatFit(e){
+ if(e.veteranPatrol)return progressionFits[veteranPatrolStep-1];
  const chapter=p.mission?.index??p.chapter;
  const story=e.mission&&p.mission?.source==='story'&&storyFitSteps[chapter];
- return progressionFits[(story||regionalFitSteps.get(p.system))-1];
+ return story?progressionFits[story-1]:patrolBenchmark(p.system);
 }
 function npcCombatTier(e){
  if(e.frontierSlot!=null)return 10;

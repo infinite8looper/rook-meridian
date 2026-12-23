@@ -92,6 +92,32 @@ function postingStanding(name){
  const value=factionStanding(name);
  return '<dd class="posting-standing">Standing '+standingText(value)+' · '+factionDisposition(value)+'</dd>';
 }
+// Only ordinary fighter bounties can be upgraded. Rebuild the quote
+// from the live board on acceptance. The save keeps the signed terms.
+function fighterBounty(job){
+ return job?.bountySeed&&(!job.terminal||job.terminalType==='ships')&&
+  job.steps.length&&job.steps.every(st=>st.kind==='bounty');
+}
+function veteranBounty(job){
+ if(p.slot!=='classic'||p.chapter!==13||!p.pardonGranted||!fighterBounty(job)||
+    (regionalFitSteps.get(job.system)??Infinity)>=veteranPatrolStep)return;
+ return {...job,veteranPatrol:true,title:job.title+' · Veteran wing',reward:Math.round(job.reward*1.5)};
+}
+function bountyAdvice(job){
+ if(!fighterBounty(job))return '';
+ const fit=patrolBenchmark(job.system);
+ if(!fit||fit.tier<4)return '';
+ const other=fit.standard===fit.weapon?'':' and '+fit.standard.name;
+ return '<p class="small">Suggested fit · '+esc(fit.hull.name+' with '+fit.weapon.name+other)+'</p>';
+}
+function veteranAction(job,index){
+ const offer=veteranBounty(job);
+ if(!offer)return '';
+ const fit=progressionFits[veteranPatrolStep-1];
+ const note='Heavier opposition · '+fit.hull.name+' with '+fit.weapon.name+' recommended';
+ return '<span class="small" style="flex-basis:100%">'+esc(note)+'</span>'+
+  button('Veteran wing · '+num(offer.reward)+' cr',(job.terminal?'vetposting:':'vetjob:')+index,'act',note,!!contractRestriction(job));
+}
 function terminalDeskBody(offers){
  const desk=dispatchVendorRows[p.port];
  if((!p.dispatchRevision&&!p.arrivalStandings)||!desk?.[1])return '';
@@ -116,18 +142,25 @@ function terminalDeskBody(offers){
   '<div class="posting-columns" aria-hidden="true"><span>Issuer</span><span>Assignment</span><span>Level</span><span>Payment</span></div>'+
   '<div class="posting-scroll">'+rows+'</div></div><article class="posting-detail" id="posting-detail" aria-labelledby="posting-name" tabindex="-1">'+
   '<span class="eyebrow">'+esc(selected.kind)+' · '+esc(selected.system)+'</span><h3 id="posting-name">'+esc(selected.title)+'</h3>'+
-  '<p>'+esc(selected.brief)+'</p><dl><div><dt>Employer</dt><dd data-posting-issuer>'+esc(selected.employer)+'</dd>'+postingStanding(selected.employer)+'</div>'+
+  '<p>'+esc(selected.brief)+'</p>'+bountyAdvice(selected)+'<dl><div><dt>Employer</dt><dd data-posting-issuer>'+esc(selected.employer)+'</dd>'+postingStanding(selected.employer)+'</div>'+
   '<div><dt>Target faction</dt><dd>'+esc(selected.targetFaction)+'</dd>'+postingStanding(selected.targetFaction)+'</div>'+
   '<div><dt>Job difficulty</dt><dd>Level '+selected.difficultyLevel+'</dd></div>'+
   '<div><dt>Payment</dt><dd class="posting-amount" data-posting-pay>'+pay+'</dd></div>'+
   '<div><dt>Route</dt><dd>'+esc(course)+'</dd></div><div><dt>Support</dt><dd>'+esc(allies)+'</dd></div></dl>'+
   postingLaneHint(selected)+'<div class="posting-actions">'+
   button('Accept assignment · '+pay,'takeposting:'+index,'act primary','Accept '+DisplayNames.text(selected.title)+' · '+pay)+
-  button('Back to list','postinglist','act')+'</div>'+
+  veteranAction(selected,index)+button('Back to list','postinglist','act')+'</div>'+
   '</article>'+morningPreflight(selected)+'</section>';
 }
 
 function terminalDeskAction(action,key){
+ if(action==='vetposting'||action==='vetjob'){
+  if(mode!=='station'||lastPortTab!=='dispatch'||p.mission||!/^\d+$/.test(key))return true;
+  const offers=action==='vetposting'?terminalJobs():jobs();
+  const offer=veteranBounty(offers[Number(key)]);
+  if(offer)startMission('job',0,offer);
+  return true;
+ }
  const ferry=action==='reviewferry';
  if(!ferry&&action!=='readposting'&&action!=='takeposting'&&action!=='postinglist')return false;
  if(mode!=='station'||lastPortTab!=='dispatch'||p.mission)return true;
@@ -174,11 +207,11 @@ function showCommissionBrief(index){
  if(!job)return;
  const restriction=contractRestriction(job);
  const body='<article class="commission-brief leftcard"><span class="eyebrow">'+esc(job.kind)+' · Local contract</span>'+
-  '<h2>'+esc(job.title)+'</h2><p>'+esc(job.brief)+'</p>'+custodyPrep(job)+commissionChart(job)+
+  '<h2>'+esc(job.title)+'</h2><p>'+esc(job.brief)+'</p>'+bountyAdvice(job)+custodyPrep(job)+commissionChart(job)+
   '<dl><div><dt>Employer</dt><dd>'+esc(job.employer)+'</dd></div><div><dt>Destination system</dt><dd>'+esc(job.system)+'</dd></div>'+
   '<div><dt>Pilot rank</dt><dd>'+job.rankRequired+'</dd></div><div><dt>Payment</dt><dd>'+num(job.reward)+' cr</dd></div></dl>'+
   (restriction?'<p>'+esc(restriction)+'</p>':'')+
   (!contractRestriction(job,true)?recoveryPrep(job,index,'brief'):'')+
-  '<div class="actions">'+button('Accept contract','job:'+index,'act primary','Accept '+job.title,!!restriction)+button('Return to board','dock:dispatch','act')+'</div></article>';
+  '<div class="actions">'+button('Accept contract','job:'+index,'act primary','Accept '+job.title,!!restriction)+veteranAction(job,index)+button('Return to board','dock:dispatch','act')+'</div></article>';
  shell(p.system+' / '+sys().house,p.port,body,'',stationTabs(),'landing');paintBountyCharts();
 }
