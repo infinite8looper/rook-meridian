@@ -372,8 +372,8 @@ function makeEnemy(pos,mission=false,i=0,spec=null){
  if(!mission)e.name=e.faction+' interceptor';
  if(/nomad/i.test(e.name)&&!structure)e.model=capital?39:38;
  else if((!mission||contract)&&spec?.model==null&&!structure&&!capital){
-  const fleet=localProfile.hostileModels,fit=fleet.filter(model=>hullForModel(model)?.weaponClass<=tier+2);
-  const pool=fit.length?fit:fleet;e.model=pool[(e.id+i)%pool.length];
+  const pool=regionalPatrolModels(localProfile.hostileModels,tier);
+  e.model=pool[(e.id+i)%pool.length];
  }
  const hull=npcFlightHull(e);
  if(structure||capital){
