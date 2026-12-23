@@ -70,7 +70,7 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
   const reading=.5+.5*Math.cos(clock*2.4);
   r.glow(mountToWorld([1.28,.535,.15],pos,basis,scale),plume>0?'#83d4ec':'#ff9362',scale*(.08+.14*reading));
  }
- if(cached.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cached,pos,scale,basis,plume,portDriveOut);
+ if(cached.escortDrive||cached.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cached,pos,scale,basis,plume,portDriveOut,socketPower);
  drawDriveExhaust(r,cached,pos,scale,basis,plume,index,portDriveOut,clock,socketPower,body,jumpDrive);
 }
 function drawDriveExhaust(r,cached,pos,scale,basis,plume,index,portDriveOut,clock,socketPower,body,jumpDrive){
@@ -102,7 +102,10 @@ function drawDriveExhaust(r,cached,pos,scale,basis,plume,index,portDriveOut,cloc
     r.glow(edge,[power,power,power],gap*(r.gl?.008:.016));
    }
   }
-  if(strength>0&&rear>-.12)r.glow(origin,fuel,radius*(2+1.5*Math.max(0,rear))*Math.min(1,Math.sqrt(strength)));
+  if(strength>0&&rear>-.12){
+   const size=radius*(socket.liner?1.6:2+1.5*Math.max(0,rear));
+   r.glow(origin,fuel,size*Math.min(1,Math.sqrt(strength)));
+  }
  }
 }
 const pilotHullScale=2.25;

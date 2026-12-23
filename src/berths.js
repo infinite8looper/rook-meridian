@@ -527,7 +527,9 @@ function yardCraftClearance(craft){
 }
 function yardCorridorContact(port,frame,start,delta,clearance){
  const test=(mesh,pos,basis,size)=>sweepHullSphere(mesh,pos,V.sub(pos,delta),basis,size,start,clearance);
- const body=berthBodyContact(port,test),shed=test(frame.mesh(),frame.mouth,frame.basis,frame.scale);
+ // Bellwether and research berths have their tunnels built into the station.
+ // Only a separate gallery needs a second sweep.
+ const body=berthBodyContact(port,test),shed=frame.mesh?test(frame.mesh(),frame.mouth,frame.basis,frame.scale):null;
  return shed&&(!body||shed.distance<body.distance)?shed:body;
 }
 // Inside an open truss the radial turn used at a closed station can cross a

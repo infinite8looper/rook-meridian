@@ -78,7 +78,7 @@ test('Kade and Otto clear the tumbling fragments at the closest passes',()=>{
  const {run}=game({startFree:false});
  run(`function clearance(role,slot,t){
   const model=Models.shipIndex(sortieOfficers.find(row=>row[0]===role)[3]);
-  const hull=sphereFilmHullPose(model,role==='otto'?'Valkyrie':'Anubis',sphereFilmShipPose(role,t),pilotHullScale);
+  const hull=sphereFilmHullPose(model,Models.names[model],sphereFilmShipPose(role,t),pilotHullScale);
   const rock=sphereDebrisPose(slot,t),fit=sphereTrafficMeshFit(filmTrafficDebris[slot][0],slot);
   const center=mountToWorld(fit.offset,rock.pos,rock.basis,1);
   // A positive gap on one axis proves the complete meshes are disjoint.

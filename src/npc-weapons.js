@@ -347,8 +347,12 @@ function npcMountPose(e,mount,mounts,fallback){
  if(e.rockPlatform)return rockGunPose(e,mount);
  if(mount.spec&&cedarGunLayout(e))return cedarGunPose(e,mount);
  const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),socket=npcSocket(e,mount,basis),state=e.mountAim?.[mount.key];
- const axis=socket.fixture?worldWeaponAxis(state?.armoredSeat?state.axis:[0,0,1],socket.basis):state?worldWeaponAxis(state.axis,socket.basis):fallback||e.mountAxes?.[mount.key]||socket.basis[2];
- const center=V.sub(socket.anchor,V.mul(axis,mountRecoil(e,mount.key)));
+ let axis=socket.fixture?worldWeaponAxis(state?.armoredSeat?state.axis:[0,0,1],socket.basis):state?worldWeaponAxis(state.axis,socket.basis):fallback||e.mountAxes?.[mount.key]||socket.basis[2];
+ if(socket.shoe?.stop){
+  const local=state?.axis||localWeaponAxis(axis,socket.basis);
+  axis=worldWeaponAxis(socket.shoe.stop(local),socket.basis);
+ }
+ const center=V.sub(socket.anchor,V.mul(axis,mountRecoil(e,mount.key)*(socket.shoe?.stop?.10:1)));
  return {shoe:socket.shoe,fixture:socket.fixture,anchor:socket.anchor,center,axis,muzzle:V.add(center,V.mul(axis,.72)),socketBasis:socket.basis};
 }
 // The first yard entry using a mesh is the base design. Repaints are

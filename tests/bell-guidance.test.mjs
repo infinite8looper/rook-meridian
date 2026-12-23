@@ -23,6 +23,24 @@ test('Bellwether offers the gunboat lock only when weapons are free and preserve
  assert.ok(run('target()?.gunboat&&obj()===originalOrder'));
 });
 
+test('corridor sweeps clear the centre but hit both Bellwether’s built-in lock and Wager’s separate gallery',()=>{
+ const run=chart();
+ run("reach(null);doAction('launch');finishApproach()");
+ const probes=run(`[bellPort(),laneRoutePort('Battleship Wager')].map((port,i)=>{
+  const frame=berthFrame(port),delta=V.mul(frame.axis,-132);
+  const sweep=x=>{
+   const start=mountToWorld([x,0,120],frame.mouth,frame.basis,1);
+   return yardCorridorContact(port,frame,start,delta,2);
+  };
+  // Sweep from 120 m outside to 12 m inside, once down the clear
+  // centreline and once across each lock's starboard door jamb.
+  return {separate:!!frame.mesh,clear:!sweep(0),jamb:sweep(i?18:36)?.distance};
+ })`);
+ assert.equal(probes[0].separate,false);
+ assert.equal(probes[1].separate,true);
+ for(const probe of probes)assert.ok(probe.clear&&probe.jamb>105&&probe.jamb<120,JSON.stringify(probe));
+});
+
 test('the surveyed flight reveals the hail, releases docking and brings Quill back to the instruments',async()=>{
  const run=chart();
  await rehearseMine(run,id=>{
