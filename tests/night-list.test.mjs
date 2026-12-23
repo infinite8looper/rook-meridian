@@ -123,3 +123,35 @@ test('Ward can send the list once without marking the recordings heard',()=>{
  assert.ok(r("p.downriverDesk.sent&&p.downriverDesk.heard===1&&p.downriverDesk.seats.join()==='1,2,0'"));
  assert.doesNotMatch(r('ui.innerHTML'),/nightList:verify/);
 });
+
+test('Night Ferry offers Ward first, then Hearth can collect all outstanding replies in one visit',()=>{
+ const r=desk();
+ r("openList();tap('collect')");
+ assert.match(r('ui.innerHTML'),/nightList:verify.*<details class="section"><summary>Optional .*nightList:hear0/s);
+ r("tap('verify');tap('collect')");
+ assert.ok(r("p.downriverDesk.sent&&!p.downriverDesk.heard&&!p.downriverDesk.read"));
+ assert.doesNotMatch(r('ui.innerHTML'),/nightList:collect/);
+ r("visit();tap('start');tap('read0');doAction('slot:classic');openList()");
+ assert.match(r('ui.innerHTML'),/nightList:collect/);
+ r("tap('collect');tap('collect');doAction('slot:classic')");
+ assert.ok(r("p.downriverDesk.read===7&&!nightListInvitation()&&p.greyfinPost==='open'"));
+ assert.match(r('nightListLog()'),/little boy.*nine minutes.*kettle/s);
+});
+
+test('the search crew can plot Linnet directly or take over an unfinished course',()=>{
+ for(const retry of [false,true]){
+  const r=desk();
+  r(`p.downriverBoats={escaped:[0,2],lost:[1],linnet:{outcome:'missing',fix:[68138,990,34170]}};
+     visit();tap('start');tap('verify');tap('collect')`);
+  assert.match(r('ui.innerHTML'),/nightList:plot.*<details class="section"><summary>Optional .*nightList:profile/s);
+  if(retry){
+   r("tap('profile');tap('echo'+linnetEchoes().findIndex(e=>e.side));doAction('slot:classic');openList()");
+   assert.ok(r('p.downriverDesk.redo&&!p.downriverDesk.dispatch'));
+  }
+  r("tap('plot');tap('plot');doAction('slot:classic')");
+  assert.ok(r("!p.downriverDesk.redo&&p.downriverDesk.dispatch.join()===linnetEchoes().find(e=>!e.side&&!e.rise).pos.join()"));
+  assert.ok(r("!p.downriverDesk.answer&&p.downriverBoats.linnet.outcome==='missing'"));
+  r("receiveLinnetPost(ferryName)");
+  assert.match(r('nightListLog()'),/yard clinic/);
+ }
+});

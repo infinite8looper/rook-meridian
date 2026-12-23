@@ -72,6 +72,45 @@ test('canceling a charted landing before arrival releases the helm',()=>{
   navigate(port);started&&flight.auto==null&&flight.autoMode==null&&!flight.sequence`));
 });
 
+test('a clear orbital arrival abeam of Cambridge skips the outward flight to the descent marker',()=>{
+ const run=arrival('Cambridge','Cambridge');
+ const flight=run(`
+  const b=berthFrame(port),from=mountToWorld([3600,0,0],b.exit,b.basis,1);
+  approach(from,b.exit,.05,true)`);
+ const summary=JSON.stringify(flight);
+ assert.ok(run("mode==='approach'&&flight.sequence.port===port&&ringAttitudeReady(flight.direction,V.mul(b.axis,-1),b.basis[1])"),summary);
+ assert.ok(flight.length<3640&&flight.elapsed<16&&!flight.hits,summary);
+ // Retain the outer approach when the same chord would enter the planet.
+ assert.ok(run('needOrbitalIntercept(port,{...flight,pos:V.sub(port.pos,V.sub(b.exit,port.pos))})'));
+});
+
+test('Dock turns past the side of the Hamburg spar rather than doubling back from the outer marker',()=>{
+ const run=arrival('Hamburg','New Berlin jump gate');
+ const flight=run(`
+  const from=builtGatePoint(port,[251,-285,-166]),axes=V.basis(port.yaw,port.pitch,port.roll);
+  approach(from,port.pos,.05)`);
+ const summary=JSON.stringify(flight);
+ assert.ok(run('transit?.e===port&&insideBuiltGateDock(port,flight.pos)&&ringAttitudeReady(flight.direction,axes[2],axes[1])'),summary);
+ assert.ok(flight.length<615&&flight.elapsed<7&&!flight.hits,summary);
+});
+
+test('N then Go To clears the spar without claiming the gate and F3 can launch immediately',()=>{
+ const run=arrival('Hamburg','New Berlin jump gate');
+ run(`
+  const from=builtGatePoint(port,[251,-285,-166]),axes=V.basis(port.yaw,port.pitch,port.roll);
+  const heading=V.unit(V.sub(port.pos,from)),yaw=Math.atan2(heading[0],heading[2]),pitch=Math.asin(heading[1]);
+  Object.assign(flight,{pos:from,yaw,pitch,roll:2.95,direction:V.basis(yaw,pitch,2.95),speed:0,vel:[0,0,0],throttle:0});
+  objectiveId=port.id;focusId=null;keyFlight('KeyN',{});keyFlight('F2',{});
+  let distance=0;
+  for(let i=0;i<200&&flight.auto!=null&&!transit;i++){
+   const before=flight.pos.slice();updateFlight(.05);distance+=dist(before,flight.pos);
+  }`);
+ assert.ok(run('target()===port&&!flight.auto&&!port.builtDoor&&!transit&&!hits&&distance<670'));
+ assert.ok(run('insideBuiltGateDock(port,flight.pos)&&ringAttitudeReady(flight.direction,axes[2],axes[1])'));
+ run("keyFlight('F3',{})");
+ assert.ok(run('transit?.e===port'));
+});
+
 for(const side of [-1,1]){
  test('Hamburg gate joins the near face from abeam without a detour or stop, sign '+side,()=>{
   const run=arrival('Hamburg','New Berlin jump gate');

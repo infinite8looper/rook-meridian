@@ -176,10 +176,25 @@ function inboundCapture(f,error,axis){
 function approachOpening(e,f){
  if(twinLaneRelay(e))return twinLaneDockPoint(e,f)&&f.relayApproach;
  const prior=f.relayApproach;
- if(prior?.ring===e.id&&prior.axis)return prior;
+ if(prior?.ring===e.id&&prior.axis){
+  if(prior.bypass&&dist(prior.point,f.pos)<10){
+   prior.point=prior.bypass;prior.bypass=prior.final;
+   delete prior.final;
+  }
+  return prior;
+ }
  const sign=builtGateTravelSign(e,f.pos),axis=V.mul(V.basis(e.yaw,e.pitch,e.roll)[2],sign);
- const point=builtGatePoint(e,builtGateFacePoint([builtGateDockMount[0],builtGateDockMount[1],builtGateDockMount[2]-150],sign));
- return {ring:e.id,axis,point,up:laneFrameUp(e,axis)};
+ // Go To shares the physical clearance checks with Dock. It hands back
+ // control on the coupling line and never reserves a gate or triggers transit.
+ const [x,y,z]=localWeaponAxis(V.sub(f.pos,e.pos),V.basis(e.yaw,e.pitch,e.roll));
+ const path=Math.hypot(x-builtGateDockMount[0],y-builtGateDockMount[1])>=60?
+  abeamGateFixes(e,sign,x,y,z*sign):[];
+ // A detour may join the centreline outside the admission radius.
+ // Finish inside it so a subsequent Dock command starts immediately.
+ const [mx,my,mz]=builtGateDockMount;
+ if(!path.length||path.at(-1)[2]<mz-builtGateDockRadius+20)path.push([mx,my,clamp(z*sign,mz-150,mz)]);
+ const [point,bypass,final]=path.map(fix=>builtGatePoint(e,builtGateFacePoint(fix,sign)));
+ return {ring:e.id,axis,point,bypass,final,up:laneFrameUp(e,axis)};
 }
 // Project the painted top of the frame onto the actual travel plane.
 // A reverse crossing keeps the same top, even on a tilted two-way relay.
@@ -1125,6 +1140,22 @@ function maneuver(kind,e=target(),keepCourse=false){
   save();
  }
 }
+// The long orbital turn is for ships rounding the planet or coming down
+// the outer approach. An abeam arrival can go straight to the receiving
+// point when both planet and ring hardware clear the entire chord.
+function needOrbitalIntercept(port,craft){
+ const b=berthFrame(port,craft),to=V.sub(b.exit,craft.pos);
+ if(V.len(to)<=3300)return false;
+ // Use the marked descent if there's room to make a shallow join.
+ // On-axis arrivals are already lined up. An arrival from the side
+ // shouldn't turn back to a fix that costs more lateral than forward travel.
+ const join=berthInterceptCourse(port,craft,b.exit).point;
+ const along=V.dot(V.sub(craft.pos,join),b.axis),cross=V.len(V.cross(to,b.axis));
+ if(cross>180&&cross<along)return true;
+ const clearance=fittedPilotSweep(craft.pos,craft.pos,craft).radius+18;
+ return segmentGap(craft.pos,b.exit,port.pos)<port.r+clearance||
+  segmentGap(craft.pos,b.exit,b.mouth)<b.bound+clearance;
+}
 function engageFlightManeuver(kind,e,keepCourse){
  if(kind==='dock'&&greyhavenCoastTarget(e))kind='goto';
  const track=kind==='track';
@@ -1163,7 +1194,7 @@ function engageFlightManeuver(kind,e,keepCourse){
  if(flight.auto!==e.id||flight.autoMode!==kind){
   delete flight.builtApproach;delete flight.relayApproach;delete flight.rockPass;delete flight.fleetPass;delete flight.wingOffset;
   delete flight.orbitalIntercept;
-  if(e.orbitalChart?.berthOrigin&&dist(flight.pos,navigationPoint(e))>3300)flight.orbitalIntercept=e.id;
+  if(e.orbitalChart?.berthOrigin&&needOrbitalIntercept(e,flight))flight.orbitalIntercept=e.id;
  }
  delete flight.followContact;
  // Attaching to a flight already on our course should not restart the

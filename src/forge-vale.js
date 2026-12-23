@@ -249,24 +249,37 @@ function updateAmberDefense(s){
  if(mode!=='flight')return;
  const r=s.amberDefense,base=laneRoutePort('Bruchsal Base'),guide=expeditionShip('otto');
  if(!s.amberCheckpoint){save();s.amberCheckpoint=JSON.parse(JSON.stringify(p));save()}
- queueFlightOrders(r,'pressClearance','records');
+ if(s.phase!=='berth')queueFlightOrders(r,'pressClearance','records');
  if(!r.engaged&&guide&&dist(guide.pos,base.pos)<=6000){
   r.engaged=true;expeditionPhase('attack');
  }
+ const down=amberLosses(s),friends=s.lost.filter(role=>role.startsWith('press')).length;
  if(r.engaged&&s.phase!=='berth'){
-  const down=amberLosses(s);
-  const friends=s.lost.filter(role=>role.startsWith('press')).length;
   if(!r.broken&&dist(flight.pos,base.pos)<=3000){
    r.broken=true;queueFlightOrders(r,'yardHelp','pressBreak','pressShutters');
    if(getE(flight.auto)===guide&&flight.autoMode==='formation')manualFlight();
    selectExpedition();save();
   }
   if(down>=2&&!r.reinforced){r.reinforced=true;queueFlightOrders(r,'pressReserve');expeditionPhase('reinforce')}
-  if(friends>=2)queueFlightOrders(r,'pressTwoLost');
-  if(friends>=4)queueFlightOrders(r,'pressLastWing');
-  if(down>=7)queueFlightOrders(r,'pressSeven');
+  if(friends===2)queueFlightOrders(r,'pressTwoLost');
+  if(friends===4)queueFlightOrders(r,'pressLastWing');
+  if(down===7)queueFlightOrders(r,'pressSeven');
   if(down===10){queueFlightOrders(r,'pressDock','welcome');expeditionPhase('berth')}
   else if(!guide||dist(guide.pos,flight.pos)>6000){r.failed=true;flight.auto=null;flight.cruise=false;flight.throttle=0;save();mode='dead';deathPage();return}
+ }
+ // Do not announce a stale count when a fast attack gets ahead of
+ // the radio. Let an already audible transmission finish. A queued
+ // instruction on an older save is subject to the same validity check.
+ for(let i=r.calls.length-1;i>=0;i--){
+  const key=r.calls[i];
+  if(i===0&&radio?.orderBook===r&&radio.flightOrder===key)continue;
+  const stale=s.phase==='berth'
+   ? key!=='pressDock'&&key!=='welcome'
+   : key==='pressSeven'&&down!==7||key==='pressReserve'&&down>=7||
+     key==='pressTwoLost'&&friends!==2||key==='pressLastWing'&&friends!==4;
+  if(!stale)continue;
+  r.calls.splice(i,1);
+  if(r.orderRecording?.key===key)delete r.orderRecording;
  }
  playFlightOrders(r,kesselFlightTalk);
 }

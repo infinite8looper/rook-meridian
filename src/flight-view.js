@@ -1921,7 +1921,9 @@ function gunChargeReadout(craft,t){
  const recent=limited||t-(craft.gunLimitedAt??-Infinity)<2||t-(craft.gunShotAt??-Infinity)<2;
  if(!recent)return null;
  const percent=Math.max(0,Math.floor(craft.energy));
- return {text:limited?'RELEASE TO CHARGE':'GUNS '+percent+'%',color:limited||percent<20?'#ffbd73':'#95e6ff'};
+ // Distinguish a firing bank on auxiliary power from an actual cutoff.
+ const source=pilotAuxiliaryPower(craft.energy)>0?'GUNS AUX ':'GUNS ';
+ return {text:limited?'RELEASE TO CHARGE':source+percent+'%',color:limited||percent<20?'#ffbd73':'#95e6ff'};
 }
 // A target overhead and the sill below can close both vertical slots.
 // Check both sides of the sight before looking farther up or down.

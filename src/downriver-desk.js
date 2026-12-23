@@ -127,10 +127,10 @@ function playRopeStrip(strip){
 }
 function nightListNext(){
  const s=p.downriverDesk;
- if(!s?.sent)return 'Let Ward check the passenger list or review the recordings yourself.';
+ if(!s?.sent)return 'Ward can check your flight record and send the passenger list to Hearth.';
  if(s.read===7){
   if(ropeRoomReady()&&!s.ropeRoom?.sent)return 'Choose a recording for Lew’s father at Hearth passenger enquiries.';
-  if(linnetPlotReady()&&!s.dispatch)return 'Take both views of Linnet’s last course to the search desk at Hearth.';
+  if(linnetPlotReady()&&!s.dispatch)return 'Ask the search crew at Hearth to plot Linnet’s course.';
   if(s.dispatch&&!s.answer)return 'The search crew has the course. Check the pilot log after landing at another port.';
   return 'All three replies are in my pilot log.';
  }
@@ -140,7 +140,7 @@ function nightListInvitation(){
  if(!atNightList())return '';
  const s=p.downriverDesk;
  if(s?.read===7&&(!linnetPlotReady()||s.dispatch)&&(!ropeRoomReady()||s.ropeRoom?.sent))return '';
- return '<article class="leftcard section"><span class="eyebrow">Downriver · Passenger enquiries</span><h2>The night list</h2><p>'+
+ return '<article class="leftcard section"><span class="eyebrow">Optional · Passenger enquiries</span><h2>The night list</h2><p>'+
   nightListNext()+'</p>'+button('Open the night list','nightList:start','act')+'</article>';
 }
 function nightListReport(i,returns){
@@ -171,16 +171,19 @@ function nightListDesk(){
   button('Concourse','dock:concourse','smallBtn')+'</header><div class="night-message"><p>“'+line+'”</p>'+button('Play Ward’s message','nightList:play','smallBtn')+'</div>';
  if(s.sent){
   html+='<p>'+nightListNext()+'</p>';
+  if(nightListHome()&&s.read!==7)html+=button('Collect all replies','nightList:collect','act primary');
   for(const [i,person] of nightListCrew.entries()){
    html+='<section id="night-read'+i+'">'+nightListReport(i,returns)+(nightListHome()&&!(s.read&(1<<i))?
-    button('Read the reply for '+person.name,'nightList:read'+i,'act primary'):'')+'</section>';
+    button('Read the reply for '+person.name,'nightList:read'+i,'smallBtn'):'')+'</section>';
   }
   if(nightListHome()&&ropeRoomReady()&&!s.ropeRoom?.sent)html+=ropeRoomPanel(s);
   if(nightListHome()&&linnetPlotReady()&&!s.dispatch)html+=linnetBoard(s);
  }else{
-  html+='<p>Open each recording. Assign one person to each boat in launch order. Check the list before it goes to Hearth.</p>'+
+  html+='<p>'+nightListNext()+'</p>'+
    '<ol class="night-boats">'+returns.map(({name,status})=>'<li>'+name+'<small>'+({clear:'Through',missing:'Missing',lost:'Boat lost',unknown:'No record'})[status]+'</small></li>').join('')+'</ol>';
   html+=button('Let Ward check and send the list','nightList:verify','act primary');
+  html+='<details class="section"'+(s.heard?' open':'')+'><summary>Optional · Review the recordings yourself</summary>'+
+   '<p>Listen to Ward. Assign one person to each boat in launch order, then check the list.</p>';
   for(const [i,person] of nightListCrew.entries()){
    const heard=s.heard&(1<<i);
    html+='<section id="night-hear'+i+'"><div class="night-row"><h3>'+person.name+' <small>'+person.job+'</small></h3>'+
@@ -191,7 +194,7 @@ function nightListDesk(){
   }
   const ready=s.heard===7&&!s.seats.includes(null);
   html+='<footer>'+button('Check and send','nightList:send','act','',!ready)+
-   '<span role="status">'+(s.missed?'Nothing sent. '+nightListLines.again:s.seats.filter(n=>n!==null).length+' of 3 assigned')+'</span></footer>';
+   '<span role="status">'+(s.missed?'Nothing sent. '+nightListLines.again:s.seats.filter(n=>n!==null).length+' of 3 assigned')+'</span></footer></details>';
  }
  return html+'</article>';
 }
@@ -228,15 +231,15 @@ function nightListAction(key){
    const i=Number(key[4]),echo=linnetEchoes()[i];
    if(echo.side||echo.rise)s.redo=echo.side?'plan':'profile';
    else{
-    s.dispatch=echo.pos;
+    s.dispatch=echo.pos;delete s.redo;
     log('Hearth · I sent the search crew Linnet’s course and the name on Pella’s coat.');
    }
   }
  }else if(s.sent){
-  if(!nightListHome()||!/^read[0-2]$/.test(key))return;
-  const bit=1<<Number(key[4]);
-  if(s.read&bit)return;
-  s.read|=bit;
+  if(!nightListHome()||!/^(collect|read[0-2])$/.test(key))return;
+  const bits=key==='collect'?7:1<<Number(key[4]);
+  if((s.read&bits)===bits)return;
+  s.read|=bits;
   if(s.read===7){
    log('Hearth · I put all three replies in my book.');
    if(linnetPlotReady())s.views=1;
@@ -265,9 +268,9 @@ function nightListAction(key){
    // Each expanded recording and each handwritten reply grows below the
    // key that opened it. Bring the whole new entry inside a short panel.
    const plot=key==='plan'||key==='profile'||key.startsWith('echo');
-   const anchor=strip?'#rope-room':key==='strip'||plot&&s.dispatch?'.night-list header':plot?'.linnet-board':key==='send'?'.night-list footer':'#night-'+key;
+   const anchor=strip?'#rope-room':key==='collect'||key==='strip'||plot&&s.dispatch?'.night-list header':plot?'.linnet-board':key==='send'?'.night-list footer':'#night-'+key;
    if(!key.startsWith('set'))ui.querySelector(anchor)?.scrollIntoView({block:'nearest',behavior:'instant'});
-   setFocusAction(key);
+   setFocusAction(key==='collect'||plot&&s.dispatch?'dock:concourse':'nightList:'+key);
   }
  }
  if(line)AudioDeck.playConversation('Ellis Ward',[nightListLines[line]]);
@@ -311,13 +314,15 @@ function linnetBoard(s){
    '<text x="-6" y="'+(v<34?32:-16)+'">'+letter+'</text></g>';
   keys+=button(letter,'nightList:echo'+i,'smallBtn','Echo '+letter+' · '+(off?'off course':'on course')+' in this view',seen!==3);
  }
- return '<section class="linnet-board"><h3>The last bearing</h3><p>Linnet lost her receiver in the ice. Four echoes came back after her last fix. Find the one still on her gold course in <b>both</b> views. Send that echo to the search crew.</p>'+
-  '<div class="actions">'+button('Have the crew plot the intercept','nightList:plot','act primary')+
+ return '<section class="linnet-board"><h3>The last bearing</h3><p>Linnet lost her receiver in the ice. The search crew can use her last fix to find her.</p>'+
+  button('Have the crew plot the intercept','nightList:plot','act primary')+
+  '<details class="section"'+(s.view||s.redo?' open':'')+'><summary>Optional · Plot the course yourself</summary>'+
+  '<p>Four echoes came back after her last fix. Send the echo on her gold course in <b>both</b> views.</p><div class="actions">'+
   button((seen&1?'✓ ':'')+'From above','nightList:plan','smallBtn'+(!profile?' active':''))+
   button((seen&2?'✓ ':'')+'From the side','nightList:profile','smallBtn'+(profile?' active':''))+'</div>'+
   svg+'</svg><div class="night-echoes">'+keys+'</div><small role="status">'+
   (s.redo?'Held at the desk. Check the view from '+(s.redo==='plan'?'above.':'the side.'):
-   seen===3?'Select the matching echo.':'Open each view to check the course.')+'</small></section>';
+   seen===3?'Select the matching echo.':'Open each view to check the course.')+'</small></details></section>';
 }
 function receiveLinnetPost(port){
  if(!linnetPlotReady()||!p.downriverDesk.dispatch||p.downriverDesk.answer||!port||port==='Manhattan')return;

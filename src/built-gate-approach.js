@@ -93,11 +93,36 @@ function abeamGateFixes(gate,travelSign,x,y,depth){
  const near=clamp(-depth,-builtGateDockMount[2],capture);
  if(!blocked(flight.pos,join(near)))return [join(near)];
  if(near<capture&&!blocked(flight.pos,join(capture)))return [join(capture)];
- if(!blocked(flight.pos,builtGateDockPoint2)){
-  // The tip of a projecting spar can obstruct just the end of the
-  // diagonal. Join the line at the first clear depth.
-  return [join(firstClear(capture,outer,r=>blocked(flight.pos,join(r))))];
+ // Find the first clear point along the axis. From farther out this
+ // is often a straight shot, including the run down the centreline.
+ const axial=blocked(flight.pos,builtGateDockPoint2)?null:
+  join(firstClear(capture,outer,r=>blocked(flight.pos,join(r))));
+ // The radial section can be blocked all the way out to the tip of
+ // a long spar. Test both sides of it before flying out past the tip
+ // and doubling back. Each bend is perpendicular to the approach plane,
+ // so increasing the offset increases the length of both legs.
+ const end=join(capture),dx=x-end[0],dy=y-end[1],cross=Math.hypot(dx,dy);
+ const start=[x,y,depth];
+ // A separate turn costs a short braking leg. Only add it if we save
+ // at least that distance over the straight run down the gate axis.
+ const budget=axial?dist(start,axial)+dist(axial,end)-90:Infinity;
+ if(cross>200&&dist(start,end)<budget){
+  const fraction=Math.min(.5,200/cross);
+  const middle=V.mix(end,start,fraction);
+  const clear=turn=>dist(start,turn)+dist(turn,end)<budget&&
+   !blocked(flight.pos,turn)&&!blocked(worldPoint(turn),end);
+  for(const reach of [45,90,135,180]){
+   for(const side of [1,-1]){
+    const turn=V.add(middle,V.mul([-dy,dx,0],side*reach/cross));
+    if(clear(turn))return [turn,end];
+    // Close to the casing, a line straight across the face can fit
+    // where the second diagonal would still intersect the spar.
+    turn[2]=end[2];
+    if(clear(turn))return [turn,end];
+   }
+  }
  }
+ if(axial)return [axial];
  // Both diagonals hit the casing. Clear its face before turning in.
  const bend=firstClear(-depth,capture,r=>blocked(worldPoint([x,y,-r]),join(capture)));
  const turn=[x,y,-Math.min(capture,bend+20)];

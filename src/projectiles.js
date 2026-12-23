@@ -132,7 +132,9 @@ function pilotIncomingFireScale(shot){
 function recentPilotFireLoss(){
  const recent=flight.incomingFire;
  if(!recent||simTime<recent.time)return 0;
- return Math.max(0,recent.loss-(simTime-recent.time)*.10);
+ // Overlapping attack runs leave a little more time to turn away.
+ // Even a saturated run clears completely after six quiet seconds.
+ return Math.max(0,recent.loss-(simTime-recent.time)*.08);
 }
 function resolveProjectileContact(b,hit){
  if(hit.player){

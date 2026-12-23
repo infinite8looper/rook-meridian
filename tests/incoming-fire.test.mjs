@@ -31,6 +31,16 @@ test('one heavy shield strike does not soften the next hull hit',()=>{
   hit(200);p.shield=0;Math.abs(hit(10)-3.042)<1e-6`));
 });
 
+test('Pilot has a six-second turn under concentrated fire but cannot tank it indefinitely',()=>{
+ const run=range();
+ run(`p.shield=maxShield();p.hull=maxHull();
+  const barrage=count=>{for(let i=0;i<count&&mode==='flight';i++){simTime+=.05;hit(12)}};
+  barrage(120)`);
+ assert.ok(run('p.shield>0&&p.shield<maxShield()/4&&p.hull===maxHull()'));
+ assert.ok(run('barrage(40);p.shield===0&&p.hull>0&&p.hull<maxHull()'));
+ assert.ok(run('barrage(320);mode==="dead"'));
+});
+
 test('a volley can break shields and kill the pilot, without reducing mines, self damage or Ace fire',()=>{
  const run=range();
  run(`prefs.difficulty='Pilot';p.shield=maxShield();p.hull=maxHull();

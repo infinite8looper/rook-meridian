@@ -8,6 +8,9 @@ import {paperControl} from './kez-ticket.mjs';
 export default async function nightList(play){
  const press=paperControl(play),read=play.evaluate;
  const line=k=>press('nightList:'+k);
+ const manual=async()=>{
+  if(!await read("document.querySelector('.night-list details').open"))await play.clickSelector('.night-list details summary');
+ };
  await play.loadSave(process.env.AMBER_PILOT);
  const state='[p.port,p.greyfinPost,p.chapter,p.credits,p.plateQuestion,p.downriverBoats]';
  const saved='JSON.parse(localStorage.getItem(slotKey(p.slot)))';
@@ -27,6 +30,7 @@ export default async function nightList(play){
  await fit('arrival');
  await line('start');await fit('board');
  if(!await read('p.downriverDesk.sent')){
+  await manual();
   await line('hear0');await line('set00');
   const resume=await read(saved);
   await play.loadSave(resume);
@@ -74,10 +78,11 @@ export default async function nightList(play){
    await fit('sent-strip');
   }
   if(await read('linnetPlotReady()&&!p.downriverDesk.dispatch')){
+   await manual();
    // Solve from the two drawings a player sees. This also catches a
    // transposed axis or a shifted contact that the state tests cannot.
    const inspect=async name=>{
-    await read("document.querySelector('.linnet-board').scrollIntoView({block:'center',behavior:'instant'})");
+    await read("document.querySelector('.linnet-board svg').scrollIntoView({block:'center',behavior:'instant'})");
     await fit(name);
     await visible('.linnet-board svg');
     const hits=await read(`(()=>{

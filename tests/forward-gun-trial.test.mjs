@@ -101,6 +101,31 @@ test('the Lintel fires its full lance bank in bursts and the HUD and dealer repo
  assert.ok(run('stock.low>18&&stock.low<20&&!stock.limited&&upgraded.low==null&&upgraded.end>95&&upgraded.damage===stock.damage'));
 });
 
+test('a depleted Lintel can sustain its four lances on rejoining the Choir fight',()=>{
+ const run=range();
+ run(`const violet=U.guns.findIndex(g=>g.name==='Violet Lance VII');
+ p.gun=violet;p.mounts=Array(4).fill(violet);p.weaponStandby={};p.up.reactor=0;
+ p.shield=maxShield();world=[];spawnClock=120;focusId=null;renderer.cam=null;
+ flight.pos=[0,0,0];flight.direction=V.basis(0);flight.yaw=flight.pitch=flight.roll=0;
+ const mark=markMountFired,shots=[0,0,0,0];
+ markMountFired=(actor,key,...rest)=>{
+  if(actor===flight)shots[key]++;
+  return mark(actor,key,...rest);
+ };
+ function depleted(hz){
+  // Rejoin in mid-fight with the original charge, well below two volleys.
+  flight.energy=7.094;flight.gunTimers=[];delete flight.gunLimitedAt;
+  shots.fill(0);mouse.fire=true;
+  for(let i=0;i<10*hz;i++)updateFlight(1/hz);
+  mouse.fire=false;
+  return shots.every(n=>n>=27)&&flight.gunLimitedAt==null&&flight.energy>0&&flight.energy<10;
+ }`);
+ assert.ok(run('depleted(30)&&depleted(60)'));
+ assert.ok(run('pilotAuxiliaryPower(10)===0&&pilotAuxiliaryPower(0)>pilotAuxiliaryPower(8)'));
+ assert.ok(run("prefs.difficulty='Cadet';pilotAuxiliaryPower(0)>0"));
+ assert.ok(run("prefs.difficulty='Ace';pilotAuxiliaryPower(0)===0"));
+});
+
 test('twelve complete volleys fit every legal bank on Pilot and Cadet including mixed turrets',()=>{
  const {run}=game();
  run(`const peak=(hull,turret,sustained)=>{

@@ -355,6 +355,15 @@ function reactorRechargePercent(hull){
 function pilotReactorRate(){
  return reactorRechargePercent(ship())+4*p.up.reactor;
 }
+function pilotAuxiliaryPower(energy){
+ if(energy>=10||prefs.difficulty==='Ace')return 0;
+ // The first volley from a depleted bank can leave less than one shot
+ // per socket. Divert auxiliary power to the plant near empty. The
+ // reserve tapers off between 5% and 10% charge. This changes the
+ // recharge rate only, so a depleted save still starts depleted.
+ const reserve=prefs.difficulty==='Cadet'?6:4.5;
+ return reserve*smoothStep(clamp((10-energy)/5,0,1));
+}
 function updateShieldRecovery(dt){
  const spec=hardwareSpec('shield'),max=maxShield();
  if(!max){resetShieldField();return}

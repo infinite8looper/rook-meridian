@@ -1936,19 +1936,25 @@ function drawCockpitProjector(w,h,frame,layout=false){
   if(projectorReturns.width!==sw||projectorReturns.height!==sh){projectorReturns.width=sw;projectorReturns.height=sh}
   const returns=projectorReturns.getContext('2d',{willReadFrequently:!renderer.gl});
   returns.clearRect(0,0,sw,sh);returns.save();returns.scale(sw/w,sh/h);returns.lineWidth=1.2;
-  if(!boot)drawProjectorContacts(returns,w,h,coverage,optics,returns,frame.glassLabels,frame.harborSignal,{omit:tracked});
-  else if(boot.labels>0){
+  // Use the same separate caption pass during flight as during ignition.
+  // A label can straddle a rivet, a thin strut or an aperture. Stencilling
+  // the letters against the plate would cut pieces out of the text.
+  const captions=!boot||boot.labels>0;
+  if(captions){
    projectorCaptions??=document.createElement('canvas');
    if(projectorCaptions.width!==sw||projectorCaptions.height!==sh){projectorCaptions.width=sw;projectorCaptions.height=sh}
    const labels=projectorCaptions.getContext('2d');
    labels.clearRect(0,0,sw,sh);labels.save();labels.scale(sw/w,sh/h);labels.lineWidth=1.2;
-   drawProjectorContacts(returns,w,h,coverage,optics,labels,frame.glassLabels,frame.harborSignal,{captionsOnly:!boot.wires});
-   if(boot.wires)rasterProjectorInk(returns,w,h,boot.wires,true);
-   rasterProjectorInk(labels,w,h,boot.labels);labels.restore();
-   returns.drawImage(projectorCaptions,0,0,w,h);
+   drawProjectorContacts(returns,w,h,coverage,optics,labels,frame.glassLabels,frame.harborSignal,
+    boot?{captionsOnly:!boot.wires}:{omit:tracked});
+   if(boot){
+    if(boot.wires)rasterProjectorInk(returns,w,h,boot.wires,true);
+    rasterProjectorInk(labels,w,h,boot.labels);
+   }
+   labels.restore();
   }
   returns.restore();
-  projectorSample={tick,glass,flight,aft:frame.aft,panels:frame.panelBounds,focus:focusId,startup:!!boot,tracked};
+  projectorSample={captions,tick,glass,flight,aft:frame.aft,panels:frame.panelBounds,focus:focusId,startup:!!boot,tracked};
  }
  g.save();g.globalAlpha=coreLockSignal();
  g.drawImage(projectorReturns,0,0,w,h);
@@ -2155,8 +2161,15 @@ function drawCockpitProjector(w,h,frame,layout=false){
   fringe.restore();
   g.save();g.globalCompositeOperation='destination-over';g.drawImage(projectorFringe,0,0);g.restore();
  }
- // The pilot sees the same transparent ink over glass, mullions, the
- // instrument bay and the rear plate. Mask only the supplemental returns.
+ // The grid and wires are complete. No further hull stencil can touch
+ // either set of captions or the primary sight, in either seat.
+ finishProjectorInk(g,frame,width,height,projectorSample.captions?projectorCaptions:null);
+}
+function finishProjectorInk(g,frame,width,height,captions){
+ if(captions){
+  g.save();g.globalCompositeOperation='source-over';g.globalAlpha=.96*coreLockSignal();
+  g.drawImage(captions,0,0,width,height);g.restore();
+ }
  if(frame.hudLayer)compositeFlightInk(g,frame.hudLayer,width,height);
 }
 const aftSeatLayouts={
