@@ -194,6 +194,17 @@ function amberVictim(e,s){
  const candidates=expeditionShips().filter(q=>q.expeditionFoe!==e.expeditionFoe&&!q.docked);
  return nearest(candidates,e.pos)||null;
 }
+// Give each interceptor a separate approach to the same hostile. Let the
+// pilot climb or dive with the target without crossing a wingmate's path.
+function pressLevel(e){return 35+e.passSlot*48}
+function pressApproach(e,point){
+ return [point[0],pressLevel(e)+clamp((point[1]-130)*.2,-12,12),point[2]];
+}
+function flyPressPass(e,point,dt){
+ const aim=pressApproach(e,point);
+ if(e.pass)e.pass[1]=aim[1];
+ flyCombatPass(e,aim,dt,e.passSlot);
+}
 function moveAmberShip(e,s,dt){
  const r=s.amberDefense,base=laneRoutePort('Bruchsal Base');
  if(e.expeditionRole==='otto'&&(!r.broken||s.phase==='berth')){
@@ -205,15 +216,17 @@ function moveAmberShip(e,s,dt){
  if(e.amberWing==='press'&&s.phase==='berth'){
   if(e.docked)return true;
   if(e.npcPort){updateNpcPort(e,dt);if(e.docked){(r.landed??=[]).push(e.expeditionRole);save()}return true}
-  const mouth=berthFrame(base).exit;
-  if(dist(e.pos,mouth)>250)depotCourse(e,mouth,225,dt);
+  // Stage beside the gallery on the opposite side from the pilot. Only
+  // the next ticket in the queue should bring a ship onto the centreline.
+  const b=berthFrame(base),hold=mountToWorld([-280,pressLevel(e),220],b.mouth,b.basis,1);
+  if(dist(e.pos,hold)>55)depotCourse(e,hold,225,dt);
   else if(queueNpcBerth(e,base,true))e.npcPort.holdDocked=true;
   return true;
  }
  const enemy=amberVictim(e,s),point=enemy?.pos||flight.pos;
  if(dist(point,e.pos)>765){
   const dest=dist(point,base.pos)>3000?V.add(base.pos,V.mul(V.unit(V.sub(point,base.pos)),2750)):point;
-  depotCourse(e,dest,280,dt);return true;
+  depotCourse(e,e.amberWing==='press'?pressApproach(e,dest):dest,280,dt);return true;
  }
  return false;
 }

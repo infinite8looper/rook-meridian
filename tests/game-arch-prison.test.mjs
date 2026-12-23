@@ -140,6 +140,19 @@ test('Niko’s key can go by mail or stay with the pilot until a later visit to 
  }
 });
 
+test('Amber Rest paper drives six ratchet ticks and stops on the final impression',()=>{
+ for(const still of [false,true]){
+  const run=game();
+  run(`const cues=[],steps=[],feed={t:0,still:${still},sheet:{style:{}}};
+   Art.image=()=>true;AudioDeck.cue=name=>cues.push(name);
+   for(let i=0;i<150;i++){feedAmberProof(feed,i?1/60:0);steps.push(feed.progress)}`);
+  assert.ok(run('feed.done&&feed.progress===1&&feed.sheet.style.transform==="translateY(0%)"'));
+  assert.ok(run('steps.every((n,i)=>n>=0&&n<=1&&(!i||steps[i-1]<=n))'));
+  assert.equal(run('steps[0]'),still?1:0);
+  assert.equal(run('cues.join(",")'),still?'':'proof-feed,'+'ratchet,'.repeat(6)+'lamp-switch');
+ }
+});
+
 test('the print room separates missing harbour pilots from the next watch across reload',()=>{
  for(const count of [0,1,2,5]){
   const run=game();
@@ -150,6 +163,12 @@ test('the print room separates missing harbour pilots from the next watch across
    const spoken=[];AudioDeck.speak=(text,actor)=>spoken.push(text);
    spawnLocal();stationPage('kessel');
    const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');stationPage('kessel')`);
+  assert.equal(run('storyBackdrop'),'amber-press');
+  assert.equal(run("amberShot('pressProof').art"),'amber-proof');
+  assert.equal(run("amberShot('pressKey').art"),'amber-key');
+  run("kesselRoomAction('reprint')");
+  assert.equal(run('p.mission.kesselLine'),'manifest');
+  assert.ok(run('!p.amberWatches'));
   assert.equal(run('amberWatch().missing.length'),count);
   assert.equal(run('amberWatch().answering.length'),5-count);
   assert.match(run('ui.innerHTML'),count?/No reply from/:/All five answered/);

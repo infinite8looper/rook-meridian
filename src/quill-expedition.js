@@ -658,6 +658,7 @@ function snapshotExpedition(){
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
   ...(e.plasmaEscort?npcDriveSnapshot(e):{}),
+  ...(e.amberWing&&s.phase!=='berth'&&e.pass?{pass:e.pass.slice()}:{}),
   ...(e.digInterdictor||e.collarPursuit?{pass:e.pass,missileStock:e.missileStock,disruptorStock:e.disruptorStock}:{}),
   ...(e.escortFit?{escortFit:JSON.parse(JSON.stringify(e.escortFit)),mountAim:e.mountAim}:{}),
   ...(e.cedarGunStates?{cedarGunScan:e.cedarGunScan,cedarGunStates:e.cedarGunStates}:{}),

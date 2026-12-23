@@ -218,7 +218,7 @@ globalThis.Registry = (() => {
     "Neutralizer": "Blackout"
   };
   const people = {
-    // Match current speakers before the older one-word Bell, Venn and Rika aliases.
+    // Match current speakers before the older one-word Bell and Venn aliases.
     "Mair Bell": "Mair Bell",
     "Els Venn": "Els Venn",
     "Rika Mohn": "Rika Mohn",
@@ -261,7 +261,6 @@ globalThis.Registry = (() => {
     "Ida": "Ada",
     "Venn": "Linn",
     "Rika Sato": "Ena Senda",
-    "Rika": "Ena",
     "Sato": "Senda",
     "Marta Aster": "Marta Yarrow",
     "Ms Aster": "Ms Yarrow",
@@ -307,7 +306,10 @@ globalThis.Registry = (() => {
     if (!p || p.registryVersion===1) return p;
     if (p.port) p.port=text(p.port);
     if (p.launchTarget) p.launchTarget=text(p.launchTarget);
-    if (Array.isArray(p.log)) p.log=p.log.map(text);
+    // The old first-name alias belongs only to pre-registry pilot logs.
+    // The print flight now calls Rika Mohn by her first name on the radio.
+    if (Array.isArray(p.log)) p.log=p.log.map(line=>text(typeof line==='string'?
+      line.replace(/\bRika\b(?!\s+Mohn\b)/g,'Ena'):line));
     if (p.discovered) p.discovered=Object.fromEntries(Object.entries(p.discovered).map(([key,value])=>[text(key),value]));
     p.registryVersion=1;
     return p;

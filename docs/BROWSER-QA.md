@@ -2855,10 +2855,23 @@ uv run --offline --with playwright python scripts/play/sunday-calls.py "$site" "
 
 The first pilot signs immediately. The second leaves twice. Check the recorded line clock, the dialogue strip, and the paper's top and bottom edges. Compare the cream original with the blue copy in landscape touch mode. Turn each over, reload on the call record and read the address again. A turn must not restart the line or surrender keyboard focus. Verify the photograph remark separately with a pilot who both visited the wake and chose the hearing. The two ordinary supper saves do not imply a wake visit.
 
-The last two optional inputs of `scripts/play/review-university.mjs` are that output folder and the private departure flight folder. See [the review starts](UNIVERSITY.md#three-rings-on-sunday). Test N then F4 through launch, watch for the scout to clear, then N and F3. Vary the time of the F3 request while still in formation. Check Hasumi stays beside the passage instead of seeking the pilot's new six o'clock. At the withdrawal watch the bow of Winter Chain and the stern of Switchback. Check for contact events even if the shield recharges before reaching the hole.
+The Sunday and Veil inputs of `scripts/play/review-university.mjs` are that output folder and the private departure flight folder. See [the review starts](UNIVERSITY.md#three-rings-on-sunday). Test N then F4 through launch, watch for the scout to clear, then N and F3. Vary the time of the F3 request while still in formation. Check Hasumi stays beside the passage instead of seeking the pilot's new six o'clock. At the withdrawal watch the bow of Winter Chain and the stern of Switchback. Check for contact events even if the shield recharges before reaching the hole.
 
 ```sh
 node --test tests/helm-approaches.test.mjs tests/formation-heading.test.mjs tests/wing-yield.test.mjs tests/veil-guidance.test.mjs tests/sunday-calls.test.mjs
 ```
 
 The production gallery recipes for `spire-border-offer` and `spire-border-reoffer` must respectively show the original and the blue copy, after playing the decision. Regenerate both with the live build. Keep earned saves and review menus private.
+
+## Amber Rest watch sheets
+
+Fly two charted departures from Juniper Rest. Approach the harbour with Otto and defend it. Request a berth with N then F3. Check the actual flight recorder for contacts while the patrol queues. Save at the concourse before entering the shop. Keep a report with an unanswered call under PILOTS/photograph/final-arrival.json and one with all five answering under PILOTS/remember/final-arrival.json. Those directory names reflect the earlier decision at Cedar Spire. Losses depend on how the fight goes.
+
+```sh
+node --test tests/amber-berth.test.mjs tests/character-names.test.mjs tests/game-arch-prison.test.mjs
+uv run --offline --with playwright python scripts/play/amber-proof.py SITE PILOTS OUT
+```
+
+The muted Chrome pilot checks the printed numbers, both orders and all six call signs at 1360 × 765 and 667 × 375 landscape with touch and reduced motion on the smaller screen. It reprints, reloads and counts dispatches. Check the captured sheets for clipping and the feeding frame for mechanical alignment. Verify the subtitles match the recordings by ear in a separate listening pass. Continue each pilot from OUT/photograph/departure.json or OUT/remember/departure.json.
+
+The review menu accepts the scales, Marta and terrace folders after the Sunday and Veil folders. Append the relief flight directory with the saved attack, reserve and berth approaches, then OUT for the [shop and departure starts](UNIVERSITY.md#amber-rest-and-the-night-shift). Keep all pilot files private.
