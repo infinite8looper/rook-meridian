@@ -1,0 +1,32 @@
+{
+  "tool": "built-in imagegen",
+  "source": [
+    "docs/reference/azure-coast/lookout.webp",
+    "assets/art/horizon-terran.webp",
+    "Private browser capture of Azure Coast after docking from coast-flight.py (arrival.jpg, build 03fd5fe4)"
+  ],
+  "prompt": "A new 16:9 cinematic reference painting for a realtime 3D flight through the world in image 1, an original game. We have descended toward its southern harbor. Image 2 defines the cliffs, light, clouds, far shoreline and arched rock bridge. Image 3 is the real game landing concourse, match its industrial concrete design. Show the actual view through the windshield without the windshield frame or HUD. Forward facing, level, on final approach to a spaceport landing pier, 47 metres above the deep blue water looking forward slightly down, broad valley ahead in sun after rain. Put the horizon at 40 percent height. A long low rectangular concrete landing pier projects toward the viewer from the distant shore, runway centerline dead center, its wide front face is still 220 metres from the viewer. Warm white landing stripes and small amber rows of running lights along both sides invite us forward. A circular landing marking inside the deck. The approach is completely clear. Along its right edge an industrial ferry control tower with two cantilevered glazed floors, dark steel with faded ochre markings, antennae, trusses, wind pennant. Smaller mooring furniture on the left. A single white and navy passenger hydrofoil to far left, steaming towards the left away from the runway, long turbulent white wake on rich blue-green rippling water. Very detailed real construction, weathered salt stained concrete, wet apron. In the distance high green cliffs and the estuary of image 2, glimpses of a compact white futuristic town climbing the slopes on right. Glorious natural daylight, convincing cinematic air perspective, intricate AAA game production concept painting. No people, aircraft, text, logos, HUD or overlays.",
+  "file": "final.webp",
+  "quality": 93,
+  "size": [
+    1672,
+    941
+  ],
+  "notes": "Approach study only. Compare at four seconds into the actual surface flight at 16:9. The mast base, threshold and waterline are surveyed by tests/azure-landing.test.mjs. The crew and cockpit stay on the flight render path.",
+  "materials": [
+    {
+      "source": "final.webp",
+      "prompt": "Prepare a cinematic distant environment texture for this original game, a single wide 16:9 photorealistic matte painting. Repaint ONLY the distant landscape behind the spaceport in this reference. Completely remove all nearby manmade objects, the boat, the wake, all landing strip, pier, lamps and buildings on the pier. Only OPEN WATER from shore to shore, and distant panoramic scenery of that precise lush fjord with cliffs and a huge natural stone arch at the center, distant white town and terraces rising up the mountainside at the right edge, snow capped peaks in the distance. Keep the sunlight direction, weather, scale and visual style. Move horizon down to 72% from the top. The sky is a glorious vivid blue with sunlight on cottony summer clouds. Leave lots of sky. The bottom 28% is uninterrupted blue water. No waterfalls, no vessels, no people, no text, no interface. The aim is to frame this as a clean far field vista for the game.",
+      "file": "assets/art/azure-fjord.webp",
+      "quality": 91,
+      "use": "Distant environment with the far shore at v=.783. Crop from camera and near-water plane at 3200 metres."
+    },
+    {
+      "source": "final.webp",
+      "prompt": "Create a square 2 by 2 UV material texture atlas using the materials of the supplied original game landing pier painting. No perspective, no objects, no labels. Four equal quadrants edge to edge absolutely no gaps, each quadrant a flat straight-on photograph of a surface to repeat seamlessly across 3D meshes. Top left dark warm gray worn airstrip concrete slabs seen from overhead with fine expansion joints and damp spots, unpainted NO markings, no lines except seams. Top right pale grey streaky vertical sea wall bare industrial weathered cast concrete panels, steel bolt holes, rain, salt stains, no water and NO markings. Bottom left photoreal deep azure blue and teal seawater ripples close up top-down with afternoon sun glints, no foam, no horizon. Bottom right industrial galvanized grey steel cladding, faded pale horizontal exposed structural service panels, vents, rivets, grooves, fine complexity. Photographically realistic fine high resolution detail, even lighting, sharp focus throughout, ready for game use.",
+      "file": "assets/art/azure-quay.webp",
+      "quality": 89,
+      "use": "Material atlas. Wet apron, seawall, sea, steel. Project in world metres. Both render paths move the wave field and couple the wake to the ferry."
+    }
+  ]
+}

@@ -69,7 +69,7 @@ for(const [choice,route,reply] of [['next','desk','cupDesk'],['pocket','pocket',
  });
 }
 
-for(const [key,command,prompt] of [['negative','turn',/brass lamp/],['recorder','cue1',/mark her voice/]]){
+for(const [key,command,prompt] of [['negative','turn',/Let Rowan file the print/],['recorder','cue1',/Mark this voice/]]){
  test('Continue restores the '+key+' evidence and respects leaving the laboratory',()=>{
   const r=mess();
   r(`p.system='Omicron Minor';p.port='Toledo';p.cellCustody='Senet';p.lairReading='${key}'==='negative'?'print':'tape';
@@ -77,7 +77,12 @@ for(const [key,command,prompt] of [['negative','turn',/brass lamp/],['recorder',
    spawnLocal();stationPage('lair');lairAction('${command}');startPilot('classic')`);
   assert.ok(r("lastPortTab==='lair'&&p.lairVisit==='lab'"));
   assert.match(r("assignmentText()"),prompt);
+  assert.match(r("ui.innerHTML"),key==='negative'?/data-action="lair:crew"/:/data-action="lair:file"/);
+  if(key==='negative')assert.match(r("ui.innerHTML"),/brass lamp/);
   assert.equal(r(key==='negative'?'p.mission.readerTurn':'p.mission.readerCue'),1);
+  r("lairAction('"+(key==='negative'?'turn':'cue0')+"');startPilot('classic')");
+  assert.match(r("assignmentText()"),key==='negative'?/Set the print/:/Let Ivers mark her voice/);
+  assert.match(r("ui.innerHTML"),key==='negative'?/data-action="lair:file"/:/data-action="lair:crew"/);
   r("stationPage('concourse');startPilot('classic')");
   assert.ok(r("lastPortTab==='concourse'&&!p.lairVisit"));
   assert.match(r("assignmentText()"),/Join Senet at the reader/);

@@ -37,9 +37,11 @@ function copperfieldLaunchPose(time){
   wash:smoothStep(clamp(t/.46,0,1))*(1-smoothStep(clamp((t-1.3)/4.825,0,1)))};
 }
 function surfacePadDuration(s){
+ if(azurePier(s.port))return azurePadSeconds[s.kind];
  return s.port.name==='Baden-Baden'?emberSeconds[s.kind]:s.kind==='launch'?copperfieldLaunchSeconds:copperfieldLandingSeconds;
 }
 function surfacePadPose(s){
+ if(azurePier(s.port))return azurePadPose(s);
  if(s.port.name==='Leeds')return greyhavenLandingPose(s.surfaceAge);
  if(s.port.name==='Baden-Baden')return emberPadPose(s.kind==='launch',s.surfaceAge);
  return (s.kind==='launch'?copperfieldLaunchPose:copperfieldLandingPose)(s.surfaceAge);
@@ -151,6 +153,7 @@ function drawSurfaceClimb(v,s,climb){
  paintPilot(w,h,frame);
 }
 function openCopperfieldLanding(s){
+ if(azurePier(s.port))return openAzurePier(s);
  if(s.kind==='launch')return openSurfaceClimb(s);
  leaveDeck();setBackdrop('landing',s.port);ui.className='surface-landing';
  ui.innerHTML=button('Skip landing','skipapproach','smallBtn');
@@ -164,7 +167,7 @@ function leaveCopperfieldSurface(s){
  advanceCourierClock(remaining);p.quayClock=(p.quayClock||0)+remaining;
  s.climbElapsed=s.surfaceAge;
  delete s.surfaceAge;dockVista=null;
- s.launchDelay=planetRingTravel*(1-shutterOpening(s.port));
+ s.launchDelay=azurePier(s.port)?0:planetRingTravel*(1-shutterOpening(s.port));
  if(!s.launchDelay&&remaining<1e-7&&flight.speed>0){
   // Match the last surface speed, then brake uniformly over the actual
   // distance to the handoff. The projection is already fully powered.
@@ -180,6 +183,7 @@ function leaveCopperfieldSurface(s){
  transitionCover(0);
 }
 function tickCopperfieldLanding(s,dt){
+ if(azurePier(s.port))return tickAzurePier(s,dt);
  const launch=s.kind==='launch',duration=surfacePadDuration(s);
  const step=Math.min(dt,Math.max(0,duration-s.surfaceAge));
  advanceCourierClock(step);worldClock+=step;simTime+=step;updateRadio(step);

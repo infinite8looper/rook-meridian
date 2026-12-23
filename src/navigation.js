@@ -588,6 +588,9 @@ function laneReadout(e){
 }
 function sensorReadout(){
  const climb=flight.sequence;
+ if(climb?.kind==='dock'&&climb.surfaceAge!=null&&azurePier(climb.port)){
+  return '<span class="minilabel">Azure Coast</span><b>Ferry pier</b><small>'+Math.round(azurePadPose(climb).offset[1])+' m above pad</small>';
+ }
  if(climb?.kind==='launch'&&climb.surfaceAge!=null){
   const height=Math.max(0,Math.round(surfacePadPose(climb).offset[1]));
   const fix=surfacePadDuration(climb)-climb.surfaceAge<2.4?'Orbital lock':height+' m above pad';
@@ -974,7 +977,8 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  // enough time for the projector. Keep their surveyed departure timings.
  if(!dock)f.sequence.duration=Math.max(f.sequence.duration,projectorStartupSeconds);
  if(berth&&hasCopperWorks(port))prepareCopperLift(f.sequence,berth);
- const surfaceLaunch=!dock&&hasCopperfieldLanding(port);
+ if(azurePier(port))warmAzurePier();
+ const surfaceLaunch=!dock&&(hasCopperfieldLanding(port)||azurePier(port));
  if(!surfaceLaunch)reserveShutters(port,f.sequence.duration);
  mode='approach';page='';f.auto=null;f.cruise=false;f.charge=0;releaseInputs();
  if(surfaceLaunch){f.sequence.surfaceAge=0;focusId=port.id;openCopperfieldLanding(f.sequence);return}
@@ -1057,7 +1061,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
  renderBerthView(s,dt);
  if(q<1&&s.kind==='dock'&&!s.mooring)prepareArrivalDeck(s.port);
  if(q>=1){
-  if((s.kind==='dock'&&hasCopperfieldLanding(s.port))||greyhavenLanding(s.port,s.kind)){
+  if((s.kind==='dock'&&(hasCopperfieldLanding(s.port)||azurePier(s.port)))||greyhavenLanding(s.port,s.kind)){
    s.surfaceAge=0;releaseShutters(s.port);openCopperfieldLanding(s);
   }else finishApproach();
  }
@@ -1091,7 +1095,7 @@ function renderBerthView(s,dt){
  // Only cover the handoff at the pad, including on a long route through the yard.
  const timeToHandoff=s.duration-s.t;
  const seatChange=s.aftAt!=null&&!s.forwardSeat?1-smoothStep(clamp(Math.abs(s.t-s.aftAt)/.18,0,1)):0;
- transitionCover(s.mooring||s.kind==='launch'?0:Math.max(seatChange,1-smoothStep(clamp(timeToHandoff/.8,0,1))));
+ transitionCover(s.mooring||s.kind==='launch'||azurePier(s.port)?0:Math.max(seatChange,1-smoothStep(clamp(timeToHandoff/.8,0,1))));
 }
 function patrolFormationLeader(member){
  if(member.asterTrade)return asterTradeLeader(member);

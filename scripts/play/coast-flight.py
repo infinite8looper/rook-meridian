@@ -169,6 +169,19 @@ def fly(page, folder, pilot, redock):
             if r.get("waiting"):
                 frame(leg + "-waiting", r)
             if r.get("sequence"):
+                if r.get("landing") is not None:
+                    if r["landing"] >= 0.35 and "pier" not in seen:
+                        # Rehearse from an actual clearance. A stale orbital
+                        # autosave would return the viewer to the ring.
+                        raw = page.evaluate("()=>{save();return localStorage.getItem(slotKey('classic'))}")
+                        lock = json.loads(raw)["cobaltClearance"]
+                        assert lock["portName"] == "Kyushu" and lock["kind"] == "dock"
+                        assert lock["sequence"]["surfaceAge"] >= 0.35
+                        (folder / "pier.json").write_text(raw)
+                        seen.add("pier")
+                    for second in (0, 1, 2, 4, 6, 8, 10):
+                        if r["landing"] >= second:
+                            frame(leg + "-pier-" + str(second), r)
                 for pct in (0, 30, 65, 90):
                     if (r.get("fraction") or 0) >= pct / 100:
                         frame(leg + "-" + r["sequence"] + str(pct), r)

@@ -582,7 +582,7 @@ class SpaceRenderer{
     return fade*dot(smoothstep(vec4(.001),vec4(.009),top-z),vec4(.25));
   }
   uniform vec4 harbourChart;
-  uniform float surveySurface,meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,sleeveJoint;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset,choirLight;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform vec4 azureWake;uniform float surveySurface,meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,sleeveJoint;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset,choirLight;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault,shellScar;
   ${refineryFinishGL}
@@ -1741,6 +1741,80 @@ class SpaceRenderer{
       }
      }
     }
+    if(surveySurface==10.){
+     float part=floor(em+.5),t=azureWake.x;
+     vec2 p=loc.xz;
+     float haze=smoothstep(125.,1800.,length(fromEye));
+     vec3 sun=normalize(vec3(-.69,.71,-.28));
+     float lightness=max(0.,dot(nn,sun));
+     if(part==5.){
+      // Intersect two wave trains in pier coordinates. Keep the turbulent
+      // patch downstream in the water as the hydrofoil runs out of it.
+      vec2 a=p+vec2(t*1.23,.54*t),b=vec2(.8*p.x+.6*p.y,.8*p.y-.6*p.x)-vec2(.8*t,.21*t);
+      float swell=sin(.37*a.y+.17*a.x+sin(.24*b.x))+.42*sin(b.y*.89+sin(a.x));
+      vec3 deep=texture2D(surfaceAtlas,vec2(.003,.503)+.494*abs(fract(a/63.+swell*.003)*2.-1.)).rgb;
+      vec3 surface=texture2D(surfaceAtlas,vec2(.003,.503)+.494*abs(fract(b/109.+.012*swell)*2.-1.)).rgb;
+      result=mix(deep,surface,.46+.17*swell);
+      float ripple=(result.g-.32)*2.3+.32*swell;
+      result+=vec3(.27,.25,.24)*pow(1.-abs(view.y),6.);
+      vec2 delta=p-azureWake.yz;
+      float aft=delta.x-12.,beam=abs(delta.y+.39*ripple);
+      float tail=1.-smoothstep(18.,141.,aft);
+      float jets=1.-smoothstep(1.,3.+max(0.,aft)*.10,abs(beam-2.21));
+      float foam=jets*smoothstep(-3.,7.,aft)*tail;
+      float lip=abs(beam-3.-.22*max(0.,aft+21.)-1.16*ripple);
+      float wake=(1.-smoothstep(.35,3.4,lip))*smoothstep(-28.,-18.,aft)*tail;
+      float spray=caseGrain(p*1.35+vec2(-t*2.,swell));
+      float wall=length(max(vec2(abs(p.x)-60.,-p.y),0.));
+      float surf=1.-smoothstep(.2,1.56+.9*ripple,wall);
+      // Reflections below the hull, low seawall and three approach lamps.
+      float pier=1.-smoothstep(56.,62.,abs(p.x+3.*ripple));
+      result*=1.-pier*.53*smoothstep(-32.,-3.,p.y+ripple*4.);
+      result*=1.-.54*(1.-smoothstep(1.,6.,abs(delta.y+4.+ripple)))*(1.-smoothstep(10.,23.,abs(delta.x)));
+      float beamX=abs(p.x-1.86*ripple);
+      float streak=1.-smoothstep(.0,1.9,min(beamX,abs(beamX-23.)));
+      result+=vec3(.96,.54,.15)*streak*smoothstep(-35.,-8.,p.y)*smoothstep(.18,.89,spray);
+      result=mix(result,vec3(.89,.97,1.),clamp(max(max(foam,wake),surf)*(.44+.57*spray+.32*ripple),0.,1.));
+     }else{
+      bool top=abs(nn.y)>.6;
+      vec2 uv=top?p:vec2(abs(nn.x)>.6?loc.z:loc.x,-loc.y);
+      float small=caseGrain(uv*4.27),large=caseGrain(uv*.18);
+      vec3 skin=col;
+      if(part==1.||part==2.){
+       bool deck=part==1.&&top&&loc.y>11.9&&loc.y<12.05;
+       vec2 corner=deck?vec2(.003):part==1.?vec2(.503,.003):vec2(.503);
+       vec2 grid=uv/(deck?35.:part==1.?14.:6.);
+       vec2 tile=abs(fract(grid*.5)*2.-1.);
+       if(!top&&part==1.)tile.y=loc.y<12.?1.-clamp(loc.y/12.,0.,1.):.08+.57*tile.y;
+       skin*=texture2D(surfaceAtlas,corner+.494*tile).rgb;
+       if(deck){
+        skin*=.97+.17*large;
+        float field=caseGrain(uv*.033);
+        float wet=smoothstep(.43,.78,field+.14*large+.065*small);
+        // Damp concrete is smoother near the wheel tracks. Long
+        // specular bands break up the repeated cast panels.
+        float track=abs(abs(loc.x)-11.);
+        float rubber=(1.-smoothstep(.3,1.2,track))*smoothstep(14.,94.,loc.z);
+        skin=mix(skin,vec3(.36,.34,.326),.50+.24*field);
+        skin*=.98+.14*field-.16*rubber;
+        float rim=pow(clamp(1.-view.y,0.,1.),3.);
+        float shade=1.-smoothstep(8.,23.,abs(loc.x-73.+.55*loc.y)+abs(loc.z-84.)*.66);
+        skin+=vec3(.32,.4,.51)*wet*rim*.68;
+        skin*=1.-.41*shade;
+       }
+      }
+      result=skin*(vec3(.49,.55,.65)+lightness*vec3(.76,.66,.5))*(.84+.23*small+.08*large);
+      if(part==3.)result=vec3(.04,.13,.18)+vec3(.17,.24,.29)*abs(reflect(-view,nn).y)+.065*large;
+      if(part==4.)result=vec3(1.,.49,.12)*(1.32+.54*pow(.5+.5*sin(t*5.-loc.z*.036),6.));
+      if(part==7.)result=skin*(.72+.23*small+.08*large);
+     }
+     if(part==1.&&loc.y>11.9&&loc.y<12.05&&nn.y>.6){
+      vec2 line=vec2(abs(loc.x)-40.,mod(loc.z+2.,26.)-13.);
+      float amber=exp(-.45*dot(line,line));
+      result+=vec3(1.,.53,.17)*amber;
+     }
+     result=mix(result,vec3(.56,.72,.82),haze*.56);
+    }
     if(surveySurface==9.){
      // The same lamp is in frame on the master and reflected in the
      // key bows on the tighter views. Work in desk coordinates.
@@ -1791,7 +1865,7 @@ class SpaceRenderer{
      vec2 uv=deckLightUV.xy+loc.xz*deckLightUV.zw;
      result*=texture2D(relief,clamp(uv,0.,1.)).r;
     }
-    if(wetYardTime>=0.){
+    if(surveySurface!=10.&&wetYardTime>=0.){
      vec3 worldAt=eye-fromEye;
      float outside=smoothstep(0.,.27,max(-3.98-worldAt.x,-2.55-worldAt.z));
      // A wet surface reflects more of the overcast at grazing angles.
@@ -1814,7 +1888,7 @@ class SpaceRenderer{
      yard=mix(yard,vec3(.50,.61,.70),.64*(1.-exp(-.032*length(fromEye))));
      result=mix(result,yard,outside);
     }
-    if(surveySurface!=9.)result+=paint*max(em,0.)*1.45;
+    if(surveySurface<9.)result+=paint*max(em,0.)*1.45;
    }
    else if(mode==26){
     // Surfaces in the arrivals bar receive cool apron light through its
@@ -3663,7 +3737,7 @@ class SpaceRenderer{
   let image=camera.surfacePan!=null?(life?.canvas||Art.image(sky)):null;
   const photoAspect=image?image.width/image.height:3,screenAspect=this.canvas.width/this.canvas.height;
   const width=Math.min(1,screenAspect/photoAspect)*(camera.surfaceZoom||1),height=width*photoAspect/screenAspect;
-  const plate=camera.surfacePan==null?null:[(1-width)*camera.surfacePan,(1-height)*(camera.surfaceTilt??.54),width,height];
+  const plate=camera.surfaceRect|| (camera.surfacePan==null?null:[(1-width)*camera.surfacePan,(1-height)*(camera.surfaceTilt??.54),width,height]);
   this.surfacePlateRect=plate;
   // A late worker must never swap skies in the middle of a flight.
   if(this.arrivalJob&&this.arrivalJob.path===sky){this.arrivalJob.worker.terminate();this.arrivalJob=null}
@@ -3893,6 +3967,7 @@ class SpaceRenderer{
     this.uploadedApron=this.apronProbe;
    }
   }else if(this.roomPlate)gl.bindTexture(gl.TEXTURE_2D,this.tex(this.roomPlate)||this.white);
+  if(camera.azureWake)gl.uniform4fv(this.loc(this.geo,'azureWake'),camera.azureWake);
   const field=camera.cellLight;
   gl.uniform4f(this.loc(this.geo,'choirLight'),...(field?V.sub(field.pos,camera.eye):[0,0,0]),star?.choir?(field?.charge??0):-1);
   gl.uniform1f(this.loc(this.geo,'roomLight'),this.apronProbe?0:this.roomLight||0);
@@ -4032,7 +4107,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
+  const surveySurface=obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.hollisHull?4:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }

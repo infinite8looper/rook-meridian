@@ -329,7 +329,13 @@ function pilotGunPowerPercent(spec,hull){
  // and two seconds of continuous fire before recharge. Use installed
  // sockets so switching a gun off never makes the others more expensive.
  const slots=hull.mounts+(hull.turrets||0);
- const limit=Math.min(20,50/spec.rate)/slots;
+ // A patrol can last several minutes. Keep entry-level banks near
+ // the stock generator's continuous output, even during repeated passes.
+ // Taper the allowance out by class six. Reactor upgrades still add
+ // headroom for shield recovery without raising the gun cost.
+ const assist=spec.powerUsage==null?0:1-smoothStep(clamp((spec.tier-2)/4,0,1));
+ const continuous=assist?50-assist*Math.max(0,50-1.2*reactorRechargePercent(hull)):50;
+ const limit=Math.min(20,continuous/spec.rate)/slots;
  const margin=limit*.1,excess=cost-(limit-margin);
  return excess>0?limit-margin/(1+excess/margin):cost;
 }

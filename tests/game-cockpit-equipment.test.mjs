@@ -159,7 +159,7 @@ test('individual hardpoint triggers fire a standby gun without changing its bank
  const run=game();run(`p.ship=7;p.mounts=[0,0];p.turretMounts=[];world=[];bolts=[];
  setWeaponBank(false);aimAt=(frame,spec,anchor)=>({hit:V.add(anchor,V.mul(flight.direction[2],500))});
  const energy=flight.energy;keyFlight('Numpad2',{});keyFlight('Numpad2',{});firePrimary();
- const shot=bolts.length===1&&flight.mountFired['1']===simTime&&!('0' in flight.mountFired)&&flight.energy===energy-100*U.guns[0].powerUsage/ShieldMarkets.reactor(ship());
+ const shot=bolts.length===1&&flight.mountFired['1']===simTime&&!('0' in flight.mountFired)&&flight.energy===energy-pilotGunPowerPercent(U.guns[0],ship());
  simTime+=2;keys.add('Backquote');keyFlight('Digit1',{});const second=bolts.length===2;
  keys.clear();transit={};simTime+=2;keyFlight('Numpad1',{});transit=null;
  keyFlight('Digit1',{});`);
