@@ -208,6 +208,10 @@ test('Rook waits for the stroke to finish, and a dismissed shutter cannot interr
   AudioDeck.speak=(line,actor)=>spoken.push([actor,line]);
   doAction('president:shutter');`);
   assert.equal(run('panel.style.visibility'),'hidden');
+  assert.equal(run('panel.inert'),true);
+  run("doAction('president:next');updateRescueDialogue(15)");
+  assert.equal(run("rescueLine('ward')"),'curtain');
+  assert.equal(run('p.mission.wardCue.age'),0);
   assert.equal(run('spoken.length'),0);
   await run(`panel.isConnected=${!dismissed};latch();finished`);
   assert.equal(run('spoken.length'),dismissed?0:1);

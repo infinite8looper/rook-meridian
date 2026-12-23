@@ -106,7 +106,7 @@ function recordBuffaloCheckpoint(){
  storySalvageReceipts(mission);
  mission.step=ClassicStory[10].steps.findIndex(stage=>stage.expedition==='rescueShortcut');
  mission.n=0;mission.buffaloCheckpoint=created;pilot.loc=null;
- delete mission.rescueLine;delete mission.rescuePending;delete mission.striderDeckCue;
+ delete mission.rescueLine;delete mission.rescuePending;delete mission.striderDeckCue;delete mission.wardCue;
  delete mission.expeditionState;delete mission.remaining;
  if(writeCampaignCheckpoint(campaignCheckpoints[0],created,pilot))m.buffaloCheckpoint=created;
 }

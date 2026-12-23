@@ -56,7 +56,7 @@ function openPaintedRoomMotion(camera,art,shade,drawRoom,keepProps=false){
  camera.style.backgroundImage='url("'+Art.url('art/'+art+'.webp')+'")';camera.appendChild(tint);
  portMotion={el,camera,art,t:0,frame:-1,drawRoom,still};drawRoom(portMotion,0);
 }
-function setStoryBackdrop(art,{alt,unshaded}={}){
+function setStoryBackdrop(art,{alt,unshaded,cut=false}={}){
  if(storyBackdrop===art)return;
  const previous=storyBackdrop?backdrop.style.backgroundImage:null;
  setBackdrop('dock');storyBackdrop=art;
@@ -73,7 +73,7 @@ function setStoryBackdrop(art,{alt,unshaded}={}){
  if(art==='juniper-runway')openPaintedRoomMotion(camera,art,shade,drawJuniperRunway,true);
  if(art==='juniper-pump')openTerraceWater(camera,unshaded?'none':shade);
  if(art==='night-ferry-mess')openPaintedRoomMotion(camera,art,shade,drawSlateSteam);
- if(previous&&backdrop.animate&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+ if(previous&&!cut&&backdrop.animate&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
   const still=document.createElement('div');still.className='story-dissolve';still.style.backgroundImage=previous;backdrop.appendChild(still);
   const animation=still.animate([{opacity:1},{opacity:0}],{duration:560,easing:'ease-out'});animation.onfinish=()=>still.remove();
  }
@@ -200,7 +200,12 @@ function assignmentText(){
  if(st?.expedition==='cellRaid'&&p.port===ferryName)return 'Launch from Night Ferry into the plasma cloud. Wait for Orrel’s survey fix, then use Go To.';
  if(st?.lair&&!p.port&&p.mission.system===p.system&&p.mission.expeditionState?.leg===st.expedition)return lairOrders().join(' ');
  if(st?.rescueRoom&&presidentialRoom()===st.rescueRoom)return rescueRoomBrief(st.rescueRoom);
- if(st?.expedition==='rescueEscape'&&p.port==='Prison Station Mitchell')return 'Launch from the infirmary. President Ivers is aboard Kade’s fighter. Follow Greyfin to the return gate.';
+ if(st?.expedition==='rescueEscape'&&p.port==='Prison Station Mitchell'){
+  const cap=ship().repairCapacity;
+  const check=p.hull<maxHull()||projectorIntegrity()<1||p.bats<cap||p.bots<cap;
+  return (check?'Consider Repair & resupply in the hangar before launch. Batteries '+p.bats+'/'+cap+' · Nanobots '+p.bots+'/'+cap+'. ':'')+
+   'Launch from the infirmary. President Ivers is aboard Kade’s fighter. Follow Greyfin to the return gate.';
+ }
  if(st?.expedition==='rescueShortcut'&&p.port==='Buffalo Base')return 'Launch from the repair berth. Wait for Strider to split the flight before taking the inner fold.';
  if(st?.president&&!p.port&&p.mission.system===p.system&&p.mission.expeditionState?.leg===st.expedition)return rescueOrders().join(' ');
  if(st?.expedition==='rescueDeparture'&&p.port===ferryName)return 'Launch from Night Ferry. Follow Kade and Ward to the Badlands passage.';

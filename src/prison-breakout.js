@@ -113,10 +113,48 @@ function updatePrisonEscapeRecall(s){
 function prisonPursuitTarget(e){
  const r=p.mission.expeditionState.prisonEscape;
  if(r.lostAt!=null&&!r.heard.includes('gap'))return expeditionShip('strider')||expeditionShip('selvedge0');
+ // Two of the five interceptors peel off to pin the cruiser and its
+ // screen. Ace keeps the concentrated attack on the pilot.
+ if(r.lostAt==null&&e.prisonContact%2===1&&prefs.difficulty!=='Ace'){
+  const cover=expeditionShip(e.prisonContact===1?'strider':'selvedge0');
+  if(cover)return cover;
+ }
  if(r.blockedAt!=null&&e.prisonHold&&e.passSlot%2===0)return expeditionShip('tender')||expeditionShip('kade');
  return e.prisonPursuit==='strider'?expeditionShip('strider'):null;
 }
+// All three launches use the Frostline side of the return gate. Put
+// each one on its own chord before crossing the last stretch of ice.
+function steerPrisonBoat(e,dt){
+ const slot=rescueGateOffset([(e.rescueBoat-1)*24,0,0]);
+ if(slot[2]-e.pos[2]>165.1){
+  steerPatrol(e,V.add(slot,[0,0,-165]),165,dt);return false;
+ }
+ return steerPatrol(e,slot,165,dt);
+}
+function enterPrisonGate(e,dt){
+ const gate=rescueGate();if(!gate)return false;
+ const offset=V.sub(gate.pos,flight.pos);
+ if(transit?.e!==gate&&(flight.auto!==gate.id||flight.autoMode!=='dock'||V.len(offset)>1400))return false;
+ // Project the pilot's run onto the gate normal. The escorts lead in
+ // staggered seats so they can change sides before reaching the rim.
+ const axis=transit?.axis||gateTravelAxis(gate,offset,flight.direction[2]);
+ const guide={id:'pilot',pos:V.sub(gate.pos,V.mul(axis,V.dot(offset,axis))),vel:V.mul(axis,V.dot(flight.vel,axis)),
+  direction:V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]))};
+ const start=e.pos;
+ followWingSlot(e,dt,e.expeditionRole==='kade'?[-18,0,130]:[18,0,70],guide);
+ clearFoldWing(e,start,dt);
+ return true;
+}
 function movePrisonBreakout(e,s,dt){
+ if(s.phase==='open'&&(e.expeditionRole==='kade'||e.expeditionRole==='ward')&&enterPrisonGate(e,dt))return true;
+ const start=e.pos,moved=steerPrisonBreakout(e,s,dt);
+ // The patrols converge on a common victim from beyond weapons range.
+ // Keep spacing during that approach as well as the close combat pass.
+ // Greyfin's final run and the lifeboat routes have their own clearances.
+ if(moved&&e.pos!==start&&!e.structure&&!e.capital&&e.rescueBoat==null)clearFoldWing(e,start,dt,rescueGate());
+ return moved;
+}
+function steerPrisonBreakout(e,s,dt){
  const r=s.prisonEscape,role=e.expeditionRole,lead=expeditionShip('strider');
  if(e.prisonPursuit){
   if(e.prisonHold&&r.blockedAt==null||e.cloak>=.99){e.vel=[0,0,0];return true}
@@ -126,7 +164,12 @@ function movePrisonBreakout(e,s,dt){
  }
  if(e.prisonWatch||e.prisonBlockship||e.prisonGunboat){
   if(role==='block0'&&r.blockedAt!=null&&dist(e.pos,[65000,-150,33591])>300)steerPatrol(e,[65000,-150,33591],65,dt);
-  else if(e.prisonGunboat&&r.blockedAt!=null&&lead&&dist(e.pos,lead.pos)>1500)steerPatrol(e,lead.pos,265,dt);
+  else if(e.prisonGunboat&&r.blockedAt!=null&&lead&&dist(e.pos,lead.pos)>1500){
+   // Absalom stops at firing range while Greyfin keeps advancing.
+   // Approach on the near flank so the cruiser can pass its bow.
+   const flank=e.pos[0]<lead.pos[0]?-620:620;
+   steerPatrol(e,V.add(lead.pos,[flank,0,0]),265,dt);
+  }
   else e.vel=[0,0,0];
   const victim=e.prisonBlockship&&r.blockedAt!=null?(r.ramAt!=null?lead:expeditionShip('tender'))||flight:rescueVictim(e)||flight;if(dist(victim.pos,e.pos)<1800)updateDefenseBattery(e,victim,dt);
   return true;
@@ -146,7 +189,12 @@ function movePrisonBreakout(e,s,dt){
    if(role==='tender'&&r.finalAt!=null){e.vel=V.mul(e.vel,Math.exp(-dt*.9));e.pos=V.add(e.pos,V.mul(e.vel,dt));return true}
    steerPatrol(e,rescueGateOffset(role==='strider'?[-240,100,-3950]:[340,120,-1250]),role==='strider'?150:185,dt);return true;
   }
-  if(e.escortSlot!=null||e.watchSlot!=null){if(rescueVictim(e))return false;followWingSlot(e,dt,[-45+(e.escortSlot??e.watchSlot)*45,45,-75],lead||expeditionShip('kade'));return true}
+  if(e.escortSlot!=null||e.watchSlot!=null){
+   if(rescueVictim(e))return false;
+   // The watch and cruiser escorts have independent seat numbers.
+   const slot=e.watchSlot!=null?[(e.watchSlot-1.5)*58,-95,-180]:[(e.escortSlot-1)*58,95,-210];
+   followWingSlot(e,dt,slot,lead||expeditionShip('kade'));return true;
+  }
   return null;
  }
  if(r.clock<3){e.vel=[0,0,0];return true}
@@ -283,6 +331,9 @@ function updateLittleMay(s){
 }
 function updatePrisonGateBattle(s){
  const r=s.prisonEscape,lead=expeditionShip('strider'),tender=expeditionShip('tender');
+ // A disrupted cruise can put Rook kilometres behind the evacuation.
+ // Offer the moving tender before asking the pilot to track a pursuer.
+ if(s.phase==='blockade'&&r.heard.includes('guardDownriver')&&(obj()||null)!==downriverApproach(s))selectExpedition(true);
  const elapsed=r.clock-r.blockedAt;
  if(r.finalAt==null){
   if(elapsed>=35||tender&&tender.health<=tender.maxHealth*.6)queueFlightOrders(r,'downriverHelp');

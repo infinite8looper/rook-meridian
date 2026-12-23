@@ -1125,7 +1125,13 @@ function engageFlightManeuver(kind,e,keepCourse){
  flight.gateQueued=false;flight.berthQueued=false;
  if(flight.auto!==e.id||flight.autoMode!==kind){delete flight.builtApproach;delete flight.relayApproach;delete flight.rockPass;delete flight.fleetPass;delete flight.wingOffset}
  delete flight.followContact;
- flight.auto=e.id;flight.trafficHold=null;flight.autoMode=track?'track':kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
+ // Attaching to a flight already on our course should not restart the
+ // drive. The obstacle and braking checks still run before applying thrust.
+ const match=!track&&(kind==='formation'||kind==='goto')&&canFollowContact(e)&&
+  !(p.cruiseDisabled>0)&&V.dot(e.vel,flight.direction[2])>ship().speed*1.55&&
+  V.dot(V.sub(e.pos,flight.pos),flight.direction[2])>0;
+ if(!match){flight.cruise=false;flight.charge=0}
+ flight.auto=e.id;flight.trafficHold=null;flight.autoMode=track?'track':kind;flight.engineKill=false;focusId=e.id;
  if(track&&e.miningDrifter)flight.throttle=0;
  if(kind==='formation'&&e.asterTrade&&e.npcLane&&catchAsterFormation(e))return true;
  if(kind==='dock'){
@@ -1544,7 +1550,7 @@ function searchWreck(e){if(p.reliefHand&&inspectCoupling(e))return;if(e.cargoDep
 // weapons and a disruptor prevents the autopilot from immediately accelerating.
 const miningChargeReserve=.65;
 function holdingCruiseCharge(f){
- return f.auto&&f.miningDetour&&f.charge>0&&f.charge<=miningChargeReserve;
+ return f.auto&&(f.miningDetour||f.rockPass||f.fleetPass)&&f.charge>0&&f.charge<=miningChargeReserve;
 }
 function autopilotDriveSpeed(requested,allowCruise,coast=false){
  const normal=ship().speed*1.55,cruise=565*(1+p.up.drive*.06);

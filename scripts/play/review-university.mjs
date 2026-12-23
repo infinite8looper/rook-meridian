@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop,sortie,tidal,sail,reunion,fence]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil,scales,marta,terrace,amber,shop,sortie,tidal,sail,reunion,fence,ward,breakout]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -381,6 +381,34 @@ try{
   await add(fence,'ice-approach','remember-rescuePrison-approach-200','Prison approach','Follow the beacons and wait for Kade to call the visitors’ entrance.',phase('approach'),null,10);
   await add(fence,'ice-queue','photograph-rescuePrison-landing-243','Second in line','Kade lands first. Leave the request queued and watch the shutter.',phase('landing'),null,10);
   await add(fence,'ice-ward','remember-result','Visitors’ entrance','Open the infirmary from the concourse.',(p,m)=>p.port==='Prison Station Mitchell'&&m?.step===7,null,10);
+ }
+ if(ward){
+  const cue=key=>(p,m)=>p.port==='Prison Station Mitchell'&&m?.step===7&&m.wardCue?.key===key;
+  await add(ward,'ward-rail','photograph-wardLanding','An empty corridor','Listen to the deck report. The voices lead to the bedside automatically.',cue('wardLanding'),null,10);
+  await add(ward,'ward-pairs','remember-wardConsent','The lieutenant','Listen to Ivers question the officer at the bedside.',cue('wardConsent'),null,10);
+  await add(ward,'ward-radio','photograph-wardWatch','The fallen radio','Follow the voices on both sides of the glass.',cue('wardWatch'),null,10);
+  await add(ward,'ward-vey','remember-wardFace','Behind the glass','Watch the reflection and the blue thread.',cue('wardFace'),null,10);
+  await add(ward,'ward-alarm','photograph-alarm','The visitors’ shutter','Close the shutter when Kade calls. Wait for the latch and Rook’s answer.',cue('alarm'),null,10);
+  await add(ward,'ward-latch','remember-curtain','The green light','The shutter stays down on Continue. Listen for the order about the duty book.',cue('curtain'),null,10);
+  await add(ward,'ward-ledger','photograph-dutybook','Six occupied beds','Listen for what to bring back from the ward.',cue('dutybook'),null,10);
+  await add(ward,'ward-launch','remember-launch','The infirmary hangar','Check Repair & resupply in the hangar. The shield batteries are empty.',(p,m)=>p.iversAboard&&m?.step===8&&p.port==='Prison Station Mitchell',null,10);
+ }
+ if(breakout){
+  const phase=key=>(p,m)=>m?.expeditionState?.leg==='rescueEscape'&&m.expeditionState.phase===key;
+  await add(breakout,'bail-launch','remember-before-launch','Ready to launch','The ship has been serviced. Launch and follow the beacons when Ward gives the order.',(p,m)=>p.iversAboard&&p.port&&p.bats>0&&m?.step===8,null,10);
+  await add(breakout,'bail-pursuit','photograph-rescueEscape-run-40','Return through the ice','Stay with Greyfin. Keep shield batteries ready with F.',phase('run'),null,10);
+  await add(breakout,'bail-tender','remember-rescueEscape-blockade-80','Find Downriver','Use N and F2 to close the gap. Switch to R and F2 to track a fighter when you arrive.',phase('blockade'),null,10);
+  await add(breakout,'bail-may','remember-rescueEscape-blockade-120','Little May','Watch Orders. Use B when the boat calls for a tow. Stay within 1,500 m.',phase('blockade'),null,10);
+  await add(breakout,'bail-boats','photograph-rescueEscape-evacuate-130','The gate opening','Keep attackers off the boats until they reach the gate.',phase('evacuate'),null,10);
+  await add(breakout,'bail-bridge','remember-rescueEscape-sacrifice-200','Greyfin’s bridge','Stay clear of the bow and follow Strider’s last run.',phase('sacrifice'),null,10);
+  await add(breakout,'bail-gate','remember-rescueEscape-open-245','The way home','The autopilot is taking you to Meridian. Watch Kade and Ward line up with the aperture.',phase('open'),null,10);
+  await add(breakout,'bail-cross','photograph-rescueEscape-open-262','Return crossing','Look for both escorts emerging on your heading.',phase('open'),null,10);
+  await add(breakout,'bail-home','remember-result','Across the gate','Listen for the first call in Meridian.',(p,m)=>p.system==='New York'&&m?.step===9,null,10);
+  const homePhase=key=>(p,m)=>m?.expeditionState?.leg==='rescueHome'&&m.expeditionState.phase===key;
+  await add(breakout,'bail-mouth','remember-home-rescueHome-challenge-40','At the passage mouth','Hold while the fleet challenges Kade. Fire on approaching fighters when she asks for cover.',homePhase('challenge'),null,10);
+  await add(breakout,'bail-carrier','photograph-home-rescueHome-reveal-65','Night Ferry arrives','Protect Kade. Stay clear of the carrier guns when the ship reveals itself.',homePhase('reveal'),null,10);
+  await add(breakout,'bail-dock','remember-home-rescueHome-berth-92','Last to land','Let the queued approach finish behind Kade. Use N then F3 if you cancel it.',homePhase('berth'),null,10);
+  await add(breakout,'bail-report','photograph-home-result','The open envelope','Choose Meet the president on the concourse.',(p,m)=>p.port==='Battleship Night Ferry'&&m?.step===10,null,10);
  }
  await reviewStarts(resolve(site),starts);
 }finally{

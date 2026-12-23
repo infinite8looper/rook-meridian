@@ -38,6 +38,27 @@ for(const [key,mode] of [['F2','goto'],['F4','formation']]){
  });
 }
 
+for(const key of ['F2','F4']){
+ test(key+' keeps a cruising escort in range around a rock obstructing only the wing seat',()=>{
+  const run=encounter();
+  run(`lead.roll=0;lead.vel=[0,0,565];lead.cruise=true;
+   Object.assign(f,{pos:[-34,0,-100],yaw:0,direction:V.basis(),vel:[0,0,565],speed:565,cruise:true});
+   const rock=add('rock','Stone',[-55,0,900],{r:32,scale:32,model:0,yaw:0,pitch:0,roll:0,spin:0});
+   keyFlight('${key}',{});
+   const kept=f.cruise;
+   let held=false,margin=Infinity,maxGap=0;
+   for(let i=0;i<40*20;i++){
+    fly(.05);
+    held||=!!holdingCruiseCharge(f)&&!f.cruise;
+    margin=Math.min(margin,dist(f.pos,rock.pos)-rock.r);
+    maxGap=Math.max(maxGap,gap());
+   }`);
+  assert.ok(run('kept&&held&&margin>pilotModelRadius()+8'));
+  assert.ok(run('f.auto===lead.id&&f.cruise&&maxGap<3000&&gap()<100'));
+  assert.ok(run('dist(f.vel,lead.vel)<1&&V.dot(f.direction[2],axes()[2])>.999'));
+ });
+}
+
 test('F2 can hold a cruising leader inside 680 m and still releases on a normal stationary Go To',()=>{
  const run=encounter();
  run(`Object.assign(f,{pos:[-35,0,-120],yaw:0,direction:V.basis(),vel:[0,0,565],speed:565});
