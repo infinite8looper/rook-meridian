@@ -181,8 +181,8 @@ for(const [outcome,decision] of [['saved','fare'],['silence','desk']])test('Will
  run("doAction('dock:bar');weigh('open')");
  assert.match(run('ui.innerHTML'),outcome==='saved'?/dented cup/:/hitting the deck/);
  run("weigh('fare');weigh(5);reloadBar()");
- assert.ok(run("!p.weighHouse.sent&&ui.innerHTML.includes('What did the galley count')"));
- run("weigh(7);weigh(6);reloadBar()");
+ assert.ok(run("!p.weighHouse.sent&&!p.weighHouse.counted&&ui.innerHTML.includes('weigh:check')&&!ui.innerHTML.includes('weigh:6')"));
+ run("weigh('check');reloadBar()");
  assert.match(run('ui.innerHTML'),outcome==='saved'?/same channel/:/pilot’s signature/);
  run(`weigh('${decision}');weigh('desk');weigh('fare');weigh('stub');reloadBar()`);
  assert.equal(run('p.weighHouse.sent'),decision);
@@ -226,12 +226,12 @@ for(const outcome of ['saved','silence'])test('the ledger keeps the correct witn
  assert.ok(r("p.weighHouse.ward&&p.weighHouse.cups&&ui.innerHTML.includes('replacement')"));
  r("weigh('sister');weigh('brother')");
  assert.equal(r('p.weighHouse.reply'),outcome==='saved'?'sister':'brother');
- r("weigh('6');weigh('desk');meet();warn('private');warn('count')");
+ r("weigh('check');weigh('desk');meet();warn('private');warn('count')");
  assert.ok(r("!p.weighHouse.disclosure&&!ui.innerHTML.includes('Tell Kade the count')"));
 });
 for(const report of ['count','private'])for(const sign of [true,false])test('gate signature is independent of the tally · '+report+' / '+sign,()=>{
  const r=ledger(sign?'saved':'silence');
- r("visit();weigh('open');weigh('6');weigh('fare');meet();warn('next')");
+ r("visit();weigh('open');weigh('check');weigh('fare');meet();warn('next')");
  assert.ok(r("!p.rellStatement&&!p.weighHouse.disclosure&&ui.innerHTML.includes('Tell Kade the count')"));
  r("warn('"+report+"');warn('count');warn('private');warn('later');reloadBar();doAction('acceptstory')");
  assert.equal(r("p.weighHouse.disclosure"),report);
@@ -260,7 +260,7 @@ test('inspect the exchange stamp at the market and return to the same count',()=
  assert.match(r('notebookNote(cup)'),/VOID/);
  r("back()");
  assert.ok(r("lastPortTab==='bar'&&p.weighHouse.ward&&!p.weighHouse.counted"));
- r("weigh('6');weigh('fare');meet()");
+ r("weigh('check');weigh('fare');meet()");
  assert.match(r("ui.innerHTML"),/met at the fish market/);
  assert.doesNotMatch(r("ui.innerHTML"),/when he lands/);
 });

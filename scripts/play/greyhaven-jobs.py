@@ -186,19 +186,7 @@ def settle(page, args, before):
     action(page, "dock:dispatch")
     data = page.evaluate("[p.mission.def.reward,!!p.mission.def.noonCopies]")
     if data[1]:
-        snap(page, args.folder, "clocks")
-        for key in page.locator("[data-clock]").evaluate_all(
-            "els=>els.map(el=>el.dataset.clock)"
-        ):
-            action(page, "surveyhandoff:wind-" + key)
-            page.wait_for_timeout(600)
-        snap(page, args.folder, "wound")
-        answer = (
-            page.locator("[data-clock]")
-            .filter(has_text="11:59:57")
-            .get_attribute("data-clock")
-        )
-        action(page, "surveyhandoff:" + answer)
+        assert "11:59:57" in page.locator(".noon-paper").inner_text()
         snap(page, args.folder, "personal")
         action(page, "surveyhandoff:" + ("record" if args.file else "deliver"))
     else:

@@ -949,7 +949,7 @@ class DeckRaster {
      q[5]=e[k]===7?1.21:metal?.30+.72*lamp+.93*stripe**4:.52+.43*Math.max(0,ny)+.08*side;
      q[8]=0;
     }
-    if(mode===30){q[5]=1;q[8]=0}
+    if(mode===30||mode===9&&mapped&&e[k]===-4){q[5]=1;q[8]=0}
     if(mode===26){
      // The software path shades the same six fixed pendants at vertices.
      // Daylight enters from the window along the positive X wall.

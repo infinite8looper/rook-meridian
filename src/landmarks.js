@@ -2966,8 +2966,10 @@
     const m=mesh(),plating='#7b8c87',ceramic='#abb3a4',oxide='#874d36',rim='#b78952',shadow='#29373c';
     // Landing approaches from -Z. The concourse stretches above the lock
     // and a freight trolley crosses under the windows on a separate rail.
-    box(m,[0,-4,-2],[58,43,152],plating);
-    tube(m,[0,0,-68],[0,0,-87],22,21,shadow,24);
+    // The 112 m mouth puts the back of the gallery at station z=-75.3.
+    // Both the station block and the solid cap must sit beyond it.
+    box(m,[0,-4,.5],[58,43,147],plating);
+    tube(m,[0,0,-68],[0,0,-74],22,21,shadow,24);
     for(const side of [-1,1]){
       const x=side*52;
       box(m,[x,-17,2],[35,5,116],shadow);
@@ -3308,10 +3310,10 @@
     m.canvasDepth=m.canvasAssembly=m.canvasLitHull=true;m.canvasTileScale=.042;
     return m;
   }
-  function berthGallery(site,verdant=false){
+  function berthGallery(site,verdant=false,slate=false){
     // The longest returning hauler reaches 31.98 m aft of the mouth.
     // Recess the bulkhead and its access neck together, keeping the stop.
-    const back=site?-35.6:-32;
+    const back=site||slate?-35.6:-32;
     const m=mesh(),floor='#485457',shell='#697979',trim='#333f47',edge='#7c8687';
     // The inside lip and the outside skin share an eight-sided pressure frame.
     const section=(w,h,c,z)=>[[-w+c,-h],[w-c,-h],[w,-h+c],[w,h-c],[w-c,h],[-w+c,h],[-w,h-c],[-w,-h+c]].map(([x,y])=>[x,y,z]);
@@ -3348,9 +3350,60 @@
     tube(m,[0,0,back-.5],[0,0,-61],9.2,7.5,trim,8);
     for(let i=0;i<4;i++)tube(m,[0,0,-35-i*6],[0,0,-36.2-i*6],9.5-i*.35,9.5-i*.35,edge,8);
     if(verdant)fitVerdantGallery(m,section);
-    if(site)fitRiftGallery(m,site,{box,tube,shade,grow});
+    if(slate)fitSlateLock(m,back);
+    else if(site)fitRiftGallery(m,site,{box,tube,shade,grow});
     else for(let i=0;i<8;i++)box(m,[-14+i*4,1,-30.8],[.20,14,.3],steel);
     return m;
+  }
+  const slateDogCenters=[[887,104],[1151,200],[1246,434],[1152,670],[887,781],[621,670],[525,434],[623,200]];
+  function fitSlateLock(m,back){
+    // Survey in the 1774 x 887 elevation. Positive X points to the
+    // inbound pilot's left. Relief moves with the lock, including in scans.
+    const start=m.p.length,z=back+1.14,scale=24/1774;
+    const at=(u,v,d)=>[(887-u)*scale,(443.5-v)*scale,z+d];
+    const panel=(u,v,w,h,d,c)=>box(m,at(u,v,d/2),[w*scale,h*scale,d],c,-4);
+    panel(887,443.5,1774,887,.035,'#443b33');
+    const rim=(x,y,d)=>at(887+x,434+y,d);
+    // Step the pressure gasket, brass collar and annular seal outward
+    // without filling the recessed leaves with a cylinder cap.
+    const path=[[463,416,.037],[450,404,.16],[416,382,.18],[400,368,.33],
+      [342,323,.33],[332,310,.14],[308,290,.12],[304,286,.037]];
+    const ring=(i,k)=>{
+      const [rx,ry,d]=path[i],t=k*TAU/96;
+      return rim(rx*Math.cos(t),ry*Math.sin(t),d);
+    };
+    for(let i=1;i<path.length;i++)for(let k=0;k<96;k++)
+      quad(m,ring(i-1,k),ring(i-1,k+1),ring(i,k+1),ring(i,k),i===4?'#bf934a':'#564938',-4);
+    for(const [u,v,w,h] of [[267,251,161,84],[1515,251,200,84],[317,451,56,141],
+      [1515,486,80,126],[297,620,86,128],[1663,383,54,176],[115,707,132,281],
+      [1665,707,144,280],[482,39,112,27],[1283,39,112,27]])
+      panel(u,v,w,h,.23,'#6a5843');
+    // The eight dogs sit above the metal ring. The bright ceramic windows
+    // have their own glow in renderBerth so they stay visible from outside.
+    for(const [u,v] of slateDogCenters){
+      const a=Math.atan2(v-434,u-887),pt=(x,y,d)=>at(u+x*Math.cos(a)-y*Math.sin(a),v+x*Math.sin(a)+y*Math.cos(a),d);
+      const rect=(x,y,d)=>[pt(-x,-y,d),pt(x,-y,d),pt(x,y,d),pt(-x,y,d)];
+      const face=rect(55,30,.53);
+      join(m,rect(59,35,.11),face,'#8a703e',-4);
+      quad(m,...face,'#70e7ed',-4);
+    }
+    const end=m.p.length;
+    // Stand-off pipes, deck runners and work lamps beside the door.
+    for(const side of [-1,1]){
+      const x=side*12.7;
+      for(const dx of [0,.35])tube(m,[x+dx,-7,z+.38],[x+dx,7,z+.38],.13,.13,'#b78352',10,.26);
+      for(let j=-3;j<=3;j++)box(m,[x+.175,j*2,z+.36],[.94,.16,.38],steel,.26);
+      for(const y of [-6.55,6.55]){
+        box(m,[side*5.5,y,z+.42],[3.2,.33,.74],charcoal);
+        box(m,[side*5.5,y,z+.82],[2.75,.18,.09],'#ffd491',1);
+      }
+    }
+    m.surfaceAtlas='art/slate-lock.webp';
+    m.uv=new Float32Array(m.p.length/3*2).fill(-1);
+    for(let i=start;i<end;i+=3){
+      m.uv[2*i/3]=.5-m.p[i]/24;
+      m.uv[2*i/3+1]=.5-m.p[i+1]/12;
+    }
   }
   // The amber seam runs around all eight edges, just forward of the
   // shutter tracks. Deck and ceiling fittings stay outside the rib envelope.
@@ -15927,6 +15980,7 @@
     bellSleeve:()=>cache.bellSleeve??=bellSleeve(),
     quayLens:()=>cache.quayLens??=quayLens(),
     refineryPlate:serial=>cache['refinery plate '+serial]??=buildRefineryPlate(serial,{mesh,box}),refineryShutter:()=>cache.refineryShutter??=buildRefineryShutter({mesh,box}),walkerMiner:(id=0,stacked=false)=>cache['walker-miner-'+id+(stacked?' stacked':'')]??=walkerMiner(id,stacked),minerGunSeats,walkerServiceDeck:()=>cache.walkerServiceDeck??=walkerServiceDeck(),miningLink:length=>cache['mine-link-'+length]??=miningLink(length),ironmereBleedCap:()=>cache.ironmereBleed??=ironmereBleedCap({mesh,tube}),ironmereDrum:slot=>cache['ironmere-drum-'+slot]??=ironmereDrum({mesh,tube},slot),miningCutter:()=>cache.mineCutter??=miningCutter(),gloamingShell:base=>cache['gloaming shell '+base]??=gloamingShell(base),gloamingWorks:base=>cache['gloaming works '+base]??=gloamingWorks(base),siltShale:seed=>cache['siltShale'+seed]??=siltShale(seed),alboradaScrap:seed=>cache['alborada scrap '+seed]??=alboradaScrap(seed),alborada:()=>cache.alborada??=alboradaHull(),mantleFragment:(seed,close=false)=>cache[(close?'mantle outcrop ':'mantle fragment ')+seed]??=mantleFragment(seed,close),cityPowerSupply:seed=>cache['city power '+seed]??=cityPowerSupply(seed),cityGun:()=>cache.cityGun??=cityGunPlatform(),outerBattery:tall=>cache['outer wall turret '+tall]??=outerBattery(tall),outerSphereGenerator:seed=>cache['outer generator '+seed]??=outerSphereGenerator(seed),outerPressureSeat:()=>cache.outerPressureSeat??=outerPressureSeat(),outerPressureLeaf:()=>cache.outerPressureLeaf??=outerPressureLeaf(),outerAirlock:()=>cache.outerAirlock??=outerAirlock(),outerDome:()=>cache.outerDome??=outerDome(),prisonIce:(seed,detail=true)=>cache['prison ice '+seed+' '+detail]??=prisonIce(seed,detail),prisonCradle:()=>cache.prisonCradle??=prisonCradle(),slipCoupling,parkedUndercarriage,veilFlagship:registry=>cache['veil flagship '+registry]??=veilFlagship(registry),veilPump:()=>cache.veilPump??=veilPump(),veilRotor:()=>cache.veilRotor??=veilRotor(),veilFragment:part=>cache['veil '+part]??=veilFragment(part),veilYardModule:part=>cache['veil '+part]??=veilYardModule(part),cedarSpan:()=>cache.cedarSpan??=arch('geology'),cedarPavilions:()=>cache.cedarPavilions??=arch('pavilions'),cedarGenerator:()=>cache.cedarGenerator??=cedarGenerator(),cedarServiceDeck:()=>cache.cedarServiceDeck??=cedarServiceDeck(),cedarHall:()=>cache.cedarHall??=cedarHall(),cedarDistantHall:()=>cache.cedarDistantHall??=cedarHall(true),cedarFoundation:()=>cache.cedarFoundation??=cedarFoundation(),silverOutcrop:()=>cache.silverOutcrop??=silverOutcrop(),silverLiftWorks:()=>cache.silverLiftWorks??=silverLiftWorks(),silverLiftCar:()=>cache.silverLiftCar??=silverLiftCar(),spireLink:i=>cache['spireLink'+i]??=spireLink(i),spireRock:()=>cache.spireRock??=spireRock(),frostlineMine:detailed=>cache["frostlineMine"+detailed]??=frostlineMine(detailed),badlandsRock:()=>cache.badlandsRock??=spireRock(false,true),badlandsRepairQuay:()=>cache.badlandsRepairQuay??=badlandsRepairQuay(),badlandsWashing:i=>cache["washing-"+i]??=badlandsWashing(i),badlandsHoist:()=>cache.badlandsHoist??=badlandsHoist(),amberRock:()=>cache.amberRock??=spireRock(true),amberPrintWorks:()=>cache.amberPrintWorks??=amberPrintWorks(),spireQuays:()=>cache.spireQuays??=spireQuays(),quietLandingHub:()=>cache.quietLandingHub??=quietLandingHub(),slateLandingWorks:()=>cache.slateLandingWorks??=slateLandingWorks(),slateFreightTrolley:()=>cache.slateFreightTrolley??=slateFreightTrolley(),goldenCanyon:detailed=>cache["goldenCanyon"+detailed]??=goldenCanyon(detailed),goldenBluff:()=>cache.goldenBluff??=goldenBluff(),goldenPad:()=>cache.goldenPad??=goldenPad(),goldenSurveyBench:()=>cache.goldenSurveyBench??=goldenSurveyBench(),goldenCutFace:()=>cache.goldenCutFace??=goldenCutFace(),senetPanels:()=>cache.senetPanels??=senetPanels(),lanternOreLift:()=>cache.lanternOreLift??=lanternOreLift(),lanternWorks:()=>cache.lanternWorks??=lanternWorks(),freightProjector:head=>cache['freightProjector'+head]??=freightProjector(head),customsMast:()=>cache.customsMast??=customsMast(),assayBottle:()=>cache.assayBottle??=assayBottle(),disposalCrate:v=>cache['disposalCrate'+v]??=disposalCrate(v),dispatchDrum:()=>cache.dispatchDrum??=dispatchDrum(),brokenDepot:side=>cache['depotFragment'+side]??=brokenDepot(side),courierRack:()=>cache.courierRack??=courierRack(),courierLatch:()=>cache.courierLatch??=courierLatch(),criticalCase:id=>cache['criticalCase'+id]??=sealedCase(id),looseCase:(id,enamel,distant)=>cache['loose-case '+id+enamel+distant]??=sealedCase(id,enamel,distant),recoveryCase:v=>cache['freightCase'+v]??=recoveryCase(v),blastPlate:()=>{if(!cache.blastPlate){const m=mesh();box(m,[0,0,0],[1.7,.08,.76],steel);box(m,[-.2,.07,0],[1,.08,.07],titanium);cache.blastPlate=m}return cache.blastPlate},sphereShell:()=>cache.shell??=sphereShell(),distantShell:()=>cache.shellOrbit??=sphereShell(true),sphereGenerator:()=>cache.generator??=sphereGenerator(),sphereCity:()=>cache.city??=sphereCity(),sphereCrystal:()=>cache.crystal??=sphereCrystal(),cityField:()=>cache.cityField??=cityField(),verdantBasalt:()=>cache.verdantBasalt??=verdantBasalt(),verdantColony:()=>cache.verdantColony??=verdantColony(),hollowProcessingWorks:()=>cache.hollowProcessingWorks??=hollowProcessingWorks(),dishPedestal:()=>cache.dishPedestal??=dishPedestal(),hollowTrackingDish:()=>cache.hollowTrackingDish??=trackingDish(),berthGallery:()=>cache.berthGallery??=berthGallery(),
+    slateDogCenters,slateGallery:()=>cache.slateGallery??=berthGallery(null,false,true),
     verdantGallery:()=>cache.verdantGallery??=berthGallery(null,true),
     verdantLeaf:marked=>cache['verdantLeaf/'+marked]??=verdantLeaf(marked),
     riftGallery:site=>cache['riftGallery/'+site]??=berthGallery(site),

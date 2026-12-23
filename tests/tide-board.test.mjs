@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
-for(const card of ['boat','kade'])test('Azure school ferry · compare both ramps, save the card for '+card+' and receive one reply',()=>{
+for(const card of ['boat','kade'])test('Azure school ferry · Neri checks both ramps, save the card for '+card+' and receive one reply',()=>{
  const {run}=game();
  run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:7,rank:13,system:'Kyushu',port:'Kyushu',
    credits:70000,azureSurvey:1,storyWork:{chapter:7,target:150000}});
@@ -25,7 +25,7 @@ for(const card of ['boat','kade'])test('Azure school ferry · compare both ramps
  assert.equal(run('job.title'),'The shallow crossing');
  assert.ok(run("!job.steps[0].radio&&job.steps[1].text.includes('out of sync')&&job.steps.slice(1,4).every(st=>st.radio==='Lane control — '+surveyRadio[st.phase])"));
  assert.ok(run("exits.size===3&&!contractRestriction(job)&&other===jobs().slice(1).map(j=>j.title).join()&&!note().includes('school ferry')"));
- run(`doAction('job:0');finishApproach();sample('standard');sample('east');resume();sample('west');
+ run(`doAction('job:0');finishApproach();finishApproach();sample('standard');sample('east');resume();sample('west');
  const bad=p.mission.fieldSurvey.faulty;
  const release=key=>{const e=world.find(x=>x.surveySite===key);flight.pos=e.pos.slice();focusId=e.id;interact(e)};
  release(bad==='west'?'east':'west');`);
@@ -36,17 +36,12 @@ for(const card of ['boat','kade'])test('Azure school ferry · compare both ramps
  assert.match(run('assignmentText()'),/^Docking at Azure Coast/);
  assert.doesNotMatch(run('assignmentText()'),/F3/);
  run("dockAt(obj());stationPage('dispatch')");
- assert.match(run('assignmentText()'),/east one row later/);
  run(`
  const rows=job.tideBoard,ok=rows.findIndex((r,n)=>r.west>=24&&rows[n+1]?.east>=24);
- choose('sail5');choose('sail0');choose('boat');choose('deliver');`);
- assert.match(run('surveyDeskBody()'),/shallow at departure/);
- assert.match(run('assignmentText()'),/^West ramp .*2.4 m/);
- run("choose('sail'+(ok+1));resume();stationPage('dispatch')");
- assert.match(run('surveyDeskBody()'),/ground on arrival/);
- assert.match(run('assignmentText()'),/^East ramp .*2.4 m/);
- assert.ok(run('surveyDeskReady()&&p.credits===before&&!p.tideBook'));
- run("choose('sail'+ok);choose('sail0');resume();stationPage('dispatch')");
+ p.mission.fieldSurvey.missed=0;choose('sail0');resume();stationPage('dispatch');`);
+ assert.ok(run('schoolFerrySailing(p.mission)===ok&&surveyDeskReady()&&p.credits===before&&!p.tideBook'));
+ assert.doesNotMatch(run('surveyDeskBody()'),/surveyhandoff:sail/);
+ assert.match(run('surveyDeskBody()'),/Both ramps clear/);
  assert.match(run('surveyDeskBody()'),/little pencil boat/);
  assert.match(run('assignmentText()'),/sailing verified. Choose who keeps/);
  run("stationPage('concourse')");

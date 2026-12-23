@@ -192,6 +192,7 @@ globalThis.SIRIUS_ART={
   "art/cedar-intervention.webp": "assets/art/cedar-intervention.webp",
   "art/arch-pressure-door.webp": "assets/art/arch-pressure-door.webp",
   "art/cedar-frost.webp": "assets/art/cedar-frost.webp",
+  "art/slate-lock.webp": "assets/art/slate-lock.webp",
   "art/slate-night-pass.webp": "assets/art/slate-night-pass.webp",
   "art/slate-night-watch.webp": "assets/art/slate-night-watch.webp",
   "art/slate-noodle-counter.webp": "assets/art/slate-noodle-counter.webp",

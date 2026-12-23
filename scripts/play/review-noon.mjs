@@ -21,7 +21,7 @@ try{
  await add(noon,'board','board','A job for Els Venn','Read Els’s offer or compare work at the terminal. Check your net worth against the next call.',p=>p.port&&!p.mission&&!p.noonCopy,'dock:dispatch');
  await add(noon,'listening','scan-north','North listening post','In Orders choose Go to, then Scan inside 420 m. Watch the mint arc fill. Keep the ship in range for five seconds.',(p,m)=>!p.port&&m.def.noonCopies&&m.step===0);
  await add(noon,'buoy','read-rim','An empty patch of sky','Follow Orders to the carrier intersection. Once the missing buoy appears, close in and scan its delay register.',(p,m)=>m.step===1&&m.def.noonCopies);
- await add(noon,'noon','return','Three seconds to noon','Wind back the three clocks. Read the copy sent at 11:59:57, then decide what to tell the harbour office.',(p,m)=>p.port&&m.step===2&&m.def.noonCopies,'dock:dispatch');
+ await add(noon,'noon','return','Three seconds to noon','Read the message Els found, then decide what to tell the harbour office.',(p,m)=>p.port&&m.step===2&&m.def.noonCopies,'dock:dispatch');
  await add(clocks,'tractor','recorder','A faulty clock','Select Tractor recorder in Orders. Watch the violet lock and the beam as the recorder comes aboard. The pull lasts one second.',(p,m)=>!p.port&&m.def.steps[m.step].phase==='recover');
  await add(salvage,'watch','bar','The west smog','Mark West smog watch in the bar. Set the launch target on the chart and follow Orders to the watch log.',p=>p.port&&!p.mission&&p.lanternInquiry.delivered,'dock:bar');
  await add(salvage,'wreck','cradle','Walking Wages','Look for the light on the derelict. Shoot its cargo clamps with J, then press B to collect the guns.',p=>!p.port&&!p.mission&&p.rank===8);

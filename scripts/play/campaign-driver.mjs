@@ -2015,8 +2015,7 @@ async function main() {
         await checkpoint('ferry-filed');await shot('ferry-filed',s);
         stopReason='School ferry · '+opt['tide-board']+' · '+s.p.credits+' cr';break;
       }
-      const key=s.buttons.some(b=>b.action==='surveyhandoff:boat')?'sailing-card':
-        s.buttons.some(b=>b.action==='surveyhandoff:sail0')?'tide-strip':null;
+      const key=s.buttons.some(b=>b.action==='surveyhandoff:boat')?'sailing-card':null;
       if(key&&!checkpointed.has(key)){checkpointed.add(key);await checkpoint(key);await shot(key,s)}
     }
     if(opt['azure-crossing']&&s.p){

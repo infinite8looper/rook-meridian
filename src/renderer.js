@@ -2402,7 +2402,7 @@ class SpaceRenderer{
     float cool=1.-smoothstep(.0,.019,abs(ray.z-.821-.012*loc.x));
     result=paint+metal*(.36+.64*grain)*(vec3(.175,.106,.052)*warm+vec3(.05,.073,.106)*cool);
    }
-   else if(mode==30){
+   else if(mode==30||(mode==9&&em== -4.&&surfaceUV.x>=0.)){
     // Surveyed exterior scenery carries the overcast illumination measured in the painting.
     result=atlasReady>0.&&surfaceUV.x>=0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
    }
@@ -3366,19 +3366,30 @@ class SpaceRenderer{
     gl_Position=project(pose.xyz+basis*aP*pose.w);}`,`precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}`);
   this.fx=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;uniform float px;void main(){gl_Position=projectRelative(aP);gl_PointSize=clamp(aE*px/max(gl_Position.w,.5),1.0,110.0);col=aC;}`,`precision mediump float; varying vec3 col;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float b=exp(-r*r*4.6);gl_FragColor=vec4(col*(.75+1.6*b),b);}`);
   this.ray=program(commonGL+`attribute vec3 aP,aC;attribute float aE;
-   varying vec3 col;varying float edge,along,filament;
+   varying vec3 col;varying float edge,along,filament,bolt;
    void main(){
-    gl_Position=projectRelative(aP);col=aC;filament=step(1.5,aE);edge=aE;along=0.;
+    gl_Position=projectRelative(aP);col=aC;filament=step(1.5,aE);edge=aE;along=0.;bolt=step(1.5,-aE);
     // Trail corners use -2 through -5. Interpolate age along a single
     // bolt, never along the individual spans of a continuous beam.
     if(aE< -1.5){edge=aE== -2.||aE== -4.?-1.:1.;along=aE< -3.5?1.:-1.;}
     // Ordinary beam edges use -1/+1. Fitted tractor diamonds use corners 2–5.
     if(filament>.5){edge=aE==3.?1.:aE==5.?-1.:0.;along=aE==2.?-1.:aE==4.?1.:0.;}
-   }`,`precision mediump float;varying vec3 col;varying float edge,along,filament;
+   }`,`precision mediump float;varying vec3 col;varying float edge,along,filament,bolt;
    void main(){
     if(filament>.5){
      float light=exp(-69.*edge*edge)*(1.-smoothstep(.73,.96,abs(along)));
      gl_FragColor=vec4(col,light);return;
+    }
+    if(bolt>.5){
+     float t=.5+.5*along;
+     float x=abs(edge)/(.47+.53*t);
+     float wake=smoothstep(0.,.80,t)*(1.-smoothstep(.92,1.,t));
+     float core=exp(-42.*x*x);
+     float skirt=exp(-4.*x*x);
+     float thread=exp(-480.*pow(abs(x-.58+.18*t),2.))*(1.-t);
+     vec3 fringe=mix(col,col.brg,.26);
+     gl_FragColor=vec4(mix(fringe,mix(col,vec3(1.),.82*t),core),
+       wake*(.34*skirt+.82*core+.38*thread));return;
     }
     float a=pow(max(0.,1.-abs(edge)),1.4)*smoothstep(-1.,-.35,along)*(1.-smoothstep(.82,1.,along));
     gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);
@@ -4368,15 +4379,30 @@ class SpaceRenderer{
   }
   c.restore();
  }
+ drawCanvasPulse(b,a,z){
+  const c=this.ctx,{width:w,height:h}=this.canvas;
+  const x=a.x*w,y=a.y*h,u=z.x*w,v=z.y*h,span=Math.hypot(u-x,v-y);
+  if(span<.5)return; // end-on, the tip alone carries the round
+  const nx=(y-v)/span,ny=(u-x)/span;
+  const radius=d=>clamp(b.width*h/(2*this.lens[1]*d),3.6,Math.max(5,h*.013));
+  const tail=radius(a.z)*.47,head=radius(z.z);
+  c.save();c.globalCompositeOperation='screen';
+  const ramp=c.createLinearGradient(x,y,u,v);
+  ramp.addColorStop(0,'transparent');ramp.addColorStop(.8,b.color);
+  ramp.addColorStop(.94,'#fff');ramp.addColorStop(1,'transparent');
+  c.fillStyle=ramp;
+  for(const [scale,alpha] of [[.84,.12],[.48,.25],[.18,.95]]){
+   const s=scale*tail,t=scale*head;
+   c.globalAlpha=alpha;c.beginPath();c.moveTo(x-nx*s,y-ny*s);c.lineTo(x+nx*s,y+ny*s);
+   c.lineTo(u+nx*t,v+ny*t);c.lineTo(u-nx*t,v-ny*t);c.closePath();c.fill();
+  }
+  c.restore();
+ }
  drawBeams(){const gl=this.gl;if(!this.rays?.length)return;const rays=this.rays.map(b=>b.filament?b:this.clipBeam(b)).filter(Boolean);if(!rays.length)return;
   if(!gl){const c=this.ctx;for(const b of rays){const a=this.project(b.from),z=this.project(b.to);
    if(b.tractor){this.drawCanvasTractor(b,a,z);continue}
+   if(b.pulse){this.drawCanvasPulse(b,a,z);continue}
    c.save();c.globalCompositeOperation='screen';c.strokeStyle=b.color;
-   if(b.pulse){
-    const ramp=c.createLinearGradient(a.x*this.canvas.width,a.y*this.canvas.height,z.x*this.canvas.width,z.y*this.canvas.height);
-    ramp.addColorStop(0,'transparent');ramp.addColorStop(.33,b.color);ramp.addColorStop(.91,b.color);ramp.addColorStop(1,'transparent');
-    c.strokeStyle=ramp;
-   }
    c.shadowColor=b.color;c.shadowBlur=8;c.lineWidth=Math.max(2,b.width*5);c.beginPath();c.moveTo(a.x*this.canvas.width,a.y*this.canvas.height);c.lineTo(z.x*this.canvas.width,z.y*this.canvas.height);c.stroke();c.restore()}return}
   const data=[];for(const b of rays){
    if(b.filament){
@@ -4388,7 +4414,8 @@ class SpaceRenderer{
    for(let i=0;i<2;i++){
     const height=Math.max(.1,this.project(ends[i]).z)*this.lens[1]*2;
     // A passing pulse near the eye must not grow into a solid slab.
-    const width=Math.max(b.pulse?Math.min(b.width,height*.026):b.width,height*2/this.canvas.height);
+    const px=height/this.canvas.height;
+    const width=b.pulse?clamp(b.width,3.6*px,Math.max(5*px,height*.013)):Math.max(b.width,2*px);
     for(const sign of [-1,1])vertices.push([...V.add(ends[i],V.mul(side,width*sign)),...colors,b.pulse?-2-vertices.length:sign]);
    }
    for(const i of [0,1,2,2,1,3])data.push(...vertices[i]);

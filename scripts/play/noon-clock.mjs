@@ -23,24 +23,18 @@ export default async function noonClock(play){
  await play.loadSave(process.env.AMBER_PILOT);
  const funds=await read('p.credits');
  await act('dock:dispatch');
+ assert.ok(await read("document.querySelector('.noon-paper').textContent.includes('forty cups')"));
+ await play.shot('paper');await store('paper');
+ await read("document.querySelector('.noon-desk details').open=true");
+ await play.wait(820);
  await play.shot('clocks');
  const slips=await read(`Array.from(document.querySelectorAll('.noon-slip')).map(s=>({key:s.dataset.clock,
    overflow:s.scrollWidth-s.clientWidth,stamp:s.querySelector('.noon-head span').textContent}))`);
  play.note(JSON.stringify(slips));assert.equal(slips.length,3);
  assert.ok(slips.every(s=>s.overflow<=1));
- let right,wrong;
- for(const slip of slips){
-  await act('surveyhandoff:wind-'+slip.key);
-  await play.wait(390);
-  const time=await read(`document.querySelector('[data-clock="${slip.key}"] .noon-time').textContent`);
-  if(time.includes('11:59:57'))right=slip.key;
-  else{assert.ok(time.includes('12:00:00'));wrong=slip.key}
- }
- await play.shot('wound');await store('wound');
- await act('surveyhandoff:'+wrong);
- assert.ok(await read("document.querySelector('.noon-desk').textContent.includes('printed signature')"));
- await play.shot('printed');
- await act('surveyhandoff:'+right);await play.shot('paper');await store('paper');
+ const times=await read("Array.from(document.querySelectorAll('.noon-time'),s=>s.textContent)");
+ assert.equal(times.filter(t=>t.includes('11:59:57')).length,1);
+ assert.equal(times.filter(t=>t.includes('12:00:00')).length,2);
  await act('surveyhandoff:'+(file?'record':'deliver'));
  assert.equal(await read('p.credits'),funds+4800);
  assert.equal(await read("!!availablePortReports().find(r=>r.id==='last-watch')"),file);

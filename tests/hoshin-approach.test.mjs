@@ -60,3 +60,19 @@ test('a local course retains control of the opposite bore at the same entrance',
  run('flight.pos=getE(last).pos.slice();exitYardApproach(entry,getE(last))');
  assert.ok(run("flight.localCourse.nextLane===entry.id&&yardApproachLane().id===last&&yardLaneExit(yardApproachLane()).gridIndex===0"));
 });
+
+test('Slate Landing clears the fitted nose and stern all the way to the stop',()=>{
+ const run=approach();
+ run(`const slate=laneRoutePort('Shinagawa Station'),frame=berthFrame(slate);
+ const lock=frame.mesh();
+ function contact(inbound){
+  const direction=inbound?[V.mul(frame.basis[0],-1),frame.basis[1],V.mul(frame.axis,-1)]:frame.basis;
+  const craft={...flight,pos:frame.inside,direction,yaw:Math.atan2(direction[2][0],direction[2][2]),pitch:0,roll:0};
+  const sweep=fittedPilotSweep(frame.mouth,frame.inside,craft);
+  return berthBodyContact(slate,sweep.mesh)||sweep.mesh(lock,frame.mouth,frame.basis,1);
+ }`);
+ assert.ok(run("frame.key==='slate-gallery'&&lock.surfaceAtlas==='art/slate-lock.webp'&&lock.uv.length*3===lock.p.length*2"));
+ assert.ok(run('lock.uv.every(Number.isFinite)&&lock.uv.some(u=>u>.98)&&Landmarks.slateDogCenters.length===8'));
+ assert.equal(run('contact(true)'),null);
+ assert.equal(run('contact(false)'),null);
+});

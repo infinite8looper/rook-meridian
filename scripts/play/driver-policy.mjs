@@ -1223,7 +1223,7 @@ async function checkClocks(ctx,s){
     if(every(st,'takeRecorder',1400))await input.tap(f.focus===f.objective?'KeyE':'KeyN','secure timing recorder');
     return true;
   }
-  if(!/outside tolerance/.test(s.m.text))return false;
+  if(!/outside tolerance|marked repeater/.test(s.m.text))return false;
   const readings=s.dom.objective.match(/Standard ([\d.]+) Hz.*West ([\d.]+) Hz.*East ([\d.]+) Hz/i);
   if(!readings)return true;
   const [,standard,west,east]=readings.map(Number);
@@ -1257,12 +1257,7 @@ async function tugDesk(ctx,s){
     else if(tab!=='dispatch')action='dock:dispatch';
     else if(has('surveyhandoff:ask'))action='surveyhandoff:ask';
     else if(has('surveyhandoff:deliver'))action='surveyhandoff:deliver';
-    else{
-      const seal=s.dom.text.match(/Recovered ([WE]) recorder/)?.[1];
-      const tug=['Sedge','Marigold'].find(name=>s.dom.text.includes(name+'14:08:11 · '+seal)||s.dom.text.includes(name+' 14:08:11 · '+seal));
-      if(!tug)throw Error('No matching tow slip in '+s.dom.text);
-      action='surveyhandoff:'+tug;
-    }
+    else throw Error('No corrected arrival at the tug office');
   }else if(s.p.cargo)return weatherDesk(ctx,s);
   else if(tab!=='dispatch')action='dock:dispatch';
   else action=s.buttons.find(b=>b.offer?.includes('One berth, two tugs'))?.action;
@@ -1951,24 +1946,14 @@ export async function dockedPolicy(ctx, s) {
       }
       return press(offer.action);
     }
-    const card='surveyhandoff:'+opt['tide-board'];
-    if(s.buttons.some(b=>b.action===card))return press(card);
-    const rows=[...s.dom.text.matchAll(/\d\d:\d\d\s+([\d.]+) m\s+([\d.]+) m/g)];
-    const i=rows.findIndex((row,n)=>Number(row[1])>=2.4&&Number(rows[n+1]?.[2])>=2.4);
-    if(i<0)throw Error('No school ferry crossing clears both ramps on the printed strip');
-    return press('surveyhandoff:sail'+i);
+    return press('surveyhandoff:'+opt['tide-board']);
   }
   if(opt['noon-copy']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'noon');
     if(s.m&&s.m.kind!=='dock')return press('launch');
     if(s.dom.tab!=='dispatch')return press('dock:dispatch');
     if(!s.m)return press(s.buttons.find(b=>b.offer?.includes('Three seconds to noon'))?.action);
-    if(s.buttons.some(b=>b.action==='surveyhandoff:deliver'))return press('surveyhandoff:deliver');
-    // Solve from the three printed arrivals and the displayed delay register.
-    for(const [,post,seconds,delay] of s.dom.text.matchAll(/(North|Rim|Deep) listening post\s*12:00:(\d+) · (\d+) s delay/gi)){
-      if(Number(delay)-Number(seconds)===3)return press('surveyhandoff:'+post.toLowerCase());
-    }
-    throw Error('No manual copy in the printed delay register');
+    return press('surveyhandoff:deliver');
   }
   if(opt['greyhaven-home']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'tobin');
