@@ -11,7 +11,9 @@ test('story benchmark equipment fits its hull and is available by the required p
    const fit=expectedCombatFit({mission:true});
    return fit&&fit.weapon.tier<=fit.hull.weaponClass&&!fit.weapon.turret&&!fit.weapon.npcOnly&&
     marketRequirements('ship',fit.hull).rank<=careerRanks[chapter]&&
-    marketRequirements('gun',fit.weapon).rank<=careerRanks[chapter]&&fit;
+    marketRequirements('gun',fit.weapon).rank<=careerRanks[chapter]&&
+    fit.standard.tier<=fit.hull.weaponClass&&!fit.standard.turret&&!fit.standard.npcOnly&&
+    marketRequirements('gun',fit.standard).rank<=careerRanks[chapter]&&fit;
   });
  `);
  assert.ok(run("fits.length===storyFitSteps.length&&fits.every((fit,i)=>fit&&(!i||fit.tier>=fits[i-1].tier))"));
@@ -62,4 +64,55 @@ test('an unusually strong mixed fighter bank cannot spend both starter bars in o
  assert.ok(run('time>=7.99&&time<12'));
  assert.ok(run("prefs.difficulty='Ace';npcSalvoDamage(foe,bank[0],3)>normal"));
  assert.equal(run('npcSalvoDamage({...foe,frontierSlot:0},bank[0],3)'),120);
+});
+
+test('only generated fighters get a regional defense refit and a single opening response',()=>{
+ const {run}=game();
+ run(`
+  p=newPilot('free');world=[];entityId=9000;p.system='Sigma-13';
+  localProfile=Regions.profile(p.system);Math.random=seeded('defense');
+  const point=[0,0,430],raider=makeEnemy(point);
+  const custom=makeEnemy(point,false,0,{model:raider.model});
+  p.mission={source:'story',index:11};
+  const scripted=makeEnemy(point,true);
+  p.mission={source:'job',def:{targetFaction:'Test raiders'}};
+  const job=makeEnemy(point,true);
+  p.mission=null;prefs.difficulty='Cadet';
+  const cadet=makeEnemy(point);prefs.difficulty='Pilot';
+ `);
+ assert.ok(run('raider.health>custom.health&&raider.shield>custom.shield'));
+ assert.ok(run('raider.openingWatch>simTime&&job.openingWatch>simTime'));
+ assert.ok(run('!custom.openingWatch&&!scripted.openingWatch&&!cadet.openingWatch'));
+ assert.ok(run('raider.fire===2.5&&job.fire===2.5'));
+ run("hurt(raider,1,1,'laser',false)");
+ assert.equal(run('raider.fire'),2.5);
+ run("hurt(raider,1,1,'laser')");
+ assert.ok(run('raider.fire>0&&raider.fire<1'));
+ run("raider.fire=2;hurt(raider,1,1,'laser')");
+ assert.equal(run('raider.fire'),2);
+});
+
+test('a late raider can return fire against the Choir refit without exhausting the player bank',()=>{
+ const {run}=game();
+ run(`
+  Math.random=seeded('proving grounds 0');world=[];entityId=9000;
+  p.system='Sigma-13';localProfile=Regions.profile(p.system);p.chapter=13;
+  const fit=expectedCombatFit({});
+  p.ship=U.ships.indexOf(fit.hull);p.gun=U.guns.indexOf(fit.weapon);
+  p.mounts=Array(fit.hull.mounts).fill(p.gun);
+  p.gunOwned=[p.gun];p.gunStock={[p.gun]:p.mounts.length};
+  p.hull=maxHull();p.shield=maxShield();
+  flight.pos=[0,0,0];flight.direction=V.basis();renderer.cam=null;
+  const e=makeEnemy([0,0,430]);focusId=e.id;p.rep[e.faction]=-100;e.aggressed=true;
+  keyFlight('F2',{});keys.add('KeyJ');
+  let cuts=0,low=p.shield;
+  for(let i=0;i<30*10&&!e.dead&&mode==='flight';i++){
+   updateFlight(1/30);
+   if(flight.gunLimitedAt===simTime)cuts++;
+   low=Math.min(low,p.shield);
+  }
+ `);
+ assert.ok(run("e.dead&&simTime>1&&mode==='flight'"));
+ assert.ok(run('low<maxShield()&&low>0&&p.hull===maxHull()'));
+ assert.equal(run('cuts'),0);
 });

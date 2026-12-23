@@ -543,5 +543,7 @@ function flyCombatPass(e,destination,dt,slot){
   e.pitch+=clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2]))-e.pitch,-turn,turn);
   const speed=(e.pass?1.48:gap>420?1.18:.9)*model.speed*(e.slow?.25:1);
   e.roll+=(clamp(normAngle(Math.atan2(delta[0],delta[2])-e.yaw),-.65,.65)-e.roll)*Math.min(1,dt*3);
+  const previous=e.vel;
   e.vel=V.mul(V.basis(e.yaw,e.pitch)[2],speed);e.pos=V.add(e.pos,V.mul(e.vel,dt));
+  if(e.id===focusId&&!p.mission&&e.kind==='enemy'&&!e.mission)observeFighterTurn(e,previous,dt);
 }
