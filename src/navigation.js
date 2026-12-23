@@ -768,6 +768,36 @@ function updateTargetPanel(){
  panel.setAttribute('data-disposition',contactDisposition(e).toLowerCase());
 }
 
+// A straight lead trails the wing on a sustained close turn. Measure the
+// change between observed velocities, without reading the NPC's destination.
+// The sample expires with the velocity it describes, including on reload.
+let observedTurn;
+function observeFighterTurn(e,previous,dt){
+ observedTurn=null;
+ if(!previous||!(dt>0)||V.len(previous)<1||V.len(e.vel)<1)return;
+ const a=V.unit(previous),b=V.unit(e.vel),axis=V.cross(a,b);
+ const rate=Math.atan2(V.len(axis),V.dot(a,b))/dt;
+ if(rate<.08||rate>5)return;
+ observedTurn={velocity:e.vel,rate,normal:V.cross(V.unit(axis),e.vel)};
+}
+function fighterLead(e,speed,origin){
+ const direct=intercept(e,speed,origin),turn=observedTurn;
+ if(!direct||!turn||e.vel!==turn.velocity||e.id!==focusId||p.mission)return direct;
+ let t=dist(direct,origin)/speed;
+ if(t>.65)return direct;
+ // Integrate the observed turn over the round's flight, then recheck
+ // travel time from this barrel. Longer shots keep a straight lead.
+ const weight=clamp((.65-t)/.22,0,1);
+ let point;
+ for(let i=0;i<3;i++){
+  const angle=t*turn.rate;
+  const forward=t+weight*(Math.sin(angle)/turn.rate-t);
+  const across=weight*(1-Math.cos(angle))/turn.rate;
+  point=V.add(e.pos,V.add(V.mul(e.vel,forward),V.mul(turn.normal,across)));
+  t=dist(point,origin)/speed;
+ }
+ return point;
+}
 function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instant=!!gun().beam){
  // Use the observed drift, including barren fragments. A lock must
  // never reveal the yield of an untested rock.
@@ -800,7 +830,7 @@ function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instan
  const survey=customsDriveTarget(e);
  if(!survey&&!isHostile(e))return null;
  if(e.ringBattery)return e.ringBattery.origin;
- const pos=instant?e.pos:intercept(e,speed,origin);
+ const pos=instant?e.pos:fighterLead(e,speed,origin);
  if(!pos||!survey)return pos;
  return V.sub(pos,V.mul(V.basis(e.yaw,e.pitch)[2],e.scale*1.5));
 }

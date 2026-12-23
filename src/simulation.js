@@ -380,7 +380,10 @@ function makeEnemy(pos,mission=false,i=0,spec=null){
   e.health=Math.round((structure?100:175)*difficulty*(1+.11*(tier-1)));
   e.shield=Math.round((11+chapter*2)*difficulty*(1+.14*(tier-1)));
   const choices=localCombatGuns(e,hull);e.gunIndex=choices[(hash(e.name)+i)%choices.length];
- }else fitRegionalFighter(e,hull,difficulty,i);
+ }else{
+  fitRegionalFighter(e,hull,difficulty,i);
+  if((!mission||contract)&&spec?.model==null)equipRegionalRaider(e,difficulty);
+ }
  if(/nomad/i.test(e.name)){const alienGuns=U.guns.map((g,index)=>g.kind==='nomad'&&!g.npcOnly?index:-1).filter(index=>index>=0);e.gunIndex=alienGuns[i%alienGuns.length]}
  e.shieldType??=['graviton','molecular','positron'][hash(e.faction||e.name)%3];if(!mission&&hash(e.name+e.id)%3===0)e.laneTarget=world.find(q=>q.kind==='lane'&&dist(q.pos,e.pos)<650)?.id;e.maxHealth=e.health;e.yaw=flight.yaw+Math.PI;return e}
 function invitedPort(){if(p.willardCourse&&p.chapter===2&&!p.mission&&p.system===kadeMeeting().system)return laneRoutePort(kadeMeeting().targetName);return p.evacCourse&&p.system==='Omicron Minor'?laneRoutePort('Toledo'):p.lairCourse&&p.system===lairCarrierSystem()?laneRoutePort(ferryName):p.rescueCourse&&p.system===rescueOriginSystem()?laneRoutePort(ferryName):(p.ondaCourse||p.kesselCourse||p.rescueCourse||p.lairCourse)&&p.system==='Chugoku'?yardPort():p.yardCourse&&p.system==='New Tokyo'?laneRoutePort('Shinagawa Station'):p.krellCourse&&p.system==='Leeds'?laneRoutePort('Leeds'): p.wagerCourse&&p.system==='Dublin'?laneRoutePort('Battleship Wager'):p.quillCourse&&p.system==='Cambridge'?laneRoutePort('Cambridge'):(p.ashbyCourse||p.departureCourse)&&laneRoutePort('Manhattan')}
@@ -1388,7 +1391,12 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  }if(playerCredit&&e.cedarFleet&&e.expeditionRole.startsWith('rearGun')){const run=expeditionState().cedarFlight;run.gunHits=(run.gunHits||0)+1}if(playerCredit&&e.icePilot)challengeIceWing(e);if(playerCredit&&e.raidPilot&&e.outlawFoe&&!p.mission.outlaw.engaged)armLanternRaid(outlawState());if((e.returnCruiser||e.defenseRole==='guard')&&p.mission?.sunwardFlight?.squadron&&(p.mission.defense?.rosterCleared||step()?.kind==='standDown')){effect3D('shield',e.pos,e.r);return}if(e.awaitingRelief&&e.gunboat){effect3D('shield',e.pos,e.r);return}if(e.huntFreight&&reachPatrol()&&(brasswaterPatrol()||p.mission.hunt?.phase==='signal')){effect3D('shield',e.pos,12);return}if(!playerCredit&&e.watchRole==='survey'&&p.mission?.customs?.phase==='statement'&&p.mission.customs.time<1.5)return;if(e.borderSlot!==undefined)borderShot(e,playerCredit);if(playerCredit&&e.warrantRole)breakWarrantClearance(e);if(playerCredit&&['lead','wing'].includes(e.strikeRole))alertStrikeScreen();if(e.bellFoe&&playerCredit&&p.mission?.bellFlight?.standoff)delete p.mission.bellFlight.standoff;
  const mineFloor=mineHullFloor(e);if(mineFloor&&mineFloor===e.maxHealth){if(e.cloak!==1)effect3D('shield',e.pos,e.r);return}if(e.bellFoe&&playerCredit&&p.mission?.bellFlight?.phase==='challenge'){setBellPhase('battle');bellCall('mayday','help')}if(e.depot){if(playerCredit)warnDepotGunner();effect3D('shield',e.pos,30);return}
  if(exposedBlast&&!exposedBlast()&&!(damage>0))return;
- prepareNpc(e);if(playerCredit&&!e.structure&&!e.capital)e.returnFireUntil=simTime+6;if(playerCredit&&e.returnPilot&&p.mission?.sunwardFlight?.phase==='hails'){p.mission.firstShot=true;flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};setReturnPhase('combat');returnCall('weapons')}if(playerCredit&&!(patrolCrossfire&&patrolWingmate(e))&&!isHostile(e)&&!e.foundryWard&&!striderAlly(e)&&!(e.caseWing&&surveyedCustody())&&!(e.watchRole==='survey'&&p.mission?.customs?.phase==='disable')){recordAggression(e);e.retaliating=true;} shieldDamage=(shieldDamage??damage)*shieldFactor(e.shieldType,kind);const shield=e.shield||0,hull=e.health;if(kind==='zone')e.health-=damage;else{e.shield=Math.max(0,shield-(shieldDamage||damage));if(e.shield<=0)e.health-=damage*(shield?Math.max(0,1-shield/(shieldDamage||damage)):1)}if(e.huntRole==='ashby'&&surveyedPursuit())ashbyDamage(e);if(e.health>0&&e.health<=e.maxHealth*.5&&e.watchRole==='survey'&&surveyedRedMesa()&&p.mission?.customs?.phase==='disable'){acceptSurveySurrender(e);return}if(playerCredit&&e.witnessDeparture)challengeDepartingWitness(e);
+ prepareNpc(e);
+ if(playerCredit&&e.openingWatch>simTime&&damage>0){
+  e.fire=Math.min(e.fire,.62);
+  delete e.openingWatch;
+ }
+ if(playerCredit&&!e.structure&&!e.capital)e.returnFireUntil=simTime+6;if(playerCredit&&e.returnPilot&&p.mission?.sunwardFlight?.phase==='hails'){p.mission.firstShot=true;flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};setReturnPhase('combat');returnCall('weapons')}if(playerCredit&&!(patrolCrossfire&&patrolWingmate(e))&&!isHostile(e)&&!e.foundryWard&&!striderAlly(e)&&!(e.caseWing&&surveyedCustody())&&!(e.watchRole==='survey'&&p.mission?.customs?.phase==='disable')){recordAggression(e);e.retaliating=true;} shieldDamage=(shieldDamage??damage)*shieldFactor(e.shieldType,kind);const shield=e.shield||0,hull=e.health;if(kind==='zone')e.health-=damage;else{e.shield=Math.max(0,shield-(shieldDamage||damage));if(e.shield<=0)e.health-=damage*(shield?Math.max(0,1-shield/(shieldDamage||damage)):1)}if(e.huntRole==='ashby'&&surveyedPursuit())ashbyDamage(e);if(e.health>0&&e.health<=e.maxHealth*.5&&e.watchRole==='survey'&&surveyedRedMesa()&&p.mission?.customs?.phase==='disable'){acceptSurveySurrender(e);return}if(playerCredit&&e.witnessDeparture)challengeDepartingWitness(e);
  // Strider loses his approach protection on reaching the station. Kade
  // retains the original ten-percent minimum against ordinary combat damage.
  if(p.mission?.sunwardFlight?.squadron&&(e.returnRole==='kade'||e.returnRole==='cruiser0'&&!p.mission.defense?.flagOnScene)){
@@ -2084,8 +2092,11 @@ function updateFlight(dt){
  if(firePressed||mouse.fire||keys.has('KeyJ')||stick.fire){
   const tracked=keyboardTrackSight();
   if(tracked)f.trackedBurst=true;
-  if(f.trackedBurst&&!tracked&&!mouse.fire&&!firePressed&&!stick.fire&&!isHostile(target())){
-   f.gunWait={at:simTime,id:focusId,text:'RELEASE J · TRACK LOST',lost:true};
+  if(f.trackedBurst&&!tracked&&!mouse.fire&&!firePressed&&!stick.fire&&!touchShot){
+   // Selecting the next hostile isn't a firing solution. Keep the bank
+   // charged until F2 reacquires it or the pilot releases J for free aim.
+   const next=target(),resume=next&&isHostile(next)&&canTrackContact(next)&&!lookingBack();
+   f.gunWait={at:simTime,id:focusId,text:resume?'F2 · TRACK TARGET':'RELEASE J · TRACK LOST',lost:true};
   }else firePrimary(null,!!tracked,tracked);
  }
  fireConsoleTriggers();

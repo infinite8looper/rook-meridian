@@ -60,3 +60,35 @@ test('a held tracked burst cannot transfer to an escort and releasing J restores
  run("keys.delete('KeyJ');advance(1);keys.add('KeyJ');advance(20)");
  assert.ok(run('bolts.length>0'));
 });
+
+test('a short projectile lead follows an observed turn while beam aim remains instantaneous',()=>{
+ const run=track();
+ run(`
+  p.mission=null;
+  const v=100,omega=2,position=[0,0,200],origin=[0,0,0];
+  bogey.pos=position;bogey.vel=[v,0,0];
+  const linear=intercept(bogey,600,origin);
+  const checkTurn=hz=>{
+   const a=omega/hz;
+   observeFighterTurn(bogey,[v*Math.cos(a),0,-v*Math.sin(a)],1/hz);
+   const lead=aimSolution(bogey,600,origin,false);
+   const angle=omega*dist(lead,origin)/600;
+   const arc=V.add(position,[v*Math.sin(angle)/omega,0,v*(1-Math.cos(angle))/omega]);
+   return dist(lead,arc)<.2&&dist(linear,arc)>8;
+  };
+ `);
+ assert.ok(run('[20,30,60,120].every(checkTurn)'));
+ assert.ok(run('aimSolution(bogey,600,origin,true)===bogey.pos'));
+ assert.ok(run('dist(aimSolution(bogey,200,origin,false),intercept(bogey,200,origin))<1e-6'));
+ assert.ok(run('bogey.vel=bogey.vel.slice();dist(aimSolution(bogey,600,origin,false),linear)<1e-6'));
+});
+
+test('a new hostile mark after a kill holds the charged bank until the pilot re-engages Track',()=>{
+ const run=track();
+ run(`advance(5);bogey.dead=true;
+ const next=makeEnemy([0,0,180]);focusId=next.id;advance(90)`);
+ assert.ok(run('!bolts.length&&flight.energy===100&&flight.auto==null'));
+ assert.equal(run('gunChargeReadout(flight,simTime).text'),'F2 · TRACK TARGET');
+ run("keyFlight('F2',{});advance(70)");
+ assert.ok(run("flight.auto===next.id&&bolts.length>0&&!flight.gunWait"));
+});

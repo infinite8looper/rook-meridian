@@ -19,13 +19,20 @@ function regionalCombatProfile(region=localProfile||trainingMarket){
 // rank. The same fit can cover several chapters without a market break.
 const progressionFits=[
  ['Waylark','Writ Mk I'],['Waylark','Writ Mk II'],
- ['Nightjar','Writ Mk III'],['Needlefish','Violet Lance IV'],
+ ['Nightjar','Writ Mk III'],['Needlefish','Violet Lance IV','Hooktooth'],
  ['Velite','Tuned Hooktooth'],['Lurcher','Longwatch Lance'],
- ['Lintel','Violet Lance VII'],['Sturmkrone','Glutrot Mk I'],
+ ['Lintel','Violet Lance VII','Windrow Mk III'],['Sturmkrone','Glutrot Mk I'],
  ['Mako','Glutrot Mk II'],['Backsword','NINTH CHOIR']
-].map(([ship,gun])=>{
+].map(([ship,gun,secondaryGun])=>{
  const hull=U.ships.find(s=>s.name===ship),weapon=U.guns.find(g=>g.name===gun);
- return {hull,weapon,tier:Math.min(hull.weaponClass,weapon.tier)};
+ // A full bank of instantaneous Lances is a specialist refit. Size the
+ // opposition for one Lance and ordinary projectile guns on the other
+ // mounts so a pilot with a mixed bank can still bring down a raider.
+ const standard=secondaryGun?U.guns.find(g=>g.name===secondaryGun):weapon;
+ const output=g=>g.damage*g.rate,field=g=>(g.shieldDamage||g.damage)*g.rate;
+ return {hull,weapon,standard,tier:Math.min(hull.weaponClass,weapon.tier),
+  armorDps:output(weapon)+(hull.mounts-1)*output(standard),
+  shieldDps:field(weapon)+(hull.mounts-1)*field(standard)};
 });
 const storyFitSteps=[1,2,2,3,4,5,5,6,6,7,7,7,7];
 // First ordinary visit. Empty systems inherit the outfit brought in by
@@ -109,6 +116,25 @@ function fitRegionalFighter(e,hull,difficulty,slot){
   }
  }
  const guns=localCombatGuns(e,hull);e.gunIndex=guns[(hash(e.name)+slot)%guns.length];
+}
+// Only generated raiders and ordinary board opponents get the regional
+// defensive refit. A courier, a named wing or a hand-fitted ship keeps
+// its own equipment. Apply once at spawn, never on a save restore or hit.
+function equipRegionalRaider(e,difficulty){
+ const fit=expectedCombatFit(e);
+ if(!fit)return;
+ const seconds=e.health/fit.armorDps+e.shield/fit.shieldDps;
+ // Move partway towards four seconds of uninterrupted, neutral hits.
+ // Keep the hull's shield ratio and some of the difference between models.
+ // Missed shots, evasion and shield types still determine real fight time.
+ const target=4*difficulty;
+ if(seconds<=0||seconds>=target)return;
+ const gain=(target/seconds)**.75;
+ e.maxHealth=e.health=Math.round(e.health*gain);
+ e.shield=Math.round(e.shield*gain);
+ // If the pilot shoots first, let this fighter answer before the next
+ // pass. Preserve the normal grace period for a pilot who hasn't fired.
+ if(prefs.difficulty!=='Cadet')e.openingWatch=simTime+e.fire;
 }
 function npcSalvoDamage(e,weapon,count){
  if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e)||e.foundryPass!==undefined||e.prisonBatteries||sphereInterceptor(e)||e.frontierSlot!=null)return weapon.damage;
