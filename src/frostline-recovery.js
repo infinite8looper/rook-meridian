@@ -62,8 +62,10 @@ function recoveryFlightOrders(s){
  const r=s.prisonReturn;
  if(r.waiting)return ['Landing queued. Hold for Kade.','Esc to cancel'];
  if(r.heard.includes('carrierInvitation'))return ['Dock aboard Night Ferry (N → F3).',s.phase==='berth'?'The carrier has opened the berth.':'Wait for Kade’s landing light.'];
- if(r.heard.includes('askIvers'))return ['Protect Kade and the president.','Hold off the ships at the mouth of the passage.'];
- if(r.heard.includes('homePursuit'))return ['Get the president out of the mine passage.',r.mouthAt!=null?'Three cruisers and a dreadnought are marked in the passage.':'N → F2 to follow the white lights out of the passage.'];
+ if(r.heard.includes('carrierWake'))return ['Stay clear of Night Ferry’s guns.','Wait for Orrel’s landing clearance.'];
+ if(r.heard.includes('askIvers'))return ['Protect Kade and the president.','Fire on approaching fighters. Keep the middle of the passage clear.'];
+ if(r.mouthAt!=null)return ['Hold at the mouth of the mine passage.','Listen to the challenge on the fleet channel.'];
+ if(r.heard.includes('homePursuit'))return ['Get the president out of the mine passage.','N → F2 to follow the white lights out of the passage.'];
  return ['Stay with the surviving escort.','Listen for Ward on the far side of the gate.'];
 }
 function updateFrostlineRecovery(s,dt){
@@ -302,6 +304,29 @@ function moveRecoveryPursuit(e,s,dt){
  fireCombatSalvo(e,aim,target===flight?null:target,dt);return true;
 }
 function moveRecoveryShip(e,s,dt){
+ const start=e.pos,moved=steerRecoveryShip(e,s,dt);
+ if(moved&&e.pos!==start&&!e.structure&&!e.capital)clearRecoveryTraffic(e,start,dt,s.prisonReturn);
+ return moved;
+}
+function clearRecoveryTraffic(e,start,dt,r){
+ // Formations have separate courses to the mouth. Once there, fighters
+ // from both sides converge on the same firing solutions and landing lane.
+ if(r.mouthAt==null)return;
+ const ships=expeditionShips();
+ for(const other of ships){
+  if(other!==e&&!other.capital&&!other.structure)limitTrafficClosure(e,start,other,dt,28,54);
+ }
+ limitTrafficClosure(e,start,flight,dt,32,54);
+ for(const other of ships){
+  if(!other.capital&&!other.structure)continue;
+  // The two escort leads must still reach their 200 m attack marks.
+  const radius=other.helmstead&&e.recoveryEscort!=null?135:vesselReach(other)+12;
+  limitTrafficClosure(e,start,other,dt,radius,54);
+ }
+ const ferry=r.revealAt!=null&&laneRoutePort(ferryName);
+ if(ferry)limitTrafficClosure(e,start,ferry,dt,ferry.r+18,54);
+}
+function steerRecoveryShip(e,s,dt){
  const r=s.prisonReturn,role=e.expeditionRole;
  if(e.recoveryCapital){
   // The ship manager owns the axial gun's target; automatic carriages scan

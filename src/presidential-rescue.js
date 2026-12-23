@@ -405,15 +405,31 @@ function rescueLine(room){return p.mission?.rescueLine||p.rescueBookmark||rescue
 // beat stays readable when the pilot plays with voices switched off.
 const striderDeckSeconds={boots:5.52,chair:6.32,crew:9.52,duty:8.48,frequency:10,choose:4.24,
  aunt:5.68,wall:8.88,ticket:3.68,nurse:9.76,ready:3.84};
-function sampleStriderSpeech(cue,dt=0){
+// These are measured clip lengths. The same pauses apply to silent reading.
+const wardSeconds={
+ wardLanding:9.2,wardPairs:5.92,bedside:6.96,medic:8.24,wardConsent:9.84,habit:10.16,sample:9.36,
+ orderly:9.12,intercom:8.48,wardBorrow:9.76,corridor:9.28,wardWatch:7.84,latch:5.84,monday:10.48,
+ open:5.52,wardFace:6.4,veil:8.88,wardHesitate:5.52,wardTrigger:7.52,wardTwice:6.4,wardSeal:4.4,
+ alarm:7.36,curtain:6.32,wardAfter:6.8,dutybook:6.72,files:9.2,cabin:7.6
+};
+// The stroke belongs to this rendering only. A restored curtain is already down.
+let closingWardPanel=null;
+function wardShutterMoving(){
+ return !!closingWardPanel?.isConnected&&mode==='station'&&lastPortTab==='president';
+}
+function rescueSpeechLength(key){
+ return wardSeconds[key]??striderDeckSeconds[key]??badlandsCallSeconds[key]??Math.max(3.5,rescueTalk[key][1].length*.065);
+}
+function sampleRescueSpeech(cue,dt=0){
  const [actor,line]=rescueTalk[cue.key],time=AudioDeck.recordedTime?.(VoiceBank.key(line,actor));
  cue.age=Number.isFinite(time)?time:cue.age+dt;
 }
-function updateStriderReunion(dt){
- const cue=p.mission.striderDeckCue,key=cue.key;
- sampleStriderSpeech(cue,dt);
- const length=striderDeckSeconds[key]??badlandsCallSeconds[key]??Math.max(3.5,rescueTalk[key][1].length*.065);
- if(key==='choose'){cue.age=Math.min(cue.age,length);return}
+function updateRescueDialogue(dt){
+ const cue=p.mission?.wardCue||p.mission?.striderDeckCue;
+ if(!cue||wardShutterMoving())return;
+ const key=cue.key,length=rescueSpeechLength(key);
+ sampleRescueSpeech(cue,dt);
+ if(key==='choose'||key==='alarm'){cue.age=Math.min(cue.age,length);return}
  if(cue.age>=length+.45&&!AudioDeck.isSpeaking())presidentialAction('next');
 }
 // Registration in the painting's 1000 × 563 frame. The left edge of the
@@ -487,12 +503,50 @@ function repairBerthScene(lines,key){
  }
  return {...presidentialRooms.roster,...scene,layout:'story-illustration cedar-gallery strider-gallery',unshaded:true};
 }
+// Hold the seated interview apart from the rescue. The audience sees
+// the evidence and the lieutenant before Rook and Kade get to the door.
+const wardShots={
+ rail:'A lit deck lamp and heavy work gloves abandoned at an empty marshalling rail.',
+ pairs:'Kade and Rook listen at a branch in the service hall, under the green pipe.',
+ ward:'Ivers sits by the speaker in the infirmary. Chancellor Vey is across the glass.',
+ ivers:'The price tag is still on the gown. Ivers looks up, her left arm in a sling.',
+ vey:'Vey leans towards the microphone on the other side of the window.',
+ lieutenant:'The lieutenant looks down at the book instead of meeting the president’s eyes.',
+ duty:'Six ticks on the open duty ledger. The medical recorder is beside it.',
+ echo:'An unattended radio transmits from the floor under the green pipe.',
+ rescue:'Ivers recognises Kade in the doorway.',
+ mirror:'Rook sees the president’s reflection beside Vey. A blue thread has reached the glass.',
+ shutter:'Rook and Kade at the partition. A blue thread climbs the pane beside Kade.',
+ cape:'Ivers wears Rook’s flight jacket over her sling like a cape.'
+};
+const infirmaryCuts={
+ wardLanding:'rail',wardPairs:'pairs',bedside:'ivers',medic:'ward',wardConsent:'lieutenant',
+ habit:'ivers',sample:'vey',orderly:'duty',intercom:'lieutenant',wardBorrow:'vey',
+ corridor:'rail',wardWatch:'echo',latch:'pairs',monday:'rescue',open:'rescue',
+ wardFace:'mirror',veil:'mirror',wardHesitate:'shutter',wardTrigger:'mirror',wardTwice:'shutter',
+ wardSeal:'shutter',alarm:'shutter',curtain:'shutter',wardAfter:'shutter',dutybook:'duty',files:'duty',cabin:'cape'
+};
+function infirmaryScene(lines,key){
+ const shot=infirmaryCuts[key]||'ward',next=infirmaryCuts[lines[lines.indexOf(key)+1]];
+ if(next&&next!==shot)Art.cache('art/prison-'+next+'.webp');
+ const sealed=key==='curtain'||key==='wardAfter';
+ // Dissolving from the bare shutter painting would briefly reopen it.
+ return {...presidentialRooms.ward,art:'prison-'+shot,cut:key==='dutybook',
+  alt:sealed?'Metal slats cover the glass beside Kade. The latch shines green.':wardShots[shot],
+  layout:'story-illustration cedar-gallery infirmary-gallery',unshaded:true};
+}
 function showPresidentialRoom(closing=false){
  const room=presidentialRoom();if(!room)return;
  if(room==='brief'&&!p.mission&&p.ferryCrossed)p.rescueOfferOpen=true;
+ closingWardPanel=null;
  if(room==='ward'||room==='report')p.mission.rescueVisit=room;
  const lines=rescueLines(room),key=rescueLine(room);
  let offset=0;
+ if(room==='ward'){
+  const m=p.mission;
+  if(m.wardCue?.key!==key)m.wardCue={key,age:0};
+  offset=m.wardCue.age>=rescueSpeechLength(key)?null:m.wardCue.age;
+ }
  if(room==='roster'){
   const m=p.mission;
   if(key==='crew'&&p.bunkRail?.copy&&!p.bunkRail.found){
@@ -522,10 +576,7 @@ function showPresidentialRoom(closing=false){
   scene={...scene,paper:infirmaryTicket(key==='live')};
   if(key==='proof')actions=act('Match the torn edges','next',true);
  }
- if(room==='ward'){
-  if(['wardFace','veil','wardHesitate','wardTrigger','wardTwice','wardSeal','alarm','curtain','wardAfter'].includes(key))scene={...scene,art:'prison-shutter'};
-  else if(['wardLanding','wardPairs','corridor','wardWatch','latch','monday','open','dutybook','files','cabin'].includes(key))scene={...scene,art:'prison-rescue'};
- }
+ if(room==='ward')scene=infirmaryScene(lines,key);
  if(room==='report'&&['hand','homeWounded','report','homeAdmiral','name','homePeople','homeHelm'].includes(key))scene={...scene,art:'night-ferry-introduction'};
  const latching=closing&&key==='curtain';
  if(latching)AudioDeck.stopVoice();
@@ -535,8 +586,7 @@ function showPresidentialRoom(closing=false){
   const camera=backdrop.querySelector('.story-camera');
   if(camera){
    camera.classList.add('ward-camera');
-   const glass=['wardTwice','wardSeal','alarm','curtain','wardAfter'].includes(key);
-   camera.style.setProperty('--ward-pan',glass?'99%':rescueTalk[key][0]==='Rook'?'19%':'63%');
+   camera.setAttribute('aria-label',scene.alt);
    camera.innerHTML=wardGlass(key,closing);
   }
   if(latching){
@@ -545,16 +595,20 @@ function showPresidentialRoom(closing=false){
    const speak=()=>AudioDeck.speak(rescueTalk[key][1],rescueTalk[key][0]);
    // Continue restores a sealed window. Only a live closing stroke delays the line.
    if(!stroke||!dialogue){speak();return}
-   dialogue.style.visibility='hidden';
+   closingWardPanel=dialogue;
+   dialogue.inert=true;dialogue.style.visibility='hidden';
    const finish=()=>{
+    if(closingWardPanel!==dialogue)return;
+    closingWardPanel=null;
     if(!dialogue.isConnected||mode!=='station'||lastPortTab!=='president'||presidentialRoom()!=='ward'||rescueLine('ward')!==key)return;
-    dialogue.style.visibility='';speak();ensurePadFocus();
+    dialogue.inert=false;dialogue.style.visibility='';speak();ensurePadFocus();
    };
    stroke.finished.then(finish,finish);
   }
  }
 }
 function presidentialAction(action){
+ if(wardShutterMoving())return;
  const room=presidentialRoom();if(!room||mode!=='station'||lastPortTab!=='president')return;
  const key=rescueLine(room),m=p.mission;
  if(key==='offer'){
@@ -575,7 +629,7 @@ function presidentialAction(action){
    log('Hearth · Orrel signed a visitor pass. Strider’s sister will leave word at passenger enquiries on the landing concourse.');
   }
  }
- delete m.rescueVisit;delete m.rescueLine;delete m.rescuePending;delete m.striderDeckCue;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
+ delete m.rescueVisit;delete m.rescueLine;delete m.rescuePending;delete m.striderDeckCue;delete m.wardCue;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
 }
 function plotRescueCourse(){
  p.rescueCourse=true;const dest=rescueOriginSystem(),path=systemPath(p.system,dest);
@@ -863,7 +917,7 @@ function rescueObjective(){
  case 'rescuePrison':if(s.prisonArrival)return s.prisonArrival.orderedAt!=null||s.prisonArrival.reached!=null?laneRoutePort('Prison Station Mitchell'):null;
   return rescueMark('Prison approach light',V.add(prisonPosition(),[-160,100,950]));
  case 'rescueEscape':
-  if(s.prisonEscape)return s.prisonEscape.heard.includes('wakeLights')&&!s.prisonEscape.heard.includes('guardDownriver')?rescueGate():null;
+  if(s.prisonEscape)return s.prisonEscape.heard.includes('wakeLights')&&!s.prisonEscape.heard.includes('guardDownriver')?rescueGate():downriverApproach(s);
   if(['sacrifice','evacuate'].includes(phase))return expeditionShip('strider')||rescueGate();
   if(phase==='blockade')return first('gateChoir')||rescueMark('Evacuation boat rendezvous',rescueGateOffset([300,140,-1080]));
   return rescueMark('Frostline outbound corridor',rescueGateOffset([280,180,-1260]));
@@ -910,16 +964,23 @@ function rescueFireCue(e=obj(),select='N'){
 function nearbyPrisonFighter(e){
  return e?.prisonPursuit&&dist(e.pos,flight.pos)<2600;
 }
+function downriverApproach(s){
+ if(s.phase!=='blockade'||!s.prisonEscape?.heard.includes('guardDownriver'))return null;
+ const tender=expeditionShip('tender');
+ return tender&&dist(tender.pos,flight.pos)>2600?tender:null;
+}
 function downriverThreat(s){
  if(!s.prisonEscape?.heard.includes('guardDownriver')||
     !(s.phase==='blockade'||s.phase==='evacuate'&&downriverCrossing().length)||
-    linnetRequest(s)||littleMayRequest(s))return;
+    linnetRequest(s)||littleMayRequest(s)||downriverApproach(s))return;
  const lock=target();
  if(nearbyPrisonFighter(lock)&&isHostile(lock)&&!(lock.cloak>=.99)&&sensorVisible(lock))return lock;
  const e=nearestCombatTarget();
  if(nearbyPrisonFighter(e))return e;
 }
 function downriverOrders(s){
+ const ship=downriverApproach(s);
+ if(ship)return (flight.auto===ship.id?'Closing on Downriver':'N → F2 to reach Downriver')+' · '+Math.ceil(dist(flight.pos,ship.pos))+' m';
  const e=downriverThreat(s);
  return downriverTally(s)+(e?' · '+rescueFireCue(e,'R'):'');
 }
@@ -948,6 +1009,10 @@ function rescueHelmControl(){
   else return;
  }else if(s.vigilArray||s.prisonEscape){
   if(s.phase==='open'&&e===rescueGate())label=s.prisonEscape?'Return to Meridian':'Cross to Frostline';
+  else if(e===downriverApproach(s)){
+   if(linnetRequest(s)||littleMayRequest(s)||flight.autoMode==='formation')return;
+   key='F2';label='Reach Downriver';
+  }
   else if(s.prisonEscape){
    if(e!==rescueGate()||!r.heard.includes('wakeLights')||r.heard.includes('guardDownriver')||flight.autoMode==='formation')return;
    key='F2';label='Follow Greyfin';
@@ -1162,6 +1227,9 @@ function rescueVictim(e){
 }
 function moveRescueShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.prisonReturn?.gateRelease&&!s.prisonReturn.heard.includes('homePursuit')&&(role==='kade'||role==='ward')){
+  followWingSlot(e,dt,vigilEscortSlot(role));return true;
+ }
  if(s.prisonReturn){const moved=moveRecoveryShip(e,s,dt);if(moved!==null)return moved}
  if(s.prisonEscape){const moved=movePrisonBreakout(e,s,dt);if(moved!==null)return moved}
  if(s.prisonArrival){const moved=movePrisonEscort(e,s,dt);if(moved!==null)return moved}
@@ -1188,7 +1256,7 @@ function moveRescueShip(e,dt){
    }
    e.signalFlash=false;
   }
-  if(steerPatrol(e,rescueGateOffset([(e.rescueBoat-1)*48,0,0]),165,dt)){
+  if(s.prisonEscape?steerPrisonBoat(e,dt):steerPatrol(e,rescueGateOffset([(e.rescueBoat-1)*48,0,0]),165,dt)){
    if(s.prisonEscape)log('Downriver · '+e.name+' through the gate.');
    (s.evacuated??=[]).push(e.rescueBoat);e.dead=true;delete s.ships[role];effect3D('jump',e.pos,26);save();
   }return true;

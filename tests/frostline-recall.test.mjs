@@ -2,9 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
-function gateFlight(){
+function gateFlight(options={}){
  const {run}=game();
- run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:10,system:'New York',port:null,hearthSurvey:1,zone21Survey:1,vigilSurvey:1});
+ // A faster volley can finish the fight before the fourth combat call
+ // ends. Replay the same engagement for that timing check. The separate
+ // code-entry test forces the handover mid-count and checks the reset.
+ if(options.combatRecall)run("Math.random=seeded('kade-call-1')");
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{hullRegistry:177357101,chapter:10,system:'New York',port:null,hearthSurvey:1,zone21Survey:1,vigilSurvey:1});
  p.mission={source:'story',index:10,step:5,system:p.system,ferryOrigin:'Texas',foldCrossed:true,rescueRevision:1};
  spawnLocal();enterFlight();let s=expeditionState(),r=s.vigilArray;
  Object.assign(r,{clock:150,deployed:8,watchArrived:10,departed:150});s.lost=['dish',...Array.from({length:6},(_,i)=>'screen'+i)];
@@ -19,7 +23,7 @@ function gateFlight(){
 }
 
 test('a distant pilot hears four completed combat recalls from Kade, can Continue during grace or speech, and can retry the rendezvous',()=>{
- const run=gateFlight();
+ const run=gateFlight({combatRecall:true});
  run(`until(()=>r.recall?.due!=null);const first=r.recall.due;until(()=>r.clock>first-9);
  const saved=[r.clock,r.recall.due,...r.recall.from];reopen();
  const exact=JSON.stringify(saved)===JSON.stringify([r.clock,r.recall.due,...r.recall.from]);

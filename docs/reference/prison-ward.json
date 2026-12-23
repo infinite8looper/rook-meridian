@@ -1,0 +1,82 @@
+{
+  "scene": "The visitors’ door",
+  "usage": "Nine original ImageGen stills for the Frostline infirmary. Preserve reference order. Export with cwebp -q 91 -m 6 -sharp_yuv. See infirmaryCuts in src/presidential-rescue.js.",
+  "shots": [
+    {
+      "file": "assets/art/prison-rail.webp",
+      "references": [
+        "assets/art/prison-rescue.webp",
+        "assets/art/prison-shutter.webp"
+      ],
+      "prompt": "Single original narrative still for Rook Meridian, an illustrated space drama. First image sets the exact location and art direction. Create a different shot in this sequence, 16:9 landscape edge to edge, 1672×941 or larger. Preserve the richly textured restrained cinematic realism, old space-station steel, oily green paint and amber practical lights against cold window light. Intimate, physically grounded human performances. Fine natural grain, every prop crafted. Keep every important object inside the frame, no text, UI, subtitles, borders, signatures or logos. Make the establishing frame just BEFORE we see any people. The camera looks from the prison's deserted indoor landing gallery down that long service hallway underneath the chipped green hot-water pipe. Close on a lit, warm amber, metal-caged portable deck signal lamp left on its side on the waist-high marshalling rail in the left foreground. Its stubby black power cable and scuffed handle should read clearly. A hastily abandoned pair of heavy leather work gloves drapes over the rail next to it. At right the vestibule leads into the deep corridor. Half-open heavy steel door with yellow jamb, rows of rivets, pressurised pipe joints, old switch boxes, a parked wheeled empty stretcher to one side, the amber pools of cage lights reflecting on polished charcoal deck plates. Frost on the inside of distant port windows. Only distant dark outer space beyond. NO people or faces, no silhouettes. A sense of interrupted routine and unexplained absence. Image 2 supplies extra set and palette details."
+    },
+    {
+      "file": "assets/art/prison-pairs.webp",
+      "references": [
+        "assets/art/prison-shutter.webp",
+        "assets/art/prison-rescue.webp",
+        "assets/art/badlands-kade.webp",
+        "assets/art/strider-rook.webp"
+      ],
+      "prompt": "Single original narrative still for Rook Meridian, an illustrated space drama. First image sets the exact location and art direction. Create a different shot in this sequence, 16:9 landscape edge to edge, 1672×941 or larger. Preserve the richly textured restrained cinematic realism, old space-station steel, oily green paint and amber practical lights against cold window light. Intimate, physically grounded human performances. Fine natural grain, every prop crafted. Keep every important object inside the frame, no text, UI, subtitles, borders, signatures or logos. In the exact service corridor of image 1 take a NEW reverse angle medium two shot. BEFORE the crisis, Kade quietly issues an order to split up. The adult female pilot with short cropped black tousled hair, freckles and dark blue work flight suit from images 1 and 2 stands on the left in three-quarter profile, looking past us to our right, lips slightly parted in mid-word, urgent concentration. Image 3 refines Kade's facial identity ONLY. Same zip-front blue uniform with pale shoulder stripes, no armor. At right, half a step behind her, the adult man Rook in battered brown leather from images 1 and 4 listens anxiously and looks down the hall to screen left. Wavy dark blond short hair, stubble, weary intelligent eyes. Body language cautious. Frame just below ribs, arms down and hands out of shot, heads in proportion. Behind them a fork in the passage and a pressure door with yellow stripe. Old green pipe bending right, caged wall lamps, chilly reflections on window mullions. NO other people, no creature, no gore. Keep suspense quiet and natural."
+    },
+    {
+      "file": "assets/art/prison-ivers.webp",
+      "references": [
+        "assets/art/prison-ward.webp",
+        "assets/art/prison-rescue.webp"
+      ],
+      "prompt": "Single original narrative still for Rook Meridian, an illustrated space drama. First image sets the exact location and art direction. Create a different shot in this sequence, 16:9 landscape edge to edge, 1672×941 or larger. Preserve the richly textured restrained cinematic realism, old space-station steel, oily green paint and amber practical lights against cold window light. Intimate, physically grounded human performances. Fine natural grain, every prop crafted. Keep every important object inside the frame, no text, UI, subtitles, borders, signatures or logos. Cut to a new intimate single-character frame. A close portrait of President Ivers, the exact woman at the left in image 1, seated on the near side of her prison infirmary glass. Same age, sharp cheekbones, side-parted silver bob, gold earring, burgundy wool jacket and ivory linen sling supporting her own LEFT arm (on viewer's right). Her eyes, only just wet, are fixed firmly on someone taller to camera right, mouth slightly open, quietly challenging him with a question, politely furious. Place eyes on upper left third. Her sling cuts across the lower edge. Her left forearm is held against her body, hands not in frame. A neatly folded, untouched pale hospital gown with a dangling little blank cardboard price tag rests on the corner of the steel table to her right. Same angled green intercom, speaker grille and pool of amber desk lamp light. Preserve window, amber reflections, wall cabinet with tiny glass bottles in shallow focus. No other people or faces. Luminous but restrained. Image 2 is additional likeness reference."
+    },
+    {
+      "file": "assets/art/prison-vey.webp",
+      "references": [
+        "assets/art/prison-ward.webp"
+      ],
+      "prompt": "Single original narrative still for Rook Meridian, an illustrated space drama. First image sets the exact location and art direction. Create a different shot in this sequence, 16:9 landscape edge to edge, 1672×941 or larger. Preserve the richly textured restrained cinematic realism, old space-station steel, oily green paint and amber practical lights against cold window light. Intimate, physically grounded human performances. Fine natural grain, every prop crafted. Keep every important object inside the frame, no text, UI, subtitles, borders, signatures or logos. A NEW close shot of Chancellor Vey, the exact tall man on the right in the grey standing-collar coat in image 1. The camera is just inside the infirmary room, looking through the window at him as he converses with the president through the intercom. Cooler light from the far corridor and a little warm brass rim light. Realistic early sixties, striking deep set blue-grey eyes, thinning dark hair brushed back, nick in eyebrow, weathered temples. Head and chest visible at right, eyes in the upper third, looking down toward screen left. A courteous trace of a smile while he says something deeply unsettling, his expression almost kind. The woman's soft silver bob and small burgundy shoulder out of focus in lower left foreground. A few vertical drops of condensation, subtle ghost of ceiling lights and muted reflections across the glass, strong dark window frame at left. No fantasy effects or monsters. One man and one woman only, no hands visible."
+    },
+    {
+      "file": "assets/art/prison-duty.webp",
+      "references": [
+        "assets/art/prison-ward.webp"
+      ],
+      "prompt": "Single original narrative still for Rook Meridian, an illustrated space drama. First image sets the exact location and art direction. Create a different shot in this sequence, 16:9 landscape edge to edge, 1672×941 or larger. Preserve the richly textured restrained cinematic realism, old space-station steel, oily green paint and amber practical lights against cold window light. Intimate, physically grounded human performances. Fine natural grain, every prop crafted. Keep every important object inside the frame, no text, UI, subtitles, borders, signatures or logos. Macro insert of the old steel tabletop on the far side of the prison infirmary observation glass. No people, no faces or hands. Centre the open physical duty book turned obliquely toward us, a thick well-used ledger in faded oxblood cloth with dark brass corner plates, pages yellow at edges. On the right page, exactly SIX slim blue-ruled rows of short illegible handwritten marks with six little red grease-pencil ticks in their margin, one on each line. Loose black fountain pen rests at the gutter. An analog brass medical voice recorder with two visibly separate little tape reels sits to its right, a single amber indicator, mesh grille, mechanical toggles, leather strap and coiled wire. Unambiguous visual hierarchy, formal still life, focus razor sharp on register and recorder. Background includes familiar green desk speaker and articulated lamp base, low reflected bar of amber. Moody and beautiful, no overlay, no readable words."
+    },
+    {
+      "file": "assets/art/prison-lieutenant.webp",
+      "references": [
+        "assets/art/prison-ward.webp",
+        "assets/art/prison-duty.webp",
+        "assets/art/prison-ivers.webp"
+      ],
+      "prompt": "Single original narrative still for Rook Meridian, an illustrated space drama. First image sets the exact location and art direction. Create a different shot in this sequence, 16:9 landscape edge to edge, 1672×941 or larger. Preserve the richly textured restrained cinematic realism, old space-station steel, oily green paint and amber practical lights against cold window light. Intimate, physically grounded human performances. Fine natural grain, every prop crafted. Keep every important object inside the frame, no text, UI, subtitles, borders, signatures or logos. A new reverse medium two-shot beside the infirmary desk showing the THIRD character for the first time: a young adult MALE naval lieutenant with short dark curly hair, warm medium brown skin, clean shaven, in a buttoned charcoal navy service uniform with two narrow gold rank bars, top button done up. He stands screen RIGHT at the desk and looks down at the duty register in shame, almost rigid, unable to meet Ivers's eyes. His attention is on the open book, his hands are deliberately held behind his back off frame. We see his face. On the left the profile of the seated woman from images 1 and 3 in the burgundy jacket, silver bob, cream sling on her own left arm. She is looking UP at this young man, silently pleading for him to respond. Both people inside the room on the same side of the glass. Catch the corner of the open ledger on the desk foreground and reflected brass lamp. Image 2 shows the actual book. This is a different younger man than the grey-coated Chancellor who is off screen. Anatomically correct shoulders, faces in 3/4 view and profile, natural necks, no hands in shot, restrained tension. Only two people."
+    },
+    {
+      "file": "assets/art/prison-echo.webp",
+      "references": [
+        "assets/art/prison-rail.webp",
+        "assets/art/prison-pairs.webp"
+      ],
+      "prompt": "Single original narrative still for Rook Meridian, an illustrated space drama. First image sets the exact location and art direction. Create a different shot in this sequence, 16:9 landscape edge to edge, 1672×941 or larger. Preserve the richly textured restrained cinematic realism, old space-station steel, oily green paint and amber practical lights against cold window light. Intimate, physically grounded human performances. Fine natural grain, every prop crafted. Keep every important object inside the frame, no text, UI, subtitles, borders, signatures or logos. Fresh low camera angle in the shadowed side passage, a service tunnel around the corner from this long corridor, medium close-up at knee height. Centre on an abandoned navy handheld emergency radio lying on the steel deck beside an unconscious adult male naval orderly in a charcoal navy duty uniform, no injuries or blood. Only one naturally relaxed limb is visible, a bent sleeved forearm trailing in from the lower right edge; the hand is just out of frame or gently curled in a dark fitted work glove. The rest of his body is completely out of shot. The radio has a flexible rubber antenna, speaker grille, two worn rotary switches and a tiny RED transmission light, with a snapped belt clip and trailing microphone wire. An industrial green water pipe passes through the wall just behind the radio and rounds the corner, repeating the green pipe from image 1; let the eye follow the pipe deep under repeating caged amber work lamps to a steel door. Image 2 sets palette. Wet surface reflections and beautiful depth. No other people, no text, no horror clichés."
+    },
+    {
+      "file": "assets/art/prison-mirror.webp",
+      "references": [
+        "assets/art/prison-ward.webp",
+        "assets/art/prison-vey.webp",
+        "assets/art/prison-ivers.webp",
+        "assets/art/prison-shutter.webp"
+      ],
+      "prompt": "Single original narrative still for Rook Meridian, an illustrated space drama. First image sets the exact location and art direction. Create a different shot in this sequence, 16:9 landscape edge to edge, 1672×941 or larger. Preserve the richly textured restrained cinematic realism, old space-station steel, oily green paint and amber practical lights against cold window light. Intimate, physically grounded human performances. Fine natural grain, every prop crafted. Keep every important object inside the frame, no text, UI, subtitles, borders, signatures or logos. Rook has just caught sight of Vey. One extraordinary close film still from Rook's POV just OUTSIDE the visitors' glass. CLEAR DOUBLE READING: the face of grey-haired Ivers in burgundy from images 1 and 3 is a faint translucent reflection in the glass near the left temple of the live grey-coated Chancellor Vey from images 1 and 2. His real face staring back at us is slightly right of centre. Her reflected face is optically credible, fainter and offset behind him in the composition; do not merge their features, her ghost image should not cover his face, no bizarre anatomy. He is on the far side, dark coat with turned up collar, turned suddenly in recognition, brows furrowed. A single fine blue-violet filament like the one in image 4 emerges from behind the rim of his collar, snaking up to the glass. Brass lamp reflections and droplets in focus on glass edge towards the right. Cold, tense, intelligent, quietly beautiful. Tight head and shoulders, no hands or weapons, no gore. No other people beyond this man and the woman's faint reflection."
+    },
+    {
+      "file": "assets/art/prison-cape.webp",
+      "references": [
+        "assets/art/prison-rescue.webp",
+        "assets/art/prison-ivers.webp",
+        "assets/art/prison-pairs.webp"
+      ],
+      "prompt": "Single original narrative still for Rook Meridian, an illustrated space drama. First image sets the exact location and art direction. Create a different shot in this sequence, 16:9 landscape edge to edge, 1672×941 or larger. Preserve the richly textured restrained cinematic realism, old space-station steel, oily green paint and amber practical lights against cold window light. Intimate, physically grounded human performances. Fine natural grain, every prop crafted. Keep every important object inside the frame, no text, UI, subtitles, borders, signatures or logos. Final shot, a brief reprieve after danger. A close medium portrait of President Ivers with the battered brown leather pilot jacket worn by Rook in image 3 now draped loosely over BOTH her shoulders as a CAPE. Her arms are NOT inside the leather sleeves, the leather sleeves hang empty down the sides; the open jacket is clearly on top of her original burgundy wool jacket and her own LEFT arm in its cream linen sling, exactly as in images 1 and 2. Waist-up framing. Her silver hair a little mussed, she offers someone just off-camera a small wry, warm smile, still holding herself with dignity. She stands at a small oval hatch in the dimly lit fighter launch gallery, a steel gangway with pipework, worn yellow paint, a few amber lamps and cold distant glimmers of stars behind. She is alone. Hands out of frame. Exact likeness to images 1 and 2 and preserve jacket colour, wear and ringed planet patch on the leather upper sleeve as in image 3."
+    }
+  ]
+}

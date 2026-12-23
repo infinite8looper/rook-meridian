@@ -662,8 +662,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .story-camera.booth-card{bottom:0;left:27%;mask-image:linear-gradient(90deg,transparent,black 23%)}
  #backdrop:has(.booth-card)+#ui .hearth-dialogue{align-self:flex-start;width:43vw;padding:10px 14px}
 }
-.story-camera.ward-camera{container-type:size;--pane:91%;background-position:var(--pane) center;transform-origin:90% 44%;transform:scale(1.016)}
-.ward-glass{position:absolute;pointer-events:none;top:50%;left:var(--pane);width:max(100%,177.6838cqh);height:max(100%,56.28cqw);transform:translate(calc(0% - var(--pane)),-50%)}
+/* Keep the shutter registered to the contained 16:9 painting, including
+   the black margins above or beside the glass on a short windshield. */
+.story-camera.ward-camera{container-type:size}
+.ward-glass{
+ position:absolute;pointer-events:none;top:50%;left:50%;
+ width:min(100%,177.62cqh);height:min(100%,56.3cqw);transform:translate(-50%,-50%)
+}
 .ward-catch{fill:#ff9850;filter:drop-shadow(0 0 5px #ff752a)}
 .ward-glass.sealed .ward-catch{fill:#86ffd5;filter:drop-shadow(0 0 5px #65e7ca)}
 .ward-filament{stroke-dasharray:4 4 1 91;animation:ward-pulse 1.46s linear infinite;filter:drop-shadow(0 0 4px #7770ff)}
@@ -673,7 +678,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @keyframes ward-pulse{from{stroke-dashoffset:0;opacity:.18}50%{opacity:.88}to{stroke-dashoffset:-100;opacity:.18}}
 @keyframes ward-close{from{transform:translateY(-90%)}90%{transform:translateY(0)}95%{transform:translateY(-1%)}to{transform:translateY(0)}}
 @keyframes ward-lock{from{fill:#ff9850;filter:drop-shadow(0 0 5px #ff752a)}to{fill:#86ffd5}}
-@media(max-aspect-ratio:1/1){.story-camera.ward-camera{--pane:var(--ward-pan,50%)}}
 @media(prefers-reduced-motion:reduce){.story-camera.ward-camera{transform:none}.ward-glass *{animation:none!important}.ward-filament{opacity:0}}
 #ui.hearth-meeting .hearth-dialogue{background:linear-gradient(110deg,rgba(7,16,23,.95),rgba(12,25,33,.81));box-shadow:0 12px 45px #050a1280}
 .hearth-inspection-readout{display:none}

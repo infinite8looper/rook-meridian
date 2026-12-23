@@ -306,6 +306,10 @@ function spawnLocal(restore=false,arrival=null){
  // The prison survey has its own wing marks, far ahead of the gate.
  // Use the live exit frame only on passage, never on a restored flight.
  if(arrival?.e?.kind==='gate'&&p.mission?.expeditionState?.prisonArrival)releaseVigilWing();
+ if(arrival?.e?.kind==='gate'&&p.mission?.expeditionState?.prisonReturn){
+  releaseVigilWing();
+  p.mission.expeditionState.prisonReturn.gateRelease=true;
+ }
  if(arrival?.pairedFold&&p.mission?.expeditionState?.vigilArray){
   releaseVigilWing();
   p.mission.expeditionState.vigilArray.pairedFold=true;
@@ -1962,7 +1966,12 @@ function updateFlight(dt){
   if(flyingPatrolCourse(auto))desiredSpeed=Math.min(desiredSpeed,patrolCruiseSpeed);
   const chargingTogether=(f.autoMode==='formation'||following)&&
    (auto.cruiseCharge>0||auto.cruise||auto.veilCharge);
-  const coast=f.miningDetour&&(stationary||dock)&&d>3500&&desiredSpeed>=model.speed*.8;
+  // A convoy can clear the rock while its wing seat runs straight
+  // into it. Drop to manoeuvring speed but retain drive charge so the
+  // leader stays in scanner range while we rejoin behind the obstacle.
+  const detour=avoid&&(f.rockPass||f.fleetPass||f.miningDetour);
+  const coast=f.miningDetour&&(stationary||dock)&&d>3500&&desiredSpeed>=model.speed*.8||
+   detour&&(following||f.autoMode==='formation')&&V.len(auto.vel)>model.speed*1.55;
   desiredSpeed=autopilotDriveSpeed(desiredSpeed,(!avoid||f.orbitalDetour)&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&(chargingTogether||desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation'||following)),coast);
   if(awaitingBerth||f.autoMode==='formation'&&auto.packetPassage){desiredSpeed=0;f.charge=0;f.cruise=false}
   if(outgoing){desiredSpeed=0;f.trafficHold=outgoing.id;f.charge=0;f.cruise=false}
@@ -2231,10 +2240,11 @@ function updateLocalWorld(dt,playerFrom){
     e.vel=V.mul(V.basis(e.yaw,e.pitch)[2],pace);e.pos=V.add(e.pos,V.mul(e.vel,dt));
    }
    if(e.ambientRaider&&freeFlightPass)clearCivilianTraffic(e,start,dt);
-   if(e.expeditionRole&&!e.structure&&!e.capital&&p.mission?.expeditionState?.vigilArray){
-    const s=p.mission.expeditionState;
-    if(s.vigilArray.gateWatch)clearFoldWing(e,start,dt,rescueGate());
-    else if(s.phase==='scramble')clearFoldWing(e,start,dt);
+   if(e.expeditionRole&&!e.structure&&!e.capital&&e.rescueBoat==null){
+    const s=p.mission?.expeditionState;
+    if(s?.vigilArray?.gateWatch||s?.prisonEscape)clearFoldWing(e,start,dt,rescueGate());
+    else if(s?.vigilArray&&s.phase==='scramble')clearFoldWing(e,start,dt);
+    else if(s?.prisonReturn)clearRecoveryTraffic(e,start,dt,s.prisonReturn);
    }
    const opponent=victim?.kind==='lane'||victim?.bellStation||victim&&e.stationStriker&&reachWingAtStation()?{pos:dest}:victim||f;
    if(e.perimeterWatch){updateDefenseBattery(e,opponent,dt);continue}
