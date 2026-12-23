@@ -40,6 +40,38 @@ function cedarClearLeg(port,frame,from,to,radius){
  const sweep=(mesh,pos,basis,size)=>sweepHullSphere(mesh,pos,V.sub(pos,delta),basis,size,from,radius);
  return !berthBodyContact(port,sweep)&&!sweep(frame.mesh(),frame.mouth,frame.basis,frame.scale);
 }
+
+// A hidden feed can already be within gun range. Pick a firing position
+// over the arch before slowing for the target. Keep the same waypoint
+// through the turn so the rim doesn't move the solution every frame.
+const cedarAttackCourses=new WeakMap();
+function cedarAttackPoint(feed,craft){
+ const port=archPort(),from=craft.pos;
+ if(!port?.cedarRetreat||!galleryFeedHidden(port,feed)){
+  cedarAttackCourses.delete(craft);
+  return null;
+ }
+ const prev=cedarAttackCourses.get(craft);
+ if(prev?.feed===feed&&dist(from,prev.point)>20&&segmentGap(prev.start,prev.point,from)<80)return prev.point;
+ const frame=berthFrame(port),radius=yardCraftClearance(craft)+12;
+ const outward=V.sub(from,feed.pos);outward[1]=0;
+ const horizontal=V.len(outward),range=Math.min(950,gun().range*.75);
+ // Try oblique shots first, then a steeper pass or a vertical climb.
+ // Both the path and the firing line must clear the actual gallery.
+ for(const altitude of [0.58,0.82,1,1.3]){
+  const height=Math.max(from[1]-feed.pos[1],range*altitude);
+  for(const stretch of [.7,.4,0]){
+   const offset=V.mul(outward,Math.min(.8,range*stretch/Math.max(1,horizontal)));
+   const point=V.add(feed.pos,[offset[0],height,offset[2]]);
+   if(dist(point,from)<20||!cedarClearLeg(port,frame,from,point,radius))continue;
+   const rim=V.add(feed.pos,V.mul(V.unit(V.sub(point,feed.pos)),feed.r));
+   if(!cedarClearLeg(port,frame,point,rim,5))continue;
+   cedarAttackCourses.set(craft,{feed,start:from.slice(),point});
+   return point;
+  }
+ }
+ return null;
+}
 function cedarApproach(port,craft,exit){
  const frame=berthFrame(port,craft),{axis,mouth,basis}=frame;
  const rel=V.sub(craft.pos,exit),along=V.dot(rel,axis);

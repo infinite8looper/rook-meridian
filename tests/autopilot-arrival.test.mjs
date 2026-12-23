@@ -129,3 +129,46 @@ test('a pilot approaching the back of a twin relay rounds the frame and boards f
  assert.ok(run('V.dot(V.sub(transit.from,mouth),axis)<0&&dist(transit.from,mouth)<=fieldRange(port)'),summary);
  assert.equal(flight.hits,0);
 });
+
+for(const name of ['Newark Station','Battleship Platte']){
+ test(name+' carries incoming velocity all the way to the lock without reversing',()=>{
+  const run=arrival('New York',name);
+  run(`const b=berthFrame(port);
+   approach(mountToWorld([1600,300,300],b.exit,b.basis,1),b.exit,1/20);
+   const seq=flight.sequence,r=seq.berthRoute;
+   const depth=pos=>V.dot(V.sub(pos,b.mouth),b.axis);`);
+  assert.ok(run('!!r.glide&&r.duration<4.5&&!hits'));
+  assert.ok(run('dist(dockingRoutePose(r,0).vel,r.velocity)<1e-6'));
+  assert.ok(run('dist(dockingRoutePose(r,r.glide.duration-1e-6).vel,r.final.startVelocity)<.001'));
+  assert.ok(run(`(()=>{
+   let prev=r.from;
+   const started=worldClock;
+   for(let i=1;i<=80;i++){
+    const t=i*r.duration/80,{pos,vel}=dockingRoutePose(r,t);
+    if(depth(pos)>=depth(prev)||V.dot(vel,b.axis)>.001)return false;
+    worldClock=started+t;
+    if(hasShutters(port)&&shutterOpening(port)<1&&depth(pos)<45)return false;
+    const {basis,yaw,pitch,roll}=dockingAttitude(r,t,seq.yaw,seq.pitch,seq.roll);
+    if(depth(pos)<45&&V.dot(basis[2],b.axis)>-.99999)return false;
+    const sweep=fittedPilotSweep(prev,pos,{...flight,pos,direction:basis,yaw,pitch,roll});
+    if(berthBodyContact(port,sweep.mesh)||sweep.mesh(b.mesh(),b.mouth,b.basis,b.scale)||
+        shutterContact(port,b,sweep.mesh))return false;
+    prev=pos;
+   }
+   return dist(prev,b.inside)<1e-6&&V.len(dockingRoutePose(r,r.duration).vel)<1e-6;
+  })()`));
+ });
+}
+
+test('the short glide rejects sideways, outbound and premature captures',()=>{
+ const run=arrival('New York','Battleship Platte');
+ run(`const b=berthFrame(port),inward=V.mul(b.axis,-1);
+  flight.direction=[V.mul(b.basis[0],-1),b.basis[1],inward];
+  const canGlide=(x,z,speed)=>{
+   flight.pos=mountToWorld([x,0,z],b.mouth,b.basis,1);
+   flight.vel=V.mul(inward,speed);
+   return !!dockingRoute(port,flight).glide;
+  };`);
+ assert.ok(run('canGlide(0,125,52)&&!canGlide(0,125,-10)&&!canGlide(35,125,52)&&!canGlide(0,40,52)&&!canGlide(0,125,220)'));
+ assert.ok(run('flight.direction=b.basis;!canGlide(0,125,52)'));
+});

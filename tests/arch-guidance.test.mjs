@@ -168,6 +168,30 @@ test('the gallery marker picks an exposed generator and respects the plotted bor
  assert.ok(run("archActors('feed').every(e=>!galleryFeedHidden(port,e))&&obj()===expeditionShip('feed0')"));
 });
 
+test('Orders climbs for the last hidden feed instead of asking for the same selection again',()=>{
+ const run=archPilot(2);
+ run(`p.retreatSurvey=1;spawnLocal();enterFlight();
+  Object.assign(s.silverFlight,{marked:true,half:true,near:true,inside:true,joined:true});
+  const port=archPort();
+  p.gun=U.guns.findIndex(g=>g.name==='Violet Lance I');p.mounts=[p.gun,p.gun,p.gun];
+  flight.pos=[-38520,3196,19985];archPhase('siege');
+  const north=expeditionShip('feed2');
+  for(const e of archActors('feed'))if(e!==north)e.dead=true;
+  selectExpedition();keyFlight('KeyN',{});`);
+ assert.ok(run('galleryFeedHidden(port,north)&&target()===north&&dist(flight.pos,north.pos)<gun().range'));
+ assert.match(run('brief()'),/F2/);
+ assert.match(run('helmButton().textContent'),/Climb/);
+ run(`const climb=archHelmControl().action;tapHelm();doAction(climb);`);
+ assert.ok(run("flight.auto===north.id&&flight.autoMode==='goto'"));
+ assert.match(run('brief()'),/Wait for a clear shot/);
+ run(`const start=flight.pos.slice(),point=cedarAttackPoint(north,flight);
+  let impacts=0;const impact=resolveHullImpact;
+  resolveHullImpact=(...args)=>{impacts++;return impact(...args)};
+  advanceUntil(()=>!galleryFeedHidden(port,north),12);`);
+ assert.ok(run('point[1]>start[1]&&!impacts&&!galleryFeedHidden(port,north)&&dist(flight.pos,north.pos)<gun().range'));
+ assert.equal(run('cedarAttackPoint(north,flight)'),null);
+});
+
 function folioVisit(home=false){
  const run=wagerVisit();
  run(`p=newPilot('classic');Object.assign(p,{chapter:8,system:${home?"'Chugoku'":"'Tohoku'"},port:${home?"'Kyoto Base'":JSON.stringify("Takase's Arch")},

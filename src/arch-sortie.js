@@ -605,7 +605,12 @@ function archOrders(){
  if(phase==='siege'){
   const n=archActors('feed').length;
   const title=n===4?orders[s.leg][phase]:n===1?'Destroy the last shield generator.':'Destroy the remaining shield generators.';
-  if(galleryFeedHidden(archPort(),obj()))return [title,'Rock blocks the marker. Press N to check for a clear target or climb above the rim.'];
+  if(galleryFeedHidden(archPort(),obj())){
+   const feed=galleryFeedTarget(archPort());
+   if(feed!==obj())return [title,'Rock blocks the marker. Press N to select an exposed generator.'];
+   const climbing=flight.auto===feed.id&&flight.autoMode==='goto';
+   return [title,climbing?'Climbing above the rim. Wait for a clear shot.':'Rock blocks the marker. Select the generator with N, then use F2 to climb above the rim.'];
+  }
   return [title,n+(n===1?' live generator':' live generators')+' · keep moving above the rim or plot the lower service bore'];
  }
  if(phase==='berth')hint='Select the berth and request docking clearance.';

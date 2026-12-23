@@ -44,7 +44,10 @@ function archHelmControl(){
   if(s.phase==='approach'&&e===archPort())return command('F2','Fly to Cedar Spire');
   if(e===expeditionShip('onda')&&(s.phase==='ridge'||s.phase==='patrol'&&r.battle?.warning))return command('F4','Join Onda');
   if(s.phase==='siege'&&s.boreLeg==null&&e.cedarGenerator){
-   if(galleryFeedHidden(archPort(),e))return {label:'Check clear targets',action:'archhelm:KeyN/'+s.leg+'/'+s.phase+'/'+e.id};
+   if(galleryFeedHidden(archPort(),e)){
+    if(galleryFeedTarget(archPort())!==e)return {label:'Select exposed generator',action:'archhelm:KeyN/'+s.leg+'/'+s.phase+'/'+e.id};
+    return command('F2','Climb above the rim');
+   }
    if(target()!==e)return command('KeyN','Select generator');
    if(dist(flight.pos,e.pos)>gun().range)return command('F2','Approach generator');
   }

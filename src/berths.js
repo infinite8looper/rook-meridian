@@ -547,6 +547,32 @@ function yardEscapeLeg(port,frame,start,craft){
  }
  return false;
 }
+// Already lined up on the approach beacon. Match lateral velocity while
+// the shutters retract, then run straight in from outside the door frame.
+// The normal orbital route can back away from a recessed lock because its
+// stand-off is measured from the centre of the whole ship or station.
+function inboundGlide(port,frame,from,velocity){
+ const {axis,mouth,basis,inside,key}=frame;
+ if(!['berth-gallery','carrier-hangar','custody-berth','spire-gallery','verdant-gallery','slate-gallery'].includes(key)||
+    !ringAttitudeReady(flight.direction,V.mul(axis,-1),basis[1]))return null;
+ const local=V.sub(from,mouth),depth=V.dot(local,axis),speed=-V.dot(velocity,axis);
+ if(depth<105||depth>165||speed<0||speed>90)return null;
+ const side=V.sub(local,V.mul(axis,depth)),drift=V.add(velocity,V.mul(axis,speed));
+ if(V.len(side)>9||V.len(drift)>18)return null;
+ const gap=45,entrySpeed=30,run=depth-gap;
+ const duration=Math.max(shutterTravelTime+.15,run/clamp((speed+entrySpeed)/2,47,54));
+ // Bound the entire Hermite segment by its Bezier control polygon.
+ // The last two controls lie on the lock axis. Reject an overshoot or
+ // any projecting metal in the swept envelope, including fitted weapons.
+ if((speed+entrySpeed)*duration>3*run)return null;
+ const radius=Math.max(V.len(side),V.len(V.add(side,V.mul(drift,duration/3))));
+ const start=V.add(mouth,V.mul(axis,depth));
+ if(radius>13||yardCorridorContact(port,frame,start,V.mul(axis,-run),yardCraftClearance(flight)+radius))return null;
+ const end=V.add(mouth,V.mul(axis,gap)),join=V.mul(axis,-entrySpeed);
+ const glide={from,end,startVelocity:velocity,finishVelocity:join,duration};
+ const final={from:end,end:inside,startVelocity:join,finishVelocity:[0,0,0],axis,duration:dist(end,inside)/29};
+ return {frame,from,velocity,glide,brake:duration,hold:0,arcTime:0,entrySpeed,final,duration:duration+final.duration};
+}
 function dockingRoute(port,craft){
  if(port.planetRing)return planetRingDockRoute(port,craft);
  if(port.recoveryFerry)return recoveryFerryDockRoute(port,craft);
@@ -559,6 +585,10 @@ function dockingRoute(port,craft){
   const transfer=dockingRoute(approach,craft);
   const local=dockingRoute(port,{...craft,pos:frame.exit,vel:[0,0,0]});
   local.transfer=transfer;local.duration+=transfer.duration;return local;
+ }
+ if(craft===flight&&!frame.planet&&!port.newgatePrison&&!isFragmentDock(port)&&!port.saffronTerminal&&!guildMoor(port)){
+  const glide=inboundGlide(port,frame,from,velocity);
+  if(glide)return glide;
  }
  // Capture existing momentum before turning. If metal is just ahead, shorten
  // the braking distance so the orbit starts on the same side of that surface.
@@ -616,6 +646,7 @@ function dockingRoutePose(route,age){
  if(s.transfer&&age<s.transfer.duration)return dockingRoutePose(s.transfer,age);
  const t=Math.max(0,age-(s.transfer?.duration||0));
  if(t<s.brake){
+  if(s.glide)return playerLanePose(s.glide,t);
   const q=t/s.brake;
   return {pos:V.add(s.from,V.mul(s.velocity,t*(1-q*.5))),vel:V.mul(s.velocity,1-q)};
  }
