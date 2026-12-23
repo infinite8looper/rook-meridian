@@ -59,12 +59,14 @@ export default async function clearance(play){
   await sheet('fitting');await record('fitting');
   assert.ok(await read(`(()=>{
    const box=portMotion.el.getBoundingClientRect();
-   const x=box.left+805*box.width/1120,y=box.top+450*box.height/630;
-   return x>0&&x<innerWidth&&y>0&&y<innerHeight&&
-    [...ui.querySelectorAll('.ridge-slip,.hearth-dialogue')].every(el=>{
-     const r=el.getBoundingClientRect();
-     return x<r.left-8||x>r.right+8||y<r.top-8||y>r.bottom+8;
-    });
+   return [[787,446],[805,452]].every(([u,v])=>{
+    const x=box.left+u*box.width/1120,y=box.top+v*box.height/630;
+    return x>0&&x<innerWidth&&y>0&&y<innerHeight&&
+     [...ui.querySelectorAll('.ridge-slip,.hearth-dialogue')].every(el=>{
+      const r=el.getBoundingClientRect();
+      return x<r.left-8||x>r.right+8||y<r.top-8||y>r.bottom+8;
+     });
+   });
   })()`),'The pass or controls cover the latch lamp');
   const direct=await read('juniperEngine().id===p.cradleEngine.id');
   if(!direct){

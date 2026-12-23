@@ -275,7 +275,7 @@ test('Juniper’s requisition preserves the evidence, dealer reoffer and clearan
   run("startPilot('classic');launch();");
   assert.ok(run("mode==='station'&&evacuationLine('offer')==='secondLook'"));
   run("advance('hull');evacuationAction('sign');advance('docket');evacuationAction('next');startPilot('classic');stationPage('evac')");
-  assert.ok(run("evacuationLine('offer')==='padWind'&&storyBackdrop==='juniper-runway'&&['The Order','Liberty Navy','Liberty Security Force'].every(f=>factionStanding(f)===60)"));
+  assert.ok(run("evacuationLine('offer')==='padWind'&&storyBackdrop==='juniper-kite'&&['The Order','Liberty Navy','Liberty Security Force'].every(f=>factionStanding(f)===60)"));
   run("advance('launch');evacuationAction('next');");
   assert.ok(run("p.mission.step===1&&!p.evacDeferred&&expeditionLeg()==='juniperDefense'"));
  }

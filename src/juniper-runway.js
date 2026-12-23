@@ -275,30 +275,34 @@ function drawJuniperApron(s,dt){
   };
   s.closedAt=p.folioMounted?-2:null;
   patch(746,402,119,105,(g,t)=>drawCoreLatch(g,t,s.closedAt==null?0:t-s.closedAt,s.pulse,s.rejected));
-  patch(656,104,110,108,(g,t)=>{
-   for(let i=0;i<35;i++){
-    const {x,y,radius,opacity}=apronPlume(i,t);
-    const puff=g.createRadialGradient(x,y,0,x,y,radius);
-    puff.addColorStop(0,i%3?'#192437':'#aab7c8');puff.addColorStop(1,'#23324600');
-    g.globalAlpha=opacity;g.fillStyle=puff;g.fillRect(x-radius,y-radius,radius*2,radius*2);
-   }
-   g.globalAlpha=1;
-   for(const x of [681,693,700])apronGlow(g,x,x===681?195:192,8+Math.sin(8*t+x), '#ff7131',.57+.24*Math.cos(5*t+x));
-  });
-  for(const [i,[x,y,r]] of [[667,21,34],[790,94,29],[874,141,24],[349,268,11],[702,303,11]].entries()){
-   const pulse=t=>.15+.62*Math.max(0,Math.cos(3.2*t-i*.5))**4;
-   patch(x-r,y-r,2*r,2*r,(g,t)=>apronGlow(g,x,y,r,'#ff3722',pulse(t)));
-   if(i<3)continue;
-   const end=i===4?387:354;
-   patch(x-8,y+24,16,end-y-24,(g,t)=>{
-    g.fillStyle='#ff9384';
-    for(let row=y+24;row<end;row+=1.3){
-     const noise=Math.sin(row*72);
-     g.globalAlpha=pulse(t)*(.32+.21*noise);
-     g.fillRect(x-3+Math.sin(row*7),row,6+noise*4,.86);
+  // Keep the painted cast and the distant backdrop at the same
+  // instant. Only the player-operated socket moves in the hatch shot.
+  if(s.art!=='juniper-hatch'){
+   patch(656,104,110,108,(g,t)=>{
+    for(let i=0;i<35;i++){
+     const {x,y,radius,opacity}=apronPlume(i,t);
+     const puff=g.createRadialGradient(x,y,0,x,y,radius);
+     puff.addColorStop(0,i%3?'#192437':'#aab7c8');puff.addColorStop(1,'#23324600');
+     g.globalAlpha=opacity;g.fillStyle=puff;g.fillRect(x-radius,y-radius,radius*2,radius*2);
     }
     g.globalAlpha=1;
+    for(const x of [681,693,700])apronGlow(g,x,x===681?195:192,8+Math.sin(8*t+x), '#ff7131',.57+.24*Math.cos(5*t+x));
    });
+   for(const [i,[x,y,r]] of [[667,21,34],[790,94,29],[874,141,24],[349,268,11],[702,303,11]].entries()){
+    const pulse=t=>.15+.62*Math.max(0,Math.cos(3.2*t-i*.5))**4;
+    patch(x-r,y-r,2*r,2*r,(g,t)=>apronGlow(g,x,y,r,'#ff3722',pulse(t)));
+    if(i<3)continue;
+    const end=i===4?387:354;
+    patch(x-8,y+24,16,end-y-24,(g,t)=>{
+     g.fillStyle='#ff9384';
+     for(let row=y+24;row<end;row+=1.3){
+      const noise=Math.sin(row*72);
+      g.globalAlpha=pulse(t)*(.32+.21*noise);
+      g.fillRect(x-3+Math.sin(row*7),row,6+noise*4,.86);
+     }
+     g.globalAlpha=1;
+    });
+   }
   }
  }
  s.t+=dt;
@@ -311,4 +315,130 @@ function drawJuniperApron(s,dt){
  const frame=still?0:Math.floor(s.t*30);
  if(frame===s.frame)return;
  s.frame=frame;for(const paint of s.patches)paint(still?0:s.t);
+ if(s.awaitLock&&s.closedAt!=null&&apronLatch(s.t-s.closedAt).sealed){
+  delete s.awaitLock;
+  if(lastPortTab==='evac'&&evacuationLine('pad')==='fasten')showEvacuationRoom();
+ }
+}
+
+// Juniper tower. Reference frame 1672 × 941, principal point on the runway.
+// The two formations cross at different ranges. Work in camera-space metres
+// so the dish and the view through the window share one set of tracks.
+function towerTracks(t){
+ const tracks=[];
+ for(let wave=0;wave<2;wave++)for(let i=0;i<3;i++){
+  const age=t-wave*8.4,depth=3840+i*510+wave*740-age*46;
+  if(age< -4||age>16)continue;
+  const x=1480+355*i-426*age,altitude=1230+i*70+wave*25-14*age;
+  const size=[1,.79,.61][i];
+  tracks.push({x,altitude,depth,size,roll:.08+.17*Math.sin(age*.7-i*.43),wave,i});
+ }
+ return tracks;
+}
+function towerInterceptor(g,ship,t){
+ const {x,altitude,depth,size,roll}=ship,c=Math.cos(roll),s=Math.sin(roll);
+ const project=(u,v,z)=>{
+  const side=v*s+z*c,up=v*c-z*s;
+  const k=1180/(depth+(side+.108*u)*size);
+  return [836+k*(x+(u-.108*side)*size),510-k*(altitude+up*size)];
+ };
+ const mid=project(0,0,0);
+ if(mid[0]<65||mid[0]>1680)return;
+ const {line}=runwayInk(g),nose=project(-147,0,0),spine=project(40,22,0),keel=project(54,-14,0);
+ // Faceted hull, banked wing roots and paired recessed drives.
+ for(const sign of [1,-1]){
+  const root=project(86,0,sign*24),tip=project(120,2,sign*66),rim=project(60,3,sign*50);
+  line([nose,keel,root,tip],'#20283c',.64,'#1b2134');
+  line([nose,spine,root,tip,rim],'#34405b',.52,sign===1?'#8797ad':'#495675');
+  line([nose,project(3,12,sign*23),rim],'#c7dcf1',.65);
+  line([spine,root,keel],'#283246',.4,'#22293e');
+  for(let j=0;j<5;j++)line([project(-38+j*16,9,sign*14),project(-24+j*16,5,sign*28)],'#192339',.84);
+  const engine=project(95,-1,sign*19),end=project(192,0,sign*19);
+  const jet=g.createLinearGradient(...engine,...end);
+  jet.addColorStop(0,'#f4eeff');jet.addColorStop(.21,'#ab79ffa0');jet.addColorStop(1,'#9c88ff00');
+  line([project(95,4,sign*19),end,project(95,-6,sign*19)],jet,0,jet);
+  apronGlow(g,...engine,9*size,'#b880ff',.85+.09*Math.sin(29*t+sign*12));
+ }
+}
+function towerRadar(g,tracks,t){
+ const turn=t*2.45-.4;
+ g.save();g.translate(1474,643);g.transform(1,.05,-.3,1,0,0);
+ g.beginPath();g.arc(0,0,97,0,Math.PI*2);g.clip();
+ g.globalCompositeOperation='screen';
+ for(let j=0;j<30;j++){
+  g.fillStyle='rgba(97,243,54,'+.29*(1-j/30)**2+')';
+  g.beginPath();g.moveTo(0,0);g.arc(0,0,98,turn-(j+1)*.035,turn-j*.035+.003);g.fill();
+ }
+ for(const {x,depth} of tracks){
+  const u=x/67,v=-depth/67,lag=(turn-Math.atan2(v,u)+Math.PI*2)%(Math.PI*2);
+  apronGlow(g,u,v,6,'#79ff6e',.5+.5*Math.exp(-lag));
+  g.fillStyle='#bcff8d';g.beginPath();g.arc(u,v,1.6,0,Math.PI*2);g.fill();
+ }
+ g.restore();
+}
+function towerWindsock(g,x,y,k,t){
+ const {line}=runwayInk(g);
+ const edge=(i,side)=>[x+i*4.8*k,y+k*(i*(1.48+.32*Math.cos(t*2.4))+
+  i*.28*Math.sin(5*t-i*.42)+side*(10-.39*i))];
+ line([[x,y-12*k],[x,y+12*k]],'#292635',2*k);
+ for(let i=0;i<16;i++){
+  const color=i===3||i===8?'#dad4b6':'#ad3322';
+  line([edge(i,-1),edge(i+1,-1),edge(i+1,1),edge(i,1)],color,.5,color);
+  line([edge(i,1),edge(i+1,1)],'#512522',k*2.4);
+  line([edge(i,-1),edge(i+1,-1)],'#f2ac7e',k*1.2);
+ }
+}
+function drawJuniperTower(scene,dt){
+ if(!scene.panel){
+  const c=document.createElement('canvas');
+  c.width=1672;c.height=941;c.style.cssText='width:100%;height:100%;display:block';
+  scene.el.appendChild(c);scene.panel=c.getContext('2d');
+  scene.t=(evacuationLine('offer')==='leave'?8.69:0)+(p.evacCue?.age||0);
+ }
+ const w=scene.camera.clientWidth,h=scene.camera.clientHeight;
+ const fit=Math.min(w/1672,h/941);
+ if(fit!==scene.fit){
+  scene.fit=fit;scene.el.style.width=1672*fit+'px';scene.el.style.height=941*fit+'px';
+ }
+ if(scene.still&&scene.frame>=0)return;
+ scene.t+=dt;const t=scene.still?3.05:scene.t;
+ const frame=Math.floor(t*60);if(frame===scene.frame)return;
+ scene.frame=frame;
+ const g=scene.panel,tracks=towerTracks(t);
+ g.clearRect(0,0,1672,941);
+ g.save();
+ // The wings cross the far valley, behind the two near rock faces.
+ // Trace the actual skyline back from the right jamb to the left mullion.
+ const horizon=[[165,79],[1578,13],[1578,33],[1552,24],[1520,53],[1500,63],[1480,53],
+  [1444,98],[1426,91],[1410,100],[1395,95],[1372,111],[1362,104],[1334,138],
+  [1321,135],[1306,141],[1295,128],[1280,136],[1261,130],[1214,167],[1197,166],
+  [1173,184],[1158,177],[1128,198],[1118,185],[1106,187],[1095,176],[1054,214],
+  [1028,194],[1016,200],[992,182],[961,218],[947,213],[923,231],[622,231],
+  [608,219],[581,230],[553,213],[534,217],[495,185],[483,197],[470,179],
+  [459,183],[438,163],[413,195],[396,166],[371,184],[340,154],[325,151],
+  [312,170],[288,138],[276,154],[262,141],[250,155],[226,132],[205,147],[180,108],[165,108]];
+ g.beginPath();for(const [x,y] of horizon)g.lineTo(x,y);g.closePath();g.clip();
+ for(const track of tracks.reverse())towerInterceptor(g,track,t);
+ g.restore();
+ towerWindsock(g,274,354,1,t);towerWindsock(g,629,458,.38,t-.78);
+ towerRadar(g,tracks,t);
+ const age=Math.max(0,t-.38),energy=scene.still?.56:Math.min(1,age*5)*Math.exp(-age*1.6);
+ if(energy>.001){
+  apronGlow(g,804,234,128,'#af74ff',energy*.73);
+  apronGlow(g,804,234,24,'#ffcd87',energy);
+  apronGlow(g,813,556,53,'#c491ff',energy*.4);
+ }
+ const siren=.12+.79*Math.max(0,Math.cos(t*4.3))**4;
+ apronGlow(g,1545,464,69,'#ff331b',siren);
+ apronGlow(g,1346,541,23,'#e74c32',siren);
+ apronGlow(g,1128,832,120,'#cf5019',siren*.22);
+ const lights=[[419,402],[555,448],[1052,477],[1198,363],[1435,302],[1554,246]];
+ for(const [i,[x,y]] of lights.entries()){
+  const beam=.16+.65*Math.max(0,Math.cos(3.2*t-i*.45))**5;
+  apronGlow(g,x,y,18,i>2?'#ff3519':'#ffbb57',beam);
+  if(i<3){
+   g.save();g.translate(x,568-i*14);g.scale(.19,1);
+   apronGlow(g,0,0,44,'#ffac5c',beam*.56);g.restore();
+  }
+ }
 }

@@ -593,6 +593,7 @@ function expeditionAnchor(){
 }
 function snapshotExpedition(){
  if(lairSpeechCue())sampleLairSpeech();
+ if(p?.evacCue)sampleEvacSpeech();
  const deckCue=rescueSpeechCue();
  if(deckCue&&lastPortTab==='president'&&!wardShutterMoving())sampleRescueSpeech(deckCue);
  const visit=p?.mission?.shopVisit;

@@ -69,6 +69,54 @@ function moveRidgeShip(e,s,dt){
  if(target)return false;
  if(role==='kade')followWingSlot(e,dt,[85,25,120]);return true;
 }
+// Patrol steering and close combat both bring multiple wings onto the
+// same sight line. Resolve their intended motion together, before any
+// phase change copies the ships. Scripted ships do not bounce off each
+// other in the general collision solver.
+function separateRidgeTraffic(records,playerFrom,dt){
+ if(!(dt>0))return;
+ const ships=[];
+ for(const [e,start] of records){
+  if(!e.expeditionRole||e.dead||e.docked||e.cloak>.85)continue;
+  // The launch vessel's prow extends 3.6 model units beyond its centre.
+  const radius=e.evacHeavy?4*e.scale:14;
+  ships.push({e,start,radius,fixed:!!(e.evacHeavy||e.npcPort)});
+ }
+ // In a pack the correction for a third ship can close the first gap
+ // again. Settle the wing twice but give way to the player just once.
+ for(let pass=0;pass<2;pass++){
+  if(pass&&playerFrom)ships.push({e:flight,start:playerFrom,radius:16,fixed:true});
+  for(let i=0;i<ships.length;i++)for(let j=i+1;j<ships.length;j++){
+   const a=ships[i],b=ships[j];
+   if(!a.fixed||!b.fixed)separateRidgePair(a,b,dt);
+  }
+ }
+}
+function separateRidgePair(a,b,dt){
+ const radius=a.radius+b.radius;
+ if(Math.abs(a.start[0]-b.start[0])>radius+100)return;
+ const offset=V.sub(a.start,b.start),gap=V.len(offset);
+ if(gap>radius+100)return;
+ const axis=gap>1e-6?V.mul(offset,1/gap):[1,0,0];
+ const relative=V.sub(a.e.vel,b.e.vel),opening=V.dot(relative,axis);
+ const maxClosing=Math.max(-54,Math.min(3,1/dt)*(gap-radius));
+ const brake=-opening-maxClosing;
+ if(brake<=0)return;
+ // Preserve the pass across the bow. On a direct intercept pick a
+ // consistent side so two fighters don't stall nose to nose.
+ let change=V.mul(axis,brake);
+ if(V.len(V.sub(relative,V.mul(axis,opening)))<35){
+  const side=V.unit(V.cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0]));
+  change=V.add(change,V.mul(side,Math.min(35,brake)));
+ }
+ // Never move the player, a docking pilot or a capital ship. A fast
+ // player ramming a fighter still hits its mesh rather than pushing it
+ // along at cruise speed.
+ const share=a.fixed||b.fixed?1:.5;
+ change=V.mul(change,Math.min(share,360/V.len(change)));
+ if(!a.fixed){a.e.vel=V.add(a.e.vel,change);a.e.pos=V.add(a.e.pos,V.mul(change,dt))}
+ if(!b.fixed){b.e.vel=V.sub(b.e.vel,change);b.e.pos=V.sub(b.e.pos,V.mul(change,dt))}
+}
 const ridgeAttackCalls=new Set(['kilnHeavy','shadow','amberTurn','kilnTurn','amberClose','kilnClose','ridgeCross','quarter','wound','dim','lastLight']);
 function updateRidgeRecall(s){
  const r=s.ridgeFlight,second=expeditionShip('secondHeavy');

@@ -30,6 +30,9 @@ test('the Juniper pass survives repeated dealer visits and keeps its own signed 
 });
 test('the same model under a new serial needs the cradle copy, even after Continue',()=>{
  const run=counter();
+ assert.ok(run("ui.innerHTML.includes('Fly the '+ship().name)"));
+ assert.equal(run("ridgeTrace({id:1},{id:0x80000000}).match(/different/g).length"),2);
+ assert.equal(run("ridgeTrace({id:5},{id:5}).includes('different')"),false);
  run("p.hullSerial=1;sign();restore();pad();act('engine')");
  assert.ok(run("p.ridgePass.signed.name===p.cradleEngine.name&&p.ridgePass.signed.id!==p.cradleEngine.id"));
  assert.ok(run("!p.folioMounted&&p.cellCustody==='Senet'&&evacuationLine('pad')==='confirm'"));
