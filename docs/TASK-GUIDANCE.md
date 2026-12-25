@@ -2,7 +2,7 @@
 
 The player should always be able to answer two questions from the ship's own displays. What am I doing? What do I press or do now?
 
-December 24, 2026. The first slice covers the Choir gunboat fight, from the first contact through the landing at Juniper Beacon. Every other mission still uses the older Orders card.
+December 24, 2026. The order plate covers all flight on both story branches, the posted contracts and free flight. Stations have an order screen in the header, and scenes mark their keys. The first section records what the game looked like before.
 
 ## What was wrong
 
@@ -34,7 +34,7 @@ These come from reading the code and from sampled frames, not from playing each 
 | Docking, mining, salvage, jumps | Prompts and refusals are mostly notices that last 2.6 seconds. |
 | Cutscenes | Next and Skip scene show no key, although Enter advances the scene. |
 | Orders text | 40 of 120 text-building functions for orders, hints and guides never name a key. |
-| Stations | Not sampled in frames. Check these first in the rollout. |
+| Stations | The next step was marked on some pages, with no key shown and no current task. |
 
 ## The model
 
@@ -43,13 +43,13 @@ These come from reading the code and from sampled frames, not from playing each 
 | Field | Meaning |
 |-|-|
 | goal | The current task in a few words. It stays put while the action changes. |
-| state | act, hold, wait or danger |
+| state | act, hold, wait, idle or danger |
 | action | A verb, an object and a command. The command names a row in `taskCommands`. |
 | progress | A count, range or time |
 
-Each mission adds one source function to `taskSources`. It reads live flight and mission state and stores nothing.
+The functions in `taskSources` are asked in turn. Each reads live flight and mission state and stores nothing.
 
-**Priority** Danger replaces the action and keeps the goal underneath. It is limited to hazards the pilot can end with one control: a hull or shield under 30% with supplies aboard, and guns that have run out of charge while the trigger is held. With no supplies the task keeps the plate.
+**Priority** Danger replaces the action and keeps the goal underneath. It is limited to hazards the pilot can end with one control: a hull or shield under 30% with supplies aboard, a homing missile with decoys aboard, and guns that have run out of charge while the trigger is held. With no supplies the task keeps the plate.
 
 **Completion** The next order appears at once. The line under it reads “Done:” and the finished goal for 1.8 seconds.
 
@@ -61,42 +61,64 @@ Each mission adds one source function to `taskSources`. It reads live flight and
 
 **Speech** Calls keep the centre screen. The plate is separate, so a long call cannot cover the task.
 
-**Free flight** With no mission source the plate is absent. When the rollout reaches it, a plotted course should use the same plate. With no course, the plate should stay dark and the Contacts control should be the only suggestion.
+**Free flight** With no course the plate suggests one step and keeps its lamp dark: tractor loose cargo in range, act on the selected contact, or open Contacts. A plotted course, an invitation or an offered control makes it an order again.
+
+**Ranges** A bearing is given from the ship: ahead, astern, above, below, to port or to starboard. Distance that is running down reads “to go”.
 
 ## Where it lives
 
 **Forward seat** A recessed plate on the glareshield, directly under the window and above the centre screen. It is the closest metal to the sight and does not enter the aiming area. It banks with the seat. The matching switch on the rail lights amber.
 
-**Look-behind seat and outside view** The mode rail, the order plate and the call form one console at the top edge. Ship status sits in the lower left corner, target and weapons in the lower right. On a landscape phone the rail stays at the foot of the view for thumbs, the location title is dropped and weapons stay under Controls.
+**Look-behind seat and outside view** The mode rail, the order plate and the call form one console at the top edge. Ship status sits in the lower left corner, target and weapons in the lower right. The location stands on its own small screen in the upper left corner. On a landscape phone the rail stays at the foot of the view for thumbs, the location is dropped and weapons stay under Controls.
 
 **Material** The bezels are cut from each hull's own cockpit plate, so a Lintel and a Waylark have their own metal. Amber means act. Green means an engaged mode or a held action. Grey means wait. Red means danger. Only the lamp on the plate pulses, and it holds still when reduced motion is requested.
 
-The projector still passes in front of the instruments, as requested earlier. It is thinned over the screens in the look-behind seat because its scale arcs crossed the text there. This is painted into the projector canvas. A stylesheet mask was tried first and appeared to lower the frame rate.
+The projector still passes in front of the instruments, as requested earlier. In the look-behind seat it crosses the metal of the consoles faintly and stops at the glass, so no line runs through text. This is painted into the projector canvas. A stylesheet mask was tried first and appeared to lower the frame rate.
 
 ## Studies
 
-Three studies were made from in-game frames before styling. Prompts and the parts used are in [docs/reference/task-guidance](reference/task-guidance).
+Three studies were made from in-game frames before styling the flight views. Prompts and the parts used are in [docs/reference/task-guidance](reference/task-guidance).
 
-## Rollout order
+## How each state gets its order
 
-1. Free flight, plotted courses, docking and jumps, because they appear between every mission.
-2. The remaining classic chapters, then the Register chapters, then optional contracts. Each existing `…Orders()` and helm control pair becomes one source.
-3. Mining, salvage and tractor work, which currently rely on notices that last 2.6 seconds.
-4. Cutscenes and station rooms. They need the same keycap on Next, Skip and the primary button.
+`updateHUD` records the mission's Orders text and the helm control it offers in `flight.order`. The sources in [task-sources.js](../src/task-sources.js) read that together with the objective contact and the helm. The first match below wins.
 
-Remove the older Orders card, helm button and red contact bar once every source has moved.
+1. The Choir fight has its own source, because its phases need their own wording.
+2. A launch, docking, lane, jump or berth queue. The pilot waits, or skips the launch or docking.
+3. An attacker. Target, track, fire. An attacker interrupts a mission control only after a hit or once the pilot has targeted it. Escape legs and races are left alone.
+4. The control the mission already offers. It keeps its own key if it has one. Enter presses the rest.
+5. A plotted route in progress. Naming the far contact here would cancel the route.
+6. The objective contact, by kind: port, gate, ship, wreck, cargo, beacon or asteroid. If the Orders text names a key for a ship or cargo, that key is used.
 
-## Known limits of the slice
+Enter always presses the plate, except when the plate asks for a held control. On a controller this is LB + L3.
 
-- The plate positions for the hauler and scout cockpits were measured from their artwork and have not been checked in flight.
+A berth that refuses the pilot is not asked for again for 20 seconds. The plate offers Go to instead.
+
+Steps that only ask the pilot to listen say “No key needed”.
+
+**Stations** [port-guide.js](../src/port-guide.js) puts the task and the next step in the station header. Pages already mark one button as the next step, and Enter already pressed it. That button now shows the key. When a page has no such button, the header offers Launch, the concourse or Dispatch. Buttons at the shop counters are not presented as the task.
+
+**Scenes** Next shows Enter and Skip shows Esc. Skip docking and Skip launch show Enter. On touch no key is shown.
+
+## Known limits
+
+- The older Orders helm button and red contact bar are hidden, not deleted. Existing tests and mission code still read them. The contact bar's code can go once `game-orbits-flight`, `register-crossing` and `sphere-fighter-targets` test the plate instead.
+- The census follows the opening of each step for a few seconds. It does not play each step to its end.
 - Holding J after the last ship is lost still shows “RELEASE J · TRACK LOST” at the sight while the plate gives the next order.
 - On a phone in the outside view, the top console can cover the marker of a target in the upper left corner.
-- Frame rate was compared only on a busy machine, where the old and new HUD differed by less than the noise. Repeat it on an idle one.
 
 ## Checking it
 
-```
-AMBER_PILOT=save.json node scripts/play-driver.mjs --scenario scripts/play/task-guidance.mjs --output /tmp/frames
-```
+`tests/task-census-early.test.mjs` and `tests/task-census-late.test.mjs` fly to every story step and one contract of each posted kind, follow the plate, and fail if a step has no task, names no control, or names one that does nothing. `node scripts/play/task-census.mjs` prints every row.
 
-Add `ROOK_PHONE=1 ROOK_TOUCH=1` with `--width 667 --height 375` to follow the plate with a finger alone. Add `--canvas` for the software renderer. The save must be from the flight home with the power cell. `tests/task-guidance.test.mjs` covers the order at each step, danger, the three input types, refusals and the landing.
+`tests/task-guidance.test.mjs` covers the Choir fight, danger, missiles, input types, refusals, mining and free flight. `tests/port-guide.test.mjs` covers the station header and scene keys.
+
+Frames come from three scenarios for `scripts/play-driver.mjs`.
+
+| Scenario | Shows |
+|-|-|
+| `task-tour.mjs` | Fourteen flight states in three views. `TOUR` picks states and `SHIP` picks the cockpit. |
+| `task-guidance.mjs` | The Choir fight and flight home, from a save named in `AMBER_PILOT`. |
+| `port-tour.mjs` | Station rooms and a scene. |
+
+Add `ROOK_PHONE=1 ROOK_TOUCH=1` with `--width 667 --height 375` for a phone, and `--canvas` for the software renderer.

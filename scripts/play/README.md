@@ -64,6 +64,8 @@ A scenario is a module that exports `default async function(play)` and optionall
 |`weapon-salvage.mjs`|Destroys weak raiders with gunfire until one drops its gun, flies to it with W, recovers it with B, jettisons the spare from the pause menu's cargo manifest with real clicks and recovers it with Shift+B.|
 |`cover-fire.mjs`|Parks a live hostile behind a station and behind asteroids, fires a beam and a projectile gun into the cover, strafes out with D, steers onto the target with the left button and fires again.|
 |`task-guidance.mjs`|Follows the order plate through the Choir gunboat fight and the flight home, with keys or with touches on the plate. Saves the forward, look-behind and outside views at each stage. Set `AMBER_PILOT`. See `docs/TASK-GUIDANCE.md`.|
+|`task-tour.mjs`|Stages fourteen kinds of flight, from a dock run to mining, and captures the order plate in all three views. `TOUR=dock,mining` picks stops and `SHIP=hauler` or `SHIP=scout` changes the cockpit.|
+|`port-tour.mjs`|Stages station rooms and a scene and captures how each marks the next step.|
 
 ## The `play` object
 
