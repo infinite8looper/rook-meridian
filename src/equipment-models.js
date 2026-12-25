@@ -754,24 +754,33 @@
     }
     return m;
   }
-  function mountJack(step){
+  // Moving parts of the raised pilot mount. The cradle rocks with the gun
+  // and hangs a lug under the trunnions. A strut leans from the turntable to
+  // that lug, ahead of the breech when it drops and behind the cage.
+  function mountJack(part){
     const m=fresh();
-    if(step==='ram'){
-      // Relative to the moving pivot. Its long piston runs inside the
-      // last sleeve even at the end of one 80 mm stroke.
-      ytube(m,0,0,-.526,-.245,.156,.156,nickel,16);
-      ytube(m,0,0,-.3,-.24,.21,.21,bronze,16);
-      ytube(m,0,0,-.245,-.20,.31,.29,manganese,16);
-      return m;
-    }
-    // Relative to the fixed foot. Retain one pair of ridges at each joint.
-    // The mast is slimmer than the ring it rises from, so the breech drops
-    // behind it instead of into it when the gun pitches up.
-    for(let i=0;i<step;i++){
-      const y=-.185+i*.22,r=.285-i*.014;
-      ytube(m,0,0,y,y+.235,r,r,i%2?manganese:steel,16);
-      ytube(m,0,0,y+.149,y+.207,r+.022,r+.022,carbon,16);
-      ytube(m,0,0,y+.207,y+.229,r+.022,r+.013,i?nickel:bronze,16);
+    if(part==='lug'||part==='short lug'){
+      const foot=part==='lug'?-.847:-.694;
+      for(const s of [-1,1]){
+        frustum(m,[s*.17,-.215,0],[s*.115,foot,0],.075,.05,steel,6);
+        frustum(m,[s*.225,-.225,.02],[s*.15,foot+.06,.012],.018,.014,nickel,5);
+        cheek(m,s,0,foot,0,.074,.07,.075,.17,bronze,12);
+        cheek(m,s,0,foot,0,.038,.036,.17,.183,carbon,8);
+      }
+    }else if(part==='track'){
+      block(m,[0,-.150,0],[.33,.026,.94],carbon);
+      for(const s of [-1,1])block(m,[s*.14,-.133,0],[.035,.022,.92],nickel);
+      for(let i=-4;i<=4;i++)block(m,[0,-.136,i*.1],[.2,.008,.025],steel);
+    }else if(String(part).startsWith('ram')){
+      // Cut to the open length, so a closed rod stays inside the base.
+      ytube(m,0,0,-.1*part.slice(3),0,.074,.074,nickel,14);
+      cheek(m,1,-.075,0,0,.066,.066,0,.15,steel,12);
+    }else for(let i=0;i<part;i++){
+      // A pair of ridges marks each joint of the outer tube.
+      const y=i*.22,r=Math.max(.09,.126-.006*i);
+      ytube(m,0,0,y,y+.23,r,r-.01,i%2?manganese:steel,16);
+      ytube(m,0,0,y+.155,y+.2,r+.012,r+.012,carbon,16);
+      ytube(m,0,0,y+.2,y+.22,r+.012,r+.002,i%2?nickel:bronze,16);
     }
     return m;
   }
