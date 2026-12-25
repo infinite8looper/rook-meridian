@@ -79,6 +79,10 @@ function namedWingmate(text){
  const name=text.match(/\b(?:[Ff]ly|[Ss]tay) with (?!the\b|your\b)([A-Z]\w+)/)?.[1];
  return name&&world.find(e=>!e.dead&&['traffic','escort'].includes(e.kind)&&isFlightVessel(e)&&!isHostile(e)&&contactName(e).includes(name));
 }
+function joinTask(e){
+ if(flight.auto===e.id||target()===e)return contactTask(e,'F4');
+ return {state:'act',action:{verb:'Join formation',object:'with '+contactName(e),command:'order',press:'taskwing:'+e.id},progress:taskRange(e)};
+}
 // Say how many are left, and how many of them the order needs.
 function hostileCount(){
  const all=world.filter(radioThreat),required=priorityFight()?all.filter(c=>c.mission&&c.kind==='enemy').length:0;
@@ -154,6 +158,9 @@ function missionFlightTask(){
 function flightOrderTask(task,e,st,order){
  const passage=transitTask();
  if(passage)return {...task,...passage};
+ // The raiders can wait. Leaving Alder’s radius for too long loses the convoy.
+ const alder=st?.barrera&&p.mission.passage?.convoyOrders&&p.mission.passage.outside&&passageShip('lead');
+ if(alder&&!isHostile(alder))return {...task,...joinTask(alder)};
  const combat=(e?.kind==='enemy'||e&&isHostile(e))&&dist(e.pos,flight.pos)<3000?hostileTask(e):(!order.control||target()&&radioThreat(target())||simTime-(flight.lastHit??-Infinity)<12)&&attackerTask(st);
  if(combat)return {...task,...combat};
  const engaged=e&&flight.auto===e.id,orderText=(order.text||'')+' '+(order.hint||'');
@@ -163,9 +170,7 @@ function flightOrderTask(task,e,st,order){
   return {...task,state:'wait',action:{verb:'Hold position',object:'and listen',command:''},progress:'No key needed'};
  // “Fly with Shear One” names a ship, while the marker shows where she is going.
  const wingmate=!order.control&&e&&!isFlightVessel(e)&&flight.autoMode!=='dock'&&namedWingmate(orderText);
- if(wingmate&&flight.auto!==wingmate.id&&target()!==wingmate)
-  return {...task,state:'act',action:{verb:'Join formation',object:'with '+contactName(wingmate),command:'order',press:'taskwing:'+wingmate.id},progress:taskRange(wingmate)};
- if(wingmate)return {...task,...contactTask(wingmate,'F4')};
+ if(wingmate)return {...task,...joinTask(wingmate)};
  if(order.control)return {...task,state:'act',action:offeredAction(order.control),progress:e?taskRange(e):''};
  // A plotted route flies itself. Naming the far contact here would cancel it.
  if(flight.localCourse&&flight.auto!=null&&getE(flight.auto)&&flight.auto!==e?.id)
@@ -176,6 +181,7 @@ function flightOrderTask(task,e,st,order){
  if(order.control)return {...task,state:'act',action:offeredAction(order.control),progress:e?taskRange(e):''};
  // A scene is playing out around the ship. Say what to watch.
  if(e)return {...task,state:'wait',action:{verb:'Hold position',object:'near '+contactName(e),command:''},progress:taskBearing(e)};
+ if(/^Listen\b/.test(order.hint||''))return {...task,state:'wait',action:{verb:'Hold position',object:'and listen',command:''},progress:'No key needed'};
  // Nothing on the sensors answers the order. The census test rejects this.
  return {...task,unresolved:true,state:'act',action:{verb:'Open the nav map',object:'to find the objective',command:'map'},progress:''};
 }
