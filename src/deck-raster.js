@@ -947,6 +947,7 @@ class DeckRaster {
       const cosine=(lx*nx*invScale[0]+ly*ny*invScale[1]+lz*nz*invScale[2])*norm/Math.sqrt(d2||1);
       q[8]+=(Math.max(0,cosine)+(near&&actor?.30:0))*1.5*lamp[3]/(1+(mode===27||near?.55:.030)*d2);
      }
+     if(near&&!actor&&camera.boothLight){q[5]*=.72;q[8]*=.38}
     }
     const combed=mesh.boothPortrait===1&&e[k]===-10&&q[3]>.82&&q[4]>.914;
     if(gloss){
@@ -1179,13 +1180,18 @@ class DeckRaster {
       const light=Math.max(0,(nx*dx+ny*dy+nz*dz)/Math.sqrt(d2||1));
       q[8]+=(.045+.40*light)/(1+.46*d2);
      }
+     // The live scenes dim the pendants, as the hardware path does.
+     if(camera.boothLight){
+      q[5]*=.78;q[8]*=.42;
+      if(e[k]===-7||e[k]===-10)q[5]=1.02;
+     }
      if(e[k]===-4||e[k]===-5){
       const ex=localEye[0]-x,ey=localEye[1]-y,ez=localEye[2]-z,length=Math.hypot(ex,ey,ez)||1;
       const nd=2*(nx*ex+ny*ey+nz*ez)/length,ry=ny*nd-ey/length,rx=nx*nd-ex/length,rz=nz*nd-ez/length;
       q[8]+=.42*Math.max(0,1-Math.abs(ry-.35))**9;
       if(rx>.025){
        const s=(4.82-x)/rx,windowY=y+s*ry,windowZ=z+s*rz,bay=((windowZ+6.99)%7+7)%7-3.5;
-       if(windowY>-1.34&&windowY<1.20&&Math.abs(windowZ)<6.94&&Math.abs(bay)<3.06&&Math.abs(bay)>.038)q[5]+=.48;
+       if(windowY>-1.34&&windowY<1.20&&Math.abs(windowZ)<6.94&&Math.abs(bay)<3.06&&Math.abs(bay)>.038)q[5]+=camera.boothLight?.07:.48;
       }
      }
     }
@@ -1206,7 +1212,7 @@ class DeckRaster {
    }
    const levels=mapped?material:grain;
    const wetWalk=mode===27&&!!floor?.lamps&&camera.wetYardTime!=null;
-   const polished=floor&&mapped&&(wetWalk||uv[2*i/3]>.5);
+   const polished=floor&&mode!==26&&mapped&&(wetWalk||uv[2*i/3]>.5);
    let opacity=1;
    if(glass){
     const toward=V.unit([localEye[0]-p[i],localEye[1]-p[i+1],localEye[2]-p[i+2]]);
