@@ -44,11 +44,15 @@ function fitPortableRack(mesh,socket,scale,size,spec,roundSize,player){
  const feet=[];
  // Weld three brackets to the carriage. Each lands on one continuous
  // exterior hull triangle, including on a small or disconnected wing.
- for(const z of [-.85,0,.85]){
+ // Past the end of a tapered nacelle, the next exposed panel can be the far
+ // side of the hull. Keep each bracket shorter than the rack it carries,
+ // unless the clear firing path leaves no hull that close at any station.
+ for(const reach of [3*size,Infinity])if(!feet.length)for(const z of [-.85,0,.85]){
   let best=null,largest=0;
   for(const panel of panels){
    const patch=clip(panel,Math.min(halfRail,.33*size),(z-.24)*size,(z+.24)*size);
    if(patch.length<3)continue;
+   if(patch.some(p=>lift-p[1]>reach))continue;
    let area=0;
    for(let i=0;i<patch.length;i++){const a=patch[i],b=patch[(i+1)%patch.length];area+=a[0]*b[2]-a[2]*b[0]}
    if(Math.abs(area)<1e-9||Math.abs(area)<=largest)continue;
