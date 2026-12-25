@@ -1,0 +1,87 @@
+{
+ "purpose": "Empty painted plates of the arrivals bar. The plain names are the rainy first evening and the -dry names are every later evening, chosen by hearthRain.plate in src/hearth-rain.js.",
+ "generator": "Built-in imagegen through codex exec",
+ "plates": [
+  {
+   "file": "assets/art/hearth-booth.webp",
+   "sha256": "c2332001e7871832dd7fd5a79ea1127893f5b2c7ebb7406716ef76d061984a95",
+   "pngSha256": "abbd051abb8e07d9717eb1f226728acd4884816e5099296bda939d759ebe3a81",
+   "prompt": "Repaint the first image, a plain 3D blocking view, as a finished cinematic film still background of an EMPTY booth in the bar shown in the second and third images. It must be the very same room, painted by the same hand: near-black panelled wood, iron pipes, deep red buttoned leather, caged amber wall lamps, brass pendant lamps, polished dark varnished tables with amber reflections, tall leaning iron-framed windows, and beyond the glass a wet blue night port with long raised landing decks, a round control tower with a red ring and small red lights, in steady rain.\n\nKeep the camera, the horizon and the layout of the first image exactly: the table top fills the same shape in the same place, with its far edge, its rounded right corner and its brass lip where they are; the red leather bench back stands behind it in the same place with its top edge at the same height; the window sill runs at the same height across the right side; the caged amber lamp is at the left on its bracket; the glass rack with bottles stands on the shelf behind the bench at the left; the small lit candle glass stands on the shelf beside it. Replace the riveted arch by the same tall dark iron window frames as in the other images. Behind the glass, small and out of focus at the centre left, show one lit admissions doorway with a green sign that reads WARD with a white cross; the rest of the view is the landing decks and tower in rain, not a parked shuttle.\n\nRemove the metal mug: the table is bare, dark varnished wood with soft amber reflections. No people, no other text, no captions, no logo. Landscape 16:9, rich detail, photographic materials, deep warm shadows and cool blue glass.",
+   "references": [
+    {
+     "file": "docs/reference/hearth-booth/plate-blocking.webp",
+     "sha256": "33c8949abe81549c04088c2fc31ffc4595ed19d5fda941158d22b569bbfed495"
+    },
+    {
+     "file": "assets/art/hearth-aisle.webp",
+     "sha256": "ab334805190d3e5a980a6f5f9e186cebb72e98adf0065562047eb4b7d9ba038b"
+    },
+    {
+     "file": "assets/art/hearth-entrance.webp",
+     "sha256": "c515c898b4951f6450ba66aa7f9e6a88e7185be14497aaa913f45977560711e9"
+    }
+   ],
+   "staged": "src/booth-painting.js"
+  },
+  {
+   "file": "assets/art/hearth-booth-dry.webp",
+   "sha256": "166fbc94fc586df02aa1e4440939fb951f2d584d30fe21adcb87fb6bcde7649c",
+   "pngSha256": "8081986f6835783164aea686a30321c774d419dddb53ff1fba27880cf3a0ba47",
+   "prompt": "Edit this painting so that the rain has stopped. It is the same room at the same hour on another, clear night. Remove every rain streak and droplet from the windows and the air outside. The glass is clean and dry, the sky is a clear deep blue night with a few faint stars, and the landing decks, tower and lights outside stay exactly where they are, dry and a little crisper. Change nothing inside the room: every bottle, lamp, stool, table, chair, person, window frame, reflection and colour stays exactly where it is, at the same size, with the same framing and the same light. No new objects, no text, no captions.",
+   "references": [
+    {
+     "file": "assets/art/hearth-booth.webp",
+     "sha256": "c2332001e7871832dd7fd5a79ea1127893f5b2c7ebb7406716ef76d061984a95"
+    }
+   ]
+  },
+  {
+   "file": "assets/art/hearth-entrance-dry.webp",
+   "sha256": "97b1a3d330c048f5722bdf7bff7c343f6ffa6da7f2e818316a2b52fc39ab346c",
+   "pngSha256": "aa7b756773cf851174326e58bfa120b2e48a1791aaac854299abe2f35aaf35f5",
+   "prompt": "Edit this painting so that the rain has stopped. It is the same room at the same hour on another, clear night. Remove every rain streak and droplet from the windows and the air outside. The glass is clean and dry, the sky is a clear deep blue night with a few faint stars, and the landing decks, tower and lights outside stay exactly where they are, dry and a little crisper. Change nothing inside the room: every bottle, lamp, stool, table, chair, person, window frame, reflection and colour stays exactly where it is, at the same size, with the same framing and the same light. No new objects, no text, no captions.",
+   "references": [
+    {
+     "file": "assets/art/hearth-entrance.webp",
+     "sha256": "c515c898b4951f6450ba66aa7f9e6a88e7185be14497aaa913f45977560711e9"
+    }
+   ]
+  },
+  {
+   "file": "assets/art/hearth-counter-dry.webp",
+   "sha256": "61a91a90f152d22ad602ea922bd161a39439051b3075d457a5e42a0ecf52e536",
+   "pngSha256": "eeae8ff4b24597ccfd67b1d075b11b26286070e28a63b2e186aeac83755a8f03",
+   "prompt": "Edit this painting so that the rain has stopped. It is the same room at the same hour on another, clear night. Remove every rain streak and droplet from the windows and the air outside. The glass is clean and dry, the sky is a clear deep blue night with a few faint stars, and the landing decks, tower and lights outside stay exactly where they are, dry and a little crisper. Change nothing inside the room: every bottle, lamp, stool, table, chair, person, window frame, reflection and colour stays exactly where it is, at the same size, with the same framing and the same light. No new objects, no text, no captions.",
+   "references": [
+    {
+     "file": "assets/art/hearth-counter.webp",
+     "sha256": "567381ae6b3dc6ec2d6d046a3f73f949c2c9044ea889d636522e206c79690dbd"
+    }
+   ]
+  },
+  {
+   "file": "assets/art/hearth-aisle-dry.webp",
+   "sha256": "7a321159f64fded9d6b402ab814ad1a8a973449298a40dfceac46ffb01bcfdda",
+   "pngSha256": "0e054b528d1bad77c0f2e2e75d46635b196e1dee88588ad58373b5a37751e636",
+   "prompt": "Edit this painting so that the rain has stopped. It is the same room at the same hour on another, clear night. Remove every rain streak and droplet from the windows and the air outside. The glass is clean and dry, the sky is a clear deep blue night with a few faint stars, and the landing decks, tower and lights outside stay exactly where they are, dry and a little crisper. Change nothing inside the room: every bottle, lamp, stool, table, chair, person, window frame, reflection and colour stays exactly where it is, at the same size, with the same framing and the same light. No new objects, no text, no captions.",
+   "references": [
+    {
+     "file": "assets/art/hearth-aisle.webp",
+     "sha256": "ab334805190d3e5a980a6f5f9e186cebb72e98adf0065562047eb4b7d9ba038b"
+    }
+   ]
+  }
+ ],
+ "painting": {
+  "file": "assets/art/hearth-border-envoy.webp",
+  "sha256": "3823b27d9f3485baea770484f9725726745e5976eacaf57881e8f58267a7b5a9",
+  "pngSha256": "e7d20c46a97414bf80f208cceb5f28f73185f7008f578dd85b9989f62eb02ae9",
+  "prompt": "Edit this painting so that the rain has stopped. It is the same room at the same hour on another, clear night. Remove every rain streak and droplet from the windows and the air outside. The glass is clean and dry, the sky is a clear deep blue night with a few faint stars, and the landing decks, tower and lights outside stay exactly where they are, dry and a little crisper. Change nothing inside the room: every bottle, lamp, stool, table, chair, person, window frame, reflection and colour stays exactly where it is, at the same size, with the same framing and the same light. No new objects, no text, no captions.",
+  "references": [
+   {
+    "note": "The rainy painting this file held before",
+    "pngSha256": "ee0400df893b91aa193e3a2eff97cd6c43abdf94e7d7f0aaf41f8ad948b67648"
+   }
+  ]
+ }
+}

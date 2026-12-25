@@ -1135,7 +1135,7 @@ function showHearthBar(place,speaker='',line=''){
  const act=place==='booth'&&hearthBarVisit?.place===place?hearthBarVisit.act:null;
  hearthBarVisit={place,speaker,line,age,lineAge:0,clock:prior?.clock||0,act};
  if(renderer.presentingStory){
-   for(const art of ['bar','hearth-marr','hearth-bar','hearth-listen'])Art.cache('art/'+art+'.webp');
+   for(const art of ['hearth-entrance','hearth-counter','hearth-booth'])Art.cache('art/'+art+'.webp');
    windowBooth.preload(false);barEntrance.preload();counterTalk.preload();barAisle.preload();
  }else for(const name of ['kade-skin','bartender-skin','rook-skin','family-head-wrap','survivor-head-wrap','hearth-bar','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
    Art.cache('art/'+name+'.webp');
@@ -1355,7 +1355,7 @@ function renderHearthBar(dt){
  // Resolve the shot after syncing audio. The question and answer share
  // one save position and may change speakers without a page transition.
  if(renderer.presentingStory&&!lookingOut){
-   if(view.place==='counter')return counterTalk.ready()?counterTalk.render(view):renderer.storyFrame('art/hearth-marr.webp');
+   if(view.place==='counter')return counterTalk.ready()?counterTalk.render(view):renderer.storyFrame(barCounter.art);
    if(view.place==='booth'){
      // The question and its answer share one page, so follow the caption.
      if(view.act?.line!==view.line){
@@ -1367,7 +1367,7 @@ function renderHearthBar(dt){
    }
    if(view.place==='entrance'&&barEntrance.ready())return barEntrance.render(view);
    if(view.place==='aisle'&&barAisle.ready())return barAisle.render(view);
-   return renderer.storyFrame('art/bar.webp');
+   return renderer.storyFrame(hearthRain.plate('art/hearth-entrance.webp'));
  }
  const room=renderer.presentingStory?
    {cast:[],place:view.place,age:view.clock,lamps:hearthBarLamps(true,false)}:

@@ -14,9 +14,9 @@ const campaigns=['classic','register'];
 // Key images for scenes without a common room table. Other rooms are
 // discovered from the step itself. Captures and alternate cuts need review.
 const plates={
- 1:['hearth-landing-rain','hearth-footboard','hearth-admissions','bar','hearth-marr','hearth-listen','hearth-bar','hearth-handover'],
- 2:['hearth-bar','hearth-customs-key','hearth-witness','hearth-service-stairs','slate-receiving-deck'],
- 3:['sunward-briefing','hearth-apron-warning','hearth-bar'],
+ 1:['hearth-landing-rain','hearth-footboard','hearth-admissions','hearth-aisle','hearth-entrance','hearth-counter','hearth-booth','hearth-handover'],
+ 2:['hearth-counter-dry','hearth-customs-key','hearth-witness','hearth-service-stairs','slate-receiving-deck'],
+ 3:['sunward-briefing','hearth-apron-warning','hearth-booth-dry'],
  4:['hearth-casualty-roll','hearth-pad-standoff','beckford-lab','lantern-workshop','tobin-workshop'],
  5:['tobin-back-door','tobin-workshop'],
  6:['hovis','wager-bar','wager-deck','wager-payout','bellwether-mine','tobin-inquiry','quill-reunion']

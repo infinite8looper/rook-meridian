@@ -76,15 +76,13 @@ const barAisle=(()=>{
  const {model,reactions,actor}=company({blocking,eyes,places,names:{},cues,stageOf,present,shapeOf:role=>role});
  // She has already looked up when the shot changes, and watches him stop.
  const waiting={shot:'kade',look:{kade:[[0,'aisle'],[9.5,'mug'],[12.5,'aisle']]},nod:{kade:[[5.4,5.8,6.0,6.6,-.05]]},brow:{kade:[[4.6,5.0,7,9,.35]]}};
- const close={eye:[-15.22,1.225,20.05],aim:[-14.02,1.005,19.72],fov:.60};
  // The pendants are amber. His jacket and hair take their colour from them.
  let warmed=null;
  function walker(){
   const base=motorCast.standing('rook');
   if(!base||warmed)return warmed;
-  const {mesh,xyz}=base,albedo=base.albedo.slice();
-  for(let i=0;i<albedo.length;i++)albedo[i]=Math.min(1,albedo[i]*(xyz[i-i%3+1]>.92?[1.22,.92,.66]:[.92,.76,.62])[i%3]);
-  return warmed={...base,albedo,device:undefined,actor:null,mesh:{...mesh,p:new Float32Array(mesh.p.length),n:new Float32Array(mesh.n.length),c:mesh.c.slice(),castRevision:0,study:mesh.study+' in the aisle'}};
+  const {mesh}=base;
+  return warmed=windowBooth.acting.warm({...base,albedo:base.albedo.slice(),device:undefined,actor:null,mesh:{...mesh,p:new Float32Array(mesh.p.length),n:new Float32Array(mesh.n.length),c:mesh.c.slice(),castRevision:0,study:mesh.study+' in the aisle'}});
  }
  function rook(t){
   const distance=dist(from,to),s=clamp(t/walk,0,1),k=s*(1.5-.5*s*s),dx=to[0]-from[0],dz=to[2]-from[2];
@@ -95,7 +93,7 @@ const barAisle=(()=>{
   if(!fitted||fitted.underTable)return;
   fitted.underTable=true;
   const {albedo,xyz}=fitted,hands=new Set(fitted.handPoints);
-  for(let i=0;i<albedo.length;i++){const y=xyz[i-i%3+1];albedo[i]*=(hands.has(i-i%3)?1:.20+.80*smooth(y,.70,.98))*(y>1.47||hands.has(i-i%3)?[1,.84,.66]:[.80,.84,1.02])[i%3]}
+  for(let i=0;i<albedo.length;i++){const y=xyz[i-i%3+1];albedo[i]*=(hands.has(i-i%3)?1:.20+.80*smooth(y,.70,.98))*(y>1.47&&Math.abs(xyz[i-i%3])<.115||hands.has(i-i%3)?[1,.84,.66]:[.80,.84,1.02])[i%3]}
  }
  // The table, her cup and the lamp on it, and Marr's counter stand in front of
  // the people behind them. Each piece carries the paint that it covers.
@@ -128,14 +126,13 @@ const barAisle=(()=>{
   return hall.camera('aisle',{at:[.5+side*(.76*smoothStep(clamp((t-1.4)/2.8,0,1))-.40),.5],fov:2*Math.atan(tan)});
  }
  function closeUp(t,clock,still){
-  const surface=renderer.canvas,{eye,fov}=close;
+  const surface=renderer.canvas,{aim,fov}=windowBooth.shots.badge;
   // On a phone the captions fill the lower third and the task note runs past
   // the middle of the top edge. Her eyes fit in the gap beside the note.
-  const aim=V.add(close.aim,surface?.clientHeight<560?[0,-.01,.17]:[0,0,0]);
+  const at=V.add(aim,surface?.clientHeight<560?[0,-.01,.17]:[0,0,0]);
   windowBooth.cues[speaker]??=waiting;windowBooth.marks.aisle??=[-15.72,1.24,19.92];
   const kade=windowBooth.party({line:speaker,speaker,lineAge:t,turnAge:t,clock},true).cast.find(a=>a.role==='kade');
-  const aspect=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9,framing=Math.max(1,Math.min(1.46,1.6/aspect)),push=still?0:.05*(1-Math.exp(-(t-cut)/4));
-  return {shot:'badge',kade,cast:[kade],camera:Object.assign(lookAt(V.mix(eye,aim,push),aim,2*Math.atan(Math.tan(fov/2)*framing)),{enclosedWorkroom:true,boothLight:1,closeupDetail:true})};
+  return {shot:'badge',kade,cast:[kade],camera:boothPainting.camera(at,fov*(still?1:1-.04*(1-Math.exp(-(t-cut)/4))))};
  }
  function party(t,clock,still=false){
   if(still||t>=cut)return closeUp(t,clock,still);
@@ -148,7 +145,7 @@ const barAisle=(()=>{
   // The objective moves off his head, and the caption comes with her badge.
   ui.classList.toggle('aisle-walk',stage.shot==='walk');
   const people=()=>{for(const a of stage.cast)if(a.fitted){a.eye=stage.camera.eye;motorCast.draw(a,moment.clock,r)}patrolBadge.draw(stage.kade,r,stage.shot==='walk'?patrolBadge.strap:undefined)};
-  if(stage.shot==='badge'){renderHearthArrival(hearthArrivalEnd,{cast:[],place:'booth',age:moment.clock,lamps:hearthBarLamps(true,false),camera:stage.camera,dress:people});return stage}
+  if(stage.shot==='badge'){boothPainting.render(stage.camera,moment.clock,people);return stage}
   r.fog=null;r.spaceDust=null;r.begin(stage.camera,art,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,moment.clock);
   roomShader.around(r,'hearth',()=>{
    for(const [key,make] of [['painting',()=>backdrop('aisle')],['table and counter',pieces]])r.mesh('bar aisle '+key,()=>keep(key,make),hall.toWorld([0,0,0]),1,root,30);

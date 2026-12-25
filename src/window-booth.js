@@ -101,15 +101,47 @@ const windowBooth=(()=>{
  cues[wardReplies.crew.callback]={shot:[['three',0],['ward',3.3]],look:{ward:[[0,'case'],[.45,'rook'],[3.4,'table'],[4.2,'rook']],rook:[[0,'ward'],[6.6,'mug'],[7.8,'ward']],kade:[[0,'ward'],[4.9,'rook'],[7.9,'ward']]},
   nod:{ward:[[1.5,1.8,2.2,2.7,-.05],[4.8,5.1,5.3,5.8,-.045]]},smile:{ward:[[3.6,4.4,8.4,9.8,.5]],rook:[[5.0,5.8,8.6,10,.5]],kade:[[5.2,6.0,8.4,9.8,.45]]},brow:{ward:[[4.2,4.6,5.4,6.2,.5]]},hand:{ward:[[6.4,6.7,7.2,7.8,.030]]}};
  const shots={
-  pair:{eye:[-16.24,1.188,20.04],aim:[-13.74,.985,20.20],fov:.478},
-  rook:{eye:[-15.52,1.235,20.12],aim:[-13.74,1.035,20.56],fov:.54},
-  kade:{eye:[-15.56,1.235,20.42],aim:[-13.84,1.005,19.78],fov:.54},
-  three:{eye:[-16.62,1.27,20.00],aim:[-14.0,.945,19.75],fov:.60},
-  ward:{eye:[-15.96,1.26,20.22],aim:[-14.42,.965,19.19],fov:.54}
+  pair:{aim:[-14.0,1.03,20.20],fov:.43},
+  rook:{aim:[-14.0,1.085,20.50],fov:.315},
+  kade:{aim:[-14.0,1.055,19.84],fov:.33},
+  three:{aim:[-14.0,1.02,19.86],fov:.55},
+  ward:{aim:[-14.3,1.05,19.27],fov:.36},
+  badge:{aim:[-14.05,.985,19.82],fov:.32}
  };
  const smooth=(t,a,b)=>smoothStep(clamp((t-a)/(b-a),0,1));
  const swell=(rows,t)=>(rows||[]).reduce((sum,[a,b,c,d,power])=>sum+power*smooth(t,a,b)*(1-smooth(t,c,d)),0);
  const model=role=>role==='ward'||role==='orrel'?storyCast.get(role):role==='kade'?lampedKade():hearthSeated.cast()?.[role];
+ // The amber falls from the lamps. These tints only settle the fitted colours,
+ // so Rook keeps his light brown hair and dark worn leather in every view. The
+ // software lamps are a little redder on people who stand.
+ const tones={rook:{skin:[.98,.89,.76],hair:[1.03,.93,.77],cloth:[.76,.62,.50],legs:[.80,.72,.64]},
+  kade:{skin:[1,.86,.70],hair:[1,.86,.70],cloth:[.74,.79,.90]},ward:{skin:[1,.88,.74],hair:[1,.88,.74],cloth:[.80,.82,.92]},
+  kadeStanding:{skin:[.86,.74,.61],hair:[.92,.84,.76],cloth:[.68,.74,.86]},petra:{skin:[.80,.73,.67],hair:[.72,.67,.60],cloth:[.78,.73,.66]}};
+ function warm(fitted,role='rook',seated=false){
+  if(!fitted||fitted.warmed)return fitted;
+  fitted.warmed=true;
+  const {albedo,xyz}=fitted,hands=new Set(fitted.handPoints),{skin,hair,cloth,legs}=tones[role],soft=!seated&&!renderer?.gl?[.93,.97,1.06]:[1,1,1];
+  // The collar stands beside the neck. Leather is darker or greyer than skin,
+  // and her suit is bluer than her lips and teeth.
+  const skinny=Uint8Array.from({length:xyz.length/3},(_,j)=>{const [x,y,z]=xyz.subarray(3*j,3*j+3),[r,,b]=albedo.subarray(3*j,3*j+3);return y>1.47&&Math.abs(x)<.115&&(y>1.56||r>.30&&r>1.7*b)||y>1.49&&Math.abs(x)<.07&&z>.03&&r>.9*b});
+  for(let i=0;i<albedo.length;i++){
+   const v=i-i%3,k=i%3,y=xyz[v+1],hand=hands.has(v),head=skinny[v/3];
+   // Sitting down, the legs are in the dark under the table.
+   const tint=hand?skin:head?(y>1.62?hair:skin):!seated&&legs&&y<.92?legs:cloth,shade=seated&&!hand?.20+.80*smooth(y,.70,.98):1;
+   albedo[i]=Math.min(1,albedo[i]*tint[k]*soft[k]*shade);
+  }
+  return fitted;
+ }
+ const lit=new Map();
+ function atTable(role,base){
+  if(!base)return base;
+  const key=base.first||base;
+  if(!lit.has(key)){
+   const {mesh}=base;
+   lit.set(key,warm({...base,albedo:base.albedo.slice(),device:undefined,actor:null,warmed:false,mesh:{...mesh,p:new Float32Array(mesh.p.length),n:new Float32Array(mesh.n.length),c:mesh.c.slice(),castRevision:0,study:mesh.study+' in the booth'}},role,true));
+  }
+  return lit.get(key);
+ }
  // The lamps over a table stain Kade's bare hands more orange than her face,
  // and her left hand was fitted warmer than her right. Correct a copy, so
  // the motor pool keeps the colours it was painted with.
@@ -225,25 +257,22 @@ const windowBooth=(()=>{
   return typeof shot==='string'?shot:shot.findLast(([,at])=>view.lineAge>=at)[0];
  }
  function cameraFor(view,still){
-  const name=shotFor(view),shot=shots[name],{eye}=shot,surface=renderer.canvas;
-  let {aim,fov}=shot;
+  const name=shotFor(view);
+  let {aim,fov}=shots[name];
   // The first meeting carries a task note and a second row of buttons.
-  if(!view.company){aim=V.add(aim,[0,-.062,name==='pair'?.24:name==='rook'?.12:-.20]);fov*=1.12;
-   // On a phone the note runs right across the top of the picture.
-   if(surface?.clientHeight<560)aim[1]+=.075}
-  // The reunion has a longer title over Rook's side of the table.
-  else if(view.reunion){aim=V.add(aim,[0,.035,{ward:0,kade:-.20}[name]??.10]);fov*=1.06}
-  const aspect=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9,framing=Math.max(1,Math.min(1.46,1.6/aspect));
-  const push=still?0:.045*(1-Math.exp(-view.lineAge/9));
-  const camera=lookAt(V.mix(eye,aim,push),aim,2*Math.atan(Math.tan(fov/2)*framing));
-  return Object.assign(camera,{enclosedWorkroom:true,boothLight:1,closeupDetail:true});
+  if(!view.company)aim=V.add(aim,[0,name==='kade'?-.09:-.05,{pair:.10,rook:.06,kade:-.10}[name]??0]);
+  // Keep the lit sign outside from standing behind the title.
+  else if(name==='kade')aim=V.add(aim,[0,-.09,0]);
+  // On a phone the task note runs right across the top of the picture.
+  if(!view.company&&renderer.canvas?.clientHeight<560)aim=V.add(aim,[0,.06,.05]);
+  return boothPainting.camera(aim,fov*(still?1:1-.035*(1-Math.exp(-view.lineAge/9))));
  }
  function party(view,still=false){
   let play=reactions(view);
   // The next line starts from the expression that ended the last one.
   if(view.from&&view.turnAge<.6)play=mix(view.from,play,smooth(view.turnAge,0,.6));
   view.play=play;
-  const cast=['rook','kade',...(view.ward?['ward']:[])].map(role=>actor(role,view,play[role]));
+  const cast=['rook','kade',...(view.ward?['ward']:[])].map(role=>{const a=actor(role,view,play[role]);return {...a,fitted:atTable(role,a.fitted)}});
   const slide=view.entrance?1-smooth(view.lineAge,.05,1.05):0;
   return {cast,camera:cameraFor(view,still),kit:view.ward&&!view.reunion?V.add(kit.at,V.mul(casePush,slide)):null};
  }
@@ -333,9 +362,9 @@ const windowBooth=(()=>{
  }
  function render(view,dt){
   step(view,dt);
-  if(!ready(view.company))return renderer.storyFrame('art/'+(view.reunion?'hearth-afterwatch':view.ward?'hearth-customs-key':view.company||view.speaker!=='Kade'?'hearth-bar':'hearth-listen')+'.webp');
+  if(!ready(view.company))return renderer.storyFrame(boothPainting.art());
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-  renderHearthArrival(hearthArrivalEnd,{cast:[],place:'booth',age:view.clock,lamps:hearthBarLamps(true,false),camera:stage.camera,dress:()=>dress(stage,view)});
+  boothPainting.render(stage.camera,view.clock,()=>dress(stage,view));
  }
  // Carry the clock and expressions from one line to the next. Ward's
  // entrance belongs to whichever of his lines comes first for this pilot.
@@ -346,11 +375,11 @@ const windowBooth=(()=>{
  const art=['hearth-bar-materials','hearth-apron-materials','seated-rook-1','seated-kade-1'];
  const pictures=()=>[hearthRain.horizon(),...art.map(name=>'art/'+name+'.webp')];
  function preload(company=true){
-  roomShader.prepare(renderer,'hearth');hearthSeated.preload();if(company){storyCast.preload('ward');Art.cache(SlateCase.art)}
+  boothPainting.preload();hearthSeated.preload();if(company){storyCast.preload('ward');Art.cache(SlateCase.art)}
   for(const name of pictures())Art.cache(name);
  }
- const ready=(company=true)=>hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&pictures().every(name=>Art.image(name));
+ const ready=(company=true)=>boothPainting.ready()&&hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&pictures().every(name=>Art.image(name));
  // Other acted rooms share the clocks, the glances and the mouths.
- const acting={smooth,swell,glance,mix,speech,step,roles,model,reactions,actor,facing};
- return {open,party,render,preload,ready,cues,marks,seats,pinned,acting};
+ const acting={warm,smooth,swell,glance,mix,speech,step,roles,model,reactions,actor,facing};
+ return {open,party,render,shots,preload,ready,cues,marks,seats,pinned,solitaryStar,acting};
 })();

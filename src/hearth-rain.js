@@ -11,6 +11,8 @@ const hearthRain=(()=>{
   return !!p.recruitment||m?.source==='story'&&p.slot==='classic'&&m.index===0&&!m.step&&!m.meeting?.met;
  }
  const over=path=>path===dry&&evening()?wet:path,horizon=()=>over(dry);
+ // The bar was painted twice from each spot, in the rain and on a clear night.
+ const plate=path=>evening()?path:path.replace('.webp','-dry.webp');
  const blank=()=>({p:[],n:[],c:[],e:[]});
  // Each strip faces the bar along the negative X axis.
  function strip(m,x,y,z,long,wide,lean,tone,e){
@@ -66,5 +68,5 @@ const hearthRain=(()=>{
   if(r.cam.eye[0]<-13.3)r.mesh('Hearth night glass',night,V.add(hearthBarOrigin,[.03,0,0]),1,V.basis(),25);
   if(rain)r.mesh('Hearth water on the glass',runs,[0,-(clock*.16)%drop,0],1,V.basis(),25);
  }
- return {horizon,over,evening,draw};
+ return {plate,horizon,over,evening,draw};
 })();

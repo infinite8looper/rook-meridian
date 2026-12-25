@@ -420,7 +420,7 @@ const homecomingShots={
  'hearth-border-envoy':'Kade introduces Rook to Petra Ilan at the bar.'
 };
 // Rook, Kade and Ward at the window booth after the last flight, and then
-// Orrel with his private number at the last one.
+// Orrel with his private number at the last one, and then Petra Ilan.
 let reunionStage=null;
 function clearReunionPainting(){
  setBackdrop('');overlay.style.display='none';ui.className='hearth-meeting ashby-meeting';reunionStage.live=true;
@@ -448,9 +448,10 @@ function showEvacuationRoom(){
   showPortDialogue('evac',scene,sphereTalk[key],choices);
   windowBooth.preload();
   if(key==='glance'||booth)lastBooth.preload();
-  if(booth||scene.art==='hearth-afterwatch'){
+  if(['replyKeep','replyLater'].includes(key)||scene.art==='hearth-border-envoy')barDelegation.preload();
+  if(booth||['hearth-afterwatch','hearth-border-envoy'].includes(scene.art)){
    const [speaker,line]=sphereTalk[key];
-   reunionStage=booth?lastBooth.open(speaker,line,conversation):windowBooth.open(speaker,line,[],conversation,true);
+   reunionStage=booth?lastBooth.open(speaker,line,conversation):scene.art==='hearth-border-envoy'?barDelegation.open(speaker,line,conversation):windowBooth.open(speaker,line,[],conversation,true);
    // Keep the painting up until the whole table can be drawn.
    if(reunionStage.scene.ready())clearReunionPainting();
   }

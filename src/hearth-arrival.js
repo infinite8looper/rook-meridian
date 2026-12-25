@@ -558,7 +558,7 @@ function hearthArrivalStill(t){
  if(t<43)return 'art/hearth-footboard.webp';
  if(t<96)return 'art/hearth-admissions.webp';
  if(t<106)return 'art/hearth-footboard.webp';
- return 'art/bar.webp'; // Kez points out the window overlooking the ward.
+ return 'art/hearth-aisle.webp'; // Kez points out the last table, by the windows.
 }
 function renderHearthArrival(t,bar=null){
  const r=renderer,live=r.presentingStory;
