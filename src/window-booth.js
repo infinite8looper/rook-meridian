@@ -109,7 +109,23 @@ const windowBooth=(()=>{
  };
  const smooth=(t,a,b)=>smoothStep(clamp((t-a)/(b-a),0,1));
  const swell=(rows,t)=>(rows||[]).reduce((sum,[a,b,c,d,power])=>sum+power*smooth(t,a,b)*(1-smooth(t,c,d)),0);
- const model=role=>role==='ward'?storyCast.get(role):hearthSeated.cast()?.[role];
+ const model=role=>role==='ward'?storyCast.get(role):role==='kade'?lampedKade():hearthSeated.cast()?.[role];
+ // The lamps over a table stain Kade's bare hands more orange than her face,
+ // and her left hand was fitted warmer than her right. Correct a copy, so
+ // the motor pool keeps the colours it was painted with.
+ let lamped;
+ function lampedKade(){
+  const kade=hearthSeated.cast()?.kade;
+  if(!kade||lamped?.first===kade.first)return kade&&lamped;
+  const {mesh}=kade,albedo=kade.albedo.slice();
+  for(const j of kade.handPoints){
+   const tint=kade.xyz[j]<0?[1.04,1.19,1.36]:[1.04,1.11,1.18];
+   for(let k=0;k<3;k++)albedo[j+k]=Math.min(1,albedo[j+k]*tint[k]);
+  }
+  lamped={...kade,albedo,device:undefined,actor:null,
+   mesh:{...mesh,p:new Float32Array(mesh.p.length),n:new Float32Array(mesh.n.length),c:mesh.c.slice(),castRevision:0,study:mesh.study+' lamped'}};
+  return lamped;
+ }
  const clip=view=>VoiceBank.key(view.line,view.speaker);
  // Ease each fixation into the next. The eyes arrive first, then the skull.
  function glance(rows,t,value,delay,span){
@@ -195,7 +211,9 @@ const windowBooth=(()=>{
   const name=shotFor(view),shot=shots[name],{eye}=shot,surface=renderer.canvas;
   let {aim,fov}=shot;
   // The first meeting carries a task note and a second row of buttons.
-  if(!view.company){aim=V.add(aim,[0,-.062,name==='pair'?.24:name==='rook'?.12:-.20]);fov*=1.12}
+  if(!view.company){aim=V.add(aim,[0,-.062,name==='pair'?.24:name==='rook'?.12:-.20]);fov*=1.12;
+   // On a phone the note runs right across the top of the picture.
+   if(surface?.clientHeight<560)aim[1]+=.075}
   // The reunion has a longer title over Rook's side of the table.
   else if(view.reunion){aim=V.add(aim,[0,.035,{ward:0,kade:-.20}[name]??.10]);fov*=1.06}
   const aspect=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9,framing=Math.max(1,Math.min(1.46,1.6/aspect));
