@@ -122,6 +122,7 @@ const windowBooth=(()=>{
    const tint=kade.xyz[j]<0?[1.04,1.19,1.36]:[1.04,1.11,1.18];
    for(let k=0;k<3;k++)albedo[j+k]=Math.min(1,albedo[j+k]*tint[k]);
   }
+  shadeCheeks(kade,albedo);
   lamped={...kade,albedo,device:undefined,actor:null,
    mesh:{...mesh,p:new Float32Array(mesh.p.length),n:new Float32Array(mesh.n.length),c:mesh.c.slice(),castRevision:0,study:mesh.study+' lamped'}};
   return lamped;
@@ -133,6 +134,22 @@ const windowBooth=(()=>{
    const to=value(place);
    return i?V.mix(from,to,smooth(t,at+delay,at+delay+span)):to;
   },null);
+ }
+ // The lamp behind her shines on the inside of her far cheek when she opens
+ // her mouth. Paint the skin that faces into the mouth nearly black.
+ function shadeCheeks({mesh:{castIndex},meta,xyz},albedo){
+  const lip=meta.joints['face-13'],middle=V.add(lip,[0,-.003,-.045]),back=new Float32Array(xyz.length/3),size=new Float32Array(xyz.length/3);
+  const inside=j=>Math.abs(xyz[3*j]-lip[0])<.048&&Math.abs(xyz[3*j+1]-lip[1])<.026&&xyz[3*j+2]<lip[2]-.004&&xyz[3*j+2]>lip[2]-.10;
+  for(let i=0;i<castIndex.length;i+=3){
+   const [a,b,c]=castIndex.slice(i,i+3);
+   if(!inside(a)&&!inside(b)&&!inside(c))continue;
+   const at=j=>[xyz[3*j],xyz[3*j+1],xyz[3*j+2]],n=V.cross(V.sub(at(b),at(a)),V.sub(at(c),at(a)));
+   for(const j of [a,b,c]){back[j]+=V.dot(n,V.unit(V.sub(middle,at(j))));size[j]+=Math.hypot(...n)}
+  }
+  for(let j=0;j<back.length;j++)if(size[j]&&inside(j)){
+   const keep=1-.93*smoothStep(clamp((back[j]/size[j]-.10)/.25,0,1));
+   for(let k=0;k<3;k++)albedo[3*j+k]*=keep;
+  }
  }
  function facing(role,place){
   const {chest,head}=seats[role],partner=role==='rook'?'kade':'rook';
@@ -278,15 +295,15 @@ const windowBooth=(()=>{
   return m;
  }
  // Her star rides the rib cage, just clear of the cloth in front of it.
- function pinned(a){
+ function pinned(a,spot=lapel,key='lapel'){
   const {fitted}=a,m=fitted.frames[65],{xyz}=fitted;
-  if(!fitted.lapel){
+  if(!fitted[key]){
    let front=-Infinity;
-   for(let i=0;i<xyz.length;i+=3)if(Math.abs(xyz[i]-lapel[0])<.012&&Math.abs(xyz[i+1]-lapel[1])<.024)front=Math.max(front,xyz[i+2]);
-   fitted.lapel=[lapel[0],lapel[1],front+.002];
+   for(let i=0;i<xyz.length;i+=3)if(Math.abs(xyz[i]-spot[0])<.012&&Math.abs(xyz[i+1]-spot[1])<.024)front=Math.max(front,xyz[i+2]);
+   fitted[key]=[spot[0],spot[1],front+.002];
   }
   const root=V.basis(a.yaw),out=q=>[0,1,2].map(k=>root[0][k]*q[0]+root[1][k]*q[1]+root[2][k]*q[2]);
-  const at=[0,4,8].map(i=>m[i]*fitted.lapel[0]+m[i+1]*fitted.lapel[1]+m[i+2]*fitted.lapel[2]+m[i+3]);
+  const at=[0,4,8].map(i=>m[i]*fitted[key][0]+m[i+1]*fitted[key][1]+m[i+2]*fitted[key][2]+m[i+3]);
   return {pos:V.add(a.pos,out(at)),axes:[0,1,2].map(j=>out([m[j],m[j+4],m[j+8]]))};
  }
  const lapel=[-.055,1.33];
@@ -300,7 +317,8 @@ const windowBooth=(()=>{
    },stage.kit,kit.scale,V.basis(kit.yaw),r.gl&&['key','shell','lid','crown'].includes(part)?43:30);
   }
   for(const a of stage.cast){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}
-  if(view.reunion){
+  if(!view.reunion)patrolBadge.draw(stage.cast.find(a=>a.role==='kade'),r);
+  else{
    const flat=V.basis(2.2);
    r.mesh('Solitary Star on the table',solitaryStar,V.add(marks.star,[0,-.009,0]),1.25,[flat[0],V.mul(flat[2],-1),flat[1]],30);
    const kade=stage.cast.find(a=>a.role==='kade'),pin=pinned(kade);
@@ -325,7 +343,7 @@ const windowBooth=(()=>{
   const first=lines.findIndex(([who])=>who==='Ward'),index=lines.findIndex(row=>row[1]===line);
   return {scene:windowBooth,speaker,line,lineAge:0,turnAge:0,clock:previous?.clock??0,from:previous?.play,reunion,company:reunion||first>=0,ward:reunion||first>=0&&index>=first,entrance:first>=0&&index===first};
  }
- const art=['horizon-capital','hearth-bar-materials','hearth-apron-materials','seated-rook-1','seated-kade-1'];
+ const art=['horizon-capital-rain','hearth-bar-materials','hearth-apron-materials','seated-rook-1','seated-kade-1'];
  function preload(company=true){
   roomShader.prepare(renderer,'hearth');hearthSeated.preload();if(company)storyCast.preload('ward');
   for(const name of art)Art.cache('art/'+name+'.webp');
@@ -333,5 +351,5 @@ const windowBooth=(()=>{
  const ready=(company=true)=>hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&art.every(name=>Art.image('art/'+name+'.webp'));
  // Other acted rooms share the clocks, the glances and the mouths.
  const acting={smooth,swell,glance,mix,speech,step,roles,model};
- return {open,party,render,preload,ready,cues,marks,seats,acting};
+ return {open,party,render,preload,ready,cues,marks,seats,pinned,acting};
 })();
