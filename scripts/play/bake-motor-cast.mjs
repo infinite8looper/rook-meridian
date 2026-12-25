@@ -157,12 +157,15 @@ const [root,output,...roles]=process.argv.slice(2);
 if(!root||!output)throw Error('Pass the Reviews root and destination directory');
 mkdirSync(output,{recursive:true});
 for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
- const row=roster().find(r=>r.id===role);
+ // Nell shares the fitted porter's body. Her dyed uniform has its own
+ // revision, while the study hash still points at the reviewed source.
+ const source08=roster().find(r=>r.id===(role==='nell'?'porter':role));
+ const row=role==='nell'?{...source08,id:role,revision:1}:source08;
  const name=['rook','kade'].includes(role)?role:'crew';
  const mod=await import('./'+name+'-motor-export.mjs');
  const sample=mod.exportRook||mod.exportKade||mod.exportCrew;
  const labels=[],points=[],maps=[],faces=[],seen=new Set();
- const far=name==='crew',closeup=!far&&process.env.MOTOR_CLOSEUP==='1',lookout=role==='lookout';
+ const far=name==='crew',closeup=!far&&process.env.MOTOR_CLOSEUP==='1',lookout=role==='lookout',ground=role==='senet'||role==='nell';
  let source=0;
  // Keep the lining, turned rim, markings and fasteners separate even
  // when several layers occupy the same simplification cell.
@@ -206,6 +209,11 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    // Keep the lip folds separate before splitting the mouth. Retain
    // the measured lids and brow ridge in the same close portrait.
    const step=lookout?part.spacing(x,y,z):
+    // The trench cameras stand two to five metres away. Keep the collar
+    // folds, webbing and individual curls that read at that distance.
+    ground&&/hair|locks|wisps/.test(label)?.9:ground&&/brows|nail/.test(label)?.8:ground&&label==='hand'?1.9:
+    ground&&label==='cap'?4:ground&&/coat|sleeve|equipment/.test(label)?3.6:ground&&/boots|trousers|leg/.test(label)?6.2:
+    ground&&label==='skin'&&!(z>62&&y>1490)?2.4:
     far&&label==='skin'&&y>1490&&y<1670&&z>62&&Math.abs(x)<66?(Math.abs(x)<34&&z>83&&y>1530&&y<1615?.22:.62):
     !far&&label==='head'&&y>1500&&y<1650&&z>60&&Math.abs(x)<64?.25:
     role==='kade'&&label==='hand'&&process.env.KADE_TURNED_CUFF==='1'&&x>180&&y>902?.1:
@@ -233,7 +241,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   const key=ids.slice().sort((a,b)=>a-b).join(',');
   if(!seen.has(key)){seen.add(key);faces.push(a,b,c)}
  }
- const {joints,digits,eyes,shading}=await sample(join(root,directory(row)),(label,...data)=>{
+ const {joints,digits,eyes,shading}=await sample(join(root,directory(source08)),(label,...data)=>{
   // The silent lookout keeps her painted lining. Speaking parts use the
   // oral rig instead, since the neutral insert would hide their teeth.
   if(lookout||label!=='mouth')emit(label,...data);
@@ -242,7 +250,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  const compact=new Map(),counts={};
  // Order by material to keep pieces that share vertices close in the
  // buffer. Support vertices must remain addressable by the wrist patch.
- if(!far){
+ if(!far||ground){
   const groups=labels.map(()=>[]);
   for(let i=0;i<faces.length;i+=3)groups[points[faces[i]][7]].push(faces[i],faces[i+1],faces[i+2]);
   faces.length=0;

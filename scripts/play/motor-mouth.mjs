@@ -33,7 +33,8 @@ export function lipMargins(role,verts,labels,indices,joints){
 // Entries are arch width scale, cutting edge height and enamel recession.
 const seating={
  rook:[1.01,-4.9,4.1],kade:[.91,-5.1,6.4],
- clerk:[.96,-4.9,6.0],fitter:[1.02,-5.2,6.1]
+ clerk:[.96,-4.9,6.0],fitter:[1.02,-5.2,6.1],
+ senet:[.91,-5.0,6.2],nell:[.94,-5.0,6.1]
 };
 let anatomy;
 export function oralCavity(role,joints,emit){

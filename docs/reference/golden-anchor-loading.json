@@ -1,0 +1,9 @@
+{
+  "tool": "codex exec built-in imagegen",
+  "source": [
+    "assets/art/golden-anchor-loading-cut.webp"
+  ],
+  "prompt": "Cinematic photoreal 16:9 production study for a real-time game scene in the same place, palette and costume as the reference painting. A cavern loading cut on a rust-coloured moon during an attack. A woman field technician in a slate work shirt and umber trousers and a woman archaeologist with short dark curls and a khaki field coat stand by a low yellow-railed trolley carrying two carved basalt panels strapped upright in a rack. Behind them the open lit cargo ramp of a dusty teal and rust freighter, two crew walking up it. At left the cavern arch opens on the canyon at dusk with a distant fire. Damp concrete deck with red beacons, cool floodlights, warm hold light. Eye-level camera, four to six metres from the people, their feet visible, clear space across the lower quarter for captions. No text.",
+  "study": "golden-anchor-loading.webp",
+  "notes": "Staging, light and set dressing for the live loading cut in src/golden-loading.js. Do not use as a gameplay frame."
+}
