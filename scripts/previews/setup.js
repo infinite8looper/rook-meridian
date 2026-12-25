@@ -49,6 +49,10 @@ function beginCopperfieldPreview(departure=false,portName='Stuttgart'){
   if(s.surfaceAge!==0)throw Error('Copperfield surface approach did not start');
 }
 // Live rooms hold a painting until their people arrive. Capture the room.
+// Hold a live conversation at one moment of its current line.
+function talkPreview(stage,render,seconds){
+ return ()=>{Object.assign(stage(),{lineAge:seconds,turnAge:seconds,clock:seconds+3});render(stage(),0)};
+}
 async function previewRoom(name,preload,ready){
  preload();
  for(const start=performance.now();!ready();){
@@ -99,6 +103,9 @@ async function preparePreview(scene){
    await Promise.all([hearthSeated.preload(),motorCast.preload(['fitter'])]);
    if(!hearthSeated.ready()||!motorCast.has('fitter'))throw Error('Motor pool cast failed to load');
   }
+  if(scene.hearthBar)await previewRoom('Arrivals bar',()=>windowBooth.preload(false),()=>windowBooth.ready(false));
+  if(scene.caseRoom==='bar')await previewRoom('Hearth window booth',()=>{windowBooth.preload();Art.cache(SlateCase.art)},windowBooth.ready);
+  if(scene.caseRoom==='pad')await previewRoom('Hearth service stairs',()=>stairsTalk.preload('pad'),()=>stairsTalk.ready('pad'));
   paint=documentationPreview(scene,pointShip);
  }else if(scene.kind==='laneHorizon'){
   p.system=scene.system||'New York';p.port=null;
@@ -181,13 +188,14 @@ async function preparePreview(scene){
   while(state.line<departureDialogue(state).length-1)departureAction('next');
   departureAction('review');
   if(scene.room==='witness'){
+   await previewRoom('Hearth landing apron',()=>stairsTalk.preload('kez'),()=>stairsTalk.ready('kez'));
    departureAction('join');
    while(state.room==='accepted')departureAction('next');
    while(state.line<scene.line)departureAction('next');
-   await ui.querySelector('.dialogue-frame').decode();
+   if(!apronStage?.live)throw Error('Kez Marr is still a painting');
   }
   if(state.room!==scene.room)throw Error('Missing Hearth meeting '+scene.room);
-  paint=()=>{};
+  paint=scene.room==='witness'?talkPreview(()=>apronStage,stairsTalk.render,scene.age??2.4):()=>{};
  }else if(scene.kind==='academyFlight'){
   mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();
   const s=escapeState();s.relieved=true;s.lost.push('flag');escapePhase('academy');

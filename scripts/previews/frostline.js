@@ -279,6 +279,8 @@ async function barVisitSound(){
  const draw=renderHearthBar;
  try{
   renderHearthBar=()=>{};
+  // Unpacking the people can block the first speak(), as in Lantern below.
+  await previewRoom('Arrivals bar sound',()=>windowBooth.preload(false),()=>windowBooth.ready(false));
   const takes=hearthMeetings.bar.slice(0,3).map(([speaker,line])=>VoiceBank.clips[VoiceBank.key(line,speaker)]);
   return await recordGameSound(38*30,i=>{barVisitInput(i,30);tickSoundtrack(1/30)},()=>{
    AudioDeck.setVoice(true);p=newPilot('classic');spawnLocal();beginHearthRecruitment();

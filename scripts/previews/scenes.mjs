@@ -100,7 +100,8 @@ export const scenes={
  'juniper-retrieval':{kind:'custody',shot:'intercept'},
  'slate-reach-lane':{kind:'custody',shot:'naval'},
  'slate-bay-three':{kind:'custody',shot:'berth'},
- 'slate-receiving-walk':{kind:'custody',shot:'trolley',startTime:0,motion:{frames:342,hz:18},viewport:{width:1080,height:676}},
+ // Canvas for the same reason as the bar visit: live people in every frame.
+ 'slate-receiving-walk':{kind:'custody',canvas:true,shot:'trolley',startTime:0,motion:{frames:342,hz:18},viewport:{width:1080,height:676}},
  'slate-valve-check':{kind:'custody',shot:'inspection',startTime:10.75,motion:{frames:108,hz:18},viewport:{width:1080,height:676}},
  'slate-medical-inspection':{kind:'custody',shot:'inspection'},
  'slate-custody-transfer':{kind:'custody',shot:'trolley'},

@@ -422,7 +422,15 @@ function documentationPreview(scene,pointShip){
   return ()=>viewerFrame(.016);
  }
  if(scene.repairs){p.gunWear={[p.gun]:[Math.round(fittingStrength(p.gun)*.28)]};armTab='upgrades';stationPage('outfit');return ()=>{}}
- if(scene.caseRoom){p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.mission={source:'story',index:1,step:0,n:0,system:p.system,ashbyRevision:9,ashby:{room:scene.caseRoom,line:scene.caseRoom==='bar'?2:0}};spawnLocal();showAshbyRoom();return ()=>{}}
+ if(scene.caseRoom){p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.mission={source:'story',index:1,step:0,n:0,system:p.system,ashbyRevision:9,ashby:{room:scene.caseRoom,line:scene.caseRoom==='bar'?2:0}};spawnLocal();showAshbyRoom();
+  // The game keeps its painting until everybody has loaded. A still must not
+  // show that wait, or the flight left on the canvas behind it.
+  const live=scene.caseRoom==='bar'?windowBooth:stairsTalk;
+  return ()=>{
+   if(!ashbyStage||!live.ready(scene.caseRoom==='bar'?true:scene.caseRoom))throw Error('The '+scene.caseRoom+' briefing is not live');
+   Object.assign(ashbyStage,{lineAge:2.4,turnAge:2.4,clock:5.4});live.render(ashbyStage,0);
+  };
+ }
  if(scene.tab){stationPage(scene.tab);return ()=>{viewerFrame(.016)}}
  const look=(entity,offset,aimOffset=[0,0,0])=>{
   if(!entity)throw Error('Missing preview subject '+scene.subject);
