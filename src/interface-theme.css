@@ -163,6 +163,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 }
 .hearth-dialogue{align-self:center;width:min(100%,820px);padding:18px 22px 20px;background:#08141eef;border-inline-start:3px solid var(--amber)}
 .hearth-dialogue p{font-size:clamp(16px,1.35vw,22px);line-height:1.46;margin:.4rem 0 1rem;color:#f4f4ef}
+/* While Rook crosses the bar his head passes where the objective sits, and his
+   thought waits for the badge. */
+#ui.aisle-walk .hearth-brief{position:relative}
+#ui.aisle-walk .hearth-brief p{position:absolute;right:0;top:calc(100% + 8px);width:max-content;max-width:min(36ch,60vw)}
+#ui.aisle-walk .hearth-dialogue p{display:none}
+#ui.aisle-walk .hearth-dialogue .actions{margin-top:.4rem}
+@media(max-height:520px){#ui.aisle-walk .hearth-brief p{right:max(14px,env(safe-area-inset-right));max-width:none;top:calc(100% - 2px)}}
 #ui.wick-deck{background:linear-gradient(156deg,#020c16ed,transparent 31%)}
 .wick-deck .hearth-dialogue{display:flex;align-items:center;gap:1.25rem}
 .wick-deck .hearth-dialogue p{margin:.22rem 0 0}

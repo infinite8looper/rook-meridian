@@ -281,10 +281,10 @@ async function barVisitSound(){
  try{
   renderHearthBar=()=>{};
   // Unpacking the people can block the first speak(), as in Lantern below.
-  await previewRoom('Arrivals bar sound',()=>{counterTalk.preload();windowBooth.preload(false);motorCast.preload(['fitter'])},
-   ()=>counterTalk.ready()&&windowBooth.ready(false)&&motorCast.has('fitter'));
+  await previewRoom('Arrivals bar sound',()=>{barEntrance.preload();counterTalk.preload();barAisle.preload()},
+   ()=>barEntrance.ready()&&counterTalk.ready()&&barAisle.ready());
   const takes=hearthMeetings.bar.slice(0,3).map(([speaker,line])=>VoiceBank.clips[VoiceBank.key(line,speaker)]);
-  return await recordGameSound(38*30,i=>{barVisitInput(i,30);tickSoundtrack(1/30)},()=>{
+  return await recordGameSound(46*30,i=>{barVisitInput(i,30);tickSoundtrack(1/30)},()=>{
    AudioDeck.setVoice(true);p=newPilot('classic');spawnLocal();beginHearthRecruitment();
   },takes);
  }finally{renderHearthBar=draw}
