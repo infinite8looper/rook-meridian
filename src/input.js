@@ -148,7 +148,9 @@ addEventListener('pointerout',e=>{
 ui.addEventListener('contextmenu',e=>e.preventDefault());
 ui.addEventListener('wheel',e=>{if(mode==='flight'&&!activeSphereFilm()&&!e.target.closest('.gear,.deck-glass,.deck-center')){e.preventDefault();adjustPilotThrottle(flight.throttle-Math.sign(e.deltaY)*.2)}},{passive:false});
 function releaseInputs(){centerMotionHelm();keys.clear();resetFlightPointer();Object.assign(stick,{x:0,y:0,strafe:0,lift:0,throttle:0,fire:false,boost:false})}
-addEventListener('blur',()=>{releaseInputs();if(mode==='flight'&&!document.hidden)openPage('pause')});
+// The phone's own motion prompt takes focus. It answers a tap in the cockpit.
+function windowBlurred(){releaseInputs();if(mode==='flight'&&!document.hidden&&motionHelm.mode!=='requesting')openPage('pause')}
+addEventListener('blur',windowBlurred);
 document.addEventListener('visibilitychange',()=>{
  if(activeSphereFilm()){lastRender=0;if(document.hidden){silenceSphereFilm(true);save()}}
  if(timedHearthPerformance()){lastRender=0;if(document.hidden)save()}

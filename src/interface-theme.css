@@ -4038,3 +4038,9 @@ button.ward-row i{right:auto;left:-11px}
 .tape-controls .tape-key{flex:1;min-width:0;min-height:0;padding:0;background:none;border:0;border-radius:12%;box-shadow:none;cursor:pointer}
 .tape-controls .tape-key:is(:focus-visible,:hover){outline:2px solid #ffd292;outline-offset:-2px;background:#ffc86322}
 .tape-controls .tape-key[aria-pressed=true],.tape-controls .tape-key:active{box-shadow:inset 0 5px 6px #491d00a6,inset 0 -3px 3px #ffb7449e}
+/* A phone asks once how the pilot wants to steer. Keep both answers large
+   enough for a thumb and clear of the compass and the lower consoles. */
+#tilt-offer{position:absolute;z-index:11;left:50%;top:27%;transform:translateX(-50%);width:max-content;max-width:94%;padding:10px 14px;color:#ecf6ff;background:#0b1926f2;border:1px solid #7496a5;text-align:center;pointer-events:auto;font:600 16px/1.3 var(--sans)}
+#tilt-offer div{display:flex;gap:10px;justify-content:center;margin-top:8px}
+#tilt-offer button{min-height:44px;padding:8px 16px;font:600 15px/1.2 var(--sans)}
+#ui.flight:is([data-broadcast=true],[data-sphere-film=true],.approaching) #tilt-offer,#ui.flight:has(>.police-demand:not([hidden])) #tilt-offer{display:none}

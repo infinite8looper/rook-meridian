@@ -75,7 +75,7 @@ Field rocks have individual fracture planes, proportions and mineral bands. A gr
 
 **Hold your phone sideways.** If you turn it upright, the game pauses and releases the controls. Turn it back to resume. When available, tap **Fullscreen landscape** on the rotation prompt to ask your browser to rotate the game. If the screen stays upright, turn off rotation lock.
 
-Open **Controls → Helm** on the center cockpit display. Tap **Tilt off** to enable motion steering, grant motion access if prompted, and hold the phone at your preferred flying angle. Tap **Center tilt** to reset that angle. **Tilt on** switches back to drag steering.
+On your first flight the game asks how you want to steer. Tap **Use tilt**, choose **Allow** if the phone asks for motion access, and hold the phone at your preferred flying angle. The game remembers your answer. To change it, open **Controls → Helm** on the center cockpit display, or **Options**, and tap **Use tilt** or **Stop tilt**. **Center tilt** resets your flying angle. The autopilot does its own steering, so tilt has no effect during Go To, docking or lane travel.
 
 To travel, open **Controls → Ship → Nav map → Local system**. Tap a gate label or pick a destination in **Contact directory**. **Best path + jump** takes the available freight lanes and requests transit. Choose **Best path + dock** for a station.
 

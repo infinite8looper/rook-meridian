@@ -63,6 +63,7 @@ async function previewRoom(name,preload,ready){
 async function preparePreview(scene){
  p=newPilot('classic');
  if(scene.nativePixels)prefs.quality='native';
+ prefs.tilt='drag'; // A returning pilot has already answered the steering question.
  Object.assign(p,{rank:22,credits:83000,havenStone:{evidence:'ticket'},concordClearance:true});
  AudioDeck.setVoice(false);
  const wager='Battleship Wager';
