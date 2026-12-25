@@ -35,7 +35,7 @@ Sources include [Arrivals](../src/hearth-arrival.js), [bar](../src/hearth-bar-ro
 
 ## Next scene conversions
 
-Start with Ellis Ward, the stairs witness and the Concord officer. Captain Strider has several framing references. Verify screen time and costume for each person, including silent actions. Obtain an individual multi-angle reference set and use the same neutral review gates as Rook and Kade before animating. For each shot also mark hands, background figures and moving objects that need to move together. Keep the whole shot still until moving it preserves the painting’s quality.
+Ellis Ward is fitted for seated scenes from `docs/art-reference/hearth/ward-01` and plays live in the customs key conversation. Continue with the stairs witness and the Concord officer. Captain Strider has several framing references. Verify screen time and costume for each person, including silent actions. Obtain an individual multi-angle reference set and use the same neutral review gates as Rook and Kade before animating. For each shot also mark hands, background figures and moving objects that need to move together. Keep the whole shot still until moving it preserves the painting’s quality.
 
 The table indexes current artwork and dialogue, including uncertain identities. JS paths are under `src/` and image names refer to `assets/art/*.webp`. These are candidates for new work. The list alone does not establish a new character count.
 

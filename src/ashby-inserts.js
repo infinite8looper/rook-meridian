@@ -2,6 +2,8 @@
 // Determine the insert by the original line. Either callback can be present,
 // so a fixed cue number would sometimes show the wrong side of the key.
 let ashbyInsert=null;
+// The acted conversation between close-ups, with its own scene and clocks.
+let ashbyStage=null;
 function ashbyProp(room,line){
  const lines=ashbyRooms[room];
  if(room==='after'&&line===lines[0][1])return 'lift';

@@ -434,6 +434,16 @@ const motorCast=(()=>{
  function segment(a,b,c,d,rest=V.basis()){
   return transform(a,c,boneRotation(a,b,c,d,rest));
  }
+ // Turn a shell about its mount, across the actor's shoulders.
+ function tilted(m,[angle,mount,shift]){
+  const c=Math.cos(angle),s=Math.sin(angle),[,y,z]=mount,out=m.slice();
+  for(let k=0;k<4;k++){
+   const a=m[4+k]-(k===3?y:0),b=m[8+k]-(k===3?z:0);
+   out[4+k]=c*a-s*b+(k===3?y+shift[1]:0);
+   out[8+k]=s*a+c*b+(k===3?z+shift[2]:0);
+  }
+  return out;
+ }
  // Orient both halves of an arm from the bend plane, not from
  // independent shortest arcs. In the hanging study the crease faces
  // forward. Project its lateral axis perpendicular to each segment.
@@ -624,7 +634,7 @@ const motorCast=(()=>{
   const gait=ease(Math.min(along,distance-along),0,.38);
   const stride=along*12*Math.PI/distance,swing=gait*Math.sin(stride);
   const breath=.0024*Math.sin(time*1.56+phase*4);
-  const rook=role==='rook',lead=actor.load||0,focus=actor.focus||0;
+  const rook=role==='rook'||data.face==='rook',lead=actor.load||0,focus=actor.focus||0;
   const fold=actor.fold||0,settle=actor.settle||0;
   // Transfer the weight before the look up. Once supported, the
   // forearms stay put as the head turns toward the other pilot.
@@ -641,7 +651,9 @@ const motorCast=(()=>{
   const pelvis=V.basis(turn*.22,tilt*.25,roll*.28);
   const hipAt=p=>mountToWorld(V.sub(p,pivot),belt,pelvis,1);
   const steps=bones.map(({side,h,k,a})=>{
-   const foot=motorPoolStep(actor,side),ankle=V.add(a,[0,foot.lift,foot.reach]);
+   // A seated pilot plants each ankle at its own mark on the floor.
+   const mark=actor.feet?.[+(side>0)],foot=mark||motorPoolStep(actor,side);
+   const ankle=mark?local(mark):V.add(a,[0,foot.lift,foot.reach]);
    // Lower the pelvis before solving either leg, so both reach their
    // floor contacts without disconnecting the shin from the ankle.
    const [dx,dy,dz]=V.sub(hipAt(h),ankle),span=dist(h,k)+dist(k,a)-.006;
@@ -810,7 +822,7 @@ const motorCast=(()=>{
     pole=V.sub(local(target.elbow),shoulder);
     if(target.wrist){
      const mark=local(target.wrist);
-     wrist=[mark[0],wrist[1],mark[2]];
+     wrist=[mark[0],wrist[1]+(target.lift||0),mark[2]];
     }
    }
    if(target?.swivel){
@@ -838,7 +850,8 @@ const motorCast=(()=>{
    // One rigid frame for the ceramic shell and all its attachments.
    if(role==='kade'){
     const relaxed=target?.clavicle||(!marks&&press)?mountToWorld(V.sub(e,s),shoulder,socket,1):chest(e);
-    matrices[side<0?14:15]=segment(s,e,shoulder,V.mix(relaxed,elbow,.34),socket);
+    const guard=segment(s,e,shoulder,V.mix(relaxed,elbow,.34),socket);
+    matrices[side<0?14:15]=target?.guard?tilted(guard,target.guard):guard;
    }
   }
   if(data.press){

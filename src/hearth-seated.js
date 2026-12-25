@@ -11,42 +11,12 @@ const hearthSeated=(()=>{
   const shot=JSON.parse(decode(bytes.subarray(4,at)));
   if(shot.version!==1||shot.frames.length!==181)throw Error('Invalid seated take');
   for(const role of ['rook','kade']){
-   const model=shot.cast[role],{meta,fields}=model;
-   const size=meta.vertices;
-   if(meta.revision!==motorCast.revisions[role]||size>500000)throw Error('Invalid seated cast');
-   for(const [name,kind,count,scale] of fields){
-    const Type={Uint8Array,Uint16Array,Int32Array,Uint32Array,Int16Array}[kind];
-    const width=Type.BYTES_PER_ELEMENT;
-    if(at+width*count>bytes.length)throw Error('Incomplete seated cast');
-    const values=new Type(count),raw=new Uint8Array(values.buffer);
-    for(let n=0;n<width;n++)for(let i=n;i<raw.length;i+=width)raw[i]=bytes[at++];
-    if(scale===1)model[name]=values;
-    else{
-     const decoded=new Float32Array(count);
-     for(let i=0;i<count;i++)decoded[i]=values[i]/scale;
-     model[name]=decoded;
-    }
-   }
-   const {castShorts,uv,e,rest}=model,castIndex=new Uint32Array(castShorts.length);
-   let next=0;
-   for(const [base,count] of meta.batches){
-    const stop=next+count;
-    for(;next<stop;next++){
-     const index=base+castShorts[next];
-     if(index>=size)throw Error('Invalid seated triangle');
-     castIndex[next]=index;
-    }
-   }
-   if(next!==castShorts.length||rest.length!==3*size)throw Error('Invalid seated mesh');
-   model.role=role;
-   model.mesh={p:new Float32Array(size*3),n:new Float32Array(size*3),c:new Float32Array(size*3),
-    castIndex,castShorts,castBatches:meta.batches,castRevision:0,study:meta.study,openCloth:true,
-    surfaceAtlas:'art/seated-'+role+'-1.webp',uv,e};
+   const model=shot.cast[role],{meta}=model;
+   if(meta.revision!==motorCast.revisions[role]||meta.vertices>500000)throw Error('Invalid seated cast');
+   at=storyCast.unpack(model,bytes,at);
    // Both hands have the same grip for the duration of this take.
    // The working hand lifts off the plate by moving at the wrist.
-   model.xyz=rest;
-   model.support={rest};
-   model.press={rest,end:rest,side:model.side};
+   storyCast.dress(model,role,'art/seated-'+role+'-1.webp');
   }
   if(at!==bytes.length)throw Error('Unexpected seated cast data');
   take=shot;
@@ -154,5 +124,5 @@ const hearthSeated=(()=>{
   }
   return room;
  }
- return {install,preload,ready:()=>!!take,bench,stage,path};
+ return {install,preload,ready:()=>!!take,cast:()=>take?.cast,bench,stage,path};
 })();

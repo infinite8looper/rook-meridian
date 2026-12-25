@@ -14,6 +14,11 @@ const expedition=fs.readFileSync('src/quill-expedition.js','utf8').match(/const 
 const quillLines=vm.runInNewContext('('+expedition+')');
 const shopLines=vm.runInNewContext(fs.readFileSync('src/greyhaven.js','utf8').match(/const tobinHomeLines=(\[[^;]+\]);/)[1]);
 for(const key of shopLines)lab.add(quillLines[key].join('\n'));
+// The Ashby meetings include either pilot's earlier answers to Kade and Ward.
+const ashbyLines=vm.runInNewContext(['hearth-recruitment','foundry-patrol','ashby-briefing'].map(name=>fs.readFileSync('src/'+name+'.js','utf8')).join('\n')+
+ `;[...Object.values(ashbyRooms).flat(),...Object.values(ashbyQuestions).flatMap(q=>[['Elias Rook',q.ask],['Silas Lonner',q.reply]]),
+  ...Object.values(hearthConcerns).map(c=>['Kade',c.callback]),...Object.values(wardReplies).map(w=>['Ward',w.callback])]`);
+for(const line of ashbyLines)lab.add(line.join('\n'));
 const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival'||r.scene==='hearth'||r.scene==='night-launch'||lab.has(r.key));
 const voices={};
 for(const {key} of records){

@@ -301,7 +301,7 @@ function stationPage(tab,receipt){
   delete p.mission.warningOpen;copperInsert=null;AudioDeck.stopVoice();save();
  }
  if(tab!=='case'&&p.mission?.ashby?.open){
-  ashbyInsert=null;delete p.mission.ashby.open;AudioDeck.stopVoice();save();
+  ashbyInsert=ashbyStage=null;delete p.mission.ashby.open;AudioDeck.stopVoice();save();
  }
  if(previousTab==='nightList'&&tab!=='nightList')AudioDeck.stopVoice();
  if(previousTab!==tab&&(previousTab==='dispatch'||previousTab==='paleWatch'))AudioDeck.stopConversation();
