@@ -35422,17 +35422,6 @@
       "filters": "atrim=start=0.24,asetpts=PTS-STARTPTS,afade=t=out:st=1.746:d=0.014,apad=pad_dur=0.24,loudnorm=I=-18:TP=-2:LRA=7"
     }
   },
-  "383e20a26a12d6465fdb.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 943595682,
-    "speaker": "Ellis Ward",
-    "text": "Rook? Good. Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
-    "device": "cpu"
-  },
   "33020505f4df66810b38.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -36369,5 +36358,15 @@
     "text": "I handed in my tools. Somebody else must have learned how.",
     "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
     "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
+  },
+  "4183a912742289f81500.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1099147539,
+    "speaker": "Ellis Ward",
+    "text": "Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   }
 }

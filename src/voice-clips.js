@@ -2670,7 +2670,7 @@ Object.assign(VoiceBank.clips,{
   "Recovery cutter\nNo sign of escape pods near the bridge. Checking the stern now.": "assets/voices/c56599028cff8bb6aec4.mp3",
   "Recovery cutter\nWe have debris and an open carrier. Nobody answering. We\u2019ll keep looking.": "assets/voices/96db8c11342bf49cfe81.mp3",
   "Ward\nNothing else we can do here. Take the marked lane from Manhattan to Fort Bush. Our convoy is waiting at the other end.": "assets/voices/4421ee6081f3d8f57bf0.mp3",
-  "Ward\nRook? Good. Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.": "assets/voices/383e20a26a12d6465fdb.mp3",
+  "Ward\nKade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.": "assets/voices/4183a912742289f81500.mp3",
   "Elias Rook\nThat ship ahead has a reception party. Are we supposed to be part of it?": "assets/voices/33020505f4df66810b38.mp3",
   "Ward\nDiplomatic visit. The admiral brought his own escort. Give them the right of way.": "assets/voices/af732c503483be3d9dbf.mp3",
   "Lane control\nEntry corridor confirmed. Landing control has your approach.": "assets/voices/6fe8635a04efdf8e793b.mp3",
