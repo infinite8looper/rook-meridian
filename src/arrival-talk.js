@@ -24,7 +24,7 @@ const arrivalTalk=(()=>{
     right:hand([.735,1.155,-.10],[.40,-.42,.80],[.10,-.86,-.44],[.46,1.20,-.46]),
     left:hand([1.055,1.035,-.16],[.12,-.52,.80],[-.10,-.84,-.44],[1.22,1.12,-.52])},
    // She has let go of the end rail while he works.
-   medic:{belt:[1.37,.928,.05],face:[-1,.12],chest:[-.02,0],feet:[[1.40,.145,-.07],[1.44,.145,.18]],phase:.31,easy:true,
+   porter:{belt:[1.37,.928,.05],face:[-1,.12],chest:[-.02,0],feet:[[1.40,.145,-.07],[1.44,.145,.18]],phase:.31,easy:true,
     right:hand([1.338,.868,-.190],[-.10,-.99,.04],[0,-.05,1],[1.379,1.10,-.165]),
     left:hand([1.338,.868,.290],[-.10,-.99,-.04],[0,-.05,-1],[1.379,1.10,.265])}
   },
@@ -47,7 +47,7 @@ const arrivalTalk=(()=>{
   }
  };
  const eyes={rook:{bay:[-.37,1.52,-.16],desk:[-.28,1.655,-.20],window:[.08,1.67,.38]},kez:{bay:[.76,1.50,-.18],window:[.66,1.66,.72]},doctor:{desk:[.46,1.58,-.36]},
-  lonner:{bay:[-.62,1.06,0],desk:side([-.62,1.06,0],hall.cart.desk)},medic:{bay:[1.36,1.58,.18]}};
+  lonner:{bay:[-.62,1.06,0],desk:side([-.62,1.06,0],hall.cart.desk)},porter:{bay:[1.36,1.58,.18]}};
  const [r0,r1,r2]=hall.reader;
  const places={boot:[.84,1.03,-.02],rail:[1.08,.96,0],grip:[-.02,1.21,.02],knee:[.30,.98,0],patient:eyes.lonner.desk,paper:[.34,1.13,-.20],reader:[r0,r1+.05,r2],ward:[-3.0,1.5,1.4],night:[3.2,1.6,-1.2],
   leg:side([.44,1.0,0],hall.cart.desk),floor:[.05,.95,.10],bar:[3.9,1.9,-3.6],doors:[-3.2,1.6,2.6],roof:[-.9,4,0]};
@@ -57,15 +57,15 @@ const arrivalTalk=(()=>{
  const stageOf=view=>view.line===line(1)?'bay':stages[view.line]||'desk';
  const present=view=>Object.keys(blocking[stageOf(view)]);
  // His hand going to the glass, and back to the edge of the counter.
- const press=hand([-.205,1.112,.085],[.84,-.50,.20],[-.10,-.98,-.05],[-.42,1.16,.05]);
- const offer=hand([.25,1.10,-.17],[-.86,-.12,.40],[.10,-.62,.72],[.54,1.05,-.46]);
+ const press=hand([-.205,1.232,.085],[.84,-.50,.20],[-.10,-.98,-.05],[-.42,1.22,.05]);
+ const offer=hand([.25,1.20,-.17],[-.86,-.12,.40],[.10,-.62,.72],[.54,1.05,-.46]);
  const cues={
-  [line(1)]:{shot:'trolley',look:{rook:[[0,'lonner'],[2.6,'boot'],[3.6,'lonner']],kez:[[0,'boot']],medic:[[0,'boot']]},brow:{rook:[[0,.1,9,10,-.6]],kez:[[0,.1,9,10,-.4]]}},
-  [boot]:{shot:[['foot',0],['trolley',4.15]],look:{kez:[[0,'medic'],[.75,'boot'],[1.45,'medic'],[2.2,'boot'],[3.6,'medic'],[4.75,'knee'],[5.2,'medic']],medic:[[0,'kez'],[.9,'boot'],[2.0,'kez'],[2.9,'boot'],[4.4,'kez']],rook:[[0,'lonner'],[1.0,'boot'],[2.4,'lonner'],[4.9,'kez'],[6.2,'lonner']]},
-   nod:{kez:[[.0,.25,.45,.8,-.06],[2.45,2.7,2.9,3.3,-.05],[4.75,5.0,5.2,5.6,-.05]],medic:[[1.5,1.8,2.0,2.5,-.05],[5.4,5.7,5.9,6.4,-.05]],rook:[[5.6,5.9,6.2,6.8,-.04]]},
+  [line(1)]:{shot:'trolley',look:{rook:[[0,'lonner'],[2.6,'boot'],[3.6,'lonner']],kez:[[0,'boot']],porter:[[0,'boot']]},brow:{rook:[[0,.1,9,10,-.6]],kez:[[0,.1,9,10,-.4]]}},
+  [boot]:{shot:[['foot',0],['trolley',4.15]],look:{kez:[[0,'porter'],[.75,'boot'],[1.45,'porter'],[2.2,'boot'],[3.6,'porter'],[4.75,'knee'],[5.2,'porter']],porter:[[0,'kez'],[.9,'boot'],[2.0,'kez'],[2.9,'boot'],[4.4,'kez']],rook:[[0,'lonner'],[1.0,'boot'],[2.4,'lonner'],[4.9,'kez'],[6.2,'lonner']]},
+   nod:{kez:[[.0,.25,.45,.8,-.06],[2.45,2.7,2.9,3.3,-.05],[4.75,5.0,5.2,5.6,-.05]],porter:[[1.5,1.8,2.0,2.5,-.05],[5.4,5.7,5.9,6.4,-.05]],rook:[[5.6,5.9,6.2,6.8,-.04]]},
    brow:{kez:[[.0,.3,1.4,2.0,.65],[2.1,2.6,3.5,4.0,-.55],[4.1,4.5,5.6,6.6,.6]],rook:[[0,.2,4.6,5.2,-.6],[4.9,5.3,6.2,7.2,.5]]},smile:{kez:[[5.2,5.7,6.4,7.4,.35]],rook:[[5.5,6.0,6.8,7.8,.3]]},lean:{kez:[[.4,.9,3.0,3.8,-.05]]},
    pose:[['kez','right',hand([.745,1.215,-.10],[.40,-.40,.82],[.10,-.88,-.42],[.46,1.24,-.44]),[2.0,2.7,3.6,4.4]]]},
-  [sleeve]:{shot:[['rook',0],['grip',1.95]],look:{rook:[[0,'lonner'],[2.35,'grip'],[3.45,'lonner'],[5.6,'grip'],[6.6,'lonner']],kez:[[0,'boot'],[1.6,'rook'],[3.4,'lonner']],medic:[[0,'boot'],[2.0,'rook']]},
+  [sleeve]:{shot:[['rook',0],['grip',1.95]],look:{rook:[[0,'lonner'],[2.35,'grip'],[3.45,'lonner'],[5.6,'grip'],[6.6,'lonner']],kez:[[0,'boot'],[1.6,'rook'],[3.4,'lonner']],porter:[[0,'boot'],[2.0,'rook']]},
    nod:{rook:[[.2,.45,.65,1.1,-.05],[1.35,1.6,1.8,2.2,-.05],[2.2,2.5,2.8,3.3,-.045]]},brow:{rook:[[.1,.4,1.2,1.7,.9],[2.0,2.4,3.4,4.4,.6]],kez:[[1.5,2.1,4,5,.5]]},smile:{rook:[[1.4,1.9,3.2,4.6,.5]]},lean:{rook:[[.1,.7,3.6,5.0,-.05]]},
    pose:[['rook','right',hand([-.150,1.30,-.08],[.84,-.20,.34],[.06,-.98,-.08],[-.62,1.22,-.36]),[2.3,2.65,2.9,3.4]]]},
   [name]:{shot:[['two',0],['doctor',2.25],['two',5.2]],look:{doctor:[[0,'rook'],[2.0,'paper'],[2.6,'rook'],[4.1,'patient'],[4.9,'rook'],[5.35,'paper'],[6.3,'rook']],rook:[[0,'patient'],[.75,'doctor'],[4.3,'patient'],[5.1,'doctor'],[5.6,'paper'],[6.5,'doctor']]},
@@ -105,6 +105,8 @@ const arrivalTalk=(()=>{
  // faces and hands above a phone's caption.
  const shots={trolley:['bay',[.18,1.23,0],.56],foot:['bay',[.98,1.32,-.1],.40],rook:['bay',[-.42,1.36,-.2],.27],grip:['bay',[-.38,1.24,0],.36],
   two:['desk',[.06,1.36,-.40],.49],doctor:['desk',[.42,1.50,-.38],.25],rookDesk:['desk',[-.30,1.56,-.38],.25],glass:['desk',[.05,1.25,-.25],.47],window:['bay',[.66,1.48,.6],.46],kez:['bay',[.80,1.55,.66],.28]};
+ // A phone's caption covers more of the counter, so it moves in on the hands.
+ const near={glass:[[-.04,1.22,-.1],.330]};
  // How much lower a phone aims, in metres.
  const low={trolley:.12,foot:.07,rook:.15,grip:.08,two:.05,doctor:.04,rookDesk:.04,glass:.07,window:.10,kez:.05};
  function shotFor(view){
@@ -112,7 +114,7 @@ const arrivalTalk=(()=>{
   return name==='rook'&&stageOf(view)==='desk'?'rookDesk':name;
  }
  function cameraFor(view,quiet){
-  const name=shotFor(view),[set,mid,fov]=shots[name],surface=renderer.canvas,phone=surface?.clientHeight<=560;
+  const name=shotFor(view),surface=renderer.canvas,phone=surface?.clientHeight<=560,[set]=shots[name],[mid,fov]=phone&&near[name]||shots[name].slice(1);
   const wide=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9,framing=Math.max(1,Math.min(1.46,1.6/wide));
   // The painting ends where its painter stopped, so an extreme screen turns
   // back toward the middle instead of looking past its edge.
@@ -131,7 +133,6 @@ const arrivalTalk=(()=>{
  function party(view,quiet=false){
   let play=reactions(view);
   if(view.from&&view.turnAge<.6)play=mix(view.from,play,smooth(view.turnAge,0,.6));
-  view.play=play;
   return {cast:present(view).map(role=>actor(role,view,play[role])),camera:cameraFor(view,quiet)};
  }
  function dress(stage,view){
@@ -149,18 +150,18 @@ const arrivalTalk=(()=>{
   return out;
  }
  const show=(view,stage)=>hall.render(shots[shotFor(view)][0],stage.camera,view.clock,{spots:spots(view),trolley:stageOf(view)!=='window',level:reading(view)},()=>dress(stage,view));
- // The moment on the arrival clock. A recording that is still loading holds
- // its speaker's mouth, as in the other rooms.
- let last=null;
+ // The moment on the arrival clock. Everything follows from the time alone,
+ // so a restored game or a second film worker reaches the same frame.
  function at(t){
-  const row=lines.findLast(([from])=>t>=from),[from,speaker,words]=row,view={scene:arrivalTalk,speaker,line:words,lineAge:t-from,turnAge:t-from,clock:t,from:null};
-  if(last?.line===words)view.from=last.from;
-  else if(last?.play&&cues[last.line]&&view.lineAge<.6&&stageOf(last)===stageOf(view))view.from=last.play;
+  const index=lines.findLastIndex(([from])=>t>=from),[from,speaker,words]=lines[index],[before,who,last]=lines[index-1]||[];
+  const view={scene:arrivalTalk,speaker,line:words,lineAge:t-from,turnAge:t-from,clock:t,from:null};
+  const old=cues[last]&&{speaker:who,line:last,lineAge:from-before,turnAge:from-before,clock:from};
+  if(old&&view.turnAge<.6&&stageOf(old)===stageOf(view))view.from=reactions(old);
   if(names[speaker]){const heard=AudioDeck.recordedTime?.(VoiceBank.key(words,speaker));if(heard!=null)view.lineAge=heard}
-  return last=view;
+  return view;
  }
  const opens=21,live=t=>t>=opens;
- const guests=['lonner','kez','doctor'],leads=['rook','medic'];
+ const guests=['lonner','kez','doctor'],leads=['rook','porter'];
  function preload(){motorCast.preload(leads);guests.forEach(storyCast.preload);hall.preload();Art.cache('art/ashby-paper.webp')}
  const ready=t=>live(t)&&leads.every(motorCast.has)&&guests.every(storyCast.ready)&&['bay','desk'].every(hall.ready)&&!!Art.image('art/ashby-paper.webp');
  function render(t){

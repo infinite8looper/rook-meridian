@@ -241,3 +241,13 @@ test('an order pairs its verb with the kind of place it names',()=>{
  assert.equal(said('Go To','survey fix'),'Go to the survey fix dock');
  assert.equal(said('Approach','light 10'),'Approach light 10 dock');
 });
+
+test('a long leg gives its range until the ship is up to cruise speed',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+  const port=world.find(e=>e.kind==='station');port.pos=V.add(flight.pos,[60000,0,0]);`);
+ assert.match(run('flight.vel=[60,0,0];taskArrival(port)'),/km to go$/);
+ assert.match(run('flight.vel=[565,0,0];taskArrival(port)'),/^about 2 min$/);
+ run('port.pos=V.add(flight.pos,[6000,0,0])');
+ assert.match(run('flight.vel=[60,0,0];taskArrival(port)'),/^about 2 min$/);
+});

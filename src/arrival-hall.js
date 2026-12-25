@@ -193,8 +193,9 @@ const arrivalHall=(()=>{
   pipe(m,bend([[strap,y,.065],[strap+.030,y,.065],[strap+.030,y-.012,.135],[strap-.030,y-.012,.135],[strap-.030,y,.065],[strap+.001,y,.065]],.008,3),.0042,brass,8);
   pipe(m,[[strap-.026,y-.004,.10],[strap+.026,y-.004,.10]],.003,brass,8);return m;
  }
- // Brass thumb reader on the counter. Its glass brightens while it reads.
- const reader=[-.090,counterTop,0.133];
+ // Brass thumb reader on a short pedestal, high enough to clear a caption.
+ // Its glass brightens while it reads.
+ const reader=[-.090,counterTop+.12,0.133];
  function box(m,lo,hi,tone,slope=0){
   const c=(x,y,z)=>[x?hi[0]-(y?slope:0):lo[0]+(y?slope:0),y?hi[1]:lo[1],z?hi[2]-(y?slope:0):lo[2]+(y?slope:0)];
   for(const [a,b,d,e] of [[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[[1,0,0],[0,0,0],[0,1,0],[1,1,0]],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],[[0,1,1],[1,1,1],[1,1,0],[0,1,0]]].map(q=>q.map(v=>c(...v)))){
@@ -202,8 +203,9 @@ const arrivalHall=(()=>{
   }
  }
  function readerBox(){
-  const m=blank(null,{closedSolids:true});delete m.surfaceAtlas;const [x,y,z]=reader,brass=[.095,.062,.027],worn=[.16,.112,.052];
-  box(m,[x-.075,y,z-.058],[x+.075,y+.010,z+.058],[.05,.034,.017]);box(m,[x-.070,y+.010,z-.053],[x+.070,y+.046,z+.053],brass,.007);
+  const m=blank(null,{closedSolids:true});delete m.surfaceAtlas;const [x,y,z]=reader,brass=[.095,.062,.027],worn=[.16,.112,.052],iron=[.050,.034,.017];
+  box(m,[x-.066,counterTop,z-.050],[x+.066,counterTop+.012,z+.050],iron,.003);box(m,[x-.036,counterTop+.012,z-.028],[x+.036,y,z+.028],brass,.004);
+  box(m,[x-.075,y,z-.058],[x+.075,y+.010,z+.058],iron);box(m,[x-.070,y+.010,z-.053],[x+.070,y+.046,z+.053],brass,.007);
   pipe(m,bend([[x,y+.047,z-.034],[x+.044,y+.047,z-.034],[x+.044,y+.047,z+.034],[x-.044,y+.047,z+.034],[x-.044,y+.047,z-.034],[x+.001,y+.047,z-.034]],.006,3),.0042,worn,8);
   for(const s of [-1,1])for(const q of [-1,1])pipe(m,[[x+s*.057,y+.045,z+q*.041],[x+s*.057,y+.048,z+q*.041]],.0035,worn,8);
   return m;
@@ -216,7 +218,7 @@ const arrivalHall=(()=>{
  const meshes=new Map(),keep=(key,make)=>{if(!meshes.has(key))meshes.set(key,make());return meshes.get(key)};
  let ground=null;
  function draw(r,name,{spots=[],trolley=true,level=0}={}){
-  const put=(key,build,mode,at=[0,0,0])=>r.mesh('arrival hall '+key,build,toWorld(at),1,root,mode);
+  const put=(key,build,mode,at=[0,0,0])=>r.mesh('receiving hall '+key,build,toWorld(at),1,root,mode);
   put(name+' painting',()=>keep(name,()=>backdrop(name)),30);
   const key=name+JSON.stringify(spots);if(ground?.key!==key)ground={key,mesh:floor(name,spots)};
   put('floor '+key,()=>ground.mesh,30);

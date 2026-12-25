@@ -50,6 +50,16 @@ function observeHearth(record){
    record?.(file);
    return result;
  };
+ // The live hall counts once its painted walls and everybody in it are drawn.
+ const hall=arrivalHall.render,draw=motorCast.draw;let people=0;
+ motorCast.draw=(...args)=>{people++;return draw(...args)};
+ arrivalHall.render=(name,view,clock,...rest)=>{
+   const file=arrivalHall.plates[name].art,image=Art.image(file),expected=arrivalTalk.present(arrivalTalk.at(clock)).length;
+   if(!image?.naturalWidth||!image.naturalHeight)throw Error('Missing rendered Hearth artwork '+file);
+   people=0;hall(name,view,clock,...rest);
+   if(people!==expected)throw Error('Hearth hall drew '+people+' of '+expected+' people');
+   sample.file=file;record?.(file);
+ };
  renderer.mesh=(key,...args)=>{
    if(typeof key==='string'){
      if((key.startsWith('arrival ')&&!key.startsWith('arrival supply '))||
@@ -67,7 +77,7 @@ function observeHearth(record){
  return sample;
 }
 
-const apronCuts=[[0,'scene-manhattan'],[21,'hearth-footboard'],[43,'hearth-admissions'],[96,'hearth-footboard'],[106,'bar']];
+const apronCuts=[[0,'scene-manhattan'],[21,'hearth-hall-bay'],[44,'hearth-hall-desk'],[106,'hearth-hall-bay']];
 const apronVoices=[[0,''],[3,'Meridian Wire'],[13,'Meridian Wire'],[26,'Freeport survivor'],[34,'Elias Rook'],
  [44,'Sima Ilyan'],[52,'Elias Rook'],[61,'Sima Ilyan'],[70,'Elias Rook'],[81,'Sima Ilyan'],
  [89,'Elias Rook'],[96,'Sima Ilyan'],[106,'Freeport survivor']];
@@ -115,7 +125,7 @@ export function verifyApron(samples){
  if(end!==119*18-1||shots.length!==apronCuts.length||voices.length!==apronVoices.length||
    shots.some(([i,file],k)=>!onTime(i,apronCuts[k][0])||file!=='art/'+apronCuts[k][1]+'.webp')||
    voices.some(([i,at,name],k)=>at!==apronVoices[k][0]||name!==apronVoices[k][1]||!onTime(i,at)))fail();
- return 'five authored shots, twelve timed calls, stretcher, admissions desk and arrivals bar';
+ return 'one painted approach, three live stages, twelve timed calls, stretcher, admissions desk and bar window';
 }
 
 const barCuts=[

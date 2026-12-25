@@ -2,7 +2,7 @@
 // People fitted from their own turnaround sheets for one conversation. They
 // use the pilots' joint palette, so every arm and leg keeps its measured length.
 const storyCast=(()=>{
- const people={ward:1,witness:1,lonner:1,officer:1,kez:1,strider:1,doctor:1},models=new Map(),pending=new Map();
+ const people={ward:1,witness:1,lonner:1,officer:1,kez:1,doctor:1,strider:1},models=new Map(),pending=new Map();
  const path=role=>'assets/cast/'+role+'-'+people[role]+'.bin';
  const atlas=role=>'art/story-'+role+'-'+people[role]+'.webp';
  // Planes of each sample compress separately. Restore them, then the scale.

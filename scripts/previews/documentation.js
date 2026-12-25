@@ -422,7 +422,7 @@ function documentationPreview(scene,pointShip){
   return ()=>viewerFrame(.016);
  }
  if(scene.repairs){p.gunWear={[p.gun]:[Math.round(fittingStrength(p.gun)*.28)]};armTab='upgrades';stationPage('outfit');return ()=>{}}
- if(scene.caseRoom){p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.mission={source:'story',index:1,step:0,n:0,system:p.system,ashbyRevision:9,ashby:{room:scene.caseRoom,line:scene.caseRoom==='bar'?2:0}};spawnLocal();showAshbyRoom();return ()=>{}}
+ if(scene.caseRoom){p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.mission={source:'story',index:1,step:0,n:0,system:p.system,ashbyRevision:9,ashby:{room:scene.caseRoom,line:scene.caseRoom==='bar'?2:0}};spawnLocal();showAshbyRoom();return talkPreview(()=>ashbyStage,scene.caseRoom==='bar'?windowBooth.render:stairsTalk.render,2.4)}
  if(scene.tab){stationPage(scene.tab);return ()=>{viewerFrame(.016)}}
  const look=(entity,offset,aimOffset=[0,0,0])=>{
   if(!entity)throw Error('Missing preview subject '+scene.subject);
