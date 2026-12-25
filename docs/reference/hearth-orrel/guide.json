@@ -74,5 +74,16 @@
         "sha256": "f81ce7499513e6b30dc717112e44049e32af2283629b728bf33d0e0d83f81783"
       }
     ]
+  },
+  "closeCard": {
+    "file": "assets/art/hearth-number-card-close.webp",
+    "sha256": "717c7d456ee093ccc6627a2124d7175098a47544ff30d0fd33b033ce156e0efd",
+    "method": "The same four corners of the painted close-up, flattened to 480 by 270 pixels for the shot of the card under his hand, and brightened without blurring.",
+    "references": [
+      {
+        "file": "assets/art/hearth-private-number.webp",
+        "sha256": "f81ce7499513e6b30dc717112e44049e32af2283629b728bf33d0e0d83f81783"
+      }
+    ]
   }
 }

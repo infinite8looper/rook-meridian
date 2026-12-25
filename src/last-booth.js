@@ -47,9 +47,9 @@ const lastBooth=(()=>{
  const grip={orrel:{wrist:[-14.280,.858,20.035],aim:-.72,pitch:-.12,roll:0,elbow:[-14.08,.86,20.00]},
   rook:{wrist:[-14.335,.868,20.278],aim:-2.80,pitch:-.12,roll:0,elbow:[-14.30,.86,20.75]}};
  const over=(hand,y,x=0,z=0)=>({...hand,wrist:V.add(hand.wrist,[x,y,z])});
- const laying=[[.55,rest.orrel],[2.0,pocket.orrel],[2.45,pocket.orrel],[3.75,over(grip.orrel,.085,.02,-.03)],[5.05,grip.orrel],[8.05,grip.orrel],[8.55,over(grip.orrel,.035,.02,-.03)],[9.75,rest.orrel]];
+ const laying=[[.55,rest.orrel],[2.0,pocket.orrel],[2.45,pocket.orrel],[3.75,over(grip.orrel,.085,.02,-.03)],[5.05,grip.orrel],[9.95,grip.orrel],[10.45,over(grip.orrel,.035,.02,-.03)],[11.65,rest.orrel]];
  const taking=[[0,rest.rook],[1.45,grip.rook],[1.75,grip.rook],[2.75,over(grip.rook,.10,.04,.12)],[3.75,pocket.rook],[4.1,pocket.rook],[5.3,rest.rook]];
- const inCoat=2.2,laid=5.05,freed=8.05,settled=9.75,lifted=1.6,stowed=3.9,away=5.3,reach=4.65,hurry=2.2;
+ const inCoat=2.2,laid=5.05,freed=9.95,settled=11.65,lifted=1.6,stowed=3.9,away=5.3,reach=4.65,hurry=2.2;
  function handAt(rows,t){
   const i=rows.findIndex(([at])=>at>t);
   return i<0?rows.at(-1)[1]:i?mix(rows[i-1][1],rows[i][1],smooth(t,rows[i-1][0],rows[i][0])):rows[0][1];
@@ -78,17 +78,34 @@ const lastBooth=(()=>{
  }
  // His left hand lies on his knee, just past the end of the table.
  const lap={wrist:[-14.47,.70,19.52],fingers:[-.86,-.42,.22],palm:[-.10,-1,.05]};
- // Zoom and pan inside the painting. The eye never leaves the painter's.
+ // Two closer shots: his face as the smile arrives, and the card under his
+ // hand while he asks. Everything else plays in the wide shot.
+ const closer={[coat]:[3.45,'face'],[terms]:[8.0,'card']};
+ function shotFor({line,lineAge}){const [from,name]=closer[line]||[];return lineAge>=from?name:'wide'}
+ // The wide shot and the face zoom and pan inside the painting, from the
+ // painter's own eye. The card is seen a little closer and from higher up.
  function cameraFor(view,still){
-  const surface=renderer.canvas,wide=surface?.clientWidth/Math.max(1,surface?.clientHeight)||shape;
+  const shot=shotFor(view);
+  return Object.assign(shot==='wide'?wideShot(view,still):shot==='face'?faceShot(view,still):cardShot(view,still),{enclosedWorkroom:true,lateLamp:1,closeupDetail:true,surfacePan:.86,surfaceTilt:.42,
+   workLamps:[[...upright(1590,400,-14.62),.55],[...eye,0],[...V.add(lampAt,[-.10,.40,0]),.86]]});
+ }
+ const aspect=()=>renderer.canvas?.clientWidth/Math.max(1,renderer.canvas?.clientHeight)||shape;
+ const creep=(view,still,share)=>still?1:1-share*(1-Math.exp(-(view.lineAge-closer[view.line][0])/5));
+ function faceShot(view,still){
+  // A very wide window turns a little left, so its edge stays in the painting.
+  const across=Math.min(.752,.98-.215*aspect()/shape);
+  return lookAt(eye,V.add(eye,ray(W*across,H*.350)),2*Math.atan(k*.43*creep(view,still,.07)));
+ }
+ function cardShot(view,still){return lookAt([-15.55,1.36,20.12],[-14.36,.745,20.09],.36*creep(view,still,.06))}
+ function wideShot(view,still){
+  const wide=aspect();
   // Move in over the table as he lays the card down, and stay with it. This
   // also keeps it clear of the longer caption. A narrow view has no room to,
   // and a pilot who asks for less motion gets a cut between lines instead.
   const near=(still?+![coat,recovery].includes(view.line):smooth(acts(view).lay,2.6,6.2))*clamp((wide-1.34)/.2,0,1);
   const zoom=Math.min(.985,.985*shape/wide)*(still?1:1-.035*(1-Math.exp(-view.lineAge/9))*(1-near))*(1-.06*near);
   const aim=V.add(eye,ray(W*(.5+.5*(1-zoom*wide/shape)*(.62-.30*near)),H*(.5+.5*near*(1-zoom))));
-  return Object.assign(lookAt(eye,aim,2*Math.atan(k*zoom)),{enclosedWorkroom:true,lateLamp:1,closeupDetail:true,surfacePan:.86,surfaceTilt:.42,
-   workLamps:[[...upright(1590,400,-14.62),.55],[...eye,0],[...V.add(lampAt,[-.10,.40,0]),.86]]});
+  return lookAt(eye,aim,2*Math.atan(k*zoom));
  }
  function party(view,still=false){
   let play=reactions(view);
@@ -109,7 +126,7 @@ const lastBooth=(()=>{
   rook.marks.arms[0].lift=play.tap*.011*Math.max(0,Math.sin(view.clock*13));
   // They smile with their mouths closed. A word parts the lips again.
   for(const a of people){const shut=1-smooth(a.jaw,.01,.07);a.speech={...a.speech,jaw:a.jaw,press:Math.max(a.speech?.press||0,.7*shut)}}
-  return {cast:people,card:cardAt(view),camera:cameraFor(view,still)};
+  return {cast:people,card:cardAt(view),shot:shotFor(view),camera:cameraFor(view,still)};
  }
  // The room is one painting, seen from the painter's eye. Its three panes are
  // cut out, so the port, the lit decks and the rain outside stay live.
@@ -131,12 +148,16 @@ const lastBooth=(()=>{
   [[976,0],[966,45],[945,125],[920,225],[901,310],[887,374]],[[1029,0],[1015,45],[989,125],[962,225],[946,310],[932,377]],[[1307,0],[1298,45],[1277,125],[1254,225],[1236,310],[1222,377]]];
  const along=(line,t)=>{const y=t*line.at(-1)[1],i=Math.max(1,line.findIndex(q=>q[1]>=y)),a=line[i-1],b=line[i];return [a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]),y]};
  const far=-13.05,fill=(a,b,n)=>Array.from({length:n+1},(_,i)=>[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);
- function shell(){
+ // From above, the picture of the table behind the real one would show twice,
+ // so the shot of the card leaves the seats behind it in the dark.
+ function shell(dark){
   const m=blank(),put=rows=>sheet(m,rows.map(row=>row.map(([x,y])=>upright(x,y,far)))),steps=Array.from({length:21},(_,i)=>i/20);
   put(steps.map(t=>fill(along(glass[0],t),along(glass[1],t),3)));put(steps.map(t=>fill(along(glass[2],t),along(glass[3],t),3)));
   put(steps.map(t=>fill(along(glass[4],t),[W+60,377*t],12)));
   const sill=[...fill([-60,371],[381,371],10),...fill([381,371],[448,374],2).slice(1),...fill([448,374],[887,374],10).slice(1),...fill([887,374],[932,377],2).slice(1),...fill([932,377],[1222,377],8).slice(1),...fill([1222,377],[W+60,377],10).slice(1)];
+  const from=m.uv.length;
   put(Array.from({length:19},(_,j)=>sill.map(([x,y])=>[x,y+(H+50-y)*j/18])));
+  if(dark){m.uv.fill(-1,from);for(let i=from/2*3;i<m.c.length;i+=3){m.c[i]=.016;m.c[i+1]=.011;m.c[i+2]=.010}}
   return m;
  }
  // The painted table top lies at the height of the real one, so hands rest
@@ -176,9 +197,9 @@ const lastBooth=(()=>{
  }
  // Its worn face, lens and engraved corner were flattened from the painted
  // close-up and scaled to the size it has on the table.
- const number='art/hearth-number-card.webp';
- function brass(){
-  const m={p:[],n:[],c:[],e:[],uv:[],surfaceAtlas:number},long=.112,deep=.063,thick=.0044,bend=.007;
+ const number='art/hearth-number-card.webp',numberClose='art/hearth-number-card-close.webp';
+ function brass(close){
+  const m={p:[],n:[],c:[],e:[],uv:[],surfaceAtlas:close?numberClose:number},long=.112,deep=.063,thick=.0044,bend=.007;
   const at=(i,j)=>{const v=j/14,y=(v-.5)*deep,r=Math.max(0,Math.abs(y)-(deep/2-bend)),half=long/2-bend+Math.sqrt(bend*bend-r*r),x=(i/16-.5)*2*half;return [x,y]};
   const put=(q,n,tone,paint)=>{m.p.push(q[0],q[1],-q[2]);m.n.push(...n);m.c.push(...tone);m.e.push(0);m.uv.push(...(paint?[q[0]/long+.5,q[2]/deep+.5]:[-1,-1]))};
   for(let j=0;j<14;j++)for(let i=0;i<16;i++)for(const [k,l] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]]){const [x,y]=at(k,l);put([x,thick/2,y],[0,1,0],[1,1,1],true)}
@@ -203,8 +224,8 @@ const lastBooth=(()=>{
   r.mesh('Last booth port tower',tower,[318.9,-14,-29.5],1,V.basis(),17);
   // The software glass is thicker, so one pane of it is enough.
   r.mesh('Last booth night glass'+(r.gl?'':' thin'),()=>night(r.gl?[.09,.05]:[.05]),[0,0,0],1,V.basis(),25);
-  put('room',shell);put('table',top);put('lamp',lamp);
-  if(stage.card)r.mesh('Last booth number',brass,stage.card.pos,1,stage.card.axes,30);
+  put(stage.shot==='card'?'dark seats':'room',()=>shell(stage.shot==='card'));put('table',top);put('lamp',lamp);
+  if(stage.card)r.mesh('Last booth number'+(stage.shot==='card'?' close':''),()=>brass(stage.shot==='card'),stage.card.pos,1,stage.card.axes,30);
   if(stage.card?.axes===flat)r.mesh('Last booth number shadow',shade,V.add(place,[0,-.0045,0]),1,flat,30);
   for(const a of stage.cast){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}
  }
@@ -224,6 +245,6 @@ const lastBooth=(()=>{
  }
  function preload(){windowBooth.preload(false);storyCast.preload('orrel');for(const name of pictures)Art.cache(name)}
  const ready=()=>windowBooth.ready(false)&&storyCast.ready('orrel')&&pictures.every(name=>!!Art.image(name));
- const pictures=[art,wet,number];
- return {open,party,render,preload,ready,cues,cast,lampAt,art,acts,place};
+ const pictures=[art,wet,number,numberClose];
+ return {open,party,render,preload,ready,cues,cast,lampAt,art,acts,shotFor,place};
 })();

@@ -1,6 +1,17 @@
 from figure import *
 rng=np.random.default_rng(67);w=Figure('orrel','rook',17);hx=float(w.C[0])
-w.head(x=((1380,1440,1480,1510),(50,52,56,66)),z=((1380,1420,1455,1480,1510),(44,46,54,62,84)),lo=1400,at=(1508,30),eyes=(.95,.70,.50))
+def relax(hp,hl):
+    """The skin folds over itself in the middle of the chin and leaves a dark dot. Smooth that spot flat."""
+    f=w.H['idx'][np.isin(hl,['head'])[w.H['idx']].all(1)];_,same=np.unique(np.round(hp,2),axis=0,return_inverse=True);same=same.ravel();n=same.max()+1;p=np.zeros((n,3));p[same]=hp;q=same[f]
+    r=np.linalg.norm(p-(w.H['lip']+np.array([0,-20,-8])),axis=1);amount=.6*np.clip((17-r)/8,0,1);amount[~np.isin(np.arange(n),q)]=0;spot=q[(r[q]<9).all(1)]
+    e=np.unique(np.sort(np.concatenate([q[:,[0,1]],q[:,[1,2]],q[:,[2,0]]]),1),axis=0);e=np.concatenate([e,e[:,::-1]]);deg=np.maximum(np.bincount(e[:,0],minlength=n),1)[:,None]
+    def folded():
+        z=np.cross(p[spot[:,1]]-p[spot[:,0]],p[spot[:,2]]-p[spot[:,0]])[:,2]
+        return int(min((z<0).sum(),(z>0).sum()))
+    before=folded()
+    for _ in range(150):p+=(np.stack([np.bincount(e[:,0],p[e[:,1],k],minlength=n) for k in range(3)],1)/deg-p)*amount[:,None]
+    print('chin: folded triangles',before,'to',folded(),'of',len(spot));return p[same]
+w.head(skull=relax,x=((1380,1440,1480,1510),(50,52,56,66)),z=((1380,1420,1455,1480,1510),(44,46,54,62,84)),lo=1400,at=(1508,30),eyes=(.95,.70,.50))
 w.clothes()
 for lab,ch,tone in(('collar',10,GR),('stand',0,.082),('band',0,.082)):k,ff=w.w.part([lab]);w.S.add(w.p[k],ff,'jacket',np.full(3,tone),ch)
 w.done()
