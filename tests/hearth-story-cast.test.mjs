@@ -67,7 +67,7 @@ test('equipment stays inspectable during loading and recovers to the right fitte
  const {run,shot}=stage(),cast=run('motorCast');
  const loaded=role=>cast.install(role,readFileSync(cast.path(role)));
  const roles=meshes=>meshes.filter(key=>key.startsWith('cast ')).map(key=>key.split(' ')[1]).sort();
- const bay='horizon-capital';
+ const bay='horizon-capital-rain';
  const clerk=shot("beginHearthRecruitment();motorCast.loading=()=>true;stationPage('outfit')",bay);
  assert.ok(clerk.includes('Hearth west gantry'));
  assert.deepEqual(roles(clerk),[]);

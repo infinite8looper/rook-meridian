@@ -94,8 +94,8 @@ const barAisle=(()=>{
  function shadeLegs(fitted){
   if(!fitted||fitted.underTable)return;
   fitted.underTable=true;
-  const {albedo,xyz}=fitted;
-  for(let i=0;i<albedo.length;i++)albedo[i]*=(.20+.80*smooth(xyz[i-i%3+1],.70,.98))*[1,.84,.66][i%3];
+  const {albedo,xyz}=fitted,hands=new Set(fitted.handPoints);
+  for(let i=0;i<albedo.length;i++){const y=xyz[i-i%3+1];albedo[i]*=(hands.has(i-i%3)?1:.20+.80*smooth(y,.70,.98))*(y>1.47||hands.has(i-i%3)?[1,.84,.66]:[.80,.84,1.02])[i%3]}
  }
  // The table, her cup and the lamp on it, and Marr's counter stand in front of
  // the people behind them. Each piece carries the paint that it covers.
