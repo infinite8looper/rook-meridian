@@ -98,7 +98,11 @@ function choirPursuitTask(){
  const s=p.mission?.expeditionState;
  if(!s?.colonyRescue||!step()?.lair||p.system!==p.mission.system||!choirGoals[s.phase])return null;
  const task={id:'choir-'+s.phase,orders:true,goal:choirGoals[s.phase]},behind=lookingBack();
- const say=(state,verb,object,command,progress)=>Object.assign(task,{state,action:{verb,object,command},progress});
+ // Press the mission's own control when it offers the same step. It checks the
+ // phase and the contact, which the general key does not.
+ const offered=flight.order?.control&&offeredAction(flight.order.control);
+ const say=(state,verb,object,command,progress)=>Object.assign(task,{state,
+  action:{verb,object,command,...(state==='act'&&offered?.command===command?{press:offered.press}:{})},progress});
  if(flight.sequence)return say('wait','Port control has the helm','','','');
  if(transit||warp)return say('wait','In transit','','','');
  const e=colonyObjective(s);
