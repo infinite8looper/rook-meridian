@@ -1332,6 +1332,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  }
  const shift=!p.mission&&nightShiftApproach(),wagerLeg=!p.mission&&wagerCourseControl();
  const compactOrders=strike||st?.kind==='wagerRace'||(!p.mission&&p.wagerCourse)||custody||escort||shift||freight||quill&&(st.expedition==='breakout'||st.expedition==='defectors');
+ const task=currentTask();if(task){text=task.goal;hint=taskLine(task)}
  $('#objectivebox').innerHTML='<span class="minilabel'+(compactOrders?' compact-orders':'')+'">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const helm=$('#pump-helm');
  const control=escort?.control||
@@ -1415,6 +1416,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   }
  }else cm.classList.add('hidden');
  updateRadioThreat(ui.deck?.threat);
+ updateTaskGuidance();
  updateEvacuationKey(p.mission?.expeditionState);
 }
 function updateEvacuationKey(s){
@@ -1571,6 +1573,7 @@ function overlayFlight(){
    if(flight.consolePage)reserve(ui.querySelector('.deck-center .flight-console[data-open=true]'));
    const call=ui.deck?.receiver;
    if(call&&!call.hidden&&call.parentElement===ui)reserve(call);
+   reserve(ui.orderPlate);
    if(p.policeWatch?.order)reserve(ui.querySelector('.police-demand:not([hidden])'));
   }
   if(layout){
@@ -1579,6 +1582,7 @@ function overlayFlight(){
    pen.restore();
   }else drawFlightSymbology(w,h,frame,canopy,labelProgress);
  }
+ seatOrderPlate(frame,w,h);
  paintPilot(w,h,frame);
  drawFlightFlash(w,h);
 }

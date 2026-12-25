@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+// The Choir gunboat fight through the shipped flight, input and HUD code.
+function pursuit(){
+ const {run,context,updateFlightHud}=game({startFree:false});
+ context.refreshHud=updateFlightHud;
+ run(`p=newPilot('classic');Object.assign(p,{chapter:11,juniperSurvey:1,system:'Omicron Minor',port:null,cellCustody:'Rook',
+  mission:{source:'story',index:11,step:2,n:0,system:'Omicron Minor',lairRevision:1,lairChart:2,colonyWing:1}});
+  spawnLocal();enterFlight();Math.random=seeded('task plate');
+  const state=lairState(),r=state.colonyRescue,first=colonyFoes().filter(e=>e.colonyWatch===0),scout=first[1];
+  const task=()=>currentTask(),cap=input=>taskControl(currentTask().action,input)?.cap;
+  // Follow the order exactly as printed, through the pilot's own controls.
+  const obey=()=>{const press=taskControl(currentTask().action,'keyboard').press;keyFlight(press.split(':')[1],{})};
+  const reveal=()=>{r.clock=5;r.revealed[0]=1;state.phase='fight';scout.cloak=0;scout.pos=V.add(flight.pos,[0,0,300]);scout.vel=[0,0,20];updateLairFlight(.01)};`);
+ return run;
+}
+
+test('before contact the plate asks for a look behind, and says when there is nothing to press',()=>{
+ const run=pursuit();
+ assert.equal(run('task().goal'),'Stay with Kade');
+ assert.equal(run("task().action.command+'/'+cap('keyboard')"),'behind/HOLD V');
+ run("keys.add('KeyV')");
+ assert.equal(run('task().state'),'wait');
+ assert.equal(run('taskControl(task().action)'),null);
+});
+
+test('following each printed order selects, tracks and fires on the attacker',()=>{
+ const run=pursuit();run('reveal();focusId=expeditionShip("kade").id');
+ assert.equal(run("[task().state,task().action.verb,cap('keyboard')].join('/')"),'act/Target/N');
+ run('obey()');
+ assert.ok(run('target()===colonyObjective(state)&&isHostile(target())'));
+ assert.equal(run("[task().state,task().action.verb,cap('keyboard')].join('/')"),'act/Track/F2');
+ run('obey()');
+ assert.ok(run("flight.autoMode==='track'&&flight.auto===focusId"));
+ assert.equal(run("[task().state,task().action.verb,cap('keyboard')].join('/')"),'hold/Fire on/HOLD J');
+ run("keys.add('KeyJ')");
+ assert.equal(run('task().action.verb'),'Keep firing on');
+});
+
+test('the rear seat asks the pilot to face forward because Track cannot fire from there',()=>{
+ const run=pursuit();run("reveal();focusId=scout.id;pilotCommand('goto');keys.add('KeyV')");
+ assert.equal(run('keyboardTrackSight()'),null);
+ assert.equal(run("task().action.verb+'/'+cap('keyboard')"),'Face forward/RELEASE V');
+ // The Look back switch latches the seat. Pressing V again would not turn it.
+ run("keys.delete('KeyV');flight.rearLook=true");
+ assert.equal(run("cap('keyboard')"),'TAP');
+});
+
+test('danger comes first and keeps the task it interrupted',()=>{
+ const run=pursuit();run('reveal();focusId=scout.id;p.shield=maxShield()*.2;p.bats=3');
+ assert.equal(run("[task().state,cap('keyboard'),task().goal].join('/')"),'danger/F/Fight off the Choir');
+ run('obey()');
+ assert.ok(run('p.shield>maxShield()*.3'));
+ assert.equal(run('task().state'),'act');
+ // With an empty rack there is nothing to press, so the task keeps the plate.
+ run('p.shield=maxShield()*.2;p.bats=0');
+ assert.equal(run('task().action.verb'),'Track');
+ run("flight.gunLimitedAt=simTime;keys.add('KeyJ')");
+ assert.equal(run('task().action.verb'),'Release the trigger');
+});
+
+test('each input device sees its own control',()=>{
+ const run=pursuit();run('reveal();focusId=scout.id');
+ assert.equal(run("['keyboard','pad','touch'].map(cap).join('/')"),'F2/LB + ↑/TAP');
+ run("pilotCommand('goto')");
+ assert.equal(run("['keyboard','pad','touch'].map(cap).join('/')"),'HOLD J/HOLD RT/HOLD');
+ // Holding the plate is a real trigger. It is not tied to the Controls panel.
+ run("beginConsoleHold(7,'KeyJ',{closest:s=>s==='.order-plate'})");
+ assert.ok(run("pilotHeld('KeyJ')&&flight.consoleSight"));
+});
+
+test('the way home names the port, then the time left, then the landing request',()=>{
+ const run=pursuit();run("state.phase='homeward';const port=laneRoutePort('Toledo');clearFlightTarget()");
+ assert.equal(run("task().action.command"),'select');
+ run("focusId=port.id");
+ assert.equal(run("[task().action.verb,task().action.object,cap('keyboard')].join('/')"),'Go to/Juniper Beacon/F2');
+ run("obey();flight.vel=V.mul(V.unit(V.sub(port.pos,flight.pos)),300)");
+ assert.equal(run('task().state'),'wait');
+ assert.match(run('task().progress'),/^about \d+ (s|min)$/);
+ run("clearFlightTarget();manualFlight(false);state.phase='berth';focusId=port.id");
+ assert.equal(run("task().action.verb+'/'+cap('keyboard')"),'Request landing/F3');
+});
+
+test('Orders repeats the plate, and the plate leaves with the fight',()=>{
+ const run=pursuit();run('reveal();focusId=scout.id;refreshHud()');
+ assert.match(run("$('#objectivebox').innerHTML"),/<b>Fight off the Choir<\/b>.*F2 to track/);
+ assert.equal(run('ui.orderPlate.parts.cap.textContent'),'F2');
+ assert.equal(run('ui.dataset.taskMode'),'goto');
+ run("p.mission=null;refreshHud()");
+ assert.ok(run("!ui.orderPlate&&ui.dataset.task===undefined&&currentTask()===null"));
+});
+
+test('a refusal is printed on the plate and a command that worked is not',()=>{
+ const run=pursuit();
+ // Notices are silenced by the shared harness. Post one the way notify does.
+ run(`reveal();focusId=scout.id;refreshHud();
+  const post=text=>{flight.view='chase';flight.deckNotice={text,until:Date.now()+2600};taskPressedAt=Date.now();refreshHud();return ui.orderPlate.parts.goal.textContent};
+  flight.view='chase';refreshHud();`);
+ assert.equal(run("post('Select a port, gate or lane to dock.')"),'Select a port, gate or lane to dock.');
+ // News that happens to follow a view or steering key is not an answer to it.
+ run('taskPressedAt=0');
+ assert.equal(run("['F5','KeyV','KeyJ','KeyW'].some(code=>refusable.has(code))"),false);
+ assert.equal(run(`flight.deckNotice={text:'Ore released · B to tractor',until:Date.now()+2600};refreshHud();ui.orderPlate.parts.goal.textContent`),'Fight off the Choir');
+ run("pilotCommand('goto')");
+ assert.equal(run("post('Tracking')"),'Fight off the Choir');
+});

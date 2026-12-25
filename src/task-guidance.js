@@ -1,0 +1,293 @@
+'use strict';
+
+// One answer to "what am I doing" and "what do I press now". Each source below
+// reads live mission and flight state and returns a task, or nothing. The most
+// urgent one is shown by the order plate, the Orders page and the lit switch,
+// so the three can never disagree. See docs/TASK-GUIDANCE.md.
+//
+//  goal     the current task, in a few words
+//  state    act (waiting for the pilot), hold (keep doing this), wait (nothing
+//           to press) or danger (act before returning to the task)
+//  action   {verb, object, command}, where command names a row in taskCommands
+//  progress a short count, range or percentage
+const taskCommands={
+ select:{code:'KeyN',key:'N',pad:'←'},
+ goto:{code:'F2',key:'F2',pad:'LB + ↑',mode:'goto'},
+ dock:{code:'F3',key:'F3',pad:'LB + ↓',mode:'dock'},
+ battery:{code:'KeyF',key:'F',pad:'LB + A'},
+ nanobots:{code:'KeyG',key:'G',pad:'LB + X'},
+ // Hold the plate itself to fire on a phone.
+ fire:{key:'J',pad:'RT',hold:true,action:'flighthold:KeyJ'},
+ mousefire:{key:'Right mouse',pad:'RT',hold:true},
+ behind:{key:'V',hold:true,action:'flightcmd:rear'},
+ forward:{key:'V',release:true,action:'taskforward'}
+};
+const taskUrgency={danger:3,act:2,hold:1,wait:0};
+
+// Name the control the pilot is using. There is no key remapping in the game.
+// If it is added, taskCommands is the only place the plate reads keys from.
+function taskInput(){
+ if(padActive&&stick.active)return 'pad';
+ const last=ui.dataset?.taskTouch;
+ if(last!==undefined)return last==='true'?'touch':'keyboard';
+ return navigator.maxTouchPoints>0&&globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keyboard';
+}
+function taskControl(action,input=taskInput()){
+ const row=action&&taskCommands[action.command];
+ if(!row)return null;
+ const press=row.action||(row.code?'flightcmd:'+row.code:null);
+ // The Look back switch latches the rear seat. V only answers while it is held.
+ const latched=row.release&&!keys.has('KeyV');
+ const cap=input==='touch'||latched?(press?(press.startsWith('flighthold')?'HOLD':'TAP'):''):
+  (row.hold?'HOLD ':row.release?'RELEASE ':'')+(input==='pad'&&row.pad||row.key);
+ return {...row,cap,press};
+}
+
+// Hazards the pilot can end with one control. They interrupt any task.
+function hazardTask(){
+ if(flight.sequence||transit||warp)return null;
+ const held=pilotHeld('KeyJ')||mouse.fire||stick.fire;
+ if(held&&simTime-(flight.gunLimitedAt??-Infinity)<.6)
+  return {id:'charge',state:'danger',action:{verb:'Release the trigger',object:'and let the guns charge'},progress:'Power '+Math.floor(flight.energy)+'%'};
+ const shield=p.shield/Math.max(1,maxShield()),hull=p.hull/maxHull();
+ if(hull<.3&&repairDischarge(true).count)
+  return {id:'hull',state:'danger',action:{verb:'Repair the hull',command:'nanobots'},progress:'Hull '+Math.ceil(hull*100)+'%'};
+ if(maxShield()&&shield<.3&&!shieldCaseOffline()&&repairDischarge(false).count)
+  return {id:'shield',state:'danger',action:{verb:'Recharge the shield',command:'battery'},progress:'Shield '+Math.ceil(shield*100)+'%'};
+ return null;
+}
+
+// Time left at the present closing speed, for legs with nothing to press. The
+// port's own marker already carries the range.
+function taskArrival(e){
+ const delta=V.sub(pilotSightFix(e),flight.pos),range=V.len(delta),closing=range>1?V.dot(flight.vel,V.mul(delta,1/range)):0;
+ if(closing<20)return displayDistance(range);
+ const seconds=range/closing;
+ return 'about '+(seconds<90?Math.max(5,Math.ceil(seconds/5)*5)+' s':Math.round(seconds/60)+' min');
+}
+function taskBearing(e){
+ const delta=V.sub(pilotSightFix(e),flight.pos),{yaw,pitch}=standbyBearing(delta,flight.direction);
+ const side=Math.abs(pitch)>55?(pitch<0?'below':'above'):Math.abs(yaw)>135?'behind':Math.abs(yaw)<45?'ahead':yaw<0?'left':'right';
+ return displayDistance(V.len(delta))+' '+side;
+}
+
+// The Choir gunboat fight, from the aperture to the landing ring at Juniper.
+const choirGoals={start:'Stay with Kade',fight:'Fight off the Choir',relief:'Clear the remaining Choir',
+ homeward:'Return to Juniper Beacon',berth:'Land at Juniper Beacon'};
+function choirPursuitTask(){
+ const s=p.mission?.expeditionState;
+ if(!s?.colonyRescue||!step()?.lair||p.system!==p.mission.system||!choirGoals[s.phase])return null;
+ const task={id:'choir-'+s.phase,goal:choirGoals[s.phase]},behind=lookingBack();
+ const say=(state,verb,object,command,progress)=>Object.assign(task,{state,action:{verb,object,command},progress});
+ if(flight.sequence)return say('wait','Port control has the helm','','','');
+ if(transit||warp)return say('wait','In transit','','','');
+ const e=colonyObjective(s);
+ if(s.phase==='homeward'||s.phase==='berth'){
+  if(!e||e.dead)return null;
+  const name=DisplayNames.text(e.name),range=displayDistance(dist(flight.pos,pilotSightFix(e)));
+  if(target()!==e)return say('act','Select',name,'select',range);
+  if(s.phase==='berth'){
+   if(flight.auto===e.id&&flight.autoMode==='dock')return say('wait','Hold course','for the landing ring','',taskArrival(e));
+   return say('act','Request landing',name,'dock',range);
+  }
+  if(flight.auto===e.id)return say('wait','Hold course','on autopilot','',taskArrival(e));
+  return say('act','Go to',name,'goto',range);
+ }
+ const foes=colonyFoes().filter(visibleColonyFoe),count=foes.length?foes.length+(foes.length===1?' ship left':' ships in sight'):'';
+ if(!visibleColonyFoe(e)){
+  if(flight.colonyMark!=null&&target()?.id===flight.colonyMark){
+   return flight.auto===flight.colonyMark?say('hold','Fire','on sight','fire',''):say('act','Track the first contact','on sight','goto','');
+  }
+  if(s.phase==='start'&&!behind)return say('act','Check the aperture','behind you','behind','');
+  return say('wait','Watch for ships','breaking cloak','','');
+ }
+ const name=DisplayNames.text(e.name),where=taskBearing(e);
+ task.contact=e.id;
+ // The phone's glareshield only has room for the part that tells ships apart.
+ const aim=(...args)=>{say(...args).action.short=name.replace(/^Choir /,'');return task};
+ if(target()!==e)return aim('act','Target',name,'select',count);
+ if(flight.auto===e.id&&flight.autoMode==='track'){
+  // Track turns the ship but the bank only follows it from the forward seat.
+  if(behind)return say('act','Face forward','to fire','forward',where);
+  if(dist(flight.pos,e.pos)>gun().range)return aim('wait','Closing on',name,'',where);
+  return aim('hold',pilotHeld('KeyJ')?'Keep firing on':'Fire on',name,'fire',where);
+ }
+ if(!behind&&flight.mouseFlight&&!pilotHeld('KeyJ')&&taskInput()==='keyboard')
+  return aim('act',dist(flight.pos,e.pos)>gun().range?'Close on':'Aim at the lead of',name,'mousefire',where);
+ if(!canTrackContact(e))return aim('wait','Close on',name,'',where+' · out of sensor range');
+ return aim('act','Track',name,'goto',where);
+}
+// Mission sources in order. Each later mission adds one function here.
+const taskSources=[choirPursuitTask];
+
+function currentTask(){
+ if(mode!=='flight'||!p||!flight||flightBroadcastName())return null;
+ let task=null;
+ for(const source of taskSources)if(task=source())break;
+ if(!task)return null;
+ const hazard=hazardTask();
+ // The goal stays put underneath, so the pilot knows what to return to.
+ return hazard&&taskUrgency[hazard.state]>taskUrgency[task.state]?{...task,...hazard,mission:task.id}:{...task,mission:task.id};
+}
+// The Orders page and screen readers get the same order as one sentence, in the
+// wording the rest of the Orders cards use: "Choir gunboat 1 · F2 to track".
+function taskLine(task,input){
+ const {verb,object,command}=task.action,cap=taskControl(task.action,input)?.cap;
+ const whole=[verb,object].filter(Boolean).join(' ');
+ if(!cap)return whole;
+ if(command==='fire')return object+' · Aim and fire · '+cap;
+ const deed=verb==='Go to'?'go there':verb[0].toLowerCase()+verb.slice(1);
+ if(['select','goto','dock'].includes(command)&&object)return object+' · '+cap+' to '+deed;
+ return cap+' to '+whole[0].toLowerCase()+whole.slice(1);
+}
+
+// ---- the order plate -------------------------------------------------------
+// Seats on the 700 × 394 plates, on the glareshield between the window and the
+// centre screen: left, right, top and bottom.
+const orderPlateSeats={fighter:[236,464,221,251],courier:[238,462,228,262],hauler:[236,464,229,262],scout:[242,458,228,253]};
+const taskConfirmSeconds=1.8;
+let taskPressedAt=0;
+function orderPlate(){
+ let plate=ui.orderPlate;
+ if(plate?.isConnected)return plate;
+ plate=ui.orderPlate=document.createElement('section');
+ plate.className='order-plate';plate.setAttribute('aria-label','Current task');
+ const part=(tag,name,host=plate)=>{const node=document.createElement(tag);node.className=name;host.appendChild(node);return node};
+ const button=part('button','order-action');button.type='button';
+ const cap=part('kbd','order-cap',button),verb=part('b','order-verb',button),object=part('span','order-object',button);
+ const line=part('div','order-goal'),goal=part('span','',line),progress=part('small','',line);
+ plate.parts={button,cap,verb,object,goal,progress};
+ // Announce a new instruction once. Ranges tick too often to be read aloud.
+ plate.live=document.createElement('span');plate.live.className='order-live';plate.live.setAttribute('role','status');
+ plate.appendChild(plate.live);
+ fitCockpitSwitch(button);
+ // The rear seat already has a Face forward control that clears both the
+ // held key and the latched switch.
+ // Space and Enter stay with the helm after a click.
+ button.addEventListener('mousedown',e=>e.preventDefault());
+ button.addEventListener('pointerdown',()=>{plate.pressed=button.dataset.action});
+ button.addEventListener('click',e=>{
+  // The order can change under a finger. Lifting off the trigger must not
+  // answer whatever replaced it.
+  const changed=e.pointerType&&plate.pressed!==button.dataset.action;
+  if(!changed&&button.dataset.action!=='taskforward')return;
+  e.stopPropagation();if(!changed)ui.aftReturn?.click();
+ });
+ ui.appendChild(plate);
+ return plate;
+}
+function setTaskText(node,text){if(node.textContent!==text)node.textContent=text}
+function setTaskData(key,value){
+ if(value==null){if(ui.dataset[key]!==undefined)delete ui.dataset[key]}
+ else if(ui.dataset[key]!==value)ui.dataset[key]=value;
+}
+function clearOrderPlate(){
+ ui.orderPlate?.remove();delete ui.orderPlate;
+ for(const key of ['task','taskMode','rearDeck','deckFrame'])setTaskData(key,null);
+}
+// Give a finished task a moment on the plate without delaying the next order.
+function taskConfirmation(task){
+ const last=flight.taskGoal;
+ if(last?.mission!==task.mission){
+  flight.taskGoal={mission:task.mission,goal:task.goal,done:last?.goal,at:simTime};
+ }
+ const {done,at}=flight.taskGoal;
+ return done&&simTime-at<taskConfirmSeconds?done:null;
+}
+function updateTaskGuidance(){
+ const task=currentTask();
+ if(!task||typeof ui.appendChild!=='function'){if(ui.orderPlate)clearOrderPlate();return null}
+ const plate=orderPlate(),{parts}=plate,control=taskControl(task.action),done=taskConfirmation(task);
+ // A refused order explains itself here. The forward console prints the
+ // same notice on its centre glass unless a call is using it.
+ const forward=flight.view==='cockpit'&&!lookingBack(),sent=flight.deckNotice;
+ const line=taskLine(task),seat=forward?null:flight.view==='cockpit'?'behind':'outside';
+ // A command that worked has already changed the order or the view. Print the
+ // answer only when nothing changed, which is when the pilot needs a reason.
+ // Passing news, such as loose ore, waits until nothing is being asked.
+ if(sent&&!sent.source)sent.source=Date.now()-taskPressedAt>=500?'news':plate.line===line&&plate.view===seat?'refusal':'done';
+ plate.line=line;plate.view=seat;
+ const shown=sent&&Date.now()<sent.until&&(!forward||radio?.time>0)&&(sent.source==='refusal'||sent.source==='news'&&taskUrgency[task.state]<2);
+ const notice=shown?sent.text:null;
+ setTaskText(parts.cap,control?.cap||'');parts.cap.hidden=!control?.cap;
+ setTaskText(parts.verb,task.action.verb);setTaskText(parts.object,DisplayNames.text(innerHeight<=540&&task.action.short||task.action.object||''));
+ setTaskText(parts.goal,notice||(done?'Done: '+done:task.goal));setTaskText(parts.progress,notice?'':task.progress||'');
+ const press=control?.press||'';
+ if(parts.button.dataset.action!==press)parts.button.dataset.action=press;
+ if(parts.button.disabled!==!press)parts.button.disabled=!press;
+ if(parts.button.title!==line){parts.button.title=line;parts.button.setAttribute('aria-label',line)}
+ const spoken=task.goal+'. '+line;
+ setTaskText(plate.live,spoken);
+ if(plate.dataset.state!==task.state)plate.dataset.state=task.state;
+ const note=notice?'notice':done?'done':'';
+ if(plate.dataset.note!==note)plate.dataset.note=note;
+ setTaskData('task',task.state);
+ // Light the switch that carries out the order, never one that is already on.
+ setTaskData('taskMode',task.state==='act'&&control?.mode||null);
+ const fit=cockpitFit(ship());
+ setTaskData('deckFrame',fit.frame);
+ if(ui.taskPaint!==fit.accent){ui.taskPaint=fit.accent;ui.style.setProperty('--task-paint',fit.accent)}
+ setTaskData('rearDeck',seat);
+ if(seat){
+  seatOrderPlate(null);
+  measureRearDeck(plate);
+ }
+ return task;
+}
+// The target screen stands on the weapon screen, and the outside compass hangs
+// under whichever part of the overhead console is showing.
+function measureRearDeck(plate){
+ const gear=ui.querySelector('.gear'),call=ui.querySelector('.comms:not(.hidden)');
+ const height=gear?.offsetHeight||0;
+ if(height&&ui.gearHeight!==height){ui.gearHeight=height;ui.style.setProperty('--gear-height',height+'px')}
+ const box=node=>node?.getBoundingClientRect?.();
+ const low=box(call||plate)?.bottom;
+ ui.orderConsole=Number.isFinite(low)?low:0;
+ // Outside, the contact names move clear of the consoles.
+ ui.rearBoxes=[plate,call,ui.querySelector('.tele'),ui.querySelector('.targetpanel'),gear].map(box).filter(r=>r?.width&&r.height);
+}
+function reserveRearConsoles(occupied){
+ if(!ui.orderPlate||flight.view==='cockpit')return;
+ for(const r of ui.rearBoxes||[])occupied.push({x:(r.left+r.right)/2,y:(r.top+r.bottom)/2,half:r.width/2,clearance:r.height/2});
+}
+// The projector passes in front of the rear screens. Thin its ink there so the
+// scales do not cross the text. A stylesheet mask costs a full-window pass.
+function thinRearProjection(){
+ if(ui.dataset.rearDeck!=='behind'||!projectorLayer||projectorLayer.hidden)return;
+ const g=projectorLayer.getContext('2d'),scale=projectorLayer.width/ui.clientWidth;
+ if(!Number.isFinite(scale))return;
+ g.save();g.setTransform(scale,0,0,scale,0,0);g.globalCompositeOperation='destination-out';g.fillStyle='#000c';
+ for(const r of ui.rearBoxes||[])g.fillRect(r.left,r.top,r.width,r.height);
+ g.restore();
+}
+function rearCompassTop(){return ui.orderPlate&&ui.orderConsole?Math.max(76,ui.orderConsole+34):76}
+// Follow the painted glareshield, including its bank. The rear views fix the
+// plate to the overhead console in the stylesheet instead.
+function seatOrderPlate(frame,w=0,h=0){
+ const plate=ui.orderPlate;if(!plate)return;
+ let seat='';
+ if(frame&&!frame.aft){
+  const [l,r,t,b]=orderPlateSeats[frame.fit.frame],{width,height,left,top,roll}=frame;
+  // A landscape phone paints the glareshield about twenty-five pixels high. Keep
+  // the lower edge on the metal and let the plate stand up to a readable size.
+  const wide=Math.max(232,(r-l)/700*width),tall=Math.max(44,(b-t)/394*height);
+  const x=left+width*(l+r)/1400,y=top+height*b/394-tall/2;
+  const c=Math.cos(roll),s=Math.sin(roll);
+  seat='left:'+(w/2+x*c-y*s).toFixed(1)+'px;top:'+(h/2+x*s+y*c).toFixed(1)+'px;width:'+wide.toFixed(1)+'px;height:'+tall.toFixed(1)+
+   'px;transform:translate(-50%,-50%) rotate('+roll.toFixed(4)+'rad);--order-size:'+(tall/60).toFixed(3);
+ }
+ if(plate.seat!==seat){plate.seat=seat;plate.style.cssText=seat}
+}
+// Only these keys can be refused with a reason. Steering, the trigger and the
+// view keys are pressed all the time and would claim unrelated news.
+const refusable=new Set(['F2','F3','F4','KeyC','KeyN','KeyF','KeyG','KeyB','KeyT']);
+// Which pointer was used last decides between keycaps and tap labels.
+document.addEventListener('pointerdown',e=>{
+ if(e.target?.closest?.('button'))taskPressedAt=Date.now();
+ if(ui?.dataset)ui.dataset.taskTouch=String(e.pointerType==='touch');
+},true);
+document.addEventListener('keydown',e=>{
+ if(e.repeat)return;
+ if(refusable.has(e.code))taskPressedAt=Date.now();
+ if(ui?.dataset)ui.dataset.taskTouch='false';
+},true);

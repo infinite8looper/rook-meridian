@@ -2229,7 +2229,7 @@ function aftLampCenters(w,h,frame,lx,ly,size,blocked=[]){
   return nearest;
  });
 }
-const aftObstaclePanels='.hudtop,.external-instruments,.maneuvers,.gear,.tele,.comms,.police-demand,.obj,#rell-link,#toast';
+const aftObstaclePanels='.hudtop,.external-instruments,.maneuvers,.gear,.tele,.comms,.police-demand,.obj,.order-plate,#rell-link,#toast';
 function clearAftObstacleCache(){
  const cache=ui.aftLayout;if(!cache)return;
  cache.mutations?.disconnect();cache.resize?.disconnect();ui.removeEventListener?.('scroll',cache.invalidate,true);
@@ -2263,7 +2263,7 @@ function aftWarningObstacles(w,h){
  // A long station name can widen the target card after the range updates.
  // Resolve queued aliases before measuring its edge for this scan.
  DisplayNames.flush();
- const nodes=new Set(ui.querySelectorAll(':scope > .hudtop button, :scope > .hudtop .hudlocation, :scope > .external-instruments > *, :scope > .maneuvers, :scope > .gear, :scope > .tele, :scope > .comms:not(.hidden), :scope > .police-demand:not([hidden]), :scope > #rell-link:not([hidden]), :scope > .obj'));
+ const nodes=new Set(ui.querySelectorAll(':scope > .hudtop button, :scope > .hudtop .hudlocation, :scope > .external-instruments > *, :scope > .maneuvers, :scope > .gear, :scope > .tele, :scope > .comms:not(.hidden), :scope > .police-demand:not([hidden]), :scope > #rell-link:not([hidden]), :scope > .order-plate, :scope > .obj'));
  const notice=document.getElementById?.('toast');
  if(notice?.classList.contains('show'))nodes.add(notice);
  else if(notice){
@@ -2417,7 +2417,7 @@ function paintAftSeat(w,h,frame){
  }else if(ack&&!ack.hidden)ack.hidden=true;
  aftControlStyle(button,'transform','translate(-50%,-50%) rotate('+roll+'rad)');
  updateAftWarningLamps(g,w,h,frame,warning,box);
- drawCockpitProjector(w,h,frame);
+ drawCockpitProjector(w,h,frame);thinRearProjection();
 
 }
 function paintPilot(w,h,frame){

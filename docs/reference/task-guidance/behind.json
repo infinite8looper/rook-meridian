@@ -1,0 +1,11 @@
+{
+  "source": "2bc6e93e",
+  "pilot": "juniper260/menu-help.json",
+  "inputs": [
+    "before-gl/tracking-behind.png, 1440 x 900 WebGL, scripts/play/task-guidance.mjs"
+  ],
+  "tool": "codex exec, built-in image generation",
+  "prompt": "Use the built-in image generation tool to EDIT the attached in-game frame of the original spaceflight game Rook Meridian. It is the view when the pilot turns to look out of the rear cockpit window. Save one 16:10 PNG named behind.png in the current directory. Do not write code. Keep the camera, window outline, painted bulkhead, latches, sill, ships and blue projector grid. The floating translucent web-style cards are wrong. Replace them all with real bulkhead hardware made of the same worn metal: (1) one overhead console bolted to the header between the two latches, holding a slim row of six mode switches and directly under it a smoked-glass annunciator with a raised amber keycap reading F2, the text \"Track Choir interceptor\", and a smaller dim second line \"Clear the Choir fighters\" with \"7 left\"; under that a narrow radio glass with two short lines of speech; (2) a bezelled ship-status screen with four bars bolted into the lower left corner of the frame, flush with the frame edges; (3) a matching bezelled target and weapons screen bolted into the lower right corner. Screws, hooded lips, cable conduits. Leave the whole rear window clear. No logos, no floating cards, no other text.",
+  "used": "Rail, order and call stacked on the header between the latches, corner screens bolted to the frame.",
+  "notUsed": "The icon-only status screens and the invented switch symbols."
+}
