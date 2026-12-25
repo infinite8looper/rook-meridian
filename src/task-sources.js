@@ -184,6 +184,8 @@ function flightOrderTask(task,e,st,order){
  if(/^Evade\b/.test(order.text||''))return {...task,state:'wait',action:{verb:'Keep moving',object:'',command:''},progress:'No target yet'};
  if(/^Listen\b/.test(order.hint||'')||/\b(?:Wait|Stand by) for\b/.test(orderText))return {...task,state:'wait',action:{verb:'Hold position',object:'and listen',command:''},progress:'No key needed'};
  // Nothing on the sensors answers the order. The census test rejects this.
+ // The map helps only when the job is in another system. Here a marker is on its way.
+ if(p.system===p.mission?.system)return {...task,unresolved:true,state:'wait',action:{verb:'Stand by',object:'for the marker',command:''},progress:''};
  return {...task,unresolved:true,state:'act',action:{verb:'Open the nav map',object:'to find the objective',command:'map'},progress:''};
 }
 // No mission. Offer the next useful step, quietly: the lamp stays dark until the

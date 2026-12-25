@@ -200,4 +200,6 @@ test('an order to listen never sends the pilot to an empty map',()=>{
  assert.equal(run("say('Launch window open.','Stay near Night Ferry. Wait for Orrel’s survey fix.').action.object"),'and listen');
  assert.equal(run("say('Watch for fighters.','Evade fire while Kade marks the generators.').action.verb"),'Keep moving');
  assert.ok(run("say('Fly on.').unresolved"));
+ assert.equal(run("say('Fly on.').action.command"),'map');
+ assert.equal(run("p.mission={source:'story',index:0,step:0,n:0,system:p.system};say('Fly on.').action.verb"),'Stand by');
 });
