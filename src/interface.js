@@ -470,6 +470,7 @@ function stationPage(tab,receipt){
  if(tab==='concourse'||tab==='dispatch')body=cinderDesk(tab)+bellMailPanel(tab)+body;
  if(tab==='concourse')body=schoolParcelCard()+wardInbox()+laundryDesk()+body;
  if(['concourse','dispatch','bar'].includes(tab))body=valeRoundCard(tab)+body;
+ if(['concourse','dispatch'].includes(tab))body=registerRefitCard()+body;
  // A new shift letter can arrive at the same moment as the escort order.
  // Keep the order within the first screen even after reloading at the port.
  if(tab==='concourse'&&p.port==='Leeds'&&step()?.expedition==='greyRun'){
@@ -1047,6 +1048,7 @@ function restorePilot(){const input=document.createElement('input');input.type='
 function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.indexOf(':'),a=sep<0?action:action.slice(0,sep),k=sep<0?'':action.slice(sep+1);
  if(a==='retryhearth'){if(canRetryHearthLaunch())retryCordon();return}
  if(a==='valeround'){valeRoundAction(k);return}
+ if(a==='registerrefit'){registerRefitAction(k);return}
  if(a==='tradehelm'){
   const offer=tradeHelmGuide();
   if(offer?.control?.action!==action)return;

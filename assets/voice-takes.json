@@ -36159,5 +36159,115 @@
     "text": "That\u2019s the last one. Let\u2019s be through that hole before anybody asks why they\u2019ve stopped answering.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "19a4296e43f1ec17b190.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 430188911,
+    "speaker": "Nami Kade",
+    "text": "This yard sells better than what you\u2019re flying, Rook. Yarrow can afford people who shoot straight. You\u2019ve been paid. Spend some of it.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "01f5578be9dfb5980e38.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 32855949,
+    "speaker": "Elias Rook",
+    "text": "And the third Vale signed in pencil.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "f053bf8f9ee1c7811c9e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4032020369,
+    "speaker": "Elias Rook",
+    "text": "Nine years is a long time not to call your brother, Ena.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "9174272b8a48834b725a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2440308525,
+    "speaker": "Elias Rook",
+    "text": "Was she any good?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "200f0d450ce71c83c73e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 537857349,
+    "speaker": "Nami Kade",
+    "text": "Vale has played that recording eleven times since Ena sent it.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "5b64db325800fe06ac12.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1533336372,
+    "speaker": "Kojo Vale",
+    "text": "My sister signs everything in ink. She says pencil is for people who plan to take it back.",
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
+  },
+  "a499eac724a206696c9b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2761550537,
+    "speaker": "Kojo Vale",
+    "text": "That one still argues with her mother.",
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
+  },
+  "728832c891a76d073c37.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1921528522,
+    "speaker": "Kojo Vale",
+    "text": "Twelve. You missed one while you were arguing with traffic control.",
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
+  },
+  "62925a6c9b8df1931c30.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1653758574,
+    "speaker": "Kojo Vale",
+    "text": "My sister used to hum the gate note when we were learning to fly. It kept me on the line.",
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
+  },
+  "acedfd7614a07bf79211.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2901278072,
+    "speaker": "Kojo Vale",
+    "text": "Terrible. I never missed a gate.",
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
+  },
+  "73557d2b021ac1c0a96d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1934982445,
+    "speaker": "Ena Senda",
+    "text": "I corrected his landing in front of his instructor. I was right. It didn\u2019t help.",
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   }
 }

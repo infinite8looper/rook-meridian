@@ -25,7 +25,9 @@ function notify(text,time=2600){if(flight?.view==='cockpit'||flight&&ui.orderPla
 function updateRadio(dt){
  updateMorningChannel(dt);
  updateTerminalClosing(dt);
- if(radio)radio.time=Math.max(AudioDeck.isSpeaking()?.25:0,radio.time-dt);
+ // A caption stays up for its own recording. A later warning with no caption
+ // must not bring back one that has already closed.
+ if(radio)radio.time=Math.max(radio.time>0&&AudioDeck.isSpeaking()?.25:0,radio.time-dt);
  updateMissileCall();
  if(radio){
   // Record the last syllable before an environmental advisory can take
@@ -164,7 +166,7 @@ function spawnLocal(restore=false,arrival=null){
  if(p.asterReceipt&&p.asterReceipt.system!==p.system)delete p.asterReceipt;
  if((p.slot==='free'||p.slot==='classic'&&p.chapter>=13)&&(!restore||p.port||arrival))p.zone21Survey=1;
  if(p.system==='Alaska'&&(p.slot==='free'||p.slot==='classic'&&p.chapter>=13)&&(!restore||p.port||arrival))p.prisonSurvey=1;
- world=[];bolts=[];beamShots=[];debris=[];eventsFX=[];focusId=objectiveId=null;flight=newFlight();let s=sys(),rand=seeded(s.name);transit=null;jumpArrival=null;resetRegion();
+ world=[];bolts=[];beamShots=[];debris=[];eventsFX=[];focusId=objectiveId=null;flight=newFlight();if(!arrival&&!(restore&&p.loc?.pos))flight.freshStart='unplaced';let s=sys(),rand=seeded(s.name);transit=null;jumpArrival=null;resetRegion();
  if(s.name==='Hamburg'&&!p.tidehavenSurvey&&(arrival||!p.mission&&(p.port||!restore&&!p.loc)))p.tidehavenSurvey=1;
  if(s.name==='Frankfurt'&&!p.forgeSurvey&&(arrival||!p.mission&&(p.port||!restore&&!p.loc)))p.forgeSurvey=1;
  if(s.name==='New Berlin'&&!p.eisenmarkSurvey&&(arrival||!p.mission&&(p.port||!restore&&!p.loc)))p.eisenmarkSurvey=1;
@@ -1578,6 +1580,8 @@ function respawn(){
  }
  buildStage(!pickup);
  if(pickup)recoverDepotPilot(pickup);
+ // A new flight, so the next raider allows time to get under way.
+ if(!p.mission)spawnClock=Math.max(spawnClock,60);
  save();notify('Rescue complete · 250 cr recovery fee')}
 // The original 31 flyable frames share a five-second engine spool.
 const engineCruiseChargeTime=5;
@@ -1757,7 +1761,8 @@ function steerPilot(f,yaw,pitch,bank,dt){
  f.direction=V.basis(f.yaw,f.pitch,f.roll);
 }
 function updateFlight(dt){
- if(flight.freshStart){delete flight.freshStart;clearFlightStart()}
+ closeRegisterRefit();
+ if(flight.freshStart){const unplaced=flight.freshStart==='unplaced';delete flight.freshStart;clearFlightStart(unplaced)}
  if(p.projectorIntegrity===0&&flight.projectorRestoreAt==null)primeProjector();
  ageRiftPackets(dt);
  if(p.ternPost)checkTern(dt);
@@ -1773,6 +1778,7 @@ function updateFlight(dt){
  if(p.freightBill&&!p.freightBill.destination)p.freightBill.seconds+=dt;
  ageDistantMineFields(dt);updatePerishables(dt);p.cruiseDisabled=Math.max(0,(p.cruiseDisabled||0)-dt);simTime+=dt;beamShots=beamShots.filter(b=>simTime-b.born<b.life);worldClock+=dt;for(let v of eventsFX)v.age+=dt;eventsFX=eventsFX.filter(f=>f.age<f.ttl);stageTime+=dt;updateContract(dt);updateWarrant(dt);updateDisposal(dt);updateArrest(dt);updateBorder(dt);updateFieldSurvey(dt);updateBounty(dt);updateStrike(dt);updateRecovery(dt);monitorBoardEscort(dt);updateCourier(dt);spawnClock-=dt;updateRadio(dt);shake=Math.max(0,shake-dt*.65);flash=Math.max(0,flash-dt*.9);
  updateDepartureInvitation(dt);
+ updateRegisterTalk(dt);
  if(flight.yardPickup)updateYardPickup(dt);
  if(p.swimSchool)updateSwimMail(dt);
  if(p.reliefSearch)updateReliefSearch(dt);
