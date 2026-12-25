@@ -1,15 +1,16 @@
 #!/bin/sh
 # Rebuilds one person from the approved sheets in docs/reference:
 # assets/cast/WHO-1.bin and assets/art/story-WHO-1.webp.
-# usage: scripts/fit-story-cast/run.sh witness|lonner|officer WORKDIR
+# usage: scripts/fit-story-cast/run.sh witness|lonner|officer|kez WORKDIR
 # Needs uv, node and MediaPipe's face_landmarker.task (path in ../fit-story-ward/lm.py).
 set -e
 here=$(cd "$(dirname "$0")" && pwd); ward=$here/../fit-story-ward; who=$1
 case $who in
- witness) sheets=hearth-witness; face=nell; head="nell 1 60";;
+ witness) sheets=hearth-witness; face=nell; head="nell $(ls "$here/../../assets/cast" | sed -n 's/^nell-\([0-9]*\)\.bin$/\1/p') 60";;
  lonner) sheets=hearth-lonner; face=rook; head="rook 17 30 hair";;
  officer) sheets=concord-officer; face=rook; head="rook 17 30 cap";;
- *) echo "usage: run.sh witness|lonner|officer WORKDIR" >&2; exit 2;;
+ kez) sheets=hearth-kez; face=rook; head="rook 17 30 hair";;
+ *) echo "usage: run.sh witness|lonner|officer|kez WORKDIR" >&2; exit 2;;
 esac
 export CAST_SHEETS=$here/../../docs/reference/$sheets/
 mkdir -p "$2"; cd "$2"; work=$(pwd)

@@ -23,7 +23,7 @@ const groups=require('vm').runInNewContext(source + `
  ...Object.values(hearthConcerns).map(c=>['Kade',c.callback]),
  ...Object.values(wardReplies).map(w=>['Ward',w.callback])],
  reunionPhones:['change','window','neither','wardBar','medal','glance'].map(key=>sphereTalk[key]),
- apronPhones:[0,2,3].map(i=>departureTalk.officer[i]),
+ apronPhones:departureTalk.officer,
  hearthBoothPhones:[...hearthMeetings.bar,hearthCounterLines.concern,
  ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])]})`);
 console.log(JSON.stringify(groups));

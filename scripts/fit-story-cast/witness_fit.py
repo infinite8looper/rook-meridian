@@ -2,7 +2,7 @@
 from wear import *
 W={'right-shoulder':[168,1392,-22],'right-elbow':[226,1118,-6],'right-wrist':[240,884,52],'left-shoulder':[-168,1392,-22],'left-elbow':[-226,1118,-6],'left-wrist':[-240,884,52],
  'right-hip':[96,905,0],'right-knee':[112,535,-8],'right-ankle':[128,178,-50],'left-hip':[-96,905,0],'left-knee':[-112,535,-8],'left-ankle':[-128,178,-50]}
-w=Wardrobe('witness',W);sn=w.source('senet',7)
+w=Wardrobe('witness',W);sn=w.source('senet',latest('senet'))
 def torso(p,J):
     q=p.copy();y=p[:,1];q[:,0]*=np.interp(y,[850,1000,1100,1250,1400,1480],[1.0,1.0,1.04,1.08,1.10,1.06]);q[:,1]+=np.interp(y,[850,1100,1370,1480],[6,10,22,24]);q[:,2]*=1.04;return q
 w.take(sn,['coat'],torso,'jacket',keep=lambda p:p[:,1]>948)
