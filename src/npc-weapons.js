@@ -159,6 +159,14 @@ function equipRegionalRaider(e,difficulty){
  // pass. Preserve the normal grace period for a pilot who hasn't fired.
  if(seconds<target&&prefs.difficulty!=='Cadet')e.openingWatch=simTime+e.fire;
 }
+// Free-flight raiders turn up singly. Contract wings, patrols and scripted
+// ships bring company and keep their own rate of fire. Pilot level only.
+// Twelve seconds and a .6 s pause killed 14 of 32 simulated pilots with poor
+// aim once a second raider arrived. Sixteen and .9 killed two of the same 32.
+const loneRaiderSeconds=16;
+function loneRaider(e){
+ return !!e.ambientRaider&&!e.mission&&!p.mission&&prefs.difficulty==='Pilot';
+}
 function npcSalvoDamage(e,weapon,count){
  if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e)||e.foundryPass!==undefined||e.prisonBatteries||sphereInterceptor(e)||e.frontierSlot!=null)return weapon.damage;
  // Different guns retain their individual yield. Multiple mounts add firepower
@@ -187,7 +195,10 @@ function npcSalvoDamage(e,weapon,count){
  const ceiling=protection/(8*rate);
  // A lightly armed patrol gets at most a quarter more output. Avoid
  // boosting authored encounters or changing the damage of friendly guns.
- const service=patrol?Math.min(damage*1.25,protection/(24*rate)):0;
+ // A lone raider keeps its guns on the pilot for only a fraction of
+ // each circuit, while the field recharges throughout. Set its armament by
+ // the region's planned refit so that one ship is still worth fighting.
+ const service=loneRaider(e)?protection/(loneRaiderSeconds*rate):patrol?Math.min(damage*1.25,protection/(24*rate)):0;
  return Math.min(ceiling,Math.max(damage,service));
 }
 function npcWeaponMounts(e,includeDestroyed=false){
@@ -507,7 +518,7 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
  const vec=V.sub(aimPoint,e.pos),range=V.len(vec),axis=V.unit(vec),tier=npcCombatTier(e),bank=e.weaponBank;
  if(e.foundryPass!==undefined){fireFoundryBurst(e,axis,aimPoint,victim,dt);return}
  const patrol=!p.mission&&!e.mission&&!e.capital&&!e.structure;
- const pause=()=>(patrol?1.4:e.structure?2.3:2.25-.08*tier)+Math.random()*.65;
+ const pause=()=>(loneRaider(e)?.9:patrol?1.4:e.structure?2.3:2.25-.08*tier)+Math.random()*.65;
  if(bank?.triggerUntil!==undefined&&bank.time>=bank.triggerUntil){
   delete bank.triggerUntil;e.fire=pause();return;
  }
