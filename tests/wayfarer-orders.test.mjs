@@ -158,7 +158,7 @@ function pilot(stage){
  if(${stage}===5)p.mission.outlaw={leg:'hunters',ice:{departure:true,heard:[],calls:[]},lost:[],ships:{}};
  spawnLocal();enterFlight();
  if(${stage}===3){flight.pos=slateSurveyPoint(-10157,150,77236);updateOutlaw(.05)}
- const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b};`);
+ const helm=()=>{refreshOrders();const b=offeredOrder();return b.hidden?null:b};`);
  return run;
 }
 

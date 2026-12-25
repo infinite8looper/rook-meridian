@@ -1,0 +1,119 @@
+/* The order plate and the rear consoles. The bezels are cut from each hull's own
+   cockpit plate, so the same metal frames the instruments in every view. */
+#ui.flight{--task-ink:#ffcb7c;--task-bezel:url("../assets/art/task-bezel-fighter.webp");--task-slice:26 28}
+#ui.flight[data-deck-frame=courier]{--task-bezel:url("../assets/art/task-bezel-courier.webp");--task-slice:26 38}
+#ui.flight[data-deck-frame=hauler]{--task-bezel:url("../assets/art/task-bezel-hauler.webp");--task-slice:24 26}
+#ui.flight[data-deck-frame=scout]{--task-bezel:url("../assets/art/task-bezel-scout.webp");--task-slice:24 26}
+#ui.flight[data-task=hold]{--task-ink:#8fe6d2}
+#ui.flight[data-task=wait]{--task-ink:#a9c3c4}
+#ui.flight[data-task=danger]{--task-ink:#ff8f78}
+#ui.flight[data-task=idle]{--task-ink:#bcc9c2}
+/* A suggestion, not an order. The lamp stays dark. */
+.order-plate[data-state=idle]::before{background:#31403f;box-shadow:none}
+.order-plate[data-state=idle] .order-object{color:#cdd6cf}
+
+.order-plate{position:absolute;z-index:6;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto;
+ padding:0;color:#f2ebdc;pointer-events:none;
+ --order-rim:calc(10px*var(--order-size,1));border:var(--order-rim) solid #20282b;border-image:var(--task-bezel) var(--task-slice)/var(--order-rim) stretch;
+ background:linear-gradient(172deg,#17262a,#081214 45%) padding-box;box-shadow:0 -1px 0 #ffffff1c,0 3px 9px #000b}
+/* The yard's paint, as on the forward plate. */
+.order-plate::after{content:"";position:absolute;inset:calc(-1*var(--order-rim));border:var(--order-rim) solid var(--task-paint,transparent);mix-blend-mode:soft-light;opacity:.7;pointer-events:none}
+#ui.flight[data-rear-deck]>.order-plate::after{display:none}
+/* The one lamp. Its colour is the state of the order. */
+.order-plate::before{content:"";position:absolute;left:0;top:0;bottom:0;width:max(3px,calc(5px*var(--order-size,1)));background:var(--task-ink);box-shadow:0 0 12px var(--task-ink);z-index:1}
+.order-action{display:flex;align-items:center;gap:.5em;min-width:0;padding:0 .6em 0 .8em;text-align:left;white-space:nowrap;overflow:hidden;
+ font:600 max(13px,calc(19px*var(--order-size,1)))/1.1 var(--sans);color:inherit;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.order-action:disabled{cursor:default;color:inherit;opacity:1}
+.order-action:focus-visible{outline:2px solid var(--task-ink);outline-offset:-3px}
+.order-cap{flex:none;padding:.16em .5em .2em;border-radius:3px;font:700 .82em/1 var(--mono);color:#231605;
+ background:linear-gradient(#ffe2ac,var(--task-ink) 60%);box-shadow:0 .16em 0 #7d5526,0 0 11px color-mix(in srgb,var(--task-ink) 55%,transparent),inset 0 1px #fff8}
+.order-cap[hidden]{display:none}
+.order-verb{flex:none;font-weight:700;color:var(--task-ink)}
+.order-object{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.order-goal{display:flex;justify-content:space-between;gap:1em;min-width:0;padding:0 .8em .2em 1.35em;white-space:nowrap;
+ font:max(10px,calc(12.5px*var(--order-size,1)))/1.25 var(--sans);color:#b9c8c6}
+.order-goal>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#ui[data-task-lines] .order-goal>span{white-space:normal;line-height:1.1}
+.order-goal>small{flex:none;font-size:1em;color:#e4ddcc}
+.order-plate[data-note=done] .order-goal>span{color:#8be6bd}
+.order-plate[data-note=notice] .order-goal>span{color:#ffd9a0}
+.order-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#ui.flight[data-broadcast=true]>.order-plate{display:none}
+@media(max-height:540px){#ui.flight:not([data-rear-deck])>.order-plate{--order-rim:5px}.order-action{font-size:max(13px,calc(19px*var(--order-size,1)))}}
+@media(prefers-reduced-motion:no-preference){
+ .order-plate:is([data-state=act],[data-state=danger])::before{animation:order-lamp 1.1s ease-in-out infinite alternate}
+}
+@keyframes order-lamp{to{opacity:.45}}
+
+/* An engaged mode shows a green lamp. Amber is kept for the wanted switch. */
+#ui.flight[data-task][data-rear-deck]>.maneuvers button[aria-pressed=true]{color:#c9f0df;border-color:transparent;background:linear-gradient(#22393433,#22393499);box-shadow:inset 0 -2px #6fdcae}
+#ui.flight[data-task][data-rear-deck]>.maneuvers button[aria-pressed=true] kbd{color:#a5c9bb}
+/* The switch that answers the order. */
+#ui.flight[data-task][data-task-mode=goto] .maneuvers button[data-mode=goto],
+#ui.flight[data-task][data-task-mode=dock] .maneuvers button[data-mode=dock],
+#ui.flight[data-task][data-task-mode=wing] .maneuvers button[data-mode=wing]{
+ color:#ffe2ac;opacity:1;border-radius:4px;background:radial-gradient(ellipse at 50% 35%,#ffb85099,#7a4a1755 70%);box-shadow:0 0 14px #ffb2489c,inset 0 0 0 1px #ffcb7c}
+
+
+/* ---- rear views: one overhead console and two corner screens ---- */
+#ui.flight[data-rear-deck]>.obj{display:none}
+#ui.flight[data-rear-deck]>.maneuvers{top:0;left:50%;transform:translateX(-50%);width:min(500px,60vw);display:flex;justify-content:space-between;box-sizing:border-box;gap:0;
+ border:9px solid #20282b;border-top-width:3px;border-radius:0;border-image:var(--task-bezel) var(--task-slice)/3px 9px 9px stretch;
+ background:linear-gradient(#2a3335,#171e20) padding-box;box-shadow:0 5px 12px #0009;height:65px;padding:6px 2px 3px;align-items:center}
+#ui.flight[data-rear-deck]>.order-plate{--order-size:1;top:64px;left:50%;transform:translateX(-50%);width:min(500px,60vw);height:64px}
+#ui.flight[data-rear-deck]:not([data-broadcast=true])>.comms{box-sizing:border-box;top:127px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(470px,56vw);max-width:none;max-height:96px;overflow:auto;
+ border:9px solid #20282b;border-image:var(--task-bezel) var(--task-slice)/9px stretch;border-radius:0;padding:2px 8px;background:linear-gradient(172deg,#122326,#061115) padding-box;box-shadow:0 5px 12px #0009;font-size:14px;line-height:1.3}
+#ui.flight[data-rear-deck]>:is(.tele,.gear),#ui.flight[data-rear-deck]>.external-instruments>.targetpanel{box-sizing:border-box;
+ border:13px solid #20282b;border-image:var(--task-bezel) var(--task-slice)/13px stretch;border-radius:0;
+ background:linear-gradient(133deg,#122326,#061115 65%) padding-box;box-shadow:0 0 14px #000a;padding:7px 10px}
+#ui.flight[data-rear-deck]>.tele{left:0;bottom:0;width:256px}
+#ui.flight[data-rear-deck]>.gear{right:0;bottom:0;width:256px;max-width:none}
+#ui.flight[data-rear-deck]>.external-instruments{right:0;top:auto;bottom:var(--gear-height,120px);gap:0}
+#ui.flight[data-rear-deck]>.external-instruments>.targetpanel{width:256px;max-width:none;margin-bottom:-6px}
+#ui.flight[data-rear-deck]>.external-instruments>.flight-console[data-open=false]{order:-1;position:static;margin:0 8px 4px 0}
+#ui.flight[data-rear-deck]>.hudtop .iconbtn,#ui.flight[data-rear-deck]>.external-instruments .console-open{
+ border:1px solid #0a0f10;border-radius:3px;color:#dfe6df;background:linear-gradient(#39454699,#1b2325ee),#232c2e;box-shadow:inset 0 1px #ffffff2e,0 2px 3px #000a}
+/* The name of the place stands on its own small screen, clear of the lamps. */
+#ui.flight[data-rear-deck]>.hudtop{left:0;top:0;right:14px}
+#ui.flight[data-rear-deck]>.hudtop .hudlocation{box-sizing:border-box;min-width:176px;padding:5px 12px 3px;border:9px solid #20282b;border-top-width:3px;border-left-width:3px;
+ border-image:var(--task-bezel) var(--task-slice)/3px 9px 9px 3px stretch;background:linear-gradient(133deg,#122326,#061115 65%) padding-box;box-shadow:0 0 12px #000a}
+#ui.flight[data-rear-deck]>.hudtop .hudlocation b{font-size:19px;line-height:1.1;text-shadow:none}
+#ui.flight[data-rear-deck]>.hudtop .util{margin-top:14px}
+/* Notices print on the order plate. Keep the live region for screen readers. */
+#ui.flight[data-rear-deck]~#toast{opacity:0!important}
+
+/* A landscape phone keeps the finger-sized rail at the foot of the view and
+   spends the top edge on the order and the call. Weapons stay under Controls. */
+@media(max-height:540px){
+ #ui.flight[data-rear-deck]>.maneuvers{top:auto;bottom:0;width:auto;height:auto;padding:0 2px;max-width:none;justify-content:center;border-width:5px;border-image-width:5px}
+ #ui.flight[data-rear-deck]>.maneuvers button{min-width:44px;min-height:44px;padding:2px 4px}
+ #ui.flight[data-rear-deck]>.maneuvers button span{display:none}
+ #ui.flight[data-rear-deck=behind]>.maneuvers{bottom:var(--aft-sill,60px)}
+ #ui.flight[data-rear-deck]>.hudtop .hudlocation,#ui.flight[data-rear-deck]>.gear{display:none}
+ #ui.flight[data-rear-deck]>.hudtop{left:auto;right:max(96px,calc(env(safe-area-inset-right) + 90px));top:0;padding:4px 0}
+ #ui.flight[data-rear-deck]>.hudtop .util{margin-top:0}
+ #ui.flight[data-rear-deck]>.hudtop .iconbtn[data-action=contacts]{display:none}
+ #ui.flight[data-rear-deck]>.external-instruments{position:static}
+ #ui.flight[data-rear-deck]>.external-instruments>.flight-console[data-open=false]{position:absolute;top:4px;right:max(4px,env(safe-area-inset-right));margin:0}
+ #ui.flight[data-rear-deck]>.external-instruments .console-open{width:86px;padding:0;font-size:13px}
+ #ui.flight[data-rear-deck]>.external-instruments>.targetpanel{position:absolute;right:0;bottom:0;top:auto;width:178px;max-width:none;max-height:118px;margin:0;overflow:hidden;border-width:7px;border-image-width:7px;padding:3px 6px}
+ #ui.flight[data-rear-deck]>.external-instruments>.targetpanel :is(.target-switch,.smallBtn){display:none}
+ #ui.flight[data-rear-deck]>.order-plate{--order-size:.74;left:env(safe-area-inset-left);transform:none;top:0;width:calc(100% - 232px - env(safe-area-inset-left) - env(safe-area-inset-right));height:48px}
+ #ui.flight[data-rear-deck]:not([data-broadcast=true])>.comms{left:env(safe-area-inset-left);top:47px;transform:none;width:calc(100% - 232px - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:58px;border-width:6px;border-image-width:6px;font-size:12px;line-height:1.2;padding:0 6px}
+ #ui.flight[data-rear-deck]>.tele{width:158px;max-width:none;max-height:none;border-width:7px;border-image-width:7px;padding:2px 6px;overflow:hidden}
+ #ui.flight[data-rear-deck]>.tele .speed{border:0;margin-top:2px;padding-top:2px}
+ #ui.flight[data-rear-deck]>.tele .speed small{display:none}
+}
+
+/* ---- in port and between scenes ---- */
+button[data-key]:not(:disabled)::after{content:attr(data-key);display:inline-block;margin-left:.7em;padding:.1em .45em .14em;border-radius:3px;font:700 .8em/1.1 var(--mono);color:#231605;background:linear-gradient(#ffe2ac,#ffcb7c 60%);box-shadow:0 1px 0 #7d5526}
+.primary[data-key]::after{color:#ffe2ac;background:#33240f;box-shadow:inset 0 0 0 1px #0004}
+.viewhead>.port-order{flex:0 1 460px;min-width:0;margin-left:auto;box-sizing:border-box;display:grid;gap:3px;padding:7px 12px 8px;color:#f2ebdc;border:9px solid #20282b;
+ border-image:url("../assets/art/task-bezel-fighter.webp") 26 28/9px stretch;background:linear-gradient(172deg,#17262a,#081214 45%) padding-box;box-shadow:0 3px 9px #0008}
+.port-order>span{font:12.5px/1.25 var(--sans);color:#b9c8c6}
+.port-order>button{justify-self:start;max-width:100%;font:600 15px/1.3 var(--sans);color:#ffcb7c;text-align:left;background:none;border:0;padding:0;cursor:pointer}
+.port-order[data-quiet=true]>button{color:#cdd6cf}
+.port-order>button:disabled{color:#cdd6cf;cursor:default}
+.port-order>button:focus-visible{outline:2px solid #ffcb7c;outline-offset:3px}
+@media(max-width:900px),(max-height:540px){.viewhead>.port-order{flex-basis:300px;padding:2px 8px;border-width:5px;border-image-width:5px}.port-order>span{font-size:11px;line-height:1.15}.port-order>button{font-size:13px;line-height:1.15}}
+@media(max-width:560px){.viewhead:has(>.port-order){flex-wrap:wrap}.viewhead>.port-order{order:3;flex:1 0 100%}}

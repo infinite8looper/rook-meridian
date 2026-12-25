@@ -21,7 +21,7 @@ const normAngle=a=>Math.atan2(Math.sin(a),Math.cos(a)),dist=(a,b)=>V.len(V.sub(a
 const systemByName=n=>systems.find(s=>s.name===n),sys=()=>systemByName(p?.system)||systems[0],ship=()=>U.ships[p?.ship||0],gun=()=>U.guns[p?.gun||0];
 const maxHull=()=>ship().hull*(1+.22*p.up.armor),maxShield=()=>{const spec=hardwareSpec('shield');return shieldCaseOffline(spec)?0:shieldStrength(spec)},holdSize=()=>ship().cargo+6*p.up.hold,load=()=>Object.values(p.cargo).reduce((a,b)=>a+b,0)+(p.mission?.border?.aboard?1:0)+(p.mission?.fieldSurvey?.recorder?1:0)+recoveryLoad()+courierLoad()+(p.mission?.strike?.book?1:0)+(p.mission?.warrant?.aboard?1:0);
 const getE=id=>world.find(e=>e.id===id&&!e.dead&&!e.docked),target=()=>getE(focusId),obj=()=>getE(objectiveId),nearest=(arr,from=flight.pos)=>arr.slice().sort((a,b)=>dist(a.pos,from)-dist(b.pos,from))[0];
-function notify(text,time=2600){if(flight?.view==='cockpit')flight.deckNotice={text:DisplayNames.text(text),until:Date.now()+time};let e=$('#toast');e.textContent=DisplayNames.text(text);e.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>e.classList.remove('show'),time)}
+function notify(text,time=2600){if(flight?.view==='cockpit'||flight&&ui.orderPlate)flight.deckNotice={text:DisplayNames.text(text),until:Date.now()+time};let e=$('#toast');e.textContent=DisplayNames.text(text);e.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>e.classList.remove('show'),time)}
 function updateRadio(dt){
  updateMorningChannel(dt);
  updateTerminalClosing(dt);
@@ -349,6 +349,8 @@ function step(){
   const text=isarOrders[p.mission.isar?.phase];
   if(text)return {...stage,text,radio:null};
  }
+ // In port the step is whoever is waiting there, not the landing.
+ if(stage?.willardMeeting&&p.port===stage.targetName&&p.system===stage.system)return {...stage,text:warningErrand(stage)+'.'};
  if(stage?.arrestReceipt&&p.mission.def?.terminal)return {...stage,text:'Dock at '+stage.targetName+' to deliver the prisoner.'};
  if(stage?.prison&&p.mission.foundryRevision>=5){
   return {...stage,health:cinderBurningHull,maxHealth:cinderMaxHull,

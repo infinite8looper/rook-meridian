@@ -12,7 +12,7 @@ function interview(){
  let question='paper';const nextVoss=()=>expeditionRoomAction(cue()==='offer'?'join':cue()==='empty'?question:'next');
  const followVoss=to=>{for(let i=0;i<24&&expeditionRoom()==='pub'&&cue()!==to;i++)nextVoss()};
  const brief=()=>assignmentText(),resume=()=>{save();startPilot('classic')};
- const helmButton=()=>{refreshOrders();return $('#pump-helm')};`);
+ const helmButton=()=>{refreshOrders();return offeredOrder()};`);
  return run;
 }
 

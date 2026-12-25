@@ -35,7 +35,7 @@ for(const [reply,question,clue] of [['duty','buyer',/tailor ticket/],['freedom',
   assert.match(run('assignmentText()'),clue);
   assert.match(run('assignmentText()'),/Greyfin has to wait.*Launch.*badlands/);
   run(`updateFlightConsole=()=>{};launch();finishApproach();
-    const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b};
+    const helm=()=>{refreshOrders();const b=offeredOrder();return b.hidden?null:b};
     const juniper=helm().dataset.action;`);
   assert.equal(run('helm().textContent'),'Approach Juniper');
   run("doAction(juniper);doAction(juniper)");

@@ -12,7 +12,7 @@ function relief(){
  const reload=()=>{save();startPilot('classic')};
  const port=()=>defenseStation();
  const setDown=()=>{p.port=port().name;spawnLocal();stationPage('dispatch')};
- const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b};
+ const helm=()=>{refreshOrders();const b=offeredOrder();return b.hidden?null:b};
  const press=()=>doAction(helm().dataset.action),label=()=>helm()?.textContent;
  flight.pos=V.add(port().pos,[0,2100,0]);focusId=null;`);
  return run;

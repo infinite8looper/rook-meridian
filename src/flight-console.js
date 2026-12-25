@@ -276,7 +276,7 @@ function consoleCommand(code){
 }
 function beginConsoleHold(id,code,control){
  const drive=control?.closest?.('.hauler-drive');
- if(mode!=='flight'||!flight.consolePage&&!drive||control?.disabled)return;
+ if(mode!=='flight'||!flight.consolePage&&!drive&&!control?.closest?.('.order-plate')||control?.disabled)return;
  if(drive)drive.held.add(id);
  consoleHolds.set(id,code);
  if(code==='KeyJ'||code.startsWith('mount/')){
