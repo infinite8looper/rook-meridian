@@ -17,7 +17,7 @@ const barCounter=(()=>{
   });
   for(let i=0;i+1<ring.length;i++)for(let k=0;k<n;k++)for(const q of [ring[i][k],ring[i+1][k+1],ring[i][k+1],ring[i][k],ring[i+1][k],ring[i+1][k+1]])push(m,q.p,q.n,tone,[-1,-1]);
  }
- const mugAt=at(1.79,.21,top),cloth=[.93,.50];
+ const mugAt=at(1.79,.21,top),cloth=[1.25,.50];
  const coins=[[1.405,.400],[1.438,.417],[1.470,.402]],push_=.170;
  // The painted oak carries its own lamplight. Things on it shade it.
  const shades=[[mugAt[0],mugAt[2],.062,.62],[mugAt[0]+.03,mugAt[2]-.03,.12,.34]];
