@@ -12,6 +12,30 @@ const hearthSpeech={
   "seconds": 8.56,
   "envelope": "##############Zbb]Abb_>##.bD#JG;&8FL8####IXMMF0I.##*C-#AIFB>5.###############LVO6bbZQ_5#FaN2#Fbb[KN##`W.##J,##`aS%&PMLKD#HJ##K_=O\\23HH>+#####F*#>)#JA###*6410##(;B:-########"
  },
+ "Elias Rook\nI remember somebody telling me never to leave money on this counter. It seemed as good a piece of advice as any I heard that morning.": {
+  "seconds": 6.72,
+  "envelope": "############>Zbbbb^OY'2bYQIR0/\\^TOPRRVbIMJPIU\\S9GF;71..+.-###/84/((##########1##UaZCSA-#ZbT2#SS.#7<<,2GEA2#3)8B>=8740+1/'#-)#&**()#####"
+ },
+ "Nami Kade\nI asked him about you after you went outside. He said you counted the coins twice and left the bigger one for a tip. I thought you must be either very rich or very new.": {
+  "seconds": 8.08,
+  "envelope": "##N^aU##Vab5[YW;ARRL2#EIGJID@:##>?=<:)######EE#TZIT%)FUZKJ9,DRLB###AKC3######;EIQ2#J._B\\NQMA.#E?###E0###############)G#T]Vbb]9#Nb^TSSXGFb_bWBbb)##/D?WZWTT`b[E/###"
+ },
+ "Elias Rook\nWell, you hired me anyway.": {
+  "seconds": 2.24,
+  "envelope": "#############Gb_\\F+##0B<MabbR?Y_b\\RH:3'######"
+ },
+ "Ellis Ward\nThey kept me up there an hour after you left. The clerk had six empty lines on his list. I could give him four names. We left the other two open.": {
+  "seconds": 11.28,
+  "envelope": "##################;bb<#)T`=#)P^_bb]###Nb_bbbbC:RU@%EQW[bb_ZQJ,#(NGCHDFNE:*#################?%(bbb6(MW\\=,###PR#&###7VV@##EXWQR]_XRKB?<:.#?82-2/#*55+#############9<':+#;35=B4##SWSNS]\\ZR?30,&###########5OEQI##.LQR0J+#%B?CI<#40+##"
+ },
+ "Nami Kade\nI thought I’d feel different wearing this. I’m glad you’re both here. That part does feel different.": {
+  "seconds": 5.28,
+  "envelope": "###JV(;b_bb6#ObW.b?5P=CKJJMHHC1###########R^LPaabHIR@]N.#EF=2#######)NI#((MLE7########HTO0##<RE,H<#5<81###"
+ },
+ "Elias Rook\nKeep my seat. Somebody in the last booth just asked the barman to turn the lamp down.": {
+  "seconds": 5.92,
+  "envelope": "############bRD]UI##KbR;###################*baTbR\\\\WPKKSSRA##:bbW>##@O;#BSNH&#;<,<NLIKPLONH1#2,#&HNKE9?IJI?##A?=4.#####"
+ },
  "Van Esch\nNami. You brought a visitor. Give me both your coats. If you put them on the air intake the whole place will smell of wet wool.": {
   "seconds": 7.84,
   "envelope": "#######UbSMB:/###########9ZbC][OJK<\\S3K8?10#######-bUE`bR4YbY*#TR##8Tb?############OH#VQ#MV#bUXVQUZA*OVVRUVS5$L\\0#-R3Dbb2,*OZW:##NB##9WWTPNF,6QYD##=[]Q>1'###"

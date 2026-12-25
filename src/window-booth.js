@@ -1,7 +1,8 @@
 'use strict';
-// Kade, Rook and Ward at the window booth. The room, the clocks and the
+// Kade and Rook's window booth, from their first meeting to the morning
+// Ward joins them with the customs key. The room, the clocks and the
 // recordings are live, so a restored line opens on the same performance.
-const ashbyBooth=(()=>{
+const windowBooth=(()=>{
  const ankle=.115,table=.780,contact=.9785;
  // Hips, ribs, skull and arms were solved for each person on their own seat.
  const seats={
@@ -18,10 +19,10 @@ const ashbyBooth=(()=>{
     {elbow:[-14.02,.88,19.14],pad:[-14.31,.7815,19.56],aim:-.30,pitch:-.24,roll:-.56,clavicle:[.12,.05]}],
    feet:[[-14.55,ankle,19.27],[-14.22,ankle,19.36]]}
  };
- const roles={'Elias Rook':'rook',Kade:'kade',Ward:'ward'};
+ const roles={'Elias Rook':'rook',Kade:'kade','Nami Kade':'kade',Ward:'ward','Ellis Ward':'ward'};
  // Eye positions in the room, then the other places a glance can land.
  const marks={rook:[-14.12,1.235,20.64],kade:[-14.10,1.23,19.82],ward:[-14.32,1.26,19.24],door:[-16.6,1.5,9.4],
-  case:[-14.55,.84,19.57],table:[-14.45,.79,20.20],mug:[-14.24,.86,20.44],window:[-12.4,1.45,20.6]};
+  case:[-14.55,.84,19.57],table:[-14.45,.79,20.20],mug:[-14.24,.86,20.44],window:[-12.4,1.45,20.6],band:[-14.17,.84,20.60],bar:[-18.9,1.55,16.0],star:[-14.45,.79,20.28]};
  const kit={at:[-14.565,table+.0288,19.575],yaw:2.556,scale:.020};
  const nick=[-14.505,.8095,19.672];
  const [sit,laugh,ashby,late]=ashbyRooms.bar.map(line=>line[1]);
@@ -45,6 +46,53 @@ const ashbyBooth=(()=>{
    nod:{ward:[[.55,.8,1.1,1.6,-.05],[3.5,3.8,4.2,4.8,-.04],[8.6,8.9,9.1,9.5,.045],[9.9,10.1,10.3,10.8,-.05]]},smile:{ward:[[.5,1.0,1.7,2.4,.35],[9.3,10.0,10.9,12.2,.55]],rook:[[9.7,10.3,11.4,12.8,.5]],kade:[[.9,1.4,2.2,3.0,.35],[9.9,10.4,11.4,12.6,.42]]},
    brow:{ward:[[.5,.8,1.4,2.0,.6],[3.9,4.2,4.7,5.2,.5],[9.6,9.9,10.5,11.2,.8]],rook:[[9.5,9.9,10.6,11.4,.6]],kade:[[8.8,9.2,9.9,10.6,.5]]},lean:{ward:[[5.2,6.0,7.6,8.4,-.05]]},hand:{ward:[[3.45,3.75,4.2,4.7,.040]]},point:[[5.15,5.95],[7.75,8.5]],pry:[8.85,9.6]}
  };
+ // Their first meeting. Both are strangers here, so the smiles wait.
+ const [,desk,band,pen,thumb,dressing]=hearthMeetings.bar.map(line=>line[1]),need=hearthCounterLines.concern[1];
+ const {lonner,ship}=hearthConcerns;
+ Object.assign(cues,{
+  [desk]:{shot:[['pair',0],['rook',2.12]],look:{rook:[[0,'mug'],[.55,'kade'],[3.05,'band'],[3.95,'kade'],[6.0,'mug'],[6.75,'kade']],kade:[[0,'window'],[.95,'rook'],[4.5,'band'],[5.6,'rook']]},
+   nod:{rook:[[1.3,1.55,1.75,2.2,-.045],[4.6,4.9,5.2,5.7,-.04]],kade:[[1.9,2.15,2.35,2.8,-.05]]},brow:{rook:[[1.2,1.65,2.0,2.7,.45],[3.4,3.9,6.3,7.4,-.45]],kade:[[5.0,5.6,7,8.4,-.3]]},lean:{rook:[[3.4,4.2,6.4,7.4,-.025]]}},
+  [band]:{shot:'kade',look:{kade:[[0,'rook'],[1.12,'band'],[2.45,'rook']],rook:[[0,'kade'],[1.62,'band'],[3.05,'kade']]},
+   nod:{kade:[[.4,.62,.75,1.1,-.04],[1.35,1.65,1.85,2.3,-.05],[3.8,4.05,4.2,4.7,.045]]},brow:{kade:[[.9,1.4,2.2,2.9,-.3],[3.3,3.9,4.5,5.4,.5]],rook:[[3.4,4.0,5,6.4,-.3]]},lean:{kade:[[1.0,1.6,3.2,4.1,-.035]]},hand:{kade:[[1.2,1.55,1.85,2.4,.040]]}},
+  [pen]:{shot:'rook',look:{rook:[[0,'mug'],[.75,'kade'],[2.05,'table'],[3.1,'kade'],[4.2,'table'],[5.75,'band'],[6.95,'kade']],kade:[[0,'rook'],[6.3,'band'],[7.2,'rook']]},
+   nod:{rook:[[.8,1.1,1.4,1.9,-.045],[3.1,3.4,3.6,4.1,-.035],[6.5,6.85,7.2,7.9,-.05]],kade:[[1.6,1.9,2.0,2.5,-.045]]},brow:{rook:[[.6,1.2,1.7,2.4,.25],[3.0,3.6,7.0,8.6,-.6]],kade:[[3.4,4.0,7,8.6,-.45]]},lean:{rook:[[5.6,6.3,7.2,8.4,-.03]]}},
+  [thumb]:{shot:[['pair',0],['kade',2.18]],look:{kade:[[0,'rook'],[2.55,'table'],[3.6,'band'],[4.35,'rook']],rook:[[0,'kade'],[3.95,'band'],[5.3,'kade']]},
+   nod:{kade:[[.45,.7,.85,1.2,-.05],[3.65,3.95,4.15,4.6,-.05]],rook:[[1.8,2.1,2.2,2.7,-.03]]},brow:{kade:[[.1,.6,1.5,2.1,.35],[3.4,4.0,5.6,7,-.3]],rook:[[3.7,4.4,6,7.4,-.5]]},hand:{kade:[[3.5,3.85,4.3,4.9,.036]]}},
+  [dressing]:{shot:'rook',look:{rook:[[0,'band'],[1.15,'mug'],[2.75,'kade'],[3.45,'mug']],kade:[[0,'rook'],[1.7,'mug'],[2.9,'rook']]},
+   nod:{rook:[[.95,1.25,1.5,2.0,-.04],[3.0,3.3,3.5,4.1,-.055]],kade:[[3.6,3.95,4.2,4.8,-.04]]},brow:{rook:[[.2,.8,2.3,3.0,-.55],[2.7,3.0,3.3,3.9,.3]],kade:[[1.0,1.7,4,5.4,-.5]]}},
+  [need]:{shot:'pair',look:{kade:[[0,'mug'],[.22,'rook']],rook:[[0,'mug'],[.7,'kade']]},
+   nod:{kade:[[.25,.42,.55,.95,.045]]},brow:{kade:[[.1,.4,1.2,2.2,.55]],rook:[[.9,1.3,2.4,3.4,.3]]},lean:{kade:[[0,.6,2.8,3.8,-.03]]}},
+  [lonner.ask]:{shot:'rook',look:{rook:[[0,'band'],[.4,'kade']],kade:[[0,'rook']]},
+   nod:{rook:[[.75,1.05,1.25,1.7,-.045]]},brow:{rook:[[.3,.75,1.5,2.3,.6]]}},
+  [ship.ask]:{shot:'rook',look:{rook:[[0,'mug'],[.35,'kade'],[1.65,'window'],[2.7,'kade']],kade:[[0,'rook']]},
+   nod:{rook:[[.35,.6,.75,1.15,-.045]]},brow:{rook:[[.2,.6,1.4,2.2,.55]]}},
+  [lonner.answer]:{shot:'kade',look:{kade:[[0,'rook'],[1.95,'mug'],[2.95,'rook'],[3.75,'table'],[4.95,'rook'],[6.25,'window'],[6.95,'rook']],rook:[[0,'kade'],[4.5,'band'],[5.7,'kade']]},
+   nod:{kade:[[.3,.55,.7,1.1,-.05],[2.8,3.05,3.2,3.6,-.04],[5.0,5.3,5.6,6.1,-.05]],rook:[[1.4,1.7,1.85,2.3,-.04]]},brow:{kade:[[3.6,4.2,5.2,5.9,-.35],[5.8,6.2,7.0,7.8,.45]],rook:[[4.2,4.8,6.4,7.8,.3]]},smile:{kade:[[1.9,2.5,3.3,4.2,.22]]},hand:{kade:[[4.1,4.4,4.8,5.3,.030]]}},
+  [ship.answer]:{shot:'kade',look:{kade:[[0,'rook'],[2.2,'table'],[3.35,'window'],[4.15,'table'],[5.3,'rook'],[6.3,'window'],[6.75,'rook']],rook:[[0,'kade'],[4.5,'mug'],[5.8,'kade']]},
+   nod:{kade:[[.4,.65,.85,1.3,.04],[2.4,2.7,2.9,3.3,-.04],[7.3,7.55,7.8,8.3,-.05]],rook:[[7.9,8.2,8.4,8.9,-.05]]},brow:{kade:[[.6,1.0,1.6,2.3,.5],[5.2,5.7,6.6,7.3,.35]],rook:[[5.6,6.1,6.9,7.8,.3]]},smile:{kade:[[1.0,1.6,2.6,3.6,.35],[6.7,7.3,8.4,9.8,.42]],rook:[[7.4,8.0,9,10.4,.25]]},hand:{kade:[[4.0,4.35,4.8,5.3,.032]]}}
+ });
+ // After the last flight. Olin Marr calls across from his counter, then
+ // Ward's six empty lines quiet the table until Kade looks up again.
+ const reunion=key=>sphereTalk[key][1];
+ Object.assign(cues,{
+  [reunion('toast')]:{shot:'three',look:{rook:[[0,'star'],[.55,'bar']],kade:[[0,'rook'],[1.1,'bar'],[3.4,'rook']],ward:[[0,'rook'],[1.5,'bar'],[4.3,'rook']]},
+   nod:{rook:[[1.6,1.9,2.1,2.6,-.05]]},smile:{rook:[[1.4,2.1,6,7.6,.5]],kade:[[2.4,3.2,7,8.8,.55]],ward:[[3.0,3.8,6.4,8,.38]]},brow:{rook:[[3.6,4.0,5.2,6.2,.5]]}},
+  [reunion('change')]:{shot:[['three',0],['rook',1.38]],look:{rook:[[0,'bar'],[1.05,'kade'],[2.75,'table'],[3.55,'kade'],[5.4,'mug'],[6.1,'kade']],kade:[[0,'rook']],ward:[[0,'rook'],[3.6,'kade'],[4.8,'rook']]},
+   nod:{rook:[[1.65,1.95,2.1,2.5,-.045],[4.25,4.55,4.7,5.2,-.04],[5.7,6.0,6.2,6.7,.045]]},smile:{rook:[[0,.2,2.2,3.2,.5],[4.5,5.2,6.8,8.4,.45]],kade:[[1.8,2.4,6,7.6,.55]],ward:[[3.0,3.8,6,7.6,.4]]},brow:{rook:[[1.6,1.9,2.6,3.2,.55]],kade:[[4.6,5.0,5.8,6.8,.4]]}},
+  [reunion('window')]:{shot:[['kade',0],['pair',5.52]],look:{kade:[[0,'rook'],[1.15,'window'],[2.1,'rook'],[2.75,'table'],[3.5,'rook'],[5.95,'ward'],[6.45,'rook']],rook:[[0,'kade'],[3.0,'mug'],[3.9,'kade']],ward:[[0,'kade'],[3.2,'rook'],[5.6,'kade']]},
+   nod:{kade:[[.5,.8,1.0,1.4,-.045],[3.0,3.3,3.5,3.9,-.05],[6.6,6.95,7.1,7.4,.045],[7.4,7.65,7.8,8.4,-.05]]},smile:{kade:[[.3,1.0,2.6,3.6,.4],[4.2,4.9,8.6,10,.62]],rook:[[3.2,4.0,9,10.6,.55]],ward:[[4.8,5.6,8.4,10,.45]]},
+   brow:{kade:[[2.3,2.7,3.6,4.4,.5],[6.2,6.6,7.7,8.6,.6]],rook:[[3.0,3.4,4.4,5.4,.45]]},lean:{kade:[[5.7,6.3,8.0,9,-.03]]},hand:{kade:[[2.45,2.75,3.4,3.9,.032],[6.7,7.0,7.3,7.8,.022]]}},
+  [reunion('neither')]:{shot:'rook',look:{rook:[[0,'mug'],[.55,'kade']],kade:[[0,'rook']],ward:[[0,'rook']]},
+   nod:{rook:[[1.0,1.25,1.45,1.9,-.055]]},smile:{rook:[[0,.3,2.6,4.2,.65]],kade:[[1.3,1.9,4,5.6,.7]],ward:[[1.4,2.0,3.6,5,.5]]},brow:{rook:[[.5,.85,1.5,2.2,.55]],kade:[[1.2,1.5,2.2,3,.4]]}},
+  [reunion('wardBar')]:{shot:[['ward',0],['three',4.22],['ward',7.72]],look:{ward:[[0,'table'],[1.2,'rook'],[2.35,'kade'],[3.2,'rook'],[4.7,'table'],[6.0,'rook'],[7.4,'table'],[8.45,'kade'],[9.7,'window'],[10.5,'rook']],rook:[[0,'ward'],[5.6,'star'],[7.9,'ward']],kade:[[0,'ward'],[5.3,'table'],[7.6,'ward'],[9.8,'window'],[11,'ward']]},
+   nod:{ward:[[1.2,1.5,1.7,2.2,-.04],[5.1,5.4,5.7,6.2,-.045],[8.4,8.7,8.95,9.5,-.05],[10.4,10.7,10.9,11.5,-.04]],rook:[[9.0,9.35,9.6,10.2,-.045]],kade:[[9.2,9.55,9.7,10.3,-.035]]},
+   brow:{ward:[[.8,1.4,6.6,7.6,-.25],[8.2,8.8,11.2,12.6,-.55]],rook:[[5.0,5.8,11,13,-.5]],kade:[[5.0,5.7,11,13,-.55]]},smile:{ward:[[1.0,1.5,2.6,3.6,.18]]},lean:{ward:[[4.3,5.2,10,11.4,-.045]]},hand:{ward:[[5.05,5.4,6.4,7.1,.030],[8.4,8.7,9.1,9.8,.024]]}},
+  [reunion('medal')]:{shot:[['kade',0],['three',2.02]],look:{kade:[[0,'table'],[1.0,'star'],[2.05,'rook'],[2.5,'ward'],[3.35,'rook']],rook:[[0,'kade'],[1.2,'star'],[2.2,'kade']],ward:[[0,'kade']]},
+   nod:{kade:[[.7,1.0,1.2,1.6,-.04],[2.2,2.5,2.8,3.3,-.05],[4.2,4.5,4.8,5.3,-.05]],ward:[[3.0,3.3,3.5,4.0,-.05]]},smile:{kade:[[1.9,2.6,6.4,8.4,.6]],rook:[[2.5,3.3,6.6,8.6,.5]],ward:[[2.7,3.5,6.4,8.2,.45]]},
+   brow:{kade:[[.2,.7,1.4,2.0,-.35],[4.1,4.5,5.1,6,.45]]},hand:{kade:[[4.1,4.4,4.8,5.3,.022]]}},
+  [reunion('glance')]:{shot:[['rook',0],['three',2.0]],look:{rook:[[0,'kade'],[1.4,'bar'],[3.3,'kade'],[4.55,'bar'],[5.6,'kade']],kade:[[0,'rook'],[2.3,'bar'],[4.0,'rook']],ward:[[0,'rook'],[2.7,'bar'],[4.6,'rook']]},
+   nod:{rook:[[.55,.8,.95,1.4,-.05],[3.4,3.7,3.9,4.4,-.035]],kade:[[1.2,1.5,1.7,2.2,-.045]]},smile:{rook:[[0,.3,1.2,2.2,.35]],kade:[[0,.2,1.6,2.6,.4]]},brow:{rook:[[1.7,2.2,3.6,4.8,.4]],kade:[[3.0,3.6,5.6,7,.35]],ward:[[3.2,3.8,5.6,7,.35]]},lean:{rook:[[2.0,2.7,5.4,6.6,-.03]]}}
+ });
  const wardCue={shot:[['three',0],['ward',2.0]],look:{ward:[[0,'case'],[.45,'rook']],rook:[[0,'ward']],kade:[[0,'ward']]}};
  cues[wardReplies.warn.callback]={shot:[['three',0],['ward',2.45]],look:{ward:[[0,'case'],[.40,'rook'],[4.5,'kade'],[5.6,'rook'],[6.6,'kade'],[8.3,'rook']],rook:[[0,'ward'],[5.0,'kade'],[6.0,'ward']],kade:[[0,'ward'],[3.1,'rook'],[4.6,'ward']]},
   nod:{ward:[[.95,1.2,1.35,1.8,-.05],[3.4,3.65,3.8,4.3,-.035],[6.7,7.0,7.2,7.7,.05],[9.1,9.4,9.6,10.2,-.05]]},brow:{ward:[[2.5,3.0,4.0,4.6,-.35],[7.3,7.6,8.0,8.6,.65]],rook:[[4.7,5.1,6.0,7.0,-.4]]},smile:{ward:[[9.8,10.3,11,12,.25]]},lean:{ward:[[2.3,3.0,6.2,7.2,-.045]]},hand:{ward:[[6.65,6.95,7.6,8.2,.035]]}};
@@ -76,7 +124,8 @@ const ashbyBooth=(()=>{
   const home=ray(partner),next=ray(place),turn=a=>clamp(normAngle(a-chest[0]),-1.28,1.28)*.62;
   // Keep the solved portrait angle for the usual partner and carry only
   // the difference to another place through the neck.
-  return [head[0]+turn(next[0])-turn(home[0]),head[1]+.55*(next[1]-home[1]),head[2]];
+  // The eyes finish a long look down, so the hair never hides the face.
+  return [head[0]+turn(next[0])-turn(home[0]),head[1]+Math.max(-.21,.55*(next[1]-home[1])),head[2]];
  }
  function reactions(view){
   const cue=cues[view.line]||wardCue,t=view.lineAge,rows=(name,role)=>swell(cue[name]?.[role],t),people={};
@@ -90,7 +139,7 @@ const ashbyBooth=(()=>{
  const mix=(a,b,f)=>typeof a==='number'?a+(b-a)*f:Array.isArray(a)?a.map((v,i)=>mix(v,b[i],f)):
   Object.fromEntries(Object.keys(a).map(key=>[key,mix(a[key],b[key],f)]));
  function speech(view){
-  const key=clip(view),take=ashbyPhones[VoiceBank.clips[key]],energy=recordedJaw(hearthSpeech[key],view.lineAge);
+  const key=clip(view),recording=VoiceBank.clips[key],take=ashbyPhones[recording]||hearthBoothPhones[recording]||reunionPhones[recording],energy=recordedJaw(hearthSpeech[key],view.lineAge);
   return take?boothArticulation(take,view.lineAge,energy):{jaw:energy};
  }
  function actor(role,view,play){
@@ -118,6 +167,8 @@ const ashbyBooth=(()=>{
   const slide=view.entrance?1-smooth(t,.05,1.05):0;
   belt[1]+=.115*arrive;belt[2]-=.045*arrive;chest[1]-=.10*arrive;
   left.lift=play.hand;
+  // With no case under it, his right hand rests lower on the oak.
+  if(view.reunion)right.pitch=.08;
   const cue=cues[view.line]||wardCue,touch=cue.point?smooth(t,...cue.point[0])*(1-smooth(t,...cue.point[1])):0;
   const settle=view.entrance?smooth(t,1.15,2.0):1,rest=right.pad,on=Math.max(1-settle,touch);
   const goal=V.add(nick,V.mul(casePush,slide));
@@ -141,7 +192,10 @@ const ashbyBooth=(()=>{
   return typeof shot==='string'?shot:shot.findLast(([,at])=>view.lineAge>=at)[0];
  }
  function cameraFor(view,still){
-  const {eye,aim,fov}=shots[shotFor(view)],surface=renderer.canvas;
+  const name=shotFor(view),shot=shots[name],{eye}=shot,surface=renderer.canvas;
+  let {aim,fov}=shot;
+  // The first meeting carries a task note and a second row of buttons.
+  if(!view.company){aim=V.add(aim,[0,-.062,name==='pair'?.13:0]);fov*=1.10}
   const aspect=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9,framing=Math.max(1,Math.min(1.46,1.6/aspect));
   const push=still?0:.045*(1-Math.exp(-view.lineAge/9));
   const camera=lookAt(V.mix(eye,aim,push),aim,2*Math.atan(Math.tan(fov/2)*framing));
@@ -154,7 +208,7 @@ const ashbyBooth=(()=>{
   view.play=play;
   const cast=['rook','kade',...(view.ward?['ward']:[])].map(role=>actor(role,view,play[role]));
   const slide=view.entrance?1-smooth(view.lineAge,.05,1.05):0;
-  return {cast,camera:cameraFor(view,still),kit:view.ward?V.add(kit.at,V.mul(casePush,slide)):null};
+  return {cast,camera:cameraFor(view,still),kit:view.ward&&!view.reunion?V.add(kit.at,V.mul(casePush,slide)):null};
  }
  // A backless stool from the counter, pulled up to the open end of the table.
  let seat;
@@ -175,6 +229,47 @@ const ashbyBooth=(()=>{
   turned([[.180,.446],[.196,.444],[.196,.428],[.04,.424],[.028,.41],[.028,.06],[.05,.045],[.185,.028],[.205,.014],[.205,0]],2);
   return m;
  }
+ // Silver star on a blue ribbon with a gold stripe, as in the commendation
+ // painting. Colours carry the booth lamp, since the piece is 5 cm tall.
+ let star;
+ function solitaryStar(){
+  if(star)return star;
+  const m=star={p:[],n:[],c:[],e:[],uv:[],closedSolids:true},sub=V.sub,light=V.unit([.35,.72,.60]);
+  const face=(a,b,c,tone,gloss=0)=>{
+   const n=V.unit(V.cross(sub(b,a),sub(c,a))),lit=.42+.62*Math.max(0,V.dot(n,light))+gloss*Math.max(0,V.dot(n,light))**9;
+   for(const q of [a,b,c]){m.p.push(...q);m.n.push(...n);m.c.push(...tone.map(v=>Math.min(1,v*lit)));m.e.push(0);m.uv.push(-1,-1)}
+  };
+  const slab=(x0,x1,y0,y1,z,tone,gloss)=>{
+   const at=(x,y,k)=>[x,y,k];
+   face(at(x0,y0,z),at(x1,y0,z),at(x1,y1,z),tone,gloss);face(at(x0,y0,z),at(x1,y1,z),at(x0,y1,z),tone,gloss);
+   for(const [a,b] of [[[x0,y0],[x1,y0]],[[x1,y0],[x1,y1]],[[x1,y1],[x0,y1]],[[x0,y1],[x0,y0]]]){
+    face([...a,0],[...b,0],[...b,z],tone,gloss);face([...a,0],[...b,z],[...a,z],tone,gloss);
+   }
+  };
+  const blue=[.08,.12,.27],gold=[.50,.37,.17],silver=[.44,.46,.50];
+  slab(-.0068,.0068,.014,.036,.0012,blue);
+  for(const x of [-.0048,.0036])slab(x,x+.0012,.0141,.0359,.0015,gold);
+  slab(-.0082,.0082,.0345,.0385,.0026,silver,.4);slab(-.0082,.0082,.0115,.0145,.0026,silver,.4);
+  const tip=i=>{const a=Math.PI*(.5+i/5),r=i%2?.0054:.0132;return [r*Math.cos(a),r*Math.sin(a),0]};
+  for(let i=0;i<10;i++){
+   const a=tip(i),b=tip(i+1),up=q=>[q[0],q[1],.0011];
+   face(up(a),up(b),[0,0,.0046],silver,.6);face(a,b,up(b),silver,.3);face(a,up(b),up(a),silver,.3);
+  }
+  return m;
+ }
+ // Her star rides the rib cage, just clear of the cloth in front of it.
+ function pinned(a){
+  const {fitted}=a,m=fitted.frames[65],{xyz}=fitted;
+  if(!fitted.lapel){
+   let front=-Infinity;
+   for(let i=0;i<xyz.length;i+=3)if(Math.abs(xyz[i]-lapel[0])<.012&&Math.abs(xyz[i+1]-lapel[1])<.024)front=Math.max(front,xyz[i+2]);
+   fitted.lapel=[lapel[0],lapel[1],front+.002];
+  }
+  const root=V.basis(a.yaw),out=q=>[0,1,2].map(k=>root[0][k]*q[0]+root[1][k]*q[1]+root[2][k]*q[2]);
+  const at=[0,4,8].map(i=>m[i]*fitted.lapel[0]+m[i+1]*fitted.lapel[1]+m[i+2]*fitted.lapel[2]+m[i+3]);
+  return {pos:V.add(a.pos,out(at)),axes:[0,1,2].map(j=>out([m[j],m[j+4],m[j+8]]))};
+ }
+ const lapel=[-.055,1.33];
  function dress(stage,view){
   const r=renderer;
   r.mesh('Ashby counter stool',stool,[-14.37,0,18.90],1,V.basis(),26);
@@ -185,6 +280,12 @@ const ashbyBooth=(()=>{
    },stage.kit,kit.scale,V.basis(kit.yaw),r.gl&&['key','shell','lid','crown'].includes(part)?43:30);
   }
   for(const a of stage.cast){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}
+  if(view.reunion){
+   const flat=V.basis(2.2);
+   r.mesh('Solitary Star on the table',solitaryStar,V.add(marks.star,[0,-.009,0]),1.25,[flat[0],V.mul(flat[2],-1),flat[1]],30);
+   const kade=stage.cast.find(a=>a.role==='kade'),pin=pinned(kade);
+   r.mesh('Solitary Star on Kade',solitaryStar,pin.pos,1,pin.axes,30);
+  }
  }
  function step(view,dt){
   view.clock+=dt;view.lineAge+=dt;view.turnAge+=dt;
@@ -194,21 +295,21 @@ const ashbyBooth=(()=>{
  }
  function render(view,dt){
   step(view,dt);
-  if(!ready())return renderer.storyFrame('art/'+(view.ward?'hearth-customs-key':'hearth-bar')+'.webp');
+  if(!ready(view.company))return renderer.storyFrame('art/'+(view.reunion?'hearth-afterwatch':view.ward?'hearth-customs-key':view.company||view.speaker!=='Kade'?'hearth-bar':'hearth-listen')+'.webp');
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   renderHearthArrival(hearthArrivalEnd,{cast:[],place:'booth',age:view.clock,lamps:hearthBarLamps(true,false),camera:stage.camera,dress:()=>dress(stage,view)});
  }
  // Carry the clock and expressions from one line to the next. Ward's
  // entrance belongs to whichever of his lines comes first for this pilot.
- function open(speaker,line,lines,previous){
+ function open(speaker,line,lines,previous,reunion=false){
   const first=lines.findIndex(([who])=>who==='Ward'),index=lines.findIndex(row=>row[1]===line);
-  return {scene:ashbyBooth,speaker,line,lineAge:0,turnAge:0,clock:previous?.clock??0,from:previous?.play,ward:index>=first,entrance:index===first};
+  return {scene:windowBooth,speaker,line,lineAge:0,turnAge:0,clock:previous?.clock??0,from:previous?.play,reunion,company:reunion||first>=0,ward:reunion||first>=0&&index>=first,entrance:first>=0&&index===first};
  }
  const art=['horizon-capital','hearth-bar-materials','hearth-apron-materials','seated-rook-1','seated-kade-1'];
- function preload(){
-  hearthSeated.preload();storyCast.preload('ward');
+ function preload(company=true){
+  hearthSeated.preload();if(company)storyCast.preload('ward');
   for(const name of art)Art.cache('art/'+name+'.webp');
  }
- const ready=()=>hearthSeated.ready()&&storyCast.ready('ward')&&!!Art.image(SlateCase.art)&&art.every(name=>Art.image('art/'+name+'.webp'));
+ const ready=(company=true)=>hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&art.every(name=>Art.image('art/'+name+'.webp'));
  return {open,party,render,preload,ready,cues,marks,seats};
 })();

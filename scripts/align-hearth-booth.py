@@ -1,4 +1,4 @@
-"""Align the English Hearth counter, booth, motor pool and Ashby takes. Run from the repo root with
+"""Align the English Hearth counter, booth, motor pool, Ashby and reunion takes. Run from the repo root with
 PocketSphinx 5.0.4, Node and ffmpeg. No models or audio analysis ship to browsers.
 Name one or more tables (e.g. ashbyPhones) to leave the others as they are.
 """
@@ -12,7 +12,8 @@ from pocketsphinx import Decoder
 
 groups = json.loads(subprocess.check_output(["node", "-e", """
 const source=['hearth-recruitment','foundry-patrol','ashby-briefing'].map(name=>
- require('fs').readFileSync('src/'+name+'.js','utf8')).join('\\n');
+ require('fs').readFileSync('src/'+name+'.js','utf8')).join('\\n')+
+ require('fs').readFileSync('src/sphere-assault.js','utf8').match(/const sphereTalk=\\{[^]*?\\n\\};/)[0];
 const groups=require('vm').runInNewContext(source + `
  ({hearthMotorPhones:[...hearthMeetings.outfit,hearthCounterLines.offer,
  ...Object.values(hearthConcerns).map(c=>['Kade',c.returnLine])],
@@ -20,6 +21,7 @@ const groups=require('vm').runInNewContext(source + `
  ...Object.values(ashbyQuestions).flatMap(q=>[['Elias Rook',q.ask],['Silas Lonner',q.reply]]),
  ...Object.values(hearthConcerns).map(c=>['Kade',c.callback]),
  ...Object.values(wardReplies).map(w=>['Ward',w.callback])],
+ reunionPhones:['change','window','neither','wardBar','medal','glance'].map(key=>sphereTalk[key]),
  hearthBoothPhones:[...hearthMeetings.bar,hearthCounterLines.concern,
  ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])]})`);
 console.log(JSON.stringify(groups));
@@ -68,6 +70,7 @@ def align(lines, name, path):
 
 for table, path in (("hearthBoothPhones", "src/hearth-booth-phones.js"),
                     ("hearthMotorPhones", "src/hearth-motor-phones.js"),
-                    ("ashbyPhones", "src/ashby-phones.js")):
+                    ("ashbyPhones", "src/ashby-phones.js"),
+                    ("reunionPhones", "src/reunion-phones.js")):
     if len(sys.argv) < 2 or table in sys.argv[1:]:
         align(groups[table], table, path)
