@@ -41,6 +41,9 @@ function pilot(){
     if(!t)row.problems.push('no task');
     else if(t.unresolved)row.problems.push('no control or contact');
     else if(!t.goal)row.problems.push('no goal');
+    // A pilot docks at a port or a ship, never at a gate, a hole, a lane or an order.
+    else if(/^Dock (with|at)$/.test(t.action.verb)&&(/^(Enter|Take|Dock|Follow|Reach) /.test(t.action.object)||/\\b(jump gate|hole|passage|lane|relay)$/.test(t.action.object)))row.problems.push('odd wording: '+t.action.verb+' '+t.action.object);
+    else if(t.action.command==='map'&&p.system===p.mission?.system)row.problems.push('sent to the map in the right system');
     else if(t.state==='act'&&!taskControl(t.action,'keyboard')?.press)row.problems.push('no control for '+t.action.verb);
     return t;
    };

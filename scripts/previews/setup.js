@@ -758,9 +758,11 @@ async function preparePreview(scene){
   if(evacuationLine('offer')!=='secondLook'||storyBackdrop!=='juniper-requisition')throw Error('Orrel did not reopen the requisition');
   paint=()=>{};
  }else if(scene.kind==='carrierMess'){
-  Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('bar');
-  for(let i=0;i<12&&lairLine('offer')!=='messSignature';i++)lairAction('next');
-  if(p.mission||lairLine('offer')!=='messSignature'||storyBackdrop!=='night-ferry-guarantee')throw Error('Ward did not open the old work order');
+  Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('concourse');
+  // Ward's evening is the pilot's own choice, from its button on the concourse.
+  ui.querySelector('[data-action="dock:wardVisit"]').click();
+  for(let i=0;i<12&&lairLine('visit')!=='messSignature';i++)lairAction('next');
+  if(p.mission||lairRoom()!=='visit'||lairLine('visit')!=='messSignature'||storyBackdrop!=='night-ferry-guarantee')throw Error('Ward did not open the old work order');
   paint=()=>{};
  }else if(scene.kind==='custody'){if(['trolley','inspection','unload','receipt'].includes(scene.shot))await previewRoom('Slate receiving deck',slateDeck.preload,slateDeck.ready);paint=custodyPreview(scene.shot,mission,pointShip,scene.startTime)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
   const {chapter,field,location,cue}=scene;
