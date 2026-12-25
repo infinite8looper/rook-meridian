@@ -14,7 +14,7 @@ function fitPortableRack(mesh,socket,scale,size,spec,roundSize,player){
  const halfRound=Math.max(-projectile.lo[0],projectile.hi[0])*roundSize;
  const halfRail=(spec.kind==='torpedo'?.45:.675)*size;
  const halfCorridor=halfRound+(player&&spec.kind!=='torpedo'?.115:0);
- const sweepBack=projectile.lo[2]*roundSize-(player?.85:.72);
+ const stroke=player?.85:.72,sweepBack=projectile.lo[2]*roundSize-stroke;
  const width=Math.max(halfRail,halfCorridor),panels=[];
  const local=point=>{const d=V.sub(point,socket.surface);return basis.map(axis=>V.dot(d,axis)*scale)};
  function visit(node){
@@ -39,16 +39,20 @@ function fitPortableRack(mesh,socket,scale,size,spec,roundSize,player){
  const lift=.012+Math.max(outside(halfRail,-1.5*size,1.5*size)+.57*size,
   outside(.25*size,-.9*size,-.1*size)+.655*size,
   outside(halfCorridor,sweepBack,Infinity)-projectile.lo[1]*roundSize);
- const base=Items.launcherRack(spec),guides=Items.launcherGuides(round,size,roundSize,rowHeight);
- const shell={p:base.p.concat(guides.p),n:base.n.concat(guides.n),c:base.c.concat(guides.c),e:base.e.concat(guides.e)};
- const feet=[];
+ const base=Items.launcherRack(spec);
+ const shell={p:base.p.slice(),n:base.n.slice(),c:base.c.slice(),e:base.e.slice()};
+ const feet=[],braces=[];
  // Weld three brackets to the carriage. Each lands on one continuous
  // exterior hull triangle, including on a small or disconnected wing.
- for(const z of [-.85,0,.85]){
+ // Past the end of a tapered nacelle, the next exposed panel can be the far
+ // side of the hull. Keep each bracket shorter than the rack it carries,
+ // unless the clear firing path leaves no hull that close at any station.
+ for(const reach of [3*size,Infinity])if(!feet.length)for(const z of [-.85,0,.85]){
   let best=null,largest=0;
   for(const panel of panels){
    const patch=clip(panel,Math.min(halfRail,.33*size),(z-.24)*size,(z+.24)*size);
    if(patch.length<3)continue;
+   if(patch.some(p=>lift-p[1]>reach))continue;
    let area=0;
    for(let i=0;i<patch.length;i++){const a=patch[i],b=patch[(i+1)%patch.length];area+=a[0]*b[2]-a[2]*b[0]}
    if(Math.abs(area)<1e-9||Math.abs(area)<=largest)continue;
@@ -61,6 +65,14 @@ function fitPortableRack(mesh,socket,scale,size,spec,roundSize,player){
   const lower=best.map(p=>[p[0]/size,(p[1]-lift-.009)/size,p[2]/size]);
   const upper=best.map(p=>[p[0]/size,-.52,p[2]/size]);
   const inside=V.mul([...lower,...upper].reduce((sum,p)=>V.add(sum,p),[0,0,0]),.5/lower.length);
+  if(inside[1]<-.68){
+   // Test the whole brace envelope across the local slope. A clear centre
+   // alone would let the outboard strut disappear through a wing shoulder.
+   const span=halfRail/size-.09;
+   const peak=outside(halfRail,(inside[2]-.10)*size,(inside[2]+.10)*size);
+   const heel=[inside[0],(peak-lift)/size+.08,inside[2]];
+   if(heel[1]<-.79)braces.push({heel,span});
+  }
   function face(a,b,c){
    let n=V.unit(V.cross(V.sub(b,a),V.sub(c,a)));if(V.len(n)<.9)return;
    if(V.dot(n,V.sub(a,inside))<0){[b,c]=[c,b];n=V.mul(n,-1)}
@@ -71,6 +83,8 @@ function fitPortableRack(mesh,socket,scale,size,spec,roundSize,player){
   for(let i=0;i<lower.length;i++){const j=(i+1)%lower.length;face(lower[i],lower[j],upper[i]);face(upper[i],lower[j],upper[j])}
   feet.push(lower);
  }
+ const guides=Items.launcherGuides(round,size,roundSize,rowHeight,stroke,braces);
+ for(const key of ['p','n','c','e'])shell[key].push(...guides[key]);
  const seat={basis,offset:V.add(socket.surface,V.mul(up,lift/scale)),surface:socket.surface,
   key:'portable-missile-seat-'+(++portableRackSerial),model:()=>shell,feet,rowHeight};
  seats.set(key,seat);return seat;

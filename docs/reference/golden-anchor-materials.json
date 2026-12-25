@@ -1,0 +1,13 @@
+{
+  "tool": "codex exec built-in imagegen",
+  "source": [],
+  "prompt": [
+    "A square 2x2 texture atlas for a photoreal game, four equal quadrants that meet exactly at the centre lines with no gap, border, text or labels. Every quadrant is a flat, orthographic, evenly and diffusely lit material photograph with no directional shadow, no vignette and no perspective. TOP LEFT: dark plum-brown and rust canyon sandstone wall, fractured into blocky ledges, fine cracks and mineral dust, medium-dark value. TOP RIGHT: worked ancient basalt panel, charcoal brown with faint copper-gold mineral veining, fine vertical chisel tooling, pitted and worn, medium-dark value, no symbols. BOTTOM LEFT: worn industrial expanded steel floor grating seen from straight above, regular small diamond holes, dark gunmetal with rubbed bright edges and rust-orange dust. BOTTOM RIGHT: olive-khaki painted field equipment case metal, chipped edges, scratches, dust, bare steel showing through in a few places.",
+    "A square 2x2 texture atlas for a photoreal game, four equal quadrants that meet exactly at the centre lines with no gap, border, text or labels. Every quadrant is a flat, orthographic, evenly and diffusely lit material photograph, no directional shadow, no vignette, no perspective. TOP LEFT: damp dark concrete landing deck, fine aggregate, hairline cracks, faint tyre scuffs and rust-orange dust, medium-dark. TOP RIGHT: weathered dusty teal painted spacecraft hull plating, panel seams, small rivets, chipped edges showing primer and rust streaks. BOTTOM LEFT: ribbed steel cargo ramp plate, dark gunmetal with rubbed bright ribs running horizontally, orange dust in the grooves. BOTTOM RIGHT: burnt orange quilted canvas cargo padding with stitched square seams, faded and dusty."
+  ],
+  "study": [
+    "../../assets/art/golden-trench-materials.webp",
+    "../../assets/art/golden-loading-materials.webp"
+  ],
+  "notes": "Two 2048 px atlases of four 1024 px prints. Each quadrant was darkened and desaturated with ImageMagick -modulate before WebP encoding. Trench: rock 74,66,99; basalt 96,105; grating 80,80; case 78,74. Loading cut: deck 82,80; hull 60,82; ramp 88,80; padding 84,88."
+}

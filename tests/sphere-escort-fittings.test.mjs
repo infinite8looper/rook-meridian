@@ -33,6 +33,45 @@ test('the gate sortie fits all twelve source pilots with their actual guns, rail
  })`));
 });
 
+test('Ward and Otto fire the last missile from the rail that visibly carries it',()=>{
+ const run=gateSortie();
+ run(`openBattle();
+  const foe=actor('gateRaid0-0');foe.cloak=0;foe.pos=[0,2000,380];
+  const loaded=e=>{
+   const rounds=[];
+   visitNpcEquipment(e,{glow(){},mesh(key,make,pos){if(key.startsWith('rack-round-'))rounds.push(pos)}});
+   return rounds;
+  };
+  const place=e=>{e.pos=[0,2000,0];e.vel=[0,0,0];e.yaw=e.pitch=e.roll=0};
+  const check=['ward','otto'].map(role=>{
+   const e=actor(role);place(e);
+   e.missileStock=1;e.escortFit.rails[0].delay=7;e.escortFit.rails[1].delay=0;
+   const visible=loaded(e),before=bolts.length;
+   updateSphereEscortOrdnance(e,foe,.02);
+   const shots=bolts.slice(before).filter(b=>b.source===e.id&&b.missileModel);
+   return visible.length===1&&shots.length===1&&shots[0].mount==='launcher2'&&
+    dist(shots[0].pos,visible[0])<1e-6&&e.missileStock===0&&!loaded(e).length;
+  });`);
+ assert.deepEqual(Array.from(run('check')),[true,true]);
+});
+
+test('the unspent escort round stays on the second rail through cooldown and reload',()=>{
+ const run=gateSortie();
+ run(`openBattle();
+  const e=actor('ward'),foe=actor('gateRaid0-0');foe.cloak=0;foe.pos=[0,2000,380];
+  e.pos=[0,2000,0];e.vel=[0,0,0];e.yaw=e.pitch=e.roll=0;
+  e.missileStock=2;e.escortFit.rails[0].delay=0;e.escortFit.rails[1].delay=2;
+  updateSphereEscortOrdnance(e,foe,.02);
+  const remaining=()=>{
+   const ship=actor('ward'),rounds=[];
+   visitNpcEquipment(ship,{glow(){},mesh(key,make,pos){if(key.startsWith('rack-round-'))rounds.push(pos)}});
+   return ship.missileStock===1&&rounds.length===1&&dist(rounds[0],sphereEscortRack(ship,'launcher2').pos)<1e-6;
+  };
+  const seated=remaining();updateSphereEscortOrdnance(e,null,20);
+  const cooled=remaining();save();startPilot('classic');`);
+ assert.ok(run('seated&&cooled&&remaining()'));
+});
+
 test('a remaining missile rail, rear mine and advanced decoy fire from their physical sockets and spend finite stocks',()=>{
  const run=gateSortie();
  run(`openBattle();const e=actor('ward'),enemy=actor('gateRaid0-0');enemy.cloak=0;e.pos=[0,2000,0];e.yaw=e.pitch=e.roll=0;e.vel=[0,0,48];

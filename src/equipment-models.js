@@ -423,6 +423,116 @@
       }
     }
   }
+  // The pivot is a separate casting. Its side pins rotate in the cradle,
+  // while the receiver, focus rails and muzzle run back along the bore.
+  const bronze='#b58551',nickel='#aca898',carbon='#171f28',manganese='#48515b';
+  function cheek(m,side,x,y,z,r0,r1,a,b,col,n=12){
+    frustum(m,[side*(x+a),y,z],[side*(x+b),y,z],r0,r1,col,n);
+  }
+  function receiverPanels(m,bulk,armor,accent){
+    m.fittedMetal=true;
+    // Two seam bands retain longitudinal covers over the ceramic liner.
+    const sleeve=(z,r)=>ztube(m,0,0,z,z+.035,r*bulk,r*bulk,manganese,12);
+    sleeve(-1.335,.374);sleeve(-.22,.402);
+    ztube(m,0,0,-1.60,-1.40,.205,.339,steel,14);
+    ztube(m,0,0,-1.565,-1.527,.244,.256,bronze,14);
+    ztube(m,0,0,-1.64,-1.59,.16,.204,black,16);
+    for(let k=0;k<8;k++){
+      const p=(a,z,r)=>[Math.cos(a*TAU/8)*r*bulk,Math.sin(a*TAU/8)*r*bulk,z];
+      const seam=(a,b,z,t,r,s,c)=>{
+        const pa=p(a,z,r),pb=p(b,z,r),pc=p(b,t,s),pd=p(a,t,s);
+        tri(m,pa,pb,pc,c,0,[0,0,z]);tri(m,pa,pc,pd,c,0,[0,0,z]);
+      };
+      for(const [z,t] of [[-1.292,-1.05],[-1.032,-.588],[-.57,-.235]]){
+        const r=.398+.027*(z+1.3);
+        seam(k+.032,k+.968,z,t,r,r+.005,k%3?armor:tint(armor,.79));
+        seam(k+.032,k+.968,t,t+.009,r+.005,r-.045,steel);
+        seam(k+.032,k+.968,z-.009,z,r-.045,r,nickel);
+        for(const a of [k+.032,k+.968])seam(a,a+.012,z,t,r+.002,r+.009,manganese);
+      }
+    }
+    for(const s of [-1,1]){
+      const side=(x,y,z,w,h,l,c,e)=>block(m,[s*x*bulk,y*bulk,z],[w*bulk,h*bulk,l],c,e);
+      side(.37,0,-.772,.104,.28,.954,carbon);
+      side(.428,.003,-.83,.02,.156,.598,steel);
+      side(.441,.003,-.83,.014,.126,.535,black);
+      side(.45,.003,-.83,.01,.094,.51,accent,.36);
+      for(let i=0;i<3;i++)side(.456,.003,-1.03+.18*i,.007,.095,.012,steel);
+      for(const h of [-1,1])side(.416,h*.144,-.782,.031,.023,.87,nickel);
+      for(const z of [-1.19,-.37]){
+        cheek(m,s,.418*bulk,0,z,.04,.035,0,.022,bronze,8);
+        cheek(m,s,.418*bulk,0,z,.019,.019,.022,.026,carbon,6);
+        side(.204,.329,z,.115,.067,.105,manganese);
+        side(.205,.366,z,.05,.031,.078,bronze);
+      }
+    }
+    block(m,[0,.356*bulk,-.729],[.311,.122*bulk,.80],manganese);
+    block(m,[0,.414*bulk,-.715],[.303,.035*bulk,.748],armor);
+    block(m,[0,.434*bulk,-.77],[.237,.026*bulk,.506],carbon);
+    for(let j=0;j<7;j++)block(m,[0,.447*bulk,-.982+j*.071],[.204,.018*bulk,.022],steel);
+  }
+  function focusCage(m,kind,accent){
+    const n=kind==='tachyon'?4:6,h=1.30/n,r0=n===4?.40:.30;
+    const radius=z=>r0-(z-.08)*.018/h;
+    ztube(m,0,0,-.02,1.67,.15,.064,carbon,16);
+    for(let i=0;i<n;i++){
+      const z=.08+i*h,r=radius(z);
+      // Form a continuous annular channel. No caps across the bore.
+      const band=(a,b,d,f,c,em=0)=>{
+        const p=(k,R,t)=>[R*Math.cos(k*TAU/24),R*Math.sin(k*TAU/24),t+z];
+        for(let k=0;k<24;k++){
+          const mid=p(k+.5,r,0),v=p(k,a,d),w=p(k+1,a,d),x=p(k+1,b,f),y=p(k,b,f);
+          const col=em&&k%6===0?tint(c,.45):c;
+          tri(m,v,w,x,col,em,mid);tri(m,v,x,y,col,em,mid);
+        }
+      };
+      band(r+.044,r+.044,-.043,.038,manganese);
+      band(r+.044,r+.031,.038,.054,nickel);
+      band(r+.031,r-.027,.054,.054,accent,.72);
+      band(r-.027,r-.041,.054,.036,steel);
+      band(r-.041,r-.041,.036,-.043,tint(accent,.66),.45);
+      band(r-.041,r+.044,-.043,-.043,steel);
+      for(const s of [-1,1]){
+        block(m,[0,s*(r+.04),z],[.11,.081,.118],bronze);
+        block(m,[0,s*(r+.066),z],[.088,.04,.077],carbon);
+        block(m,[s*(r+.038),0,z],[.057,.068,.102],manganese);
+        cheek(m,s,r+.066,0,z,.023,.019,0,.01,bronze,6);
+      }
+      const bore=.152-z*.051;
+      ztube(m,0,0,z,z+.05,bore+.01,bore+.008,steel,12);
+    }
+    for(const s of [-1,1]){
+      const a=-.12,b=.08+(n-1)*h+.066;
+      frustum(m,[0,s*(r0-.088),-.195],[0,s*(radius(.08)+.04),.08],.055,.036,manganese,8);
+      for(const x of [-.022,.022])
+        frustum(m,[x,s*(r0+.047),.045],[x,s*(radius(b)+.047),b],.022,.022,x>0?bronze:steel,6);
+      frustum(m,[s*.304,-.098,a],[s*(radius(b)-.027),-.098,b],.026,.018,nickel,7);
+    }
+    for(const [z,r] of [[1.32,.104],[1.48,.096],[1.568,.094]])ztube(m,0,0,z,z+.055,r,r-.005,steel,14);
+    ztube(m,0,0,1.62,1.658,.096,.085,bronze,16);
+    ztube(m,0,0,1.658,1.67,.083,.077,black,16);
+  }
+  function reactorBarrel(m,kind,bulk,armor,accent){
+    const r=(kind==='plasma'?.45:.37)*bulk;
+    ztube(m,0,0,.05,.44,.28,r,armor,16);
+    ztube(m,0,0,.44,1.25,r,r*.95,carbon,20);
+    for(let k=0;k<13;k++){
+      const z=.49+k*.057,R=r*(1.053-k*.003);
+      ztube(m,0,0,z,z+.021,R,R,k%5===0?steel:manganese,16);
+    }
+    for(let j=0;j<6;j++){
+      const a=j*TAU/6,pt=(R,z)=>[R*Math.cos(a),R*Math.sin(a),z];
+      frustum(m,pt(r*.98,.418),pt(r*.95,1.264),.055,.045,kind==='neutron'?silver:accent,8,kind==='plasma'?.42:0);
+      for(const z of [.461,1.195])frustum(m,pt(r*.91,z),pt(r+.065,z),.044,.036,bronze,6);
+    }
+    for(const [z,t,a,b,c,e] of [
+      [1.237,1.274,1.02,1.083,steel],[1.274,1.399,1.083,1.083,armor],
+      [1.399,1.417,1.07,1.07,black],[1.417,1.46,1.083,1.056,bronze],
+      [1.46,1.48,1.056,.92,nickel],[1.48,1.493,.9,.9,carbon],
+      [1.493,1.50,.79,.79,steel],[1.50,1.514,.724,.724,tint(accent,.76),.23],
+      [1.514,1.52,.566,.54,accent,.92]
+    ])ztube(m,0,0,z,t,a*r,b*r,c,16,e);
+  }
   function weapon(item){
     if(item?.registry==='Justice Mk I'&&!item.mounted)return WaylarkWeapon.inspection();
     if(typeof item==='string')item={name:item,kind:item.toLowerCase()};item=item||{};const m=fresh(),kind=item.kind||'laser',tier=Math.max(1,Math.min(10,+item.tier||1)),name=item.name||kind,rand=noise(seed(name)),accent=item.color||weaponColors[kind]||ice,bulk=.91+.027*tier,armor=tint(['#a2a8a4','#8f9397','#9da4a8','#9c9888'][Math.floor(rand()*4)],.90+rand()*.10),turret=/turret/i.test(name),zshift=.14*(rand()-.5);
@@ -464,19 +574,15 @@
         for(let i=0;i<5;i++)block(m,[side*.34,.24,-1.03+i*.09],[.095,.035,.018],silver);
       }
     }
-    ztube(m,0,0,-1.64,-1.36,.17,.36*bulk,dark,8);ztube(m,0,0,-1.36,-.18,.36*bulk,.39*bulk,armor,8);ztube(m,0,0,-.18,.10,.41*bulk,.29*bulk,steel,8);
-    for(const s of [-1,1]){
-      block(m,[s*.31*bulk,.04,-.77],[.13,.30,.84],dark);block(m,[s*.384*bulk,.05,-.86],[.027,.109,.37],accent,.33);
-      for(let j=0;j<3+tier%3;j++)block(m,[s*.22,.282*bulk,-1.21+j*.131],[.12,.06,.057],steel);
-    }
-    block(m,[0,.34*bulk,-.63],[.35,.11,.65+zshift],armor);block(m,[0,.407*bulk,-.72],[.23,.025,.22],dark);
+    ztube(m,0,0,-1.64,-1.36,.17,.36*bulk,dark,12);
+    ztube(m,0,0,-1.36,-.18,.36*bulk,.39*bulk,armor,12);
+    ztube(m,0,0,-.18,.10,.41*bulk,.29*bulk,steel,12);
+    receiverPanels(m,bulk,armor,accent);
     if(kind==='pulse'||kind==='prototype'){
       const n=kind==='pulse'?2:3;ztube(m,0,0,.06,.88,.23,.105,dark,8);
       for(let i=0;i<n;i++){const a=TAU*i/n,x=Math.cos(a),y=Math.sin(a),P=(r,z)=>[x*r,y*r,z],ps=[P(.18,-.08),P(.39,.22),P(.43,1.10),P(.25,1.55+zshift)];for(let j=1;j<ps.length;j++)frustum(m,ps[j-1],ps[j],j===1?.12:.10,j===3?.049:.10,armor,6);for(let z=.26;z<1.0;z+=.22)frustum(m,P(.41,z),P(.41,z+.065),.12,.12,accent,6,.52);}
     }else if(kind==='tachyon'||kind==='particle'){
-      ztube(m,0,0,-.02,1.67,.15,.064,dark,9);const N=kind==='tachyon'?4:6;
-      for(let i=0;i<N;i++){const z=.08+i*1.30/N,r=(kind==='tachyon'?.40:.30)-i*.018;ring(m,[0,0,z],r,.05,steel,'z',12);ring(m,[0,0,z+.047],r*.94,.020,accent,'z',12,.67);}
-      for(const s of [-1,1])frustum(m,[s*.29,-.13,-.12],[s*.22,-.13,1.44],.045,.025,silver,6);
+      focusCage(m,kind,accent);
     }else if(item.splitBeam){
       block(m,[0,0,.22],[.97,.35,.55],dark);
       for(const x of [-.45,.45]){
@@ -485,10 +591,7 @@
         ztube(m,x,0,1.19,1.30,.11,.13,gold,8);ztube(m,x,0,1.30,1.33,.082,.078,accent,8,.92);
       }
     }else if(kind==='plasma'||kind==='neutron'){
-      const radius=(kind==='plasma'?.45:.37)*bulk;
-      ztube(m,0,0,.05,.44,.28,radius,armor,10);ztube(m,0,0,.44,1.25,radius,radius*.95,dark,10);
-      for(let j=0;j<6;j++){const a=j*TAU/6, x=radius*.96*Math.cos(a),y=radius*.96*Math.sin(a);frustum(m,[x,y,.48],[x,y,1.18],.045,.04,kind==='neutron'?silver:accent,6,kind==='plasma'?.42:0);}
-      ztube(m,0,0,1.25,1.48,radius,radius*1.03,armor,10);ztube(m,0,0,1.48,1.51,radius*.77,radius*.77,black,10);ztube(m,0,0,1.51,1.52,radius*.47,radius*.47,accent,10,.64);
+      reactorBarrel(m,kind,bulk,armor,accent);
     }else{
       const photon=kind==='photon';const r=photon?.23:.16;ztube(m,0,0,.02,1.60,.24,r,armor,photon?12:8);
       for(let j=0;j<4;j++){const z=.19+j*.22;ztube(m,0,0,z,z+.09,.25-j*.013,.25-j*.013,dark,8);}
@@ -549,27 +652,176 @@
     m.nozzleRadius=r*.55;
     return normalize(m);
   }
-  function launcherRack(item){const m=fresh(),heavy=item.kind==='torpedo';block(m,[0,-.48,0],[heavy?.9:1.35,.18,2.7],steel);for(const x of (heavy?[0]:[-.32,.32])){block(m,[x,-.34,0],[.1,.1,3],dark);for(const z of [-.9,.9])block(m,[x,-.22,z],[.36,.18,.14],silver);}block(m,[0,-.58,-.5],[.5,.15,.8],dark);return m;}
-  function launcherGuides(projectile,size,roundSize,rows){
+  function launcherRack(item){
+    const fixed=typeof cedarMissile!=='undefined'&&item===cedarMissile;
+    const m=fresh(),single=item.kind==='torpedo'||fixed,half=single?.45:.675;
+    const graphite='#383b40',iron='#767375',brass='#b28954';
+    // The four shoes, lower boss and plate stay inside the volumes tested
+    // in fitPortableRack. Even a .26-scale torpedo fin passes above -.42.
+    block(m,[0,-.524,0],[2*half-.068,.092,2.66],graphite);
+    block(m,[0,-.585,-.5],[.50,.14,.8],dark);
+    for(const x of single?[0]:[-.32,.32]){
+      block(m,[x,-.46,0],[.30,.044,2.60],black);
+      for(const side of [-1,1]){
+        block(m,[x+side*.122,-.438,0],[.028,.028,2.64],steel);
+        block(m,[x+side*.084,-.44,0],[.012,.011,2.48],brass);
+      }
+      for(const z of [-1.2,1.2])block(m,[x,-.431,z],[.167,.019,.138],graphite);
+    }
+    for(const sign of [-1,1]){
+      const x=sign*(half-.085);
+      block(m,[x,-.49,0],[.128,.109,2.7],iron);
+      block(m,[x,-.43,0],[.065,.016,2.62],silver);
+      block(m,[sign*(half-.21),-.457,0],[.047,.069,2.63],black);
+      for(const end of [-1,1]){
+        const z=end*1.34;
+        block(m,[x,-.5,z],[.17,.132,.29],graphite);
+        block(m,[x,-.43,z],[.157,.019,.28],iron);
+        block(m,[x,-.47,z+end*.144],[.107,.075,.023],black);
+        block(m,[x,-.47,z+end*.154],[.063,.016,.011],brass,.15);
+        block(m,[sign*(half-.028),-.493,end*.88],[.044,.129,.41],graphite);
+        block(m,[sign*(half-.012),-.49,end*.88],[.018,.089,.228],black);
+        block(m,[sign*(half-.005),-.49,end*.88],[.009,.038,.16],'#ff7622',.76);
+      }
+      // Shoulder covers, recessed inspection lamps and diagonal warning paint.
+      block(m,[sign*(half-.028),-.494,0],[.044,.13,.66],iron);
+      block(m,[sign*(half-.017),-.49,0],[.028,.102,.50],black);
+      for(let k=0;k<5;k++){
+        const point=(z,y)=>[sign*(half-.002),y,-.223+k*.083+z+(y+.52)*.76];
+        const a=point(0,-.52),b=point(.041,-.52),c=point(.041,-.44),d=point(0,-.44);
+        tri(m,a,b,c,gold,.11,[0,-.48,0]);tri(m,a,c,d,gold,.11,[0,-.48,0]);
+      }
+      for(const z of [-1.166,-.60,-.365,.365,.60,1.166]){
+        block(m,[sign*(half-.03),-.489,z],[.052,.134,.052],steel);
+        block(m,[sign*(half-.005),-.48,z],[.009,.037,.025],silver);
+      }
+    }
+    // Morning Bell's swivelling launcher has no hull-mounted carriage
+    // fitter. Its single round uses the rack frame at 60 percent scale.
+    if(fixed){
+      const guides=launcherGuides(projectile(item),1,.6,0,.8);
+      for(const key of ['p','n','c','e'])m[key].push(...guides[key]);
+    }
+    return m;
+  }
+  function launcherGuides(projectile,size,roundSize,rows,stroke=.72,braces=[]){
     const m=fresh(),bounds=contactTree(projectile),tip=Math.max(-bounds.lo[0],bounds.hi[0])*roundSize;
-    const trackX=rows ? .115 : 0,postX=trackX+tip+.006,postWidth=.012;
-    // Outer cheeks clear the diagonal fins. Their horizontal shoes meet the
-    // cylindrical casing at its equator. Both rounds can slide forward.
-    for(const z of [-.22,.10])for(const side of [-1,1]){
-      const from=[side*(tip/roundSize+.1),0,z/roundSize],hit=meshContact(projectile,from,[-side,0,0]);
-      if(!hit)continue;
-      const edge=trackX+(Math.abs(from[0])-hit.distance)*roundSize;
-      const y0=-.48*size,y1=rows+.010;
-      block(m,[side*postX/size,(y0+y1)/(2*size),z/size],[postWidth/size,(y1-y0)/size,.055/size],steel);
+    const track=rows?.115:0,wall=track+tip+.003;
+    // Sample the entire swept casing in the thin equatorial band occupied
+    // by the runners. Diagonal fins pass above and below this band. Include
+    // the intersections along triangle edges, not just the vertices.
+    const band=.006;
+    let radius=0;
+    for(let i=0;i<projectile.p.length;i+=9)for(let j=0;j<3;j++){
+      const a=i+3*j,b=i+3*((j+1)%3);
+      const x=projectile.p[a]*roundSize,y=projectile.p[a+1]*roundSize;
+      const u=projectile.p[b]*roundSize,v=projectile.p[b+1]*roundSize;
+      if(Math.abs(y)<=band)radius=Math.max(radius,Math.abs(x));
+      for(const edge of [-band,band])if((y<edge)!==(v<edge))radius=Math.max(radius,Math.abs(x+(u-x)*(edge-y)/(v-y)));
+    }
+    // Axial runners bridge the full reload stroke. Keep the overhang inside
+    // the already-cleared fin corridor behind the mounting plate.
+    const inner=track+radius+.0005,outer=track+tip-.001;
+    const gauge=Math.min(size*.078,(rows?.675:.45)*size-wall-.003),foot=-.495*size,top=rows+.018;
+    const brass='#b89566',graphite='#34383d',steelEdge='#c7bbaa';
+    const plate=(x,y,z,w,h,d,col,glow=0)=>block(m,[x/size,y/size,z/size],[w/size,h/size,d/size],col,glow);
+    // Long pylons carry a splayed pair of compression struts. Endpoints
+    // are in the fitted carriage frame, clear of each ship's local plating.
+    for(const {heel,span} of braces)for(const side of [-1,1]){
+      const top=[side*span,-.51,heel[2]];
+      frustum(m,heel,top,.054,.041,steel,6);
+      frustum(m,add(mul(heel,.75),mul(top,.25)),add(mul(heel,.58),mul(top,.42)),.065,.062,brass,6);
+      block(m,top,[.12,.132,.18],graphite);
+    }
+    for(const side of [-1,1]){
       for(const y of rows?[0,rows]:[0]){
-        const width=postX-edge+.003;
-        block(m,[side*(postX-width/2)/size,y/size,z/size],[width/size,.014/size,.055/size],silver);
+        const rear=-stroke-.09,front=.235;
+        plate(side*(outer+inner)/2,y,(rear+front)/2,outer-inner,2*band,front-rear,steelEdge);
+        plate(side*(outer-.004),y+.006,(rear+front)/2,.008,.006,front-rear,graphite);
+      }
+      for(const z of [-.216,.165]){
+        const x=side*(wall+gauge/2);
+        plate(x,(top+foot)/2,z,gauge,top-foot,.068,graphite);
+        plate(x,foot+.041,z,gauge+.003,.087,.094,steel);
+        for(const lip of [-.031,.031])plate(x,(top+foot)/2,z+lip,gauge+.003,top-foot,.011,steelEdge);
+        for(const y of rows?[0,rows]:[0]){
+          plate(side*(outer+wall+gauge)/2,y,z,wall+gauge-outer+.002,.014,.047,brass);
+          plate(x,y+.003,z,gauge+.002,.028,.08,steel);
+          frustum(m,[side*(wall+gauge-.002)/size,y/size,z/size],[side*(wall+gauge+.002)/size,y/size,z/size],.033,.027,brass,8);
+        }
+        for(let y=foot+.111;y<top-.029;y+=.022)plate(side*(wall+gauge),y,z,.003,.008,.04,steel);
       }
     }
     return m;
   }
-  function mountBase(){const m=fresh();block(m,[0,-.5,0],[1.25,.18,1.05],dark);ytube(m,0,0,-.41,-.22,.46,.46,steel,12);ytube(m,0,0,-.24,-.16,.48,.48,silver,12);return m;}
-  function mountYoke(){const m=fresh();for(const side of [-1,1]){block(m,[side*.43,-.08,0],[.13,.45,.48],steel);frustum(m,[side*.35,0,0],[side*.55,0,0],.13,.13,gold,8);}return m;}
+  // Moving parts of the raised pilot mount. The cradle rocks with the gun
+  // and hangs a lug under the trunnions. A strut leans from the turntable to
+  // that lug, ahead of the breech when it drops and behind the cage.
+  function mountJack(part){
+    const m=fresh();
+    if(part==='lug'||part==='short lug'){
+      const foot=part==='lug'?-.847:-.694;
+      for(const s of [-1,1]){
+        frustum(m,[s*.17,-.215,0],[s*.115,foot,0],.075,.05,steel,6);
+        frustum(m,[s*.225,-.225,.02],[s*.15,foot+.06,.012],.018,.014,nickel,5);
+        cheek(m,s,0,foot,0,.074,.07,.075,.17,bronze,12);
+        cheek(m,s,0,foot,0,.038,.036,.17,.183,carbon,8);
+      }
+    }else if(part==='track'){
+      block(m,[0,-.150,0],[.33,.026,.94],carbon);
+      for(const s of [-1,1])block(m,[s*.14,-.133,0],[.035,.022,.92],nickel);
+      for(let i=-4;i<=4;i++)block(m,[0,-.136,i*.1],[.2,.008,.025],steel);
+    }else if(String(part).startsWith('ram')){
+      // Cut to the open length, so a closed rod stays inside the base.
+      ytube(m,0,0,-.1*part.slice(3),0,.074,.074,nickel,14);
+      cheek(m,1,-.075,0,0,.066,.066,0,.15,steel,12);
+    }else for(let i=0;i<part;i++){
+      // A pair of ridges marks each joint of the outer tube.
+      const y=i*.22,r=Math.max(.09,.126-.006*i);
+      ytube(m,0,0,y,y+.23,r,r-.01,i%2?manganese:steel,16);
+      ytube(m,0,0,y+.155,y+.2,r+.012,r+.012,carbon,16);
+      ytube(m,0,0,y+.2,y+.22,r+.012,r+.002,i%2?nickel:bronze,16);
+    }
+    return m;
+  }
+  function mountBase(){
+    const m=fresh();
+    // Keep the weld face and its full landing area on the cast shoe.
+    block(m,[0,-.526,0],[1.25,.128,1.05],manganese,0,0,.95);
+    m.soleEnd=m.p.length;m.fittedMetal=true;
+    block(m,[0,-.445,0],[1.17,.042,.994],nickel,0,0,.957);
+    block(m,[0,-.419,0],[1.09,.028,.95],carbon);
+    for(const [a,b,r,s,c] of [[-.41,-.354,.462,.475,steel],[-.354,-.32,.467,.451,bronze],
+      [-.32,-.245,.447,.447,carbon],[-.245,-.193,.48,.48,manganese],[-.193,-.16,.48,.446,nickel]])
+      ytube(m,0,0,a,b,r,s,c,20);
+    for(const s of [-1,1]){
+      for(const t of [-1,1]){
+        ytube(m,s*.484,t*.385,-.426,-.396,.067,.063,carbon,10);
+        ytube(m,s*.484,t*.385,-.397,-.369,.046,.046,nickel,6);
+      }
+      block(m,[s*.478,-.31,0],[.081,.19,.134],manganese);
+      block(m,[s*.521,-.304,0],[.021,.09,.084],bronze);
+    }
+    return m;
+  }
+  function mountYoke(){
+    const m=fresh();m.fittedMetal=true;
+    // The cross-head carries both gussets on the narrow lifting ram.
+    block(m,[0,-.226,0],[.78,.054,.25],manganese);
+    for(const s of [-1,1]){
+      // Twin gussets follow yaw. Leave a clear channel for the slide.
+      block(m,[s*.423,-.204,0],[.157,.121,.526],manganese,0,0,.9);
+      for(const t of [-1,1]){
+        const a=[s*.434,-.227,t*.192],b=[s*.434,.036,t*.052];
+        frustum(m,a,b,.088,.067,steel,6);
+        frustum(m,add(a,[s*.079,0,0]),add(b,[s*.062,0,0]),.023,.018,nickel,5);
+      }
+      for(const [a,b,r,t,c] of [[.318,.47,.119,.156,manganese],[.47,.511,.149,.149,bronze],
+        [.511,.537,.126,.119,carbon],[.537,.554,.101,.10,nickel],[.554,.568,.079,.075,bronze],
+        [.568,.577,.047,.047,carbon]])cheek(m,s,0,0,0,r,t,a,b,c,16);
+    }
+    return m;
+  }
   const modelCache=new Map();function cached(type,item,build){const k=type+'|'+(typeof item==='string'?item:[item?.name,item?.kind,item?.tier,item?.color].join('|'));if(!modelCache.has(k)){if(modelCache.size>=28)modelCache.delete(modelCache.keys().next().value);modelCache.set(k,build(item));}return modelCache.get(k);}
-  globalThis.Items=Object.freeze({transferParts:()=>cached('transfer','ward',transferParts),launcherGuides,flare:spec=>cached('flare-body',spec,flareBody),mine:spec=>cached('mine-body',spec,mineBody),hardware:(item,type)=>cached('hardware-'+type+(item.caseStage||''),item,i=>hardwareModel(i,type)),launcherRack:i=>cached('launcher-rack',i,launcherRack),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
+  globalThis.Items=Object.freeze({transferParts:()=>cached('transfer','ward',transferParts),launcherGuides,flare:spec=>cached('flare-body',spec,flareBody),mine:spec=>cached('mine-body',spec,mineBody),hardware:(item,type)=>cached('hardware-'+type+(item.caseStage||''),item,i=>hardwareModel(i,type)),launcherRack:i=>cached('launcher-rack',i,launcherRack),mountJack:step=>cached('plinth',String(step),()=>mountJack(step)),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
 })();

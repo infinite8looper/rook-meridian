@@ -577,7 +577,7 @@ function renderHearthArrival(t,bar=null){
  }
  camera.workLamps=bar?.lamps||[[-1.85,3.30,3.6,.68],[1.50,3.8,6.6,.52]];
  // The bar's own lamps stay on its side of the glass.
- if(live&&bar&&!bar.motorPool)camera.beyondLamps=Landmarks.hearthArrivalHall();
+ if(live&&bar&&!bar.motorPool)camera.roomLamps=Landmarks.hearthArrivalHall();
  const horizon='art/horizon-capital.webp',image=Art.image(horizon);
  if(image){
    if(hearthHarbour?.base!==image)hearthHarbour=prepareAtmosphere(image,portAtmospheres.capital,'New York/Manhattan');

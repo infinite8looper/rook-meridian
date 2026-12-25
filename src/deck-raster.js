@@ -400,6 +400,7 @@ function deckCuffContact(mesh,plane,edge,out={}){
  return out;
 }
 
+
 class DeckRaster {
  // A flat-lit plate has just 256 possible shades of grain. Use the same
  // clamped byte conversion as ImageData, then copy all four bytes together.
@@ -540,17 +541,204 @@ class DeckRaster {
    y=Math.max(0,Math.floor(cy-extent/ky)-1);bottom=Math.min(h,Math.ceil(cy+extent/ky)+1);
   }
   if(right<=x||bottom<=y)return;
+  this.clearSolid();
+  if(assembly){
+   // Bound the pixels actually painted. A sphere around a long ship and
+   // its fittings can cover several times the area of the silhouette.
+   const area=this.painted={x:right,y:bottom,right:x,bottom:y};
+   const draw=(part,key)=>{
+    if(this.metalPart(part,renderer.cam,key,area))return;
+    this.mesh(part,renderer.cam,key);
+    const box=this.partBounds(part,renderer.cam);
+    area.x=Math.min(area.x,box.x);area.y=Math.min(area.y,box.y);
+    area.right=Math.max(area.right,box.right);area.bottom=Math.max(area.bottom,box.bottom);
+   };
+   draw(obj,light);
+   for(const part of assembly)if(part!==obj)draw(part,part.basis.map((axis,i)=>V.dot(axis,sun)/part.scale[i]));
+   ({x,y,right,bottom}=area);
+   if(right<=x||bottom<=y)return;
+  }else{
+   this.painted={x:0,y,right:w,bottom};
+   this.mesh(obj,renderer.cam,light);
+  }
   const width=right-x,height=bottom-y;
-  this.depth.fill(0,w*y,w*bottom);this.frame.data.fill(0,4*w*y,4*w*bottom);
-  this.mesh(obj,renderer.cam,light);
-  if(assembly)for(const part of assembly)if(part!==obj)
-   this.mesh(part,renderer.cam,part.basis.map((axis,i)=>V.dot(axis,sun)/part.scale[i]));
   ctx.putImageData(this.frame,0,0,x,y,width,height);
   if(haze){
    ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle=haze;
    ctx.fillRect(x,y,width,height);ctx.restore();
   }
   renderer.ctx.drawImage(this.tile,x,y,width,height,x*kx,y*ky,width*kx,height*ky);
+ }
+ // Reset only what the previous hull covered.
+ clearSolid(){
+  const area=this.painted,{width:w,depth}=this,pixels=this.frame.data;
+  this.painted=null;
+  if(!area||area.right<=area.x)return;
+  if(area.x===0&&area.right===w){
+   depth.fill(0,w*area.y,w*area.bottom);pixels.fill(0,4*w*area.y,4*w*area.bottom);return;
+  }
+  for(let y=area.y;y<area.bottom;y++){
+   const from=y*w+area.x,to=y*w+area.right;
+   depth.fill(0,from,to);pixels.fill(0,4*from,4*to);
+  }
+ }
+ partBounds(part,camera){
+  const {width:w,height:h,sx,sy}=this,relative=V.sub(part.pos,camera.eye);
+  const {lo,hi}=contactTree(part.obj.m);
+  let x=w,y=h,right=0,bottom=0;
+  for(let i=0;i<8;i++){
+   let q=relative;
+   for(let k=0;k<3;k++)q=V.add(q,V.mul(part.basis[k],(i>>k&1?hi:lo)[k]*part.scale[k]));
+   const depth=V.dot(q,camera.basis[2]);
+   if(depth<.2)return {x:0,y:0,right:w,bottom:h};
+   const px=w*.5+sx*V.dot(q,camera.basis[0])/depth,py=h*.5-sy*V.dot(q,camera.basis[1])/depth;
+   x=Math.min(x,px);right=Math.max(right,px);y=Math.min(y,py);bottom=Math.max(bottom,py);
+  }
+  return {x:clamp(Math.floor(x)-1,0,w),y:clamp(Math.floor(y)-1,0,h),right:clamp(Math.ceil(right)+1,0,w),bottom:clamp(Math.ceil(bottom)+1,0,h)};
+ }
+ // Fixed shading data for one rigid painted-metal mesh. Faces run from the
+ // thickest to the thinnest, so a distant ship can stop at the first one
+ // narrower than a fraction of a pixel. The facing planes match the painter.
+ metalFaces(mesh){
+  const cache=this.metals??=new WeakMap();
+  if(cache.has(mesh))return cache.get(mesh);
+  const {p,n,c,e}=mesh,count=p.length/9,facing=canvasFacingNormals(mesh),repeat=.92*(mesh.materialScale||1);
+  const width=new Float64Array(count);
+  for(let t=0;t<count;t++){
+   const i=9*t,ab=[p[i+3]-p[i],p[i+4]-p[i+1],p[i+5]-p[i+2]],ac=[p[i+6]-p[i],p[i+7]-p[i+1],p[i+8]-p[i+2]];
+   const longest=Math.max(V.len(ab),V.len(ac),V.len(V.sub(ab,ac)));
+   width[t]=longest?V.len(V.cross(ab,ac))/longest:0;
+  }
+  const order=Array.from(width.keys()).sort((a,b)=>width[b]-width[a]||a-b);
+  const faces={count,order:Int32Array.from(order),width:Float32Array.from(order,t=>width[t]),
+   plane:new Float64Array(4*count),p:new Float64Array(9*count),n:new Float32Array(9*count),
+   uv:new Float32Array(6*count),texels:new Float32Array(count),color:new Float32Array(3*count),
+   e:new Float32Array(3*count),flags:new Uint8Array(count)};
+  order.forEach((t,j)=>{
+   const i=9*t;
+   for(let k=0;k<9;k++){faces.p[9*j+k]=p[i+k];faces.n[9*j+k]=n[i+k]}
+   for(let k=0;k<3;k++){faces.color[3*j+k]=c[i+k];faces.e[3*j+k]=Math.max(0,e[3*t+k]||0)}
+   const f=facing?facing.subarray(3*t,3*t+3):[n[i],n[i+1],n[i+2]];
+   faces.plane.set([f[0],f[1],f[2],f[0]*p[i]+f[1]*p[i+1]+f[2]*p[i+2]],4*j);
+   const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55,uv=[];
+   for(let v=0;v<3;v++){
+    const at=i+3*v;
+    uv.push((side?p[at+2]:p[at])*repeat,(vertical?p[at+2]:p[at+1])*repeat);
+   }
+   faces.uv.set(uv,6*j);
+   faces.texels[j]=Math.abs((uv[2]-uv[0])*(uv[5]-uv[1])-(uv[4]-uv[0])*(uv[3]-uv[1]));
+   const glazing=e[3*t]===-1||e[3*t]===-1.25||e[3*t]===-1.375;
+   const flat=[3,6].every(k=>n[i]===n[i+k]&&n[i+1]===n[i+k+1]&&n[i+2]===n[i+k+2])&&
+    faces.e[3*j]===faces.e[3*j+1]&&faces.e[3*j]===faces.e[3*j+2];
+   faces.flags[j]=(!glazing&&!(e[3*t]>0)?1:0)|(flat?2:0);
+  });
+  cache.set(mesh,faces);return faces;
+ }
+ // Opaque ship plating without the room, cloth and portrait features of the
+ // general path. Shading, texture and depth are the same as mesh() below.
+ metalPart(obj,camera,sun,area){
+  const mesh=obj.obj.m,{basis,scale}=obj;
+  if(obj.mode!==0||obj.rotation||obj.deckLight||obj.cuffPlane||mesh.poseShape||mesh.skinFaces||mesh.uv||mesh.castIndex||mesh.closedSolids||
+   mesh.caseFaces||mesh.choirCollar||mesh.amberStone||mesh.amberWorks||mesh.azureQuay||mesh.panelUV||mesh.swatch||mesh.boothPortrait||
+   camera.workLamps||camera.studio||camera.boothLight>0||camera.enclosedWorkroom)return false;
+  const relative=V.sub(obj.pos,camera.eye),[ox,oy,oz]=camera.basis.map(axis=>V.dot(axis,relative));
+  const reach=obj.obj.radius*Math.max(...scale);
+  if(oz-reach<.21)return false;
+  const levels=this.texture(Art.image(obj.texture||'art/material-hull.webp'));
+  const {count,plane,p,n,uv,texels,color,e,flags,width:thickness,order}=this.metalFaces(mesh);
+  const {width:w,height:h,sx,sy,depth}=this,pixels=this.frame.data;
+  const [[a0,a1,a2],[b0,b1,b2],[c0,c1,c2]]=camera.basis.map(axis=>basis.map((b,i)=>V.dot(axis,b)*scale[i]));
+  const midX=w*.5,midY=h*.5,[eyeX,eyeY,eyeZ]=basis.map((axis,i)=>-V.dot(relative,axis)/scale[i]);
+  const [shrinkX,shrinkY,shrinkZ]=scale.map(v=>1/v),[lx,ly,lz]=sun;
+  const rig=obj.lights,rays=rig?.rays.map(ray=>({axis:basis.map((b,i)=>V.dot(b,ray.axis)/scale[i]),rgb:ray.rgb}));
+  const burst=camera.blastLight,flash=burst?basis.map(axis=>V.dot(axis,V.sub(burst.pos,obj.pos))):null;
+  // Skip faces with a narrow side of half a pixel or less. A small screen
+  // needs a finer limit to keep the cooling fins on the guns.
+  const thinnest=clamp(w/2880,.33,.5)*(oz-reach)/(Math.max(...scale)*Math.max(sx,sy));
+  const lum=[0,0,0];let minX=area.x,minY=area.y,maxX=area.right,maxY=area.bottom;
+  for(let t=0;t<count&&thickness[t]>=thinnest;t++){
+   const f=4*t;
+   if(plane[f]*eyeX+plane[f+1]*eyeY+plane[f+2]*eyeZ<plane[f+3])continue;
+   const i=9*t;
+   let x=p[i],y=p[i+1],z=p[i+2];
+   const z0=1/(oz+c0*x+c1*y+c2*z),x0=midX+sx*(ox+a0*x+a1*y+a2*z)*z0,y0=midY-sy*(oy+b0*x+b1*y+b2*z)*z0;
+   x=p[i+3];y=p[i+4];z=p[i+5];
+   const z1=1/(oz+c0*x+c1*y+c2*z),x1=midX+sx*(ox+a0*x+a1*y+a2*z)*z1,y1=midY-sy*(oy+b0*x+b1*y+b2*z)*z1;
+   x=p[i+6];y=p[i+7];z=p[i+8];
+   const z2=1/(oz+c0*x+c1*y+c2*z),x2=midX+sx*(ox+a0*x+a1*y+a2*z)*z2,y2=midY-sy*(oy+b0*x+b1*y+b2*z)*z2;
+   const top=Math.max(0,Math.ceil(Math.min(y0,y1,y2)-.5)),bottom=Math.min(h,Math.ceil(Math.max(y0,y1,y2)-.5));
+   if(bottom<=top)continue;
+   const left=Math.max(0,Math.ceil(Math.min(x0,x1,x2)-.5)),right=Math.min(w,Math.ceil(Math.max(x0,x1,x2)-.5));
+   if(right<=left)continue;
+   const dx1=x1-x0,dy1=y1-y0,dx2=x2-x0,dy2=y2-y0,det=dx1*dy2-dy1*dx2;
+   if(Math.abs(det)<.0001)continue;
+   if(left<minX)minX=left;if(right>maxX)maxX=right;if(top<minY)minY=top;if(bottom>maxY)maxY=bottom;
+   const flat=flags[t]&2,inv=1/det;
+   let red=255*color[3*t],green=255*color[3*t+1],blue=255*color[3*t+2];
+   const tag=obj.finish&&mesh.wearFaces?.[order[t]],tone=tag?hullFinishTones[hullPlateTone(tag,obj.finish)]:null;
+   if(tone){red*=tone[0];green*=tone[1];blue*=tone[2]}
+   if(rig){
+    const nx=n[i],ny=n[i+1],nz=n[i+2],glow=e[3*t];
+    const length=Math.sqrt((nx*shrinkX)**2+(ny*shrinkY)**2+(nz*shrinkZ)**2)||1;
+    let R=rig.ambient[0]+glow,G=rig.ambient[1]+glow,B=rig.ambient[2]+glow;
+    for(const {axis,rgb} of rays){
+     const k=Math.max(0,(nx*axis[0]+ny*axis[1]+nz*axis[2])/length);
+     R+=k*rgb[0];G+=k*rgb[1];B+=k*rgb[2];
+    }
+    red*=R;green*=G;blue*=B;lum[0]=1;
+   }else for(let v=0;v<(flat?1:3);v++){
+    const j=i+3*v,nx=n[j],ny=n[j+1],nz=n[j+2];
+    const length=Math.sqrt((nx*shrinkX)**2+(ny*shrinkY)**2+(nz*shrinkZ)**2)||1;
+    lum[v]=.38+.82*Math.max(0,(nx*lx+ny*ly+nz*lz)/length)+e[3*t+v];
+   }
+   if(flash){
+    const k=blastOnTriangle(flash,burst.reach,p,i,scale,n[i],n[i+1],n[i+2]);
+    red*=1+2.3*k;green*=1+.91*k;blue*=1+.23*k;
+   }
+   const dzX=((z1-z0)*dy2-(z2-z0)*dy1)*inv,dzY=(dx1*(z2-z0)-dx2*(z1-z0))*inv;
+   const even=!!(flat||rig),shade=lum[0];let l0=0,dlX=0,dlY=0;
+   if(!even){
+    l0=lum[0]*z0;const l1=lum[1]*z1-l0,l2=lum[2]*z2-l0;
+    dlX=(l1*dy2-l2*dy1)*inv;dlY=(dx1*l2-dx2*l1)*inv;
+   }
+   let map=null,u0=0,v0=0,duX=0,duY=0,dvX=0,dvY=0;
+   if(levels&&flags[t]&1){
+    const first=levels[0],size=texels[t]*first.w*first.h;
+    map=levels[Math.min(levels.length-1,Math.max(0,Math.round(.5*Math.log2(Math.max(1,size/Math.abs(det))))))];
+    const q=6*t;u0=uv[q]*z0;v0=uv[q+1]*z0;
+    const u1=uv[q+2]*z1-u0,v1=uv[q+3]*z1-v0,u2=uv[q+4]*z2-u0,v2=uv[q+5]*z2-v0;
+    duX=(u1*dy2-u2*dy1)*inv;duY=(dx1*u2-dx2*u1)*inv;dvX=(v1*dy2-v2*dy1)*inv;dvY=(dx1*v2-dx2*v1)*inv;
+   }
+   // Wrap whole texels with a mask. The offset keeps them positive.
+   const grain=map?.pixels,mapW=map?.w,mapH=map?.h,masked=!!map&&!(mapW&mapW-1)&&!(mapH&mapH-1);
+   // One span between the long edge and the two short ones.
+   let ax=x0,ay=y0,bx=x1,by=y1,cx=x2,cy=y2,swap;
+   if(ay>by){swap=ax;ax=bx;bx=swap;swap=ay;ay=by;by=swap}
+   if(by>cy){swap=bx;bx=cx;cx=swap;swap=by;by=cy;cy=swap}
+   if(ay>by){swap=ax;ax=bx;bx=swap;swap=ay;ay=by;by=swap}
+   const slope=(cx-ax)/(cy-ay),upper=by!==ay?(bx-ax)/(by-ay):0,lower=cy!==by?(cx-bx)/(cy-by):0;
+   for(let line=top;line<bottom;line++){
+    const at=line+.5,edge=ax+(at-ay)*slope,other=at<by?ax+(at-ay)*upper:bx+(at-by)*lower;
+    const from=Math.max(0,Math.ceil((edge<other?edge:other)-.5)),to=Math.min(w,Math.ceil((edge<other?other:edge)-.5));
+    if(to<=from)continue;
+    const row=at-y0,col=from+.5-x0;
+    let near=z0+row*dzY+col*dzX,l=l0+row*dlY+col*dlX,u=u0+row*duY+col*duX,v=v0+row*dvY+col*dvX;
+    for(let idx=line*w+from,end=line*w+to;idx<end;idx++,near+=dzX,l+=dlX,u+=duX,v+=dvX){
+     if(near<=depth[idx])continue;
+     depth[idx]=near;
+     const far=1/near,k=idx*4;let value=even?shade:l*far;
+     if(map){
+      const tu=u*far,tv=v*far;
+      const texel=masked?((tv+512)*mapH&mapH-1)*mapW+((tu+512)*mapW&mapW-1):
+       Math.floor((tv-Math.floor(tv))*mapH)*mapW+Math.floor((tu-Math.floor(tu))*mapW);
+      value*=.52+grain[texel*4]*(1.12/255);
+     }
+     pixels[k]=red*value;pixels[k+1]=green*value;pixels[k+2]=blue*value;pixels[k+3]=255;
+    }
+   }
+  }
+  area.x=minX;area.y=minY;area.right=maxX;area.bottom=maxY;
+  return true;
  }
  // The browser submits one indexed surface per actor. The software
  // scan converter expects face corners in order and a flat base tint.
@@ -606,7 +794,7 @@ class DeckRaster {
   const fill=basis.map((axis,i)=>V.dot(axis,[.75,.24,.61])/scale[i]);
   const sky=basis.map((axis,i)=>axis[1]/scale[i]);
   const burst=camera.blastLight,flashLocal=burst&&mode===0?basis.map(axis=>V.dot(axis,V.sub(burst.pos,obj.pos))):null;
-  const lamps=camera.workLamps?.map(point=>[...basis.map(axis=>V.dot(V.sub(point,obj.pos),axis)),mesh===camera.beyondLamps?0:point[3]??1]);
+  const lamps=camera.workLamps?.map(point=>[...basis.map(axis=>V.dot(V.sub(point,obj.pos),axis)),point[3]??1]);
   // The cloth carries its cutting pattern in the bind pose. Supply
   // three extra interpolants only on these meshes, including at clips.
   const swatch=camera.studio&&mesh.swatch;
@@ -751,10 +939,13 @@ class DeckRaster {
     }
     if(lamps){
      q[5]*=.76;q[8]=0;
+     // Large rooms ask for the same lamp falloff on the people and the walls.
+     // A room behind glass names the outside mesh that needs it instead.
+     const near=camera.roomLamps===true?actor:mesh===camera.roomLamps;
      for(const lamp of lamps){
       const lx=lamp[0]-x*scale[0],ly=lamp[1]-y*scale[1],lz=lamp[2]-z*scale[2],d2=lx*lx+ly*ly+lz*lz;
       const cosine=(lx*nx*invScale[0]+ly*ny*invScale[1]+lz*nz*invScale[2])*norm/Math.sqrt(d2||1);
-      q[8]+=Math.max(0,cosine)*1.5*lamp[3]/(1+(mode===27?.55:.030)*d2);
+      q[8]+=(Math.max(0,cosine)+(near&&actor?.30:0))*1.5*lamp[3]/(1+(mode===27||near?.55:.030)*d2);
      }
     }
     const combed=mesh.boothPortrait===1&&e[k]===-10&&q[3]>.82&&q[4]>.914;

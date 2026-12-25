@@ -149,7 +149,7 @@ const windowBooth=(()=>{
   const pose={belt:belt.slice(),chest:V.add(chest,[.008*drift,.0045*breath+play.lean,0]),neck,
    head:V.add(play.head,[.011*Math.sin(t*.83+seat.phase*23),.008*breath+play.nod+(mouth?.020*mouth.jaw:0),.010*Math.sin(t*.47+seat.phase*31)+(play.smile*.02)]),arms};
   const a={role,fitted,marks:pose,feet:seat.feet,pos:[belt[0],table-contact+(seat.support||0),belt[2]],yaw:chest[0],
-   restHands:true,grips:()=>[0,0,0],press:0,phase:seat.phase,look:play.look,brow:play.brow,smile:play.smile*(talking?.7:1),jaw:0};
+   restHands:true,bareHands:.86,grips:()=>[0,0,0],press:0,phase:seat.phase,look:play.look,brow:play.brow,smile:play.smile*(talking?.7:1),jaw:0};
   if(role==='kade')arms[0].lift=play.hand;
   if(mouth){
    a.speech=mouth;a.jaw=mouth.jaw;
@@ -195,7 +195,9 @@ const windowBooth=(()=>{
   const name=shotFor(view),shot=shots[name],{eye}=shot,surface=renderer.canvas;
   let {aim,fov}=shot;
   // The first meeting carries a task note and a second row of buttons.
-  if(!view.company){aim=V.add(aim,[0,-.062,name==='pair'?.13:0]);fov*=1.10}
+  if(!view.company){aim=V.add(aim,[0,-.062,name==='pair'?.24:name==='rook'?.12:-.20]);fov*=1.12}
+  // The reunion has a longer title over Rook's side of the table.
+  else if(view.reunion){aim=V.add(aim,[0,.035,{ward:0,kade:-.20}[name]??.10]);fov*=1.06}
   const aspect=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9,framing=Math.max(1,Math.min(1.46,1.6/aspect));
   const push=still?0:.045*(1-Math.exp(-view.lineAge/9));
   const camera=lookAt(V.mix(eye,aim,push),aim,2*Math.atan(Math.tan(fov/2)*framing));

@@ -23,6 +23,9 @@ for(const line of ashbyLines)lab.add(line.join('\n'));
 const reunion=vm.runInNewContext(fs.readFileSync('src/sphere-assault.js','utf8').match(/const sphereTalk=\{[^]*?\n\};/)[0]+
  `;['change','window','neither','wardBar','medal','glance'].map(key=>sphereTalk[key])`);
 for(const line of reunion)lab.add(line.join('\n'));
+// Senet's trench and the loading cut. The evidence cue has two versions.
+const goldenRooms=vm.runInNewContext('('+fs.readFileSync('src/golden-anchor.js','utf8').match(/const goldenRooms=([\s\S]+?\n});/)[1]+')');
+for(const key of [...goldenRooms.trench.lines,...goldenRooms.pad.lines,'ticket','ladder'])if(quillLines[key])lab.add(quillLines[key].join('\n'));
 const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival'||r.scene==='hearth'||r.scene==='night-launch'||lab.has(r.key));
 const voices={};
 for(const {key} of records){

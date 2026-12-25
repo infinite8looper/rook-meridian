@@ -152,6 +152,8 @@ node scripts/play/father-lower-review.mjs serve "$FATHER_LOWER"
 
 Two independent builds matched. The archive is Reviews/father-lower-06.
 
+The jeans and boots take their powers from `scripts/play/portable-pow.mjs`. `**` gives a different last bit in Node 22 and Node 26, up to 6e-14 mm in this mesh, which changes its hash. The archive hashes match Node 22 on arm64. On x64, `sin`, `cos` and `exp` also differ in the last bit, so the exact mesh checks for 05 and 06 still need arm64.
+
 ## Father 07 · Hands and collar
 
 Use Node 22.16.0 with ROOK_DONOR pointing to the same unmodified input directory as 04, FATHER_PORTRAIT to the frozen father-portrait-03 site and ROOK_PYTHON to the same interpreter used for 04. The checkout supplies all three father 01 paintings. The report and page use new output paths and refuse to overwrite either.

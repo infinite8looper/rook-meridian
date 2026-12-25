@@ -3,6 +3,7 @@
 // The footbed and hidden collar use the registered father 04 foot.
 import {patternRow} from './cast-pattern.mjs';
 import {grid} from './tailor-coat.mjs';
+import {pow} from './portable-pow.mjs';
 import {strip,seam,rigidRing} from './senet-stitch.mjs';
 
 const {PI,sin,cos,exp,abs,sign,max,min}=Math,turn=PI*2;
@@ -10,7 +11,7 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const ramp=x=>min(1,max(0,x));
 const ease=t=>ramp(t)**2*(3-2*ramp(t));
 const bell=x=>exp(-x*x);
-const round=x=>sign(x)*abs(x)**.8;
+const round=x=>sign(x)*pow(abs(x),.8);
 
 // Height, longitudinal extent, heel and ball half widths. The foot
 // spreads just ahead of the arch. Left heel is 2 mm further out.
@@ -116,7 +117,7 @@ function shoe(s,meshes){
  tread(s,band,line,(id,at,flip)=>meshes.push(lug(prefix+id,at,flip)));
  const cap=(u,v,d=0)=>{
   const t=2*u-1,a=1.24*t;
-  const height=63-35*abs(t)**2.28+1.2*sin(8*t);
+  const height=63-35*pow(abs(t),2.28)+1.2*sin(8*t);
   return point(a,mix(25,height,v),2.32*ease((1-abs(t))*16)+d);
  };
  panel('Toe guard','shoeGuard',46,14,cap);

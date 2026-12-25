@@ -17,6 +17,12 @@ const hearthSeated=(()=>{
    // Both hands have the same grip for the duration of this take.
    // The working hand lifts off the plate by moving at the wrist.
    storyCast.dress(model,role,'art/seated-'+role+'-1.webp');
+   // The lamps over a table stain Kade's bare hands more orange than her
+   // face, and her left hand was fitted warmer than her right.
+   if(role==='kade')for(const j of model.handPoints){
+    const tint=model.xyz[j]<0?[1.04,1.19,1.36]:[1.04,1.11,1.18];
+    for(let k=0;k<3;k++)model.albedo[j+k]=Math.min(1,model.albedo[j+k]*tint[k]);
+   }
   }
   if(at!==bytes.length)throw Error('Unexpected seated cast data');
   take=shot;
