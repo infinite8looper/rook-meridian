@@ -263,3 +263,44 @@ registerNativeWrecks('Honshu',{needs:'heartwaterSurvey',solarAttitude:true,campa
   rumor:'“Leave the Veil-13 fold behind and follow the southern ice toward the thick interference. The fighter last reported six hundred metres high.”',
   note:'The clearance stamp is still bolted to the desk. Its final impression is across the back of a glove. The ink must have been wet when the pilot took it off.'}
 ]);
+
+// Crownwell, Greenwater and Four Winds still fly generated ports. Their natural
+// folds and most outer gates already stand at original fixes, so the hulls use
+// that same frame with no offset. The local signal loss is the charted zone
+// around each hull.
+registerNativeWrecks('New London',{solarAttitude:true,campaignWrecks:true,individualFittings:true,wreckFuseDamage:retailGunDamage(10).damage},[
+ {name:'Peat Money',strippedFins:true,hull:'Bloodhound',pos:[-58685,-800,29827],angles:[-70,45,0],gun:'Dublin Duster Mk I',turret:['Angelito Mk I Turret',1],cargo:['Gold',20],
+  ordnance:[['launcher/Wasp',5,'port'],['mine/mooring',5,'mine'],['countermeasure/spangle',20,'countermeasure']],
+  interference:{pos:[-58340,0,28514],r:10000,loss:.5,edge:.2},
+  rumor:'“The Black Cur came through the Dublin hole with twenty bars aboard and never reached the buyer. Fly twelve kilometres east from the fold and look eight hundred metres low.”',
+  note:'The bars are wrapped in feed sacks. Each sack has a family name on it and a share worked out in pencil. The shares add up to nineteen.'},
+ {name:'Late Attribution',strippedWings:true,hull:'Legionnaire',pos:[77397,1200,-5728],angles:[-43,-31,90],gun:'Angelito Mk I',cargo:['Artifacts',20],
+  interference:{pos:[76990,0,-7003],r:6000,loss:.5,edge:.2},
+  rumor:'“A dealer paid in advance for twenty pieces. Her courier stopped answering twenty kilometres northwest of the Cambridge hole. He was twelve hundred metres above the plane.”',
+  note:'The labels name a museum that had not opened yet. Whoever typed them left the date of the donation blank.'},
+ {name:'Clean Bandages',strippedWings:true,hull:'Dagger',pos:[-53923,2000,-33534],angles:[-47,-14,50],gun:'Dragoon Type 2',turret:['Dragoon Type 1 Turret',1],cargo:['Cardamine',20],
+  interference:{pos:[-53559,0,-32362],r:7000,loss:.7,edge:.1},radiation:{pos:[-53559,0,-32362],r:7000,dose:.72},
+  rumor:'“The scrap crews call it the hot pocket. It’s thirty-three kilometres south of the Leeds hole. There is a fighter two kilometres above the plane, if your shield can take the dose.”',
+  note:'The first-aid locker holds twenty packets under one roll of gauze. The gauze is the only thing listed on the customs form.'}
+]);
+registerNativeWrecks('Dublin',{solarAttitude:true,campaignWrecks:true,individualFittings:true,wreckFuseDamage:retailGunDamage(10).damage},[
+ {name:'Short Assay',strippedFins:true,hull:'Wolfhound',pos:[14312,-400,23867],angles:[-46,27,-62],gun:'Dublin Duster Mk II',turret:['Angelito Mk I Turret',1],cargo:['Gold',20],
+  interference:{pos:[14271,-400,23825],r:1000,loss:.7},
+  rumor:'“One of ours left the south diggings with twenty bars and a bad radio. Put the New London hole behind you and fly forty-three kilometres south. She is four hundred metres low.”',
+  note:'The assay slip is torn off below the weight. On the back, someone has added up the week’s wages three times and got the same answer.'},
+ {name:'Dry Powder',strippedWings:true,strippedFins:true,hull:'Crusader',pos:[-13018,500,22292],angles:[-40,0,0],gun:'Adv. Ripper',gunCount:3,gunMounts:[0,1,4],fixedGun:5,
+  ordnance:[['launcher/Javelin',4,'port'],['launcher/Javelin',4,'starboard'],['launcher/Wasp',5,'keel'],['mine/mooring',20,'mine'],['countermeasure/spangle',20,'countermeasure']],
+  interference:{pos:[-13017,500,22294],r:800,loss:.7},
+  rumor:'“An Admiralty escort was lost chasing the Mollys. Find the gold runner south of the New London hole, then fly twenty-seven kilometres west. The escort lies five hundred metres high.”',
+  note:'All eight missiles are still in their racks. The arming key is in the pilot’s breast pocket, wrapped in the order to hold fire.'}
+]);
+registerNativeWrecks('Shikoku',{solarAttitude:true,campaignWrecks:true,individualFittings:true,wreckFuseDamage:retailGunDamage(10).damage},[
+ {name:'Unlisted Lot',hull:'CSV',pos:[-59193,2000,17956],angles:[-21,-33,-13],gun:'Drake Type A',cargo:['Artifacts',20],
+  interference:{pos:[-60998,0,15287],r:8000,loss:.8},
+  rumor:'“A salvage tug took a private job on the western side and filed no manifest. Start at the Kyushu hole. Go thirty-five kilometres west and seventy-four south, then climb two kilometres.”',
+  note:'There are twenty numbered crates and nineteen receipts. The last receipt is for the tug.'},
+ {name:'Paper Lantern',strippedWings:true,hull:'Hawk',pos:[-25635,0,51985],angles:[135,-30,90],gun:'Suncannon B',cargo:['Cardamine',20],
+  interference:{pos:[-24802,0,52851],r:8000,loss:.7},
+  rumor:'“She was bringing twenty packets in from the Kepler gate. Patrol heard one call, twenty-eight kilometres north of it, and then the cloud took the signal. She was flying level with the lanes.”',
+  note:'A folded paper lantern hangs from the canopy latch. The packets are behind the seat, under a blanket.'}
+]);

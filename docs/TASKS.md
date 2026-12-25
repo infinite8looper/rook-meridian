@@ -948,9 +948,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [x] Azure Coast (2) and Heartwater (2), including the mirrored Coast chart, all four hull attitudes and cloud interference. [Four fighter wrecks](RESEARCH.md#azure-coast-and-heartwater-wrecks)
   - [ ] Check the original solar-object rotation and model nose direction on older wreck charts. The eight surveyed Greyhaven, Scholar’s Reach, Azure Coast and Heartwater wrecks use verified nose and canopy vectors.
     - [x] Verified the 27 Silent Front and two Stellar Grave wrecks against their original nose and canopy axes, including airborne saves with loose salvage.
-  - [ ] Four Winds (2), Winter Lotus (4, one found)
+  - [x] Four Winds’ two wrecks fly at their original positions. Winter Lotus already had all four: the three Kayo Flight hulls and *Thomas Morrel*. [Positions and manifests](RESEARCH.md#crownwell-greenwater-and-four-winds-wrecks)
   - [x] Greyhaven and Scholar’s Reach have all four retail wrecks. Each fitting and freight case can be recovered separately. [Positions and manifests](RESEARCH.md#greyhaven-and-scholars-reach-wrecks)
-  - [ ] Crownwell (3, one found), Greenwater (2, one found)
+  - [x] Crownwell’s three wrecks and Greenwater’s two, with every fitting recovered separately. The one signal each system showed before is a separate expansion discovery. [Positions and manifests](RESEARCH.md#crownwell-greenwater-and-four-winds-wrecks)
   - [x] Cinder Reach’s three wrecks have their original hull attitudes, damage fuses and recoverable stores. [Two fighter wrecks](RESEARCH.md#texas-fighter-wrecks) · [Freight tender](RESEARCH.md#texas-freight-transport-and-supply-depot)
   - [x] Fly Houston’s purchased bearing to Cold Store, shoot its mounted green pod and recover the two Superconductor lots. Save partial casing damage and a moving tractor haul. [Original supply depot](RESEARCH.md#texas-freight-transport-and-supply-depot)
   - [x] Pair the four independent systems the jump-link match could not tell apart. Base positions settle them. [Pairing](RESEARCH.md#the-four-independent-systems)
