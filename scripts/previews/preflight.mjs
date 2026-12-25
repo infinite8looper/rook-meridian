@@ -11,7 +11,7 @@
 // --output keeps one JSON record per scene, written as soon as it is known.
 // "needs browser" means the setup got as far as reading page layout or markup
 // that the VM lacks. It is not a pass: record it with generate-previews --only.
-import {appendFileSync,readFileSync,writeFileSync} from 'node:fs';
+import {appendFileSync,existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import vm from 'node:vm';
@@ -38,8 +38,9 @@ const standIns=`
  save=(${saveSource});
  Object.assign(AudioDeck,{unlock(){},tick(){}});
  Art.images.clear();loadFlightArt=()=>{};document.fonts={ready:Promise.resolve()};document.getAnimations=()=>[];
- Image.prototype.decode=async()=>{};setTimeout=callback=>callback();mountViewer=()=>{};
- backdrop.style.backgroundImage='';
+ Image.prototype.decode=async()=>{};setTimeout=callback=>callback();
+ backdrop.style.backgroundImage='';renderer.card=()=>{};
+ globalThis.innerWidth=ui.clientWidth;globalThis.innerHeight=ui.clientHeight;
  renderer.project=SpaceRenderer.prototype.project;
  renderer.begin=function(camera){
   this.cam=camera;for(const list of ['cards','faces','fields','jets','particles','rays'])this[list]=[];
@@ -55,6 +56,16 @@ const standIns=`
  });
  {const create=document.createElement;document.createElement=tag=>blankCanvas(create(tag));
   const find=document.querySelector;document.querySelector=selector=>{const node=find(selector);return node.getBoundingClientRect?node:blankCanvas(node)}}
+ // A live room waits for its models and paintings. Install the models from
+ // the game's own files, and count a painting as decoded if its file is here.
+ previewRoom=async(name,preload,ready)=>{
+  const roles=new Set(),ask=motorCast.preload;
+  motorCast.preload=list=>{for(const role of list)roles.add(role)};
+  try{preload()}finally{motorCast.preload=ask}
+  for(const role of roles)if(!motorCast.has(role))motorCast.install(role,assetBytes(motorCast.path(role)));
+  for(const image of Art.images.values())if(image.src&&assetBytes(image.src))Object.assign(image,{complete:true,naturalWidth:image.naturalWidth||1672,naturalHeight:image.naturalHeight||941});
+  if(!ready())throw Error(name+' did not finish loading');
+ };
  // Nothing is drawn, but the last camera still answers where a point sits on
  // the screen, as a setup that aims with the mouse needs.
  renderWorld=camera=>{if(camera?.basis&&camera.eye)renderer.begin(camera)};
@@ -80,7 +91,24 @@ function readPage(run){
   }
  },{get:(target,key)=>key in target||typeof key==='symbol'||key==='then'?target[key]:needs('reading '+String(key)+' of '+node.tag)});
  const first=(root,selector)=>{const [found]=select(root,selector);return found?wrap(found):needs('no '+selector+' in the markup')};
+ run.context.dispatchEvent=()=>needs('a window event');
+ for(const name of ['Event','DeviceMotionEvent'])run.context[name]=class{constructor(){needs('a window event')}};
+ run.context.hideViewer=seat=>{
+  let view;
+  Object.defineProperty(seat,'view',{configurable:true,enumerable:true,get:()=>view??(fromRecorder()?needs('the model viewer'):view),set:to=>{view=to}});
+ };
+ // The model viewer mounts on a real canvas. The game sees none, as in tests.
+ run('mountViewer=()=>{hideViewer(counter)}');
  run('globalThis.doActionFromPage=action=>doAction(action)');
+ // The instrument deck is built from laid out elements, which the VM has not.
+ let deck=run('ui.deck');
+ Object.defineProperty(run('ui'),'deck',{get:()=>deck??(fromRecorder()?needs('the instrument deck'):deck),set:built=>{deck=built}});
+ // Lists the game edits row by row need real elements.
+ const standIn=(node,selector)=>{
+  const inner=node.querySelector;
+  node.querySelector=part=>standIn(inner(part),selector+' '+part);
+  return Object.defineProperty(run.context.blankCanvas(Object.assign(node,{focus(){}})),'children',{configurable:true,get:()=>needs('rows of '+selector)});
+ };
  for(const name of ['ui','backdrop']){
   const layer=run(name),one=layer.querySelector,many=layer.querySelectorAll;
   // The game also fills parts of a page after writing it. Keep those parts
@@ -91,6 +119,7 @@ function readPage(run){
   layer.insertAdjacentHTML=(where,html)=>current().set({},{innerHTML:html});
   let words=layer.textContent;
   Object.defineProperty(layer,'textContent',{get:()=>fromRecorder()?textOf(markup()):words,set:text=>{words=text}});
+  Object.defineProperty(layer,'innerText',{get:()=>textOf(markup())});
   const names=()=>new Set((layer.className||'').split(/\s+/).filter(Boolean)),wear=set=>{layer.className=[...set].join(' ')};
   layer.classList={contains:name=>names().has(name),add:(...list)=>wear(new Set([...names(),...list])),
    remove:(...list)=>wear([...names()].filter(name=>!list.includes(name))),
@@ -98,7 +127,7 @@ function readPage(run){
   layer.querySelector=selector=>{
    if(fromRecorder())return first(markup(),selector);
    const known=current();
-   if(!known.has(selector))known.set(selector,run.context.blankCanvas(Object.assign(one(selector),{focus(){}})));
+   if(!known.has(selector))known.set(selector,standIn(one(selector),selector));
    return known.get(selector);
   };
   layer.querySelectorAll=selector=>fromRecorder()?select(markup(),selector).map(wrap):many(selector);
@@ -110,6 +139,8 @@ export async function prepareScene(scene){
  const run=game();
  run('{let seed=2026;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}');
  for(const file of setupFiles(scene))vm.runInContext(readFileSync(here(file),'utf8'),run.context,{filename:here(file)});
+ const root=new URL('../../',import.meta.url);
+ run.context.assetBytes=file=>{const at=new URL(file,root);return readFileSync(existsSync(at)?at:new URL('assets/'+file,root))};
  run(standIns);readPage(run);
  await run('preparePreview('+JSON.stringify(scene)+')');
  return run;
