@@ -37,7 +37,7 @@ function contactTask(e,hint=''){
   if(!marked)order.action.press='taskselect:'+e.id;
   return order;
  }
- if(engaged&&flight.autoMode==='dock')return say('wait','Hold course','to dock','',taskArrival(e));
+ if(engaged&&flight.autoMode==='dock')return say('wait','Hold course',e.kind==='lane'?'to the trade lane':e.kind==='gate'?'to the jump gate':'to dock','',taskArrival(e));
  if(engaged&&flight.autoMode==='formation')return say('wait','Hold formation','with '+name,'',displayDistance(dist(flight.pos,e.pos))+' apart');
  if(e.kind==='salvage'){
   if(e.tractor)return say('wait','Hold steady','while the tractor reels it in','','');
@@ -137,7 +137,8 @@ const plateGoals=[
  [/^Fly the unpowered ore lane · ring (\d) of 5$/,'Reach Bellwether through ore ring $1 of 5']
 ];
 function missionGoal(text){
- const s=p.mission.expeditionState,hunt=p.mission.hunt?.phase;
+ // Verdant Reach builds the convoy early. The chase itself starts a step later.
+ const s=p.mission.expeditionState,hunt=step()?.kind==='hunt'&&p.mission.hunt?.phase;
  if(hunt==='signal'||hunt==='trail')return 'Follow the tagged cargo ship. Do not fire on it';
  if(step()?.expedition==='kesselCapital'&&text==='Dock with the marked trade lane')return 'Take the marked lane to Eisenmark';
  const said=plateGoals.find(([order])=>order.test(text));
@@ -194,8 +195,9 @@ function freeFlightTask(){
  if(p.mission)return null;
  const order=flight.order||{},gate=routeTarget(),home=invitedPort(),selected=target(),pilotAway=flight.localCourse&&getE(flight.localCourse.destination);
  const planned=order.control||gate||pilotAway||home;
- const goal=planned&&order.text&&order.text!=='Independent flight'?taskGoalText(order.text):'Free flight';
- const task={id:'free-'+(p.system)+'-'+goal,goal};
+ const goal=planned&&order.text&&order.text!=='Independent flight'?taskGoalText(order.text):earningGoal()||'Free flight';
+ // The sum moves with every round fired. It is still the same task.
+ const task={id:'free-'+(p.system)+'-'+goal.replace(/^Earn [\d,]+ cr/,'Earn'),goal};
  if(planned){
   const guided=flightOrderTask(task,gate||pilotAway||home,null,order);
   if(guided)return guided;

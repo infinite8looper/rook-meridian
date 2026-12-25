@@ -23,10 +23,12 @@ function portStepName(button){
 function portTask(next=portStep()){
  if(mode!=='station'||!p)return null;
  const st=p.mission&&step(),here=st&&p.system===p.mission.system&&(st.targetName===p.port||st.arrestReceipt);
- const offer=st?null:nextStoryStep(),goal=st||offer?taskGoalText((st||offer).text):'No current mission';
+ const offer=st?null:nextStoryStep(),goal=st?taskGoalText(st.text):earningGoal()||(offer?taskGoalText(offer.text):'No current mission');
  // A counter's own button buys or fits something. It is not the task.
  const counterTab=['market','ships','outfit','news'].includes(lastPortTab)&&!expeditionRoom();
  if(next&&!counterTab)return {goal,label:portStepName(next),press:next.dataset.action,marked:true};
+ // Launch leads to his questions while they are still unanswered.
+ if(wardOnPad()&&!p.wardReply)return {goal,label:'Answer Ward before launch',press:'launch'};
  if(here&&lastPortTab!=='concourse')return {goal,label:'Return to the concourse',press:'dock:concourse'};
  if(p.mission)return {goal,label:'Launch',press:'launch'};
  if(lastPortTab==='dispatch')return {goal,label:'Choose an assignment',press:null};

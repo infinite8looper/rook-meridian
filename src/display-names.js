@@ -17,6 +17,8 @@ globalThis.DisplayNames=(()=>{
  map.Pueblo=map['Pueblo Station'].replace(/ Station$/,'');
  // Keep the recording key intact while the caption agrees with the new name.
  map['a Rheinland admiral']='an Iron Directorate admiral';
+ // Kez came off the Haven boats, before anyone learns his name.
+ map['Freeport survivor']='Haven survivor';
  // Several navigation headers arrive here already capitalized by the flight UI.
  for(const [name,alias] of Object.entries(map))map[name.toUpperCase()]=alias.toUpperCase();
  const pattern=new RegExp('\\b(?:'+Object.keys(map).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\b','g');

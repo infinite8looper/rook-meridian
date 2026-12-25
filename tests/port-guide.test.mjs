@@ -35,6 +35,11 @@ test('a story that is ready is the goal, and a bare Continue borrows its heading
  const {run}=game({startFree:false});
  run("p=newPilot('classic');p.chapter=1;p.port='Manhattan';mode='station';lastPortTab='concourse'");
  assert.equal(run('portTask(null).goal'),'Meet Kade and Ward at the Hearth arrivals bar');
+ // Until the pilot has earned the next call, the sum is the goal, in port and in flight.
+ run('beginStoryInterval()');
+ assert.equal(run('portTask(null).goal'),'Earn 3,500 cr more in net worth for the next call');
+ run('p.storyWork.earned=true');
+ assert.equal(run('portTask(null).goal'),'Meet Kade and Ward at the Hearth arrivals bar');
  const named=heading=>run(`portStepName({textContent:'Continue',closest:()=>({querySelector:()=>${heading?`({textContent:'${heading}'})`:'null'}})})`);
  assert.equal(named('Flight plan'),'Flight plan');
  assert.equal(named(''),'Hear the rest');

@@ -251,3 +251,18 @@ test('a long leg gives its range until the ship is up to cruise speed',()=>{
  run('port.pos=V.add(flight.pos,[6000,0,0])');
  assert.match(run('flight.vel=[60,0,0];taskArrival(port)'),/^about 2 min$/);
 });
+
+test('the raid on Verdant Reach asks for a defence, and the chase that follows says to hold fire',()=>{
+ const {run,context,updateFlightHud}=game({startFree:false});
+ context.refreshHud=updateFlightHud;
+ run(`p=newPilot('classic');p.chapter=1;p.mission={source:'story',index:1,step:2,n:0,system:'Colorado',hunt:{phase:'signal',time:0,ships:{},down:[],leg:0}};`);
+ assert.equal(run("missionGoal('Defend Verdant Reach')"),'Defend Verdant Reach');
+ run('p.mission.step=3');assert.equal(run('step().kind'),'hunt');
+ assert.equal(run("missionGoal('Follow the cargo')"),'Follow the tagged cargo ship. Do not fire on it');
+});
+
+test('an approach to a trade lane is not called docking',()=>{
+ const {run}=game({startFree:false});
+ run(`p=newPilot('classic');p.system='New York';p.port=null;spawnLocal();enterFlight();lane=world.find(e=>e.kind==='lane');focusId=lane.id;flight.auto=lane.id;flight.autoMode='dock'`);
+ assert.equal(run('contactTask(lane).action.object'),'to the trade lane');
+});

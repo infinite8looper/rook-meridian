@@ -1292,7 +1292,9 @@ function engageFlightManeuver(kind,e,keepCourse){
  if(kind==='dock'){
   // checkDocking already issued or denied clearance. An authorized berth
   // must not broadcast the system faction's refusal over a private call.
-  if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e)&&!e.beckford&&!e.wick){
+  if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e)&&!e.beckford&&!e.wick&&
+     !(radio?.time>0)){
+   // Routine traffic waits its turn. It never cuts off someone mid-sentence.
    say(Voices.line({...sys(),base:e.name},'port','approach','neutral',Math.floor(simTime/5)),e.name);
   }
   // Ask for clearance before steering into a blockaded lane. Kade
