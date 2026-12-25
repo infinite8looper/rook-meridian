@@ -3503,5 +3503,15 @@ Object.assign(VoiceBank.clips,{
   "Jori Olt\nMina brought my cuff back from the wash.": "assets/voices/720252372e0011543c15.mp3",
   "Jori Olt\nDad\u2019s still got your plate on the table. Mina says I can have your pie.": "assets/voices/38904b1e927e701f20a6.mp3",
   "Jori Olt\nThey turned our ferry back. Mina\u2019s asleep under my chair and I can\u2019t feel my left foot. I think she\u2019s lying on it.": "assets/voices/cfd854925cbf0e540f84.mp3",
-  "Kade\nThis yard sells better than what you\u2019re flying, Rook. Yarrow can afford people who shoot straight. You\u2019ve been paid. Spend some of it.": "assets/voices/19a4296e43f1ec17b190.mp3"
+  "Kade\nThis yard sells better than what you\u2019re flying, Rook. Yarrow can afford people who shoot straight. You\u2019ve been paid. Spend some of it.": "assets/voices/19a4296e43f1ec17b190.mp3",
+  "Kojo Vale\nMy sister signs everything in ink. She says pencil is for people who plan to take it back.": "assets/voices/5b64db325800fe06ac12.mp3",
+  "Rook\nAnd the third Vale signed in pencil.": "assets/voices/01f5578be9dfb5980e38.mp3",
+  "Kojo Vale\nThat one still argues with her mother.": "assets/voices/a499eac724a206696c9b.mp3",
+  "Rook\nNine years is a long time not to call your brother, Ena.": "assets/voices/f053bf8f9ee1c7811c9e.mp3",
+  "Ena Senda\nI corrected his landing in front of his instructor. I was right. It didn\u2019t help.": "assets/voices/73557d2b021ac1c0a96d.mp3",
+  "Kade\nVale has played that recording eleven times since Ena sent it.": "assets/voices/200f0d450ce71c83c73e.mp3",
+  "Kojo Vale\nTwelve. You missed one while you were arguing with traffic control.": "assets/voices/728832c891a76d073c37.mp3",
+  "Kojo Vale\nMy sister used to hum the gate note when we were learning to fly. It kept me on the line.": "assets/voices/62925a6c9b8df1931c30.mp3",
+  "Rook\nWas she any good?": "assets/voices/9174272b8a48834b725a.mp3",
+  "Kojo Vale\nTerrible. I never missed a gate.": "assets/voices/acedfd7614a07bf79211.mp3"
 });

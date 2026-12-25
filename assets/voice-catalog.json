@@ -63219,5 +63219,194 @@
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     },
     "scene": "register-refit"
+  },
+  {
+    "key": "Kojo Vale\nMy sister signs everything in ink. She says pencil is for people who plan to take it back.",
+    "line": "My sister signs everything in ink. She says pencil is for people who plan to take it back.",
+    "speaker": "Kojo Vale",
+    "text": "My sister signs everything in ink. She says pencil is for people who plan to take it back.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
+    },
+    "scene": "register-talk"
+  },
+  {
+    "key": "Rook\nAnd the third Vale signed in pencil.",
+    "line": "And the third Vale signed in pencil.",
+    "speaker": "Rook",
+    "text": "And the third Vale signed in pencil.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "register-talk"
+  },
+  {
+    "key": "Kojo Vale\nThat one still argues with her mother.",
+    "line": "That one still argues with her mother.",
+    "speaker": "Kojo Vale",
+    "text": "That one still argues with her mother.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
+    },
+    "scene": "register-talk"
+  },
+  {
+    "key": "Rook\nNine years is a long time not to call your brother, Ena.",
+    "line": "Nine years is a long time not to call your brother, Ena.",
+    "speaker": "Rook",
+    "text": "Nine years is a long time not to call your brother, Ena.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "register-talk"
+  },
+  {
+    "key": "Ena Senda\nI corrected his landing in front of his instructor. I was right. It didn’t help.",
+    "line": "I corrected his landing in front of his instructor. I was right. It didn’t help.",
+    "speaker": "Ena Senda",
+    "text": "I corrected his landing in front of his instructor. I was right. It didn’t help.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
+    },
+    "scene": "register-talk"
+  },
+  {
+    "key": "Kade\nVale has played that recording eleven times since Ena sent it.",
+    "line": "Vale has played that recording eleven times since Ena sent it.",
+    "speaker": "Kade",
+    "text": "Vale has played that recording eleven times since Ena sent it.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "register-talk"
+  },
+  {
+    "key": "Kojo Vale\nTwelve. You missed one while you were arguing with traffic control.",
+    "line": "Twelve. You missed one while you were arguing with traffic control.",
+    "speaker": "Kojo Vale",
+    "text": "Twelve. You missed one while you were arguing with traffic control.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
+    },
+    "scene": "register-talk"
+  },
+  {
+    "key": "Kojo Vale\nMy sister used to hum the gate note when we were learning to fly. It kept me on the line.",
+    "line": "My sister used to hum the gate note when we were learning to fly. It kept me on the line.",
+    "speaker": "Kojo Vale",
+    "text": "My sister used to hum the gate note when we were learning to fly. It kept me on the line.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
+    },
+    "scene": "register-talk"
+  },
+  {
+    "key": "Rook\nWas she any good?",
+    "line": "Was she any good?",
+    "speaker": "Rook",
+    "text": "Was she any good?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "register-talk"
+  },
+  {
+    "key": "Kojo Vale\nTerrible. I never missed a gate.",
+    "line": "Terrible. I never missed a gate.",
+    "speaker": "Kojo Vale",
+    "text": "Terrible. I never missed a gate.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
+    },
+    "scene": "register-talk"
   }
 ]
