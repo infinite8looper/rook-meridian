@@ -4,14 +4,14 @@
 // TASK_LINES names a file that keeps the census between the two sizes.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {census,contractCensus} from './task-census.mjs';
+import {census,coastPatrolCensus,contractCensus} from './task-census.mjs';
 
 export const name='task-fit';
 export default async function taskFit(play){
  const cache=process.env.TASK_LINES,touch=process.env.ROOK_TOUCH==='1';
  let rows=cache&&fs.existsSync(cache)&&JSON.parse(fs.readFileSync(cache));
  if(!rows){
-  rows=[...census('classic'),...census('register'),...contractCensus()].map(r=>({id:r.id,lines:r.lines||[]}));
+  rows=[...census('classic'),...census('register'),...coastPatrolCensus(),...contractCensus()].map(r=>({id:r.id,lines:r.lines||[]}));
   if(cache)fs.writeFileSync(cache,JSON.stringify(rows));
  }
  const orders=[...new Set(rows.flatMap(r=>r.lines))];

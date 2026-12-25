@@ -44,7 +44,7 @@ function buildSenetPanels({mesh,box,tube,tri,quad,join,shade}){
      let near=1;
      for(const [row,h] of [.58,.045,-.475].entries()){
        const xx=x+.025*Math.sin(row+sign),yy=(y-h)*1.22+.03*Math.sin(5*x+row);
-       const outer=Math.hypot(xx,yy)-.322-.0035*Math.sin(Math.atan2(yy,xx)*11+sign);
+       const outer=Math.hypot(xx,yy)-.322-.002*Math.sin(Math.atan2(yy,xx)*7+sign);
        near=Math.min(near,Math.max(outer,.330-Math.hypot(xx,yy-.112)));
      }
      return near;
@@ -61,9 +61,9 @@ function buildSenetPanels({mesh,box,tube,tri,quad,join,shade}){
      }
      // The second hand stopped at half depth. Leave a narrow ridge of
      // intact stone between the new cut and the tip of the crescent.
-     const groove=smoothStep(clamp(-moon/.034,0,1)),lip=Math.max(0,1-Math.abs(moon-.006)/.012);
+     const groove=smoothStep(clamp(-moon/.042,0,1));
      const cut=Math.max(.062*groove,.031*Math.max(0,1-repair/.034));
-     return [.112+.012*Math.sin(7*y+3*x+phase)+.0018*Math.sin(bedding)+chip*.44-cut+.005*lip,cut/.062];
+     return [.112+.012*Math.sin(7*y+3*x+phase)+.0018*Math.sin(bedding)+chip*.44-cut,cut/.062];
    }
    for(let j=0;j<=rows;j++){
      const v=j/rows,edge=.61+.017*Math.sin(35*v+sign)+.01*Math.sin(71*v);
@@ -75,7 +75,7 @@ function buildSenetPanels({mesh,box,tube,tri,quad,join,shade}){
        const lower=-.946+.05*u+.027*Math.sin(u*16+sign)+.01*Math.cos(u*47);
        const upper=.981-.041*sign*u+.031*Math.sin(12*u+sign)+.014*Math.sin(37*u);
        let y=lower+(upper-lower)*v,px=x;
-       if(i&&j&&i<cols&&j<rows)[px,y]=settleRelief(x,y,crescent,[0,-.034],.021);
+       if(i&&j&&i<cols&&j<rows)[px,y]=settleRelief(x,y,crescent,[0,-.021,-.042],.021);
        const [height]=sample(px,y);
        const vertex=[cx+px,y,height];
        row.push(vertex);

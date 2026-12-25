@@ -25,17 +25,19 @@ function goldenGroundCurtain(room,key){
  if(!goldenGroundReady(room)){setStoryBackdrop(goldenBackdrop(room,key));return true}
  if(painting){
   setBackdrop('');overlay.style.display='none';
-  // Dissolve the study over the first live frames.
-  if(backdrop.animate&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
-   const still=document.createElement('div');still.className='story-dissolve';still.style.backgroundImage=painting;
-   backdrop.style.display='block';backdrop.appendChild(still);
-   still.animate([{opacity:1},{opacity:0}],{duration:480,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{
-    if(still.parentNode!==backdrop)return;
-    still.remove();if(!backdrop.className)backdrop.style.display='none';
-   };
-  }
+  dissolveStudy(painting);
  }
  return false;
+}
+// Dissolve a painted study over the first live frames.
+function dissolveStudy(painting){
+ if(!backdrop.animate||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const still=document.createElement('div');still.className='story-dissolve';still.style.backgroundImage=painting;
+ backdrop.style.display='block';backdrop.appendChild(still);
+ still.animate([{opacity:1},{opacity:0}],{duration:480,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{
+  if(still.parentNode!==backdrop)return;
+  still.remove();if(!backdrop.className)backdrop.style.display='none';
+ };
 }
 // Time since the cue. Every moving mark below eases to rest, so a player may
 // leave any line open without a limb drifting away from its contact.

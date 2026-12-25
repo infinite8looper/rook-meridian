@@ -126,7 +126,11 @@ export async function rehearseCoast(run,visit){
  const coastState=()=>expeditionState(),coastNow=()=>coastState().coastGuide||coastState().azureFlight;
  advanceUntil(()=>coastNow()?.course,55);resume()`);
  await visit('pilotlight');
- run("tapHelm();tapHelm();advanceUntil(()=>coastNow()?.waiting||!!transit,150)");
+ // Autopilot hands back the helm when the patrol shows itself. Clear it, then
+ // take the crossing again.
+ run("tapHelm();tapHelm();advanceUntil(()=>coastNow()?.patrol?.sighted,150);advanceUntil(()=>false,3);resume()");
+ await visit('coastpatrol');
+ run("resume();for(const foe of expeditionHostiles().slice())hurt(foe,1e5);advanceUntil(()=>coastState().phase!=='patrol',5);tapHelm();tapHelm();advanceUntil(()=>coastNow()?.waiting||!!transit,150)");
  await visit('shearhold');
  run("resume();advanceUntil(()=>!!transit,90);advanceUntil(()=>false,.7);resume()");
  await visit('tidehole');
