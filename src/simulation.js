@@ -349,6 +349,8 @@ function step(){
   const text=isarOrders[p.mission.isar?.phase];
   if(text)return {...stage,text,radio:null};
  }
+ // In port the step is whoever is waiting there, not the landing.
+ if(stage?.willardMeeting&&p.port===stage.targetName&&p.system===stage.system)return {...stage,text:warningErrand(stage)+'.'};
  if(stage?.arrestReceipt&&p.mission.def?.terminal)return {...stage,text:'Dock at '+stage.targetName+' to deliver the prisoner.'};
  if(stage?.prison&&p.mission.foundryRevision>=5){
   return {...stage,health:cinderBurningHull,maxHealth:cinderMaxHull,

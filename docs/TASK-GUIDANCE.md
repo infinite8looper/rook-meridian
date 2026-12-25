@@ -61,9 +61,11 @@ The functions in `taskSources` are asked in turn. Each reads live flight and mis
 
 **Speech** Calls keep the centre screen. The plate is separate, so a long call cannot cover the task.
 
+**Fit** No order is cut off. The type shrinks first, to 10 px for the goal and 11.5 px for the action, or 10 px for the few longest names. On a phone's forward plate the reading goes next, because the marker repeats it, and a long goal takes a second line. The longest actions lose words there, such as “Join” for “Join formation with”. The whole order stays in the label.
+
 **Free flight** With no course the plate suggests one step and keeps its lamp dark: tractor loose cargo in range, act on the selected contact, or open Contacts. A plotted course, an invitation or an offered control makes it an order again.
 
-**Ranges** A bearing is given from the ship: ahead, astern, above, below, to port or to starboard. Distance that is running down reads “to go”.
+**Ranges** A bearing is given from the ship: ahead, astern, above, below, to port or to starboard. Distance that is running down reads “to go”. In a fight the reading also counts the hostiles, and how many of them the order needs.
 
 ## Where it lives
 
@@ -100,12 +102,14 @@ Steps that only ask the pilot to listen say “No key needed”.
 
 **Scenes** Next shows Enter and Skip shows Esc. Skip docking and Skip launch show Enter. On touch no key is shown.
 
+**Markers** In the outside view a target that falls under the overhead console is treated as out of view. Its arrow, name and range are drawn below the console.
+
+The earlier Orders helm button and red contact bar are gone. The plate carries every control they offered, except that Esc, not a second press, releases a track.
+
 ## Known limits
 
-- The older Orders helm button and red contact bar are hidden, not deleted. Existing tests and mission code still read them. The contact bar's code can go once `game-orbits-flight`, `register-crossing` and `sphere-fighter-targets` test the plate instead.
 - The census follows the opening of each step for a few seconds. It does not play each step to its end.
 - Holding J after the last ship is lost still shows “RELEASE J · TRACK LOST” at the sight while the plate gives the next order.
-- On a phone in the outside view, the top console can cover the marker of a target in the upper left corner.
 
 ## Checking it
 
@@ -113,11 +117,13 @@ Steps that only ask the pilot to listen say “No key needed”.
 
 `tests/task-guidance.test.mjs` covers the Choir fight, danger, missiles, input types, refusals, mining and free flight. `tests/port-guide.test.mjs` covers the station header and scene keys.
 
+`task-fit.mjs` prints every order the census meets on the real plate, in all three views, and fails if any text is cut. Run it at 1440 × 900 and, with the phone settings below, at 667 × 375.
+
 Frames come from three scenarios for `scripts/play-driver.mjs`.
 
 | Scenario | Shows |
 |-|-|
-| `task-tour.mjs` | Fourteen flight states in three views. `TOUR` picks states and `SHIP` picks the cockpit. |
+| `task-tour.mjs` | Sixteen flight states in three views. `TOUR` picks states and `SHIP` picks the cockpit. |
 | `task-guidance.mjs` | The Choir fight and flight home, from a save named in `AMBER_PILOT`. |
 | `port-tour.mjs` | Station rooms and a scene. |
 

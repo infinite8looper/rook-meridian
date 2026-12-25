@@ -57,6 +57,7 @@ function taskControl(action,input=taskInput()){
 }
 
 // Hazards the pilot can end with one control. They interrupt any task.
+function homingMissile(){return nearest(bolts.filter(b=>countermeasureThreat(b)&&!b.victim))}
 function hazardTask(){
  if(flight.sequence||transit||warp||mode!=='flight')return null;
  const held=pilotHeld('KeyJ')||mouse.fire||stick.fire;
@@ -68,8 +69,8 @@ function hazardTask(){
  if(maxShield()&&shield<.3&&!shieldCaseOffline()&&repairDischarge(false).count)
   return {id:'shield',state:'danger',action:{verb:'Recharge the shield',command:'battery'},progress:'Shield '+Math.ceil(shield*100)+'%'};
  // The computer says to deploy countermeasures. Name the key while one is still homing.
- const homing=p.cm>0&&nearest(bolts.filter(b=>countermeasureThreat(b)&&!b.victim&&dist(b.pos,flight.pos)<1200));
- if(homing)return {id:'missile',state:'danger',action:{verb:'Drop a decoy',command:'decoy'},progress:'Missile '+taskBearing(homing)};
+ const homing=homingMissile();
+ if(homing&&p.cm>0)return {id:'missile',state:'danger',action:{verb:'Drop a decoy',command:'decoy'},progress:'Missile '+taskBearing(homing)};
  return null;
 }
 
@@ -147,6 +148,8 @@ function currentTask(){
  if(!hazard&&mode==='flight'&&!flight.sequence&&task.state!=='danger'){
   const hull=p.hull/maxHull();
   if(hull<.3)task={...task,progress:'Hull '+Math.ceil(hull*100)+'%, no nanobots'};
+  // The spoken warning outlasts the missile.
+  else if(radio?.time>0&&/^Incoming missile/.test(radio.line))task={...task,progress:homingMissile()?'No decoys left':'Missile clear'};
   else if(flight.energy<12&&task.state!=='hold')task={...task,progress:'Power '+Math.floor(flight.energy)+'%'};
  }
  // The goal stays put underneath, so the pilot knows what to return to.
@@ -205,13 +208,59 @@ function followOrder(){
  if(press&&!press.startsWith('flighthold'))button.click();
 }
 function setTaskText(node,text){if(node.textContent!==text)node.textContent=text}
+// The order must be readable whole. Shorten the words the marker repeats, then
+// the type, and only then the goal's trailing clause. The full text stays in the
+// label. Texts and width are compared first, so a steady order costs one read.
+const shorterName=text=>text.split(' · ')[0];
+function shorterGoals(text){
+ const cuts=[text];
+ for(const mark of [/ · .*$/,/\. .*$/,/, .*$/,/ (?:to|and|before|for|from|at|aboard|in|until|with|while) (?!.* (?:to|and|before|for|from|at|aboard|in|until|with|while) ).*$/])
+  for(let last=cuts.at(-1),next;(next=last.replace(mark,''))!==last&&next.split(' ').length>1;last=next)cuts.push(next);
+ return cuts;
+}
+const shorterVerbs={'Join formation':'Join','Hold formation':'Stay','Hold course':'Wait','Request landing':'Dock','Keep firing on':'Fire on'};
+const taskTypeFloor={action:11.5,goal:10};
+function fitOrderPlate(plate,want){
+ const {button,cap,verb,object,goal,progress}=plate.parts,line=goal.parentNode,key=JSON.stringify(want)+button.clientWidth;
+ if(plate.fitted===key)return;
+ plate.fitted=key;
+ const cut=node=>node.scrollWidth>node.clientWidth;
+ const shrink=(node,floor,over)=>{
+  node.style.fontSize='';
+  if(!over())return true;
+  for(let size=Math.floor(parseFloat(getComputedStyle(node).fontSize)*2)/2;size>=floor;size-=.5){
+   node.style.fontSize=size+'px';if(!over())return true;
+  }
+  return false;
+ };
+ setTaskText(cap,want.cap);cap.hidden=!want.cap;
+ const name=shorterName(want.short||want.object),brief=shorterVerbs[want.verb]||want.verb;
+ const plain=(brief==='Join'?name.replace(/^with /,''):name).replace(/^.* → /,'lane to ');
+ for(const [act,text] of [[want.verb,want.object],[want.verb,want.short||want.object],[want.verb,name],[brief,plain],[brief,plain.replace(/ (?:Station|Research Station|Command)$/,'')]]){
+  setTaskText(verb,act);setTaskText(object,text);
+  if(shrink(button,taskTypeFloor.action,()=>cut(object)||cut(button)))break;
+ }
+ // A few names are long by themselves.
+ if(cut(object)||cut(button))shrink(button,taskTypeFloor.goal,()=>cut(object)||cut(button));
+ // The marker shows the range as well, so the goal has first call on the line.
+ const over=()=>cut(goal)||!!line&&cut(line);
+ setTaskData('taskLines',null);setTaskText(goal,want.goal);
+ for(const reading of new Set([want.progress,''])){
+  setTaskText(progress,reading);
+  if(!line||shrink(line,taskTypeFloor.goal,over))return;
+ }
+ // The switches either side leave a phone's forward plate narrow. Give a long
+ // goal a second line there, and drop its last clause only beyond that.
+ if(!plate.view&&innerHeight<=540)setTaskData('taskLines','2');
+ for(const text of shorterGoals(want.goal)){setTaskText(goal,text);if(!over()&&goal.scrollHeight<=2.5*taskTypeFloor.goal)return}
+}
 function setTaskData(key,value){
  if(value==null){if(ui.dataset[key]!==undefined)delete ui.dataset[key]}
  else if(ui.dataset[key]!==value)ui.dataset[key]=value;
 }
 function clearOrderPlate(){
  ui.orderPlate?.remove();delete ui.orderPlate;
- for(const key of ['task','taskMode','rearDeck','deckFrame'])setTaskData(key,null);
+ for(const key of ['task','taskMode','taskLines','rearDeck','deckFrame'])setTaskData(key,null);
 }
 // Give a finished task a moment on the plate without delaying the next order.
 function taskConfirmation(task){
@@ -237,11 +286,8 @@ function updateTaskGuidance(){
  plate.line=line;plate.view=seat;
  const shown=sent&&Date.now()<sent.until&&(!forward||radio?.time>0)&&(sent.source==='refusal'||sent.source==='news'&&taskUrgency[task.state]<2);
  const notice=shown?sent.text:null;
- setTaskText(parts.cap,control?.cap||'');parts.cap.hidden=!control?.cap;
- setTaskText(parts.verb,task.action.verb);setTaskText(parts.object,DisplayNames.text(innerHeight<=540&&task.action.short||task.action.object||''));
- setTaskText(parts.goal,notice||(done?'Done: '+done:task.goal)); // The marker shows the range too, so a long goal takes the whole line.
- const crowded=forward&&task.goal.length>38&&/ to go$/.test(task.progress||'');
- setTaskText(parts.progress,notice||crowded?'':task.progress||'');
+ fitOrderPlate(plate,{cap:control?.cap||'',verb:task.action.verb,object:DisplayNames.text(task.action.object||''),short:task.action.short&&DisplayNames.text(task.action.short),
+  goal:DisplayNames.text(notice||(done?'Done: '+done:task.goal)),progress:notice?'':DisplayNames.text(task.progress||'')});
  const press=control?.press||'';
  if(parts.button.dataset.action!==press)parts.button.dataset.action=press;
  if(parts.button.disabled!==!press)parts.button.disabled=!press;
@@ -293,6 +339,14 @@ function thinRearProjection(){
  for(const r of ui.rearBoxes||[])g.fillRect(r.left+7,r.top+5,Math.max(0,r.width-14),Math.max(0,r.height-10));
  g.restore();
 }
+// Outside, a marker under the overhead console counts as out of view, and its
+// arrow stays below the metal.
+function outsideViewTop(x,radius=0){
+ if(!ui.orderPlate||flight.view==='cockpit')return 40;
+ // Leave room for the brackets and the name above them.
+ const room=radius?radius+24:26,side=Math.max(24,radius+4);
+ return (ui.rearBoxes||[]).reduce((top,r)=>r.top<innerHeight/3&&x>r.left-side&&x<r.right+side?Math.max(top,r.bottom+room):top,Math.max(40,room));
+}
 function rearCompassTop(){return ui.orderPlate&&ui.orderConsole?Math.max(76,ui.orderConsole+34):76}
 // Follow the painted glareshield, including its bank. The rear views fix the
 // plate to the overhead console in the stylesheet instead.
@@ -303,11 +357,11 @@ function seatOrderPlate(frame,w=0,h=0){
   const [l,r,t,b]=orderPlateSeats[frame.fit.frame],{width,height,left,top,roll}=frame;
   // A landscape phone paints the glareshield about twenty-five pixels high. Keep
   // the lower edge on the metal and let the plate stand up to a readable size.
-  const wide=Math.max(232,(r-l)/700*width),tall=Math.max(44,(b-t)/394*height);
-  const x=left+width*(l+r)/1400,y=top+height*b/394-tall/2;
+  const wide=Math.max(232,(r-l)/700*width),two=ui.dataset.taskLines?9:0,tall=Math.max(44+two,(b-t)/394*height);
+  const x=left+width*(l+r)/1400,y=top+height*b/394-tall/2+two/2;
   const c=Math.cos(roll),s=Math.sin(roll);
   seat='left:'+(w/2+x*c-y*s).toFixed(1)+'px;top:'+(h/2+x*s+y*c).toFixed(1)+'px;width:'+wide.toFixed(1)+'px;height:'+tall.toFixed(1)+
-   'px;transform:translate(-50%,-50%) rotate('+roll.toFixed(4)+'rad);--order-size:'+(tall/60).toFixed(3);
+   'px;transform:translate(-50%,-50%) rotate('+roll.toFixed(4)+'rad);--order-size:'+((tall-two)/60).toFixed(3);
  }
  if(plate.seat!==seat){plate.seat=seat;plate.style.cssText=seat}
 }

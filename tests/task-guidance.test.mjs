@@ -152,3 +152,23 @@ test('a homing missile puts the decoy key on the plate until a decoy draws it of
  run("bolts.at(-1).decoy=null;p.cm=0;refreshHud()");
  assert.notEqual(run('task().action.command'),'decoy');
 });
+
+test('outside, a marker under the overhead console moves below it',()=>{
+ const run=pursuit();
+ run("ui.orderPlate={};flight.view='chase';ui.rearBoxes=[{left:0,right:430,top:0,bottom:48},{left:0,right:430,top:47,bottom:105},{left:0,right:150,top:270,bottom:375}]");
+ assert.ok(run('outsideViewTop(200)>105&&outsideViewTop(200,47)>105+47'),'the brackets and the name clear the metal as well');
+ assert.ok(run('outsideViewTop(100)<270'),'the ship console at the foot is not overhead');
+ assert.equal(run('outsideViewTop(600)'),40);
+ run("flight.view='cockpit'");assert.equal(run('outsideViewTop(200)'),40);
+});
+
+test('the unclear orders have a goal of their own',()=>{
+ const run=pursuit();
+ const goal=text=>run(`missionGoal(${JSON.stringify(text)})`);
+ run("p.mission.expeditionState=null");
+ assert.equal(goal('Take up the customs watch'),'Fly to Ward’s customs post');
+ assert.equal(goal('Hold the inbound heading'),'Fly toward Eisenmark until it calls');
+ assert.equal(goal('Enter the lair and return through the collapsing hole'),'Take the power cell and escape');
+ assert.equal(goal('Fly the unpowered ore lane · ring 3 of 5'),'Reach Bellwether through ore ring 3 of 5');
+ assert.equal(goal('Land at Foundry'),'Land at Foundry');
+});

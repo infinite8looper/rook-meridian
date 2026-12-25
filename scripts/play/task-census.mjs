@@ -32,11 +32,12 @@ function pilot(){
    return follow({id:slot[0]+(chapter+1)+'/'+(step+1),kind:story.steps[step].kind},ticks);
   };
   var follow=(row,ticks)=>{
-   Object.assign(row,{trail:[],problems:[]});
+   Object.assign(row,{trail:[],problems:[],lines:{}});
    const read=()=>{
     if(mode!=='flight')return null;
     refreshHud();if(flightBroadcastName()){row.scene=flightBroadcastName();return null}
     const t=currentTask();
+    if(t)row.lines[JSON.stringify([t.goal,t.state,t.action,t.progress||'']).replace(/[0-9]/g,'8')]=1;
     if(!t)row.problems.push('no task');
     else if(t.unresolved)row.problems.push('no control or contact');
     else if(!t.goal)row.problems.push('no goal');
@@ -56,7 +57,7 @@ function pilot(){
     if(mode==='flight'&&sign(read())===before){row.problems.push('nothing happened: '+said+' · '+notices.join(' / '));break}
    }
    for(let i=0;i<ticks&&mode==='flight'&&!row.problems.length;i++){updateFlight(.1);read()}
-   row.problems=[...new Set(row.problems)];
+   row.problems=[...new Set(row.problems)];row.lines=Object.keys(row.lines);
    return JSON.stringify(row);
   };
   // One posted contract of every kind, launched from the port that posted it.

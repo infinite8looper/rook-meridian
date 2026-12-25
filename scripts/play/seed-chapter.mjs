@@ -76,6 +76,12 @@ export function game({ storage = new Map(), spoken = null, startFree = true } = 
   speak(line,speaker=''){__spoken.push({chapterIndex:__chapter,via:__via?'say':'speak',priority:__via?__via.priority:null,speaker:String(speaker),line:String(line),mode,missionIndex:p?.mission?.index??null,step:p?.mission?.step??null,caption:null})}};
  {const shippedSay=say;say=function(line,speaker,priority=0){const n=__spoken.length;__via={priority};try{return shippedSay.apply(this,arguments)}finally{__via=null;if(__spoken.length>n&&radio)__spoken.at(-1).caption=radio.time}}}
  showHUD=()=>{};updateHUD=()=>{};notify=()=>{};
+ // The control a mission offers, and proof that the order plate carries it. An
+ // attacker, a hazard, a scene or a passage may take its place meanwhile.
+ var offeredOrder=()=>{const c=flight.order?.control;if(c&&mode==='flight'&&!flightBroadcastName()){
+   const t=currentTask(),press=t&&taskControl(t.action,'keyboard')?.press;
+   if(press!==c.action&&!t?.contact&&t?.state!=='danger'&&!transitTask())throw Error('The plate hides '+c.label+' behind '+t?.action.verb+' '+t?.action.object)}
+  return {hidden:!c,textContent:c?c.label:'',dataset:{action:c?c.action:''}}};
  renderer={cam:{eye:[0,5,-15],basis:V.basis(),fov:1.05},lens:[1,.6],canvas:{},project(q){return {x:.5+q[0]/2000,y:.5-q[1]/2000,z:q[2]+15}},cache:new Map(),begin(c){this.cam=c},mesh(){},beam(){},glow(){},card:${cloudCard},finish(){}};
  ${startFree ? "p=newPilot('free');spawnLocal();enterFlight();" : ''}`);
   return { run, storage, context, updateFlightHud };

@@ -10,7 +10,7 @@ p=newPilot('classic');Object.assign(p,{system:'Dublin',port:'Battleship Wager',c
 spawnLocal();stationPage('concourse');doAction('dock:wager');
 const reply=k=>doAction('wager:'+k),cue=()=>wagerLines(wagerRoom())[p.mission.wagerLine||0];
 function reach(key){for(let i=0;i<24&&wagerRoom()&&cue()!==key;i++)reply('next')}
-const resume=()=>{save();startPilot('classic')},brief=()=>p.mission?assignmentText():independentBrief(),helmButton=()=>{refreshOrders();return $('#pump-helm')};
+const resume=()=>{save();startPilot('classic')},brief=()=>p.mission?assignmentText():independentBrief(),helmButton=()=>{refreshOrders();return offeredOrder()};
 const tapHelm=()=>{const b=helmButton();if(!b.hidden)doAction(b.dataset.action)};
 function advanceUntil(done,seconds){for(let i=0;i<seconds*30&&mode==='flight'&&!done();i++)updateFlight(1/30)}
  // Lead a turn near the timing plane, compensating for sideways drift.

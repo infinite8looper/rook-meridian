@@ -15,6 +15,10 @@ const stops={
  docking:[story('classic',0,5,"pilotCommand('dock')"),2500],
  escort:[story('classic',0,2),1500],
  fight:[story('register',1,1),1500],
+ // A real missile from one of the interceptors, waited for in each view.
+ missile:[story('register',1,1),300],
+ // A target whose marker would fall under the overhead console.
+ corner:[story('register',1,1),300],
  scan:[story('register',0,0),1500],
  salvage:[story('classic',1,4),1500],
  lane:[story('classic',4,1),1500],
@@ -36,7 +40,16 @@ export default async function taskTour(play){
   for(const view of ['cockpit','behind','outside']){
    await play.evaluate(`flight.view='${view==='outside'?'chase':'cockpit'}';flight.rearLook=${view==='behind'};flight.cam=null;true`);
    await play.wait(500);
-   play.note(key+' '+view+' '+JSON.stringify(await play.evaluate(`({mode,task:document.querySelector('.order-plate')?.innerText,old:[...document.querySelectorAll('.obj,.deck-threat,#pump-helm')].filter(e=>e.offsetParent&&!e.closest('.deck-stage')).length})`)));
+   if(key==='missile'){
+    await play.evaluate('p.shield=maxShield();p.hull=maxHull();p.cm=6;true');
+    await play.waitFor("homingMissile()&&dist(homingMissile().pos,flight.pos)>150&&ui.orderPlate?.innerText.includes('Drop a decoy')",45000);
+   }
+   if(key==='corner'){
+    await play.evaluate(`(()=>{const e=target()||nearest(world.filter(radioThreat)),c=renderer.cam,z=260,at=(k,n)=>V.mul(c.basis[k],n);
+     focusId=e.id;e.vel=[0,0,0];e.pos=[at(2,z),at(0,(2*.2-1)*renderer.lens[0]*z),at(1,(1-2*.05)*renderer.lens[1]*z)].reduce(V.add,c.eye);return true})()`);
+    await play.wait(60);
+   }
+   play.note(key+' '+view+' '+JSON.stringify(await play.evaluate(`({mode,task:document.querySelector('.order-plate')?.innerText,old:[...document.querySelectorAll('.obj')].filter(e=>e.offsetParent&&!e.closest('.deck-stage')).length})`)));
    await play.shot(key+'-'+view);
   }
   await play.evaluate('flight.rearLook=false;flight.view="cockpit";true');

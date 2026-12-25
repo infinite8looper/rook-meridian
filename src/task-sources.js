@@ -79,9 +79,15 @@ function namedWingmate(text){
  const name=text.match(/\b(?:[Ff]ly|[Ss]tay) with (?!the\b|your\b)([A-Z]\w+)/)?.[1];
  return name&&world.find(e=>!e.dead&&['traffic','escort'].includes(e.kind)&&isFlightVessel(e)&&!isHostile(e)&&contactName(e).includes(name));
 }
+// Say how many are left, and how many of them the order needs.
+function hostileCount(){
+ const all=world.filter(radioThreat),required=priorityFight()?all.filter(c=>c.mission&&c.kind==='enemy').length:0;
+ return all.length<2?'':' · '+(required&&required<all.length?required+' of '+all.length+' required':all.length+' hostiles');
+}
+function priorityFight(){return registerProtectionLeg()||claimsFight(p.mission)||crossingMarkerLeg(p.mission)&&step()?.kind==='kill'}
 // Shared by every fight: target, track, fire.
 function hostileTask(e,nearest=false){
- const name=contactName(e),where=taskBearing(e),say=(state,verb,command,progress=where)=>({state,action:{verb,object:name,command},progress,contact:e.id});
+ const name=contactName(e),where=taskBearing(e)+hostileCount(),say=(state,verb,command,progress=where)=>({state,action:{verb,object:name,command},progress,contact:e.id});
  if(target()!==e)return say('act','Target',nearest||e.id!==objectiveId?'hostile':'select');
  const reach=dist(flight.pos,e.pos)<=gun().range,behind=lookingBack();
  const following=flight.auto===e.id&&(flight.autoMode==='track'||flight.autoMode==='pursuit'||!canTrackContact(e));
@@ -93,7 +99,7 @@ function hostileTask(e,nearest=false){
  if(canTrackContact(e))return say('act','Track','goto');
  return helmOffers('goto',e)?say('act','Close on','goto'):say('wait','Watch for','');
 }
-// The nearest attacker, as the red contact bar used to report. Some steps are
+// The nearest attacker, or the one the order needs first. Some steps are
 // lost by staying to fight, so those keep their own order.
 function attackerTask(st){
  if(st?.escapeFlight||st?.kind==='escape'||st?.kind==='wagerRace'||flight.autoMode==='dock')return null;
@@ -102,7 +108,7 @@ function attackerTask(st){
  const current=foes.includes(target())?target():null,struck=simTime-(flight.lastHit??-Infinity)<12;
  const fighting=current&&(flight.autoMode==='track'||struck||dist(current.pos,flight.pos)<900);
  if(!fighting&&!struck&&!foes.some(e=>dist(e.pos,flight.pos)<900))return null;
- return hostileTask(current||nearest(foes),true);
+ return hostileTask(current||priorityFight()&&nearestCombatTarget(foes)||nearest(foes),true);
 }
 function transitTask(){
  const say=(verb,object,progress='',command='')=>({state:'wait',action:{verb,object,command},progress});
@@ -118,9 +124,20 @@ function transitTask(){
  return null;
 }
 // Join a live order to the reason for it where the Orders text leaves that out.
+// Orders whose own wording leaves out what the pilot is doing.
+const plateGoals=[
+ [/^Take up the customs watch$/,'Fly to Ward’s customs post'],
+ [/^Hold at the customs post$/,'Wait at the customs post for Ward'],
+ [/^Hold the inbound heading$/,'Fly toward Eisenmark until it calls'],
+ [/^Enter the lair and return through the collapsing hole$/,'Take the power cell and escape'],
+ [/^Fly the unpowered ore lane · ring (\d) of 5$/,'Reach Bellwether through ore ring $1 of 5']
+];
 function missionGoal(text){
  const s=p.mission.expeditionState,hunt=p.mission.hunt?.phase;
  if(hunt==='signal'||hunt==='trail')return 'Follow the tagged cargo ship. Do not fire on it';
+ if(step()?.expedition==='kesselCapital'&&text==='Dock with the marked trade lane')return 'Take the marked lane to Eisenmark';
+ const said=plateGoals.find(([order])=>order.test(text));
+ if(said)return text.replace(...said);
  if(step()?.sphere&&s?.phase==='feeds')
   return (s.innerFlight?'Activate the hypergate: ':'Open the sphere: ')+text[0].toLowerCase()+text.slice(1);
  return text;
@@ -149,7 +166,7 @@ function flightOrderTask(task,e,st,order){
  if(wingmate&&flight.auto!==wingmate.id&&target()!==wingmate)
   return {...task,state:'act',action:{verb:'Join formation',object:'with '+contactName(wingmate),command:'order',press:'taskwing:'+wingmate.id},progress:taskRange(wingmate)};
  if(wingmate)return {...task,...contactTask(wingmate,'F4')};
- if(order.control&&!engaged)return {...task,state:'act',action:offeredAction(order.control),progress:e?taskRange(e):''};
+ if(order.control)return {...task,state:'act',action:offeredAction(order.control),progress:e?taskRange(e):''};
  // A plotted route flies itself. Naming the far contact here would cancel it.
  if(flight.localCourse&&flight.auto!=null&&getE(flight.auto)&&flight.auto!==e?.id)
   return {...task,state:'wait',action:{verb:'Hold course',object:'along the plotted route',command:''},progress:taskArrival(getE(flight.auto))};
@@ -185,7 +202,7 @@ function freeFlightTask(){
 taskSources.push(missionFlightTask,freeFlightTask);
 // The plate marks a contact by name, so a pilot need not cycle through the rest.
 function markTaskContact(id,wing){
- const e=getE(id);if(mode!=='flight'||!e)return;
+ const e=getE(id);if(mode!=='flight'||!e||e.dead||!sensorVisible(e))return;
  focusId=e.id;
  if(wing&&helmOffers('wing',e))pilotCommand('wing');else notify(contactName(e));
 }

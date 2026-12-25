@@ -33,6 +33,7 @@
 .order-goal{display:flex;justify-content:space-between;gap:1em;min-width:0;padding:0 .8em .2em 1.35em;white-space:nowrap;
  font:max(10px,calc(12.5px*var(--order-size,1)))/1.25 var(--sans);color:#b9c8c6}
 .order-goal>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#ui[data-task-lines] .order-goal>span{white-space:normal;line-height:1.1}
 .order-goal>small{flex:none;font-size:1em;color:#e4ddcc}
 .order-plate[data-note=done] .order-goal>span{color:#8be6bd}
 .order-plate[data-note=notice] .order-goal>span{color:#ffd9a0}
@@ -53,11 +54,6 @@
 #ui.flight[data-task][data-task-mode=wing] .maneuvers button[data-mode=wing]{
  color:#ffe2ac;opacity:1;border-radius:4px;background:radial-gradient(ellipse at 50% 35%,#ffb85099,#7a4a1755 70%);box-shadow:0 0 14px #ffb2489c,inset 0 0 0 1px #ffcb7c}
 
-/* The plate carries the hostile count, bearing and target order. */
-#ui.flight[data-task] .deck-center .deck-threat{display:none}
-/* The radio takes back the strip the hidden contact bar would have used. */
-#ui.flight[data-task] .deck-center .deck-threat+.deck-radio{top:0!important;left:0!important;margin-top:0!important}
-#ui.flight[data-task] #pump-helm{display:none!important}
 
 /* ---- rear views: one overhead console and two corner screens ---- */
 #ui.flight[data-rear-deck]>.obj{display:none}
@@ -114,10 +110,10 @@ button[data-key]:not(:disabled)::after{content:attr(data-key);display:inline-blo
 .primary[data-key]::after{color:#ffe2ac;background:#33240f;box-shadow:inset 0 0 0 1px #0004}
 .viewhead>.port-order{flex:0 1 460px;min-width:0;margin-left:auto;box-sizing:border-box;display:grid;gap:3px;padding:7px 12px 8px;color:#f2ebdc;border:9px solid #20282b;
  border-image:url("../assets/art/task-bezel-fighter.webp") 26 28/9px stretch;background:linear-gradient(172deg,#17262a,#081214 45%) padding-box;box-shadow:0 3px 9px #0008}
-.port-order>span{font:12.5px/1.25 var(--sans);color:#b9c8c6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.port-order>button{justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/1.3 var(--sans);color:#ffcb7c;text-align:left;background:none;border:0;padding:0;cursor:pointer}
+.port-order>span{font:12.5px/1.25 var(--sans);color:#b9c8c6}
+.port-order>button{justify-self:start;max-width:100%;font:600 15px/1.3 var(--sans);color:#ffcb7c;text-align:left;background:none;border:0;padding:0;cursor:pointer}
 .port-order[data-quiet=true]>button{color:#cdd6cf}
 .port-order>button:disabled{color:#cdd6cf;cursor:default}
 .port-order>button:focus-visible{outline:2px solid #ffcb7c;outline-offset:3px}
-@media(max-width:900px),(max-height:540px){.viewhead>.port-order{flex-basis:300px;padding:2px 8px;border-width:5px;border-image-width:5px}.port-order>span{font-size:11px}.port-order>button{font-size:13px}}
+@media(max-width:900px),(max-height:540px){.viewhead>.port-order{flex-basis:300px;padding:2px 8px;border-width:5px;border-image-width:5px}.port-order>span{font-size:11px;line-height:1.15}.port-order>button{font-size:13px;line-height:1.15}}
 @media(max-width:560px){.viewhead:has(>.port-order){flex-wrap:wrap}.viewhead>.port-order{order:3;flex:1 0 100%}}

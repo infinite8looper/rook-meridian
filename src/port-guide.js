@@ -6,15 +6,27 @@
 function portStep(){
  return [...ui.querySelectorAll('button.primary:not(:disabled)')].find(b=>b.offsetParent!==null&&!b.closest('.port-order'))||null;
 }
+// The story step that is ready to be taken up. The free slot has none.
+function nextStoryStep(){
+ if(p.slot==='free'||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda())return null;
+ return allStory()[p.chapter]?.steps[0]||null;
+}
+// “Continue” names nothing by itself. Use its card's heading, or say that a
+// conversation is under way.
+function portStepName(button){
+ const label=button.textContent.trim();
+ if(!/^(Continue|Next|Open|Proceed)$/.test(label))return label;
+ return button.closest?.('article,section:not(.panel)')?.querySelector('h2')?.textContent.trim()||'Hear the rest';
+}
 // Returns {goal, verb, action, press}. `press` is absent when the page's own
 // button already carries the keycap.
 function portTask(next=portStep()){
  if(mode!=='station'||!p)return null;
  const st=p.mission&&step(),here=st&&p.system===p.mission.system&&(st.targetName===p.port||st.arrestReceipt);
- const goal=st?taskGoalText(st.text):'No current mission';
+ const offer=st?null:nextStoryStep(),goal=st||offer?taskGoalText((st||offer).text):'No current mission';
  // A counter's own button buys or fits something. It is not the task.
  const counterTab=['market','ships','outfit','news'].includes(lastPortTab)&&!expeditionRoom();
- if(next&&!counterTab)return {goal,label:next.textContent.trim(),press:next.dataset.action,marked:true};
+ if(next&&!counterTab)return {goal,label:portStepName(next),press:next.dataset.action,marked:true};
  if(here&&lastPortTab!=='concourse')return {goal,label:'Return to the concourse',press:'dock:concourse'};
  if(p.mission)return {goal,label:'Launch',press:'launch'};
  if(lastPortTab==='dispatch')return {goal,label:'Choose an assignment',press:null};

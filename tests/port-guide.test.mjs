@@ -18,6 +18,28 @@ test('a port names the current mission and the way to carry on with it',()=>{
  assert.equal(order('news')[2],'dock:concourse');
 });
 
+test('Lonner, the bartender and Kade are named the same way on the step, the card and the header',()=>{
+ const {run}=game({startFree:false});
+ run("p=newPilot('classic');Object.assign(p,{chapter:2,system:'New York',port:'Manhattan',mission:{source:'story',index:2,step:0,n:0,system:'New York'}});mode='station';lastPortTab='concourse'");
+ const all=()=>JSON.parse(run("JSON.stringify([step().text,portTask(null).goal,warningInvitation('concourse')])"));
+ let [text,goal,card]=all();
+ assert.equal(goal,'Speak to Lonner on the apron');assert.equal(text,goal+'.');
+ assert.ok(card.includes('<h2>'+goal+'</h2>')&&card.includes('>Speak to Lonner<')&&!card.includes('Continue'));
+ run("p.mission.warningRoom='bar'");[text,goal,card]=all();
+ assert.equal(goal,'Ask the bartender about Kade');assert.equal(text,goal+'.');assert.ok(card.includes(goal));
+ // In flight the step is still the landing.
+ run('p.port=null');assert.match(run('step().text'),/^Return to the Hearth arrivals bar/);
+});
+
+test('a story that is ready is the goal, and a bare Continue borrows its heading',()=>{
+ const {run}=game({startFree:false});
+ run("p=newPilot('classic');p.chapter=1;p.port='Manhattan';mode='station';lastPortTab='concourse'");
+ assert.equal(run('portTask(null).goal'),'Meet Kade and Ward at the Hearth arrivals bar');
+ const named=heading=>run(`portStepName({textContent:'Continue',closest:()=>({querySelector:()=>${heading?`({textContent:'${heading}'})`:'null'}})})`);
+ assert.equal(named('Flight plan'),'Flight plan');
+ assert.equal(named(''),'Hear the rest');
+});
+
 test('the page button carries the order, but a shop counter never does',()=>{
  const {run}=game({startFree:false});
  run("p=newPilot('free');p.port='Manhattan';mode='station';const next={textContent:'Accept assignment',dataset:{action:'accept:0'}}");
