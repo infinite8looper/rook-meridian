@@ -403,6 +403,12 @@ const READS = Object.freeze({
      if(dig?.innerFlight)o.p.city={phase:dig.phase,heard:dig.innerFlight.heard,bearing:!!dig.innerFlight.bearing,
        near:dig.innerFlight.near!=null,split:!!dig.innerFlight.split,opened:dig.innerFlight.opened!=null,
        supplies:dig.lost.filter(key=>/^crystal[0-4]$/.test(key)).length,age:dig.age};
+     if(ui.orderPlate?.isConnected){
+       const {cap,verb,object,goal,progress}=ui.orderPlate.parts,text=node=>node.textContent.trim();
+       o.plate={cap:text(cap),verb:text(verb),object:text(object),goal:text(goal),progress:text(progress),note:ui.orderPlate.dataset.note||'',
+         shown:ui.orderPlate.getBoundingClientRect().width>0&&getComputedStyle(ui.orderPlate).visibility!=='hidden'};
+     }
+     o.broadcast=mode==='flight'?flightBroadcastName()||null:null;
      if(p.port==='Manhattan'&&p.system==='New York'&&p.chapter>=12)o.p.reunion={
        line:evacuationRoom()==='home'?evacuationLine('home'):null,choice:p.orderContact,pardoned:!!p.pardonGranted,star:!!p.solitaryStar,roll:!!p.wardRollRead};
      if(dig?.gateSortie){
@@ -1315,6 +1321,7 @@ async function main() {
   const progress = { at: Date.now(), signature: '', bestDistance: Infinity, hostileHealth: Infinity, seenCaptions: new Set() };
   let stopping = false, reloaded = null;
   const heard = new Set();
+  let plateSeen='',plateGone=null;
   process.on('SIGINT', () => { stopping = true; stopReason = 'SIGINT'; });
   process.on('SIGTERM', () => { stopping = true; stopReason = 'SIGTERM'; });
 
@@ -2841,6 +2848,17 @@ async function main() {
       lastStatus = tickStart;
       say('status', 'ch' + chapter, 'mode', s.mode + (s.page ? '/' + s.page : ''), 'step', stepKey, s.m ? s.m.kind : '', '· fps', s.fps ? s.fps.toFixed(0) : '?', 'sim/wall', s.simRate ? s.simRate.toFixed(2) : '?',
         s.p ? '· hull ' + Math.round(s.p.hull) + ' shield ' + Math.round(s.p.shield) + ' cr ' + s.p.credits : '', s.f ? '· ' + s.f.maneuver + (s.f.cruise ? '+cruise' : '') + ' v' + Math.round(s.f.speed) : '', objective ? '· obj ' + objective.name + ' ' + Math.round(objective.d) + 'm' : '', s.hostiles ? '· hostiles ' + s.hostiles : '');
+    }
+
+    // Keep the order plate beside the story step. A missing plate, or one that
+    // never changes through a step, is worth reading.
+    if(s.mode==='flight'&&!s.page&&s.p&&!s.broadcast){
+      const {cap,verb,object,goal,progress,note}=s.plate?.shown?s.plate:{},text=s.plate?.shown?[cap&&'['+cap+']',verb,object,'|',goal,progress&&'('+progress+')'].filter(Boolean).join(' '):'';
+      const same=text.replace(/[0-9][0-9,.]*/g,'#');
+      if(text&&!note&&same!==plateSeen){plateSeen=same;say('PLATE',stepKey,text)}
+      if(text||s.f?.transit)plateGone=null;
+      else if(plateGone===null)plateGone=Date.now();
+      else if(plateGone&&Date.now()-plateGone>4000){plateGone=0;await shot('plate-blank',s);ledger.anomaly(s,'plate-blank','step '+stepKey+' · '+(s.m?.text||'free flight'))}
     }
 
     // Interrupt a line part way through, then see where Continue resumes.
