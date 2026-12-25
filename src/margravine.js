@@ -4,8 +4,9 @@ const margravineFix=[58535,0,-59781],margravineScreen=[59001,-28,-59087];
 const margravineEscortSlots=[[0,0,0],[-45,0,14],[45,0,14],[-90,0,26],[90,0,26]];
 function buildMargravineScreen(){
  const flag=surveyFormation(margravineFix,[.454300,-.005100,.890800,-.005600],(x,y,z)=>[x,y,z]);
- expeditionActor('flag','IDS Margravine',36,margravineFix.slice(),1050,true,{capital:true,escapeBattery:true,blockadeFoe:true,scale:25,r:60,gunIndex:reliefGunIndex(),yaw:flag.yaw,pitch:flag.pitch});
- const arrival=expeditionState().margravineRun?.secondWing;
+ const state=expeditionState(),saved=state.ships.flag,run=state.margravineRun;
+ fitGunDeck(expeditionActor('flag','IDS Margravine',36,margravineFix.slice(),1050,true,{capital:true,escapeBattery:true,blockadeFoe:true,scale:25,r:60,gunIndex:reliefGunIndex(),yaw:flag.yaw,pitch:flag.pitch}),saved,run?.breachedAt==null);
+ const arrival=run?.secondWing;
  const wing=surveyFormation(arrival||margravineScreen,arrival?[.998859,.046037,.003736,-.012130]:[-.248600,.016100,.965900,.070800],(x,y,z)=>[x,y,z]);
  for(const [i,slot] of margravineEscortSlots.entries()){
   expeditionActor((arrival?'relief':'fighter')+i,(arrival?'Directorate relief wing ':'Directorate battleship escort ')+(i+1),15,wing.position(slot),145,true,{margravineGuard:true,margravineRelief:!!arrival,yaw:wing.yaw,pitch:wing.pitch});
@@ -171,7 +172,21 @@ function updateMargravineAttack(s,dt){
  if(!flag){releaseMargravineWing(s);return}
  if(s.age>4)expeditionSalvo(s);
  advanceExpeditionSalvo(s,dt);
- if(Object.values(s.salvo||{}).some(shot=>shot.hit))queueFlightOrders(run,'margravineMayday');
+ const rounds=Object.values(s.salvo||{});
+ if(run.breachedAt==null&&rounds.some(shot=>shot.hit)){run.breachedAt=s.age;flag.shield=0;queueFlightOrders(run,'margravineBreach');save()}
+ // The last round is home. Give Rook the helm for the batteries.
+ if(run.breachedAt!=null&&s.pass&&s.age-s.pass.start>6&&rounds.every(shot=>shot.hit)&&run.fuseAt==null&&vollCameraActive()){
+  s.pass.manual=true;flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};selectExpedition();save();
+ }
+ // Her crew stays while a gun still fires. Fires that have eaten through the
+ // hull reach the last magazines one after another.
+ const guns=deckGunMounts(flag);
+ if(guns.length&&flag.health<=flag.maxHealth*.1&&s.age>=(run.nextGunAt??0)){
+  const gun=guns[0],pos=npcMountPose(flag,gun).targetPoint;
+  (flag.fittingHealth??={})[gun.key]=0;run.nextGunAt=s.age+1.5;
+  effect3D('detonation',pos,24);soundAt('explosion',pos,{size:24});save();
+ }
+ if(run.breachedAt!=null&&!deckGunMounts(flag).length)queueFlightOrders(run,'margravineMayday');
  if(run.heard.includes('margravineMayday')&&run.fuseAt==null){
   run.fuseAt=s.age;run.cue=0;retireMargravinePatrol(s);queueFlightOrders(run,'margravineAbandon');save();
  }

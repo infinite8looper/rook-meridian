@@ -156,6 +156,7 @@ const quillTalk={
  margravineDemand:['Directorate examiner','Survey freighter, this is the examiner aboard the Margravine. Cut your drive and put Doctor Senet on the circuit. Surrender the panels and your crew may leave.'],
  margravineEngage:['Directorate examiner','Very well. Escort leader, take the freighter’s engines. Keep your fire off the cargo compartment. I want those panels intact.'],
  margravineAlarm:['Directorate examiner','Those are our own ships! Helm, hard over. Two launches off the port bow!'],
+ margravineBreach:['Hanne Voll','We’ve holed her below the bridge and her shield is down. Those deck guns still have power. Elias, take them off her.'],
  margravineMayday:['Directorate examiner','Margravine to escort. We have a breach below the bridge. The forward batteries are gone. Can anybody hear me?'],
  margravineAbandon:['Directorate examiner','All hands clear the tower. Get to the boats while the lifts still have power.'],
  margravineRange:['Kade','Elias, I have three kilometres between us. Turn back toward the freighter. Voll can take the ships that break away.'],
@@ -1280,7 +1281,10 @@ function moveExpedition(e,dt){
   const flag=expeditionShip('flag');
   if(flag&&e===flag){
    const pilot=expeditionShip('defector0');
-   if(s.margravineRun?.fuseAt==null&&s.pass&&pilot&&pilot.cloak<.7)updateDefenseBattery(e,pilot,dt);
+   if(e.gunDeck){
+    // She fires on Voll's pass, then saves her guns for Rook.
+    if(s.margravineRun?.fuseAt==null)updateGunDeck(e,s,dt,s.margravineRun.breachedAt==null&&s.pass&&pilot?.cloak<.7?pilot:null);
+   }else if(s.margravineRun?.fuseAt==null&&s.pass&&pilot&&pilot.cloak<.7)updateDefenseBattery(e,pilot,dt);
    return true;
   }
   if(flag){
@@ -1667,6 +1671,8 @@ function expeditionOrders(){
   const guide=quillRouteGuide(s,e);return [guide.title,guide.hint];
  }
  if(s.leg==='breakout')return [s.phase==='hole'?'Take the survey hole back to Scholar’s Reach.':'Protect Senet and clear the station attack.',s.phase==='hole'?'Couple to the marked jump hole.':expeditionHostiles().length+' hostile contacts'];
+ const deck=s.leg==='defectors'&&gunDeckStage(expeditionShip('flag'));if(deck)return [deck.order,deck.detail];
+ if(s.leg==='defectors'&&s.phase==='attack'&&s.margravineRun?.fuseAt!=null)return ['Get clear of the Margravine.','Her crew is abandoning ship.'];
  if(s.leg==='defectors')return [({start:'Head for the Amber Crossing lane.',hail:'Listen to the two Directorate pilots.',guide:'Follow Voll to the Greyhaven hole.',intercept:'Hold with Senet while Voll approaches the Margravine.',attack:'Cover the cloaked torpedo run.',battle:'Eliminate the battleship’s escorts.',hole:'Jump to Greyhaven with Senet.'})[s.phase],e?.name||'Stay with the freighter.'];
  if(s.homeFlight){
   if(s.phase==='orbit')return ['Hold for clearance.','Wait for Senet and Kade.'];

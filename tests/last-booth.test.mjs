@@ -33,7 +33,7 @@ test('Orrel and Rook keep fixed bones and planted feet through both answers, and
  for(const keys of [['coat','recovery','terms','keep','replyKeep'],['terms','later','replyLater']]){
   const run=table(),cast=run('motorCast'),V=run('V'),traces=new Map(),device={castRig:true,mesh(){}};
   let n=0;
-  play(run,keys,key=>key==='terms'||key==='keep'?11:6,({cast:people},view,key)=>{
+  play(run,keys,key=>key==='terms'||key==='keep'?13:6,({cast:people},view,key)=>{
    assert.deepEqual(Array.from(people,a=>a.role),['rook','orrel']);
    for(const a of people){
     a.eye=[-16.3,1.2,20.2];cast.draw(a,view.clock,device);
@@ -97,6 +97,33 @@ test('the card is laid down once, stays put, and matches the answer',()=>{
   assert.equal(follow([key],()=>0)[0][0],state,'restored '+key);
 });
 
+test('two closer shots show the smile arrive and the card under his hand, above the caption',()=>{
+ const run=table(),V=run('V');
+ // The caption starts at 70% of the height on a phone and lower on a desktop.
+ for(const [w,h] of [[1440,900],[667,375]]){
+  run(`renderer.canvas={clientWidth:${w},clientHeight:${h}}`);
+  const cuts=[];
+  play(run,['coat','recovery','terms','keep','replyKeep'],key=>key==='terms'?10.5:6,({shot,camera,card,cast:[,orrel]},view,key)=>{
+   const place=p=>{const d=V.sub(p,camera.eye),z=V.dot(d,camera.basis[2])*Math.tan(camera.fov/2);return [V.dot(d,camera.basis[0])/z*h/w,V.dot(d,camera.basis[1])/z]};
+   const inside=(p,what)=>{const [a,b]=place(p);assert.ok(Math.abs(a)<.75&&b<.8&&b>-.3,`${what} at ${view.lineAge.toFixed(2)} of ${key}: ${a.toFixed(2)}, ${b.toFixed(2)}`)};
+   if(cuts.at(-1)?.[0]!==shot)cuts.push([shot,key,view.lineAge]);
+   if(shot==='face'){
+    orrel.eye=camera.eye;run('motorCast').draw(orrel,view.clock,{castRig:true,mesh(){}});
+    const mouth=at(orrel.fitted.frames[1],orrel.fitted.meta.joints['face-13']);
+    inside(V.basis(orrel.yaw).reduce((sum,axis,k)=>V.add(sum,V.mul(axis,mouth[k])),orrel.pos),'his mouth');
+   }
+   if(shot==='card'){
+    inside(card.pos,'the card');
+    // "Would you mind" to "number" runs from 8.25 to 9.91 seconds.
+    if(view.lineAge>8.2&&view.lineAge<9.9)assert.ok(span(orrel.marks.arms[1].wrist,card.pos)<.2,'his hand left the card at '+view.lineAge.toFixed(2));
+   }
+  });
+  assert.deepEqual(cuts.map(([shot,key])=>shot+' '+key),['wide coat','face coat','wide recovery','card terms','wide keep']);
+  // Each cut comes just before its words: "nothing" at 3.83 and "would" at 8.25.
+  assert.ok(cuts[1][2]>3.2&&cuts[1][2]<3.83);assert.ok(cuts[3][2]>7.7&&cuts[3][2]<8.25);
+ }
+});
+
 test('Orrel keeps still while Rook cannot',()=>{
  const run=table(),turn={rook:0,orrel:0},before={};
  play(run,talk.slice(0,2),()=>7,({cast:people})=>{
@@ -121,7 +148,9 @@ test('the lamp is the key light and the camera stays inside the painting at ever
  const run=table(),V=run('V'),[speaker,line]=run('sphereTalk.coat'),[x,y,z]=run('lastBooth.lampAt');
  for(const [w,h] of [[1440,900],[1920,1080],[667,375],[844,390],[1024,768]]){
   run(`renderer.canvas={clientWidth:${w},clientHeight:${h}}`);
-  const {camera}=run('lastBooth').party(run('lastBooth').open(speaker,line),true),[wall,,lamp]=camera.workLamps,k=Math.tan(camera.fov/2);
+  for(const age of [0,5.9]){
+   const view=run('lastBooth').open(speaker,line);view.lineAge=age;
+   const {camera}=run('lastBooth').party(view,!age),[wall,,lamp]=camera.workLamps,k=Math.tan(camera.fov/2);
   assert.equal(camera.lateLamp,1);
   assert.ok(Math.hypot(lamp[0]-x,lamp[2]-z)<.15&&lamp[1]>y);
   assert.ok(lamp[3]<=1&&wall[3]<=1);
@@ -132,13 +161,14 @@ test('the lamp is the key light and the camera stays inside the painting at ever
    assert.ok(Math.abs(a/c)<=full*1672/941*1.035,w+' wide leaves the painting');
    assert.ok(Math.abs(b/c)<=full*1.035,h+' high leaves the painting');
   }
+  }
  }
 });
 
 test('his reference sheets keep their recorded sources',()=>{
  const root=new URL('../',import.meta.url),dir=new URL('docs/reference/hearth-orrel/',root),guide=JSON.parse(readFileSync(new URL('guide.json',dir)));
  const hash=url=>createHash('sha256').update(readFileSync(url)).digest('hex');
- for(const made of [guide.plate,guide.card]){
+ for(const made of [guide.plate,guide.card,guide.closeCard]){
   assert.equal(hash(new URL(made.file,root)),made.sha256);
   assert.equal(hash(new URL(made.references[0].file,root)),made.references[0].sha256);
  }

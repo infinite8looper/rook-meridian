@@ -46,7 +46,17 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 **Capital ship fights, measured in simulation, 1-2 runs each** A big ship dies in 4-16 seconds of fire, loses no turrets and mostly never shoots at Rook. Damage does not show on the hulls compared, except Choir ships and prototypes. The weakest are the Sundial fleet (7.6), the Margravine (5.8, where Rook's hits do no damage) and the Veil line (10.3). The Sundial flagship is being rebuilt first as the pattern: guns that fire at Rook and shoot off, then shield, then hull, in about 60 seconds.
 
-**Sundial flagship fight** (dc494f63, expansion) Six guns, then the shield, then the hull, with fires at 60% and 30%. Both pilots won all 8 simulated flights in 52 to 73 seconds. Rook is barely hurt, so her fire is being raised a little. company-platforms and lens-rock-lookouts each have one failing test on expansion and pass on main. The Margravine is next.
+**Sundial flagship fight** (dc494f63, expansion) Six guns, then the shield, then the hull, with fires at 60% and 30%. Both pilots won all 8 simulated flights in 52 to 73 seconds. Rook is barely hurt, so her fire is being raised a little. The Margravine (0ccb770e, expansion) works the same way: torpedoes open her, Rook breaks her guns, and her crew leaves after the last one. Both pilots won all 6 simulated flights in 45 to 53 seconds. The shared code is now src/gun-deck.js, which replaces src/sundial-flagship.js. An old save with her Mayday already queued skips the guns. The Veil line's look is approved (227f8ec7, not merged) and its fight is being tuned.
+
+**Placed ships stay put after a clear start** (e6773538, expansion) The clear flight start had moved ships that already had a set place, which broke one test each in company-platforms and lens-rock-lookouts. Both pass again. scripts/browser-smoke.mjs now runs to its end with and without `--no-planet-gradients`. No release step runs it yet.
+
+**Chapters 1 and 2, clarity fixes, and chapter 9 radio** (8e6bd64a, expansion) A fresh play-through found the wrong task between chapters, a refused Launch at the Foundry pad, and Do not fire shown during the Verdant Reach raid. Those are fixed, and ten chapter 9 radio calls are added. Still being checked: a passing hostile at Silver Spire that fired after 40 seconds, not 60, and the paid work between chapters 1 and 2.
+
+**Orrel's last booth, live** (b3179d7d and 481439ec, expansion) All seven lines play in 3D, with one close shot on his face and one on the card. Nobody has listened to the film. The commendation is only a still so far (30c886e7, not merged), and the game keeps its painting.
+
+**One Hearth bar** (afe3d91e, not merged) Every Hearth bar view is being moved to the same room, with rain only on the first evening. Petra's scene is being built live.
+
+**Tilt question** (5dc869a9, expansion) It hides while the flight console is open.
 
 **Arrivals bar, live** (01896a94) The entrance, counter, aisle, badge and booth are one acted scene, with rain from the landing to the launch that evening. The 46-second film was recorded in Canvas and its frames were viewed; nobody has listened to it. Two dock workers in the aisle are painted. The README link plays the old 38-second film until the previews publish.
 

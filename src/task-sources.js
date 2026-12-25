@@ -91,7 +91,7 @@ function hostileCount(){
 function priorityFight(){return registerProtectionLeg()||claimsFight(p.mission)||crossingMarkerLeg(p.mission)&&step()?.kind==='kill'}
 // Shared by every fight: target, track, fire.
 function hostileTask(e,nearest=false){
- const stage=sundialStage(e),name=stage?.name||contactName(e),where=taskBearing(e)+(stage?' · '+stage.left:hostileCount()),say=(state,verb,command,progress=where)=>({state,action:{verb,object:name,command},progress,contact:e.id});
+ const stage=gunDeckStage(e),name=stage?.name||contactName(e),where=taskBearing(e)+(stage?' · '+stage.left:hostileCount()),say=(state,verb,command,progress=where)=>({state,action:{verb,object:name,command},progress,contact:e.id});
  if(target()!==e)return say('act','Target',nearest||e.id!==objectiveId?'hostile':'select');
  const reach=dist(flight.pos,e.pos)<=gun().range,behind=lookingBack();
  const following=flight.auto===e.id&&(flight.autoMode==='track'||flight.autoMode==='pursuit'||!canTrackContact(e));

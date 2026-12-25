@@ -16,7 +16,7 @@ function buildSundialScreen(s){
    :krellHeavy(role,name,at,kind);
   if(!e)return;
   e.sundialScreen=true;e.revealDelay=delay;
-  if(role==='sundial')fitSundial(e,saved);
+  if(role==='sundial')fitGunDeck(e,saved,!!s.fieldDeparture.flagField);
   if(!saved)Object.assign(e,{yaw:formation.yaw,pitch:formation.pitch,cloak:1});
  };
  const formation=at=>surveyFormation(at,sundialHeading,(x,y,z)=>[x,y,z]);
@@ -184,7 +184,7 @@ function sundialRuptures(s){
 function drawSundialHull(s,flag,r,b){
  const cuts=sundialRuptures(s),bare=!!flag.gunDeck;
  // A third of her windows go dark with the second set of fires.
- const dark=bare&&flag.health/flag.maxHealth<=sundialFireLines[1],soot=bare?sundialSoot(flag):[];
+ const dark=bare&&flag.health/flag.maxHealth<=deckFireLines[1],soot=bare?deckSoot(flag):[];
  if(!cuts.length&&!dark&&!soot.length){
   r.mesh(bare?'sundial-deck':'sundial-battleship',()=>Landmarks.sundial(bare),flag.pos,flag.scale,b);
   return;
@@ -219,7 +219,7 @@ function drawSundialHull(s,flag,r,b){
 function drawSundialLights(s,flag,r,b,range){
  if(range>2300)return;
  const local=point=>mountToWorld(point,flag.pos,b,flag.scale);
- const failing=flag.gunDeck&&flag.health/flag.maxHealth<=sundialFireLines[1];
+ const failing=flag.gunDeck&&flag.health/flag.maxHealth<=deckFireLines[1];
  for(const x of [-.69,.69]){
   // The starboard engine is out and coughing by then.
   const heat=failing&&x>0?.16*Math.max(0,Math.sin(worldClock*9)*Math.sin(worldClock*3.7)):.42;
@@ -280,7 +280,7 @@ function fieldOrders(s,e,auto,order){
    if(r.heard.includes('fleetBoard'))return order('Hold fire.','The Sundial wants to board Quill’s ship. Wait for Kade.');
    return order('Hold with Kade.','Watch the outline ahead. Let the other ship speak first.');
   }
-  const count=expeditionHostiles().length,flag=sundialStage(e);
+  const count=expeditionHostiles().length,flag=gunDeckStage(e);
   if(flag&&target()===e)return order(flag.order,flag.detail);
   if(!count)return order('Stay with Shear.','Wait for the all clear and a fix on the scientists.');
   return order('Cover the scientists’ escape with Shear.',count+' hostile contact'+(count===1?'':'s')+' left · Objective (N) selects '+(e?DisplayNames.text(e.name):'a contact')+'.');
