@@ -418,7 +418,7 @@ const motorCast=(()=>{
    const job=fetch(path(role),{cache:'no-cache'}).then(response=>{
     if(!response.ok)throw Error('HTTP '+response.status);
     return response.arrayBuffer();
-   }).then(async buffer=>{const list=await light;castLight.attach(install(role,new Uint8Array(buffer)),list)}).catch(e=>console.warn('Could not load '+role,e)).finally(()=>pending.delete(role));
+   }).then(async buffer=>{const list=await light,data=install(role,new Uint8Array(buffer));castLight.attach(data,list);return data}).catch(e=>console.warn('Could not load '+role,e)).finally(()=>pending.delete(role));
    pending.set(role,job);
   }
   return Promise.all(pending.values());
