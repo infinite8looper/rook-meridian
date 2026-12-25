@@ -101,6 +101,32 @@ test('the afterglow follows the gun while the original beam and collision endpoi
  assert.ok(result[7]>0&&result[7]<result[8]);
 });
 
+test('all five raised Goshawk guns converge on the aim point at short and long range',()=>{
+ const {run}=game();
+ const shots=run(`(()=>{
+  const out=[],keep=aimAt;flight.view='chase';
+  p.ship=U.ships.findIndex(h=>h.name==='Goshawk');
+  const id=U.guns.findIndex(g=>g.name==='Violet Lance VII'),mesh=shipMesh(ship().model);
+  p.gun=id;p.mounts=Array(ship().mounts).fill(id);p.turretMounts=[];
+  try{for(const range of [25,60,600,1500])for(const [x,y] of [[0,0],[.2,.1],[-.2,-.1]]){
+   Object.assign(flight,{pos:[0,0,0],direction:V.basis(.3,.2,.6),energy:1e4,mountAim:{},mountShots:{},mountFired:{}});
+   world=[];focusId=null;bolts=[];beamShots=[];simTime+=10;
+   const hit=V.mul(worldWeaponAxis(V.unit([x,y,1]),flight.direction),range);
+   aimAt=()=>({hit,x:.5,y:.5,assist:false});
+   for(let i=0;i<200;i++)updatePlayerEquipment(.05);
+   firePrimary();
+   for(const b of beamShots){
+    const d=V.unit(V.sub(b.to,b.from)),q=V.sub(hit,b.from),local=v=>localWeaponAxis(v,flight.direction);
+    out.push({range,x,y,miss:V.len(V.sub(q,V.mul(d,V.dot(q,d)))),
+     blocked:!!meshContact(mesh,V.mul(local(b.from),1/pilotHullScale),local(d))});
+   }
+  }}finally{aimAt=keep}
+  return out;
+ })()`);
+ assert.equal(shots.length,60);
+ for(const shot of shots)assert.ok(shot.miss<.01&&!shot.blocked,JSON.stringify(shot));
+});
+
 test('the lifting mast stays joined and the breech drops behind it through the full pitch arc',()=>{
  const {run}=game();
  const poses=run(`(()=>{
@@ -115,7 +141,7 @@ test('the lifting mast stays joined and the breech drops behind it through the f
    flight.mountShots=fired?{0:[simTime-.125]}:{};
    const parts={},pose=playerMountPose(0,false,U.guns[id]),up=pose.socketBasis[1];
    visitPlayerEquipment(flight,{mesh(key,make,pos,scale,basis){
-    const name=/^equipment-(sleeve|ram|yoke)|^mounted-gun/.exec(key)?.[0];
+    const name=/^equipment-(sleeve|ram|lug|yoke)|^mounted-gun/.exec(key)?.[0];
     if(name&&!parts[name])parts[name]={mesh:make(),pos,scale,basis};
    }});
    const span=part=>{const y=[],r=[];
@@ -126,19 +152,43 @@ test('the lifting mast stays joined and the breech drops behind it through the f
     return {low:Math.min(...y),high:Math.max(...y),radius:Math.max(...r)};
    };
    const sleeve=span(parts['equipment-sleeve']),ram=span(parts['equipment-ram']);
-   const yoke=span(parts['equipment-yoke']),gun=parts['mounted-gun'];
+   const gun=parts['mounted-gun'];
    let behind=Infinity;
    for(let i=0;i<gun.mesh.p.length;i+=3)if(gun.mesh.p[i+2]<-1.9){
     const d=V.sub(mountToWorld(gun.mesh.p.slice(i,i+3),gun.pos,gun.basis,gun.scale),pose.anchor);
     behind=Math.min(behind,-V.dot(d,pose.socketBasis[2]));
    }
-   out.push({pitch,fired,overlap:sleeve.high-ram.low,neck:ram.high-yoke.low,mast:sleeve.radius,behind});
+   // The rod ends in a pin between the two arms of the lug, and the
+   // lug is part of the cradle that carries the gun.
+   const ends=part=>[-Infinity,Infinity].map((_,k)=>{
+    const top=part.mesh.p.filter((v,i)=>i%3===1).reduce((a,b)=>k?Math.max(a,b):Math.min(a,b));
+    return mountToWorld([0,top,0],part.pos,part.basis,part.scale);
+   });
+   const lug=parts['equipment-lug'],rod=parts['equipment-ram'],tube=parts['equipment-sleeve'];
+   const pinGap=dist(rod.pos,V.add(ends(lug)[0],V.mul(lug.basis[1],.074*lug.scale)));
+   const neck=V.dot(V.sub(ends(lug)[1],ends(parts['equipment-yoke'])[0]),lug.basis[1]);
+   // Nothing on the gun may enter the strut above its turntable.
+   const local=q=>gun.basis.map(v=>V.dot(V.sub(q,gun.pos),v)/gun.scale);
+   const seat=local(playerSocket(0,false).anchor),level=gun.basis.map(v=>V.dot(up,v));
+   const foot=local(tube.pos),top=local(rod.pos),strut=V.unit(V.sub(top,foot));
+   const reach=dist(top,foot),joint=dist(local(ends(tube)[1]),foot),m=gun.mesh.p;
+   let clear=Infinity;
+   for(let i=0;i<m.length;i+=9)for(let a=0;a<=6;a++)for(let b=0;b<=6-a;b++){
+    const c=6-a-b,x=(m[i]*a+m[i+3]*b+m[i+6]*c)/6,y=(m[i+1]*a+m[i+4]*b+m[i+7]*c)/6,z=(m[i+2]*a+m[i+5]*b+m[i+8]*c)/6;
+    if((x-seat[0])*level[0]+(y-seat[1])*level[1]+(z-seat[2])*level[2]<0)continue;
+    const u=x-foot[0],v=y-foot[1],w=z-foot[2],h=u*strut[0]+v*strut[1]+w*strut[2];
+    if(h<0||h>reach)continue;
+    const gap=Math.sqrt(Math.max(0,u*u+v*v+w*w-h*h))*gun.scale-(h<=joint?.05:.027);
+    if(gap<clear)clear=gap;
+   }
+   out.push({pitch,fired,overlap:sleeve.high-ram.low,pinGap,neck,clear,mast:sleeve.radius,behind});
   }
   return out;
  })()`);
  assert.equal(poses.length,26);
  for(const pose of poses){
-  assert.ok(pose.overlap>.01&&pose.neck>.005,JSON.stringify(pose));
+  assert.ok(pose.overlap>.01&&pose.pinGap<.002&&pose.neck>.005,JSON.stringify(pose));
+  assert.ok(pose.clear>.01,JSON.stringify(pose));
   assert.ok(pose.behind>pose.mast,JSON.stringify(pose));
  }
 });

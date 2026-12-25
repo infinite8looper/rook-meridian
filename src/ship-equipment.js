@@ -130,17 +130,11 @@ function gunShoeCasting(mesh,seat,scale,ventral){
 function escortGunStop(mesh,seat,scale,height,ventral){
  const pivot=V.add(seat.surface,V.mul(seat.normal,height/scale)),up=seat.normal;
  const sign=ventral?-1:1;
- // Stowed and settled guns ask for the same bearing every frame. Only a
- // new one needs the hull rays. Keep room for a wing sharing this casting.
- const settled=new Map();
- return local=>{
-  const key=local.join(),known=settled.get(key);
-  if(known)return known.slice();
-  if(settled.size>=32)settled.delete(settled.keys().next().value);
-  const clear=stop(local);
-  settled.set(key,clear.slice());return clear;
- };
- function stop(local){
+ // Passing traffic flies with its guns at rest. Keep that bearing with the
+ // casting so a hull already fitted does not probe its skin every frame.
+ let rest=null;
+ return local=>local[0]===0&&local[1]===0&&local[2]===1?rest??=clear([0,0,1]):clear(local);
+ function clear(local){
   const yaw=Math.atan2(local[0],local[2]),x=Math.sin(yaw),z=Math.cos(yaw);
   const right=worldWeaponAxis([z,0,-x],seat.basis);
   const pitch=sign*Math.asin(clamp(local[1],-1,1));
@@ -268,6 +262,20 @@ function escortReceiver(weapon){
  }
  return escortReceivers.get(mesh);
 }
+// The lug hangs square to the bore, so it swings forward as the breech
+// drops. The strut leans from a joint inside the hollow turntable to that
+// lug, clear of the housing at every pitch the mount allows.
+function mountStrut(anchor,seat,up,forward,axis,right,short){
+ const rise=V.dot(axis,up),run=V.dot(axis,forward),stage=.36*.22;
+ const pin=V.add(anchor,V.mul(V.sub(V.mul(forward,rise),V.mul(up,run)),short?.25:.305));
+ const foot=V.add(seat,V.add(V.mul(up,-.18),V.mul(forward,(short?.13:.08)*rise)));
+ const span=V.sub(pin,foot),length=V.len(span),y=V.mul(span,1/length);
+ // Keep a bare length of rod under the housing. A closed strut stows its
+ // one stage inside the base, which is .19 m deep.
+ const sleeves=Math.max(1,Math.floor((length-(short?.1:.13))/stage)),reach=Math.max(length,sleeves*stage);
+ return {pin,sleeves,sleeveFoot:V.sub(pin,V.mul(y,reach)),rod:Math.max(2,Math.ceil((reach-sleeves*stage+.012)/.036)),
+  basis:[right,y,V.cross(right,y)]};
+}
 function renderArticulatedWeapon(index,anchor,axis,center,hullBasis,ventral=false,r=renderer,shoe=null,writ=false,lift=0){
  const up=V.mul(hullBasis[1],ventral?-1:1),planar=V.sub(axis,V.mul(up,V.dot(axis,up))),yawAxis=V.len(planar)>.001?V.unit(planar):hullBasis[2];
  const base=ventral?[V.mul(hullBasis[0],-1),up,hullBasis[2]]:hullBasis;
@@ -275,19 +283,24 @@ function renderArticulatedWeapon(index,anchor,axis,center,hullBasis,ventral=fals
   equipmentAimBasis(axis,hullBasis,ventral),base,shoe,lift);
  const seat=lift?V.sub(anchor,V.mul(up,lift)):anchor;
  r.mesh(shoe?.key||'equipment-base',shoe?.model||Items.mountBase,seat,.36,base);
+ const yaw=equipmentAimBasis(yawAxis,hullBasis,ventral),aim=equipmentAimBasis(axis,hullBasis,ventral);
  if(lift){
-  const count=Math.max(1,Math.floor(lift/(.36*.22)));
-  r.mesh('equipment-sleeve-'+count,()=>Items.mountJack(count),seat,.36,base);
-  r.mesh('equipment-ram',()=>Items.mountJack('ram'),anchor,.36,base);
+  const {pin,sleeves,sleeveFoot,rod,basis}=mountStrut(anchor,seat,up,yawAxis,axis,yaw[0],!!shoe?.stop);
+  r.mesh('equipment-track',()=>Items.mountJack('track'),seat,.36,yaw);
+  r.mesh('equipment-sleeve-'+sleeves,()=>Items.mountJack(sleeves),sleeveFoot,.36,basis);
+  r.mesh('equipment-ram-'+rod,()=>Items.mountJack('ram'+rod),pin,.36,basis);
+  const lug=shoe?.stop?'short lug':'lug';
+  r.mesh('equipment-'+lug.replace(' ','-'),()=>Items.mountJack(lug),anchor,.36,aim);
  }
- r.mesh('equipment-yoke',Items.mountYoke,anchor,.36,equipmentAimBasis(yawAxis,hullBasis,ventral));
+ // A raised cradle rocks with its gun. On a fixed shoe it only turns.
+ r.mesh('equipment-yoke',Items.mountYoke,anchor,.36,lift?aim:yaw);
  // The recoil slide runs through the bearing. The escort's shorter
  // receiver puts the trunnions aft of centre, still ending at the
  // same .72 m muzzle in both the simulation and the renderer.
  const short=shoe?.stop,at=short?V.add(center,V.mul(axis,.27)):center;
  const key=short?'mounted-gun-compact-'+index:index===0?'mounted-gun-0-standard':'mounted-gun-'+index;
  r.mesh(key,()=>short?escortReceiver(U.guns[index]):Items.mountedWeapon(U.guns[index]),at,
-  short?1:.36,equipmentAimBasis(axis,hullBasis,ventral));
+  short?1:.36,aim);
 }
 function markMountFired(owner,key){
  owner.mountFired=owner.mountFired||{};owner.mountShots=owner.mountShots||{};owner.mountFired[key]=simTime;owner.mountShots[key]=(owner.mountShots[key]||[]).filter(time=>simTime-time<.25);owner.mountShots[key].push(simTime);
@@ -347,7 +360,17 @@ function updatePlayerEquipment(dt){
  const states=flight.mountAim||(flight.mountAim={}),frame=fireFrame();
  for(const mount of weaponMounts()){
   const turret=mount.key.startsWith('t'),slot=turret?+mount.key.slice(1):+mount.key,socket=playerSocket(slot,turret);
-  const solution=aimAt(frame,U.guns[mount.index],socket.anchor),desired=V.unit(V.sub(solution.hit,socket.anchor));
+  const spec=U.guns[mount.index],solution=aimAt(frame,spec,socket.anchor);
+  // The raised bearing carries the bore, so point from there. Aiming from
+  // the seat would throw every shot wide by the height of the strut.
+  // The strut only changes length as the gun turns.
+  const held=states[mount.key]?.axis||[0,0,1];let strut=states[mount.key]?.strut;
+  if(!strut||strut.ship!==p.ship||dist(strut.axis,held)>.001){
+   const lift=!turret&&spec.registry==='Justice Mk I'?0:playerMountPose(slot,turret,spec).lift;
+   strut={ship:p.ship,axis:held,lift};
+  }
+  const pivot=V.add(socket.anchor,V.mul(socket.basis[1],turret&&slot%2?-strut.lift:strut.lift));
+  const desired=V.unit(V.sub(solution.hit,pivot));
   let state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},localWeaponAxis(desired,socket.basis),dt,turret,slot,.5,U.guns[mount.index].turnRate);
   if(!turret&&ship().model===0&&U.guns[mount.index].registry==='Justice Mk I')state=writBearing(state,slot,socket);
   if(turret){
@@ -355,7 +378,7 @@ function updatePlayerEquipment(dt){
    if(!weaponArcAllows(desired,true,slot,socket.basis))state.limit='OUT OF ARC';
    else if(turretHullMask(ship().model,slot,pilotHullScale,localWeaponAxis(desired,flight.direction)))state.limit='HULL MASK';
   }
-  states[mount.key]=state;
+  state.strut=strut;states[mount.key]=state;
  }
 }
 // A sliding plinth keeps the breech and focusing cage above the fixed
