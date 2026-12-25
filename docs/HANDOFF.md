@@ -22,7 +22,9 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 **Smaller release live** 65aa6e53, with the chapter 1 fixes, deployed on December 25 (run 51744668533); the published navigation.js matches the commit.
 
-**Big release, pushed to main as 75306ad7 on December 25** It carries release/combined with the Juniper order fix, the convoy rebalance, the clear flight start and the recorder fixes. Confirm its deploy job before saying it is live. 185 mesh generator tests stay on expansion. The next release comes from expansion: run the clip preflight, record every changed film whole, and look at every changed still first.
+**Big release, now f4645615 on main, December 25** Run 51795323321 (75306ad7) was cancelled early so that the tilt fix goes out in the same release, run 51801076681. It carries release/combined with the Juniper order fix, the convoy rebalance, the clear flight start and the recorder fixes. Confirm its deploy job before saying it is live. 185 mesh generator tests stay on expansion. The next release comes from expansion: run the clip preflight, record every changed film whole, and look at every changed still first.
+
+**Tilt steering on phones** The user tilted a real phone and nothing happened. Tilt was off until a 41 by 20 pixel button labelled Tilt off was pressed, and nothing said so. A phone now asks on the first flight, remembers the answer in the device settings (`prefs.tilt`) and lists it in Options. iPhones have been reported to give gravity the opposite sign from Android, which reversed left and right; the first clear reading now settles the sign. Checked with simulated readings in Chrome at two phone sizes. Not yet checked on a real phone. The autopilot still overrides tilt.
 
 **Chapter 3 convoy, rebalanced at 7b37b28e** Alder has 2000 hull and Iona 1200, Kade and the Linden patrol carry better guns, and three of the eight raiders hold back for up to 90 seconds. The raiders are unchanged. On the final numbers a simulated pilot who fights the nearest raider won 8 of 8. The pilot who follows the marker won 14 of 14 on weaker trial hulls and was not run again.
 
@@ -42,7 +44,7 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 **Capital ship fights, measured in simulation, 1-2 runs each** A big ship dies in 4-16 seconds of fire, loses no turrets and mostly never shoots at Rook. Damage does not show on the hulls compared, except Choir ships and prototypes. The weakest are the Sundial fleet (7.6), the Margravine (5.8, where Rook's hits do no damage) and the Veil line (10.3). The Sundial flagship is being rebuilt first as the pattern: guns that fire at Rook and shoot off, then shield, then hull, in about 60 seconds.
 
-**Arrivals bar** The entrance, counter, aisle, badge and booth stills are approved, and motion is in progress. The entrance is merged in 8463a913 but not hooked into the game. Rain lasts from the landing to the launch on that evening. The aisle and rain work is still on its agent's branch.
+**Arrivals bar, live** (01896a94) The entrance, counter, aisle, badge and booth are one acted scene, with rain from the landing to the launch that evening. The 46-second film was recorded in Canvas and its frames were viewed; nobody has listened to it. Two dock workers in the aisle are painted. The README link plays the old 38-second film until the previews publish.
 
 **Escort fights measured** The convoy on its final hulls: marker pilot 6 of 6. Of the ten other escorts only Pale Reach lost: Greyfin's hull goes from 1,800 to 3,000 (09ffd84a, expansion only), and the nearest-raider pilot now wins 6 of 6. All in simulation.
 
