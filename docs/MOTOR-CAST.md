@@ -28,7 +28,7 @@ MOTOR_CAST_DIR="$out" node scripts/play/bake-motor-pigment.mjs "$reviews" "$out"
 for file in "$out"/*.webp; do cmp "$file" "assets/art/$(basename "$file")"; done
 ~~~
 
-The receiving deck’s medic, guard and port-watch files come from the same command with those three role names. scripts/play/deck-motor-export.mjs samples their 08 standings. They have no oral cavity because they never speak in the scene.
+The receiving deck’s medic, guard and port-watch files come from the same command with those three role names. scripts/play/deck-motor-export.mjs samples their 08 standings. They have no oral cavity because they never speak in the scene. The porter in the hall at Hearth is packed the same way, with the role name porter.
 
 4. For a new study update the revision, file name and expected hash together. Run the checks below. Rebuild a new desk and keep existing pin logs on their original archives.
 

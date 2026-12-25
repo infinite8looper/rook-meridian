@@ -10,7 +10,11 @@ c=read(REPO+f'assets/cast/{srcname}-{rev}.bin');L=c['labels']
 part=np.isin(L,['head','neck','skin','eye','eyes','mouth','mouth-upper','mouth-lower','mouth-tongue'])
 use=np.where(part)[0];re=-np.ones(len(L),int);re[use]=np.arange(len(use));F=c['idx'][part[c['idx']].all(1)];F=re[F];p=c['p'][use].copy();lab=L[use].astype(object);lab[lab=='eyes']='eye';lab[lab=='skin']='head'
 ids=[i for i in range(468) if np.isfinite(T[i,0])];d=(X-(T-C))[ids]
-ids=np.array(ids)[np.linalg.norm(d,axis=1)<30];src=T[ids];dst=(X+C)[ids]
+ids=np.array(ids)
+if srcname=='nell' and who!='witness':
+    # A loose curl over Nell's cheek catches a few template landmarks. Drop any that disagree with their neighbours.
+    _,nb=cKDTree(T[ids]).query(T[ids],k=13);off=np.linalg.norm(d-np.median(d[nb[:,1:]],1),axis=1);print('stray landmarks',ids[off>6].tolist());ids=ids[off<=6];d=d[off<=6]
+ids=ids[np.linalg.norm(d,axis=1)<30];src=T[ids];dst=(X+C)[ids]
 rbf=RBFInterpolator(src,dst-src,kernel='thin_plate_spline',smoothing=60)
 near,_=cKDTree(src).query(p);t=np.exp(-(np.maximum(near-12,0)/30)**2)[:,None];p0=p.copy();p=p+t*rbf(p)
 for s in(1,-1):

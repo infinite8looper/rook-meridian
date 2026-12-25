@@ -112,7 +112,7 @@ For the current closer view, use the two `slate-medical-inspection` stills, the 
 
 ## Hearth arrival review
 
-The first campaign landing stages eight people on one apron. Recreate the full performance with `npm run previews -- --only hearth-east-apron --output /private/tmp/rook-medical-film`. The four still recipes are `hearth-rescue-apron`, `hearth-ambulance-team`, `hearth-ward-admission` and `hearth-ward-departure`. Pass `--canvas` to compare the fallback. The reference sheet on this machine is `/private/tmp/rook-hearth-medical-board.jpg`. The story and reference timing are in [the opening comparison](CAMPAIGN-REBUILD.md#haven-seven-and-the-hearth-arrival).
+The first campaign landing stages five people live in the receiving hall, after a painted view of the approach. Recreate the full performance with `npm run previews -- --only hearth-east-apron --output /private/tmp/rook-medical-film`. The four still recipes are `hearth-rescue-apron`, `hearth-ambulance-team`, `hearth-ward-admission` and `hearth-ward-departure`. Pass `--canvas` to compare the fallback. The reference sheet on this machine is `/private/tmp/rook-hearth-medical-board.jpg`. The story and reference timing are in [the opening comparison](CAMPAIGN-REBUILD.md#haven-seven-and-the-hearth-arrival).
 
 | Performance | Review at normal speed | Jeremy’s decision |
 | --- | --- | --- |
