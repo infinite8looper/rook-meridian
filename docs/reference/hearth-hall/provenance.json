@@ -4,25 +4,55 @@
   "plates": {
     "bay": {
       "file": "assets/art/hearth-hall-bay.webp",
-      "sha256": "d94555025d5db50c3b3e531dcf4573a05fafd47b659497af613e05a7e749a48e",
+      "sha256": "a773a6cd59684e587e0ef127b1ec3115ed3d82e35159d58222e2caeef1f01d81",
       "prompt": "Create a clean empty background plate, 16:9, for a cinematic science-fiction game. Reproduce the attached painting exactly: same camera, perspective, framing, wall, pilasters, green shutters, louvres, wall lamps, benches, crates, windows, ceiling beams, wet floor, yellow floor markings, light and colour. REMOVE every person and remove the whole wheeled trolley, with their shadows and reflections. Paint the bare wet floor, wall, bench and shutter that would be seen behind them. One change: the large window at the right, beside the wall lamp, now belongs to a bar inside the building. Warm amber light glows through its panes, with a few soft hanging lamps and shelves of bottles out of focus behind the glass. No people anywhere, no text, no vehicles, no furniture added in the middle of the floor. Photographic realism with the same rich warm dusk grade.",
       "references": [
         {
           "file": "assets/art/hearth-footboard.webp",
           "sha256": "fd61bc76f089a01d34e22142db39967764ea820f57ab14957302cf654719ffab"
         }
-      ]
+      ],
+      "rain": {
+        "prompt": "Edit the first attached painting. Keep everything exactly the same: camera, framing, wall, shutters, lamps, benches, crates, ceiling, floor, reflections, colours, and the warm bar window with its hanging lamps and bottles. Change only what is seen through the long high strip windows under the roof at the top right, and the small window at the far right edge: outside is now a dark slate-blue rainy night with rain streaks and water running down the panes, no bright sky. Match the rain and blue night in the second attached painting. No people, no text.",
+        "references": [
+          {
+            "file": "assets/art/hearth-hall-bay.webp",
+            "sha256": "d94555025d5db50c3b3e531dcf4573a05fafd47b659497af613e05a7e749a48e",
+            "note": "the dry evening version of this plate, in the git history"
+          },
+          {
+            "file": "assets/art/hearth-counter.webp",
+            "sha256": "567381ae6b3dc6ec2d6d046a3f73f949c2c9044ea889d636522e206c79690dbd"
+          }
+        ],
+        "registration": "No offset from the earlier plate, by edge correlation, so the camera is unchanged."
+      }
     },
     "desk": {
       "file": "assets/art/hearth-hall-desk.webp",
-      "sha256": "a0d96940f8ef217a82669df9ccaca32082ff681950da542e8f3f602a69b7bcdc",
+      "sha256": "e6d159dbe55941a5da9458d35944183a5a9508680f7ac051952e26fcbb4c24a9",
       "prompt": "Create a clean empty background plate, 16:9, for a cinematic science-fiction game. Reproduce the attached painting exactly: same camera, perspective, framing, light and colour. Keep the dark metal counter in the foreground along the bottom at its exact place and height, and its long edge. REMOVE both standing people, the wheeled trolley and its patient, the paper and the brass box on the counter, with all their shadows and reflections. Paint what would be seen behind them: the worn plaster wall, pilasters, green roller shutters, wall lamps, bench and crates, high dusk windows, ceiling lights and the bare wet floor with its reflections, running down to the counter edge. The counter top is empty, worn and softly reflective. No people anywhere, no objects on the counter, no text. Photographic realism, same warm dusk grade, background a little soft as in the painting.",
       "references": [
         {
           "file": "assets/art/hearth-admissions.webp",
           "sha256": "add04a9c9bf92b8a7773c6c5ec9367ca58d3d51cf316623f2c0448c5b542c01d"
         }
-      ]
+      ],
+      "rain": {
+        "prompt": "Edit the first attached painting. Keep everything exactly the same: camera, framing, wall, shutters, lamps, benches, crates, ceiling, floor, reflections and colours. Change only what is seen through the windows: the long high strip windows under the roof and the large paned window at the right. Outside is now a rainy blue night: dark slate-blue sky with no sunset and no pink, rain streaks and water running down the outside of the panes, faint blurred port lights. Match the rain and blue night in the second attached painting. No people, no text.",
+        "references": [
+          {
+            "file": "assets/art/hearth-hall-desk.webp",
+            "sha256": "a0d96940f8ef217a82669df9ccaca32082ff681950da542e8f3f602a69b7bcdc",
+            "note": "the dry evening version of this plate, in the git history"
+          },
+          {
+            "file": "assets/art/hearth-counter.webp",
+            "sha256": "567381ae6b3dc6ec2d6d046a3f73f949c2c9044ea889d636522e206c79690dbd"
+          }
+        ],
+        "registration": "No offset from the earlier plate, by edge correlation, so the camera is unchanged."
+      }
     }
   },
   "wool": {

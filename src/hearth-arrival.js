@@ -554,7 +554,7 @@ function hearthAfterAdmission(clock){
 // Cut on the existing arrival clock so loading halfway through the doctor's
 // question shows admissions immediately, without replaying the walk.
 function hearthArrivalStill(t){
- if(t<21)return 'art/scene-manhattan.webp';
+ if(t<21)return 'art/hearth-landing-rain.webp';
  if(t<43)return 'art/hearth-footboard.webp';
  if(t<96)return 'art/hearth-admissions.webp';
  if(t<106)return 'art/hearth-footboard.webp';
@@ -578,7 +578,9 @@ function renderHearthArrival(t,bar=null){
  camera.workLamps=bar?.lamps||[[-1.85,3.30,3.6,.68],[1.50,3.8,6.6,.52]];
  // The bar's own lamps stay on its side of the glass.
  if(live&&bar&&!bar.motorPool)camera.roomLamps=Landmarks.hearthArrivalHall();
- const horizon='art/horizon-capital.webp',image=Art.image(horizon);
+ // The bar and its view of the ward share one rainy evening.
+ const rain=live&&bar&&!bar.motorPool&&bar.place!=='stairs';
+ const horizon=rain?hearthRain.horizon:'art/horizon-capital.webp',image=Art.image(horizon);
  if(image){
    if(hearthHarbour?.base!==image)hearthHarbour=prepareAtmosphere(image,portAtmospheres.capital,'New York/Manhattan');
    camera.atmosphere=hearthHarbour;
@@ -594,6 +596,7 @@ function renderHearthArrival(t,bar=null){
   r.mesh('Hearth arrivals bar',Landmarks.hearthBarRoom,hearthBarOrigin,1,up,26,'#ffffff',null,bar&&hearthBarFurnitureLight(bar));
   r.mesh('Hearth bottle stock',()=>Landmarks.hearthBarRoom().labels,hearthBarOrigin,1,up,26);
   if(bar)r.mesh('Hearth pressure glass',()=>Landmarks.hearthBarRoom().panes,hearthBarOrigin,1,up,25);
+  if(rain)hearthRain.draw(r,clock);
  }
  r.mesh('Hearth motor pool',Landmarks.hearthMotorPool,motorPoolOrigin,1,up,17);
  r.mesh('Hearth motor pool deck',()=>Landmarks.hearthMotorPool().floor,motorPoolOrigin,1,up,5,'#ffffff',null,motorPoolFloorLight(bar?.motorPool?bar:null));
