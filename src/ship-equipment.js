@@ -130,7 +130,11 @@ function gunShoeCasting(mesh,seat,scale,ventral){
 function escortGunStop(mesh,seat,scale,height,ventral){
  const pivot=V.add(seat.surface,V.mul(seat.normal,height/scale)),up=seat.normal;
  const sign=ventral?-1:1;
- return local=>{
+ // Passing traffic flies with its guns at rest. Keep that bearing with the
+ // casting so a hull already fitted does not probe its skin every frame.
+ let rest=null;
+ return local=>local[0]===0&&local[1]===0&&local[2]===1?rest??=clear([0,0,1]):clear(local);
+ function clear(local){
   const yaw=Math.atan2(local[0],local[2]),x=Math.sin(yaw),z=Math.cos(yaw);
   const right=worldWeaponAxis([z,0,-x],seat.basis);
   const pitch=sign*Math.asin(clamp(local[1],-1,1));
@@ -148,7 +152,7 @@ function escortGunStop(mesh,seat,scale,height,ventral){
      !blocked(V.add(under,V.mul(right,-.087/scale))))return candidate;
    elevation=Math.min(Math.PI/2,elevation+Math.PI/36);
   }
- };
+ }
 }
 const turretSockets=new WeakMap();
 function turretSocket(model,slot,mesh=shipMesh(model)){
