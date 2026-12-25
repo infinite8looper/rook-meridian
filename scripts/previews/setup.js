@@ -749,7 +749,7 @@ async function preparePreview(scene){
  }else if(scene.kind==='carrierMess'){
   Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('bar');
   for(let i=0;i<12&&lairLine('offer')!=='messSignature';i++)lairAction('next');
-  if(p.mission||lairLine('offer')!=='messSignature'||storyBackdrop!=='night-ferry-mess')throw Error('Ward did not open the old work order');
+  if(p.mission||lairLine('offer')!=='messSignature'||storyBackdrop!=='night-ferry-guarantee')throw Error('Ward did not open the old work order');
   paint=()=>{};
  }else if(scene.kind==='custody'){paint=custodyPreview(scene.shot,mission,pointShip,scene.startTime)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
   const {chapter,field,location,cue}=scene;
@@ -1349,6 +1349,10 @@ async function preparePreview(scene){
    flight.pos=V.add(boat.pos,[72,38,-122]);flight.throttle=0;flight.vel=[0,0,0];pointShip(V.unit(V.sub(boat.pos,flight.pos)));
    for(let i=0;i<1800&&mode==='flight'&&!bellState().weaponsFree;i++)updateFlight(1/20);
    if(mode!=='flight'||!bellState().weaponsFree||p.shield<=0)throw Error('Bellwether hail failed before the battle');
+   // Pick the fight up late, with the shield already worn down. A full
+   // one can outlast the picket guns for as long as the recorder waits.
+   // The last of it still has to fall to a real hit.
+   p.shield=Math.min(p.shield,12);
    for(let i=0;i<7200&&mode==='flight'&&p.shield>0;i++){
     updateFlight(1/120);
     if(i%20===0)pointShip(V.unit(V.sub(boat.pos,flight.pos)));
