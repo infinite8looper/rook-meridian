@@ -58,11 +58,11 @@ const hearthRain=(()=>{
   }
   return m;
  }
- function draw(r,clock){
-  r.mesh('Hearth raised landing decks',decks,[0,-.3,0],1,V.basis(),17);
-  const rain=evening();
+ // A later evening can be wet too, and a painted room brings its own glass.
+ function draw(r,clock,rain=evening(),panes=true,at=[0,-.3,0],turn=0){
+  r.mesh('Hearth raised landing decks',decks,at,1,V.basis(turn),17);
   if(rain)r.mesh('Hearth falling rain',falling,[0,-.3-(clock*speed)%tall,0],1,V.basis(),25);
-  if(r.gl)return;
+  if(r.gl||!panes)return;
   // The software glass has no moving water of its own, and its tint is thin.
   // Looking straight out from the last pane, one thickness is enough.
   if(r.cam.eye[0]<-13.3)r.mesh('Hearth night glass',night,V.add(hearthBarOrigin,[.03,0,0]),1,V.basis(),25);

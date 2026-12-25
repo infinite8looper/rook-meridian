@@ -1205,6 +1205,13 @@ class DeckRaster {
      else q[8]*=.66;
      if(this.castDetail){q[9]=mesh.paint[j];q[10]=mesh.paint[j+1];q[11]=mesh.paint[j+2]}
     }
+    if(actor&&camera.lateLamp){
+     // One low table lamp lights the people, as in the hardware path.
+     const [lx,ly,lz]=[0,1,2].map(a=>lamps[2][a]-[x,y,z][a]*scale[a]),d2=lx*lx+ly*ly+lz*lz;
+     const lit=Math.max(0,(lx*nx*invScale[0]+ly*ny*invScale[1]+lz*nz*invScale[2])*norm/Math.sqrt(d2||1)+.34)/1.34;
+     const reach=lit*lamps[2][3]/(.42+2.2*d2);
+     q[5]=.19+.22*reach;q[8]=.70*reach;
+    }
     if(floor?.world){
      q[6]=(obj.pos[0]-floor.x0+basis[0][0]*x+basis[2][0]*z)*floor.density;
      q[7]=(obj.pos[2]-floor.z0+basis[0][2]*x+basis[2][2]*z)*floor.density;

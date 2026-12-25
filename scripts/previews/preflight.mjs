@@ -23,7 +23,7 @@ import {scenes} from './scenes.mjs';
 const here=file=>fileURLToPath(new URL('./'+file,import.meta.url));
 // The same files, in the same order, as render-previews.mjs loads for a scene.
 export function setupFiles(scene){
- return [scene.visit&&'workshop-visit.js',scene.hearthBar&&'bar-visit.js',scene.kind==='naturalPassage'&&'natural-passage.js',
+ return [scene.visit&&'workshop-visit.js',scene.hearthBar&&'bar-visit.js',scene.boothVisit&&'booth-visit.js',scene.kind==='naturalPassage'&&'natural-passage.js',
   scene.kind==='documentation'&&'documentation.js',scene.kind==='custody'&&'custody.js',
   ['cockpit','projectorLaunch'].includes(scene.kind)&&'cockpit.js','setup.js'].filter(Boolean);
 }

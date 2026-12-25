@@ -110,28 +110,32 @@ const windowBooth=(()=>{
  };
  const smooth=(t,a,b)=>smoothStep(clamp((t-a)/(b-a),0,1));
  const swell=(rows,t)=>(rows||[]).reduce((sum,[a,b,c,d,power])=>sum+power*smooth(t,a,b)*(1-smooth(t,c,d)),0);
- const model=role=>ambered(role,role==='ward'?storyCast.get(role):role==='kade'?lampedKade():hearthSeated.cast()?.[role]);
- // Rook on his feet wears the same tints in every shot of the bar.
- function warm(fitted){
+ const model=role=>role==='ward'||role==='orrel'?storyCast.get(role):role==='kade'?lampedKade():hearthSeated.cast()?.[role];
+ // The amber falls from the lamps in the hardware picture. The software one
+ // has white lamps, so there the same people carry a little of it themselves.
+ const tones={rook:{skin:[.98,.89,.76],hair:[.96,.90,.78],cloth:[.66,.60,.54],legs:[.80,.72,.64]},
+  kade:{skin:[1,.86,.70],hair:[1,.86,.70],cloth:[.74,.79,.90]},ward:{skin:[1,.88,.74],hair:[1,.88,.74],cloth:[.80,.82,.92]}},glow=[1.10,.94,.76];
+ function warm(fitted,role='rook',seated=false){
   if(!fitted||fitted.warmed)return fitted;
   fitted.warmed=true;
-  const {albedo,xyz}=fitted,hands=new Set(fitted.handPoints);
-  for(let i=0;i<albedo.length;i++){const v=i-i%3,y=xyz[v+1],tint=y<.92?[.92,.76,.62]:hands.has(v)||y>1.47&&Math.abs(xyz[v])<.115?(y>1.62?[1.34,1.0,.66]:[1.17,.91,.67]):[1.30,.95,.67];albedo[i]=Math.min(1,albedo[i]*tint[i%3])}
+  const {albedo,xyz}=fitted,hands=new Set(fitted.handPoints),{skin,hair,cloth,legs}=tones[role],lamp=renderer?.gl?[1,1,1]:glow;
+  for(let i=0;i<albedo.length;i++){
+   const v=i-i%3,k=i%3,y=xyz[v+1],hand=hands.has(v),head=y>1.47&&Math.abs(xyz[v])<.115;
+   // Sitting down, the legs are in the dark under the table.
+   const tint=hand?skin:head?(y>1.62?hair:skin):!seated&&legs&&y<.92?legs:cloth,shade=seated&&!hand?.20+.80*smooth(y,.70,.98):1;
+   albedo[i]=Math.min(1,albedo[i]*tint[k]*lamp[k]*shade);
+  }
   return fitted;
  }
- // The pendants are amber and the space under the table is dark, so Rook's
- // jacket, hair and hands match the man who walked in from the door.
- const cloth={rook:[1.10,.80,.56],kade:[.74,.79,.90],ward:[.80,.82,.92]},skin={rook:[1.02,.84,.64],kade:[1,.84,.66],ward:[1,.86,.70]};
- const amber=new Map();
- function ambered(role,base){
+ const lit=new Map();
+ function atTable(role,base){
   if(!base)return base;
-  let copy=amber.get(base.first||base);
-  if(!copy){
-   const {mesh,xyz}=base,albedo=base.albedo.slice(),hands=new Set(base.handPoints);
-   for(let i=0;i<albedo.length;i++){const v=i-i%3,y=xyz[v+1],lit=hands.has(v)||y>1.47&&Math.abs(xyz[v])<.115;albedo[i]=Math.min(1,albedo[i]*(hands.has(v)?1:.20+.80*smooth(y,.70,.98))*(lit?skin:cloth)[role][i%3])}
-   amber.set(base.first||base,copy={...base,albedo,device:undefined,actor:null,mesh:{...mesh,p:new Float32Array(mesh.p.length),n:new Float32Array(mesh.n.length),c:mesh.c.slice(),castRevision:0,study:mesh.study+' in the booth'}});
+  const key=base.first||base;
+  if(!lit.has(key)){
+   const {mesh}=base;
+   lit.set(key,warm({...base,albedo:base.albedo.slice(),device:undefined,actor:null,warmed:false,mesh:{...mesh,p:new Float32Array(mesh.p.length),n:new Float32Array(mesh.n.length),c:mesh.c.slice(),castRevision:0,study:mesh.study+' in the booth'}},role,true));
   }
-  return copy;
+  return lit.get(key);
  }
  // The lamps over a table stain Kade's bare hands more orange than her face,
  // and her left hand was fitted warmer than her right. Correct a copy, so
@@ -184,8 +188,8 @@ const windowBooth=(()=>{
   return [head[0]+turn(next[0])-turn(home[0]),head[1]+Math.max(-.21,.55*(next[1]-home[1])),head[2]];
  }
  function reactions(view){
-  const cue=cues[view.line]||wardCue,t=view.lineAge,rows=(name,role)=>swell(cue[name]?.[role],t),people={};
-  for(const role of ['rook','kade','ward']){
+  const cue=view.cue||cues[view.line]||wardCue,t=view.lineAge,rows=(name,role)=>swell(cue[name]?.[role],t),people={};
+  for(const role of view.roles||['rook','kade','ward']){
    const look=cue.look[role]||[[0,'case']];
    people[role]={look:glance(look,t,place=>marks[place],0,.15),head:glance(look,t,place=>facing(role,place),.05,.52),
     nod:rows('nod',role),brow:rows('brow',role),smile:rows('smile',role),lean:rows('lean',role),hand:rows('hand',role)};
@@ -263,7 +267,7 @@ const windowBooth=(()=>{
   // The next line starts from the expression that ended the last one.
   if(view.from&&view.turnAge<.6)play=mix(view.from,play,smooth(view.turnAge,0,.6));
   view.play=play;
-  const cast=['rook','kade',...(view.ward?['ward']:[])].map(role=>actor(role,view,play[role]));
+  const cast=['rook','kade',...(view.ward?['ward']:[])].map(role=>{const a=actor(role,view,play[role]);return {...a,fitted:atTable(role,a.fitted)}});
   const slide=view.entrance?1-smooth(view.lineAge,.05,1.05):0;
   return {cast,camera:cameraFor(view,still),kit:view.ward&&!view.reunion?V.add(kit.at,V.mul(casePush,slide)):null};
  }
@@ -371,6 +375,6 @@ const windowBooth=(()=>{
  }
  const ready=(company=true)=>boothPainting.ready()&&hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&pictures().every(name=>Art.image(name));
  // Other acted rooms share the clocks, the glances and the mouths.
- const acting={warm,smooth,swell,glance,mix,speech,step,roles,model};
+ const acting={warm,smooth,swell,glance,mix,speech,step,roles,model,reactions,actor,facing};
  return {open,party,render,shots,preload,ready,cues,marks,seats,pinned,acting};
 })();

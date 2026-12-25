@@ -70,3 +70,10 @@ test('the Golden Anchor rooms use only the room materials, and the valley is dra
  assert.deepEqual(keys.slice(-2),['golden-canyon-bluff','golden-canyon-strata']);
  assert.ok(keys.includes('golden-canyon-pad'));
 });
+
+test('every screen derivative in the flight shader has a form for phones without the extension',()=>{
+ const lines=readFileSync(new URL('../src/renderer.js',import.meta.url),'utf8').split('\n');
+ const used=lines.map((line,i)=>[i+1,line]).filter(([,line])=>/\b(fwidth|dFdx|dFdy|texture2DGradEXT)\b/.test(line));
+ assert.ok(used.length>=4);
+ assert.deepEqual(used.filter(([,line])=>!line.includes('this.planetGradients?')).map(([n])=>n),[]);
+});
