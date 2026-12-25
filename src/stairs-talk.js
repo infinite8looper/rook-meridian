@@ -42,8 +42,8 @@ const stairsTalk=(()=>{
  // at his shoulder. A foot behind a kneeling pilot rests on its laces.
  const tucked=V.basis(0,-1.15,0);
  const down={
-  kez:{belt:[1.45,.16,3.08],face:[0,1],flat:[2.38,.165,3.08],chest:[0,0],feet:[[2.24,.115,2.95],[2.21,.115,3.25]],ankles:[V.basis(-.42),V.basis(.55)],phase:.72,
-   right:hand([1.30,.075,3.43],[.50,-.02,.80],[0,1,.05],[1.02,.06,3.52]),
+  kez:{belt:[1.45,.16,3.08],face:[0,1],flat:[2.38,.165,3.08],chest:[0,0],feet:[[2.245,.090,2.95],[2.215,.090,3.25]],ankles:[V.basis(-.42),V.basis(.55)],phase:.72,
+   right:hand([1.30,.060,3.43],[.50,-.02,.80],[0,1,.05],[1.02,.06,3.52]),
    left:hand([1.36,.335,3.00],[.28,-.10,.90],[0,-1,-.10],[1.16,.12,2.74])},
   rook:{belt:[.99,.47,2.42],face:[-.06,1],chest:[-.72,.02],feet:[[1.20,ankle,2.72],[.86,.075,2.22]],ankles:[V.basis(),tucked],phase:.11,
    right:hand([.83,.41,2.87],[.12,-.42,.90],[.05,-.90,-.40],[.56,.70,2.66]),
@@ -281,7 +281,7 @@ const stairsTalk=(()=>{
   const up=turned([-1,0,0]),front=turned([0,1,0]),frame=[V.cross(up,front),up,front],t=view.lineAge,still=gone?0:1;
   const arms=['left','right'].map(side=>({elbow:world(play[side].elbow),clavicle:[0,0]}));
   return {role,fitted,frame,feet:seat.feet.map(world),ankles:seat.ankles,pos:world(seat.flat),yaw:0,restHands:true,press:0,phase:seat.phase,bareHands:.9,
-   marks:{belt:V.add(world(seat.flat),V.mul(up,.93)),chest:[0,.010*breath,0],neck:[0,0,0],arms,head:[still?.34*smooth(t,.1,.7)*(1-smooth(t,3.3,4.3))-.10:-.10,.10+.06*still*(1-smooth(t,3.3,4.3))+play.nod,.05]},
+   marks:{belt:V.add(world(seat.flat),V.mul(up,.93)),chest:[0,.010*breath,0],neck:[0,0,0],arms,head:[still?.34*smooth(t,.1,.7)*(1-smooth(t,3.3,4.3))-.10:-.10,.30+.06*still*(1-smooth(t,3.3,4.3))+play.nod,.05]},
    hands(side){const h=play[side<0?'left':'right'];return {wrist:world(h.wrist),fingers:turned(h.fingers),palm:turned(h.palm)}},
    look:play.look,brow:play.brow,smile:0,jaw:.10+.12*still*Math.max(0,breath),closed:still?.45*smooth(t,2.8,4.4):1};
  }
@@ -290,7 +290,7 @@ const stairsTalk=(()=>{
   return typeof shot==='string'?shot:shot.findLast(([,at])=>view.lineAge>=at)[0];
  }
  function cameraFor(view,quiet){
-  const {eye,aim,fov}=shotsOf(view)[shotFor(view)],surface=renderer.canvas;
+  const surface=renderer.canvas,shot=shotsOf(view)[shotFor(view)],{eye}=shot,{aim,fov}=surface?.clientHeight<=560&&shot.low||shot;
   const aspect=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9,framing=Math.max(1,Math.min(1.46,1.6/aspect));
   const push=quiet?0:.04*(1-Math.exp(-view.lineAge/9));
   return Object.assign(lookAt(world(V.mix(eye,aim,push)),world(aim),2*Math.atan(Math.tan(fov/2)*framing)),{enclosedWorkroom:true,closeupDetail:true});
@@ -369,7 +369,7 @@ const stairsTalk=(()=>{
   const out=[];
   for(const role of present(view)){
    const {feet,belt,flat}=blocking[stageOf(view)][role];
-   if(flat){out.push([1.30,3.08,.60,.27,.78],[.78,3.08,.17,.16,.74],[2.02,3.09,.42,.21,.62],[1.24,3.42,.20,.09,.55]);continue}
+   if(flat){out.push([1.30,3.11,.74,.39,.94],[.76,3.08,.15,.13,.90],[1.90,3.11,.42,.29,.88],[2.10,2.98,.24,.085,.80],[2.08,3.21,.24,.085,.80],[2.31,2.94,.075,.07,.92],[2.28,3.26,.075,.07,.92],[1.20,3.45,.30,.15,.86]);continue}
    for(const [x,,z] of feet)out.push([x,z+.05,.10,.17,.62]);
    if(view.room==='witness')out.push([belt[0],belt[2]+.02,.27,.21,.72]);else out.push([belt[0],belt[2]+.05,.34,.30,.30]);
   }

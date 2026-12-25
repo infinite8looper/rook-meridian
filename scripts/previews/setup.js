@@ -56,6 +56,10 @@ async function previewRoom(name,preload,ready){
   await new Promise(resolve=>setTimeout(resolve,50));
  }
 }
+// Hold the live canteen table at one moment of its current line.
+function canteenPreview(seconds){
+ return ()=>{Object.assign(copperStage,{lineAge:seconds,turnAge:seconds,clock:seconds+3});renderCopperTable(0)};
+}
 async function preparePreview(scene){
  p=newPilot('classic');
  if(scene.nativePixels)prefs.quality='native';
@@ -484,7 +488,7 @@ async function preparePreview(scene){
    captainAction(captainSequence()[p.mission.captainLine]==='offer'?'freedom':'next');
   }
   if(captainSequence()[p.mission.captainLine]!==cue)throw Error('Missing captain dialogue '+cue);
-  await ui.querySelector('.captain-frame').decode();paint=()=>{};
+  await previewRoom('Copper Reach canteen',captainTalk.preload,captainTalk.ready);paint=canteenPreview({haven:3,chart:1}[cue]??2.4);
  }else if(scene.kind==='paleGuardDeck'){
   mission(2,'kind','cruiserRun');Object.assign(p,{port:'California Minor',copperSurvey:1,borderSurvey:1});
   p.mission.willardRevision=6;spawnLocal();finishLaunch();
@@ -597,8 +601,9 @@ async function preparePreview(scene){
      warningAction('accept');for(let i=0;i<12&&!p.lonnerBulletin;i++)warningAction('next');
      if(!p.lonnerBulletin)throw Error('Missing canteen bulletin');
     }
+    await previewRoom('Copper Reach canteen',copperTalk.preload,copperTalk.ready);
    }
-   paint=()=>{};
+   paint=apron?()=>{}:canteenPreview(3);
   }
  }else if(scene.kind==='wickGallery'){
   mission(4,'quillRoom','darkroom');p.riftSurvey=1;p.mission.escapeCollar=true;spawnLocal();beginWickVisit();

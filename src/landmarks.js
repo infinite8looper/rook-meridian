@@ -17257,6 +17257,7 @@
     goldenTrench:()=>cache.goldenTrench??=buildGoldenTrench({mesh,box,tube,quad,cap,join,grow}),
     goldenPanels:()=>cache.goldenPanels??=buildGoldenPanels({mesh,box,tube,tri,quad,join,shade}),
     goldenLoading:()=>cache.goldenLoading??=buildGoldenLoading({mesh,box,tube,quad,cap,join,grow}),
+    copperCanteen:()=>cache.copperCanteen??=buildCopperCanteen({mesh,box,tube,quad,cap,join}),
     slateDeck:()=>cache.slateDeck??=buildSlateDeck({mesh,box,tube,quad,cap,join}),
     tobinPanelCart:()=>cache.tobinPanelCart??=buildTobinPanelCart({mesh,box,tube}),
     tobinLoanCoat:()=>cache.tobinLoanCoat??=buildTobinLoanCoat({mesh,tube,quad}),

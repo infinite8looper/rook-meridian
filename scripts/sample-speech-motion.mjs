@@ -34,10 +34,12 @@ const slate=vm.runInNewContext(['juniper-escort','ashby-briefing'].map(name=>fs.
 for(const line of slate)lab.add(line.join('\n'));
 const campaign={};vm.runInNewContext(fs.readFileSync('src/classic-campaign.js','utf8')+';globalThis.story=ClassicStory',campaign);
 for(const {speaker,line} of campaign.story[1].outro)lab.add(speaker+'\n'+line);
-const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival'||r.scene==='hearth'||r.scene==='night-launch'||lab.has(r.key));
+// Both meetings in the Copper Reach canteen, as listed for their mouth shapes.
+const copper=fs.readFileSync('src/copper-phones.js','utf8'),clipName=key=>createHash('sha256').update(key).digest('hex').slice(0,20)+'.mp3';
+const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival'||r.scene==='hearth'||r.scene==='night-launch'||lab.has(r.key)||copper.includes(clipName(r.key)));
 const voices={};
 for(const {key} of records){
- const name=createHash('sha256').update(key).digest('hex').slice(0,20)+'.mp3';
+ const name=clipName(key);
  const file=path.join('assets/voices',name);
  const pcm=execFileSync('ffmpeg',['-v','error','-i',file,'-af','highpass=f=100,lowpass=f=1300','-ac','1','-ar','8000','-f','s16le','pipe:1']);
  const power=[];

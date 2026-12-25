@@ -13,6 +13,7 @@
 // that the VM lacks. It is not a pass: record it with generate-previews --only.
 import {appendFileSync,existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {gunzipSync} from 'node:zlib';
 import {parseArgs} from 'node:util';
 import vm from 'node:vm';
 import {parsePage,select,textOf} from './markup.mjs';
@@ -59,10 +60,13 @@ const standIns=`
  // A live room waits for its models and paintings. Install the models from
  // the game's own files, and count a painting as decoded if its file is here.
  previewRoom=async(name,preload,ready)=>{
-  const roles=new Set(),ask=motorCast.preload;
+  const roles=new Set(),story=new Set(),ask=motorCast.preload,askStory=storyCast.preload,askSeated=hearthSeated.preload;let seated=false;
   motorCast.preload=list=>{for(const role of list)roles.add(role)};
-  try{preload()}finally{motorCast.preload=ask}
+  storyCast.preload=role=>{Art.cache(storyCast.atlas(role));story.add(role)};hearthSeated.preload=()=>{seated=true};
+  try{preload()}finally{motorCast.preload=ask;storyCast.preload=askStory;hearthSeated.preload=askSeated}
   for(const role of roles)if(!motorCast.has(role))motorCast.install(role,assetBytes(motorCast.path(role)));
+  for(const role of story)if(!storyCast.get(role))storyCast.install(role,unpackedAsset(storyCast.path(role)));
+  if(seated&&!hearthSeated.ready())hearthSeated.install(unpackedAsset(hearthSeated.path),bytes=>new TextDecoder().decode(bytes));
   for(const image of Art.images.values())if(image.src&&assetBytes(image.src))Object.assign(image,{complete:true,naturalWidth:image.naturalWidth||1672,naturalHeight:image.naturalHeight||941});
   if(!ready())throw Error(name+' did not finish loading');
  };
@@ -141,6 +145,7 @@ export async function prepareScene(scene){
  for(const file of setupFiles(scene))vm.runInContext(readFileSync(here(file),'utf8'),run.context,{filename:here(file)});
  const root=new URL('../../',import.meta.url);
  run.context.assetBytes=file=>{const at=new URL(file,root);return readFileSync(existsSync(at)?at:new URL('assets/'+file,root))};
+ run.context.unpackedAsset=file=>new Uint8Array(gunzipSync(run.context.assetBytes(file)));run.context.TextDecoder??=TextDecoder;
  run(standIns);readPage(run);
  await run('preparePreview('+JSON.stringify(scene)+')');
  return run;
