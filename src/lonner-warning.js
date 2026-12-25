@@ -168,7 +168,7 @@ function openWarningRoom(){
   setBackdrop(bar||moon?'bar':'dock');
   const receiver=moon&&receiverShot(lines,i);
   const onAir=decision&&!offer&&lines[i][2];
-  const art=moon?(onAir||lines[i]===canteenTalk.manifest?'copper-wire':'copper-table'):bar?'hearth-bar':'hearth-apron-warning';
+  const art=moon?(onAir||lines[i]===canteenTalk.manifest?'copper-wire':'copper-table'):bar?'hearth-counter-dry':'hearth-apron-warning';
   backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 45%),url("'+Art.url('art/'+art+'.webp')+'")';
   showReceiver(receiver);
   ui.className='hearth-meeting'+(moon?' copper-meeting':'')+(receiver?' receiver-shot':'')+(offer?' escort-offer':'');
@@ -189,6 +189,11 @@ function openWarningRoom(){
     (boardWork?button('Check the job board first','warning:work','act'):'')+
     (moon&&(!decision||!m.canteenPhase)?button('Take other work first','warning:later','act'):'')+'</div></section>');
   if(onAir)fitCanteenScreen();
+  if(bar){
+    barReturn.preload();
+    copperStage=barReturn.open(speaker,line,conversation);
+    if(barReturn.ready()){if(!conversation?.live)cutPicture();clearCopperPainting()}
+  }
   if(moon){
     copperStage=offer?copperTalk.open(null,null,conversation):copperTalk.open(speaker,line,conversation);
     if(offer)copperStage.after=true;

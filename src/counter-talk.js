@@ -51,9 +51,10 @@ const counterTalk=(()=>{
   if(wiping>0){const q=play.marr.right;play.marr.right={...q,wrist:V.add(q.wrist,d),elbow:V.add(q.elbow,V.mul(d,.4))}}
   return {cast:present().map(role=>actor(role,view,play[role])),camera:cameraFor(view,quiet),slide:smooth(view.lineAge,3.05,4.15),wipe};
  }
- function render(moment){
+ function render(moment,change){
   const view={scene:counterTalk,speaker:moment.speaker,line:cues[moment.line]?moment.line:line,lineAge:moment.lineAge,turnAge:moment.lineAge,clock:moment.clock},r=renderer;
-  const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const stage=Object.assign(party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),change);
+  windowBooth.acting.warm(stage.cast.find(a=>a.role==='rook').fitted);
   r.fog=null;r.spaceDust=null;r.begin(stage.camera,barCounter.art,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,view.clock);
   roomShader.around(r,'hearth',()=>{barCounter.draw(stage);for(const a of stage.cast){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}});
   r.finish(true);return stage;
