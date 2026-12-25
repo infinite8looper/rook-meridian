@@ -23,13 +23,13 @@ const groups=require('vm').runInNewContext(source + `
  ...Object.values(hearthConcerns).map(c=>['Kade',c.callback]),
  ...Object.values(wardReplies).map(w=>['Ward',w.callback])],
  reunionPhones:['change','window','neither','wardBar','medal','glance'].map(key=>sphereTalk[key]),
- apronPhones:departureTalk.officer,
+ apronPhones:[...departureTalk.officer,...departureTalk.witness,...['ledgerQuestion','ledgerAnswer','buyerQuestion','buyerAnswer','milo'].map(key=>departureTalk[key])],
  hearthBoothPhones:[...hearthMeetings.bar,hearthCounterLines.concern,
  ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])]})`);
 console.log(JSON.stringify(groups));
 """]))
 clips = Path("src/voice-clips.js").read_text()
-names = {"nami": "N AA M IY", "kez": "K EH Z", "marr": "M AA R", "waylark": "W EY L AA R K", "lonner": "L AA N ER", "wristband": "R IH S T B AE N D",
+names = {"nami": "N AA M IY", "kez": "K EH Z", "marr": "M AA R", "tailor's": "T EY L ER Z", "milo": "M AY L OW", "rell": "R EH L", "haven": "HH EY V AH N", "waylark": "W EY L AA R K", "lonner": "L AA N ER", "wristband": "R IH S T B AE N D",
          "thumbprint": "TH AH M P R IH N T", "loaners": "L OW N ER Z",
          "lonner's": "L AA N ER Z", "ashby": "AE SH B IY", "silas": "S AY L AH S", "alder's": "AO L D ER Z",
          "iona": "AY OW N AH", "waylark's": "W EY L AA R K S", "loaner": "L OW N ER", "deckhands": "D EH K HH AE N D Z",

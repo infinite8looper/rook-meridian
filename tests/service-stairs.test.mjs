@@ -5,7 +5,7 @@ import {game} from '../scripts/game-vm.mjs';
 
 const near=(a,b,t=1e-6)=>Math.abs(a-b)<t;
 const run=game(),stairs=run('serviceStairs'),{survey,charts}=stairs.assemble();
-const parts=['set','steps','deck','witness','lonner','west','east'];
+const parts=['set','steps','deck','witness','lonner','west','east',...Object.keys(stairs.apronViews)];
 const points=material=>survey.filter(f=>f.material===material).flatMap(f=>f.points);
 
 test('ten treads, their nosings and both handrails follow the posing contract',()=>{
@@ -44,7 +44,7 @@ test('each mesh has finite corners, unit normals and its own place on the light 
   assert.ok(c.py>=stairs.wet.tall&&c.px+c.pw<=2048&&c.py+c.ph<=2048);
   for(let y=c.py;y<c.py+c.ph;y++)for(let x=c.px;x<c.px+c.pw;x++){assert.equal(taken[y*2048+x],0);taken[y*2048+x]=1}
  }
- assert.ok(existsSync(new URL('../assets/'+stairs.art,import.meta.url)));
+ for(const art of [stairs.art,stairs.apronArt])assert.ok(existsSync(new URL('../assets/'+art,import.meta.url)));
 });
 
 // Cut a triangle to a slab along one axis and return what is left of it.
@@ -93,4 +93,18 @@ test('one frame reaches both renderers, with the deck view that matches the came
   assert.ok(seen.seen.some(key=>key.includes(' '+name))&&seen.seen.length===4,seen.seen.join());
   if(!gl)assert.ok(seen.filled>.6,name+' covers '+seen.filled);
  }
+});
+
+test('the ladder on the apron keeps its rungs, with one of them bent',()=>{
+ const m=stairs.ladder(),count=m.p.length/3,low=new Map();
+ assert.ok(count%3===0&&m.n.length===3*count&&m.uv.length===2*count&&[m.p,m.n,m.uv].every(a=>a.every(Number.isFinite)));
+ assert.ok(m.uv.every(v=>v>=0&&v<=1));
+ // Rungs are .285 m apart. The third hangs below its place in the middle.
+ for(let i=0;i<m.p.length;i+=3){
+  const [,y,z]=[m.p[i],m.p[i+1],m.p[i+2]];
+  if(Math.abs(Math.abs(z)-2.89)>.03)continue;
+  const k=Math.round((y+.03)/.285);low.set(k,Math.min(low.get(k)??9,y-k*.285));
+ }
+ assert.equal(low.size,12);
+ for(const [k,drop] of low)assert.ok(k===3?drop<-.05:drop>-.03,'rung '+k+' '+drop);
 });

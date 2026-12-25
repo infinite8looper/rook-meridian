@@ -24,7 +24,7 @@ fc={v:w.H[f'cam{v}'].copy() for v in range(6)}
 for v in fc:q=H.euler(*fc[v][:3])@w.C;fc[v][4]+=fc[v][3]*q[0];fc[v][5]+=fc[v][3]*q[1]
 extra=[lambda s,i=i:(s.w.FP[i].astype(np.float32)/255,mask(s.w.FP[i]),fc[i],1.,[10],None,0.) for i in range(6)]
 hands=lambda P,N,c:ss((.30-lum(c))/.10)+1e-6
-tex=w.paint(None,hands=hands,extra=extra,charts=ch);S=w.S
+tex=w.paint(None,hands=hands,extra=extra,charts=ch,gaps=True);S=w.S
 # Short dark hair below the band, combed down and back.
 V=S.p[:w.NH];F=w.HF;U=S.uv[:w.NH];cen=V[F].mean(1);col=sample(tex,U[F].mean(1));hair=(cen[:,1]<BAND+4)&(cen[:,1]>1530)&(lum(col)<.17)&(cen[:,2]<34)&~((np.abs(cen[:,0]-hx)>66)&(cen[:,1]<1640)&(cen[:,2]>-26))
 n=2600;R0,N,Q=surface(V,F,U,hair.astype(float),n,rng);dark=lum(sample(tex,Q))<.15;R0,N,Q=R0[dark],N[dark],Q[dark];n=len(Q);m=5;t=np.linspace(0,1,m);flow=np.array([0,-1.,-.25])*np.ones_like(N)+rng.normal(0,.16,N.shape);flow-=N*(flow*N).sum(1,keepdims=True);flow/=np.linalg.norm(flow,axis=1,keepdims=True)+1e-6;L=12+9*rng.random((n,1))

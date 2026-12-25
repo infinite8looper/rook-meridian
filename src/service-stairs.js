@@ -21,7 +21,11 @@ const serviceStairs=(()=>{
  // The faces are keyed by the lamp over the deck at the +x side. Dusk from
  // the open bay fills the other cheek and the lamp on the chest rims both.
  const work=[[2.05,2.15,1.75,1.63],[-2.6,1.95,2.5,1.47],[.27,2.38,-2.95,.88]];
- const lamps=work.map(([x,y,z,power])=>[...toWorld([x,y,z]),power]);
+ // On the apron people turn their backs to that lamp, so another stands out
+ // past the officer and the dusk comes in lower from the open side.
+ const apronWork=[[2.05,2.15,1.75,1.05],[3.95,2.25,3.55,1.62],[-1.30,1.95,4.30,1.05]];
+ const hung=rows=>rows.map(([x,y,z,power])=>[...toWorld([x,y,z]),power]);
+ const lamps=hung(work),apronLamps=hung(apronWork);
 
  // Every surface owns a rectangle of the light sheet, measured in metres.
  function builder(){
@@ -270,9 +274,10 @@ const serviceStairs=(()=>{
  // The officer's scene turns through the whole apron, so each of its cameras
  // has a picture of the deck, on a sheet that only loads for that scene.
  const apronViews={entrance:{eye:[1.72,1.30,2.62],aim:[3.28,1.42,1.90],fov:.56},officer:{eye:[1.99,1.60,2.50],aim:[3.46,1.47,1.74],fov:.46},kade:{eye:[3.62,1.60,2.72],aim:[2.30,1.44,1.86],fov:.46},
-  standoff:{eye:[2.36,1.34,4.55],aim:[2.90,1.32,1.80],fov:.50},care:{eye:[1.62,1.22,6.05],aim:[1.92,.92,2.40],fov:.60},kneel:{eye:[1.72,1.02,4.38],aim:[1.02,.86,2.86],fov:.50},
-  turned:{eye:[1.36,1.36,3.62],aim:[2.18,1.49,2.06],fov:.44},across:{eye:[1.02,1.02,5.05],aim:[1.50,.88,2.45],fov:.62},crouch:{eye:[1.52,.98,4.62],aim:[1.44,.82,2.50],fov:.50},stone:{eye:[.98,1.26,3.98],aim:[1.80,1.07,2.48],fov:.42}};
- const allViews={...wetViews,...apronViews},apronSheet=[2048,2100];
+  standoff:{eye:[2.36,1.34,4.55],aim:[2.90,1.32,1.80],fov:.50},care:{eye:[1.60,1.38,6.20],aim:[1.94,.74,2.60],fov:.58},kneel:{eye:[1.56,1.12,4.90],aim:[.98,.60,2.90],fov:.71},
+  turned:{eye:[1.36,1.36,3.62],aim:[2.18,1.49,2.06],fov:.44},across:{eye:[1.06,1.20,5.55],aim:[1.56,.64,2.60],fov:.69},crouch:{eye:[1.42,1.06,5.00],aim:[1.40,.56,2.60],fov:.68},stone:{eye:[1.40,1.24,3.94],aim:[1.88,1.06,2.48],fov:.42},
+  meeting:{eye:[1.55,1.44,5.05],aim:[1.50,1.20,2.60],fov:.50},kez:{eye:[.72,1.63,3.30],aim:[1.96,1.47,2.74],fov:.44},rook:{eye:[2.15,1.60,3.62],aim:[1.02,1.46,2.46],fov:.44},coat:{eye:[.94,1.54,3.74],aim:[1.86,1.36,2.76],fov:.55}};
+ const allViews={...wetViews,...apronViews},apronSheet=[2048,420*Math.ceil(Object.keys(apronViews).length/2)];
  const wet={tall:660,span:[1.86,1.08],reach:62,at:{witness:[0,0,1024,420],lonner:[1024,0,1024,420],west:[0,420,1024,240],east:[1024,420,1024,240],...Object.fromEntries(Object.keys(apronViews).map((name,i)=>[name,[i%2*1024,(i>>1)*420,1024,420]]))}};
  function frame(name){
   const {eye,aim,fov}=allViews[name],f=V.unit(V.sub(aim,eye)),r=V.unit([-f[2],0,f[0]]),k=Math.tan(fov/2);
@@ -322,7 +327,7 @@ const serviceStairs=(()=>{
   }
   const m={p:[],n:[],c:[],e:[],uv:[],surfaceAtlas:art,closedSolids:true};
   for(const {c,points,uv,normals} of b.faces){
-   const k=of(c.material),tone=c.material==='rubber'?.5:.3;
+   const k=of(c.material),tone=c.material==='steel'?.62:c.material==='rubber'?.5:.3;
    points.forEach((q,i)=>{
     // Unroll along the metal's own grain at the scale it was lit.
     let s=clamp(uv[i][0]*Math.min(1,c.w*150/k.pw),0,1)*.9+.05,t=.2+.6*uv[i][1];if(k.turn)[s,t]=[t,1-s];
@@ -431,8 +436,8 @@ const serviceStairs=(()=>{
  const preload=place=>{for(const path of pictures(place))Art.cache(path)};
  const ready=place=>pictures(place).every(path=>!!Art.image(path));
  function render(view,clock,dress,spots=[],place=''){
-  renderHearthArrival(hearthArrivalEnd,{cast:[],place:'stairs',age:clock,lamps,camera:view,dress(){draw(renderer,clock,spots,place);dress?.()}});
+  renderHearthArrival(hearthArrivalEnd,{cast:[],place:'stairs',age:clock,lamps:place==='officer'?apronLamps:lamps,camera:view,dress(){draw(renderer,clock,spots,place);dress?.()}});
  }
- return {mooredBoat,origin,yaw,toWorld,facing,preload,ready,draw,render,camera,lamps,shots,bulbs,mesh,assemble,frame,deckView,wetViews,apronViews,apronArt,apronSheet,ladder,handrail,railY,art,wet,
+ return {mooredBoat,origin,yaw,toWorld,facing,preload,ready,draw,render,camera,lamps,apronLamps,shots,bulbs,mesh,assemble,frame,deckView,wetViews,apronViews,apronArt,apronSheet,ladder,handrail,railY,art,wet,
   size:{steps,rise,going,half,railX,railR,railUp,railEnd,landing,backWall,sideWall,flank}};
 })();
