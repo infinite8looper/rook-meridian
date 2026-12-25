@@ -418,8 +418,18 @@ const homecomingShots={
  'hearth-private-number':'A brass contact card lies beside a glass on the table.',
  'hearth-border-envoy':'Kade introduces Rook to Petra Ilan at the bar.'
 };
+// Rook, Kade and Ward at the window booth after the last flight.
+let reunionStage=null;
+function clearReunionPainting(){
+ setBackdrop('');overlay.style.display='none';ui.className='hearth-meeting ashby-meeting';reunionStage.live=true;
+}
+function renderReunion(dt){
+ if(!reunionStage.live){if(!windowBooth.ready())return;clearReunionPainting()}
+ windowBooth.render(reunionStage,dt);
+}
 function showEvacuationRoom(){
  const room=evacuationRoom();if(!room)return;
+ const conversation=reunionStage;reunionStage=null;
  p.evacVisit=room;
  const keys=evacuationLines(room),key=evacuationLine(room);
  if(room==='home'){
@@ -432,7 +442,15 @@ function showEvacuationRoom(){
   // answers to Orrel even on the shortest landscape screens.
   Object.assign(scene,{alt:homecomingShots[scene.art],unshaded:true,layout:'story-illustration cedar-gallery juniper-reading'});
   const choices=key==='terms'?button('Keep the number','evac:keep','act primary')+button('Leave it for tomorrow','evac:later','act'):button(key==='free'?'Step out onto the concourse':key==='pardon'?'Join Kade at the arrivals bar':'Continue','evac:next','act primary');
-  showPortDialogue('evac',scene,sphereTalk[key],choices);return;
+  showPortDialogue('evac',scene,sphereTalk[key],choices);
+  windowBooth.preload();
+  if(scene.art==='hearth-afterwatch'){
+   const [speaker,line]=sphereTalk[key];
+   reunionStage=windowBooth.open(speaker,line,[],conversation,true);
+   // Keep the painting up until the whole table can be drawn.
+   if(windowBooth.ready())clearReunionPainting();
+  }
+  return;
  }
  const closing=room==='pad'&&key==='fasten'&&portMotion?.drawRoom===drawJuniperApron&&!portMotion.still&&
   (portMotion.closedAt==null||portMotion.awaitLock);

@@ -300,6 +300,7 @@ function stationPage(tab,receipt){
  if(tab!=='warning'&&p.mission?.warningOpen){
   delete p.mission.warningOpen;copperInsert=null;AudioDeck.stopVoice();save();
  }
+ if(tab!=='evac')reunionStage=null;
  if(tab!=='case'&&p.mission?.ashby?.open){
   ashbyInsert=ashbyStage=null;delete p.mission.ashby.open;AudioDeck.stopVoice();save();
  }
