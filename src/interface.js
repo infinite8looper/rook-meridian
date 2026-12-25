@@ -1052,6 +1052,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(mode==='approach'&&a!=='skipapproach'&&a!=='deckpage')return;
  if(a==='police'){respondPoliceOrder(k);return}
  if(a==='resumeflightview'){leaveFlightBroadcast();return}
+ if(a==='taskselect'||a==='taskwing'){markTaskContact(Number(k),a==='taskwing');return}
  if(a==='sync'){tunePatrolClock(k);return}
  if(a==='rell'){rellLinkAction(k);return}
  if(a==='weigh'){weighHouseAction(k);return}

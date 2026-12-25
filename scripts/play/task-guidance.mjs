@@ -35,6 +35,12 @@ export default async function taskGuidance(play){
  };
  const views=async key=>{
   await tag(key+'-cockpit');
+  // Look back is a latched switch on a phone, so no key press is involved.
+  if(touch){
+   await play.evaluate('flight.rearLook=true');await play.wait(450);await tag(key+'-behind');
+   await play.evaluate('changeView()');await play.wait(450);await tag(key+'-outside');
+   await play.evaluate('changeView()');await play.wait(250);return;
+  }
   await play.keyDown('KeyV');await play.wait(450);await tag(key+'-behind');await play.keyUp('KeyV');
   await play.tap('F5');await play.wait(450);await tag(key+'-outside');
   await play.waitFor("flight.view!=='cockpit'");

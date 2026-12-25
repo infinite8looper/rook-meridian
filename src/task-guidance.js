@@ -17,12 +17,24 @@ const taskCommands={
  battery:{code:'KeyF',key:'F',pad:'LB + A'},
  nanobots:{code:'KeyG',key:'G',pad:'LB + X'},
  // Hold the plate itself to fire on a phone.
+ wing:{code:'F4',key:'F4',pad:'LB + →',mode:'wing'},
+ interact:{code:'KeyE',key:'E',pad:'A'},
+ tractor:{code:'KeyB',key:'B',pad:'B'},
+ scan:{code:'KeyO',key:'O'},
+ hail:{code:'KeyP',key:'P'},
+ hostile:{code:'KeyR',key:'R',pad:'Y'},
+ find:{code:'KeyT',key:'T',pad:'RB'},
+ map:{code:'KeyM',key:'M',pad:'Back'},
+ contacts:{code:'KeyL',key:'L',pad:'→'},
+ skip:{key:'Enter',pad:'A',action:'skipapproach'},
+ // A mission order without a key of its own. Enter always presses the plate.
+ order:{key:'Enter',pad:'LB + L3'},
  fire:{key:'J',pad:'RT',hold:true,action:'flighthold:KeyJ'},
  mousefire:{key:'Right mouse',pad:'RT',hold:true},
  behind:{key:'V',hold:true,action:'flightcmd:rear'},
  forward:{key:'V',release:true,action:'taskforward'}
 };
-const taskUrgency={danger:3,act:2,hold:1,wait:0};
+const taskUrgency={danger:3,act:2,hold:1,wait:0,idle:0};
 
 // Name the control the pilot is using. There is no key remapping in the game.
 // If it is added, taskCommands is the only place the plate reads keys from.
@@ -35,7 +47,7 @@ function taskInput(){
 function taskControl(action,input=taskInput()){
  const row=action&&taskCommands[action.command];
  if(!row)return null;
- const press=row.action||(row.code?'flightcmd:'+row.code:null);
+ const press=action.press||row.action||(row.code?'flightcmd:'+row.code:null);
  // The Look back switch latches the rear seat. V only answers while it is held.
  const latched=row.release&&!keys.has('KeyV');
  const cap=input==='touch'||latched?(press?(press.startsWith('flighthold')?'HOLD':'TAP'):''):
@@ -45,7 +57,7 @@ function taskControl(action,input=taskInput()){
 
 // Hazards the pilot can end with one control. They interrupt any task.
 function hazardTask(){
- if(flight.sequence||transit||warp)return null;
+ if(flight.sequence||transit||warp||mode!=='flight')return null;
  const held=pilotHeld('KeyJ')||mouse.fire||stick.fire;
  if(held&&simTime-(flight.gunLimitedAt??-Infinity)<.6)
   return {id:'charge',state:'danger',action:{verb:'Release the trigger',object:'and let the guns charge'},progress:'Power '+Math.floor(flight.energy)+'%'};
@@ -61,13 +73,14 @@ function hazardTask(){
 // port's own marker already carries the range.
 function taskArrival(e){
  const delta=V.sub(pilotSightFix(e),flight.pos),range=V.len(delta),closing=range>1?V.dot(flight.vel,V.mul(delta,1/range)):0;
- if(closing<20)return displayDistance(range);
+ if(closing<20)return displayDistance(range)+' to go';
  const seconds=range/closing;
  return 'about '+(seconds<90?Math.max(5,Math.ceil(seconds/5)*5)+' s':Math.round(seconds/60)+' min');
 }
 function taskBearing(e){
  const delta=V.sub(pilotSightFix(e),flight.pos),{yaw,pitch}=standbyBearing(delta,flight.direction);
- const side=Math.abs(pitch)>55?(pitch<0?'below':'above'):Math.abs(yaw)>135?'behind':Math.abs(yaw)<45?'ahead':yaw<0?'left':'right';
+ // Ship’s bearings. “Left” reads as distance remaining.
+ const side=Math.abs(pitch)>55?(pitch<0?'below':'above'):Math.abs(yaw)>135?'astern':Math.abs(yaw)<45?'ahead':yaw<0?'to port':'to starboard';
  return displayDistance(V.len(delta))+' '+side;
 }
 
@@ -77,14 +90,14 @@ const choirGoals={start:'Stay with Kade',fight:'Fight off the Choir',relief:'Cle
 function choirPursuitTask(){
  const s=p.mission?.expeditionState;
  if(!s?.colonyRescue||!step()?.lair||p.system!==p.mission.system||!choirGoals[s.phase])return null;
- const task={id:'choir-'+s.phase,goal:choirGoals[s.phase]},behind=lookingBack();
+ const task={id:'choir-'+s.phase,orders:true,goal:choirGoals[s.phase]},behind=lookingBack();
  const say=(state,verb,object,command,progress)=>Object.assign(task,{state,action:{verb,object,command},progress});
  if(flight.sequence)return say('wait','Port control has the helm','','','');
  if(transit||warp)return say('wait','In transit','','','');
  const e=colonyObjective(s);
  if(s.phase==='homeward'||s.phase==='berth'){
   if(!e||e.dead)return null;
-  const name=DisplayNames.text(e.name),range=displayDistance(dist(flight.pos,pilotSightFix(e)));
+  const name=DisplayNames.text(e.name),range=displayDistance(dist(flight.pos,pilotSightFix(e)))+' to go';
   if(target()!==e)return say('act','Select',name,'select',range);
   if(s.phase==='berth'){
    if(flight.auto===e.id&&flight.autoMode==='dock')return say('wait','Hold course','for the landing ring','',taskArrival(e));
@@ -121,11 +134,17 @@ function choirPursuitTask(){
 const taskSources=[choirPursuitTask];
 
 function currentTask(){
- if(mode!=='flight'||!p||!flight||flightBroadcastName())return null;
+ if(!['flight','approach'].includes(mode)||!p||!flight||flightBroadcastName())return null;
  let task=null;
  for(const source of taskSources)if(task=source())break;
  if(!task)return null;
  const hazard=hazardTask();
+ // With nothing aboard to end the damage, say so beside the task.
+ if(!hazard&&mode==='flight'&&!flight.sequence&&task.state!=='danger'){
+  const hull=p.hull/maxHull();
+  if(hull<.3)task={...task,progress:'Hull '+Math.ceil(hull*100)+'%, no nanobots'};
+  else if(flight.energy<12&&task.state!=='hold')task={...task,progress:'Power '+Math.floor(flight.energy)+'%'};
+ }
  // The goal stays put underneath, so the pilot knows what to return to.
  return hazard&&taskUrgency[hazard.state]>taskUrgency[task.state]?{...task,...hazard,mission:task.id}:{...task,mission:task.id};
 }
@@ -137,7 +156,7 @@ function taskLine(task,input){
  if(!cap)return whole;
  if(command==='fire')return object+' · Aim and fire · '+cap;
  const deed=verb==='Go to'?'go there':verb[0].toLowerCase()+verb.slice(1);
- if(['select','goto','dock'].includes(command)&&object)return object+' · '+cap+' to '+deed;
+ if(['select','goto','dock'].includes(command)&&object&&/^(Select|Target|Track|Go to|Request landing)$/.test(verb))return object+' · '+cap+' to '+deed;
  return cap+' to '+whole[0].toLowerCase()+whole.slice(1);
 }
 
@@ -176,6 +195,11 @@ function orderPlate(){
  ui.appendChild(plate);
  return plate;
 }
+// Enter carries out whatever the plate asks, unless it asks for a held control.
+function followOrder(){
+ const button=ui.orderPlate?.parts.button,press=button?.dataset.action;
+ if(press&&!press.startsWith('flighthold'))button.click();
+}
 function setTaskText(node,text){if(node.textContent!==text)node.textContent=text}
 function setTaskData(key,value){
  if(value==null){if(ui.dataset[key]!==undefined)delete ui.dataset[key]}
@@ -189,7 +213,7 @@ function clearOrderPlate(){
 function taskConfirmation(task){
  const last=flight.taskGoal;
  if(last?.mission!==task.mission){
-  flight.taskGoal={mission:task.mission,goal:task.goal,done:last?.goal,at:simTime};
+  flight.taskGoal={mission:task.mission,goal:task.goal,done:task.mission.startsWith('free-')||last?.mission.startsWith('free-')?null:last?.goal,at:simTime};
  }
  const {done,at}=flight.taskGoal;
  return done&&simTime-at<taskConfirmSeconds?done:null;
@@ -211,7 +235,9 @@ function updateTaskGuidance(){
  const notice=shown?sent.text:null;
  setTaskText(parts.cap,control?.cap||'');parts.cap.hidden=!control?.cap;
  setTaskText(parts.verb,task.action.verb);setTaskText(parts.object,DisplayNames.text(innerHeight<=540&&task.action.short||task.action.object||''));
- setTaskText(parts.goal,notice||(done?'Done: '+done:task.goal));setTaskText(parts.progress,notice?'':task.progress||'');
+ setTaskText(parts.goal,notice||(done?'Done: '+done:task.goal)); // The marker shows the range too, so a long goal takes the whole line.
+ const crowded=forward&&task.goal.length>38&&/ to go$/.test(task.progress||'');
+ setTaskText(parts.progress,notice||crowded?'':task.progress||'');
  const press=control?.press||'';
  if(parts.button.dataset.action!==press)parts.button.dataset.action=press;
  if(parts.button.disabled!==!press)parts.button.disabled=!press;
@@ -244,20 +270,23 @@ function measureRearDeck(plate){
  const low=box(call||plate)?.bottom;
  ui.orderConsole=Number.isFinite(low)?low:0;
  // Outside, the contact names move clear of the consoles.
- ui.rearBoxes=[plate,call,ui.querySelector('.tele'),ui.querySelector('.targetpanel'),gear].map(box).filter(r=>r?.width&&r.height);
+ ui.rearBoxes=[plate,call,ui.querySelector('.tele'),ui.querySelector('.targetpanel'),gear,ui.querySelector('.maneuvers'),ui.querySelector('.hudlocation'),...ui.querySelectorAll('.hudtop .iconbtn,.console-open')].map(box).filter(r=>r?.width&&r.height);
 }
 function reserveRearConsoles(occupied){
  if(!ui.orderPlate||flight.view==='cockpit')return;
  for(const r of ui.rearBoxes||[])occupied.push({x:(r.left+r.right)/2,y:(r.top+r.bottom)/2,half:r.width/2,clearance:r.height/2});
 }
-// The projector passes in front of the rear screens. Thin its ink there so the
-// scales do not cross the text. A stylesheet mask costs a full-window pass.
+// The projector passes in front of the rear consoles. It crosses their metal
+// faintly and stops at the glass, so no scale runs through a word. A stylesheet
+// mask would cost a full-window pass.
 function thinRearProjection(){
  if(ui.dataset.rearDeck!=='behind'||!projectorLayer||projectorLayer.hidden)return;
  const g=projectorLayer.getContext('2d'),scale=projectorLayer.width/ui.clientWidth;
  if(!Number.isFinite(scale))return;
  g.save();g.setTransform(scale,0,0,scale,0,0);g.globalCompositeOperation='destination-out';g.fillStyle='#000c';
  for(const r of ui.rearBoxes||[])g.fillRect(r.left,r.top,r.width,r.height);
+ g.fillStyle='#000';
+ for(const r of ui.rearBoxes||[])g.fillRect(r.left+7,r.top+5,Math.max(0,r.width-14),Math.max(0,r.height-10));
  g.restore();
 }
 function rearCompassTop(){return ui.orderPlate&&ui.orderConsole?Math.max(76,ui.orderConsole+34):76}

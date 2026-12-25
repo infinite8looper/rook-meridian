@@ -1,0 +1,45 @@
+// Stage one moment of each kind of flight and capture the order plate in the
+// forward seat, the look-behind seat and the outside view.
+//   node scripts/play-driver.mjs --scenario scripts/play/task-tour.mjs --output /tmp/tour
+// TOUR=free,dock picks stops by name. SHIP=hauler or scout flies that cockpit.
+// ROOK_PHONE=1 ROOK_TOUCH=1 with --width 667 --height 375 for the phone layout.
+export const name='task-tour';
+const story=(slot,chapter,step,then='')=>`(()=>{p=newPilot('${slot}');const d=allStory()[${chapter}],sys=d.steps[${step}].system||d.system;
+ Object.assign(p,{chapter:${chapter},system:sys,port:null,mission:{source:'story',index:${chapter},step:${step},n:0,system:sys}});
+ __hull();spawnLocal();enterFlight();${then}})()`;
+const free=then=>`(()=>{p=newPilot('free');__hull();spawnLocal();enterFlight();${then}})()`;
+const stops={
+ free:[free('clearFlightTarget()'),1500],
+ course:[free("const e=world.find(e=>e.kind==='gate');focusId=e.id"),1500],
+ dock:[story('classic',0,5),1500],
+ docking:[story('classic',0,5,"pilotCommand('dock')"),2500],
+ escort:[story('classic',0,2),1500],
+ fight:[story('register',1,1),1500],
+ scan:[story('register',0,0),1500],
+ salvage:[story('classic',1,4),1500],
+ lane:[story('classic',4,1),1500],
+ hold:[story('classic',9,3),1500],
+ mining:[free("const e=world.filter(e=>e.kind==='rock'&&e.ore!==0).sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0];focusId=e.id;flight.pos=V.add(e.pos,[0,0,-e.r-160]);flight.yaw=flight.pitch=0"),900],
+ wreck:[free("const e=world.find(e=>e.kind==='wreck');if(e){focusId=e.id;flight.pos=V.add(e.pos,[0,0,-e.r-60]);flight.yaw=flight.pitch=0}"),900],
+ hurt:[story('classic',0,5,"p.hull=maxHull()*.2;p.bots=2"),900],
+ drained:[story('classic',0,5,"p.hull=maxHull()*.2;p.bots=0"),900]
+};
+export default async function taskTour(play){
+ const picked=process.env.TOUR?.split(',')||Object.keys(stops),touch=process.env.ROOK_TOUCH==='1',frame=process.env.SHIP||'';
+ await play.freeFlight();
+ await play.evaluate(`window.__hull=()=>{const i='${frame}'&&U.ships.findIndex(s=>cockpitFit(s).frame==='${frame}');if(i>0){p.ship=i;p.hull=maxHull();p.shield=maxShield()}};
+  document.querySelector('#ui').dataset.taskTouch='${touch}';true`);
+ for(const key of picked){
+  const [stage,wait]=stops[key];
+  await play.evaluate(stage+';true');
+  await play.evaluate(`document.querySelector('#ui').dataset.taskTouch='${touch}';true`);await play.wait(wait);
+  for(const view of ['cockpit','behind','outside']){
+   await play.evaluate(`flight.view='${view==='outside'?'chase':'cockpit'}';flight.rearLook=${view==='behind'};flight.cam=null;true`);
+   await play.wait(500);
+   play.note(key+' '+view+' '+JSON.stringify(await play.evaluate(`({mode,task:document.querySelector('.order-plate')?.innerText,old:[...document.querySelectorAll('.obj,.deck-threat,#pump-helm')].filter(e=>e.offsetParent&&!e.closest('.deck-stage')).length})`)));
+   await play.shot(key+'-'+view);
+  }
+  await play.evaluate('flight.rearLook=false;flight.view="cockpit";true');
+ }
+ play.assertNoErrors();
+}

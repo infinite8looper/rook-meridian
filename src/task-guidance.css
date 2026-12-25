@@ -7,6 +7,10 @@
 #ui.flight[data-task=hold]{--task-ink:#8fe6d2}
 #ui.flight[data-task=wait]{--task-ink:#a9c3c4}
 #ui.flight[data-task=danger]{--task-ink:#ff8f78}
+#ui.flight[data-task=idle]{--task-ink:#bcc9c2}
+/* A suggestion, not an order. The lamp stays dark. */
+.order-plate[data-state=idle]::before{background:#31403f;box-shadow:none}
+.order-plate[data-state=idle] .order-object{color:#cdd6cf}
 
 .order-plate{position:absolute;z-index:6;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto;
  padding:0;color:#f2ebdc;pointer-events:none;
@@ -45,20 +49,23 @@
 #ui.flight[data-task][data-rear-deck]>.maneuvers button[aria-pressed=true] kbd{color:#a5c9bb}
 /* The switch that answers the order. */
 #ui.flight[data-task][data-task-mode=goto] .maneuvers button[data-mode=goto],
-#ui.flight[data-task][data-task-mode=dock] .maneuvers button[data-mode=dock]{
+#ui.flight[data-task][data-task-mode=dock] .maneuvers button[data-mode=dock],
+#ui.flight[data-task][data-task-mode=wing] .maneuvers button[data-mode=wing]{
  color:#ffe2ac;opacity:1;border-radius:4px;background:radial-gradient(ellipse at 50% 35%,#ffb85099,#7a4a1755 70%);box-shadow:0 0 14px #ffb2489c,inset 0 0 0 1px #ffcb7c}
 
 /* The plate carries the hostile count, bearing and target order. */
 #ui.flight[data-task] .deck-center .deck-threat{display:none}
+/* The radio takes back the strip the hidden contact bar would have used. */
+#ui.flight[data-task] .deck-center .deck-threat+.deck-radio{top:0!important;left:0!important;margin-top:0!important}
 #ui.flight[data-task] #pump-helm{display:none!important}
 
 /* ---- rear views: one overhead console and two corner screens ---- */
 #ui.flight[data-rear-deck]>.obj{display:none}
 #ui.flight[data-rear-deck]>.maneuvers{top:0;left:50%;transform:translateX(-50%);width:min(500px,60vw);display:flex;justify-content:space-between;box-sizing:border-box;gap:0;
  border:9px solid #20282b;border-top-width:3px;border-radius:0;border-image:var(--task-bezel) var(--task-slice)/3px 9px 9px stretch;
- background:linear-gradient(#2a3335,#171e20) padding-box;box-shadow:0 5px 12px #0009;padding:0 2px}
-#ui.flight[data-rear-deck]>.order-plate{--order-size:1;top:52px;left:50%;transform:translateX(-50%);width:min(500px,60vw);height:64px}
-#ui.flight[data-rear-deck]:not([data-broadcast=true])>.comms{box-sizing:border-box;top:115px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(470px,56vw);max-width:none;max-height:96px;overflow:auto;
+ background:linear-gradient(#2a3335,#171e20) padding-box;box-shadow:0 5px 12px #0009;height:65px;padding:6px 2px 3px;align-items:center}
+#ui.flight[data-rear-deck]>.order-plate{--order-size:1;top:64px;left:50%;transform:translateX(-50%);width:min(500px,60vw);height:64px}
+#ui.flight[data-rear-deck]:not([data-broadcast=true])>.comms{box-sizing:border-box;top:127px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(470px,56vw);max-width:none;max-height:96px;overflow:auto;
  border:9px solid #20282b;border-image:var(--task-bezel) var(--task-slice)/9px stretch;border-radius:0;padding:2px 8px;background:linear-gradient(172deg,#122326,#061115) padding-box;box-shadow:0 5px 12px #0009;font-size:14px;line-height:1.3}
 #ui.flight[data-rear-deck]>:is(.tele,.gear),#ui.flight[data-rear-deck]>.external-instruments>.targetpanel{box-sizing:border-box;
  border:13px solid #20282b;border-image:var(--task-bezel) var(--task-slice)/13px stretch;border-radius:0;
@@ -70,18 +77,25 @@
 #ui.flight[data-rear-deck]>.external-instruments>.flight-console[data-open=false]{order:-1;position:static;margin:0 8px 4px 0}
 #ui.flight[data-rear-deck]>.hudtop .iconbtn,#ui.flight[data-rear-deck]>.external-instruments .console-open{
  border:1px solid #0a0f10;border-radius:3px;color:#dfe6df;background:linear-gradient(#39454699,#1b2325ee),#232c2e;box-shadow:inset 0 1px #ffffff2e,0 2px 3px #000a}
+/* The name of the place stands on its own small screen, clear of the lamps. */
+#ui.flight[data-rear-deck]>.hudtop{left:0;top:0;right:14px}
+#ui.flight[data-rear-deck]>.hudtop .hudlocation{box-sizing:border-box;min-width:176px;padding:5px 12px 3px;border:9px solid #20282b;border-top-width:3px;border-left-width:3px;
+ border-image:var(--task-bezel) var(--task-slice)/3px 9px 9px 3px stretch;background:linear-gradient(133deg,#122326,#061115 65%) padding-box;box-shadow:0 0 12px #000a}
+#ui.flight[data-rear-deck]>.hudtop .hudlocation b{font-size:19px;line-height:1.1;text-shadow:none}
+#ui.flight[data-rear-deck]>.hudtop .util{margin-top:14px}
 /* Notices print on the order plate. Keep the live region for screen readers. */
 #ui.flight[data-rear-deck]~#toast{opacity:0!important}
 
 /* A landscape phone keeps the finger-sized rail at the foot of the view and
    spends the top edge on the order and the call. Weapons stay under Controls. */
 @media(max-height:540px){
- #ui.flight[data-rear-deck]>.maneuvers{top:auto;bottom:0;width:auto;max-width:none;justify-content:center;border-width:5px;border-image-width:5px}
+ #ui.flight[data-rear-deck]>.maneuvers{top:auto;bottom:0;width:auto;height:auto;padding:0 2px;max-width:none;justify-content:center;border-width:5px;border-image-width:5px}
  #ui.flight[data-rear-deck]>.maneuvers button{min-width:44px;min-height:44px;padding:2px 4px}
  #ui.flight[data-rear-deck]>.maneuvers button span{display:none}
  #ui.flight[data-rear-deck=behind]>.maneuvers{bottom:var(--aft-sill,60px)}
  #ui.flight[data-rear-deck]>.hudtop .hudlocation,#ui.flight[data-rear-deck]>.gear{display:none}
  #ui.flight[data-rear-deck]>.hudtop{left:auto;right:max(96px,calc(env(safe-area-inset-right) + 90px));top:0;padding:4px 0}
+ #ui.flight[data-rear-deck]>.hudtop .util{margin-top:0}
  #ui.flight[data-rear-deck]>.hudtop .iconbtn[data-action=contacts]{display:none}
  #ui.flight[data-rear-deck]>.external-instruments{position:static}
  #ui.flight[data-rear-deck]>.external-instruments>.flight-console[data-open=false]{position:absolute;top:4px;right:max(4px,env(safe-area-inset-right));margin:0}

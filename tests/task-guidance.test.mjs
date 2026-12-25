@@ -83,13 +83,16 @@ test('the way home names the port, then the time left, then the landing request'
  assert.equal(run("task().action.verb+'/'+cap('keyboard')"),'Request landing/F3');
 });
 
-test('Orders repeats the plate, and the plate leaves with the fight',()=>{
+test('Orders repeats the plate, and the fight leaves the plate when it ends',()=>{
  const run=pursuit();run('reveal();focusId=scout.id;refreshHud()');
  assert.match(run("$('#objectivebox').innerHTML"),/<b>Fight off the Choir<\/b>.*F2 to track/);
  assert.equal(run('ui.orderPlate.parts.cap.textContent'),'F2');
  assert.equal(run('ui.dataset.taskMode'),'goto');
  run("p.mission=null;refreshHud()");
- assert.ok(run("!ui.orderPlate&&ui.dataset.task===undefined&&currentTask()===null"));
+ assert.match(run('currentTask().id'),/^free-/);
+ assert.notEqual(run('ui.orderPlate.parts.goal.textContent'),'Fight off the Choir');
+ run("mode='station'");
+ assert.equal(run('currentTask()'),null);
 });
 
 test('a refusal is printed on the plate and a command that worked is not',()=>{
@@ -105,4 +108,36 @@ test('a refusal is printed on the plate and a command that worked is not',()=>{
  assert.equal(run(`flight.deckNotice={text:'Ore released · B to tractor',until:Date.now()+2600};refreshHud();ui.orderPlate.parts.goal.textContent`),'Fight off the Choir');
  run("pilotCommand('goto')");
  assert.equal(run("post('Tracking')"),'Fight off the Choir');
+});
+
+test('no touch label names a key the phone does not have',()=>{
+ const run=pursuit();
+ for(const cap of JSON.parse(run("JSON.stringify(Object.keys(taskCommands).map(command=>taskControl({command},'touch').cap))")))assert.match(cap,/^(TAP|HOLD|)$/);
+});
+
+test('free flight suggests a step without asking for one',()=>{
+ const run=pursuit();
+ run("p=newPilot('free');spawnLocal();enterFlight();clearFlightTarget();flight.lastHit=undefined;world=world.filter(e=>!isHostile(e)&&!areaTractorCargo(e));refreshHud()");
+ assert.equal(run("[task().state,task().action.verb,cap('keyboard')].join('/')"),'idle/Open Contacts/L');
+ run("focusId=world.find(e=>e.kind==='gate').id;refreshHud()");
+ assert.equal(run("[task().state,task().action.verb,cap('keyboard')].join('/')"),'idle/Take/F3');
+ assert.match(run('task().progress'),/ to go$/);
+ // Mining: close in, then fire, then draw the ore aboard.
+ run("const rock=world.filter(e=>e.kind==='rock'&&e.ore!==0)[0];focusId=rock.id;flight.pos=V.add(rock.pos,[0,0,-rock.r-gun().range-900]);refreshHud()");
+ assert.equal(run("task().action.verb+'/'+cap('keyboard')"),'Approach/F2');
+ run("flight.pos=V.add(rock.pos,[0,0,-200]);refreshHud()");
+ assert.equal(run("task().action.verb+'/'+cap('keyboard')"),'Fire on/HOLD J');
+});
+
+test('a bearing never reads as distance remaining',()=>{
+ const run=pursuit();run('reveal();focusId=scout.id;flight.yaw=flight.pitch=0');
+ const words=JSON.parse(run("JSON.stringify([[300,0,0],[-300,0,0],[0,0,300],[0,0,-300],[0,300,0]].map(at=>{scout.pos=V.add(flight.pos,at);return taskBearing(scout).replace(/^[\\d.,]+ k?m /,'')}))"));
+ assert.deepEqual([...words].sort(),['above','ahead','astern','to port','to starboard']);
+});
+
+test('a refused berth is not asked for again',()=>{
+ const run=pursuit();
+ run(`p=newPilot('classic');Object.assign(p,{chapter:6,system:allStory()[6].steps[9].system||allStory()[6].system,port:null,mission:{source:'story',index:6,step:10,n:0,system:allStory()[6].steps[10].system||allStory()[6].system,krellRevision:3}});p.system=p.mission.system;spawnLocal();enterFlight();
+  const berth=obj();flight.dockRefused={id:berth.id,at:simTime};flight.order={text:'Land',hint:''}`);
+ assert.notEqual(run("contactTask(berth,'').action.command"),'dock');
 });

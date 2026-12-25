@@ -1332,8 +1332,6 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  }
  const shift=!p.mission&&nightShiftApproach(),wagerLeg=!p.mission&&wagerCourseControl();
  const compactOrders=strike||st?.kind==='wagerRace'||(!p.mission&&p.wagerCourse)||custody||escort||shift||freight||quill&&(st.expedition==='breakout'||st.expedition==='defectors');
- const task=currentTask();if(task){text=task.goal;hint=taskLine(task)}
- $('#objectivebox').innerHTML='<span class="minilabel'+(compactOrders?' compact-orders':'')+'">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const helm=$('#pump-helm');
  const control=escort?.control||
   (convoyOrders&&text===convoyOrders[0]&&hint===convoyOrders[1]&&convoyOrders[2])||
@@ -1385,6 +1383,13 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
    if(helm.textContent!==control.label)helm.textContent=control.label;
   }
  }
+ flight.order={text,hint,control:control||null};
+ // The Orders page keeps the mission's own directions. They name keys, so a
+ // phone gets the plate's order there instead.
+ const task=currentTask();
+ if(task?.orders){text=task.goal;hint=taskLine(task)}
+ else if(task&&taskInput()==='touch')hint=taskLine(task);
+ $('#objectivebox').innerHTML='<span class="minilabel'+(compactOrders?' compact-orders':'')+'">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const scan=$('#carrier-scan'),carrier=st?.barrera&&!off&&passageScanCandidate();
  if(scan){
   scan.hidden=!carrier;
