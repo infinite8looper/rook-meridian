@@ -366,9 +366,14 @@ function pilotAuxiliaryPower(energy){
  const reserve=prefs.difficulty==='Cadet'?6:4.5;
  return reserve*smoothStep(clamp((10-energy)/5,0,1));
 }
+// Seconds a working field on the pilot's own ship waits after a hit before it
+// recharges. Zero keeps charging under fire. A collapsed field has its own
+// timer. Only the simulated fights set this to anything else (--pause).
+let shieldHitPause=0;
 function updateShieldRecovery(dt){
  const spec=hardwareSpec('shield'),max=maxShield();
  if(!max){resetShieldField();return}
+ if(shieldHitPause>0&&p.shield>0&&simTime-flight.lastHit<shieldHitPause)return;
  if(p.shield>0){p.shieldRecovery=0;delete p.shieldCharge}
  const wait=Math.min(dt,Math.max(0,p.shieldRecovery||0));
  p.shieldRecovery=Math.max(0,(p.shieldRecovery||0)-dt);

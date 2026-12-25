@@ -10,15 +10,17 @@
 // node scripts/play/regional-duels.mjs --all --wing --pilot=typical --runs=8
 // prints one distribution per system. Add --json for every run on one line.
 // --ambient meets the raider free flight sends in alone, and a second after 45
-// seconds if the first is still flying.
+// seconds if the first is still flying. --starter flies a new pilot's ship.
+// --pause=3 holds shield recharge for three seconds after a hit. --limit sets
+// the longest fight in seconds and --first the first seed, to split a batch.
 import {parseArgs} from 'node:util';
 import {game} from './seed-chapter.mjs';
-import {manualGame,pilotGrades,summarize,summaryHeader} from './manual-pilot.mjs';
+import {manualGame,starterCode,pilotGrades,summarize,summaryHeader} from './manual-pilot.mjs';
 
 const {values,positionals}=parseArgs({allowPositionals:true,options:{
  hz:{type:'string',default:'30'},bank:{type:'string',default:'mixed'},
  runs:{type:'string',default:'1'},reaction:{type:'string',default:'.85'},all:{type:'boolean'},wing:{type:'boolean'},
- pilot:{type:'string'},ambient:{type:'boolean'},json:{type:'boolean'}
+ pilot:{type:'string'},ambient:{type:'boolean'},starter:{type:'boolean'},pause:{type:'string',default:'0'},limit:{type:'string'},first:{type:'string',default:'0'},json:{type:'boolean'}
 }});
 const hz=Number(values.hz),runs=Number(values.runs),reactionSeconds=Number(values.reaction);
 if(!Number.isInteger(hz)||hz<10||hz>240||!Number.isInteger(runs)||runs<1||
@@ -35,8 +37,8 @@ function manualDuel(system,i){
   p.system=${JSON.stringify(system)};
   if(!systemByName(p.system))throw Error('Unknown system '+p.system);
   localProfile=Regions.profile(p.system);p.chapter=13;
-  const fit=expectedCombatFit({}),wing=${!!values.wing};fitBenchmark(fit,'${values.bank}');
-  p.hull=maxHull();p.shield=maxShield();renderer.cam=null;
+  const fit=expectedCombatFit({}),wing=${!!values.wing};${values.starter?starterCode:`fitBenchmark(fit,'${values.bank}');`}
+  shieldHitPause=${Number(values.pause)};p.hull=maxHull();p.shield=maxShield();renderer.cam=null;
   flight.pos=[0,0,0];flight.direction=V.basis();
   // A bearing up to 35 degrees off the nose, and a pilot at half throttle.
   const place=seeded('approach ${i}'),range=450+950*place(),yaw=(place()-.5)*1.22,pitch=(place()-.5)*.6,axis=V.basis(yaw,pitch);
@@ -48,7 +50,7 @@ function manualDuel(system,i){
   }
   const alone=${!!values.ambient};if(alone)enemies[0].ambientRaider=true;
   const pilot=manualPilot('${i}',${JSON.stringify(pilotGrades[values.pilot])},${hz}),won=()=>enemies.every(e=>e.dead);
-  while(!won()&&p.hull>0&&mode==='flight'&&pilot.stats.seconds<(wing?240:180)){
+  while(!won()&&p.hull>0&&mode==='flight'&&pilot.stats.seconds<${Number(values.limit)||(values.wing?240:180)}){
    pilot.fly();
    // Free flight allows a second raider while the first is still about.
    if(alone&&enemies.length===1&&pilot.stats.seconds>=45){
@@ -56,7 +58,7 @@ function manualDuel(system,i){
    }
   }
   const s=pilot.stats;
-  JSON.stringify({system:p.system,run:${i},hull:fit.hull.name,step:regionalFitSteps.get(p.system),range:Math.round(range),models:enemies.map(e=>e.model),
+  JSON.stringify({system:p.system,run:${i},ship:ship().name,step:regionalFitSteps.get(p.system),range:Math.round(range),models:enemies.map(e=>e.model),
    outcome:won()?'won':p.hull<=0||mode==='dead'?'lost':'timeout',seconds:s.seconds,shield:100*s.lowShield/maxShield(),
    hullLeft:p.hull,hull:100*p.hull/maxHull(),cut:100*s.cuts/Math.max(1,s.firing),longestCut:s.longestCut,energy:s.lowEnergy,shots:s.shots,hit:100*s.hits/Math.max(1,s.shots),missed:100*s.dry/Math.max(1,s.spells),killed:enemies.filter(e=>e.dead).length})
  `,600000));
@@ -65,7 +67,7 @@ if(values.pilot){
  const everything=[];
  if(!values.json)console.log(summaryHeader);
  for(const system of list){
-  const rows=Array.from({length:runs},(_,i)=>manualDuel(system,i));everything.push(...rows);
+  const rows=Array.from({length:runs},(_,i)=>manualDuel(system,i+Number(values.first)));everything.push(...rows);
   if(values.json)for(const row of rows)console.log(JSON.stringify(row));
   else console.log(summarize(system+' '+rows[0].step,rows));
  }
