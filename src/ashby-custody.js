@@ -224,6 +224,8 @@ function updateCustodyEscort(dt){
     transmitNext([[10,'aftermath'],[19,'jurisdiction']],s,'heard',s.time);
     if(s.time<27||transit||dist(flight.pos,receivingShip().pos)>1150)return;
     s.phase='identify';s.time=0;s.heard=0;focusId=objectiveId=receivingShip().id;save();
+    // Load the hangar while deck control reads the seal, before the ship lands in it.
+    slateDeck.preload();
   }
   if(s.phase==='identify'){
     if(survey){

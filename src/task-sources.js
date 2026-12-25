@@ -25,11 +25,14 @@ function offeredAction(control){
 }
 function wantedKeys(hint){return (hint.match(orderHintKeys)||[]).map(k=>k==='Shift+B'?'B':k)}
 
+// A ship under inspection is an opponent the pilot must not shoot yet.
+function holdingFire(e){return !!e?.freightTruce&&!isHostile(e)}
+function taskFoe(e){return !!e&&(e.kind==='enemy'||isHostile(e))&&!holdingFire(e)}
 // One contact, one next step. Returns {state, action, progress}.
 function contactTask(e,hint=''){
  const name=contactName(e),say=(state,verb,object,command,progress='')=>({state,action:{verb,object,command},progress});
  const engaged=flight.auto===e.id,keysWanted=wantedKeys(hint);
- if(e.kind==='enemy'||isHostile(e))return hostileTask(e);
+ if(taskFoe(e))return hostileTask(e);
  // N marks the objective. Any other contact is marked from the plate itself.
  if(target()!==e){
   const marked=e.id===objectiveId||!obj()&&e===routeTarget();
@@ -162,7 +165,7 @@ function flightOrderTask(task,e,st,order){
  // The raiders can wait. Leaving Alder’s radius for too long loses the convoy.
  const alder=st?.barrera&&p.mission.passage?.convoyOrders&&p.mission.passage.outside&&passageShip('lead');
  if(alder&&!isHostile(alder))return {...task,...joinTask(alder)};
- const combat=(e?.kind==='enemy'||e&&isHostile(e))&&dist(e.pos,flight.pos)<3000?hostileTask(e):(!order.control||target()&&radioThreat(target())||simTime-(flight.lastHit??-Infinity)<12)&&attackerTask(st);
+ const combat=taskFoe(e)&&dist(e.pos,flight.pos)<3000?hostileTask(e):(!order.control||target()&&radioThreat(target())||simTime-(flight.lastHit??-Infinity)<12)&&attackerTask(st);
  if(combat)return {...task,...combat};
  const engaged=e&&flight.auto===e.id,orderText=(order.text||'')+' '+(order.hint||'');
  // Some orders are to listen or wait. Offer no key that would leave early.

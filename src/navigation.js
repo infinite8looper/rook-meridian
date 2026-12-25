@@ -40,7 +40,7 @@ const clearStartRange=2600,clearStartTime=60,clearStartReach=1000;
 function passingHostile(e){
  // An officer or raider already dealing with Rook is an encounter, not traffic.
  if(e===flight.inspector||e.policeSlot!=null&&p.policeWatch?.order)return false;
- return e.kind==='traffic'&&e.regionalSlot!=null&&!e.mission&&!e.dead&&!e.docked&&!e.aggressed&&!e.retaliating&&isHostile(e)&&!piratePursuer(e)&&!policeHostileTo(e.faction);
+ return e.kind==='traffic'&&(e.regionalSlot!=null||e.silverSupply)&&!e.mission&&!e.dead&&!e.docked&&!e.aggressed&&!e.retaliating&&isHostile(e)&&!piratePursuer(e)&&!policeHostileTo(e.faction);
 }
 // The rescue boat won't set a pilot down under the guns of a base that wants him
 // dead. This moves only a ship nobody has placed. A saved position, a jump exit

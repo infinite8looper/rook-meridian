@@ -46501,10 +46501,10 @@
     "scene": "hearth"
   },
   {
-    "key": "Elias Rook\nThat your ship under the tarp?",
-    "line": "That your ship under the tarp?",
+    "key": "Elias Rook\nThat your ship under the crane?",
+    "line": "That your ship under the crane?",
     "speaker": "Elias Rook",
-    "text": "That your ship under the tarp?",
+    "text": "That your ship under the crane?",
     "profile": {
       "names": [
         "Rishi",
@@ -47018,10 +47018,10 @@
     "scene": "hearth-arrival"
   },
   {
-    "key": "Sima Ilyan\nHere. Thumb on the glass. If he asks who signed for him, whose name do I give him?",
-    "line": "Here. Thumb on the glass. If he asks who signed for him, whose name do I give him?",
+    "key": "Sima Ilyan\nHere. Thumb on the paper. If he asks who signed for him, whose name do I give him?",
+    "line": "Here. Thumb on the paper. If he asks who signed for him, whose name do I give him?",
     "speaker": "Sima Ilyan",
-    "text": "Here. Thumb on the glass. If he asks who signed for him, whose name do I give him?",
+    "text": "Here. Thumb on the paper. If he asks who signed for him, whose name do I give him?",
     "profile": {
       "names": [
         "Karen"

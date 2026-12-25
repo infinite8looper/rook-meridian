@@ -413,7 +413,10 @@ const slateDeck=(()=>{
    actor.nod=talk*(.016*Math.sin(deckAge*2.7)+.010*Math.sin(deckAge*4.3))+(1-talk)*.006*Math.sin(deckAge*.9+actor.phase*8);
    actor.eye=camera.eye;actor.fitted=motorCast.standing(actor.role);
    // Kade faces the warm lamp at close range. Rook stands with his back to it.
-   under(actor.role==='kade'&&setup!=='arrive'?[.40,.85,1]:[1,1,1],()=>motorCast.draw(actor,deckAge,r));
+   under(actor.role==='kade'&&setup!=='arrive'?[.40,.85,1]:[1,1,1],()=>{
+    // The badge she says she has to turn in.
+    if(motorCast.draw(actor,deckAge,r)&&actor.role==='kade'&&actor.fitted)patrolBadge.draw(actor,r,patrolBadge.strap);
+   });
   }
   const box=casePose(held,deckAge);
   for(const part of ['shell','lining','key','lid'])r.mesh('slate deck case '+part,()=>part==='key'?SlateCase.mesh(part):{...SlateCase.mesh(part),surfaceAtlas:'slate-case/steel'},box.pos,.0215,box.basis,27);

@@ -87,3 +87,14 @@ test('a rescue never ends under the guns of a hostile base',()=>{
   assert.ok(run('dist(flight.pos,at)<20'),system+' moved a saved ship');
  }
 });
+
+test('the supply haulers at Silver Spire also let a rescued pilot go for a minute',()=>{
+ const {run}=game({startFree:false});
+ run(`mountViewer=()=>{};updateFlightConsole=()=>{};Math.random=seeded('spire rescue');
+  p=newPilot('classic');Object.assign(p,{chapter:9,rank:17,system:'Tohoku',port:null,mission:null});p.rep['Blood Dragons']=-90;
+  spawnLocal();enterFlight();flight.pos=V.add(world.find(e=>e.structure&&!e.dead&&isHostile(e)).pos,[0,150,350]);respawn();
+  var haulers=()=>world.filter(e=>e.silverSupply&&!e.dead);`);
+ assert.ok(run('haulers().length===2&&haulers().every(isHostile)'));
+ run("for(let i=0;i<55*20&&mode==='flight';i++)updateFlight(.05)");
+ assert.equal(run("mode==='flight'&&p.hull===maxHull()&&p.shield===maxShield()"),true);
+});

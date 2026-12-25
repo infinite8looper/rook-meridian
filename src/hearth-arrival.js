@@ -11,7 +11,7 @@ const hearthArrivalLines=[
   [52,'Elias Rook','Silas Lonner. That’s my belt around his leg. He was awake when we got him onto the bench.'],
   [61,'Sima Ilyan','I’ll have the ward send it back. Did anyone come down with him? Family, someone we can call?'],
   [70,'Elias Rook','We sold a load together. I knew his account number. Funny thing to know about a man when you don’t know where he lives.'],
-  [81,'Sima Ilyan','Here. Thumb on the glass. If he asks who signed for him, whose name do I give him?'],
+  [81,'Sima Ilyan','Here. Thumb on the paper. If he asks who signed for him, whose name do I give him?'],
   [89,'Elias Rook','Elias Rook. I’m staying here until he wakes up.'],
   [96,'Sima Ilyan','Leave an address with the night desk. Even if it’s only the name of a place you’ll be sitting.'],
   [106,'Freeport survivor','The bar has windows onto this door. Last table along, you can see them coming.']

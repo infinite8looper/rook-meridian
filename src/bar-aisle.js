@@ -40,14 +40,15 @@ const patrolBadge=(()=>{
   for(let i=0;i<900;i++){g.fillStyle=random()<.5?'#fff3':'#0003';g.fillRect(w*random(),h*random(),1+3*random(),1)}
   return sheet;
  }
- const chest=[-.098,1.475];
+ // Seated she leans over the table; on her feet the same strap hangs lower.
+ const chest=[-.098,1.475],strap=[-.098,1.39];
  // It rides the same rib cage as the pin she wears at the reunion.
  function draw(actor,r=renderer,spot=chest){
-  const pin=windowBooth.pinned(actor,spot,'badge');
+  const pin=windowBooth.pinned(actor,spot,'badge '+spot[1]);
   r.mesh('Hearth patrol badge',build,pin.pos,1,pin.axes,30);
   return pin;
  }
- return {atlas,build,paper,draw,chest};
+ return {atlas,build,paper,draw,chest,strap};
 })();
 // One painting of the empty room is projected from a few steps past the end of
 // the counter. The close shot of her badge is taken in the modelled room.
@@ -60,7 +61,6 @@ const barAisle=(()=>{
  const hand=(wrist,fingers,palm,elbow)=>({wrist,fingers,palm,elbow});
  const back=at(1210,509,desk),front=at(1210,534,desk),sx=back[0]+.02,sz=back[2]-.17;
  const oak=at(70,425.4,top),mx=oak[0]-.04,mz=oak[2]-.30;
- const strap=[-.098,1.39];
  const from=[-1.10,0,-.95],to=[-.02,0,-4.72],walk=4.5,cut=3.97;
  const blocking={aisle:{
   kade:{belt:[sx,.60,sz],face:[-.16,1],turn:.50,chest:[-.12,.02],feet:[[sx-.13,ankle,sz+.31],[sx+.15,ankle,sz+.26]],phase:.42,
@@ -147,7 +147,7 @@ const barAisle=(()=>{
   const r=renderer,stage=party(moment.age,moment.clock,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   // The objective moves off his head, and the caption comes with her badge.
   ui.classList.toggle('aisle-walk',stage.shot==='walk');
-  const people=()=>{for(const a of stage.cast)if(a.fitted){a.eye=stage.camera.eye;motorCast.draw(a,moment.clock,r)}patrolBadge.draw(stage.kade,r,stage.shot==='walk'?strap:undefined)};
+  const people=()=>{for(const a of stage.cast)if(a.fitted){a.eye=stage.camera.eye;motorCast.draw(a,moment.clock,r)}patrolBadge.draw(stage.kade,r,stage.shot==='walk'?patrolBadge.strap:undefined)};
   if(stage.shot==='badge'){renderHearthArrival(hearthArrivalEnd,{cast:[],place:'booth',age:moment.clock,lamps:hearthBarLamps(true,false),camera:stage.camera,dress:people});return stage}
   r.fog=null;r.spaceDust=null;r.begin(stage.camera,art,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,moment.clock);
   roomShader.around(r,'hearth',()=>{

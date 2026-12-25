@@ -880,9 +880,9 @@ const hearthSpeech={
   "seconds": 5.12,
   "envelope": "######L]bbb\\##UN?#######P/bY##WC#BUU9ZD.I#SD#b`TG#D,CC##C(#QPJH<4####1@#%SPVK#BQOS`bTSJGKIGGC1?#9:A?0##"
  },
- "Elias Rook\nThat your ship under the tarp?": {
-  "seconds": 2.64,
-  "envelope": "##################@VG7LR/##bbb*########EYZYHM##Tb`O##"
+ "Elias Rook\nThat your ship under the crane?": {
+  "seconds": 2.08,
+  "envelope": "###########CC#9SC&'(bZ#*AX\\`HH)0bbb[a]A###"
  },
  "Kade\nMotor pool’s. Waylark, one serviceable gun, no clearance for a jump. I picked her because I know which mechanic put the engine back in.": {
   "seconds": 7.44,
@@ -972,9 +972,9 @@ const hearthSpeech={
   "seconds": 6.32,
   "envelope": "###)+#2bb8SB\\bb;#C.L@4@=,#############:@PbbT`<C2$@ID43:8567(############6XSW?I\\D\\[\\`^bXEUJGGCCFDED@<JMIJ;KUD=>?CHMEA<4:>:+#####"
  },
- "Sima Ilyan\nHere. Thumb on the glass. If he asks who signed for him, whose name do I give him?": {
-  "seconds": 6.08,
-  "envelope": "#######NbbQ?+################VVb]URI#6IC>:0###############;'Y^GMJ7#####SS*#9IJSZC#ATGSUTB#########&bb>Tbabb`GOLL)BQC)0:81#"
+ "Sima Ilyan\nHere. Thumb on the paper. If he asks who signed for him, whose name do I give him?": {
+  "seconds": 6.4,
+  "envelope": "############bb@0%#############]bbaU[X?-1XC.:7$################W<##\\>DNF###$###N&##GL[]&#GM2bbS#############Z5#W\\_bLEKFC#>K/),75#"
  },
  "Elias Rook\nElias Rook. I’m staying here until he wakes up.": {
   "seconds": 3.44,

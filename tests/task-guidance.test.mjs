@@ -266,3 +266,25 @@ test('an approach to a trade lane is not called docking',()=>{
  run(`p=newPilot('classic');p.system='New York';p.port=null;spawnLocal();enterFlight();lane=world.find(e=>e.kind==='lane');focusId=lane.id;flight.auto=lane.id;flight.autoMode='dock'`);
  assert.equal(run('contactTask(lane).action.object'),'to the trade lane');
 });
+
+// The first paid interval ends with a call in flight, often in the middle of a fight.
+test('Kade’s first call puts the way to the Hearth bar on the plate',()=>{
+ const {run,context,updateFlightHud}=game({startFree:false});context.refreshHud=updateFlightHud;
+ const begin=system=>run(`p=newPilot('classic');Object.assign(p,{chapter:1,system:'${system}',port:null,mission:null,credits:60000,rank:3,storyWork:{chapter:1,target:15192,earned:true}});p.knownSystems=['New York','Colorado'];radio=null;routeEnd=null;
+  spawnLocal();enterFlight();refreshHud()`);
+ for(const system of ['New York','Colorado']){
+  begin(system);
+  assert.ok(run("p.storyWork.earned&&!p.ashbyInvited"));
+  run('sendAshbyInvitation();radio=null;refreshHud()');
+  assert.ok(run('p.ashbyInvited&&p.ashbyCourse'),system);
+  assert.match(run('currentTask().goal'),/Meet Kade and Ward at the Hearth arrivals bar/);
+  assert.notEqual(run('currentTask().action.command'),'contacts');
+  assert.equal(run('obj()?.kind'),system==='New York'?run("invitedPort().kind"):'gate');
+ }
+ // A route the pilot chose first stays, and the plate takes over when it is done.
+ begin('New York');
+ run("routeEnd='Colorado';sendAshbyInvitation();radio=null");
+ assert.equal(run('p.ashbyCourse'),undefined);assert.equal(run('routeEnd'),'Colorado');
+ run('routeEnd=null;followAshbyInvitation()');
+ assert.equal(run('p.ashbyCourse'),true);
+});
