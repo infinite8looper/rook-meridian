@@ -2,9 +2,6 @@
 // The lighter version of each person, made by scripts/lighten-cast.mjs. It is a
 // shorter list of triangles over the same points, so one skeleton moves both.
 const castLight=(()=>{
- // Everybody who has a list so far. The rest stay full everywhere.
- const lists=new Set(['rook-17','kade-19','clerk-8','fitter-8','guard-8','strider-1','seated-rook-1','seated-kade-1']);
- const listed=path=>lists.has(path.replace('assets/cast/','').replace('.bin',''));
  const file=path=>path.replace('assets/cast/','assets/cast/light/');
  // Attach the list to its full figure. A list cut for another study is refused.
  function install(data,bytes){
@@ -63,23 +60,23 @@ const castLight=(()=>{
   }
   return r.softwareGL;
  }
- // On a graphics card a figure is lightened only when a whole body would fill
- // less than three quarters of the height, so a face is under a tenth of it. The choice is made when
- // the camera cuts and kept while the shot is held. Somebody who walks closer
- // goes back to the full figure for the rest of the shot.
- const shots=new WeakMap(),start=.75,stop=.9;
+ // A graphics card uses a light figure only where a whole body stays below nine
+ // tenths of the picture's height, so a face is under an eighth of it. That is
+ // settled when the camera cuts, for the closest the shot comes, and nobody
+ // changes until the next cut. Most shots only creep in, by a fifth at most. A
+ // scene that comes closer says how much larger people grow: camera.approach.
+ const shots=new WeakMap(),limit=.9,creep=1.2;
+ const height=(actor,cam,lens)=>1.75/(2*Math.max(.05,V.dot(V.sub(V.add(actor.pos,[0,1,0]),cam.eye),cam.basis[2]))*lens[1]);
  function pick(data,actor,r){
   if(!data?.light)return data;
   if(slow(r))return figure(data);
   if(!r.cam||!r.lens)return data;
+  const {eye,basis,fov}=r.cam,f=basis[2];
   let shot=shots.get(r);
-  const {eye,basis}=r.cam,f=basis[2];
-  if(!shot||dist(eye,shot.eye)>.35||V.dot(f,shot.forward)<.985)shots.set(r,shot={chosen:new Map()});
-  shot.eye=eye.slice();shot.forward=f.slice();
-  const depth=Math.max(.05,V.dot(V.sub(V.add(actor.pos,[0,1,0]),eye),f)),tall=1.75/(2*depth*r.lens[1]);
+  if(!shot||dist(eye,shot.eye)>.35||V.dot(f,shot.forward)<.985||Math.abs(fov/shot.fov-1)>.06)shots.set(r,shot={chosen:new Map()});
+  shot.eye=eye.slice();shot.forward=f.slice();shot.fov=fov;
   const key=actor.role+' '+data.mesh.study;
-  if(!shot.chosen.has(key))shot.chosen.set(key,tall<start);
-  else if(tall>stop)shot.chosen.set(key,false);
+  if(!shot.chosen.has(key))shot.chosen.set(key,height(actor,r.cam,r.lens)*(r.cam.approach||creep)<limit);
   return shot.chosen.get(key)?figure(data):data;
  }
  async function fetchList(path){
@@ -88,7 +85,7 @@ const castLight=(()=>{
   return new Uint8Array(await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
  }
  // The two downloads start together. Without its list a person stays full.
- const load=path=>!listed(path)?null:fetchList(path).catch(e=>{console.warn('Could not load the light figure for '+path,e);return null});
+ const load=path=>fetchList(path).catch(e=>{console.warn('Could not load the light figure for '+path,e);return null});
  const attach=(data,bytes)=>{if(bytes)try{install(data,bytes)}catch(e){console.warn(e)}};
- return {lists,file,install,figure,pick,slow,load,attach};
+ return {file,install,figure,pick,height,limit,creep,slow,load,attach};
 })();
