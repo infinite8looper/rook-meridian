@@ -1031,6 +1031,9 @@ class SpaceRenderer{
     float key=max(dot(nn,normalize(vec3(-.57,.65,-.52))),0.);
     float fill=max(dot(nn,normalize(vec3(.62,.34,.55))),0.);
     float rim=pow(1.-max(0.,dot(nn,view)),3.);
+    // A silhouette catches light. The inside of a sleeve, seen from behind
+    // through an open armhole, does not.
+    if(mode==24)rim*=smoothstep(-.42,-.12,dot(nn,view));
     float fabric=1.;
     if(mode==11&&em<-.5&&hasTex>0.){
      vec3 w=abs(normalize(localN));w*=w;w/=max(.001,w.x+w.y+w.z);

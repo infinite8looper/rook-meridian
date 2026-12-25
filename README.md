@@ -75,7 +75,7 @@ Field rocks have individual fracture planes, proportions and mineral bands. A gr
 
 **Hold your phone sideways.** If you turn it upright, the game pauses and releases the controls. Turn it back to resume. When available, tap **Fullscreen landscape** on the rotation prompt to ask your browser to rotate the game. If the screen stays upright, turn off rotation lock.
 
-Open **Controls → Helm** on the center cockpit display. Tap **Tilt off** to enable motion steering, grant motion access if prompted, and hold the phone at your preferred flying angle. Tap **Center tilt** to reset that angle. **Tilt on** switches back to drag steering.
+On your first flight the game asks how you want to steer. Tap **Use tilt**, choose **Allow** if the phone asks for motion access, and hold the phone at your preferred flying angle. The game remembers your answer. To change it, open **Controls → Helm** on the center cockpit display, or **Options**, and tap **Use tilt** or **Stop tilt**. **Center tilt** resets your flying angle. The autopilot does its own steering, so tilt has no effect during Go To, docking or lane travel.
 
 To travel, open **Controls → Ship → Nav map → Local system**. Tap a gate label or pick a destination in **Contact directory**. **Best path + jump** takes the available freight lanes and requests transit. Choose **Best path + dock** for a station.
 
@@ -1390,7 +1390,7 @@ Inside the arrivals bar, Olin Marr points out Kade at the last booth and slides 
 | --- | --- |
 | ![The interior of the arrivals bar](https://infinite8looper.github.io/rook-meridian/previews/hearth-through-the-bar.webp?capture=a8e57c5c8c8dd647) | ![Meeting Kade at the last booth](https://infinite8looper.github.io/rook-meridian/previews/hearth-window-table.webp?capture=1103e760a5767481) |
 
-From the booth, select **Look out at admissions** to see the ward from Rook’s seat. [Look through the bar window](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-ward-window.webp?capture=a44787da0861c0ed) · [Watch the 38-second bar visit with game audio](https://infinite8looper.github.io/rook-meridian/previews/hearth-first-bar-visit.mp4?capture=6543f048de8d6f9b)
+From the booth, select **Look out at admissions** to see the ward from Rook’s seat. [Look through the bar window](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-ward-window.webp?capture=a44787da0861c0ed) · [Watch the 46-second bar visit with game audio](https://infinite8looper.github.io/rook-meridian/previews/hearth-first-bar-visit.mp4?capture=6543f048de8d6f9b)
 
 At Equipment, Kade offers Rook a motor-pool Waylark. Walk around the parked ship, inspect its fitted gun or look at the ignition tag on the workbench before taking the assignment. [The motor-pool berth](https://infinite8looper.github.io/rook-meridian/previews/hearth-loaner-airframe.webp?capture=df76e6b6f5b89b3f) · [The fitted gun](https://infinite8looper.github.io/rook-meridian/previews/hearth-loaner-gun.webp?capture=85f0b2fb87b62d81) · [The loaner tag](https://infinite8looper.github.io/rook-meridian/previews/hearth-loaner-tag.webp?capture=30fca22061acd552)
 

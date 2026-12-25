@@ -391,9 +391,10 @@ function showMotorPool(speaker,line){
  const offer=hearthMeetings.outfit.length;
  const passStart=record.outfit===offer?clock-age:record.outfit>offer?prior?.passStart:undefined;
  motorPoolVisit={speaker,line,age,clock,passStart};
- const art=['waylark-airframe','waylark-writ','hearth-handover','hearth-motor-pool-metals','hearth-apron-materials','deck-engineering','deck-bay-materials','horizon-capital'];
+ const art=['waylark-airframe','waylark-writ','hearth-handover','hearth-motor-pool-metals','hearth-apron-materials','deck-engineering','deck-bay-materials'];
  if(!renderer.presentingStory)art.push('rook-skin','arrival-faces','arrival-workwear','hearth-bar-workwear','hearth-bar-cast','kade-skin');
  for(const name of art)Art.cache('art/'+name+'.webp');
+ Art.cache(hearthRain.horizon());
  setBackdrop('');overlay.style.display='none';renderMotorPool(0);
 }
 function motorPoolParty(record,view){

@@ -7,9 +7,9 @@ import {barFilm} from '../scripts/previews/haven.mjs';
 
 async function visit(){
  const {run}=game({startFree:false});
- // The counter and the booth play live with their real people.
+ // Every room in the bar plays live with their real people.
  const file=path=>new Uint8Array(readFileSync(path));
- run('motorCast').install('rook',file(run('motorCast').path('rook')));
+ for(const role of ['rook','kade','clerk','fitter'])run('motorCast').install(role,file(run('motorCast').path(role)));
  run('storyCast').install('marr',new Uint8Array(gunzipSync(file(run('storyCast').path('marr')))));
  run('hearthSeated').install(gunzipSync(file(run('hearthSeated').path)),b=>new TextDecoder().decode(b));
  run(`mountViewer=()=>{};renderPortVista=()=>{};lastRender=1;
@@ -29,8 +29,8 @@ async function visit(){
 test('the Pages recorder follows the live counter, booth and admissions window cues',async()=>{
  const {run,film}=await visit();
  assert.ok(film.radio.every(line=>line.path));
- assert.deepEqual(Array.from(film.radio,line=>line.at),[2,20,28]);
- for(let i=0;i<684;i++){
+ assert.deepEqual(Array.from(film.radio,line=>line.at),[10,28,36]);
+ for(let i=0;i<828;i++){
    if(i)run('gameLoop(lastRender+1000/18)');
    await film.frame(i);
  }
@@ -44,13 +44,13 @@ test('a stale shot, a missing image and a missing ward view cannot pass as valid
  const {run,film}=await visit();
  run("barRecording.file='art/hearth-listen.webp'");
  await assert.rejects(film.frame(0),/Incomplete bar/);
- run("barRecording.file='art/bar.webp'");
+ run("barRecording.file='art/hearth-entrance.webp'");
  await film.frame(0);
  assert.throws(()=>run('Art.image=()=>null;renderHearthBar(0)'),/Missing rendered/);
  const ward=await visit();
  ward.run(`for(let i=0;i<4;i++)hearthAction('next');
-   barRecording.frames=34*18;renderer.mesh=()=>{}`);
- await assert.rejects(ward.film.frame(34*18),/Incomplete bar/);
+   barRecording.frames=42*18;renderer.mesh=()=>{}`);
+ await assert.rejects(ward.film.frame(42*18),/Incomplete bar/);
 });
 
 test('the window resolves the ward marker and both closed doors at inspection detail',async()=>{

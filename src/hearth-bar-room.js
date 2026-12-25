@@ -120,14 +120,26 @@ function hearthBottlePaper(){
 }
 
 function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
- const m=mesh(),wood='#72563e',brass='#af8c55',iron='#3c443f',hide='#774e43',glaze='#557068';
+ const m=mesh(),wood='#72563e',brass='#af8c55',iron='#3c443f',hide='#774e43',boards='#4a3423';
  m.labels=mesh();m.labels.uv=[];m.labels.surfaceAtlas='paper/hearth-stock';
  m.panes=mesh();m.surfaceAtlas='art/hearth-bar-materials.webp';m.closedSolids=true;
  const metals=new Set([brass,iron,'#957448','#85683c','#817f70','#a9a69a','#7c8176','#89928a','#9e9381']);
  const glassColors=new Set(['#4a6749','#765239','#638182','#7d794f']);
  const finish=tone=>metals.has(tone)?-4:glassColors.has(tone)?-5:0;
  const board=(p,size,swatch=0)=>{
-   const tone=[wood,hide,brass,glaze][swatch];
+   const tone=[wood,hide,brass,boards][swatch];
+   if(swatch===3){
+     // The last quarter holds the strapped wall boards beside the narrow
+     // floorboards, which run across the room.
+     const start=m.p.length,flat=size[1]<Math.min(size[0],size[2]),part=(k,side)=>side+.008+.484*clamp(k,0,1);
+     box(m,p,size,tone);
+     mapSurfaceTriangles(m,start,m.p.length,(x,y,z,c)=>{
+       const [u,v,w]=[x,y,z].map((k,i)=>.5+(k-p[i])/size[i]);
+       if(flat)return atlasQuarter(3,part(w,.5),u);
+       return atlasQuarter(3,part(Math.abs(c[0]-p[0])/size[0]>.49?w:u,0),1-v);
+     });
+     return;
+   }
    if(swatch)return panel(m,p,size,tone,swatch);
    // Cut the long boards into planks and run the grain down the long edge.
    // A full tile covers about 1.6 metres, including on the narrow fascias.
@@ -1124,7 +1136,7 @@ function showHearthBar(place,speaker='',line=''){
  hearthBarVisit={place,speaker,line,age,lineAge:0,clock:prior?.clock||0,act};
  if(renderer.presentingStory){
    for(const art of ['bar','hearth-marr','hearth-bar','hearth-listen'])Art.cache('art/'+art+'.webp');
-   windowBooth.preload(false);counterTalk.preload();barAisle.preload();
+   windowBooth.preload(false);barEntrance.preload();counterTalk.preload();barAisle.preload();
  }else for(const name of ['kade-skin','bartender-skin','rook-skin','family-head-wrap','survivor-head-wrap','hearth-bar','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
    Art.cache('art/'+name+'.webp');
  setBackdrop('');overlay.style.display='none';
@@ -1353,6 +1365,7 @@ function renderHearthBar(dt){
      Object.assign(view.act,{clock:view.clock-dt,lineAge:view.lineAge-dt});
      return windowBooth.render(view.act,dt);
    }
+   if(view.place==='entrance'&&barEntrance.ready())return barEntrance.render(view);
    if(view.place==='aisle'&&barAisle.ready())return barAisle.render(view);
    return renderer.storyFrame('art/bar.webp');
  }
