@@ -38,6 +38,8 @@ function regionalTraffic(){
 // contacts are part of the flight, so they stay where they were placed.
 const clearStartRange=2600,clearStartTime=60,clearStartReach=1000;
 function passingHostile(e){
+ // An officer or raider already dealing with Rook is an encounter, not traffic.
+ if(e===flight.inspector||e.policeSlot!=null&&p.policeWatch?.order)return false;
  return e.kind==='traffic'&&e.regionalSlot!=null&&!e.mission&&!e.dead&&!e.docked&&!e.aggressed&&!e.retaliating&&isHostile(e)&&!piratePursuer(e)&&!policeHostileTo(e.faction);
 }
 function clearFlightStart(){
