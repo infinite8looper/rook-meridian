@@ -1140,7 +1140,7 @@ async function navigate(ctx, s) {
   if(ctx.opt['badlands-watch']&&contact.kind==='station'&&s.p.dispatchWing.phase==='berth')desired='dock';
   if(ctx.opt['night-ferry']&&s.p.ferry.phase==='berth')desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-feeds']&&s.p.channel.phase==='berth'||ctx.opt['amber-rest']&&s.p.press.phase==='berth'))desired='dock';
-  if((ctx.opt['azure-crossing']||ctx.opt['eisenmark-ring']||ctx.opt['juniper-ring'])&&contact.kind==='planet')desired='dock';
+  if((ctx.opt['azure-crossing']||ctx.opt['eisenmark-ring']||ctx.opt['juniper-ring']&&contact.d<2500)&&contact.kind==='planet')desired='dock';
   if(contact.kind==='planet'&&(ctx.opt['juniper-recovery']&&s.p.juniper.phase==='berth'||ctx.opt['ridge-defense']&&s.p.defense.phase==='berth'))desired='dock';
   if(ctx.opt['spire-arrival']&&contact.kind==='station'&&s.p.spire.permit)desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-flight']&&s.m?.step===3||ctx.opt['verdant-flight']&&s.m?.step===6))desired='dock';
@@ -2115,18 +2115,25 @@ export async function dockedPolicy(ctx, s) {
   const find = action => usable.find(b => b.action === action);
   const tried = b => st.pageTries[b.action] || 0;
   let choice = null, why = '';
-  if (s.mode === 'home' || s.page === 'home' || s.page === 'campaigns') { choice = find('slot:classic') || find('campaigns'); why = 'start or continue the story campaign'; }
+  if (s.mode === 'home' || s.page === 'home' || s.page === 'campaigns') { choice = find('slot:' + (ctx.opt.slot || 'classic')) || find('campaigns'); why = 'start or continue the story campaign'; }
   else if(find('ashby:faces')&&find('ashby:windows')){
     choice=find('ashby:'+ctx.opt['ashby-question']);why='ask Lonner about the shuttle';
   }
   else if (s.page === 'pause') { choice = find('back'); why = 'resume'; }
   else {
     if (find('launch') && /cancel launch/i.test(find('launch').label)) return; // holding for traffic
-    const inContent = b => b.zone !== 'nav' && !['launch', 'back', 'pause', 'skip'].includes(b.action) && !/^dock:(?!outfit|bar)/.test(b.action);
+    // A primary button on a card can lead to another room. The same link in
+    // the station menu is only a way to look around.
+    const inContent = b => b.zone !== 'nav' && !['launch', 'back', 'pause', 'skip'].includes(b.action) && (!/^dock:(?!outfit|bar)/.test(b.action) || /primary/.test(b.cls));
     const primaries = usable.filter(b => /primary/.test(b.cls) && inContent(b) && tried(b) < 3);
     const answers = usable.filter(b => b.zone === 'actions' && /(^|\s)act(\s|$)/.test(b.cls) && !/primary/.test(b.cls) && inContent(b) && tried(b) < 3);
     const needsService = s.p && s.mode === 'station' && !s.p.recruitment && (s.p.hull < s.maxHull - .5 || s.p.bots < 5 || s.p.bats < 5) && st.servicedPort !== s.p.port + ':' + (s.m ? s.m.step : 'x');
-    if (primaries.length) { choice = primaries[0]; why = 'primary action'; }
+    // Between chapters, read the story card at Dispatch before leaving.
+    const board = s.mode === 'station' && !s.m && s.p && !s.p.recruitment && !find('acceptstory') && s.dom.tab !== 'dispatch' && find('dock:dispatch');
+    const boardKey = s.p && s.p.port + ':' + s.p.chapter + ':' + s.p.rank;
+    if (find('acceptstory') && tried(find('acceptstory')) < 3) { choice = find('acceptstory'); why = 'story card'; }
+    else if (primaries.length) { choice = primaries[0]; why = 'primary action'; }
+    else if (board && st.boardRead !== boardKey) { st.boardRead = boardKey; choice = board; why = 'read the story card'; }
     else if (answers.length) { choice = answers.sort((a, b) => tried(a) - tried(b))[0]; why = 'first offered answer'; }
     else if (s.p && s.mode === 'station' && !s.p.recruitment && shopChoice(s, find, tried)) { [choice, why] = shopChoice(s, find, tried); }
     else if (needsService && find('service') && tried(find('service')) < 2) { choice = find('service'); why = 'open repairs and resupply before launch'; st.servicedPort = s.p.port + ':' + (s.m ? s.m.step : 'x'); }
