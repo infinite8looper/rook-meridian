@@ -1140,6 +1140,8 @@
       // Goshawk. Stagger the two wing pairs clear of each other's recoil
       // and the cockpit. The fifth shoe belongs on the nose, ahead of the glass.
       m.hardpoints=[[-1.52,.291,-1.075],[-1,.189,-.6],[1.52,.291,-1.075],[1,.189,-.6],[0,.120,1.52]];
+      // Its shoe is a wedge, so the slope of the nose does not dip the arc.
+      m.levelHardpoints=[4];
     }
     if(kade){
       gun(m,0,.109,1.359);

@@ -1,0 +1,11 @@
+{
+  "source": "2bc6e93e",
+  "pilot": "juniper260/menu-help.json",
+  "inputs": [
+    "before-gl/tracking-cockpit.png, 1440 x 900 WebGL, scripts/play/task-guidance.mjs"
+  ],
+  "tool": "codex exec, built-in image generation",
+  "prompt": "Use the built-in image generation tool to EDIT the attached in-game frame of the original spaceflight game Rook Meridian (a cockpit seen from the pilot seat). Save one 16:10 PNG named front.png in the current directory. Do not write code. Keep the camera, window outline, all three lower screens, the switch rail, seat hardware and lighting exactly as they are. Add ONE new piece of cockpit hardware: a shallow glareshield annunciator recessed into the dark mesh grille directly below the windshield and above the centre screen, about one third of the frame wide and 6 percent of the frame high, machined from the same worn maroon-brown metal, with two hex screws, a hooded lip that shades it, smoked glass, and a narrow vertical amber lamp at its left end. On the glass, in a crisp warm-white condensed instrument face, exactly this text on one line: a raised square backlit amber keycap reading F2, then \"Track Choir interceptor\". Below it, smaller and dimmer: \"Clear the Choir fighters\" at the left and \"7 left\" at the right. On the switch rail at the bottom, make only the TRACK rocker glow amber, as the switch that answers the annunciator. Remove the red HOSTILES bar from the centre screen and let the radio text use the full glass. Nothing may cover the windshield or the aiming sight. No other new text, no logos.",
+  "used": "Plate on the glareshield, amber keycap, one lamp, lit Track switch, red bar removed from the call screen.",
+  "notUsed": "The invented side lamps and the monospaced face."
+}

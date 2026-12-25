@@ -1482,7 +1482,7 @@ Kade’s route starts at the pilot’s location. From Cobalt Crossing, the plann
 
 #### A call under fire at Latchkey
 
-Use an earned `reserve.json` from the patrol with a failed projector. The scene begins under fire. The nearest visible hostile ship is on the TRACK key above the radio transcript. It may be different from the mission target. The button reads the direction relative to the nose and the ship’s roll. Selecting it leaves the radio call in progress. The backup dial gives the precise angles and marks hostile returns in red. The radar returns after the call.
+Use an earned `reserve.json` from the patrol. The scene begins under fire. The order plate names the nearest attacker, which may be different from the mission target. Selecting it leaves the radio call in progress. The backup dial gives the precise angles and marks hostile returns in red. The radar returns after the call.
 
 ```sh
 AMBER_PILOT="$REVIEW/patrol/checkpoints/reserve.json" node scripts/play-driver.mjs \

@@ -14,7 +14,7 @@ function letters(){
  }
  if(index<0)throw Error('Missing sorting office');
  doAction('takeposting:'+index);finishApproach();
- const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b};
+ const helm=()=>{refreshOrders();const b=offeredOrder();return b.hidden?null:b};
  const label=()=>helm()?.textContent,press=()=>doAction(helm().dataset.action);
  const office=()=>world.find(e=>e.sortingOffice&&!e.dead);
  const approach=d=>{flight.pos=V.add(office().pos,[0,0,d])};

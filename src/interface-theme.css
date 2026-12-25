@@ -479,8 +479,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 #backdrop .story-dissolve{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none}
 
-#archroute[hidden],#carrier-scan[hidden],#pump-helm[hidden],#vale-service[hidden]{display:none}
-#ui.flight #pump-helm:not([hidden]),#ui.flight #vale-service:not([hidden]){
+#archroute[hidden],#carrier-scan[hidden],#vale-service[hidden]{display:none}
+#ui.flight #vale-service:not([hidden]){
  display:block;width:100%;min-height:32px;padding:4px 3px;margin:0 0 3px;pointer-events:auto;
  font:700 12px/1.12 var(--mono);color:#ffe0a8;letter-spacing:0;text-transform:none;
  background:linear-gradient(#453821,#231f18);border:1px solid #bc985f
@@ -488,8 +488,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #ui.flight #vale-service:not([hidden]){
  color:#b9ece2;border-color:#629f9b;background:linear-gradient(#183a3d,#10282b)
 }
-/* Keep both invitations and the reserve count on the 224 px port screen. */
-#ui.flight .deck-stage .obj:has(#vale-service:not([hidden])) :is(#pump-helm,#vale-service){
+/* Keep the invitation and the reserve count on the 224 px port screen. */
+#ui.flight .deck-stage .obj #vale-service:not([hidden]){
  min-height:26px;padding:3px 2px;font-size:11px;white-space:normal
 }
 #ui.flight .deck-stage #vale-service:not([hidden])~#objectivebox small{font-size:11px}
@@ -501,11 +501,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #ui.flight .deck-terminal:has(.touch-helm) #vale-service:not([hidden])~#objectivebox{
  grid-column:1/-1;display:flex;flex-direction:column-reverse
 }
-#ui.flight .deck-terminal:has(.touch-helm) #pump-helm[hidden]+#vale-service[data-action^="pressdivert:"]:not([hidden]){
+#ui.flight .deck-terminal:has(.touch-helm) #vale-service:not([hidden]){
  grid-column:1/-1;min-height:36px;font-size:13px
 }
-#ui.flight :is(#pump-helm,#vale-service):is(:hover,:focus-visible){color:white;border-color:#ffdc99}
-#ui.flight .deck-stage #pump-helm:not([hidden])~#objectivebox .minilabel{display:none}
+#ui.flight #vale-service:is(:hover,:focus-visible){color:white;border-color:#ffdc99}
 /* The port display has 125 logical pixels below its tabs. Share one
    row between the two tilt switches and the live flight command. */
 @media(orientation:landscape){
@@ -518,7 +517,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
   & .hudtop .iconbtn{font:600 11px/1.12 var(--sans);min-height:19px;min-width:20px;padding:0;white-space:nowrap}
   & .touch-helm{grid-area:2/1/3/3;gap:2px}
   & .touch-helm button{flex:1;min-width:0;padding:2px;font:600 12px/1.1 var(--sans);white-space:normal;overflow-wrap:anywhere}
-  & #pump-helm{grid-area:2/3;margin:0;white-space:normal}
   & #objectivebox{grid-area:3/1/4/4}
   & .compact-orders{display:none}
   & #objectivebox :is(b,small){font-family:var(--sans);font-size:13px;line-height:1.07;margin:0}
@@ -818,27 +816,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #ui.flight .deck-radio:has(.deck-convoy:not([hidden])) .comms:not(.hidden){
  flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding-block:5px
 }
-#ui.flight .deck-threat:not([hidden])+.deck-radio:has(.deck-convoy:not([hidden])) .comms:not(.hidden){
- font-size:16px;line-height:1.16
-}
 .deck-radio .comms:not(.hidden)~.deck-convoy:not([hidden]){
  display:block;flex:none;width:calc(100% - 24px);margin:0 12px 4px;padding:6px;min-height:32px;pointer-events:auto;
  font:600 16px/1.15 var(--mono);letter-spacing:0;color:var(--deck-ink);background:#0e282b;
  border:1px solid #427070;text-align:left;touch-action:manipulation
 }
 .deck-radio .deck-convoy:is(:hover,:focus-visible){border-color:var(--deck-ink)}
-.deck-center .deck-threat{display:none}
-.deck-center:has(.comms:not(.hidden))>.deck-threat:not([hidden]){
- display:block;grid-area:1/1/2/-1;align-self:start;height:36px;min-height:0;min-width:0;
- padding:0;text-align:center;letter-spacing:0;border:1px solid #cf604c;border-inline:6px double #ffa17e;color:#ffe6ce;
- background:linear-gradient(#62291f,#351a18);font:700 18px/1 var(--mono);white-space:pre;touch-action:manipulation
-}
-.deck-center>.deck-threat:not([hidden])+.deck-radio{top:36px}
-.deck-center .deck-threat:is(:hover,:focus-visible,:active){color:white;border-color:#ffd09e}
-@media(pointer:coarse){
- .deck-center:has(.comms:not(.hidden))>.deck-threat:not([hidden]){height:48px}
- .deck-center>.deck-threat:not([hidden])+.deck-radio{top:48px}
-}
 #ui.flight .deck-center .comms:not(.hidden){padding:10px 13px;pointer-events:auto;font:19px/1.3 var(--sans);color:#dcebe3}
 .deck-radio[data-wing]:has(.comms:not(.hidden))::after{content:attr(data-wing);display:block;margin:0 13px 6px;padding:6px 0;border-top:1px solid #416164;color:var(--deck-ink);font:600 16px/1.2 var(--mono);letter-spacing:.3px}
 .deck-radio[data-wing*="Cover"]:has(.comms:not(.hidden))::after{color:#ffc183}
@@ -951,25 +934,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(pointer:coarse) and (max-height:700px){
  .deck-center:has(.flight-console[data-open=false]):not(:has(.console-sensor,>.linnet-key,>.courier-clock:not([hidden]))) {
   grid-template-rows:minmax(0,1fr) 40px;
-  &>:is(canvas,.deck-instruments,.deck-radio,.deck-threat:not([hidden])){grid-column:1/2}
+  &>:is(canvas,.deck-instruments,.deck-radio){grid-column:1/2}
   &>.deck-radio{grid-row:1/-1}
   &>.flight-console{grid-row:1/-1;align-self:center}
   &>.deck-notice:not(:empty){position:static;overflow:auto;pointer-events:auto;touch-action:pan-y}
- }
- /* The radio strip is only 15 screen pixels tall at 568 × 320.
-    Use the full depth of the display for its touch key. Preserve
-    special convoy, order and clock layouts with their own controls. */
- .deck-center:has(.flight-console[data-open=false]):has(.comms:not(.hidden)):not(:has(.console-sensor,>.linnet-key,>.courier-clock:not([hidden]),.deck-convoy:not([hidden]),.deck-bridges)){
-  --threat-span:clamp(100px,var(--deck-touch),144px);
-  &>.deck-threat:not([hidden]){
-   grid-row:1/-1;align-self:stretch;justify-self:start;height:auto;width:var(--threat-span);
-   font-size:0;white-space:pre-line;box-sizing:border-box;
-   &::before{content:attr(data-compact);font:700 clamp(18px,calc(var(--threat-span)*.19),26px)/1.42 var(--mono)}
-  }
-  &>.deck-threat:not([hidden])+.deck-radio{top:0;left:var(--threat-span)}
-  #ui.flight &>.deck-threat:not([hidden])+.deck-radio .comms:not(.hidden){
-   font-size:22px;line-height:1.12;padding:6px 9px;touch-action:pan-y
-  }
  }
  .deck-center .console-open{padding-inline:7px;font-size:21px}
 }
@@ -3412,7 +3380,6 @@ button.ward-row i{right:auto;left:-11px}
   overflow:visible;grid-template-rows:max-content auto;align-content:end;
   &>canvas{display:none}
   &>.deck-radio{position:relative;top:auto;max-height:140px;background:#091c20f5;touch-action:pan-y}
-  &>.deck-threat:not([hidden])+.deck-radio{margin-top:48px}
   & .comms:not(.hidden){font-size:22px;line-height:1.13;padding:6px 12px}
   & .comms .minilabel{font-size:16px;margin-bottom:2px}
  }

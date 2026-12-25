@@ -11,7 +11,7 @@ function strikePilot(variant){
  startMission('job',0,offer);finishApproach();
  const state=()=>p.mission?.strike,near=(e,d=100)=>{flight.pos=V.add(e.pos,[0,0,-d]);focusId=e.id};
  const card=()=>{refreshOrders();return $('#objectivebox').innerHTML};
- const action=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b.dataset.action};
+ const action=()=>{refreshOrders();const b=offeredOrder();return b.hidden?null:b.dataset.action};
  const press=()=>{const a=action();if(a)doAction(a)};
  const resume=()=>{save();startPilot('free')};
  const atSite=()=>{near(obj());press();near(obj(),1450);updateStrike(.05)};

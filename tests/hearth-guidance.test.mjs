@@ -174,7 +174,7 @@ test('Orders carries a new pilot from Hearth to the first convoy formation, with
   if(run("mode!=='flight'||p.mission?.convoy?.phase==='ride'"))break;
   run(`for(let i=0;i<15&&mode==='flight'&&p.mission?.convoy?.phase!=='ride';i++){
    refreshOrders();
-   const tap=$('#pump-helm');
+   const tap=offeredOrder();
    if(!tap.hidden){
     const label=tap.textContent,action=tap.dataset.action;
     taps.push(label);
