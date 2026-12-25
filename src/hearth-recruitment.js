@@ -167,7 +167,7 @@ function recruitmentPage(tab,question=null){
 }
 
 function hearthInspectionReadout(view){
-  ui.className='hearth-meeting motor-pool-visit'+(view==='bench'?'':' hearth-inspecting');
+  ui.className='hearth-meeting motor-pool-visit'+(view==='bench'?'':' hearth-inspecting')+(view==='pair'?' hearth-handover':'');
   const readout=ui.querySelector('.hearth-inspection-readout');
   if(!readout)return;
   const mount=weaponMounts().find(m=>!m.key.startsWith('t')),gun=mount&&U.guns[mount.index];

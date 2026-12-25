@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {readFileSync} from 'node:fs';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
 test('Olin keeps each finger on its support as he wipes and pauses',()=>{
@@ -1017,4 +1018,18 @@ test('the aisle camera holds both pilots, the mug and the rear lamp as Rook sits
  }
  const close=run("boothFrame(4,'Elias Rook')").rook;
  assert.ok(close.facing>0&&Math.abs(close.nose[0])<.55&&Math.abs(close.crown[1])<.98,JSON.stringify(close));
+});
+
+// scripts/play/hearth-next-step.mjs clicks through the same step in Chrome.
+test('the handover close-up keeps its caption and the button that moves the story on',()=>{
+ const run=open(new Map());skip(run);
+ run("doAction('hearth:skip');doAction('hearth:lonner');doAction('dock:outfit');doAction('hearth:skip')");
+ assert.equal(run('p.recruitment.bayView'),'pair');
+ assert.match(run('ui.className'),/\bhearth-inspecting\b.*\bhearth-handover\b/);
+ assert.match(run('ui.innerHTML'),/class="act primary"[^>]*data-action="hearth:next"|data-action="hearth:next"[^>]*class="act primary"/);
+ const css=readFileSync(new URL('../src/interface-theme.css',import.meta.url),'utf8');
+ const hides=css.indexOf('>button:not([data-action^="hearth:view-"]){display:none}');
+ const shows=css.indexOf('.hearth-inspecting .actions>button.primary[data-action^="hearth:"]{display:inline-block}');
+ assert.ok(hides>0&&shows>hides,'the later rule wins at equal specificity');
+ assert.ok(css.includes('.hearth-handover .hearth-dialogue>:is(p,.eyebrow){display:block}'));
 });
