@@ -135,6 +135,18 @@ function stereoWave(chunks,rate,length){
  let text='';for(let i=0;i<bytes.length;i+=16384)text+=String.fromCharCode(...bytes.subarray(i,i+16384));
  return btoa(text);
 }
+// Without a graphics card, reading back the new cockpit's glass can freeze the
+// page for several seconds. Let that finish before the sound clock starts.
+async function flightGlassReady(){
+ let asked=null;
+ for(const start=performance.now();;){
+  const fit=cockpitFit(ship()),im=Art.images.get(fit.path);
+  if(im&&im===asked&&!flightGlassPending.has(im))return;
+  if(im?.naturalWidth&&im!==asked){asked=im;prepareFlightGlass(im,fit,false)}
+  if(performance.now()-start>60000)throw Error('The cockpit glass did not finish loading');
+  await new Promise(resolve=>setTimeout(resolve,50));
+ }
+}
 async function recordGameSound(frames,step,configure,voiceTakes=[]){
  let output;
  const prepared=new Map(),connect=AudioNode.prototype.connect,AudioElement=window.Audio;
@@ -161,6 +173,7 @@ async function recordGameSound(frames,step,configure,voiceTakes=[]){
   connect.call(output,tap);connect.call(tap,ctx.destination);
   // The tap outputs silence to the device while copying its stereo input.
   configure();
+  if(typeof p!=='undefined'&&p)await flightGlassReady();
   // The first HTML media decoder can take several hundred milliseconds to
   // open on a cold browser. Prime the actual takes through the same graph,
   // rewind, then hand each ready element to the game's ordinary speak call.
