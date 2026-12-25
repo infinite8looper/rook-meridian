@@ -414,10 +414,11 @@ const motorCast=(()=>{
    if(models.has(role)||pending.has(role))continue;
    if(role==='rook'||role==='kade')Art.cache('art/motor-'+role+'-'+revisions[role]+'.webp');
    // A study may acquire new finger poses while keeping its neutral ID.
+   const light=role==='lookout'?null:castLight.load(path(role));
    const job=fetch(path(role),{cache:'no-cache'}).then(response=>{
     if(!response.ok)throw Error('HTTP '+response.status);
     return response.arrayBuffer();
-   }).then(buffer=>install(role,new Uint8Array(buffer))).catch(e=>console.warn('Could not load '+role,e)).finally(()=>pending.delete(role));
+   }).then(async buffer=>{const list=await light,data=install(role,new Uint8Array(buffer));castLight.attach(data,list);return data}).catch(e=>console.warn('Could not load '+role,e)).finally(()=>pending.delete(role));
    pending.set(role,job);
   }
   return Promise.all(pending.values());
@@ -550,13 +551,23 @@ const motorCast=(()=>{
    for(let k=0;k<3;k++)n[a+k]=n[b+k]=n[a+k]+n[b+k];
   }
  }
+ // A light figure has too few triangles to shade itself. It turns the normals
+ // of the full figure with its joints, as the vertex shader does.
+ function turnNormals({first,second,weight,normals},matrices,n){
+  for(let i=0,j=0;i<first.length;i++,j+=3){
+   const a=matrices[first[i]],b=matrices[second[i]],v=weight[i],u=1-v,x=normals[j],y=normals[j+1],z=normals[j+2];
+   n[j]=u*(a[0]*x+a[1]*y+a[2]*z)+v*(b[0]*x+b[1]*y+b[2]*z);
+   n[j+1]=u*(a[4]*x+a[5]*y+a[6]*z)+v*(b[4]*x+b[5]*y+b[6]*z);
+   n[j+2]=u*(a[8]*x+a[9]*y+a[10]*z)+v*(b[8]*x+b[9]*y+b[10]*z);
+  }
+ }
  // WebGL uses the same frames and weights as the software renderer.
  // Keep a separate rest mesh so a software draw, a later context and
  // the bench shadow sampler can never overwrite the device's bind pose.
  function bindDevice(data){
   const {mesh,first,second,weight,mouth,blink,finish,press}=data;
-  const p=data.support?.rest||data.xyz,n=new Float32Array(p.length);
-  accumulateNormals(data,p,n);
+  const p=data.support?.rest||data.xyz,n=data.normals?.slice()||new Float32Array(p.length);
+  if(!data.normals)accumulateNormals(data,p,n);
   // Crew have no finger morph. Their smaller meshes still use the same
   // joint stream, with a single draw covering the whole 16-bit index.
   const end=press?.end||p;
@@ -888,7 +899,7 @@ const motorCast=(()=>{
    }
   }
   // Keep the last joint frames beside the rig for off-line inspection.
-  data.frames=matrices;
+  data.frames=matrices;if(data.full)data.full.frames=matrices;
   const blinkPhase=(time+phase*7+(role==='kade'?.56:0))%4.8;
   // The upper lid closes briskly and takes longer to reopen. A blink
   // completes the remaining travel even if the pilot is looking down.
@@ -921,7 +932,7 @@ const motorCast=(()=>{
   data.flexSleeve?.(p,matrices);
   // Keep gaze separate from blink closure in the fitted portrait.
   data.relaxFace?.(p,matrices[1],close,lowerLids*(1-shut));
-  accumulateNormals(data,p,n);
+  if(data.normals)turnNormals(data,matrices,n);else accumulateNormals(data,p,n);
   data.groom?.normals(n,matrices[1]);
   // Soft light from the apron wraps over the moving silhouettes. Put
   // the reflection on the indexed vertices, so the two renderers sample
@@ -1017,7 +1028,7 @@ const motorCast=(()=>{
   contact.x0=93.68+(room.benchShift||0);
   let count=0;
   for(const actor of room.cast){
-   const data=actor.fitted||models.get(actor.role);
+   const data=castLight.pick(actor.fitted||models.get(actor.role),actor,r);
    if(!data||!actor.restHands)continue;
    prepared(data,actor,room.age,r);
    const {p}=data.mesh;
@@ -1056,7 +1067,7 @@ const motorCast=(()=>{
   return contact;
  }
  function draw(actor,time,r){
-  const data=actor.fitted||models.get(actor.role);
+  const data=castLight.pick(actor.fitted||models.get(actor.role),actor,r);
   if(!data)return false;
   const mesh=prepared(data,actor,time,r);
   // Width of one pixel at a metre, for the hair filter in the vertex shader.
@@ -1080,5 +1091,6 @@ const motorCast=(()=>{
   }
   return upright.get(role);
  }
- return {draw,standing,handLight,preload,install,path,revisions,has:role=>models.has(role),loading:()=>pending.size>0};
+ const roles=[...Object.keys(revisions),...Object.keys(field)];
+ return {draw,standing,handLight,preload,install,path,revisions,roles,accumulateNormals,has:role=>models.has(role),loading:()=>pending.size>0};
 })();

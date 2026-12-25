@@ -1124,7 +1124,7 @@ function showHearthBar(place,speaker='',line=''){
  hearthBarVisit={place,speaker,line,age,lineAge:0,clock:prior?.clock||0,act};
  if(renderer.presentingStory){
    for(const art of ['bar','hearth-marr','hearth-bar','hearth-listen'])Art.cache('art/'+art+'.webp');
-   windowBooth.preload(false);
+   windowBooth.preload(false);counterTalk.preload();
  }else for(const name of ['kade-skin','bartender-skin','rook-skin','family-head-wrap','survivor-head-wrap','hearth-bar','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
    Art.cache('art/'+name+'.webp');
  setBackdrop('');overlay.style.display='none';
@@ -1343,7 +1343,7 @@ function renderHearthBar(dt){
  // Resolve the shot after syncing audio. The question and answer share
  // one save position and may change speakers without a page transition.
  if(renderer.presentingStory&&!lookingOut){
-   if(view.place==='counter')return renderer.storyFrame('art/hearth-marr.webp');
+   if(view.place==='counter')return counterTalk.ready()?counterTalk.render(view):renderer.storyFrame('art/hearth-marr.webp');
    if(view.place==='booth'){
      // The question and its answer share one page, so follow the caption.
      if(view.act?.line!==view.line){
