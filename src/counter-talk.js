@@ -8,16 +8,16 @@ const counterTalk=(()=>{
  const curl=(a,b,c)=>[a,b,c],rest={thumb:[.02,.04,.04],index:curl(-.10,-.10,-.04),middle:curl(-.08,-.08,-.02),ring:curl(-.06,-.06,0),little:curl(-.04,-.04,.02)};
  Object.assign(shapes,{marr:{left:rest,right:rest},rookBar:{left:rest,right:rest}});
  const blocking={counter:{
-  marr:{belt:at(1.30,.88,.915),face:flat(-.10,-1),turn:.62,chest:[-.50,.02],feet:[at(1.44,1.02,ankle),at(1.18,.92,ankle)],phase:.36,
-   right:hand(at(1.005,.615,top+.052),way(-.22,-1,-.10),[.05,-1,.04],at(1.00,.95,1.33)),
-   left:hand(at(1.56,.615,top+.040),way(.10,-1,-.05),[0,-1,0],at(1.62,.90,1.24))},
+  marr:{belt:at(1.62,.88,.915),face:flat(-.10,-1),turn:.62,chest:[-.50,.02],feet:[at(1.76,1.02,ankle),at(1.50,.92,ankle)],phase:.36,
+   right:hand(at(1.325,.615,top+.052),way(-.22,-1,-.10),[.05,-1,.04],at(1.32,.95,1.33)),
+   left:hand(at(1.80,.615,top+.040),way(.10,-1,-.05),[0,-1,0],at(1.90,.90,1.24))},
   rook:{belt:at(1.17,-.36,.80),face:flat(0,1),turn:.62,chest:[-.30,-.02],feet:[at(1.02,-.10,.36),at(1.32,-.10,.36)],phase:.11,
    left:hand(at(1.06,-.14,.93),way(.35,.90,-.10),[0,-1,0],at(1.00,-.42,1.02)),
    right:hand(at(1.555,.050,top+.040),way(-.05,.95,-.05),[0,-1,0],at(1.56,-.20,top+.075))}}};
- const eyes={marr:{counter:at(1.28,.48,1.50)},rook:{counter:at(1.17,-.09,1.50)}};
+ const eyes={marr:{counter:at(1.60,.48,1.50)},rook:{counter:at(1.17,-.09,1.50)}};
  const places={kade:[1.55,1.42,-5.2],coins:at(1.44,.24,top),cloth:at(.93,.45,top),mug:V.add(barCounter.mugAt,[0,.09,0]),door:[-2.4,1.6,1.2]};
  // Two fingertips settle on the coins, then carry them to Rook's side.
- const reach=barCounter.push,touch=hand(at(1.445,.570,top+.068),way(-.03,-1,-.30),[.02,-1,.10],at(1.58,.86,1.27)),give=hand(at(1.445,.570-reach,top+.068),way(-.03,-1,-.30),[.02,-1,.10],at(1.57,.72,1.26));
+ const reach=barCounter.push,touch=hand(at(1.445,.570,top+.068),way(-.03,-1,-.30),[.02,-1,.10],at(1.72,.86,1.27)),give=hand(at(1.445,.570-reach,top+.068),way(-.03,-1,-.30),[.02,-1,.10],at(1.70,.72,1.26));
  const cover=hand(at(1.450,.065,top+.046),way(.0,1,-.08),[0,-1,0],at(1.49,-.18,top+.085));
  const cues={[line]:{shot:[['two',0],['coins',2.75],['marr',5.2],['two',9.7]],
   look:{marr:[[0,'rook'],[.62,'kade'],[1.75,'rook'],[2.35,'coins'],[3.75,'rook'],[6.3,'coins'],[7.05,'rook'],[9.9,'cloth'],[11.6,'rook']],
@@ -27,16 +27,17 @@ const counterTalk=(()=>{
   smile:{marr:[[3.9,4.4,4.9,5.6,.45],[9.3,10.0,13,17,.8]],rook:[[4.6,5.1,6.0,7.0,.35],[10.3,11,13.5,17,.6]]},
   lean:{marr:[[5.2,5.9,8.2,9.8,-.055]],rook:[[3.0,3.6,4.6,5.6,-.03]]},
   pose:[['marr','left',touch,[2.25,2.95,4.4,5.1]],['marr','left',give,[3.05,4.15,4.4,5.1]],['rook','right',cover,[8.5,9.5,1e4,2e4]]]}};
- const shots={two:[[.02,1.37,-1.2],.585],marr:[[-.10,1.40,-1.45],.34],coins:[[.10,1.095,-1.57],.25]};
- // A phone's captions cover the counter, so its cameras aim lower.
- const low={two:0,marr:.035,coins:.03};
+ const shots={two:[[.02,1.37,-1.2],.585],marr:[[.012,1.42,-1.75],.31],coins:[[.10,1.095,-1.57],.25]};
+ // A phone's task line crosses the top of the picture and its captions cover
+ // the counter. Aim higher and wider at Marr, and lower at the coins.
+ const low={two:0,marr:-.022,coins:.03},wider={marr:1.12};
  const stageOf=()=>'counter',present=()=>['marr','rook'];
  const {model,reactions,actor}=company({blocking,eyes,places,names,cues,stageOf,present,shapeOf:role=>role==='rook'?'rookBar':role});
  const shotFor=view=>cues[view.line].shot.findLast(([,from])=>view.lineAge>=from)[0];
  function cameraFor(view,quiet){
   const name=shotFor(view),[mid,fov]=shots[name],surface=renderer.canvas,phone=surface?.clientHeight<=560,wide=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9;
   const framing=Math.max(1,Math.min(1.46,1.6/wide)),full=Math.tan(hall.plates.counter.fov/2),shape=1672/941;
-  const tan=Math.min(full*.985,full*.985*shape/wide,Math.tan(fov/2)*framing*(quiet?1:1-.035*(1-Math.exp(-view.lineAge/9)))),v=tan/full/2,u=v*wide/shape;
+  const tan=Math.min(full*.985,full*.985*shape/wide,Math.tan(fov/2)*framing*(phone&&wider[name]||1)*(quiet?1:1-.035*(1-Math.exp(-view.lineAge/9)))),v=tan/full/2,u=v*wide/shape;
   const keep=(x,k)=>k>=.488?.5:clamp(x,k+.012,1-k-.012),spot=hall.spot('counter',V.sub(mid,[0,phone?low[name]:0,0]));
   return hall.camera('counter',{at:[keep(spot[0],u),keep(spot[1],v)],fov:2*Math.atan(tan)});
  }
