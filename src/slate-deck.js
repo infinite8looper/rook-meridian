@@ -226,7 +226,7 @@ function buildSlateDeck(kit){
 const slateDeck=(()=>{
  const cast=['rook','kade','medic','guard','port-watch'];
  const art=['slate-deck-materials','slate-customs-case','deck-engineering','sky-liberty'];
- const preload=()=>{for(const name of art)Art.cache('art/'+name+'.webp');motorCast.preload(cast)};
+ const preload=()=>{for(const name of art)Art.cache('art/'+name+'.webp');motorCast.preload(cast);roomShader.prepare(renderer)};
  const ready=()=>cast.every(role=>motorCast.has(role))&&art.every(name=>Art.image('art/'+name+'.webp'));
  const rook={pos:[2.60,0,.78],yaw:1.98},kade={pos:[4.02,0,.92],yaw:-2.10};
  const post=goldenPlace(rook,[.36,0,.20]);
@@ -393,9 +393,7 @@ const slateDeck=(()=>{
   r.begin(camera,'art/sky-liberty.webp','#8796a6',prefs.quality,null,{pos:[-420,720,520],directional:true},1,null,deckAge);
   const set=Landmarks.slateDeck(),hull=parked(),light=floorLight(scene.people,state,hull);
   const mesh=(name,part,pos=[0,0,0],scale=1,basis=null,light=null)=>r.mesh('slate deck '+name,()=>part,pos,scale,basis,27,'#ffffff',null,light);
-  mesh('yard',set.yard);mesh('hull',set.hull);mesh('floor',set.floor,[0,0,0],1,null,light);mesh('post',set.post,post,1,V.basis(.5));
   const facing=V.basis(Math.PI);
-  r.mesh('slate deck gear '+hull.model,()=>Landmarks.parkedUndercarriage(hull.gear,hull.clearance),[hull.pos[0],0,hull.pos[2]],1,facing,27);
   // Hull plating responds to lamps far more strongly than the room around it.
   // Dim them for this one draw, so the paint and panel lines stay legible.
   const lamps=list=>{if(r.gl)r.gl.uniform4fv(r.loc(r.geo,'workLamps[0]'),list.flatMap(([x,y,z,w])=>[x-camera.eye[0],y-camera.eye[1],z-camera.eye[2],w]))};
@@ -404,17 +402,10 @@ const slateDeck=(()=>{
    lamps(own);draw();lamps(camera.workLamps);
    if(!r.gl)for(let i=first;i<r.faces?.length;i++)r.faces[i].workLamps=own;
   };
-  under([.045,.045,.045],()=>drawShip(hull.model,hull.pos,pilotHullScale,facing,ship().livery||null,0,r));
-  if(state.z<31){
-   const cart=[0,0,state.z];
-   r.mesh('custody-cart',Landmarks.custodyCart,cart,1,V.basis(),27);
-   const wheels=V.basis(0,-state.walk/.23);
-   for(const [x,z] of custodyWheelSockets)r.mesh('custody-wheel',Landmarks.custodyWheel,V.add(cart,[x,.23,z]),1,wheels,27);
-   r.mesh('rescue-pod',Landmarks.rescuePod,V.add(cart,[0,1.19,0]),.91,V.basis(),27);
-  }
-  const box=casePose(held,deckAge);
-  for(const part of ['shell','lining','key','lid'])r.mesh('slate deck case '+part,()=>part==='key'?SlateCase.mesh(part):{...SlateCase.mesh(part),surfaceAtlas:'slate-case/steel'},box.pos,.0215,box.basis,27);
-  for(const actor of scene.people){
+  roomShader.enter(r);
+  // Nearest first. The depth test then discards the parts of the room that
+  // people and the ship cover, before their light is worked out.
+  for(const actor of scene.people.slice().sort((a,b)=>dist(a.pos,camera.eye)-dist(b.pos,camera.eye))){
    const own=actor.role===scene.speaker,talking=own&&t<(hearthSpeech[VoiceBank.key(frame.line,frame.speaker)]?.seconds??frame.line.length*.065);
    actor.look=goldenHold('look '+actor.role,actor.look,actor.look,5.2);
    actor.jaw=own?recordedJaw(hearthSpeech[VoiceBank.key(frame.line,frame.speaker)],t):0;
@@ -424,6 +415,22 @@ const slateDeck=(()=>{
    // Kade faces the warm lamp at close range. Rook stands with his back to it.
    under(actor.role==='kade'&&setup!=='arrive'?[.40,.85,1]:[1,1,1],()=>motorCast.draw(actor,deckAge,r));
   }
+  const box=casePose(held,deckAge);
+  for(const part of ['shell','lining','key','lid'])r.mesh('slate deck case '+part,()=>part==='key'?SlateCase.mesh(part):{...SlateCase.mesh(part),surfaceAtlas:'slate-case/steel'},box.pos,.0215,box.basis,27);
+  if(state.z<31){
+   const cart=[0,0,state.z];
+   r.mesh('custody-cart',Landmarks.custodyCart,cart,1,V.basis(),27);
+   const wheels=V.basis(0,-state.walk/.23);
+   for(const [x,z] of custodyWheelSockets)r.mesh('custody-wheel',Landmarks.custodyWheel,V.add(cart,[x,.23,z]),1,wheels,27);
+   r.mesh('rescue-pod',Landmarks.rescuePod,V.add(cart,[0,1.19,0]),.91,V.basis(),27);
+  }
+  r.mesh('slate deck gear '+hull.model,()=>Landmarks.parkedUndercarriage(hull.gear,hull.clearance),[hull.pos[0],0,hull.pos[2]],1,facing,27);
+  mesh('post',set.post,post,1,V.basis(.5));mesh('floor',set.floor,[0,0,0],1,null,light);
+  roomShader.leave(r);
+  under([.045,.045,.045],()=>drawShip(hull.model,hull.pos,pilotHullScale,facing,ship().livery||null,0,r));
+  roomShader.enter(r);
+  mesh('hull',set.hull);mesh('yard',set.yard);
+  roomShader.leave(r);
   for(const [x,y,z] of slateSconces)r.glow([x,y,z],'#ffb85e',.26*flicker);
   for(const [x,y,z] of slateWorkLights)r.glow([x,y-.05,z],'#dfeaf0',.42);
   reflections(r,camera);
