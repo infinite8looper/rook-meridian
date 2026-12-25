@@ -71,7 +71,9 @@ export const documentationScenes={
  'natural-jump-tunnel':flight({system:'Texas',holeDestination:'New York',tunnelAge:3.05,nativePixels:true,viewport:{width:1920,height:1080}}),
  'green-jump-hole':flight({system:'Omicron Gamma',holeDestination:'Unknown Gamma',nativePixels:true,viewport:{width:1920,height:1080}}),
  'hearth-bar-entrance':flight({hearthBar:'entrance'}),
- 'hearth-first-bar-visit':flight({hearthBar:'entrance',motion:{frames:684,hz:18},viewport:{width:1080,height:676}}),
+ // Software WebGL takes over a minute for each live booth frame. The Canvas
+ // renderer draws the same people in about a second.
+ 'hearth-first-bar-visit':flight({hearthBar:'entrance',canvas:true,motion:{frames:684,hz:18},viewport:{width:1080,height:676}}),
  'hearth-working-counter':flight({hearthBar:'counter',age:4.5}),
  'hearth-through-the-bar':flight({hearthBar:'aisle',age:3.8}),
  'hearth-window-table':flight({hearthBar:'booth',age:3.2}),
