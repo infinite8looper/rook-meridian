@@ -53,7 +53,7 @@ function foundryRescueNote(){
 function foundryPatrolBrief(){
  const m=p.mission;
  if(wardOnPad()){
-  if(!p.wardReply)return 'Go to the Concourse and answer Ward before launch.';
+  if(!p.wardReply)return (mode==='station'&&lastPortTab==='concourse'?'Read to the end of the page and':'Go to the Concourse and')+' answer Ward before launch.';
   return 'Launch to help Ward search the approaches for the raiders.';
  }
  if(p.port)return 'Launch and return to Ward’s search patrol above Foundry.';

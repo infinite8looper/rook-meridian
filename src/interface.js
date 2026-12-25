@@ -281,6 +281,8 @@ function stationTabs(){
   arrivalReserveOrder()?button('Reserves','service','tab','Replace reserves used on this flight'):'';
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
+// Rook walks out to a borrowed ship here. Nobody has docked yet.
+function firstApron(){return p.slot==='classic'&&p.mission?.source==='story'&&p.mission.index===0&&p.mission.step===0}
 function stationPage(tab,receipt){
  // A lingering arrival order should not cover the service estimate.
  if(tab==='outfit'&&lastPortTab!=='outfit'&&armTab==='upgrades'){
@@ -359,7 +361,7 @@ function stationPage(tab,receipt){
   const departure=kesselLaunchBrief(step());
   const welcome=departure?
    '<div class="dockbanner next-sortie" role="status"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Flight orders</h2><p>'+esc(departure)+'</p></div>':
-   '<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||lanternConcourse()||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
+   '<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>'+(firstApron()?'Ready to launch.':'Docking complete.')+'</h2><p>'+esc(notice||lanternConcourse()||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
   const showShift=p.port==='Leeds'&&p.quayBreakfast||p.port===pumpPort&&(!p.quayBreakfast?.reply||p.quayBreakfast.read);
   const shift=showShift?nightShiftCard():'',car=lastCarPost();
   const post=orderLanding()+chairDesk(receipt)+asterLandingCard()+quayOffice()+tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);

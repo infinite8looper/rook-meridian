@@ -2670,7 +2670,7 @@ Object.assign(VoiceBank.clips,{
   "Recovery cutter\nNo sign of escape pods near the bridge. Checking the stern now.": "assets/voices/c56599028cff8bb6aec4.mp3",
   "Recovery cutter\nWe have debris and an open carrier. Nobody answering. We\u2019ll keep looking.": "assets/voices/96db8c11342bf49cfe81.mp3",
   "Ward\nNothing else we can do here. Take the marked lane from Manhattan to Fort Bush. Our convoy is waiting at the other end.": "assets/voices/4421ee6081f3d8f57bf0.mp3",
-  "Ward\nRook? Good. Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.": "assets/voices/383e20a26a12d6465fdb.mp3",
+  "Ward\nKade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.": "assets/voices/4183a912742289f81500.mp3",
   "Elias Rook\nThat ship ahead has a reception party. Are we supposed to be part of it?": "assets/voices/33020505f4df66810b38.mp3",
   "Ward\nDiplomatic visit. The admiral brought his own escort. Give them the right of way.": "assets/voices/af732c503483be3d9dbf.mp3",
   "Lane control\nEntry corridor confirmed. Landing control has your approach.": "assets/voices/6fe8635a04efdf8e793b.mp3",
@@ -3513,5 +3513,15 @@ Object.assign(VoiceBank.clips,{
   "Kojo Vale\nTwelve. You missed one while you were arguing with traffic control.": "assets/voices/728832c891a76d073c37.mp3",
   "Kojo Vale\nMy sister used to hum the gate note when we were learning to fly. It kept me on the line.": "assets/voices/62925a6c9b8df1931c30.mp3",
   "Rook\nWas she any good?": "assets/voices/9174272b8a48834b725a.mp3",
-  "Kojo Vale\nTerrible. I never missed a gate.": "assets/voices/acedfd7614a07bf79211.mp3"
+  "Kojo Vale\nTerrible. I never missed a gate.": "assets/voices/acedfd7614a07bf79211.mp3",
+  "Ena Senda\nMy brother rang. The night the convoy came in, Yarrow\u2019s office asked Customs for the quarantine log. He told them he was a slow typist.": "assets/voices/1bf357bcec71971ef78a.mp3",
+  "Rook\nHow slow?": "assets/voices/42c7c956ebc93a722719.mp3",
+  "Ena Senda\nFour hours. That\u2019s how long Nell had to get everyone out.": "assets/voices/fe5f5efbc27f0d1b4af2.mp3",
+  "Rook\nWhy did you stop mending claims buoys, Ada?": "assets/voices/ac503aad2d3d3552960e.mp3",
+  "Ada Linn\nOne of them had a crew on it, calling for help. The desk wanted that minute gone before they closed the file.": "assets/voices/d7a02159bc52ec554154.mp3",
+  "Rook\nDid you do it?": "assets/voices/4b9fcacc13def0ae91c5.mp3",
+  "Ada Linn\nI handed in my tools. Somebody else must have learned how.": "assets/voices/6de73f7730def7b559a6.mp3",
+  "Kade\nYou said you weren\u2019t the only one who lied that day, Vale. Who else?": "assets/voices/502f6cb995979afdad5e.mp3",
+  "Kojo Vale\nThe clerk at the lock. He counted every head, then wrote down pumps. His own boy was in the line.": "assets/voices/6095642045700d93139a.mp3",
+  "Kade\nThen I want him at that hearing.": "assets/voices/9b43ca0db39f0fabc552.mp3"
 });

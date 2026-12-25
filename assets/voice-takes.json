@@ -35422,17 +35422,6 @@
       "filters": "atrim=start=0.24,asetpts=PTS-STARTPTS,afade=t=out:st=1.746:d=0.014,apad=pad_dur=0.24,loudnorm=I=-18:TP=-2:LRA=7"
     }
   },
-  "383e20a26a12d6465fdb.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 943595682,
-    "speaker": "Ellis Ward",
-    "text": "Rook? Good. Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
-    "device": "cpu"
-  },
   "33020505f4df66810b38.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -36269,5 +36258,115 @@
     "text": "I corrected his landing in front of his instructor. I was right. It didn\u2019t help.",
     "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
     "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
+  },
+  "42c7c956ebc93a722719.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1120389463,
+    "speaker": "Elias Rook",
+    "text": "How slow?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "ac503aad2d3d3552960e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2890939053,
+    "speaker": "Elias Rook",
+    "text": "Why did you stop mending claims buoys, Ada?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "4b9fcacc13def0ae91c5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1268763340,
+    "speaker": "Elias Rook",
+    "text": "Did you do it?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "502f6cb995979afdad5e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1345285305,
+    "speaker": "Nami Kade",
+    "text": "You said you weren\u2019t the only one who lied that day, Vale. Who else?",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "9b43ca0db39f0fabc552.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2604911117,
+    "speaker": "Nami Kade",
+    "text": "Then I want him at that hearing.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "6095642045700d93139a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1620403232,
+    "speaker": "Kojo Vale",
+    "text": "The clerk at the lock. He counted every head, then wrote down pumps. His own boy was in the line.",
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
+  },
+  "1bf357bcec71971ef78a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 468932540,
+    "speaker": "Ena Senda",
+    "text": "My brother rang. The night the convoy came in, Yarrow\u2019s office asked Customs for the quarantine log. He told them he was a slow typist.",
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
+  },
+  "fe5f5efbc27f0d1b4af2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4267663099,
+    "speaker": "Ena Senda",
+    "text": "Four hours. That\u2019s how long Nell had to get everyone out.",
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
+  },
+  "d7a02159bc52ec554154.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3617595737,
+    "speaker": "Ada Linn",
+    "text": "One of them had a crew on it, calling for help. The desk wanted that minute gone before they closed the file.",
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
+  },
+  "6de73f7730def7b559a6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1843871607,
+    "speaker": "Ada Linn",
+    "text": "I handed in my tools. Somebody else must have learned how.",
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
+  },
+  "4183a912742289f81500.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1099147539,
+    "speaker": "Ellis Ward",
+    "text": "Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   }
 }

@@ -11,6 +11,8 @@ test('the Foundry payment and conversation survive reload and change the next br
  assert.equal(run('wardOnPad()'),true);
  assert.match(run('assignmentText()'),/answer Ward before launch/);
  assert.match(run('wardBriefingBody()'),/Escort payment received · 1,500 cr/);
+ assert.deepEqual(JSON.parse(run("lastPortTab='concourse';JSON.stringify([portTask(null).label,portTask(null).press])")),['Answer Ward before launch','launch']);
+ assert.match(run('assignmentText()'),/outside Pittsburgh\. Read to the end of the page and answer/);
  run("launch()");assert.equal(run('mode'),'station');
  run("answerWard('crew');answerWard('warn');stored=JSON.stringify(p);startPilot('classic')");
  assert.match(run('assignmentText()'),/Launch to help Ward/);
@@ -1076,7 +1078,7 @@ for(const encounter of ['rescue','assault'])test('a Foundry wingmate crossing fi
  const encounter=${JSON.stringify(encounter)},index=allStory()[0].steps.findIndex(s=>s.kind===encounter);
  p.mission={source:'story',index:0,step:index,n:0,system:p.system,foundryRevision:5};buildStage(false);
  const rescue=encounter==='rescue';
- if(!rescue){p.mission.assault.rally.heard=3;p.mission.assault.rally.age=34;flight.pos=obj().pos.slice();updateDepotAssault(.01);p.mission.assault.rally.wings.scoutBreak=true;updateDepotAssault(.01)}
+ if(!rescue){flight.pos=obj().pos.slice();if(obj().searchFix&&!p.mission.assault.rally.contact&&!/^Hold position/.test(depotHint()))throw Error('The meeting point has no order');p.mission.assault.rally.heard=3;p.mission.assault.rally.age=34;flight.pos=obj().pos.slice();updateDepotAssault(.01);p.mission.assault.rally.wings.scoutBreak=true;updateDepotAssault(.01)}
  const wingmate=rescue?patrolActor('lindenTwo'):depotRallyShip(0);
  const foe=world.find(e=>rescue?e.rescueAttacker:e.scout);
  if(rescue)updateRescueCraft(world.find(e=>e.rescue),200,.1);
