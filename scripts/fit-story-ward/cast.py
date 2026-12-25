@@ -1,9 +1,9 @@
 """Read and write the fitted cast, orthographic raster and landmark helpers."""
-import json, struct, numpy as np
+import json, os, struct, numpy as np
 from pathlib import Path
 from numba import njit
 REPO=str(Path(__file__).resolve().parents[2])+'/'
-REF=REPO+'docs/art-reference/hearth/ward-01/'
+REF=os.environ.get('CAST_SHEETS',REPO+'docs/art-reference/hearth/ward-01/')
 def read(path):
     b=open(path,'rb').read();assert b[:4]==b'RMC1'
     n=struct.unpack('<I',b[4:8])[0];meta=json.loads(b[8:8+n]);at=8+n

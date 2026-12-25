@@ -38,7 +38,7 @@ def export(who,M,out,atlas,face='rook',digits=None):
     hd=isin('head','neck','eye','mouth','mouth-upper','mouth-lower','mouth-tongue');s=src[hd]
     first[hd]=rd(face,'first',np.uint8)[s];second[hd]=rd(face,'second',np.uint8)[s];w[hd]=rd(face,'weight',np.float32)[s]
     blink[hd]=rd(face,'blink',np.float32)[s];mouth[hd]=rd(face,'mouth',np.float32)[s];tongue[hd]=rd(face,'tongue',np.float32)[s];ex[hd]=rd(face,'expression',np.float32)[s]
-    m=isin('locks','hair');first[m]=second[m]=1;w[m]=1
+    m=isin('locks','hair','cap');first[m]=second[m]=1;w[m]=1
     m=WM;first[m]=np.where(R[m],133,100);second[m]=first[m];w[m]=0
     rest=p.copy();hand=isin('hand');rest[hand]+=M['pose'][src[hand]]/1000.
     fin=np.zeros(n,int);fin[isin('locks','hair')]=1;fin[isin('head','neck','hand','arm')]=2;fin[isin('eye','plate','watch')]=3;fin[isin('equipment','boots','leather')]=4
@@ -64,7 +64,7 @@ def export(who,M,out,atlas,face='rook',digits=None):
     names={np.int32:'Int32Array',np.uint8:'Uint8Array',np.uint32:'Uint32Array',np.uint16:'Uint16Array',np.int16:'Int16Array'}
     for k,t,a,sc in F:
         a=np.asarray(a).ravel();q=(a*sc).round().astype(t) if sc!=1 else a.astype(t);fields.append([k,names[t],len(q),int(sc)]);body+=q.view(np.uint8).reshape(-1,t().nbytes).T.tobytes()
-    rk=read(A+face+'-17.bin' if face=='rook' else A+face+'-19.bin');JF=joints(rk['meta']);orb=[]
+    orb=[]
     eye=p[lab=='eye']
     for sgn in(1,-1):
         q=eye[(eye[:,0]>0)==(sgn>0)];orb.append(dict(center=((q.min(0)+q.max(0))/2).round(7).tolist(),radius=((q.max(0)-q.min(0))/2).round(7).tolist()))

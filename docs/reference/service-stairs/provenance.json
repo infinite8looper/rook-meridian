@@ -1,0 +1,88 @@
+{
+  "purpose": "The service stair at the edge of the Hearth landing apron, built live for the witness and Lonner scenes",
+  "scene": "src/service-stairs.js",
+  "study": {
+    "generator": "Codex CLI built-in image generation",
+    "prompt": "docs/reference/service-stairs/study-prompt.txt",
+    "output": {
+      "file": "docs/reference/service-stairs/study.png",
+      "sha256": "efd34749fc55bca90949484817edb85ee01a314b4a6adf0e31970315c57650ac"
+    },
+    "references": [
+      {
+        "file": "docs/reference/service-stairs/blocking.jpg",
+        "sha256": "71737d5c3abac9db2fb2ff12454011bc651eff5b78de993377f7d1085c7e97fc"
+      },
+      {
+        "file": "assets/art/hearth-witness.webp",
+        "sha256": "666d0b375b6c6a1d1f9a6855bceeb57f040a8ee3a43721d211d93c9839eebb2c"
+      },
+      {
+        "file": "assets/art/hearth-service-stairs.webp",
+        "sha256": "77f35cd6df6e59cf0ee6bc0d3879a64c4f88a087715c57d8223ee15800ca7c06"
+      },
+      {
+        "file": "assets/art/ashby-lift-doors.webp",
+        "sha256": "9199027e8db743b59e878741f91269d9be01c354489d162ed92c78b71d18a2a7"
+      }
+    ]
+  },
+  "materials": {
+    "generator": "Codex CLI built-in image generation",
+    "prompt": "docs/reference/service-stairs/materials-prompt.txt",
+    "output": {
+      "file": "docs/reference/service-stairs/materials.png",
+      "sha256": "f05fa304617426b55943b40107289bfb2f38c43db475628a5545c790e1eb1c28"
+    },
+    "references": [
+      {
+        "file": "assets/art/hearth-witness.webp",
+        "sha256": "666d0b375b6c6a1d1f9a6855bceeb57f040a8ee3a43721d211d93c9839eebb2c"
+      }
+    ]
+  },
+  "sheet": {
+    "output": {
+      "file": "assets/art/service-stairs-materials.webp",
+      "sha256": "49f35aa73740e05c3981eec989f526c9090f649b2772a91e63041dcade6a7ded"
+    },
+    "generator": "Blender 5.0 Cycles light bake of the set's own meshes, 32 samples, denoised",
+    "references": [
+      {
+        "file": "docs/reference/service-stairs/materials.png",
+        "sha256": "f05fa304617426b55943b40107289bfb2f38c43db475628a5545c790e1eb1c28"
+      },
+      {
+        "file": "assets/art/hearth-motor-pool-metals.webp",
+        "sha256": "a5a3e9e5b3f09f3a37631727099440fcd6d82a50a83a019ebd1ef345f92bd35e"
+      },
+      {
+        "file": "assets/art/ashby-lift-doors.webp",
+        "sha256": "9199027e8db743b59e878741f91269d9be01c354489d162ed92c78b71d18a2a7"
+      },
+      {
+        "file": "docs/reference/service-stairs/background-witness.jpg",
+        "sha256": "369e6d5142eab2ab13da529e2c7f2dde3e9438a348d5bde9018e2c1ed82885c0"
+      },
+      {
+        "file": "docs/reference/service-stairs/background-lonner.jpg",
+        "sha256": "772b06cc91d8ec41f0728c162a4bf4937d680f71b50977529cf60887c09e814f"
+      },
+      {
+        "file": "docs/reference/service-stairs/background-west.jpg",
+        "sha256": "4cb3ee88a15cad7d1d9cf85ca5b8ba30b1d50409d45c4432cf661b6e00b2aaeb"
+      },
+      {
+        "file": "docs/reference/service-stairs/background-east.jpg",
+        "sha256": "d514c58ac535896725382e47db198dafa1bea575ea169e03f5b64067cac6ad00"
+      }
+    ],
+    "steps": [
+      "node docs/reference/service-stairs/export.mjs WORK/set.json",
+      "python docs/reference/service-stairs/crops.py WORK",
+      "blender -b --factory-startup -P docs/reference/service-stairs/light.py -- WORK/set.json WORK docs/reference/service-stairs/background- WORK 32 floor bake",
+      "python docs/reference/service-stairs/sheet.py WORK/set.json WORK assets/art/service-stairs-materials.webp"
+    ],
+    "layout": "Four wet deck views (witness, lonner, west, east) fill the top 660 rows; every other surface has its own patch below."
+  }
+}

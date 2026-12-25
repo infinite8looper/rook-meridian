@@ -396,6 +396,18 @@ const hearthSpeech={
   "seconds": 5.52,
   "envelope": "###7<#(F\\bbZUb^^K;'######%=BJMM<##TH)G9Y[SO###Vb`_;/Q1#TD:GTZP;%#############2'>P1#bbY`UN[YYYI#3-&PPGU^K;3#####"
  },
+ "Shear One\nHands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.": {
+  "seconds": 7.04,
+  "envelope": "##########MbZV:I^\\bbB#FLN('KS:###############R\\U@Bba8PVO*<8(BXRD(FWD>%#WT'4:6###########GbN.>D'GDGE@)QbLG#7?/#########@bb[B.<#7YX>##B<#-,####"
+ },
+ "Kade\nOfficer, put him in my custody. I will take his statement and I will answer for it in court. Give me your name.": {
+  "seconds": 5.52,
+  "envelope": "##S_?C:#SN$(QV_bbbbVB,IO##D<A>6'#####AYU\\&?a1CP##b^9LPG9NONNOPIQL)9<#;GB;:?4)7:4+###############J8X\\^_bYSKC73##"
+ },
+ "Shear One\nMy orders include the pilot. Step clear, Commander.": {
+  "seconds": 3.200125,
+  "envelope": "+IY`TZbbbKVK&OT7+Pb-J*(?YM@2%##############bR##(FR\\>#)CEA<1.#####"
+ },
  "Resolute bridge\nYou heard me on the bridge. This is Ada. I got out too. I still catch myself counting heads.": {
   "seconds": 5.76,
   "envelope": "#########?G)NbBbbb^[1C[SK@##############8Z2#ba</#B^bHI94%######=M>RKRNI###6RL?4###35##<RB$#G##DC#8A#$$C>/@</9=*#####"
