@@ -138,7 +138,7 @@ For an interactive comparison, use [the quick bar rehearsal](../CONTRIBUTING.md#
 3. During the warning check the brewer silhouette, the coins beside the mug and contact shadows. Look for a broad false reflection beneath Olin. Check the fingers through a whole wipe after the line ends.
 4. Compare the two directions of the Kade conversation with the painting. Record discrepancies in staging, anatomy, lighting, motion and object density separately. Leave visual sign-off to Jeremy.
 
-For review, capture `hearth-first-bar-visit` with the normal preview command. At 2 seconds Marr stops wiping the counter and looks across at Kade, and at 5 seconds he slides three coins to Rook. At 12 seconds follow Rook between the booths. At 20 seconds inspect the approach to the seat, weight transfer and hands arriving on the table. At 28 seconds watch Kade's reply. At 34 seconds Rook looks through the window and at 36 seconds returns to her. Keep this review open for Jeremy, including the hair silhouette, skin at the jaw hinge, sleeve bulk and contact with the tabletop.
+For review, capture `hearth-first-bar-visit` with the normal preview command. For the first 10 seconds Rook comes in from the rain and wipes his sleeve while Marr looks up. At 10 seconds Marr stops wiping the counter and looks across at Kade, and at 13 seconds he slides three coins to Rook. At 20 seconds follow Rook to the last table, and at 24 seconds read Kade's patrol badge. At 28 seconds Rook speaks at the table, and at 36 seconds watch Kade's reply. At 42 seconds Rook looks through the window and at 44 seconds returns to her. Keep this review open for Jeremy, including the hair silhouette, skin at the jaw hinge, sleeve bulk and contact with the tabletop.
 
 ### Contact through a whole wipe
 
