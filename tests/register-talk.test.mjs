@@ -39,17 +39,21 @@ test('a reload carries on from the next line, and another chapter stays quiet',(
  assert.equal(run('said.length'),0);
 });
 
-test('an order takes the channel at once, and an attack cuts the call and keeps it for later',()=>{
+test('an order or an attack takes the channel at once, and the line it cut off is said again',()=>{
  const {run}=underWay(8,'Kyushu');
- run("arrive('Honshu');for(let i=0;i<600&&!said.length;i++)updateFlight(.1)");
- run("say('Hold your heading.','Lane control')");
+ const next=n=>run(`for(let i=0;i<900&&said.length<${n};i++)updateFlight(.1);said.length`);
+ run("arrive('Honshu')");
+ assert.equal(next(1),1);
+ run("say('Hold your heading.','Lane control');updateFlight(.1)");
  assert.equal(run('radio.line'),'Hold your heading.');
- run("for(let i=0;i<600&&said.length<2;i++)updateFlight(.1);const foe=makeEnemy(V.add(flight.pos,[900,0,0]),true);updateFlight(.1)");
- assert.equal(run('said.length+"/"+(radio?.line===said[1][1])'),'2/false');
+ assert.equal(next(3),3);
+ assert.equal(run('said.slice(0,3).map(s=>Object.values(legs.Honshu).findIndex(l=>l[1]===s[1])).join()'),'0,0,1');
+ run("const foe=makeEnemy(V.add(flight.pos,[900,0,0]),true);updateFlight(.1)");
+ assert.ok(!run('radio?.line===said[2][1]'),'the call went on during the attack');
  run('for(let i=0;i<150;i++)updateRegisterTalk(.1)');
- assert.equal(run('said.length'),2,'a call went out during the attack');
- run("foe.dead=true;radio=null;fly(45)");
- assert.equal(run('JSON.stringify(said.slice(2))'),run('JSON.stringify(legs.Honshu.slice(1))'));
+ assert.equal(run('said.length'),3,'a call went out during the attack');
+ run("foe.dead=true;radio=null;fly(60)");
+ assert.equal(run('JSON.stringify(said.slice(3))'),run('JSON.stringify(legs.Honshu.slice(1))'));
 });
 
 test('every line has its recording',()=>{
