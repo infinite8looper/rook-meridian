@@ -1060,6 +1060,21 @@ test('old Chapter Four saves keep their patrol kills or their existing escape pr
  }
 });
 
+test('the convoy marker puts Alder’s attackers ahead of nearer raiders on Iona',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+ spawnLocal();enterFlight();
+ const s=passageState();Object.assign(s,{convoyOrders:true,phase:'fight',mark:4});buildStage(false);
+ const lead=passageShip('lead'),wing=passageShip('wing');
+ const a=world.filter(e=>e.passageFoe&&passageOpponent(e)===lead),b=world.filter(e=>e.passageFoe&&passageOpponent(e)===wing);
+ a.forEach((e,i)=>{e.pos=V.add(lead.pos,[600+i*50,0,0])});b.forEach((e,i)=>{e.pos=V.add(wing.pos,[250+i*50,0,0])});
+ objectiveId=b[0].id;`);
+ assert.ok(run('a.length&&b.length&&a.includes(passageThreat(lead))'));
+ run('a.forEach(e=>e.dead=true)');
+ assert.ok(run('b.includes(passageThreat(lead))'));
+});
+
 test('the convoy reports threats to each carrier without taking the pilot’s selection',()=>{
  const run=game(true);
  run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1});

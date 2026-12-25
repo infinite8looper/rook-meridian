@@ -207,7 +207,10 @@ function passageThreat(lead,local=false){
   const victim=passageOpponent(e);
   if(local&&(victim!==lead||!sensorVisible(e)||!isHostile(e)))continue;
   const gap=dist(e.pos,(victim||lead).pos);
-  const rank=gap+(victim?0:5000)-(e.id===(local?lead.reportId:objectiveId)?180:0);
+  // Losing Alder ends the escort. Losing Iona doesn't, so her attackers come
+  // second until one is right on top of her.
+  const second=!local&&victim&&victim!==lead&&gap>=100?1500:0;
+  const rank=gap+(victim?second:5000)-(e.id===(local?lead.reportId:objectiveId)?180:0);
   if(rank<score){best=e;score=rank}
  }
  if(local)lead.reportId=best?.id;
