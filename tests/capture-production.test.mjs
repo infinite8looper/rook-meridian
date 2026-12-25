@@ -122,6 +122,8 @@ test('software WebGL gets time for full preview setup while ordinary still comma
  assert.equal(captureDeadline(scenes['arch-rendezvous'],null,'still readback',60000),300000);
  assert.equal(captureDeadline(scenes['arch-rendezvous'],null,'still readback',59999),90000);
  assert.equal(captureDeadline(scenes['arch-rendezvous'],null,'',224500),90000);
+ for(const name of ['hearth-window-table','ashby-briefing','lonner-manifest'])assert.equal(captureDeadline(scenes[name]),300000);
+ assert.equal(captureDeadline(scenes['hearth-working-counter']),90000);
  assert.equal(captureDeadline({nativePixels:true}),300000);
  assert.equal(captureDeadline(undefined,'crossing'),300000);
 });

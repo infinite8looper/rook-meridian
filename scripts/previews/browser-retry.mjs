@@ -11,6 +11,8 @@ export function captureDeadline(scene,take,stage,prepareMs=0){
  if(stage==='still readback'&&(scene?.recruit||deck||canyon||prepareMs>=60000))return 300000;
  // The Golden Anchor landing shelf took 287 s to prepare in run 51707066209.
  if(stage?.startsWith('prepare '))return 600000;
+ // Two live people fill these stills. The bar table passed 90 s on one draw.
+ if(scene?.caseRoom||scene?.hearthBar==='booth')return 300000;
  return take||scene?.nativePixels||scene?.motion?300000:90000;
 }
 

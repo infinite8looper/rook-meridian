@@ -37,11 +37,13 @@ test('capture workers own every public movie, still and audio file exactly once'
 test('hosted capture times leave room for retries and audio before the six-hour limit',()=>{
  // Rounded minutes from run 49821765211. Gallery 5 used five hours
  // just on its films, then hit the job limit recording the stills.
+ // The bar visit, receiving walk and noodle counter are estimated from the
+ // December 25 recordings with live people, at about 2.7 times a Mac's time.
  const minutes={'hearth-east-apron':202,'lantern-seat-repair':102,'tobin-tool-tin':118,
-  'beckford-stone-examination':123,'hearth-first-bar-visit':160,'haven-seven-last-departure':172,
-  'texas-hole-crossing':59,'slate-receiving-walk':68,'slate-valve-check':17,
+  'beckford-stone-examination':123,'hearth-first-bar-visit':33,'haven-seven-last-departure':172,
+  'texas-hole-crossing':59,'slate-receiving-walk':137,'slate-valve-check':17,
   'foundry-depot-breakup':19,'projector-ignition':7,'foundry-rescue-beacon':6,
-  'slate-noodle-counter':1,'ember-rest-surface-landing':14,'ember-rest-surface-launch':31,
+  'slate-noodle-counter':25,'ember-rest-surface-landing':14,'ember-rest-surface-launch':31,
   'copperfield-surface-launch':23,'copperfield-surface-landing':11,'copperfield-harbor-watch':16,
   'ember-rest-harbor-watch':4,'copperfield-warehouse-launch':8,'ironmere-separator-watch':27,
   'sable-departure':16};
