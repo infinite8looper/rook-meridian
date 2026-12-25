@@ -16,6 +16,7 @@ function buildSundialScreen(s){
    :krellHeavy(role,name,at,kind);
   if(!e)return;
   e.sundialScreen=true;e.revealDelay=delay;
+  if(role==='sundial')fitSundial(e,saved);
   if(!saved)Object.assign(e,{yaw:formation.yaw,pitch:formation.pitch,cloak:1});
  };
  const formation=at=>surveyFormation(at,sundialHeading,(x,y,z)=>[x,y,z]);
@@ -181,21 +182,23 @@ function sundialRuptures(s){
  return cuts;
 }
 function drawSundialHull(s,flag,r,b){
- const cuts=sundialRuptures(s);
- if(!cuts.length){
-  r.mesh('sundial-battleship',Landmarks.sundial,flag.pos,flag.scale,b);
+ const cuts=sundialRuptures(s),bare=!!flag.gunDeck;
+ // A third of her windows go dark with the second set of fires.
+ const dark=bare&&flag.health/flag.maxHealth<=sundialFireLines[1],soot=bare?sundialSoot(flag):[];
+ if(!cuts.length&&!dark&&!soot.length){
+  r.mesh(bare?'sundial-deck':'sundial-battleship',()=>Landmarks.sundial(bare),flag.pos,flag.scale,b);
   return;
  }
  // One replaceable render buffer. Never mutate the pristine notebook
  // model or retain each pilot's salvo geometry in the renderer cache.
  const key='sundial-open',last=r.cache?.get(key);
- const signature=cuts.map(c=>[c.slot,...c.at,...c.end,...c.normal].join(',')).join('/');
+ const signature=cuts.map(c=>[c.slot,...c.at,...c.end,...c.normal].join(',')).join('/')+(bare?'/deck':'')+(dark?'/dark':'')+soot.map(v=>'/'+v.key).join('');
  if(last&&last.m.breachKey!==signature){
   if(last.buf)r.gl.deleteBuffer(last.buf);
   r.cache.delete(key);
  }
  r.mesh(key,()=>{
-  const m=Landmarks.damagedSundial(cuts);
+  const m=Landmarks.damagedSundial(cuts,bare,dark,soot);
   m.breachKey=signature;return m;
  },flag.pos,flag.scale,b);
  for(const cut of cuts){
@@ -216,7 +219,12 @@ function drawSundialHull(s,flag,r,b){
 function drawSundialLights(s,flag,r,b,range){
  if(range>2300)return;
  const local=point=>mountToWorld(point,flag.pos,b,flag.scale);
- for(const x of [-.69,.69])r.glow(local([x,-.08,-3.58]),'#ff9c43',flag.scale*.42);
+ const failing=flag.gunDeck&&flag.health/flag.maxHealth<=sundialFireLines[1];
+ for(const x of [-.69,.69]){
+  // The starboard engine is out and coughing by then.
+  const heat=failing&&x>0?.16*Math.max(0,Math.sin(worldClock*9)*Math.sin(worldClock*3.7)):.42;
+  if(heat)r.glow(local([x,-.08,-3.58]),'#ff9c43',flag.scale*heat);
+ }
  if(!s||range>250||s.fieldDeparture?.hitAt!=null)return;
  // Sweep across the actual panes behind the mullions. A deck is
  // thirty metres per local unit, so this is a 1.45 m/s walk.
@@ -272,7 +280,8 @@ function fieldOrders(s,e,auto,order){
    if(r.heard.includes('fleetBoard'))return order('Hold fire.','The Sundial wants to board Quill’s ship. Wait for Kade.');
    return order('Hold with Kade.','Watch the outline ahead. Let the other ship speak first.');
   }
-  const count=expeditionHostiles().length;
+  const count=expeditionHostiles().length,flag=sundialStage(e);
+  if(flag&&target()===e)return order(flag.order,flag.detail);
   if(!count)return order('Stay with Shear.','Wait for the all clear and a fix on the scientists.');
   return order('Cover the scientists’ escape with Shear.',count+' hostile contact'+(count===1?'':'s')+' left · Objective (N) selects '+(e?DisplayNames.text(e.name):'a contact')+'.');
  }
@@ -348,8 +357,10 @@ function fieldFight(s,dt){
  }
  playFlightOrders(r,krellTalk,fieldClipSeconds);
 }
+// The flagship's gunners take Rook on while she lives. Her fighters stay on
+// Shear and Kade, so most of the fire at Rook comes from the ship he is facing.
 function sundialInterceptor(e){
- return e.sundialScreen&&e.expeditionFoe&&!e.capital&&e.passSlot%3===0;
+ return !expeditionShip('sundial')?.gunDeck&&e.sundialScreen&&e.expeditionFoe&&!e.capital&&e.passSlot%3===0;
 }
 function fieldBattleTarget(e,s){
  if(!s.fieldDeparture.battle)return null;
@@ -397,6 +408,7 @@ function moveFieldShip(e,s,dt){
  if(r.battle&&s.phase==='fleet'&&role!=='tobin'){
   const foe=fieldBattleTarget(e,s);
   if(!e.expeditionFoe&&foe&&dist(foe.pos,e.pos)>650){steerPatrol(e,foe.pos,390,dt);return true}
+  if(e.gunDeck){updateSundial(e,s,dt);return true}
   if(e.sundialScreen&&e.capital&&foe){updateDefenseBattery(e,foe,dt);return true}
  }
  return false;

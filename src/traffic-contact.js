@@ -67,7 +67,7 @@ function vesselHullMesh(e){
  if(e.evacHeavy)return e.gunboat?Landmarks.choirGunboat():Landmarks.choirLaunchVessel();
  if(e.prisonTransport)return Landmarks.prisonTransport();
  if(e.veilFlagship)return Landmarks.veilFlagship(e.name);
- if(e.krellFlag)return Landmarks.sundial();
+ if(e.krellFlag)return Landmarks.sundial(!!e.gunDeck);
  if(e.expeditionRole==='flag')return Landmarks.margravine();
  if(isCedarDestroyer(e))return Landmarks.cedarDestroyer();
  if(e.gunboat)return Landmarks.directorateGunboat(e.name);
