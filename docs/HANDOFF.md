@@ -4,6 +4,24 @@
 
 Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-flight-reviews.mjs` from the checkout. The default is a dry run. Review the candidates before using `--apply`. A zero count only covers eligible flight PNGs. Check for retired builds and agent scratch separately. Record the pass even when nothing is safe to remove. Count file sizes separately from free space on APFS, where identical copies may already share storage.
 
+## December 24 · Claude Code takes over from Codex
+
+**Push rule from Jeremy** Push to main when the game is in a playable state. Push to dev when work is left in a temporary, in-progress state. Keep this file updated as work proceeds.
+
+**Release state** Main is cbff811c and expansion is 454ae0c7, both confirmed with git ls-remote. The game has not deployed from either of the last two main pushes. Pages runs 51416471145 and 51423361865 both ended in failure, the later one at "Run npm test" in the validate job. The four runs before them were cancelled. This replaces "pending" in the two sections below. The causes are being investigated in a separate worktree and are not known yet.
+
+**Unfinished from Codex** 18 files were left uncommitted on December 23 at about 15:12, partway through the refit of the shared gun yokes, launchers and the player's ship. A full copy of the tracked changes is in the local ref refs/backup/mount307-wip (bb633045), which includes the existing edits to npc-cargo.js and this file. Codex's last session reported 1,044 sampled Goshawk gun positions and 95 targeted tests passing, with no browser review of the new placements. Scratch is in shoulder/mount307 and the study is docs/reference/choir-lock/lintel-fittings.webp.
+
+**Integrated on expansion, not on main** Wrecks (c61b8f9c, f907fa63) and the hardware refit (62ed588b). The refit replaces the uncommitted Codex work described above. New gun cradles, launchers and Lintel plating follow the study, Goshawk's guns are moved, and beams start at the drawn muzzles. The worker reports 2,317 passes, 0 failures and 42 skips on the refit alone, 142 focused checks with the wrecks included and all 798 clearance poses. I looked at the Lintel, Goshawk, pitch and live-fire comparisons in scratch. The combined full suite has not run.
+
+**Refit follow-up** Canvas frames with the Lintel went from 26 to 34 ms at 667 px and 36 to 47 ms at 1440 px, measured on a busy machine. Near 60 degrees of pitch the breech overlaps the mast top. Battle damage, the launcher inspection view and Goshawk at extreme pitch still need renders. Goshawk's shot origins changed with its guns, so its aim needs checking in combat.
+
+**In progress** Release tests, manual-aim combat, Golden Anchor trench and loading cut in live 3D, up to three painted conversations in acted 3D, and the refit follow-up. Each is in a worktree. None of those five has been merged.
+
+**Wrecks, ready to integrate** c61b8f9c and f907fa63 on worktree-agent-ac605c8e61bb6864f adds seven charted wrecks (three Crownwell, two Greenwater, two Four Winds). Winter Lotus already had all four. The worker reports 1,068 of 1,069 related checks, then 76 of 76 in six files after fixing the failure, and scripts/check.mjs passing. The full suite has not run on it. Unlisted Lot's guns looked detached in the approach frame, but the nose was hiding their outrigger pods. The worker measured all 19 drawn mounts on the seven wrecks with no gap and f907fa63 adds that check. The live raider test now pins entity 653, because new objects shifted the random draw. Its assertions are unchanged. The worker found that only 5 of 30 raider numbers pass that test, so weak raiders are now part of the combat study.
+
+**Open after those, from the backlog pass** Acted 3D versions of whatever painted conversations remain after the current three. Capital ship models (Tin Kettle flagship, Veil-13, Winter Chain) and the remaining flight-motion families, both after the refit. 217 of 3,715 catalogued voice lines unrecorded. Continuous campaign play, especially chapters 6, 10 and 11. Per-patron bar offers, with code state unconfirmed. Texas traffic and Rift-41 patrols. Canvas speed at Sable. Still needing Jeremy or a device: visual approval of the December 23 ships, city and film, physical phones, listening checks and a human try at the Choir gunboat fight.
+
 ## December 23 · The escort flight and the gunboat replay
 
 **Published** GitHub refs verified at cbff811c on main and 73a668b2 on expansion. Same src and assets. [Deployment](https://github.com/infinite8looper/rook-meridian/actions/runs/51423361865) pending behind 51416471145 at last check. Follow that run for release failures. The older 51401777674 exposed missing dataset support in the test DOM, a real docking crash when the tunnel is built into the berth and a Morning Bell pedestal footprint error. This build addresses all three. Preserve unrelated working edits to npc-cargo.js and HANDOFF.md and untracked user files.
