@@ -1,0 +1,46 @@
+# Started by hand, once: publish the site from run 51744668533 again with the
+# one line in .github/live-line-fix.py changed. It stops if that run's site is
+# no longer the one players get.
+name: Change one line in the live game
+on:
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: live-line-fix
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          name: pages-site-1
+          run-id: 51744668533
+          github-token: ${{ github.token }}
+          path: archive
+      - name: Change the line
+        run: |
+          mkdir site
+          tar -xf archive/artifact.tar -C site
+          rm -r archive
+          curl -fsS https://infinite8looper.github.io/rook-meridian/ | cmp - site/index.html
+          python3 .github/live-line-fix.py site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
