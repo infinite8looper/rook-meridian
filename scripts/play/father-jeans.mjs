@@ -3,6 +3,7 @@
 import {skinSurface} from './tailor-surface.mjs';
 import {patternRow,trimPanel} from './cast-pattern.mjs';
 import {fatherRow} from './father-shirt.mjs';
+import {pow} from './portable-pow.mjs';
 
 const {max,min,abs,exp,sin,cos,atan2}=Math;
 const blend=(a,b,t)=>a+t*(b-a);
@@ -39,7 +40,7 @@ export function jeanRow(y){
   const s=x>0?1:-1,ax=abs(x),v=(z-cz)/rz;
   const u=(ax-cx-hem*(5*v+(s<0?2:0)))/rx;
   const t=atan2(u,v);
-  const d=rx*((abs(u)**2.24+abs(v)**2.24)**(1/2.24)-1);
+  const d=rx*(pow(pow(abs(u),2.24)+pow(abs(v),2.24),1/2.24)-1);
   // A long diagonal break over the kneecap and a shorter opposing
   // crease beneath it. Keep the back of the joint comparatively quiet.
   const shift=y-492+.34*(ax-124)+5*s+2*sin(.044*x);
@@ -53,7 +54,7 @@ export function jeanRow(y){
   const crease=bell((y-747)/42)*sin(.129*y+.031*ax+1.35*sin(3*t)+s*.47);
   const legField=d-knee-calf-pile-long-1.89*crease;
   if(y<735)return legField;
-  const hips=a*((abs(ax/a)**p+abs((z-m)/h)**p)**(1/p)-1);
+  const hips=a*(pow(pow(abs(ax/a),p)+pow(abs((z-m)/h),p),1/p)-1);
   const seatField=hips-1.74*crease*smooth(y,818,769);
   const field=blend(legField,seatField,fork);
   // Reserve space for the independent checked layer over the belt.

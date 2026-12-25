@@ -61,7 +61,6 @@ function apronInspectionParts(craft){
  const groups=[whole];let current=whole;
  function include(mesh,pos,scale,basis){
   const {lo,hi}=contactTree(mesh);
-  current.seat??=pos;
   for(const x of [lo[0],hi[0]])for(const y of [lo[1],hi[1]])for(const z of [lo[2],hi[2]]){
    const point=mountToWorld([x,y,z],pos,basis,scale);
    whole.corners.push(point);if(current!==whole)current.corners.push(point);
@@ -79,15 +78,8 @@ function apronInspectionParts(craft){
   },
   mesh(key,make,pos,scale,basis){include(make(),pos,scale,basis)}
  });
- const hull=shipMesh(ship().model);
- return groups.map(({label,lo,hi,corners,seat})=>{
-  let center=V.mul(V.add(lo,hi),.5);
-  // The brackets under a canted launcher stretch its box into the hull.
-  // Orbit the carriage itself when the middle of that box is buried.
-  if(label.startsWith('Launcher')){
-   const span=dist(seat,center);
-   if(span>1e-6&&orientedMeshContact(hull,craft.pos,craft.direction,pilotHullScale,seat,V.unit(V.sub(center,seat)),span))center=seat;
-  }
+ return groups.map(({label,lo,hi,corners})=>{
+  const center=V.mul(V.add(lo,hi),.5);
   const orbitEnvelope=corners.map(([x,y,z])=>({low:y-center[1],high:y-center[1],radius:Math.hypot(x-center[0],z-center[2])}));
   return {label,center,orbitEnvelope};
  });

@@ -2,6 +2,7 @@ import {fatherJeans,jeanHem,waistHeight} from './father-jeans.mjs';
 import {depthField} from './cast-strands.mjs';
 import {panelEdges,trimPanel} from './cast-pattern.mjs';
 import {grid} from './tailor-coat.mjs';
+import {pow} from './portable-pow.mjs';
 import {binding,seam} from './senet-stitch.mjs';
 
 const {abs,sin,cos,hypot,PI}=Math;
@@ -60,7 +61,7 @@ function backPanels(parts,base){
 function fronts(parts,base){
  const front=depthField(base);
  const fly=(u,v,h=0)=>{
-  const x=-36*u*(1-.57*(1-v)**6)+4,y=798+68*v+14*u**2*(1-v);
+  const x=-36*u*(1-.57*pow(1-v,6))+4,y=798+68*v+14*u**2*(1-v);
   return [x,y,front(x,y)+1.13+.67*sin(u*PI)+h];
  };
  parts.push(piece('Fly facing','denimFold',14,45,fly,true));
