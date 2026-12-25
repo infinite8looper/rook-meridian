@@ -194,8 +194,9 @@ function freeFlightTask(){
  if(p.mission)return null;
  const order=flight.order||{},gate=routeTarget(),home=invitedPort(),selected=target(),pilotAway=flight.localCourse&&getE(flight.localCourse.destination);
  const planned=order.control||gate||pilotAway||home;
- const goal=planned&&order.text&&order.text!=='Independent flight'?taskGoalText(order.text):'Free flight';
- const task={id:'free-'+(p.system)+'-'+goal,goal};
+ const goal=planned&&order.text&&order.text!=='Independent flight'?taskGoalText(order.text):earningGoal()||'Free flight';
+ // The sum moves with every round fired. It is still the same task.
+ const task={id:'free-'+(p.system)+'-'+goal.replace(/^Earn [\d,]+ cr/,'Earn'),goal};
  if(planned){
   const guided=flightOrderTask(task,gate||pilotAway||home,null,order);
   if(guided)return guided;
