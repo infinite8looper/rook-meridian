@@ -20,8 +20,10 @@ const ashbyLines=vm.runInNewContext(['hearth-recruitment','foundry-patrol','ashb
   ...Object.values(hearthConcerns).map(c=>['Kade',c.callback]),...Object.values(wardReplies).map(w=>['Ward',w.callback])]`);
 for(const line of ashbyLines)lab.add(line.join('\n'));
 // Rook, Kade and Ward share the same booth again after the last flight.
+// Orrel's talk at the last booth follows it.
 const reunion=vm.runInNewContext(fs.readFileSync('src/sphere-assault.js','utf8').match(/const sphereTalk=\{[^]*?\n\};/)[0]+
- `;['change','window','neither','wardBar','medal','glance'].map(key=>sphereTalk[key])`);
+ `;['change','window','neither','wardBar','medal','glance',
+  'coat','recovery','terms','keep','later','replyKeep','replyLater'].map(key=>sphereTalk[key])`);
 for(const line of reunion)lab.add(line.join('\n'));
 // Kez, Rook, Kade and the patrol officer on the landing apron.
 const apron=vm.runInNewContext(fs.readFileSync('src/hearth-departure.js','utf8').match(/const departureTalk=\{[^]*?\n\};/)[0]+';[...departureTalk.officer,...departureTalk.witness,...["ledgerQuestion","ledgerAnswer","buyerQuestion","buyerAnswer","milo"].map(key=>departureTalk[key])]');
