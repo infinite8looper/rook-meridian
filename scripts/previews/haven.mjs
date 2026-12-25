@@ -60,6 +60,21 @@ function observeHearth(record){
    if(people!==expected)throw Error('Hearth hall drew '+people+' of '+expected+' people');
    sample.file=file;record?.(file);
  };
+ // So do the live counter and the live booth in the arrivals bar.
+ const table=(scene,file,live)=>{
+   const render=scene.render;
+   scene.render=(...args)=>{
+     const ready=live(...args);people=0;
+     const result=render(...args);
+     if(ready){
+       if(people!==2)throw Error('Hearth bar drew '+people+' of 2 people');
+       sample.file=file;record?.(file);
+     }
+     return result;
+   };
+ };
+ table(counterTalk,barCounter.art,()=>true);
+ table(windowBooth,'live booth',view=>windowBooth.ready(view.company));
  renderer.mesh=(key,...args)=>{
    if(typeof key==='string'){
      if((key.startsWith('arrival ')&&!key.startsWith('arrival supply '))||
@@ -129,9 +144,9 @@ export function verifyApron(samples){
 }
 
 const barCuts=[
- [0,'entrance','bar','Arrivals bar'],[2,'counter','hearth-marr','Olin Marr',0],[12,'aisle','bar','The last table'],
- [20,'booth','hearth-bar','Elias Rook',1],[28,'booth','hearth-listen','Kade',2],
- [34,'booth',null,'Kade',2],[36,'booth','hearth-listen','Kade',2]
+ [0,'entrance','art/bar.webp','Arrivals bar'],[2,'counter','art/hearth-counter.webp','Olin Marr',0],[12,'aisle','art/bar.webp','The last table'],
+ [20,'booth','live booth','Elias Rook',1],[28,'booth','live booth','Kade',2],
+ [34,'booth',null,'Kade',2],[36,'booth','live booth','Kade',2]
 ];
 
 export async function barFilm(evaluate){
@@ -147,20 +162,19 @@ export async function barFilm(evaluate){
  })()`);
  return {radio,async frame(i){
    const [,place,shot,speaker,line=-1]=barCuts.findLast(([second])=>i>=second*18);
-   const file=shot?'art/'+shot+'.webp':null;
    await evaluate(`(()=>{
      barVisitInput(${i},18);
      const o=barRecording,v=hearthBarVisit,windowView=!!p.recruitment.watchingWard;
      if(o.frames!==${i}||v.place!==${JSON.stringify(place)}||v.speaker!==${JSON.stringify(speaker)}||
        (${line}>=0&&v.line!==hearthMeetings.bar[${line}][1])||windowView!==${!shot}||
-       (windowView?(!o.glass||o.doors<2):o.file!==${JSON.stringify(file)}))
+       (windowView?(!o.glass||o.doors<2):o.file!==${JSON.stringify(shot)}))
        throw Error('Incomplete bar visit at frame ${i} '+JSON.stringify({o,place:v.place,speaker:v.speaker,windowView}));
      o.frames++;o.file=null;o.glass=false;o.doors=0;
    })()`);
  },async finish(){
    if(!await evaluate("barRecording.frames===684&&!p.recruitment.watchingWard&&hearthBarVisit.speaker==='Kade'"))
      throw Error('Incomplete bar visit');
-   return 'three timed voices, the bartender, both booth shots and a live ward window';
+   return 'three timed voices, the live counter, both live booth shots and a live ward window';
  }};
 }
 

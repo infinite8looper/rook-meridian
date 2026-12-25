@@ -1,13 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
 import {game} from '../scripts/play/seed-chapter.mjs';
 import {barFilm} from '../scripts/previews/haven.mjs';
 
 async function visit(){
  const {run}=game({startFree:false});
+ // The counter and the booth play live with their real people.
+ const file=path=>new Uint8Array(readFileSync(path));
+ run('motorCast').install('rook',file(run('motorCast').path('rook')));
+ run('storyCast').install('marr',new Uint8Array(gunzipSync(file(run('storyCast').path('marr')))));
+ run('hearthSeated').install(gunzipSync(file(run('hearthSeated').path)),b=>new TextDecoder().decode(b));
  run(`mountViewer=()=>{};renderPortVista=()=>{};lastRender=1;
-   Object.assign(renderer,{presentingStory:true,storyFrame:SpaceRenderer.prototype.storyFrame});
+   Object.assign(renderer,{presentingStory:true,castRig:true,storyFrame:SpaceRenderer.prototype.storyFrame});
    Art.image=()=>({naturalWidth:1672,naturalHeight:941});
    prepareAtmosphere=base=>({base});
    p=newPilot('classic');spawnLocal();beginHearthRecruitment()`);
@@ -50,6 +56,8 @@ test('a stale shot, a missing image and a missing ward view cannot pass as valid
 test('the window resolves the ward marker and both closed doors at inspection detail',async()=>{
  const {run}=await visit();
  run(`for(let i=0;i<3;i++)hearthAction('next');
+   // The live booth draws these doors as well. Count the window's own frame.
+   barRecording.doors=0;
    hearthAction('window')`);
  assert.ok(run('barRecording.glass&&barRecording.doors===2&&renderer.cam.closeupDetail&&renderer.cam.surfaceZoom===1'));
  assert.ok(run(`(()=>{

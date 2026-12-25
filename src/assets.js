@@ -32,6 +32,8 @@ globalThis.SIRIUS_ART={
   "art/story-strider-1.webp": "assets/art/story-strider-1.webp",
   "art/story-lonner-1.webp": "assets/art/story-lonner-1.webp",
   "art/story-kez-1.webp": "assets/art/story-kez-1.webp",
+  "art/story-marr-1.webp": "assets/art/story-marr-1.webp",
+  "art/hearth-counter.webp": "assets/art/hearth-counter.webp",
   "art/story-doctor-1.webp": "assets/art/story-doctor-1.webp",
   "art/arrival-wool.webp": "assets/art/arrival-wool.webp",
   "art/hearth-hall-bay.webp": "assets/art/hearth-hall-bay.webp",

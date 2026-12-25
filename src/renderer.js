@@ -1189,7 +1189,7 @@ class SpaceRenderer{
      shade+=garment*vec3(.202,.129,.083)*max(0.,dot(nn,high));
      // The teeth and tongue are sheltered from the backlight, even when
      // seen edge-on through the slit between the lips.
-     if(fittedSpeech>.5&&em== -7.5)shade=col*.86;
+     if(em== -7.5)shade=col*.86;
      if(fittedSpeech>.5&&em== -7.){
       float reach=smoothstep(.086,.111,loc.z);
       float exposed=smoothstep(.26,.84,abs(dot(nn,view)));

@@ -108,6 +108,7 @@ async function preparePreview(scene){
    if(!hearthSeated.ready()||!motorCast.has('fitter'))throw Error('Motor pool cast failed to load');
   }
   if(scene.hearthArrival!=null)await previewRoom('Hearth receiving hall',arrivalTalk.preload,()=>arrivalTalk.ready(30));
+  if(scene.hearthBar)await previewRoom('Arrivals bar',()=>{counterTalk.preload();windowBooth.preload(false)},()=>counterTalk.ready()&&windowBooth.ready(false));
   if(scene.caseRoom==='bar')await previewRoom('Hearth window booth',()=>{windowBooth.preload();Art.cache(SlateCase.art)},windowBooth.ready);
   if(scene.caseRoom==='pad')await previewRoom('Hearth service stairs',()=>stairsTalk.preload('pad'),()=>stairsTalk.ready('pad'));
   paint=documentationPreview(scene,pointShip);
