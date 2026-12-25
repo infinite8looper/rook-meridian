@@ -53,6 +53,14 @@ test('a passing hostile fights back when Rook opens fire on it',()=>{
  assert.equal(run('lettingPilotPass(foe,500)'),false);
 });
 
+test('the free flight timetable and an open inspection carry on through a clear start',()=>{
+ const {run}=gamma();
+ run(`spawnLocal();enterFlight();const officer=passing()[0],place=officer.pos=V.add(flight.pos,[300,0,0]);
+  flight.inspector=officer;spawnClock=-1;clearFlightStart()`);
+ assert.equal(run('spawnClock'),-1);
+ assert.equal(run('officer.pos===place&&officer.passingUntil===undefined'),true);
+});
+
 test('story, contract and pursuit contacts keep the places they were given',()=>{
  const {run}=gamma();
  run(`spawnLocal();enterFlight();

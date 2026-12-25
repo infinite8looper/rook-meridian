@@ -12,6 +12,7 @@ const goldenSetups={
 };
 const goldenGroundArt=['golden-trench-materials','golden-loading-materials','sky-golden-canyon','golden-anchor-lintel','golden-anchor-sample'];
 function goldenGroundPreload(){
+ roomShader.prepare(renderer);
  for(const art of goldenGroundArt)Art.cache('art/'+art+'.webp');
  motorCast.preload([...new Set(Object.values(goldenCastRoles).flat())]);
 }
@@ -332,6 +333,7 @@ function renderGoldenGround(s,key){
   r.mesh('golden '+room+' '+name,()=>part,pos,scale,basis,27,'#ffffff',null,light);
  if(room==='pad')stage.trolley=[.35,0,3.68];
  const light=goldenFloorLight(room,stage,lamp);
+ roomShader.enter(r);
  mesh('rock',set.rock);mesh('floor',set.floor,[0,0,0],1,null,light);
  if(room==='trench'){
   mesh('bench',set.bench,goldenBench,1,V.basis(Math.PI));mesh('fly',set.fly);
@@ -351,6 +353,7 @@ function renderGoldenGround(s,key){
   actor.nod=talk*(.016*Math.sin(clock*2.7)+.010*Math.sin(clock*4.3))+(1-talk)*.006*Math.sin(clock*.9+actor.phase*8);
   motorCast.draw(actor,clock,r);
  }
+ roomShader.leave(r);
  if(room==='trench'){
   for(const [x,y,z] of Object.values(goldenTrenchLamps))r.glow([x,y-.02,z],'#ffc26d',.27*flicker);
   r.glow([goldenBench[0]-.12,1.05,goldenBench[2]],'#ffd9a0',.18);

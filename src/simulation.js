@@ -1580,6 +1580,8 @@ function respawn(){
  }
  buildStage(!pickup);
  if(pickup)recoverDepotPilot(pickup);
+ // A new flight, so the next raider allows time to get under way.
+ if(!p.mission)spawnClock=Math.max(spawnClock,60);
  save();notify('Rescue complete · 250 cr recovery fee')}
 // The original 31 flyable frames share a five-second engine spool.
 const engineCruiseChargeTime=5;

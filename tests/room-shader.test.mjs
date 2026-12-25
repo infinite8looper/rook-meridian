@@ -37,3 +37,36 @@ test('everything the deck draws inside the room shader uses one of its materials
  assert.ok(drawn.some(([,,inside])=>!inside),'the ship keeps the full shader');
  assert.equal(run('inside'),false);
 });
+
+test('each set of rooms keeps its own materials and leaves its own values adjustable',()=>{
+ const room=game()('roomShader');
+ const before=source.slice(source.indexOf('this.geo=sceneProgram('),source.indexOf('this.sky=program('));
+ for(const [kind,{modes,free}] of Object.entries(room.kinds)){
+  const after=room.narrow(before,kind),kept=new Set([...after.matchAll(/\bmode\s*==\s*(\d+)\b/g)].map(m=>+m[1]));
+  assert.deepEqual([...kept].sort((a,b)=>a-b),Array.from(modes),kind);
+  for(const name of free){
+   assert.doesNotMatch(after,new RegExp('const float '+name+'='),kind+' '+name);
+   assert.ok([...after.matchAll(/uniform \w+ ([^;]+);/g)].some(m=>m[1].split(',').map(s=>s.trim()).includes(name)),kind+' '+name);
+  }
+ }
+});
+
+test('the Golden Anchor rooms use only the room materials, and the valley is drawn behind everything',()=>{
+ const run=game(),cast=run('motorCast');
+ for(const role of ['rook','kade','senet','nell','fitter','clerk'])cast.install(role,readFileSync(cast.path(role)));
+ run(`p=newPilot('classic');spawnLocal();Art.image=()=>({width:2048,height:2048});globalThis.drawn=[];globalThis.inside=false;
+  {const {enter,leave}=roomShader,mesh=renderer.mesh;
+  roomShader.enter=(r,kind)=>{inside=true;return enter(r,kind)};roomShader.leave=r=>{inside=false;leave(r)};
+  renderer.card=()=>{};renderer.finish=()=>{}; // Only the list of meshes matters here, so nothing is rasterised.
+  renderer.mesh=function(key,build,pos,scale,basis,mode=0,...rest){drawn.push([String(key),typeof mode==='object'?mode.mode:mode,inside]);return mesh.call(this,key,build,pos,scale,basis,mode,...rest)}}`);
+ for(const [room,cue] of [['trench','panelCut'],['pad','rackCall']]){
+  run(`drawn.length=0;p.mission={goldenVisit:{room:'${room}',time:0,shotTime:7}};renderGoldenGround(p.mission.goldenVisit,'${cue}')`);
+  const rows=Array.from(run('drawn'),row=>Array.from(row)).filter(row=>row[2]);
+  assert.ok(rows.length>6,room);assert.equal(run('inside'),false);
+  for(const [key,mode] of rows)assert.ok(Array.from(run('roomShader.modes')).includes(mode),key+' uses material '+mode);
+ }
+ run(`drawn.length=0;p.mission={goldenVisit:{room:'canyon',time:0,shotTime:7,travel:895,settled:3}};renderGoldenCanyon(p.mission.goldenVisit)`);
+ const keys=Array.from(run('drawn'),row=>row[0]);
+ assert.deepEqual(keys.slice(-2),['golden-canyon-bluff','golden-canyon-strata']);
+ assert.ok(keys.includes('golden-canyon-pad'));
+});

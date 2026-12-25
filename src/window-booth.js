@@ -155,7 +155,7 @@ const windowBooth=(()=>{
  const mix=(a,b,f)=>typeof a==='number'?a+(b-a)*f:Array.isArray(a)?a.map((v,i)=>mix(v,b[i],f)):
   Object.fromEntries(Object.keys(a).map(key=>[key,mix(a[key],b[key],f)]));
  function speech(view){
-  const key=clip(view),recording=VoiceBank.clips[key],take=ashbyPhones[recording]||hearthBoothPhones[recording]||reunionPhones[recording]||apronPhones[recording]||copperPhones[recording],energy=recordedJaw(hearthSpeech[key],view.lineAge);
+  const key=clip(view),recording=VoiceBank.clips[key],take=ashbyPhones[recording]||hearthBoothPhones[recording]||reunionPhones[recording]||apronPhones[recording]||arrivalPhones[recording]||copperPhones[recording],energy=recordedJaw(hearthSpeech[key],view.lineAge);
   return take?boothArticulation(take,view.lineAge,energy):{jaw:energy};
  }
  function actor(role,view,play){
@@ -327,7 +327,7 @@ const windowBooth=(()=>{
  }
  const art=['horizon-capital','hearth-bar-materials','hearth-apron-materials','seated-rook-1','seated-kade-1'];
  function preload(company=true){
-  hearthSeated.preload();if(company)storyCast.preload('ward');
+  roomShader.prepare(renderer,'hearth');hearthSeated.preload();if(company)storyCast.preload('ward');
   for(const name of art)Art.cache('art/'+name+'.webp');
  }
  const ready=(company=true)=>hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&art.every(name=>Art.image('art/'+name+'.webp'));

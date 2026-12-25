@@ -562,7 +562,7 @@ function hearthArrivalStill(t){
 }
 function renderHearthArrival(t,bar=null){
  const r=renderer,live=r.presentingStory;
- if(live&&!bar)return r.storyFrame(hearthArrivalStill(t));
+ if(live&&!bar)return arrivalTalk.ready(t)?arrivalTalk.render(t):r.storyFrame(hearthArrivalStill(t));
  const cart=hearthStretcherPose(t),z=cart.z,camera=bar?.camera||hearthArrivalCamera(t,z),up=V.basis();
  const clock=bar?hearthApronTime(bar):0;
  // The family and Kez went inside. The porters and patient are behind
@@ -584,13 +584,17 @@ function renderHearthArrival(t,bar=null){
    camera.atmosphere=hearthHarbour;
  }
  r.fog=null;r.spaceDust=null;r.begin(camera,horizon,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,t+clock);
+ roomShader.around(r,'hearth',()=>{
  r.mesh('Hearth eastern apron',Landmarks.hearthArrivalHall,[0,0,0],1,up,{mode:5,cityTime:t+clock},'#ffffff',null,hearthApronLight(t,cart,actors));
  if(live&&bar&&!bar.motorPool){
    for(const x of [-6.2,6.2])r.glow([x-.13,2.19,21.70],'#ff903c',2.48);
  }
- r.mesh('Hearth arrivals bar',Landmarks.hearthBarRoom,hearthBarOrigin,1,up,26,'#ffffff',null,bar&&!bar.motorPool&&hearthBarFurnitureLight(bar));
- r.mesh('Hearth bottle stock',()=>Landmarks.hearthBarRoom().labels,hearthBarOrigin,1,up,26);
- if(bar&&!bar.motorPool)r.mesh('Hearth pressure glass',()=>Landmarks.hearthBarRoom().panes,hearthBarOrigin,1,up,25);
+ // No shot in the motor pool or on the service stairs has the bar in view.
+ if(!bar?.motorPool&&bar?.place!=='stairs'){
+  r.mesh('Hearth arrivals bar',Landmarks.hearthBarRoom,hearthBarOrigin,1,up,26,'#ffffff',null,bar&&hearthBarFurnitureLight(bar));
+  r.mesh('Hearth bottle stock',()=>Landmarks.hearthBarRoom().labels,hearthBarOrigin,1,up,26);
+  if(bar)r.mesh('Hearth pressure glass',()=>Landmarks.hearthBarRoom().panes,hearthBarOrigin,1,up,25);
+ }
  r.mesh('Hearth motor pool',Landmarks.hearthMotorPool,motorPoolOrigin,1,up,17);
  r.mesh('Hearth motor pool deck',()=>Landmarks.hearthMotorPool().floor,motorPoolOrigin,1,up,5,'#ffffff',null,motorPoolFloorLight(bar?.motorPool?bar:null));
  if(bar?.motorPool)bar.handLight=motorCast.handLight(bar);
@@ -635,6 +639,7 @@ function renderHearthArrival(t,bar=null){
    }
    bar?.dress?.();
  }
+ });
  r.finish(true);
 }
 function hearthArrivalCast(t,cart){
@@ -677,7 +682,7 @@ function beginHearthArrival(){
  const index=hearthArrivalFrames.findLastIndex(f=>f.at<=t);
  p.port='Manhattan';p.hearthArrival={at:t};
  if(renderer.presentingStory){
-   Art.cache(hearthArrivalStill(t));
+   arrivalTalk.preload();Art.cache(hearthArrivalStill(t));
    for(const frame of hearthArrivalFrames)if(frame.at>t)Art.cache(hearthArrivalStill(frame.at));
  }else for(const art of ['rook-skin','doctor-skin','family-head-wrap','survivor-head-wrap','arrival-faces','arrival-survivors','arrival-family','arrival-workwear','arrival-travelwear','hearth-apron-materials','horizon-capital','deck-heads','deck-uniforms','deck-workwear','deck-bay-materials'])Art.cache('art/'+art+'.webp');
  playScene(hearthArrivalFrames,{title:'The east apron',location:'Hearth',hearthArrival:true},finish,{index,age:t-hearthArrivalFrames[index].at});

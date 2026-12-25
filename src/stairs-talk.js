@@ -208,8 +208,9 @@ const stairsTalk=(()=>{
  const flat={thumb:[-.16,-.12,-.08,-.10],index:[-.24,-.34,-.18],middle:[-.24,-.34,-.18],ring:[-.24,-.34,-.18],little:[-.24,-.32,-.16]};
  const wrap={thumb:[.20,.30,.20],index:[.55,.62,.34],middle:[.62,.66,.36],ring:[.64,.66,.36],little:[.62,.62,.34]};
  const cupped={thumb:[.16,.18,.12],index:[.30,.36,.20],middle:[.32,.40,.22],ring:[.36,.42,.24],little:[.40,.42,.24]};
- const shapes={rook:{left:still,right:still},rookTalk:{left:wrap,right:still},witness:{left:still,right:pinch},lonner:{left:pinch,right:open},kade:{left:open,right:still},officer:{left:flat,right:still},kez:{left:open,right:cupped},rookKneel:{left:cupped,right:open}};
- const people=new Map(),pilots=new Set(['rook','kade']);
+ const point={...wrap,thumb:[.06,.08,.06],index:[-.10,-.10,-.06]};
+ const shapes={rook:{left:still,right:still},rookTalk:{left:wrap,right:still},witness:{left:still,right:pinch},lonner:{left:pinch,right:open},kade:{left:open,right:still},officer:{left:flat,right:still},kez:{left:open,right:cupped},rookKneel:{left:cupped,right:open},lonnerGrip:{left:open,right:wrap},doctor:{left:pinch,right:still},kezPoint:{left:point,right:still}};
+ const pilots=new Set(['rook','kade','porter']);
  function joints(fitted){
   if(fitted.meta.hands)return fitted.meta.hands;
   const out={};
@@ -219,9 +220,15 @@ const stairsTalk=(()=>{
   }
   return out;
  }
+ // One company of actors working from a script's own marks and cues. The
+ // arrivals hall uses it too.
+ function company({blocking,eyes,places,names,cues,stageOf,present,shapeOf,rest,lying}){
+ const people=new Map();
  function model(role,stage){
-  const source=pilots.has(role)?motorCast.standing(role):storyCast.get(role),key=role!=='rook'?role:stage==='talk'?'rookTalk':stage==='witness'?'rook':'rookKneel';
+  const source=pilots.has(role)?motorCast.standing(role):storyCast.get(role),key=shapeOf(role,stage);
   if(!source)return null;
+  // The deck crews keep the loose hands of their neutral study.
+  if(!source.meta.hands&&!source.meta.digits)return source;
   let cached=people.get(key);
   if(cached?.first!==source.first){
    people.set(key,cached=handPose.shaped(source,joints(source),shapes[key],shapes[key],key));
@@ -237,7 +244,7 @@ const stairsTalk=(()=>{
  const eyeOf=(role,stage)=>eyes[role][stage]||eyes[role];
  function facing(role,stage,place){
   const from=eyeOf(role,stage),d=V.sub(place,from),{face}=blocking[stage][role],home=set.facing(...face);
-  const turn=clamp(normAngle(set.facing(d[0],d[2])-home),-1.35,1.35)*.80;
+  const turn=clamp(normAngle(set.facing(d[0],d[2])-home),-1.35,1.35)*(blocking[stage][role].turn??.80);
   return [home+turn,clamp(.62*Math.atan2(d[1],Math.hypot(d[0],d[2])),-.42,.24)-.02,0];
  }
  function reactions(view){
@@ -246,7 +253,7 @@ const stairsTalk=(()=>{
   for(const role of present(view)){
    const hands={};
    for(const side of ['left','right']){
-    let at=role==='lonner'&&side==='left'&&view.room==='after'?shut:blocking[stage][role][side];
+    let at=rest?.(role,side,view)||blocking[stage][role][side];
     for(const [who,arm,goal,[a,b,c,d]] of cue.pose||[])if(who===role&&arm===side){
      const k=smooth(t,a,b)*(1-smooth(t,c,d));if(k)at=mix(at,goal,k);
     }
@@ -259,14 +266,14 @@ const stairsTalk=(()=>{
  }
  function actor(role,view,play){
   const stage=stageOf(view),seat=blocking[stage][role],fitted=model(role,stage),t=view.clock,{phase}=seat;
-  const gone=role==='kez'&&stage!=='care';
-  const breath=gone?0:Math.sin(t*1.47+phase*9),drift=gone?0:Math.sin(t*.61+phase*17),talking=names[view.speaker]===role,mouth=talking?speech(view):null;
-  if(seat.flat)return lying(role,view,seat,fitted,play,breath,gone);
+  if(seat.flat)return lying(role,view,seat,fitted,play);
+  const breath=Math.sin(t*1.47+phase*9),drift=Math.sin(t*.61+phase*17),talking=names[view.speaker]===role,mouth=talking?speech(view):null;
   const home=set.facing(...seat.face),chest=[home+.18*normAngle(play.head[0]-home)+.008*drift,seat.chest[0]+.0045*breath+play.lean,seat.chest[1]+.006*drift];
-  const arms=['left','right'].map(side=>({elbow:world(play[side].elbow),clavicle:[0,0]}));
+  // Somebody at ease keeps the hanging arms of the neutral study.
+  const arms=seat.easy?[]:['left','right'].map(side=>({elbow:world(play[side].elbow),clavicle:[0,0]}));
   const a={role,fitted,feet:seat.feet.map(world),ankles:seat.ankles,pos:world([0,0,0]),yaw:home,restHands:true,press:0,phase,bareHands:.9,
    marks:{belt:world(seat.belt),chest,neck:[0,0,0],arms,head:[play.head[0]+.012*Math.sin(t*.83+phase*23),play.head[1]+.008*breath+play.nod+(mouth?.022*mouth.jaw:0),.012*Math.sin(t*.47+phase*31)+.03*play.smile+.02*normAngle(play.head[0]-home)]},
-   hands(side){const h=play[side<0?'left':'right'];return {wrist:world(h.wrist),fingers:turned(h.fingers),palm:turned(h.palm)}},
+   hands(side){const h=play[side<0?'left':'right'];return {wrist:world(h.wrist),fingers:turned(h.fingers),palm:turned(h.palm),weight:seat.easy?0:1}},
    look:play.look,brow:play.brow,smile:play.smile*(talking?.85:1.35),jaw:0};
   if(mouth){
    a.speech=mouth;a.jaw=mouth.jaw;
@@ -275,9 +282,15 @@ const stairsTalk=(()=>{
   }
   return a;
  }
+ return {model,reactions,actor};
+ }
+ const {model,reactions,actor}=company({blocking,eyes,places,names,cues,stageOf:view=>stageOf(view),present:view=>present(view),lying,
+  shapeOf:(role,stage)=>role!=='rook'?role:stage==='talk'?'rookTalk':stage==='witness'?'rook':'rookKneel',
+  rest:(role,side,view)=>role==='lonner'&&side==='left'&&view.room==='after'&&shut});
  // On his back the whole figure tips over. He watches Rook until the last
  // of his breath goes, and does not move after that.
- function lying(role,view,seat,fitted,play,breath,gone){
+ function lying(role,view,seat,fitted,play){
+  const gone=stageOf(view)!=='care',breath=gone?0:Math.sin(view.clock*1.47+seat.phase*9);
   const up=turned([-1,0,0]),front=turned([0,1,0]),frame=[V.cross(up,front),up,front],t=view.lineAge,still=gone?0:1;
   const arms=['left','right'].map(side=>({elbow:world(play[side].elbow),clavicle:[0,0]}));
   return {role,fitted,frame,feet:seat.feet.map(world),ankles:seat.ankles,pos:world(seat.flat),yaw:0,restHands:true,press:0,phase:seat.phase,bareHands:.9,
@@ -396,7 +409,7 @@ const stairsTalk=(()=>{
  }
  const guests=room=>outside(room)?['officer','kez']:[room==='witness'?'witness':'lonner'],leads=room=>outside(room)?['kade','rook']:['rook'];
  const pictures=['art/ashby-paper.webp'];
- function preload(room){motorCast.preload(leads(room));guests(room).forEach(storyCast.preload);set.preload(place(room));pictures.forEach(path=>Art.cache(path))}
+ function preload(room){roomShader.prepare(renderer,'hearth');motorCast.preload(leads(room));guests(room).forEach(storyCast.preload);set.preload(place(room));pictures.forEach(path=>Art.cache(path))}
  const ready=room=>leads(room).every(motorCast.has)&&guests(room).every(storyCast.ready)&&set.ready(place(room))&&pictures.every(path=>!!Art.image(path));
- return {open:start,party,show,render,preload,ready,plate,present,acted:line=>!!cues[line],cues,blocking,places,shots,holder,model};
+ return {open:start,party,show,render,preload,ready,plate,present,acted:line=>!!cues[line],cues,blocking,places,shots,holder,model,company,packet,heldAt,shapes};
 })();

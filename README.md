@@ -1368,23 +1368,23 @@ The market, growers’ benches and residential blocks sit beneath separate press
 | --- | --- | --- |
 | ![Packet Nine clearing the cargo arm at Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-departure.webp?capture=3e57b040a32a4324) | ![Three unidentified ships reveal themselves outside Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-watch.webp?capture=bd19b9fad6160d45) | ![The rescue boat pulling away from Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-lifeboat.webp?capture=1775b8ec5b093bea) |
 
-The relief boat reaches Hearth’s eastern apron. Doctor Ilyan asks who can sign for Silas Lonner. The arrival and bar conversations use illustrated scenes with recorded dialogue. The ward window and motor pool use live 3D. You can skip either opening scene or resume in the middle of a conversation.
+The relief boat reaches Hearth’s eastern apron. Doctor Ilyan asks who can sign for Silas Lonner. The arrival, the window booth, the service stairs, the ward window and the motor pool use live 3D. The other bar conversations use illustrated scenes. All of them have recorded dialogue. You can skip either opening scene or resume in the middle of a conversation.
 
 [Watch the complete medical arrival with game audio](https://infinite8looper.github.io/rook-meridian/previews/hearth-east-apron.mp4?capture=379549c539773c98)
 
-| Arriving at Hearth | The stretcher team |
+| Arriving at Hearth | At the trolley |
 | --- | --- |
-| ![The approach to Hearth](https://infinite8looper.github.io/rook-meridian/previews/hearth-rescue-apron.webp?capture=bc4d63c52de4790f) | ![Two attendants escort Lonner across the apron](https://infinite8looper.github.io/rook-meridian/previews/hearth-ambulance-team.webp?capture=1264e74f0042a4d0) |
+| ![The approach to Hearth](https://infinite8looper.github.io/rook-meridian/previews/hearth-rescue-apron.webp?capture=bc4d63c52de4790f) | ![Rook, Kez Marr and a porter beside Silas Lonner on the trolley](https://infinite8looper.github.io/rook-meridian/previews/hearth-ambulance-team.webp?capture=1264e74f0042a4d0) |
 
-| Signing the ward register | Watching the stretcher leave |
+| Signing the ward register | Doctor Ilyan at the desk |
 | --- | --- |
-| ![Rook and Doctor Ilyan at the admissions reader](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-admission.webp?capture=bd1f3b00848e0225) | ![The stretcher team on the way to the ward](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-departure.webp?capture=191fa121b8f9b9e5) |
+| ![Rook and Doctor Ilyan at the admissions reader](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-admission.webp?capture=bd1f3b00848e0225) | ![Doctor Ilyan tells Rook how to ask after Silas Lonner](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-departure.webp?capture=191fa121b8f9b9e5) |
 
-Inside the arrivals bar, the bartender works the counter while Kade waits at the last booth. Advance the conversation to join her. The window overlooks the same ward doors the rescue team used.
+Inside the arrivals bar, Olin Marr points out Kade at the last booth and slides Rook’s change back across the counter. Advance the conversation to join her. The window overlooks the same ward doors the rescue team used.
 
-| Entering from the apron | At the brass taps |
+| Entering from the apron | Olin Marr’s counter |
 | --- | --- |
-| ![The Hearth bar from its street door](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-entrance.webp?capture=97d212082a812794) | ![Rook at the working bar counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-working-counter.webp?capture=478f4d34e2cdb9fb) |
+| ![The Hearth bar from its street door](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-entrance.webp?capture=97d212082a812794) | ![Olin Marr leaning on the bar beside Rook](https://infinite8looper.github.io/rook-meridian/previews/hearth-working-counter.webp?capture=478f4d34e2cdb9fb) |
 
 | Crossing to Kade | The window table |
 | --- | --- |

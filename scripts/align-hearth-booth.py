@@ -1,4 +1,4 @@
-"""Align the English Hearth counter, booth, motor pool, Ashby, reunion and apron takes, and the Copper Reach canteen. Run from the repo root with
+"""Align the English Hearth counter, booth, motor pool, Ashby, reunion, apron and arrival takes, and the Copper Reach canteen. Run from the repo root with
 PocketSphinx 5.0.4, Node and ffmpeg. No models or audio analysis ship to browsers.
 Name one or more tables (e.g. ashbyPhones) to leave the others as they are.
 """
@@ -14,6 +14,7 @@ groups = json.loads(subprocess.check_output(["node", "-e", """
 const source=['hearth-recruitment','foundry-patrol','ashby-briefing'].map(name=>
  require('fs').readFileSync('src/'+name+'.js','utf8')).join('\\n')+
  require('fs').readFileSync('src/sphere-assault.js','utf8').match(/const sphereTalk=\\{[^]*?\\n\\};/)[0]+
+ require('fs').readFileSync('src/hearth-arrival.js','utf8').match(/const hearthArrivalLines=\\[[^]*?\\n\\];/)[0]+
  require('fs').readFileSync('src/hearth-departure.js','utf8').match(/const departureTalk=\\{[^]*?\\n\\};/)[0];
 // Both canteen meetings, with every account and reply a pilot can hear there.
 const table=(file,name)=>require('fs').readFileSync('src/'+file+'.js','utf8').match(new RegExp('const '+name+'=\\\\{[^]*?\\\\n\\\\};'))[0];
@@ -32,13 +33,14 @@ const groups=require('vm').runInNewContext(source + `
  ...Object.values(wardReplies).map(w=>['Ward',w.callback])],
  reunionPhones:['change','window','neither','wardBar','medal','glance'].map(key=>sphereTalk[key]),
  apronPhones:[...departureTalk.officer,...departureTalk.witness,...['ledgerQuestion','ledgerAnswer','buyerQuestion','buyerAnswer','milo'].map(key=>departureTalk[key])],
+ arrivalPhones:hearthArrivalLines.map(row=>row.slice(1)).filter(([who])=>who!=='Meridian Wire'),
  hearthBoothPhones:[...hearthMeetings.bar,hearthCounterLines.concern,
  ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])]})`);
 groups.copperPhones=require('vm').runInNewContext(copper);
 console.log(JSON.stringify(groups));
 """]))
 clips = Path("src/voice-clips.js").read_text()
-names = {"nami": "N AA M IY", "kez": "K EH Z", "marr": "M AA R", "tailor's": "T EY L ER Z", "milo": "M AY L OW", "rell": "R EH L", "haven": "HH EY V AH N", "waylark": "W EY L AA R K", "lonner": "L AA N ER", "wristband": "R IH S T B AE N D",
+names = {"ilyan": "IH L Y AA N", "elias": "IH L AY AH S", "rook": "R UH K", "footboard": "F UH T B AO R D", "nami": "N AA M IY", "kez": "K EH Z", "marr": "M AA R", "tailor's": "T EY L ER Z", "milo": "M AY L OW", "rell": "R EH L", "haven": "HH EY V AH N", "waylark": "W EY L AA R K", "lonner": "L AA N ER", "wristband": "R IH S T B AE N D",
          "thumbprint": "TH AH M P R IH N T", "loaners": "L OW N ER Z",
          "lonner's": "L AA N ER Z", "ashby": "AE SH B IY", "silas": "S AY L AH S", "alder's": "AO L D ER Z",
          "iona": "AY OW N AH", "waylark's": "W EY L AA R K S", "loaner": "L OW N ER", "deckhands": "D EH K HH AE N D Z",
@@ -85,6 +87,7 @@ for table, path in (("hearthBoothPhones", "src/hearth-booth-phones.js"),
                     ("ashbyPhones", "src/ashby-phones.js"),
                     ("reunionPhones", "src/reunion-phones.js"),
                     ("apronPhones", "src/apron-phones.js"),
+                    ("arrivalPhones", "src/arrival-phones.js"),
                     ("copperPhones", "src/copper-phones.js")):
     if len(sys.argv) < 2 or table in sys.argv[1:]:
         align(groups[table], table, path)

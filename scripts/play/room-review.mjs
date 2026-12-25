@@ -9,13 +9,13 @@ import {fileURLToPath} from 'node:url';
 const rooms=[
  ['Hearth arrivals',[
   ['hearth-rescue-apron','Arrival','Illustration'],
-  ['hearth-ward-admission','Ilyan and Rook','Illustration'],
-  ['hearth-ward-departure','The ward team','Illustration']]],
+  ['hearth-ward-admission','Ilyan and Rook','Fitted cast'],
+  ['hearth-ward-departure','Rook and Kez','Fitted cast']]],
  ['Arrivals bar',[
   ['hearth-bar-entrance','The entrance','Illustration'],
-  ['hearth-working-counter','Olin Marr','Illustration'],
+  ['hearth-working-counter','Olin Marr','Fitted cast'],
   ['hearth-through-the-bar','The aisle','Illustration'],
-  ['hearth-window-table','Kade and Rook','Illustration'],
+  ['hearth-window-table','Kade and Rook','Fitted cast'],
   ['hearth-bar-ward-window','Look out at admissions','3D window']]],
  ['Motor pool',[
   ['hearth-handover','The ignition key','Fitted cast'],

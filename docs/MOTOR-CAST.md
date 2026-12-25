@@ -28,7 +28,7 @@ MOTOR_CAST_DIR="$out" node scripts/play/bake-motor-pigment.mjs "$reviews" "$out"
 for file in "$out"/*.webp; do cmp "$file" "assets/art/$(basename "$file")"; done
 ~~~
 
-The receiving deck’s medic, guard and port-watch files come from the same command with those three role names. scripts/play/deck-motor-export.mjs samples their 08 standings. They have no oral cavity because they never speak in the scene.
+The receiving deck’s medic, guard and port-watch files come from the same command with those three role names. scripts/play/deck-motor-export.mjs samples their 08 standings. They have no oral cavity because they never speak in the scene. The porter in the hall at Hearth is packed the same way, with the role name porter.
 
 4. For a new study update the revision, file name and expected hash together. Run the checks below. Rebuild a new desk and keep existing pin logs on their original archives.
 
@@ -40,6 +40,18 @@ node scripts/play/airframe-review.mjs "$reviews"
 ~~~
 
 The game requests the four files on entering Hearth recruitment. A restored motor pool also requests them. A failed request falls back to the previous actor for that role. Both renderers share the joint transforms and material atlas. On WebGL with at least 512 vertex uniform vectors and a successful shader link, the two pilots keep static vertex and index buffers. The game uploads their joint rows and four controls per pilot, then samples the hands and a sparse set of sleeve points on the CPU for contact shadows. The other actors and the fallback path retain CPU deformation. Software recomputes normals from posed triangles while the vertex shader rotates blended bind normals. Software expands the corners and interpolates each vertex colour with perspective correction, including at the near clipping plane. Directional lighting, small curls and cloth grain can differ from the neutral study. Other game rooms retain their existing actors.
+
+## Lighter figures
+
+Every person also has a shorter triangle list over the same points, in assets/cast/light. Canvas and software WebGL always draw it. A graphics card draws it only for people who stay small, which is settled at each cut and kept for the whole shot. After a new study, or for a new character, make the list again:
+
+~~~sh
+npm install --no-package-lock
+node scripts/lighten-cast.mjs rook
+node --test tests/cast-light.test.mjs
+~~~
+
+With no name the script does everyone. It needs the meshoptimizer version pinned in package.json, which the game never loads. A list cut for another study is refused, and that person stays full. The table of triangles goes to the terminal. Compare a close shot of each side of the head, because fine strands over bare skin go first. The own table in the script gives one person a different share.
 
 ## Preserving detail in motion
 

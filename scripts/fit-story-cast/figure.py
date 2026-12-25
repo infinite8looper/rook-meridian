@@ -46,7 +46,7 @@ class Figure:
             for t in range(48):q0=i*48+t;q1=i*48+(t+1)%48;q=[[q0,q1,q0+48],[q1,q1+48,q0+48]];F+=q if d<0 else [x[::-1] for x in q]
         s.S.add(np.concatenate(V),np.array(F),'watch',np.repeat(np.array(tone),48,0),0)
     def done(s):s.S.done();s.S.p=s.S.p.astype(float)
-    def paint(s,skin,cloth=None,hands=None,extra=(),charts=None,clear=None,bare=1425,over=.3,collars=None,gaps=False):
+    def paint(s,skin,cloth=None,hands=None,extra=(),charts=None,clear=None,bare=1425,over=.3,collars=None,gaps=False,hips=None,face=None):
         S,cz=s.S,s.w.cz;unwrap(S,charts or charts_of(s.w,np.array([s.C[0],8.])),over=over);fl=lambda ps:[x.astype(np.float32)/255 for x in ps];fc={v:s.H[f'cam{v}'].copy() for v in range(6)}
         for v in fc:q=H.euler(*fc[v][:3])@s.C;fc[v][4]+=fc[v][3]*q[0];fc[v][5]+=fc[v][3]*q[1]
         s.fc=fc;V=[]
@@ -56,9 +56,9 @@ class Figure:
             if gaps:q=im.astype(float);bg=np.median(q[:40,:40].reshape(-1,3),0);m=m&~ndimage.binary_opening(np.abs(q-bg).max(2)<22,iterations=3)
             return m
         for i,im in enumerate(fl(s.w.FP)):
-            m=shown(s.w.FP[i]);V.append((im,m,fc[i],{0:3.,3:1.}.get(i,1.),[1],None,1.));V.append((im,m,fc[i],1.4 if i in(0,2,3,4) else .0,[2],lambda P,N,c:ss((P[:,1]-1405)/40)*(1 if collars is None else collars(P,N,c)),0.))
+            m=shown(s.w.FP[i]);V.append((im,m,fc[i],{0:3.,3:1.}.get(i,1.),[1],face and (lambda P,N,c,i=i:face(i,P,N,c)),1.));V.append((im,m,fc[i],1.4 if i in(0,2,3,4) else .0,[2],lambda P,N,c:ss((P[:,1]-1405)/40)*(1 if collars is None else collars(P,N,c)),0.))
         for i,im in enumerate(fl(s.w.TP)):
-            m=shown(s.w.TP[i]);cm=cz[f'torso{i}'];sd={1:1,3:-1}.get(i,0);own=float(i in(0,2));collar=lambda P,c:np.where(P[:,1]>bare,ss((.20-sat(c))/.07)+1e-5,1);half=lambda P,N,c,sd=sd:(np.where(P[:,0]*sd>-60,1,0) if sd else 1)*collar(P,c);V+=[(im,m,cm,1.,[3],half,own),(im,m,cm,1.,[2],half,own),(im,m,cm,9. if sd else 1.,[4,5],cloth,.2 if sd else .1),(im,m,cm,1.,[6,7],hands or skin,.5),(im,m,cm,.02,[1],lambda P,N,c:ss((1470-P[:,1])/20),0.)]
+            m=shown(s.w.TP[i]);cm=cz[f'torso{i}'];sd={1:1,3:-1}.get(i,0);own=float(i in(0,2));collar=lambda P,c:np.where(P[:,1]>bare,ss((.20-sat(c))/.07)+1e-5,1);half=lambda P,N,c,sd=sd:(np.where(P[:,0]*sd>-60,1,0) if sd else 1)*collar(P,c);seat=(lambda P,N,c,half=half:half(P,N,c)*hips(P,N,c)) if hips else half;V+=[(im,m,cm,1.,[3],seat,own),(im,m,cm,1.,[2],half,own),(im,m,cm,9. if sd else 1.,[4,5],cloth,.2 if sd else .1),(im,m,cm,1.,[6,7],hands or skin,.5),(im,m,cm,.02,[1],lambda P,N,c:ss((1470-P[:,1])/20),0.)]
         for b in(0,2,3,4):V.append((fl(s.w.BP)[b],shown(s.w.BP[b]),cz[f'body{b}'],.15,[3,8,9],None,float(b in(0,3))))
         s.tex,s.on=bake(S,V+[e(s) for e in extra],2048,4.,clear=clear or (lambda P,ch:np.zeros(len(P),bool)));return s.tex
     def strands(s,V,F,U,shade):

@@ -1,0 +1,52 @@
+{
+  "title": "Hearth receiving hall",
+  "generator": "Built-in imagegen through codex exec",
+  "plates": {
+    "bay": {
+      "file": "assets/art/hearth-hall-bay.webp",
+      "sha256": "d94555025d5db50c3b3e531dcf4573a05fafd47b659497af613e05a7e749a48e",
+      "prompt": "Create a clean empty background plate, 16:9, for a cinematic science-fiction game. Reproduce the attached painting exactly: same camera, perspective, framing, wall, pilasters, green shutters, louvres, wall lamps, benches, crates, windows, ceiling beams, wet floor, yellow floor markings, light and colour. REMOVE every person and remove the whole wheeled trolley, with their shadows and reflections. Paint the bare wet floor, wall, bench and shutter that would be seen behind them. One change: the large window at the right, beside the wall lamp, now belongs to a bar inside the building. Warm amber light glows through its panes, with a few soft hanging lamps and shelves of bottles out of focus behind the glass. No people anywhere, no text, no vehicles, no furniture added in the middle of the floor. Photographic realism with the same rich warm dusk grade.",
+      "references": [
+        {
+          "file": "assets/art/hearth-footboard.webp",
+          "sha256": "fd61bc76f089a01d34e22142db39967764ea820f57ab14957302cf654719ffab"
+        }
+      ]
+    },
+    "desk": {
+      "file": "assets/art/hearth-hall-desk.webp",
+      "sha256": "a0d96940f8ef217a82669df9ccaca32082ff681950da542e8f3f602a69b7bcdc",
+      "prompt": "Create a clean empty background plate, 16:9, for a cinematic science-fiction game. Reproduce the attached painting exactly: same camera, perspective, framing, light and colour. Keep the dark metal counter in the foreground along the bottom at its exact place and height, and its long edge. REMOVE both standing people, the wheeled trolley and its patient, the paper and the brass box on the counter, with all their shadows and reflections. Paint what would be seen behind them: the worn plaster wall, pilasters, green roller shutters, wall lamps, bench and crates, high dusk windows, ceiling lights and the bare wet floor with its reflections, running down to the counter edge. The counter top is empty, worn and softly reflective. No people anywhere, no objects on the counter, no text. Photographic realism, same warm dusk grade, background a little soft as in the painting.",
+      "references": [
+        {
+          "file": "assets/art/hearth-admissions.webp",
+          "sha256": "add04a9c9bf92b8a7773c6c5ec9367ca58d3d51cf316623f2c0448c5b542c01d"
+        }
+      ]
+    }
+  },
+  "wool": {
+    "file": "assets/art/arrival-wool.webp",
+    "sha256": "3f993f7025958c99e8f42ab6464fe4458c3b0d37c0f8a735aacc176db10bd58e",
+    "source": "assets/art/deck-twill.webp with ImageMagick -color-matrix '.45 0 0 0 .215 0 0 0 .145'"
+  },
+  "study": {
+    "file": "docs/reference/hearth-hall/study-trolley.webp",
+    "sha256": "3949521939638b6b8d21349ef1eb6101e29542b21026dd30329e73a10fb962ab",
+    "prompt": "One cinematic 16:9 story study for an original science-fiction game, photographic realism, in the hall of image 1 with the same light and grade. Medium shot at chest height. A hospital trolley of worn tubular steel stands at rest across the frame, its head end to the left. On it lies an unconscious weathered man of about sixty with gray hair and stubble, on a thin pillow under a rust brown wool blanket; a dark leather belt is buckled round the blanket over his shin. His near arm has come out from the blanket and his hand still holds the leather sleeve of the pilot. The pilot, Elias Rook (image 2: tousled dark blond hair, brown leather jacket), stands behind the trolley at the man's shoulder, leaning down to him with quiet concern, his free hand resting over the gripping hand. Behind the foot end stands Kez Marr (image 3: thin man, dark curly hair, moustache, long green canvas coat), bent forward, one hand on the footboard rail and the other lifting the patient's boot clear of it, looking at a porter. The porter, a woman in a pale gray jacket with dark hair tied back, stands at the far right edge with her back three quarters to us, hands on the end rail. Natural anatomy, five fingers on every hand, no text.",
+    "references": [
+      {
+        "file": "assets/art/hearth-footboard.webp",
+        "sha256": "fd61bc76f089a01d34e22142db39967764ea820f57ab14957302cf654719ffab"
+      },
+      {
+        "file": "docs/art-reference/hearth/rook-01/body.png",
+        "sha256": "3f912dd8febdb8d3b9796b80427281cff53fa80beed7bb722f23de97f3dd2bdf"
+      },
+      {
+        "file": "docs/reference/hearth-kez/body.png",
+        "sha256": "106c0607bb2fd2b3d3d1a80f5242735f1513c33757cf5dc45ef3a28c1705f082"
+      }
+    ]
+  }
+}
