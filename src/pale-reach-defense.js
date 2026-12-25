@@ -482,7 +482,7 @@ function sphereGunCanTrain(desired,b,yawLimit=Math.PI,tolerance=0,minElevation=-
  const legal=trackRockTurret(b[2],desired,b,8,minElevation,yawLimit);
  return V.dot(desired,legal)>=Math.cos(tolerance)-1e-8;
 }
-function batteryRefireTime(e,weapon){if(e.foundryBattery)return 1/weapon.rate;if(isWalkerRig(e)||e.stationGuns||e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}
+function batteryRefireTime(e,weapon){if(e.gunDeck&&gunDeckPlan(e).refire)return gunDeckPlan(e).refire;if(e.foundryBattery)return 1/weapon.rate;if(isWalkerRig(e)||e.stationGuns||e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}
 function updateDefenseBattery(e,victim,dt){
  if(e.lensDocks){updateLensBaseGuns(e,victim,dt);return}
  e.fire=Math.max(0,(e.fire??1)-dt);e.batteries??=[];

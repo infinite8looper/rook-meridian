@@ -36368,5 +36368,15 @@
     "text": "Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.",
     "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "39f0941619616e85d445.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 972067862,
+    "speaker": "Hanne Voll",
+    "text": "We\u2019ve holed her below the bridge and her shield is down. Those deck guns still have power. Elias, take them off her.",
+    "reference_sha256": "4ee0df0bb4871480f6f021446385fc8ad975078c6a1a6b2fb69e6bb21af7f694",
+    "reference_text": "Please hold your fire. There are two of us, both off the Directorate roster now. We refused an order to fire on civilians at a survey station."
   }
 }

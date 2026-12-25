@@ -27818,6 +27818,22 @@
     }
   },
   {
+    "key": "Hanne Voll\nWe’ve holed her below the bridge and her shield is down. Those deck guns still have power. Elias, take them off her.",
+    "line": "We’ve holed her below the bridge and her shield is down. Those deck guns still have power. Elias, take them off her.",
+    "speaker": "Hanne Voll",
+    "text": "We’ve holed her below the bridge and her shield is down. Those deck guns still have power. Elias, take them off her.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Hanne Voll",
+      "slot": 4002007757,
+      "direction": "A woman in her forties with a steady low middle voice, lightly German-accented English. A tired naval pilot speaking frankly and without affectation."
+    }
+  },
+  {
     "key": "Directorate examiner\nMargravine to escort. We have a breach below the bridge. The forward batteries are gone. Can anybody hear me?",
     "line": "Margravine to escort. We have a breach below the bridge. The forward batteries are gone. Can anybody hear me?",
     "speaker": "Directorate examiner",

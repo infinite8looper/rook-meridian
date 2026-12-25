@@ -19,7 +19,7 @@ const sundialDeck={name:'Sundial',seats:sundialSeats,gunHull:220,damage:16,hull:
 const margravineDeck={name:'Margravine',seats:[
   [[.91,.42,.64],'Starboard beam gun'],[[-.91,.42,-.88],'Port beam gun'],
   [[.79,.312,2.15],'Starboard bow gun'],[[-.79,.312,2.15],'Port bow gun'],[[0,.604,1.80],'Upper bow gun']
- ],gunHull:150,damage:12,hull:3000,formerHull:1050,field:600,reach:1700,
+ ],gunHull:300,damage:18,refire:1.6,hull:4200,formerHull:1050,field:600,reach:1700,
  mesh:()=>Landmarks.margravine(),
  fires:[[.62,null,-1.02],[-.60,null,-1.15],[-1.6,.12,1.35],[1.6,.10,.10],[.30,null,1.02],[-1.6,.05,-1.9]],
  active:s=>s?.margravineRun?.breachedAt!=null&&s.margravineRun.fuseAt==null&&s.phase==='attack'};

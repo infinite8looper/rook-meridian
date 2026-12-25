@@ -156,6 +156,7 @@ const quillTalk={
  margravineDemand:['Directorate examiner','Survey freighter, this is the examiner aboard the Margravine. Cut your drive and put Doctor Senet on the circuit. Surrender the panels and your crew may leave.'],
  margravineEngage:['Directorate examiner','Very well. Escort leader, take the freighter’s engines. Keep your fire off the cargo compartment. I want those panels intact.'],
  margravineAlarm:['Directorate examiner','Those are our own ships! Helm, hard over. Two launches off the port bow!'],
+ margravineBreach:['Hanne Voll','We’ve holed her below the bridge and her shield is down. Those deck guns still have power. Elias, take them off her.'],
  margravineMayday:['Directorate examiner','Margravine to escort. We have a breach below the bridge. The forward batteries are gone. Can anybody hear me?'],
  margravineAbandon:['Directorate examiner','All hands clear the tower. Get to the boats while the lifts still have power.'],
  margravineRange:['Kade','Elias, I have three kilometres between us. Turn back toward the freighter. Voll can take the ships that break away.'],
