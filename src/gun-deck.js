@@ -22,17 +22,17 @@ const margravineDeck={name:'Margravine',seats:[
  ],gunHull:300,damage:18,refire:1.6,hull:4200,formerHull:1050,field:600,reach:1700,
  mesh:()=>Landmarks.margravine(),
  fires:[[.62,null,-1.02],[-.60,null,-1.15],[-1.6,.12,1.35],[1.6,.10,.10],[.30,null,1.02],[-1.6,.05,-1.9]],
- active:s=>s?.margravineRun?.breachedAt!=null&&s.margravineRun.fuseAt==null&&s.phase==='attack'};
+ active:s=>s?.margravineRun?.breachedAt!=null&&s.phase==='attack'&&!margravineAbandoned(s)};
 // The six ships of the Veil line. Rook fights whichever he picks, and her guns
 // fail as her hull does: one at the first fires, the last at the second.
 const veilDecks={};
 function veilDeck(e){
  return veilDecks[e.name]??=e.veilFlagship?{veil:true,name:e.name,hull:6200,formerHull:6200,field:1050,
    seats:Landmarks.veilFlagship(e.name).batterySeats.map((at,i)=>[at,i?'Port gun':'Starboard gun']),mesh:()=>Landmarks.veilFlagship(e.name),
-   fires:[[.30,null,.10],[-1,.10,1.10],[1,.10,-.90],[-.30,null,-1.20],[1,.10,1.60],[-1,.10,-.20]],gunHull:420,damage:10,active:veilGunsActive}:
-  {veil:true,name:e.name,hull:2450,formerHull:2450,field:520,
+   fires:[[.30,null,.10],[-1,.10,1.10],[1,.10,-.90],[-.30,null,-1.20],[1,.10,1.60],[-1,.10,-.20]],gunHull:420,damage:16,refire:2.2,active:veilGunsActive}:
+  {veil:true,name:e.name,hull:4600,formerHull:2450,field:520,
    seats:shipMesh(37).batterySeats.map((at,i)=>[at,i?'Port gun':'Starboard gun']),mesh:()=>shipMesh(37),
-   fires:[[.30,null,-.20],[-1,.02,.20],[1,.02,-1.00],[-.32,null,-1.10],[1,.02,.75],[-1,.02,-1.50]],soot:.52,gunHull:220,damage:10,active:veilGunsActive};
+   fires:[[.30,null,-.20],[-1,.02,.20],[1,.02,-1.00],[-.32,null,-1.10],[1,.02,.75],[-1,.02,-1.50]],soot:.52,gunHull:300,damage:16,refire:2.2,active:veilGunsActive};
 }
 function gunDeckPlan(e){return e.krellFlag?sundialDeck:e.veilPicket!=null?veilDeck(e):margravineDeck}
 // Kade and Shear, who fight beside Rook here.
@@ -115,6 +115,15 @@ function updateGunDeck(e,s,dt,friend){
  }
  const foe=dist(flight.pos,e.pos)<plan.reach?flight:friend;
  if(foe)updateDefenseBattery(e,foe,dt);
+}
+// Whether a shot fired now would strike the ship where the pilot is looking.
+// Once he is firing, allow for the sight wandering a little.
+function deckSightOn(e){
+ const spec=gun(),speed=spec.projectileSpeed||600,point=aimSolution(e,speed,flight.pos,!!spec.beam);
+ if(lookingBack()||!point||dist(flight.pos,point)>spec.range)return false;
+ const aim=aimAt(fireFrame(),spec,flight.pos);if(aim.blind)return false;
+ const off=V.dot(V.unit(V.sub(aim.hit,flight.pos)),V.unit(V.sub(point,flight.pos)));
+ return aim.assist||off>Math.cos(pilotHeld('KeyJ')||mouse.fire||stick.fire?.16:.06);
 }
 // What the pilot has to shoot now, for the order plate and the Orders panel.
 function gunDeckStage(e){

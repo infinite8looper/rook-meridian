@@ -132,7 +132,7 @@ function wickRouteGuide(s,e,note,navigate){
  }
  if(s.phase==='guide')return navigate('Follow Voll to the Greyhaven hole.','Go To passage',true);
  const deck=gunDeckStage(expeditionShip('flag'));if(deck)return note(deck.order,deck.detail);
- if(s.phase==='attack'&&s.margravineRun?.fuseAt!=null)return note('Get clear of the Margravine.','Her crew is abandoning ship.');
+ if(margravineAbandoned(s))return note('Get clear of the Margravine.','Her crew is abandoning ship.');
  if(s.phase==='intercept'||s.phase==='attack')return note('Hold with Senet’s freighter.',
   s.margravineRun?.heard?.includes('ambush')?'Wait for Voll’s pass before engaging the escorts.':'Listen to Kade and Voll.');
  if(s.phase==='battle')return defend();
