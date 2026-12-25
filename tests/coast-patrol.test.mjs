@@ -6,7 +6,7 @@ import {coastPatrolCensus} from '../scripts/play/task-census.mjs';
 // Fly the last leg out of Verdant Gate up to the hole, with the saves the game
 // writes. `patrol` is absent from any flight begun before the patrol existed.
 function approach(){
- const {run}=game();
+ const {run,context,updateFlightHud}=game();context.refreshHud=updateFlightHud;
  run(`const kept=new Map();localStorage.getItem=k=>kept.get(k)||null;localStorage.setItem=(k,v)=>kept.set(k,v);
  p=newPilot('classic');Object.assign(p,{system:'Tau-23',port:null,chapter:6,mission:{source:'story',step:9,index:6,n:0,system:'Tau-23',krellRevision:3}});
  spawnLocal();enterFlight();
@@ -76,6 +76,14 @@ test('a crossing already under way in an older save meets no patrol',()=>{
  assert.ok(run("state().phase==='start'&&!expeditionHostiles().length&&guide().farewell"));
  run("guide().heard.push('coastTurn','coastClear');tick()");
  assert.ok(run("expeditionCrossing(krellPortal())"));
+});
+
+test('the cleared patrol is confirmed by its own name',()=>{
+ const run=approach();
+ run("globalThis.confirm=()=>{refreshHud();return taskConfirmation(currentTask())}");
+ run(contact.replace('tick();tick()','tick();confirm();tick();confirm()'));
+ run("down(8);tick();simTime+=.1");
+ assert.equal(run('confirm()'),'Break the Directorate patrol');
 });
 
 test('the order plate names each stage of the patrol and the control for it',()=>{
