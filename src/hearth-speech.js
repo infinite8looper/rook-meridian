@@ -464,9 +464,61 @@ const hearthSpeech={
   "seconds": 5.52,
   "envelope": "###7<#(F\\bbZUb^^K;'######%=BJMM<##TH)G9Y[SO###Vb`_;/Q1#TD:GTZP;%#############2'>P1#bbY`UN[YYYI#3-&PPGU^K;3#####"
  },
+ "Kade\nI’ll get my flight bag. Watch the ships for me a minute.": {
+  "seconds": 2.56,
+  "envelope": "#2bS^]JaS#EbY#@JE@########?\\J##$L##bM###IQWYSOTKM?##"
+ },
+ "Freeport survivor\nYou kept a place on the bench for a man with a bad leg. I stood up the whole way in. Remember? Kez Marr. I worked the Haven cargo lifts.": {
+  "seconds": 8.8,
+  "envelope": "######7G%IF#U-'9bb0#b`b:#[aR6##IPHENPMEB>;#FHI9.@F>7,##############0.##PT`2#M.#EL<IXJ@DD:0%######>[Ub_Raa4########'Kb95bXNA84)##############2__Mb_.##TI7YMVb=36RJ)EB/13)########"
+ },
+ "Elias Rook\nYou were wearing that same coat. Sit down, Kez. What happened to your hand?": {
+  "seconds": 4.4,
+  "envelope": "##########Obb`Wb`]XPYV2##V\\XTD#;^[:##SR#4bUTH+#MSTQ8###########TbPZI:KA)A?TRAP[YXK91####"
+ },
+ "Freeport survivor\nBurned it on the lift brake. We’d lost the motor. I lowered the last car by hand. Then I went back for the one thing I should have left there.": {
+  "seconds": 7.92,
+  "envelope": "#########017bb^ZWMbQ[KJ;@bH####4D0)########>>.:JN@*##C<@?8/+'############2=<FYYbS2CCGC5#(%BF<#A4&&61*################&Pb[bbb7CT=#@JT;L\\PA%WHD5#3;=#@@+##51)$###"
+ },
+ "Freeport survivor\nThe lining comes away here. I took this stone on a private delivery. I do that sometimes. A man with a lift key can take the long way round customs.": {
+  "seconds": 8.96,
+  "envelope": "###########bX^b[^b`b^O+3VZLC^>bbU12NF6'###########D=#%[%#=E###5b[ZRRPQ8##KTS0N#;GEL/#(#############HK']bKbX@##XQ9'ESJ>#NMH>8411/2>67=#####)####8=##DA##F5<?<76<7/442.#&+0##$*#######"
+ },
+ "Elias Rook\nYou think somebody destroyed Haven for what you had in your pocket?": {
+  "seconds": 3.36,
+  "envelope": "###########SK#bT(#bZ[KV9?##Ebb_@5C]`W=XLA##A?L-#E23GK>AB<*#3?>3#66##"
+ },
+ "Freeport survivor\nMy buyer never came. The men who searched the rescue boat knew the stitch where I’d opened my coat. Someone gave them the tailor’s bill.": {
+  "seconds": 9.52,
+  "envelope": "###########Q[W/G\\WVZPJA?IWM8B###7<-+&##################+abbbbWGSL##HbF###R9TbJ##(W;.;5)######Kbbb5Y)##PR)########BOJH5##]Q#@B3$:7#(*IG##################[^WWQ@#;bb[;+9;444.#%>H:71###2'########"
+ },
+ "Elias Rook\nHow did you find my ship?": {
+  "seconds": 1.76,
+  "envelope": "#############@\\T]=@S#Fbb`b_]B##[U0##"
+ },
+ "Freeport survivor\nI knew your ship by a bent rung on the ladder. The little girl from the shuttle told me her father caught his sleeve on it.": {
+  "seconds": 7.2,
+  "envelope": "##############JWbb`bbbXNbI&#K`%#KKJL2##W[Z<#1PRKC?;754653.+#############1bS_\\bD/_bZU3#RNN?###XJG:,###EK*>@4+0###JNH0@.%(#8:-/####:5/#/)#########"
+ },
+ "Elias Rook\nWho was supposed to sign for the stone?": {
+  "seconds": 2.8,
+  "envelope": "##############O^bA#M53bb8#Q?##\\]^^\\Z=#>5@###TSD;0&######"
+ },
+ "Freeport survivor\nNobody gave me a name. They gave me half a tailor’s ticket. The buyer was meant to fit the torn edge to mine. Here. You keep my half.": {
+  "seconds": 8.72,
+  "envelope": "#######EbbQbR]9KbY6=NDA99981&#############(#G`6bb>N`O:/KU8#P##G^UVN,##5B#0##############Y<#SWX\\bbI\\:;V^E#B0##Y4#R$###=`b^C#:QV5###?GMKF:60(##1.#############S)#]V#BWK6+BH5+####"
+ },
+ "Elias Rook\nMilo Rell got his lighter clear. There’s at least one other person who can put you on that shuttle.": {
+  "seconds": 6.48,
+  "envelope": "###########6L[`]ba]GVXORH:%###?PFD?.4DQQ:I5#',F<4*&###########LB6Q5_bB##,Dbb]bbOb9#?B2##40.5#7>-#H9$/=<ABC>?<3###A<3-(############"
+ },
  "Shear One\nHands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.": {
   "seconds": 7.04,
   "envelope": "##########MbZV:I^\\bbB#FLN('KS:###############R\\U@Bba8PVO*<8(BXRD(FWD>%#WT'4:6###########GbN.>D'GDGE@)QbLG#7?/#########@bb[B.<#7YX>##B<#-,####"
+ },
+ "Elias Rook\nKez! Nami, call a medic. He was showing me something. He hadn’t even let go of it.": {
+  "seconds": 5.84,
+  "envelope": "#################Tb^ZF*,LNJGHRRD)###########(,YbTWMNUUQJB+######O\\QR##JbbYRQQC#,YN4(LD=########bb]S=T[A\\VZS3)V`^U;+.#"
  },
  "Kade\nOfficer, put him in my custody. I will take his statement and I will answer for it in court. Give me your name.": {
   "seconds": 5.52,
@@ -475,6 +527,26 @@ const hearthSpeech={
  "Shear One\nMy orders include the pilot. Step clear, Commander.": {
   "seconds": 3.200125,
   "envelope": "+IY`TZbbbKVK&OT7+Pb-J*(?YM@2%##############bR##(FR\\>#)CEA<1.#####"
+ },
+ "Elias Rook\nYou shot him. Nami, look at me. He’d already turned on you.": {
+  "seconds": 4.64,
+  "envelope": "########.HK3##8bTWREA/###########/HOPUVXZWS\\b<#P9'EKA6'########8VQbabZSQ2#N`]^NRbQLE>5)######"
+ },
+ "Kade\nI know what I did. He trained at my academy. I used to sign the late passes for his class. Is the man by the ladder breathing?": {
+  "seconds": 6.48,
+  "envelope": "###Ubbbbb^bAGb\\T+####U1##OZ]TP8NRR@'49>??;1+###########@aOQY/#IR#9TXZWPG[U0*-;D<#9>##BCC+#*0HB<7+####@G.#FKOUSFKIDJKIHBN'PZ^EULG.#"
+ },
+ "Elias Rook\nHis name was Kez Marr. No. I can’t feel anything. The stone’s here, under my knee.": {
+  "seconds": 5.84,
+  "envelope": "############=2H`bb`WE##,W]G1@Z\\[WL=1$############=b^VRPF#<^V0#F^SNKE5#A?2#########7G##bbbbV(2S\\NIDJU\\BRNSNMKNVSJ6'###"
+ },
+ "Kade\nTake it. There’s a scientist out in the badlands who used to examine seizures for us. I still know the way to his station.": {
+  "seconds": 5.68,
+  "envelope": "##H`M5T4####2OWAS;#X[`bMET)#VXKBLBKOKJ@KECC/#CHO1#<]52WRJK@#>WI>M:##BGE>%########4F-##^`abbb\\aTbbOS>V2##W_J#0>:4'#"
+ },
+ "Elias Rook\nAll right. I’ll be on your wing.": {
+  "seconds": 2.48,
+  "envelope": "####################C\\bbba_OSNI^\\WVTSQAIEB7.######"
  },
  "Resolute bridge\nYou heard me on the bridge. This is Ada. I got out too. I still catch myself counting heads.": {
   "seconds": 5.76,

@@ -1,5 +1,5 @@
 from figure import *
-rng=np.random.default_rng(23);w=Figure('witness','nell',1);w.head(x=((1380,1440,1500),(46,52,62)),z=((1380,1430,1455,1480,1505),(42,40,44,62,84)),lo=1396,at=(1500,34))
+rng=np.random.default_rng(23);w=Figure('witness','nell',latest('nell'));w.head(x=((1380,1440,1500),(46,52,62)),z=((1380,1430,1455,1480,1505),(42,40,44,62,84)),lo=1396,at=(1500,34))
 w.front(['jacket']);w.clothes();w.watch('left',906);w.done()
 skin=lambda P,N,c:ss((c[:,0]-c[:,2]-.12)/.08)*ss((lum(c)-.14)/.08)+1e-6
 tex=w.paint(skin);S=w.S

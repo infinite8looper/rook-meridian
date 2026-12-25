@@ -1,9 +1,23 @@
 """Bind a fitted person to the shared joints and write the shipped cast file."""
 import sys,pickle,gzip,json,struct,hashlib
 from fitbody import *
+from scipy import sparse
 def ease(v,a,b):return ss((v-a)/(b-a))
 def rd(role,n,t):
     a=np.fromfile(f'dump/{role}-{n}.bin',t);return a.reshape(-1,3) if n in('xyz','expression','rest','end') else a
+def corners(p,f,lip,*fields):
+    """Close the lips smoothly. Where one triangle joins skin that follows the jaw to skin that does not, spread the change over the nearest 6 mm."""
+    q=p*1000-lip;_,at=np.unique(np.round(p*1e5),axis=0,return_inverse=True);at=at.ravel();n=at.max()+1;c=q[f].mean(1);x=np.abs(c[:,0])
+    near=f[(x>14)&(x<32)&(np.abs(c[:,1])<14)&(c[:,2]>-30)];jaw=fields[0][near];hard=near[np.ptp(jaw,axis=1)>.35]
+    if not len(hard):return
+    P=np.zeros((n,3));P[at]=q;d,_=cKDTree(P[at[hard]].reshape(-1,3)).query(P,distance_upper_bound=6)
+    a=at[near];e=np.unique(np.sort(np.r_[a[:,:2],a[:,1:],a[:,::2]],1),axis=0);e=e[e[:,0]!=e[:,1]];free=np.zeros(n,bool);free[e]=True;free&=d<6
+    G=sparse.coo_matrix((np.ones(2*len(e)),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),(n,n)).tocsr();deg=np.maximum(np.asarray(G.sum(1)).ravel(),1);mix=(1-ss((d[free]-2.5)/3.5))
+    for v in fields:
+        for k in range(v.shape[1] if v.ndim>1 else 1):
+            col=v[:,k] if v.ndim>1 else v;V=np.zeros(n);V[at]=col;O=V[free].copy()
+            for _ in range(400):V[free]=O+mix*((G@V)[free]/deg[free]-O)
+            m=free[at];col[m]=V[at][m]
 def export(who,M,out,atlas,face='rook',digits=None):
     p=M['p']/1000.;f=M['f'];lab=np.asarray(M['lab'],str);src=M['src'];n=len(p);J={k:np.array(v)/1000. for k,v in M['J'].items()}
     x,y,z=p.T;u=np.abs(x);R=x>0;b=np.where(R,8,2);pick=lambda a,k:np.where(R,J['right-'+a][k],J['left-'+a][k])
@@ -38,6 +52,7 @@ def export(who,M,out,atlas,face='rook',digits=None):
     hd=isin('head','neck','eye','mouth','mouth-upper','mouth-lower','mouth-tongue');s=src[hd]
     first[hd]=rd(face,'first',np.uint8)[s];second[hd]=rd(face,'second',np.uint8)[s];w[hd]=rd(face,'weight',np.float32)[s]
     blink[hd]=rd(face,'blink',np.float32)[s];mouth[hd]=rd(face,'mouth',np.float32)[s];tongue[hd]=rd(face,'tongue',np.float32)[s];ex[hd]=rd(face,'expression',np.float32)[s]
+    if face=='nell':corners(p,f[isin('head')[f].all(1)],M['lip'],mouth,ex)
     m=isin('locks','hair','cap');first[m]=second[m]=1;w[m]=1
     m=WM;first[m]=np.where(R[m],133,100);second[m]=first[m];w[m]=0
     rest=p.copy();hand=isin('hand');rest[hand]+=M['pose'][src[hand]]/1000.

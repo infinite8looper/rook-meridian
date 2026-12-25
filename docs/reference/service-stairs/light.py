@@ -206,7 +206,7 @@ if 'floor' in jobs:
     sx,sy=data['wet']['span'];stairs.visible_camera=False
     for o in cards.values():o.visible_camera=False
     for name,v in data['views'].items():
-        cam=view(name,2*math.atan(math.tan(v['fov']/2)*sy));only(name);bay.visible_glossy=name!='west';save(out+'/floor-'+name+'.png',1600,round(1600*sy/sx))
+        cam=view(name,2*math.atan(math.tan(v['fov']/2)*sy));only(name);bay.visible_glossy=name not in ('west','kade');save(out+'/floor-'+name+'.png',1600,round(1600*sy/sx))
     stairs.visible_camera=bay.visible_glossy=True
 if 'bake' in jobs:
     view('witness');only('witness');sheet.active=True
