@@ -25,8 +25,9 @@ function notify(text,time=2600){if(flight?.view==='cockpit'||flight&&ui.orderPla
 function updateRadio(dt){
  updateMorningChannel(dt);
  updateTerminalClosing(dt);
+ if(radio)radio.time=Math.max(AudioDeck.isSpeaking()?.25:0,radio.time-dt);
+ updateMissileCall();
  if(radio){
-  radio.time=Math.max(AudioDeck.isSpeaking()?.25:0,radio.time-dt);
   // Record the last syllable before an environmental advisory can take
   // the empty channel on this same flight tick.
   if(radio.patrolReturn!=null)finishPatrolReturn();

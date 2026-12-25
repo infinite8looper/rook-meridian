@@ -22,8 +22,8 @@ function manualPilot(seed,grade,hz){
  const random=seeded('hand '+seed),dt=1/hz,history=[];
  const normal=()=>Math.sqrt(-2*Math.log(Math.max(1e-9,random())))*Math.cos(2*Math.PI*random());
  const drift=.45,keep=Math.exp(-dt/drift),kick=grade.error*Math.sqrt(1-keep*keep);
- let ex=grade.error*normal(),ey=grade.error*normal(),lostAt=0,cutRun=0,spell=0,spellHits=0;
- const stats={shots:0,hits:0,cuts:0,firing:0,spells:0,dry:0,longestCut:0,lowShield:p.shield,lowEnergy:flight.energy,seconds:0};
+ let ex=grade.error*normal(),ey=grade.error*normal(),lostAt=0,askedAt=0,cutRun=0,spell=0,spellHits=0;
+ const stats={decoys:0,shots:0,hits:0,cuts:0,firing:0,spells:0,dry:0,longestCut:0,lowShield:p.shield,lowEnergy:flight.energy,seconds:0};
  const fired=markMountFired;markMountFired=(actor,...args)=>{if(actor===flight)stats.shots++;return fired(actor,...args)};
  const landed=hurt;hurt=function(e,damage,shieldDamage,kind,credit=true){if(credit&&e.kind==='enemy')stats.hits++;return landed.apply(this,arguments)};
  const held=code=>{for(const key of ['KeyW','KeyS'])if(key!==code)keys.delete(key);if(code)keys.add(code)};
@@ -47,6 +47,11 @@ function manualPilot(seed,grade,hz){
    lostAt+=dt;history.length=0;
    if(lostAt>=grade.retarget){lostAt=0;keyFlight('KeyR',{})}
   }else lostAt=0;
+  // With decoys on, drop one when the order plate has asked for long enough to read.
+  if(grade.decoys){
+   askedAt=currentTask()?.action.command==='decoy'?askedAt+dt:0;
+   if(askedAt>=grade.delay+.4){askedAt=0;const had=p.cm;keyFlight('KeyY',{});stats.decoys+=had-p.cm}
+  }
   history.push(look());
   if(history.length>Math.max(1,Math.round(grade.delay*hz)))history.shift();
   const seen=inView(history[0]);

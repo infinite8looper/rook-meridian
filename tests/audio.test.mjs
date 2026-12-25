@@ -438,6 +438,19 @@ test('Oren’s glasses play two synchronized chimes and a three-mode rim at the 
  run("AudioDeck.stopConversation()");
 });
 
+test('a missile call plays over a recorded line, which drops behind it and carries on',()=>{
+ const {run,recorded}=audio();
+ run(`VoiceBank.clips[VoiceBank.key("Half of them","Kade")]="kade.mp3";VoiceBank.clips[VoiceBank.key("Incoming missile.","Ship computer")]="missile.mp3";
+ AudioDeck.setVolume(.8);AudioDeck.speak("Half of them","Kade");AudioDeck.warn("Incoming missile.","Ship computer");AudioDeck.warn("Incoming missile.","Ship computer")`);
+ assert.deepEqual(recorded.map(a=>[a.path,a.paused]),[['kade.mp3',false],['missile.mp3',false]]);
+ assert.equal(recorded[1].volume,.8);assert.ok(recorded[0].volume<recorded[1].volume/2+1e-9);
+ recorded[1].onended();
+ assert.equal(recorded[0].volume,.8);assert.equal(run('AudioDeck.isSpeaking()'),true);
+ run('AudioDeck.warn("Incoming missile.","Ship computer");document.hidden=true;document.visibilitychange()');
+ assert.equal(recorded[2].paused,true);
+ run('document.hidden=false;document.visibilitychange();AudioDeck.setVoice(false);AudioDeck.warn("Incoming missile.","Ship computer")');
+ assert.equal(recorded.length,3);
+});
 test('phone rotation pauses a recorded line in place until the game is both visible and landscape',()=>{
  const {run,recorded}=audio();
  run(`VoiceBank.clips[VoiceBank.key("The key","Onda")]="key.mp3";

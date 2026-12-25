@@ -57,7 +57,6 @@ function taskControl(action,input=taskInput()){
 }
 
 // Hazards the pilot can end with one control. They interrupt any task.
-function homingMissile(){return nearest(bolts.filter(b=>countermeasureThreat(b)&&!b.victim))}
 function hazardTask(){
  if(flight.sequence||transit||warp||mode!=='flight')return null;
  const held=pilotHeld('KeyJ')||mouse.fire||stick.fire;
@@ -148,8 +147,8 @@ function currentTask(){
  if(!hazard&&mode==='flight'&&!flight.sequence&&task.state!=='danger'){
   const hull=p.hull/maxHull();
   if(hull<.3)task={...task,progress:'Hull '+Math.ceil(hull*100)+'%, no nanobots'};
-  // The spoken warning outlasts the missile.
-  else if(radio?.time>0&&/^Incoming missile/.test(radio.line))task={...task,progress:homingMissile()?'No decoys left':'Missile clear'};
+  else if(homingMissile())task={...task,progress:'No decoys left'};
+  else if(simTime-(flight.missileClearAt??-Infinity)<3)task={...task,progress:'Missile clear'};
   else if(flight.energy<12&&task.state!=='hold')task={...task,progress:'Power '+Math.floor(flight.energy)+'%'};
  }
  // The goal stays put underneath, so the pilot knows what to return to.
