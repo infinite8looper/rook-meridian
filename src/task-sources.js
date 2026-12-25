@@ -71,8 +71,6 @@ function contactTask(e,hint=''){
  }
  if(engaged)return say('wait','Hold course','on autopilot','',taskArrival(e));
  const barred=step()?.kind==='crossing'&&!p.mission.gateCleared||flight.dockRefused?.id===e.id&&simTime-flight.dockRefused.at<20;
- // The sphere's lock is marked “Enter the airlock”, which is already an order.
- if(!barred&&helmOffers('dock',e)&&/^Enter /.test(name))return say('act','Enter',name.slice(6),'dock',taskRange(e));
  if(!barred&&helmOffers('dock',e))return say('act',['gate','hole','lane'].includes(e.kind)?'Take':'Dock at',name,'dock',taskRange(e));
  if(helmOffers('goto',e))return say('act','Go to',name,'goto',taskRange(e));
  return null;

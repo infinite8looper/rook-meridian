@@ -229,11 +229,15 @@ test('an open touch console never hides its tabs behind the order plate',()=>{
  }
 });
 
-test('a marker that already reads as an order is not docked “at”',()=>{
+test('an order pairs its verb with the kind of place it names',()=>{
  const {run}=game();
- run(`p=newPilot('classic');spawnLocal();enterFlight();
-  const port=world.find(e=>e.kind==='station');port.pos=V.add(flight.pos,[900,0,0]);focusId=objectiveId=port.id;`);
- assert.match(run("const plain=contactTask(port).action;plain.verb+'|'+plain.command"),/^Dock at\|dock$/);
- run("port.name='Enter the airlock'");
- assert.equal(run("const lock=contactTask(port).action;[lock.verb,lock.object,lock.command].join('|')"),'Enter|the airlock|dock');
+ const said=(verb,object)=>run(`(a=>a.verb+' '+a.object+' '+a.command)(naturalOrder({verb:'${verb}',object:'${object}',command:'dock'}))`);
+ assert.equal(said('Dock with','survey hole'),'Take the survey hole dock');
+ assert.equal(said('Dock at','Meridian jump gate'),'Take Meridian jump gate dock');
+ assert.equal(said('Dock with','relay'),'Enter the relay dock');
+ assert.equal(said('Dock at','Enter the airlock'),'Enter the airlock dock');
+ assert.equal(said('Dock at','Verdant Gate'),'Dock at Verdant Gate dock');
+ assert.equal(said('Dock at','Copper Reach'),'Dock at Copper Reach dock');
+ assert.equal(said('Go To','survey fix'),'Go to the survey fix dock');
+ assert.equal(said('Approach','light 10'),'Approach light 10 dock');
 });
