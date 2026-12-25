@@ -133,7 +133,7 @@ function scanShip(e){
  if(e.asterTrade&&e.asterTrade!=='transport')inspectPatrolStores(e,'mooring');
  if(e.asterCobalt){
   const trader=e.asterTrade==='cobalt-trader',scout=e.asterTrade==='cobalt-scout',place=e.asterDestination==='Nome Base'||!trader?'Nome Base':'hole:Colorado';
-  Object.assign(e.scanReport,{ship:e.vesselClass,role:trader?'Independent trader':scout?'Area scout':'Base defense',destination:laneRoutePort(place).name,
+  Object.assign(e.scanReport,{ship:e.vesselClass||e.name,role:trader?'Independent trader':scout?'Area scout':'Base defense',destination:laneRoutePort(place).name,
    activity:(e.npcPort?'Port clearance · '+e.npcPort.phase:trader?'Trading':scout?'Scouting':'Wandering patrol')+' · D'+e.pilotLevel});
  }else if(e.asterHacker)Object.assign(e.scanReport,{ship:e.vesselClass,role:e.asterTrade==='hole-trader'?'Independent trader':'Hole defense',
   destination:laneRoutePort(e.asterDestination==='freeport'?'Ames Research Station':'hole:Galileo').name,activity:(e.asterTrade==='hole-trader'?'Trading':'Wandering patrol')+' · D'+e.pilotLevel});
