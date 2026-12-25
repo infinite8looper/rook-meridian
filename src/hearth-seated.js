@@ -4,6 +4,7 @@
 // has its own standing pose. Never mix either person's arms between rigs.
 const hearthSeated=(()=>{
  const path='assets/cast/handover-1.bin';
+ const lightName=role=>'seated-'+role+'-1';
  let take,loading;
  function install(bytes,decode){
   const length=new DataView(bytes.buffer,bytes.byteOffset,4).getUint32(0,true);
@@ -25,11 +26,13 @@ const hearthSeated=(()=>{
  function preload(){
   if(take||loading||typeof fetch!=='function')return loading;
   for(const role of ['rook','kade'])Art.cache('art/seated-'+role+'-1.webp');
+  const lists=['rook','kade'].map(role=>castLight.load('assets/cast/'+lightName(role)+'.bin'));
   loading=fetch(path).then(async response=>{
    if(!response.ok)throw Error('HTTP '+response.status);
    const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
    const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
-   install(bytes,header=>new TextDecoder().decode(header));
+   const [rook,kade]=await Promise.all(lists),{cast}=install(bytes,header=>new TextDecoder().decode(header));
+   castLight.attach(cast.rook,rook);castLight.attach(cast.kade,kade);
   }).catch(error=>console.warn('Could not prepare the seated handover',error))
     .finally(()=>loading=null);
   return loading;
@@ -124,5 +127,5 @@ const hearthSeated=(()=>{
   }
   return room;
  }
- return {install,preload,ready:()=>!!take,cast:()=>take?.cast,bench,stage,path};
+ return {install,preload,ready:()=>!!take,cast:()=>take?.cast,bench,stage,path,lightName};
 })();

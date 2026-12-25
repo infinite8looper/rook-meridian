@@ -55,14 +55,16 @@ const storyCast=(()=>{
   if(typeof fetch!=='function')return;
   Art.cache(atlas(role));
   if(models.has(role)||pending.has(role))return pending.get(role);
+  const light=castLight.load(path(role));
   const job=fetch(path(role)).then(async response=>{
    if(!response.ok)throw Error('HTTP '+response.status);
    const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
-   install(role,new Uint8Array(await new Response(stream).arrayBuffer()));
+   const bytes=new Uint8Array(await new Response(stream).arrayBuffer()),list=await light;
+   castLight.attach(install(role,bytes),list);
   }).catch(e=>console.warn('Could not load '+role,e)).finally(()=>pending.delete(role));
   pending.set(role,job);
   return job;
  }
  const ready=role=>models.has(role)&&!!Art.image(atlas(role));
- return {install,preload,unpack,dress,ready,path,atlas,get:role=>models.get(role)};
+ return {roles:Object.keys(people),install,preload,unpack,dress,ready,path,atlas,get:role=>models.get(role)};
 })();
