@@ -38,7 +38,7 @@ function regionalTraffic(){
 // contacts are part of the flight, so they stay where they were placed.
 const clearStartRange=2600,clearStartTime=60,clearStartReach=1000;
 function passingHostile(e){
- return e.kind==='traffic'&&e.regionalSlot!=null&&!e.mission&&!e.dead&&!e.docked&&!e.aggressed&&!e.retaliating&&isHostile(e)&&!piratePursuer(e);
+ return e.kind==='traffic'&&e.regionalSlot!=null&&!e.mission&&!e.dead&&!e.docked&&!e.aggressed&&!e.retaliating&&isHostile(e)&&!piratePursuer(e)&&!policeHostileTo(e.faction);
 }
 function clearFlightStart(){
  for(const e of world){
@@ -54,7 +54,6 @@ function clearFlightStart(){
    e.pos=point;e.vel=[0,0,0];delete e.routeLane;break;
   }
  }
- if(!p.mission)spawnClock=Math.max(spawnClock,12);
 }
 function lettingPilotPass(e,range){
  if(e.passingUntil==null)return false;
