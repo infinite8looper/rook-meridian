@@ -931,7 +931,14 @@ const motorCast=(()=>{
   const key=root.map(axis=>V.dot(axis,[.488,.814,-.315]));
   const rim=orbit&&root.map(axis=>V.dot(axis,[-.435,.51,-.742]));
   const {albedo,finish}=data;
+  // The same centre of the head as castPose in renderer.js uses for the hair.
+  const m=matrices[1],crown=[0,4,8].map(r=>m[r+1]*1.64+m[r+2]*.01+m[r+3]);
   for(let j=0;j<n.length;j+=3){
+   if(finish[j/3]===1){
+    const own=sqrt(n[j]*n[j]+n[j+1]*n[j+1]+n[j+2]*n[j+2])||1;
+    const cx=p[j]-crown[0],cy=p[j+1]-crown[1],cz=p[j+2]-crown[2],round=sqrt(cx*cx+cy*cy+cz*cz)||1;
+    n[j]=n[j]/own+cx/round;n[j+1]=n[j+1]/own+cy/round;n[j+2]=n[j+2]/own+cz/round;
+   }
    const x=n[j],y=n[j+1],z=n[j+2],len=sqrt(x*x+y*y+z*z);
    if(!len){n[j+1]=1;mesh.c[j]=albedo[j];mesh.c[j+1]=albedo[j+1];mesh.c[j+2]=albedo[j+2];continue}
    const nx=n[j]=x/len,ny=n[j+1]=y/len,nz=n[j+2]=z/len;
