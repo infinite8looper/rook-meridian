@@ -1034,7 +1034,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['home-gate']||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['silver-contract']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['home-gate']||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['silver-contract']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -1123,6 +1123,12 @@ async function navigate(ctx, s) {
   const { input, state: st, say, ledger } = ctx, f = s.f;
   await input.hold([], f.keys);
   const id = f.objective ?? f.route;
+  if (id == null && !s.m && s.plate?.shown) {
+    // Between chapters there is no mission marker. Press what the order plate asks for.
+    const key = {Enter:'Enter',F2:'F2',F3:'F3',F4:'F4'}[s.plate.cap];
+    if (key && every(st, 'plateKey', 2500)) await input.tap(key, s.plate.verb + ' ' + s.plate.object);
+    return;
+  }
   if (id == null) return; // nothing marked: the story is talking, or there is nowhere to go yet
   const contact = s.contacts.find(c => c.id === id);
   if (f.focus !== id) { if (every(st, 'lastN', 1200)) await input.tap('KeyN', 'select mission objective'); return; }
