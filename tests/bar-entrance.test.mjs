@@ -49,12 +49,29 @@ test('a raised arm carries the whole sleeve on the motor pool crew',()=>{
  }
 });
 
+test('Rook walks in without sliding and stops within the time the line takes to read',()=>{
+ const {scene,view}=entrance(),rook=t=>scene.party(view(t)).cast.find(({role})=>role==='rook');
+ let steps=0;
+ for(const k of [0,1])for(let i=1;i<=120;i++){
+  const a=rook((i-1)/40).feet[k],b=rook(i/40).feet[k],floor=Math.min(...[0,1].map(j=>rook(i/40).feet[j][1]));
+  assert.ok(floor<.116,'both feet left the floor');
+  if(a[1]<.1151&&b[1]<.1151)assert.ok(span(a,b)<1e-6,'a planted foot slid at '+(i/40));
+  if(a[1]>.1151&&b[1]<.1151)steps++;
+ }
+ // The first is already in the air as he comes into view.
+ assert.equal(steps,5,'footfalls');
+ const still=rook(3).marks.belt;
+ for(const t of [5,8,12])assert.ok(span(rook(t).marks.belt,still)<1e-6,'he should stay where he stopped');
+ const lens=t=>scene.party(view(t)).camera;
+ assert.deepEqual(lens(10.3).basis,lens(20).basis);assert.notDeepEqual(lens(6).basis,lens(10.3).basis);
+});
+
 test('the drinkers sit at the painted stools and nobody stands on the last table',()=>{
  const {run,scene,view}=entrance(),hall=run('arrivalHall');
  const heads=Object.fromEntries(['marr','clerk','fitter','rook'].map(role=>{const {belt}=scene.blocking.entrance[role];return [role,hall.spot('entrance',belt)]}));
  for(const [role,[u,v]] of Object.entries(heads))assert.ok(u>.05&&u<.95&&v>0&&v<1,role+' is out of the picture');
  assert.ok(heads.marr[0]<heads.clerk[0]&&heads.clerk[0]<heads.fitter[0]&&heads.fitter[0]<.55);
- assert.ok(heads.rook[0]>.80,'Rook hides the last table');
+ assert.ok(heads.rook[0]>heads.fitter[0]+.12&&heads.rook[0]<.69,'Rook hides the last table');
  assert.ok(!scene.ready(),'the painting has not loaded here');
 });
 
