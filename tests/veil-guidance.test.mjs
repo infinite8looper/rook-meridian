@@ -318,6 +318,8 @@ test('taking time to refit leaves a way back to Orrel before the rescue',()=>{
  run(`p=newPilot('classic');Object.assign(p,{chapter:10,system:'Texas',port:ferryName,ferryCrossed:true,
   campaignPorts:[{name:ferryName,system:'Texas',type:'station',carrier:true,owner:'The Order'}]});
   spawnLocal();stationPage('concourse')`);
+ assert.match(run("brief()"),/Speak to Orrel/);
+ run("doAction('dock:president')");
  assert.match(run("brief()"),/prison infirmary/);
  run("for(let i=0;i<10;i++)doAction('president:next');resume()");
  assert.match(run("brief()"),/Let me refit first/);

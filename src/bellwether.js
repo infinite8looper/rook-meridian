@@ -25,7 +25,7 @@ const bellTalk={
  answer:['Elias Rook','Mara Senet. She’s on Greyhaven. She asked me to bring you back.'],
  challenge:['Rowan Quill','Mara has no idea where I am. Yesterday a very polite pair came by with an introduction. This morning we had a gunboat. Orla, show him the outer lock.'],
  stayed:['Orla Pike','We’ve opened that door for people who didn’t have a boarding pass before. I’d be a good deal happier if you had something better than a name.'],
- stop:['Elias Rook','Wait. The stone you shipped to the university. The one somebody switched for river gravel. Mara has it back.'],
+ stop:['Elias Rook','Wait. The stone Mara shipped to the university. The one somebody switched for river gravel. She has it back.'],
  receipt:['Elias Rook','Haven’s lift receipt ties the package to the apron. Mara can give you the handwriting on the waybill, right down to the bad date.'],
  print:['Elias Rook','Mara pressed a print against it under a lamp. There’s a correction on the third line that wasn’t cut by the same hand.'],
  ask:['Rowan Quill','Where is it? You didn’t come through our mine field with that thing loose in your coat, did you?'],

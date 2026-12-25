@@ -108,7 +108,7 @@ Gates total 107,700 cr in seven intervals (`progression.js:55`). Nothing here ar
 
 ## Proposals for Jeremy
 
-Nothing below has been changed.
+**Status, 24 December.** Jeremy approved all four. Proposals 1, 2 and 4 are in the game, and the findings above quote the old wording. The three Kade radio calls for proposal 3 are recorded (`krellTalk.azurePatrol`, `azurePatrolHalf` and `azurePatrolClear`). The fight itself is separate work.
 
 1. **Correct the seven factual lines** in findings 1, 2, 3, 7, 10 and 12. *Smallest change:* rewrite one sentence each. *Record:* `arch-sortie.js:147` and 148 (Hasumi), `directorate-extraction.js:22` and 25 (Hasumi), `bellwether.js:28` and `quill-expedition.js:108` (Rook), `quill-expedition.js:150` (Kade). *Recommendation:* do it. This is the best return in the list.
 2. **Shorten the talk before the finale** (finding 4). *Smallest change:* open 12.1 at “That chair’s mine” (`choir-lair.js:15`) and make the work-order story an optional visit. Let chapter 11's brief wait for the player instead of opening by itself. *Record:* nothing. *Recommendation:* yes to both. Keep the scenes themselves. `docs/CAMPAIGN-REBUILD.md` calls for an uncompressed campaign.

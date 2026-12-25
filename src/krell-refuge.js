@@ -198,6 +198,10 @@ const krellTalk={
  coastTurn:['Shear One','There’s your pilot light. I’m turning back for Verdant Gate. When you see Hasumi, ask him who still owes him a ferry token.'],
  coastClear:['Kade','Thank you, Shear. Rook, I have the Azure Coast aperture. You go first. I’m right behind you.'],
  azureArrival:['Kade','Azure Coast. Switch to the ferry frequency. We can pick up the factory line halfway down and change at Willow Landing.'],
+ // Radio for the Directorate patrol at the hole to Azure Coast.
+ azurePatrol:['Kade','Directorate patrol, sitting right in front of the hole. They’ve read the warrant. Stay close and we’ll go through them together.'],
+ azurePatrolHalf:['Kade','That’s half of them. Watch the one coming round behind you.'],
+ azurePatrolClear:['Kade','That’s the last one. Let’s be through that hole before anybody asks why they’ve stopped answering.'],
  azureWake:['Kade','There goes the last of the grit off our canopy. My father always waited for that sound before he opened his flask.'],
  azureHorizon:['Kade','There’s the coast. The long island under the white cloud is where we caught the ferry. I thought the lights on this ring were boats.'],
  azureClear:['Kade','The harbour watch read back both our names. Take us down, Rook. I know which door he uses when the bar is busy.'],

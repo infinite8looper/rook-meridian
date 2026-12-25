@@ -144,8 +144,8 @@ const archTalk={
  fury:['Elias Rook','You talk about a witness as though that makes it worth what happened. Did Onda know what was in that room? Did anybody let him choose?'],
  debt:['Hasumi','He knew what I suspected. I asked him to get the Folio whatever the cost. I did not know he would have to carry it that last distance for me.'],
  read:['Kade','The scientists need time to read this. I can take it from here. Elias, if you want to stay for supper, there’s still a place.'],
- contact:['Hasumi','At the ferry I told you I’d lost a man inside the Directorate. His name is von Kessel. He’s alive, and he’s asking to be taken out.'],
- lead:['Hasumi','There’s someone in the Directorate who can tell us what happened to our ships. Bring the Folio to the chart table when you’re ready. Tonight you owe me nothing.']
+ contact:['Hasumi','I lost touch with a man inside the Directorate. His name is von Kessel. He’s alive, and he’s asking to be taken out.'],
+ lead:['Hasumi','There’s someone in the Directorate who can tell us what happened to our ships. Come to the chart table when you’re ready. Tonight you owe me nothing.']
 };
 
 const archRooms={

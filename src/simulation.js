@@ -873,7 +873,7 @@ function settleMission(m,st,d){
  if(p.registerDebrief){playRegisterDebrief();return}
  const end=()=>{
   missionReceipt(balance,wasStory&&previousRank,st.archRoom==='home');
-  if(tidalDelivery)showPresidentialRoom();else if(p.port)stationPage(d.fennFlight?'bar':st.evacRoom==='home'?'concourse':'dispatch');else if(st.kind==='boardDisposal')enterFlight(true,true,true);else if(st.kind==='standDown')enterFlight(true,true);else enterFlight()};
+  if(tidalDelivery)stationPage('concourse');else if(p.port)stationPage(d.fennFlight?'bar':st.evacRoom==='home'?'concourse':'dispatch');else if(st.kind==='boardDisposal')enterFlight(true,true,true);else if(st.kind==='standDown')enterFlight(true,true);else enterFlight()};
  if(wasStory&&d.outro?.length&&!st.ashbyHandoff&&st.kind!=='standDown')playScene([...unheard,...d.outro],d,end);else end()
 }
 function enterFlight(keepCamera=false,preserveManeuver=false,continuousInput=false){
@@ -1001,7 +1001,7 @@ function startPilot(slot){
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===12&&!p.mission.evacRevision)migrateEvacuation();
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===12&&p.mission.evacRevision===1)p.mission.legacyReward??=30000;
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===12&&!p.mission.sphereRevision)migrateSphere();
- if(stored&&slot==='classic'&&p.chapter===11)restoreWardOrder();
+ if(stored&&slot==='classic'&&p.chapter===11){restoreWardOrder();migrateWardVisit()}
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===11&&!p.mission.lairRevision)migrateLairContract();
  if(p.secondary===undefined)p.secondary=0;
  p.launcherOwned??=p.secondary===null?[]:[p.secondary];

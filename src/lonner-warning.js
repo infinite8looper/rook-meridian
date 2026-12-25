@@ -265,7 +265,7 @@ function independentBrief(){
  }
  if(p&&presidentialRoom()==='brief')return flightLineBrief();
  if(p&&!p.mission&&evacuationRoom()==='offer')return evacuationBrief('offer');
- if(p&&!p.mission&&lairRoom()==='offer')return lairRoomBrief('offer');
+ if(p&&!p.mission&&['offer','visit'].includes(lairRoom()))return lairRoomBrief(lairRoom());
  const orders=kadeIntervalOrders()||departureIntervalOrders()||quillIntervalOrders()||wagerIntervalOrders()||krellIntervalOrders()||hasumiIntervalOrders()||ondaIntervalOrders()||kesselIntervalOrders();
  if(!orders)return ashbyIntervalBrief();
  const work=currentStoryWork();

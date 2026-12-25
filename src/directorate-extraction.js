@@ -19,10 +19,10 @@ const kesselTalk = {
   pocket: ['Kade', 'Give me that bit of paper, Hasumi. You’ve folded it so many times the street’s coming off along the crease. I’ll copy it while he’s out.'],
   copiesReady: ['Kade', 'Here. One copy for the inside pocket and one to leave with me. I made out the street name. The last number could be a six or an eight.'],
   pencil: ['Hasumi', 'Six. He had to get up and change the ribbon halfway through that number. I could hear him winding it on. I used to own that machine.'],
-  choiceAgain: ['Hasumi', 'I need someone he hasn’t been seen with. You can get through the border on your own papers. Can I tell him to expect you?'],
+  choiceAgain: ['Hasumi', 'I need someone he hasn’t been seen with. I’ll give you papers in another name for the border. Can I tell him to expect you?'],
   laterAgain: ['Elias Rook', 'Give me a little longer. Keep both copies here. If they search my ship I’d rather they only found one name on it.'],
   keepBoth: ['Kade', 'All right. I’ll keep them in the lining with my ticket. Come and get me before you go.'],
-  passport: ['Hasumi', 'You have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.'],
+  passport: ['Hasumi', 'This passport is Crown League, in another name. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.'],
   address: ['Elias Rook', 'Number six. If I’m asked, I’m going to collect something I left in the house. What will he know me by?'],
   recognition: ['Hasumi', 'He’ll know the handwriting. I taught him to make that six when we were boys. He took me for my first flight the same afternoon.'],
   folio: ['Kade', 'I have to get the Folio to Quill. I thought I’d get to tell you what it says before they sent either of us out again.'],
@@ -164,6 +164,8 @@ const kesselDeckTalk = {
   remaining: ['von Kessel', 'We had a clear look at the surviving berths before we left. Give me a pencil and I’ll mark them. She stayed so that number could get out.'],
   missing: ['Hasumi', 'I’ve given the listening stations Anja’s call. They will keep a watch. I wish I could tell you more than that.'],
   reunion: ['Ward', 'Look at the state of that collar. They said you were coming aboard so I turned the second bunk down myself. You’d better sleep in it once so I haven’t wasted my time.'],
+  notice: ['Elias Rook', 'You’re Orrel? The news said you were killed at the border. The man they named was Silas Lonner. I’d spoken to him that same day.'],
+  namesake: ['Orrel', 'I read the notice. They needed Orrel to be dead, and your friend was in no state to argue. When somebody will hear us, I’ll give him his own name back.'],
   labs: ['Elias Rook', 'That little star on the hatch cover. I’ve seen it in a Concord naval yard. Where did you get a ship with their lab stamp on every door?'],
   theft: ['Orrel', 'I signed her out for a pressure test. My name was still on the list of officers with authority to do that. I imagine they’ve had time to cross it off since.'],
   switch: ['Orrel', 'The night my commanding officer changed, he called my desk and asked me to bring him my wife. He knew I lived alone. I checked the duty log to see who had put him up to it. He was the only person on the floor.'],
@@ -224,7 +226,7 @@ function kesselTableBrief(room){
  if(room==='deck'){
   if(key==='copies')return 'Hand the plans to Hasumi. Anja’s signature is on the copy.';
   if(key==='missing'&&amberKeyOffer())return 'Decide how Niko’s key will reach Anja’s sister. Mail it or carry it back to Amber Rest.';
-  if(key==='invitation')return 'Collect your flight pay and join Ward below deck. Stay aboard Night Ferry for the crossing.';
+  if(key==='invitation')return 'Collect your flight pay. Stay aboard Night Ferry for the crossing, then join Ward from the concourse.';
   return p.kesselPlans==='Vigil'?'Stay for the flight deck briefing with Ward and Orrel.':'Meet Hasumi on the flight deck to deliver both sets of plans.';
  }
  if(key==='read')return 'Ask what Emil remembers, or take your hand back. Either choice lets you continue.';
@@ -264,7 +266,7 @@ function kesselRoomLines(room){
  if(room==='terrace')return ['coat','trade','wire','consent','wet','leave'];
  if(room==='shop')return ['grease','list','manifest','plot',...(chartedForge()?['pressProof','pressDate','pressLift','pressType','pressKey']:[]),'cost','promise','carbon'];
  const report=p.kesselShipsDestroyed==null?null:p.kesselAnjaLost?'missing':p.kesselShipsDestroyed===(p.kesselShipTotal||3)?'signedFor':'remaining';
- return ['berth','laboratories','moved','paper','copies',...(report?[report]:[]),'reunion','labs','theft','switch','was','chair','survey','politics','guns','rest',...(p.mission?.tidalBoarded?['tidalSail']:[]),'invitation'];
+ return ['berth','laboratories','moved','paper','copies',...(report?[report]:[]),'reunion','notice','namesake','labs','theft','switch','was','chair','survey','politics','guns','rest',...(p.mission?.tidalBoarded?['tidalSail']:[]),'invitation'];
 }
 function kesselCurrent(room){
  return p.mission?.kesselLine||(!p.mission&&p.kesselBookmark)||kesselLines(room)[0];
@@ -582,7 +584,7 @@ function ferryDeckShot(key){
  const view=({
   berth:'deck',laboratories:'deck',moved:'deck',paper:'deck',copies:'deck',
   signedFor:'sail-room',remaining:'sail-room',missing:'sail-room',
-  reunion:'collar',labs:'pressure',theft:'pressure',switch:'pressure',
+  reunion:'collar',notice:'isar',namesake:'pressure',labs:'pressure',theft:'pressure',switch:'pressure',
   was:'isar',chair:'pressure',survey:'pressure',politics:'isar',guns:'pressure',
   rest:'colonel',tidalSail:'pressure',invitation:'colonel'
  })[key]||'deck';
@@ -608,7 +610,7 @@ function showKesselRoom(turning=false){
  const act=(text,action,primary=false)=>button(text,'kessel:'+action,primary?'act primary':'act');
  const last=key===lines.at(-1);
  let buttons=act(last?'Return to the concourse':key==='copies'?'Hand the plans to Hasumi':'Continue','next',true);
- if(room==='deck'&&key==='invitation')buttons=act('Collect pay and join Ward','next',true);
+ if(room==='deck'&&key==='invitation')buttons=act('Collect flight pay','next',true);
  if(key==='offer'||key==='choiceAgain')buttons=act('Bring von Kessel out','sign',true)+act('Give me some time','later');
  if(last&&['decline','deferAgain'].includes(p.kesselConversation))buttons=act('Leave the table','next',true);
  if(key==='passport'&&p.mission?.kesselRevision>=2)buttons=act(p.mission.addressCopied?'Take Kade’s copy':'Take the folded address','next',true);
