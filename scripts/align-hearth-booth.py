@@ -29,7 +29,7 @@ const groups=require('vm').runInNewContext(source + `
 console.log(JSON.stringify(groups));
 """]))
 clips = Path("src/voice-clips.js").read_text()
-names = {"waylark": "W EY L AA R K", "lonner": "L AA N ER", "wristband": "R IH S T B AE N D",
+names = {"nami": "N AA M IY", "kez": "K EH Z", "marr": "M AA R", "waylark": "W EY L AA R K", "lonner": "L AA N ER", "wristband": "R IH S T B AE N D",
          "thumbprint": "TH AH M P R IH N T", "loaners": "L OW N ER Z",
          "lonner's": "L AA N ER Z", "ashby": "AE SH B IY", "silas": "S AY L AH S", "alder's": "AO L D ER Z",
          "iona": "AY OW N AH", "waylark's": "W EY L AA R K S", "loaner": "L OW N ER", "deckhands": "D EH K HH AE N D Z",

@@ -48,6 +48,14 @@ function beginCopperfieldPreview(departure=false,portName='Stuttgart'){
   approachFrame(Math.max(0,s.duration-s.t)+.001);
   if(s.surfaceAge!==0)throw Error('Copperfield surface approach did not start');
 }
+// Live rooms hold a painting until their people arrive. Capture the room.
+async function previewRoom(name,preload,ready){
+ preload();
+ for(const start=performance.now();!ready();){
+  if(performance.now()-start>60000)throw Error(name+' did not finish loading');
+  await new Promise(resolve=>setTimeout(resolve,50));
+ }
+}
 async function preparePreview(scene){
  p=newPilot('classic');
  if(scene.nativePixels)prefs.quality='native';
@@ -704,7 +712,9 @@ async function preparePreview(scene){
   p.mission.quillLine=goldenLines().indexOf(scene.cue);
   if(p.mission.quillLine<0)throw Error('Unknown Golden Anchor cue '+scene.cue);
   showGoldenScene();
-  paint=()=>{if(scene.cue==='panelCut')viewerFrame(0);else if(!goldenBackdrop(visit.room,scene.cue))renderGoldenCanyon(visit)};
+  const live=!!goldenBackdrop(visit.room,scene.cue);
+  if(live)await previewRoom('Golden Anchor '+visit.room,goldenGroundPreload,()=>goldenGroundReady(visit.room==='trench'?'trench':'pad'));
+  paint=()=>{if(live)renderGoldenGround(visit,scene.cue);else renderGoldenCanyon(visit);if(scene.cue==='panelCut')viewerFrame(0)};
  }else if(scene.kind==='spireBar'){
   Object.assign(p,{chapter:9,system:'Chugoku',port:'Kyoto Base',rank:17,mission:null,folioCustody:'Kade'});
   spawnLocal();stationPage('bar');
@@ -751,7 +761,7 @@ async function preparePreview(scene){
   for(let i=0;i<12&&lairLine('offer')!=='messSignature';i++)lairAction('next');
   if(p.mission||lairLine('offer')!=='messSignature'||storyBackdrop!=='night-ferry-mess')throw Error('Ward did not open the old work order');
   paint=()=>{};
- }else if(scene.kind==='custody'){paint=custodyPreview(scene.shot,mission,pointShip,scene.startTime)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
+ }else if(scene.kind==='custody'){if(['trolley','inspection','unload','receipt'].includes(scene.shot))await previewRoom('Slate receiving deck',slateDeck.preload,slateDeck.ready);paint=custodyPreview(scene.shot,mission,pointShip,scene.startTime)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
   const {chapter,field,location,cue}=scene;
   const rooms={
    evac:[evacuationLines,showEvacuationRoom,true],refuge:[roomDialogue,showOutlawRoom],arch:[archLines,showArchRoom],bell:[bellLines,showBellRoom],kessel:[kesselLines,showKesselRoom,true],

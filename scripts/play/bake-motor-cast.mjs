@@ -8,6 +8,7 @@ import {oralCavity,lipMargins} from './motor-mouth.mjs';
 import {motorOcclusion} from './motor-occlusion.mjs';
 import {bakeSupport,fitKadeThumb} from './bake-motor-support.mjs';
 import {roster,directory} from './cast-desk.mjs';
+import {deckRoles} from './deck-motor-export.mjs';
 
 // Split the source hand through the thumb web first, then the finger
 // webs. Preserve those regions while clustering. Adjacent pads can be
@@ -165,7 +166,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  const mod=await import('./'+name+'-motor-export.mjs');
  const sample=mod.exportRook||mod.exportKade||mod.exportCrew;
  const labels=[],points=[],maps=[],faces=[],seen=new Set();
- const far=name==='crew',closeup=!far&&process.env.MOTOR_CLOSEUP==='1',lookout=role==='lookout',ground=role==='senet'||role==='nell';
+ const far=name==='crew',closeup=!far&&process.env.MOTOR_CLOSEUP==='1',lookout=role==='lookout',ground=role==='senet'||role==='nell',deck=deckRoles.includes(role),silent=lookout||deck;
  let source=0;
  // Keep the lining, turned rim, markings and fasteners separate even
  // when several layers occupy the same simplification cell.
@@ -198,7 +199,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    }
    if(label==='wisps'&&!strands.get(part)[face[0]]){source++;return}
   }
-  const exact=lookout?part.exact:ground&&part?true:label.startsWith('mouth')||label==='band'&&role==='rook'&&process.env.ROOK_LISTENING_FIST==='1'||!far&&((hair&&strands.get(part)[face[0]])||plate||/^(jacket|sleeve|equipment|shirt|hair|ear|eye|mouth|stud)$/.test(label));
+  const exact=lookout?part.exact:(ground||deck)&&part?true:label.startsWith('mouth')||label==='band'&&role==='rook'&&process.env.ROOK_LISTENING_FIST==='1'||!far&&((hair&&strands.get(part)[face[0]])||plate||/^(jacket|sleeve|equipment|shirt|hair|ear|eye|mouth|stud)$/.test(label));
   if(exact&&!parts.has(part))parts.set(part,new Map());
   const map=exact?parts.get(part):maps[k],ids=[];
   source++;
@@ -209,6 +210,8 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    // Keep the lip folds separate before splitting the mouth. Retain
    // the measured lids and brow ridge in the same close portrait.
    const step=lookout?part.spacing(x,y,z):
+    // The deck party walks four to nine metres from the camera.
+    deck?(/locks/.test(label)?1:/helmet|nail|hardware|brows/.test(label)?2.4:/eyes|mouth/.test(label)?1.6:label==='skin'?(z>50&&y>1490?1.8:4):label==='hand'?3:/coat|sleeve/.test(label)?5.5:9):
     // The trench cameras stand two to five metres away. Keep the collar
     // folds, webbing and individual curls that read at that distance.
     ground&&/hair|locks|wisps/.test(label)?.9:ground&&/brows|nail/.test(label)?.8:ground&&label==='hand'?1.9:
@@ -244,13 +247,13 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  const {joints,digits,eyes,shading}=await sample(join(root,directory(source08)),(label,...data)=>{
   // The silent lookout keeps her painted lining. Speaking parts use the
   // oral rig instead, since the neutral insert would hide their teeth.
-  if(lookout||label!=='mouth')emit(label,...data);
+  if(silent||label!=='mouth')emit(label,...data);
  },far?role:{detail:true,workSleeve:role!=='rook'||process.env.ROOK_TURNED_CUFF!=='1'});
- if(!lookout)oralCavity(role,joints,emit);
+ if(!silent)oralCavity(role,joints,emit);
  const compact=new Map(),counts={};
  // Order by material to keep pieces that share vertices close in the
  // buffer. Support vertices must remain addressable by the wrist patch.
- if(!far||ground){
+ if(!far||ground||deck){
   const groups=labels.map(()=>[]);
   for(let i=0;i<faces.length;i+=3)groups[points[faces[i]][7]].push(faces[i],faces[i+1],faces[i+2]);
   faces.length=0;
@@ -293,7 +296,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   }
   verts[offset+9]=p[7];fingers[i]=p[8];
  }
- const lips=lipMargins(role,verts,labels,indices,joints);
+ const lips=deck?undefined:lipMargins(role,verts,labels,indices,joints);
  const {idx,batches}=drawWindows(indices);
  function encode(support,patch=Buffer.alloc(0)){
   const header=Buffer.from(JSON.stringify({role,study:row.study,revision:row.revision,source,labels,joints,digits,eyes,
