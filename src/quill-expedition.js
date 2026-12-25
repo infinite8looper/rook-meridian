@@ -552,7 +552,7 @@ function expeditionState(){
   if(leg==='yardOutbound'&&p.hoshinSurvey&&m.yardRevision>=2)m.expeditionState.serpentFlight={calls:[],heard:[]};
   if(leg==='coastLane'&&p.azureSurvey&&m.krellRevision>=3)m.expeditionState.azureFlight={calls:[],heard:[]};
   if(leg==='refugeRun'&&p.verdantSurvey&&m.krellRevision>=3)m.expeditionState.verdantApproach={calls:[],heard:[]};
-  if(leg==='coastRun'&&p.verdantSurvey&&m.krellRevision>=3)m.expeditionState.coastGuide={calls:[],heard:[]};
+  if(leg==='coastRun'&&p.verdantSurvey&&m.krellRevision>=3)m.expeditionState.coastGuide={calls:[],heard:[],patrol:{}};
   if(leg==='fleetRun'&&p.hollowSurvey&&m.krellRevision>=3)m.expeditionState.fieldDeparture={calls:[],heard:[]};
   if(leg==='relayRun'&&p.hollowSurvey&&m.krellRevision>=3)m.expeditionState.hollowFlight={calls:[],heard:[]};
   if(leg==='iceRun'&&p.cedarSurvey&&m.krellRevision>=3)m.expeditionState.cedarFlight={calls:[],heard:[]};
@@ -1219,6 +1219,7 @@ function expeditionVictim(e){
  if(step()?.krell&&p.mission.expeditionState?.fieldDeparture)return fieldBattleTarget(e,p.mission.expeditionState);
  if(step()?.krell&&p.mission.expeditionState?.cedarFlight)return cedarVictim(e);
  if(step()?.krell&&p.mission.expeditionState?.driftBlockade)return driftGateVictim(e,p.mission.expeditionState);
+ if(step()?.krell&&p.mission.expeditionState?.coastGuide)return coastPatrolVictim(e);
  if(step()?.krell&&expeditionState().phase==='challenge')return null;
  if(p.mission?.expeditionState?.phase==='reveal')return null;
  if(!e.expeditionFoe)return expeditionHostiles().filter(q=>!q.krellLeaving&&q.cloak<.9&&dist(e.pos,q.pos)<800).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
