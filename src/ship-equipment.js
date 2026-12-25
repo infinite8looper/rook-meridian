@@ -229,8 +229,9 @@ function fixedSocket(model,slot,launcher=false,mesh=shipMesh(model)){
   }
  }
  const up=best.normal,right=V.unit(V.cross(up,Math.abs(up[2])>.98?[0,1,0]:[0,0,1]));
- const base={surface:best.surface,normal:up,basis:[right,up,V.cross(right,up)]};
- const socket=launcher?base:gunShoeSeat(mesh,base,1,previous);sockets.set(id,socket);return socket;
+ const level=!launcher&&mesh.levelHardpoints?.includes(slot),base=level?{surface:best.surface,normal:[0,1,0],basis:[[1,0,0],[0,1,0],[0,0,1]]}:
+  {surface:best.surface,normal:up,basis:[right,up,V.cross(right,up)]};
+ const socket=launcher||level?base:gunShoeSeat(mesh,base,1,previous);sockets.set(id,socket);return socket;
 }
 function weaponSocketFrame(model,slot,turret,pos,basis,scale,mesh,mountedSocket){
  const body=mesh||shipMesh(model),socket=mountedSocket||(turret?turretSocket(model,slot,body):fixedSocket(model,slot,false,body));
@@ -335,50 +336,20 @@ function clearTurretBarrel(state,model,slot,scale,mesh=shipMesh(model),socket=tu
  for(let i=0;i<5;i++){const mid=(low+high)/2;if(blocked(at(mid)))low=mid;else high=mid}
  return {yaw:state.yaw,pitch:sign*high,axis:at(high)};
 }
-// The Writ cradle already lifts over the wing. A low bearing can still
-// point back into the nose beyond the tip. Stop at the last clear pitch.
-function writBearing(state,slot,socket){
- const scale=pilotHullScale,mesh=shipMesh(ship().model);
- const seat=V.mul(localWeaponAxis(V.sub(socket.anchor,flight.pos),flight.direction),1/scale);
- const frame=socket.basis.map(v=>localWeaponAxis(v,flight.direction));
- function blocked(local){
-  const lift=WaylarkWeapon.lift(local,slot);
-  return meshContact(mesh,V.add(seat,V.mul(frame[1],lift/scale)),worldWeaponAxis(local,frame));
- }
- if(!blocked(state.axis))return state;
- const x=Math.sin(state.yaw),z=Math.cos(state.yaw);
- const aim=t=>[x*Math.cos(t),Math.sin(t),z*Math.cos(t)];
- let low=state.pitch,high=Math.max(low,0);
- while(high<1.55&&blocked(aim(high)))high+=.05;
- for(let i=0;i<8;i++){
-  const mid=(low+high)*.5;
-  if(blocked(aim(mid)))low=mid;else high=mid;
- }
- return {yaw:state.yaw,pitch:high,axis:aim(high),limit:'HULL MASK'};
-}
 function updatePlayerEquipment(dt){
  const states=flight.mountAim||(flight.mountAim={}),frame=fireFrame();
  for(const mount of weaponMounts()){
   const turret=mount.key.startsWith('t'),slot=turret?+mount.key.slice(1):+mount.key,socket=playerSocket(slot,turret);
-  const spec=U.guns[mount.index],solution=aimAt(frame,spec,socket.anchor);
-  // The raised bearing carries the bore, so point from there. Aiming from
-  // the seat would throw every shot wide by the height of the strut.
-  // The strut only changes length as the gun turns.
-  const held=states[mount.key]?.axis||[0,0,1];let strut=states[mount.key]?.strut;
-  if(!strut||strut.ship!==p.ship||dist(strut.axis,held)>.001){
-   const lift=!turret&&spec.registry==='Justice Mk I'?0:playerMountPose(slot,turret,spec).lift;
-   strut={ship:p.ship,axis:held,lift};
-  }
-  const pivot=V.add(socket.anchor,V.mul(socket.basis[1],turret&&slot%2?-strut.lift:strut.lift));
-  const desired=V.unit(V.sub(solution.hit,pivot));
+  // Turn, limit and mask the gun from its seat. playerMountPose converges
+  // the raised barrel on the same point, whatever the height of its strut.
+  const solution=aimAt(frame,U.guns[mount.index],socket.anchor),line=V.sub(solution.hit,socket.anchor),desired=V.unit(line);
   let state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},localWeaponAxis(desired,socket.basis),dt,turret,slot,.5,U.guns[mount.index].turnRate);
-  if(!turret&&ship().model===0&&U.guns[mount.index].registry==='Justice Mk I')state=writBearing(state,slot,socket);
   if(turret){
    state=clearTurretBarrel(state,ship().model,slot,pilotHullScale);
    if(!weaponArcAllows(desired,true,slot,socket.basis))state.limit='OUT OF ARC';
    else if(turretHullMask(ship().model,slot,pilotHullScale,localWeaponAxis(desired,flight.direction)))state.limit='HULL MASK';
   }
-  state.strut=strut;states[mount.key]=state;
+  state.range=V.len(line);states[mount.key]=state;
  }
 }
 // A sliding plinth keeps the breech and focusing cage above the fixed
@@ -391,38 +362,45 @@ function playerGunTravel(pitch,short){
  const drop=Math.abs(pitch)*reach+(short?.161:.223)*c;
  return Math.max(short?.107:.166,drop-.163);
 }
+// Raise the pivot until the drawn gun clears the skin around it, and higher
+// still if that carries the shot over the hull. This only ever chooses a height. The bearing belongs to the aim solution, so a gun
+// that cannot clear overlaps the plating instead of missing its target.
 function playerGunClearance(local,seat,basis,craft,short,ventral){
- const up=ventral?V.mul(basis[1],-1):basis[1];
- const mesh=shipMesh(ship().model);
+ const up=ventral?V.mul(basis[1],-1):basis[1],mesh=shipMesh(ship().model);
  const home=V.mul(localWeaponAxis(V.sub(seat,craft.pos),craft.direction),1/pilotHullScale);
- const normal=localWeaponAxis(up,craft.direction);
- const yaw=Math.atan2(local[0],local[2]),x=Math.sin(yaw),z=Math.cos(yaw),side=ventral?-1:1;
- const right=localWeaponAxis(worldWeaponAxis([z,0,-x],basis),craft.direction);
- const pitch=side*Math.asin(clamp(local[1],-1,1));
- // Test the whole firing direction for a blocked bore. The two lower
- // runners also have to clear the pod when swinging off the deck edge.
- let lift=playerGunTravel(side*local[1],short);
- for(let i=0;i<32;i++){
-  const tilt=Math.min(Math.PI/2,pitch+i*.075);
-  const axis=worldWeaponAxis(i?[x*Math.cos(tilt),side*Math.sin(tilt),z*Math.cos(tilt)]:local,basis);
-  if(tilt>=Math.PI/2)return {axis,lift};
-  const dir=localWeaponAxis(axis,craft.direction);
-  const low=V.unit(V.sub(V.mul(dir,V.dot(normal,dir)),normal));
-  const radius=(short?.14:.196)/pilotHullScale;
-  const offset=V.mul(right,.69*radius);
-  const back=V.mul(dir,(short?-.214:-.755)/pilotHullScale);
-  const length=(short?.94:1.48)/pilotHullScale;
-  const pivot=V.add(home,V.mul(normal,lift/pilotHullScale));
-  const under=V.add(V.add(pivot,back),V.mul(low,radius));
-  const aft=V.mul(dir,-1),sidewall=V.mul(right,.08/pilotHullScale);
-  const tailClear=short||(!meshContact(mesh,V.add(pivot,sidewall),aft,.755/pilotHullScale)&&
-   !meshContact(mesh,V.sub(pivot,sidewall),aft,.755/pilotHullScale));
-  if(tailClear&&!meshContact(mesh,pivot,dir)&&!meshContact(mesh,under,dir,length)&&
-    !meshContact(mesh,V.add(under,offset),dir,length)&&!meshContact(mesh,V.sub(under,offset),dir,length))return {axis,lift};
-  if(lift<.46){lift+=.045;i--}
-  else lift=Math.max(lift,playerGunTravel(Math.sin(tilt+.075),short));
+ const normal=localWeaponAxis(up,craft.direction),side=ventral?-1:1;
+ const yaw=Math.atan2(local[0],local[2]);
+ const right=localWeaponAxis(worldWeaponAxis([Math.cos(yaw),0,-Math.sin(yaw)],basis),craft.direction);
+ const dir=localWeaponAxis(worldWeaponAxis(local,basis),craft.direction),aft=V.mul(dir,-1);
+ // At a vertical bearing the lower side of the housing has no direction.
+ const square=V.sub(V.mul(dir,V.dot(normal,dir)),normal),low=V.len(square)>1e-6?V.unit(square):[0,0,0];
+ const radius=(short?.14:.196)/pilotHullScale,offset=V.mul(right,.69*radius);
+ const back=V.mul(dir,(short?-.214:-.755)/pilotHullScale),length=(short?.94:1.48)/pilotHullScale;
+ const sidewall=V.mul(right,.08/pilotHullScale),reach=.755/pilotHullScale;
+ let fit=null;
+ for(let lift=playerGunTravel(side*local[1],short);;lift+=.045){
+  const pivot=V.add(home,V.mul(normal,lift/pilotHullScale)),under=V.add(V.add(pivot,back),V.mul(low,radius));
+  if((short||!meshContact(mesh,V.add(pivot,sidewall),aft,reach)&&!meshContact(mesh,V.sub(pivot,sidewall),aft,reach))&&
+    !meshContact(mesh,pivot,dir,reach)&&!meshContact(mesh,under,dir,length)&&
+    !meshContact(mesh,V.add(under,offset),dir,length)&&!meshContact(mesh,V.sub(under,offset),dir,length)){
+   if(!meshContact(mesh,pivot,dir))return lift;
+   fit??=lift;
+  }
+  // Hold the tallest strut rather than drop while a fin is in the way.
+  if(lift>=.7)return fit??lift;
  }
- return {axis:up,lift};
+}
+// The search casts many rays, and only sets how the gun looks. Keep one height
+// for every quarter degree of bearing at each mount of a hull.
+const gunHeights=new WeakMap();
+function playerGunHeight(key,local,seat,basis,craft,short,ventral){
+ const mesh=shipMesh(ship().model),near=local.map(v=>Math.round(v*240)),id=key+'/'+near.join('/');
+ let heights=gunHeights.get(mesh);if(!heights)gunHeights.set(mesh,heights=new Map());
+ if(!heights.has(id)){
+  if(heights.size>=8192)heights.clear();
+  heights.set(id,playerGunClearance(V.unit(near),seat,basis,craft,short,ventral));
+ }
+ return heights.get(id);
 }
 function playerMountPose(slot,turret,spec,craft=flight){
  const {anchor:seat,basis,shoe}=playerSocket(slot,turret,craft);
@@ -432,11 +410,12 @@ function playerMountPose(slot,turret,spec,craft=flight){
  // Pose once for rendering, muzzle, ship sweeps and ammunition. The foot
  // stays on the gun shoe while its bearing clears the wing and drive.
  const ventral=turret&&slot%2===1;
- const {axis,lift}=writ?{axis:worldWeaponAxis(local,basis),lift:ship().model===0?WaylarkWeapon.lift(local,slot):0}:
-  playerGunClearance(local,seat,basis,craft,!!shoe?.stop,ventral);
- const anchor=lift?V.add(seat,V.mul(basis[1],ventral?-lift:lift)):seat;
+ const bearing=worldWeaponAxis(local,basis),range=craft.mountAim?.[key]?.range,lift=writ?ship().model===0?WaylarkWeapon.lift(local,slot):0:
+  playerGunHeight(key,local,seat,basis,craft,!!shoe?.stop,ventral);
+ const rise=V.mul(basis[1],ventral?-lift:lift),anchor=lift?V.add(seat,rise):seat;
+ const axis=lift&&range>2?V.unit(V.sub(V.mul(bearing,range),rise)):bearing;
  const center=V.sub(anchor,V.mul(axis,recoil));
- return {shoe,anchor,center,axis,writ,lift,muzzle:spec?.splitBeam?
+ return {shoe,anchor,center,axis,writ,lift,bearing,seatMuzzle:V.add(seat,V.mul(bearing,.72-recoil)),muzzle:spec?.splitBeam?
   splitBeamMuzzle(spec,shoe,center,equipmentAimBasis(axis,basis,ventral)):V.add(center,V.mul(axis,.72)),
   socketBasis:basis,basis:equipmentAimBasis(axis,basis,turret&&slot%2===1)};
 }
