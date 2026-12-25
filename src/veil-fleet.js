@@ -14,13 +14,15 @@ const veilFlankSlots={0:[60,40,50],6:[-90,40,240]};
 const veilRetaskAt=[6,5,1,2,3,4,7];
 function makeVeilWarship(role,name,slot,group,at,basis,heavy,i){
  const capital=heavy!==null,hull=capital?(heavy?6200:2450):235;
- return kesselActor(role,name,capital?(heavy?36:37):15,at,hull,{foe:true,veilPicket:group,veilOrder:slot,veilGuard:i,
+ const ship=kesselActor(role,name,capital?(heavy?36:37):15,at,hull,{foe:true,veilPicket:group,veilOrder:slot,veilGuard:i,
   capital,veilFlagship:heavy===true,kesselCapital:capital,blockadeFoe:capital,faction:'Rheinland Military',
   r:capital?(heavy?173:88):8,scale:capital?(heavy?68:43):3,
   gunIndex:capital?reliefGunIndex(true):8,
   ...(!capital&&expeditionState().veilFleet.pairedGuns?directoratePair(i):{}),shield:capital?(heavy?1050:520):85,
   yaw:Math.atan2(basis[2][0],basis[2][2]),pitch:Math.asin(basis[2][1]),roll:Math.atan2(basis[0][1],basis[1][1]),
   vesselClass:capital?(heavy?'Directorate battleship':'Directorate cruiser'):'Fleet interceptor'});
+ if(ship&&group==='line')fitGunDeck(ship,expeditionState().ships?.[role],true);
+ return ship;
 }
 function buildVeilReserve(group){
  const pos=[-13814,group===0?1500:1000,-3917];
@@ -135,6 +137,28 @@ function veilFightOrders(s){
  if(waitingForVeilStrike(r))return ['Hold at the clearing.','Wait for Hasumi’s signal to attack.'];
  return ['Lead the strike wing through Veil-13.','N → F2 to reach the clearing, or form on Hasumi.'];
 }
+// Only one ship of the line turns her guns on Rook: the one he has picked, or
+// the one that already had him. The others keep theirs on his wing. When she
+// is lost or left behind, the next takes a few seconds to train on him.
+const veilReach=1100,veilBreath=4;
+function veilLeadShip(r){
+ const s=expeditionState(),near=e=>e?.veilPicket==='line'&&!e.dead&&dist(e.pos,flight.pos)<veilReach,lock=target(),held=expeditionShip(r.leadShip);
+ const lead=near(lock)?lock:near(held)?held:nearest(expeditionHostiles().filter(near));
+ if(lead&&lead.expeditionRole!==r.leadShip){
+  // A pick while she is still on him moves the fire at once.
+  r.leadAt=s.age+(r.leadShip&&!near(held)?veilBreath:0);r.leadShip=lead.expeditionRole;
+ }
+ return lead||null;
+}
+// Fire reaches the forward magazine first, then the last gun.
+function failVeilGuns(e){
+ const share=e.health/e.maxHealth,left=share<=deckFireLines[1]?0:share<=deckFireLines[0]?1:2,guns=deckGunMounts(e);
+ while(guns.length>left){
+  const gun=guns.shift(),pos=npcMountPose(e,gun).targetPoint;(e.fittingHealth??={})[gun.key]=0;
+  effect3D('detonation',pos,e.scale*.5);soundAt('explosion',pos,{size:e.scale*.5});
+ }
+}
+function veilGunsActive(s){return !!s?.veilFleet?.engaged&&!s.veilFleet.recalled}
 function veilScreenTarget(e){return e?.veilPicket==='screen'||e?.veilPicket==='line'}
 function veilFightObjective(s){
  const r=s.veilFleet;
@@ -159,6 +183,7 @@ function veilFoeTarget(e,s){
   (!r.returning?.[q.expeditionRole]||dist(q.pos,veilBattle)<3000));
  if(e.capital){
   const wing=nearest(allies,e.pos);
+  if(e.gunDeck)return e===veilLeadShip(r)&&s.age>=(r.leadAt??0)?null:wing||false;
   return wing&&dist(wing.pos,e.pos)<dist(flight.pos,e.pos)?wing:null;
  }
  if(r.recalled){
@@ -201,12 +226,13 @@ function moveVeilBattleShip(e,s,dt){
   if((e===flagship||!flagship)&&dist(e.pos,[-17000,2000,-7000])<2500)r.deployed[group]=true;
   return true;
  }
- const victim=veilFoeTarget(e,s)||flight;
+ const foe=veilFoeTarget(e,s),victim=foe||flight;
  if(e.capital){
+  if(e.gunDeck)failVeilGuns(e);
   if(reserve)steerPatrol(e,[-17000,group===0?2500:500,-7000],120,dt);
   else if(e.veilOrder>=2&&r.screenLosses>=e.veilOrder-1&&dist(e.pos,veilBattle)>850)steerPatrol(e,veilBattle,74,dt);
   else e.vel=[0,0,0];
-  if(dist(e.pos,victim.pos)<2000)updateDefenseBattery(e,victim,dt);
+  if(foe!==false&&dist(e.pos,victim.pos)<2000)updateDefenseBattery(e,victim,dt);
   return true;
  }
  if(dist(victim.pos,veilBattle)>3000&&dist(e.pos,veilBattle)>1100){steerPatrol(e,veilBattle,280,dt);return true}

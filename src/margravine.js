@@ -167,13 +167,18 @@ function resumeMargravineCamera(s){
  if(s.age-fuse>6||expeditionHostiles().some(e=>e.margravineGuard))return;
  s.pass.manual=false;s.pass.resumeAt=s.age;save();
 }
+// Her Mayday ends the fight, even in an older save where a gun still stands.
+function margravineAbandoned(s){
+ const run=s?.margravineRun;
+ return !!run&&s.phase==='attack'&&(run.fuseAt!=null||[...run.calls||[],...run.heard||[]].includes('margravineMayday'));
+}
 function updateMargravineAttack(s,dt){
  const run=s.margravineRun,flag=expeditionShip('flag');
  if(!flag){releaseMargravineWing(s);return}
  if(s.age>4)expeditionSalvo(s);
  advanceExpeditionSalvo(s,dt);
  const rounds=Object.values(s.salvo||{});
- if(run.breachedAt==null&&rounds.some(shot=>shot.hit)){run.breachedAt=s.age;flag.shield=0;queueFlightOrders(run,'margravineBreach');save()}
+ if(run.breachedAt==null&&rounds.some(shot=>shot.hit)){run.breachedAt=s.age;flag.shield=0;if(!margravineAbandoned(s))queueFlightOrders(run,'margravineBreach');save()}
  // The last round is home. Give Rook the helm for the batteries.
  if(run.breachedAt!=null&&s.pass&&s.age-s.pass.start>6&&rounds.every(shot=>shot.hit)&&run.fuseAt==null&&vollCameraActive()){
   s.pass.manual=true;flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};selectExpedition();save();

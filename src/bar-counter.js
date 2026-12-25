@@ -5,8 +5,9 @@
 // zero across is the drinkers' edge and the bartender's edge is at .72.
 const barCounter=(()=>{
  const hall=arrivalHall,{root,blank,push,pipe,bend,backdrop,clothArt}=hall.kit,art='art/hearth-counter.webp',top=1.10,width=.72;
+ const now=()=>hearthRain.plate(art);
  const c=.467,s=.884,off=-.347;
- hall.plates.counter={art,eye:[0,1.40,0],pitch:-.060,fov:.60,lamps:[[-1.05,2.05,-1.55,1.55],[-.25,2.15,-.10,.85],[.95,1.95,-2.6,1.05]]};
+ hall.plates.counter={get art(){return now()},eye:[0,1.40,0],pitch:-.060,fov:.60,lamps:[[-1.05,2.05,-1.55,1.55],[-.25,2.15,-.10,.85],[.95,1.95,-2.6,1.05]]};
  const way=(along,across,up=0)=>[c*along-s*across,up,-(s*along+c*across)];
  const at=(along,across,up)=>{const q=way(along,across-off,up);return q};
  // Lathe-turned metal: outline points are [radius, height].
@@ -22,7 +23,7 @@ const barCounter=(()=>{
  // The painted oak carries its own lamplight. Things on it shade it.
  const shades=[[mugAt[0],mugAt[2],.062,.62],[mugAt[0]+.03,mugAt[2]-.03,.12,.34]];
  function board(){
-  const m=blank(art),step=.03,rows=[],soft=([x,,z])=>{let k=1;for(const [a,b,r,w] of shades)k*=1-w*Math.exp(-1.6*((x-a)**2+(z-b)**2)/r**2);return Array(3).fill(.30*k)};
+  const m=blank(now()),step=.03,rows=[],soft=([x,,z])=>{let k=1;for(const [a,b,r,w] of shades)k*=1-w*Math.exp(-1.6*((x-a)**2+(z-b)**2)/r**2);return Array(3).fill(.30*k)};
   for(let i=0;i<=62;i++)rows.push(Array.from({length:25},(_,j)=>{const along=i<44?.30+i*step:1.62+(i-44)*.25,p=at(along,width*j/24,top);return {p,uv:hall.spot('counter',p)}}));
   for(let i=0;i+1<rows.length;i++)for(let j=0;j<24;j++)for(const [a,b] of [[i,j],[i+1,j+1],[i,j+1],[i,j],[i+1,j],[i+1,j+1]]){const q=rows[a][b];push(m,q.p,[0,1,0],soft(q.p),q.uv)}
   return m;
@@ -54,9 +55,9 @@ const barCounter=(()=>{
  const meshes=new Map(),keep=(key,make)=>{if(!meshes.has(key))meshes.set(key,make());return meshes.get(key)};
  function draw({slide=0,wipe=[0,0]}={}){
   const r=renderer,put=(key,make,mode,p=[0,0,0])=>r.mesh('bar counter '+key,()=>keep(key,make),hall.toWorld(p),1,root,mode);
-  put('painting',()=>backdrop('counter'),30);put('oak',board,30);put('mug',mug,17);put('towel',towel,11,at(cloth[0]+wipe[0],cloth[1]+wipe[1],top));
+  put('painting '+now(),()=>backdrop('counter'),30);put('oak '+now(),board,30);put('mug',mug,17);put('towel',towel,11,at(cloth[0]+wipe[0],cloth[1]+wipe[1],top));
   for(const [i,[along,across]] of coins.entries())r.mesh('bar counter coin '+i,()=>keep('coin',coin),hall.toWorld(at(along,across-push_*slide,top)),1,root,17);
  }
- const preload=()=>[art,clothArt].forEach(path=>Art.cache(path)),ready=()=>[art,clothArt].every(path=>!!Art.image(path));
- return {art,at,way,top,width,cloth,coins,push:push_,mugAt,draw,mug,towel,preload,ready};
+ const preload=()=>[now(),clothArt].forEach(path=>Art.cache(path)),ready=()=>[now(),clothArt].every(path=>!!Art.image(path));
+ return {get art(){return now()},at,way,top,width,cloth,coins,push:push_,mugAt,draw,mug,towel,preload,ready};
 })();

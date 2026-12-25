@@ -94,6 +94,8 @@ function hostileCount(){
 function priorityFight(){return registerProtectionLeg()||claimsFight(p.mission)||crossingMarkerLeg(p.mission)&&step()?.kind==='kill'}
 // Shared by every fight: target, track, fire.
 function hostileTask(e,nearest=false){
+ if(e.expeditionRole==='flag'&&margravineAbandoned(p.mission?.expeditionState))
+  return {state:'wait',action:{verb:'Get clear of',object:'the Margravine',command:''},progress:'Her crew is leaving',contact:e.id};
  const stage=gunDeckStage(e),name=stage?.name||contactName(e),where=taskBearing(e)+(stage?' · '+stage.left:hostileCount()),say=(state,verb,command,progress=where)=>({state,action:{verb,object:name,command},progress,contact:e.id});
  if(target()!==e)return say('act','Target',nearest||e.id!==objectiveId?'hostile':'select');
  const reach=dist(flight.pos,e.pos)<=gun().range,behind=lookingBack();
@@ -103,6 +105,9 @@ function hostileTask(e,nearest=false){
   if(!reach)return say('wait','Closing on','');
   return say('hold',pilotHeld('KeyJ')?'Keep firing on':'Fire on','fire');
  }
+ // Track turns the ship and lays the guns. A ship already in the sight only
+ // needs the trigger.
+ if(stage&&deckSightOn(e))return say('hold',pilotHeld('KeyJ')?'Keep firing on':'Fire on','fire');
  if(canTrackContact(e))return say('act','Track','goto');
  return helmOffers('goto',e)?say('act','Close on','goto'):say('wait','Watch for','');
 }

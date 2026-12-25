@@ -30,7 +30,8 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
  if(compact)k+='-compact';
  const torn=portDriveOut&&index===33&&body?.yardTug&&!importedMesh;
  if(torn)k+='-breach';
- r.mesh(k,heron?Models.glassHeron:()=>importedMesh||Models.ship(index,tint||undefined,compact,torn),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
+ const wounds=index===37&&!importedMesh?deckWoundKey(body):'';k+=wounds;
+ r.mesh(k,heron?Models.glassHeron:()=>importedMesh||(wounds?deckWoundMesh(body,Models.ship(index,tint||undefined)):Models.ship(index,tint||undefined,compact,torn)),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
  const cached=r.cache.get(k)?.m;if(!cached)return;
  if(body&&!importedMesh){
   // Match Kade's rendezvous call to the light on the actual lead ship.
@@ -655,14 +656,14 @@ function drawContact(e,r,camera,t){
   break;
  }
  if(isCedarDestroyer(e)){r.mesh('crown-finch',Landmarks.cedarDestroyer,e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');drawDefenseBattery(e,r,t);break}
- if(e.veilFlagship){r.mesh('veil-flagship-'+e.name,()=>Landmarks.veilFlagship(e.name),e.pos,e.scale,rot,18);drawDefenseBattery(e,r,t);break}
+ if(e.veilFlagship){const wounds=deckWoundKey(e),hull=()=>Landmarks.veilFlagship(e.name);r.mesh('veil-flagship-'+e.name+wounds,wounds?()=>deckWoundMesh(e,hull()):hull,e.pos,e.scale,rot,18);drawDeckWounds(e,r,rot,range,t);drawDefenseBattery(e,r,t);break}
  if(e.helmstead){r.mesh('helmstead',Models.helmstead,e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');drawDefenseBattery(e,r,t);drawPrisonHullFires(e,r,rot,t);break}
  if(recoveryBreachedHull(e)){drawRecoveryHull(e,r,t);drawDefenseBattery(e,r,t);drawPrisonHullFires(e,r,rot,t);break}
  if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){
   if(e.expeditionRole==='strider'&&(chartedFrostline()||chartedPrison()))drawFrostlineRangeLights(e,r,t);
   const thrust=e.driveOut?0:e.model===35?.12+1.25*clamp(V.dot(e.vel||[0,0,0],rot[2])/350,0,1):.25;
   drawShip(e.model,e.pos,e.scale,rot,'#8e715d',thrust,r,false,false,t,null,npcHullFinish(e),0,e);
-  drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break
+  drawDeckWounds(e,r,rot,range,t);drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break
  }
  if(e.sortingOffice){
    const sent=!!p.mission?.bounty?.warned;

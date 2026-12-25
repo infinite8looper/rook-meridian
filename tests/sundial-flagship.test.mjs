@@ -60,14 +60,14 @@ test('the live guns fire at Rook and a lost gun stays silent',()=>{
 
 test('her shield holds until the last gun, then breaks for good, and the orders follow',()=>{
  const run=battle();
- run(`place(0,14,3);const step=()=>{s.age+=.05;updateSundial(e,s,.05)};step();hurt(e,300,300,'energy');step()`);
+ run(`place(0,14,3);const tickDeck=()=>{s.age+=.05;updateSundial(e,s,.05)};tickDeck();hurt(e,300,300,'energy');tickDeck()`);
  assert.equal(run('e.shield'),run('sundialField'));
  assert.match(run('gunDeckStage(e).order'),/guns/);
  assert.match(run(`taskLine(currentTask(),'keyboard')`),/gun/);
- run('loseAll();step();hurt(e,300,300,"energy");for(let i=0;i<100;i++)step()');
+ run('loseAll();tickDeck();hurt(e,300,300,"energy");for(let i=0;i<100;i++)tickDeck()');
  assert.ok(run('e.shield')<run('sundialField'));
  assert.match(run('gunDeckStage(e).order'),/shield/);
- run('e.shield=0;step()');
+ run('e.shield=0;tickDeck()');
  assert.match(run('gunDeckStage(e).order'),/Finish/);
  assert.match(run(`taskLine(currentTask(),'keyboard')`),/hull/);
 });
@@ -131,4 +131,14 @@ test('only her bow pair fires at Rook’s friends',()=>{
   const near=sundialSeats.map((_,i)=>dist(defenseBatteryPose(e,i,V.basis(e.yaw,e.pitch,e.roll)).anchor,pos));used.add(near.indexOf(Math.min(...near)))}return bolt.apply(this,arguments)};
  for(let i=0;i<240;i++)updateDefenseBattery(e,mark,.05)`);
  assert.deepEqual([...run('[...used]')].sort(),[0,1]);
+});
+
+test('the plate asks for the trigger once a gun is in the sight, and for F2 when it is not',()=>{
+ const run=battle();
+ run(`place(0,9,4);updateSundial(e,s,.05);e.trackedGun='t0';
+ const look=()=>{const d=V.unit(V.sub(aimSolution(e,gun().projectileSpeed||600,flight.pos,!!gun().beam),flight.pos));
+  flight.yaw=Math.atan2(d[0],d[2]);flight.pitch=Math.asin(d[1]);flight.roll=0;flight.direction=V.basis(flight.yaw,flight.pitch,0);renderer.cam=null};look()`);
+ assert.deepEqual([...run('[hostileTask(e).action.verb,hostileTask(e).action.command]')],['Fire on','fire']);
+ run('flight.yaw+=.5;flight.direction=V.basis(flight.yaw,flight.pitch,0)');
+ assert.deepEqual([...run('[hostileTask(e).action.verb,hostileTask(e).action.command]')],['Track','goto']);
 });

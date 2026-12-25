@@ -361,9 +361,11 @@ function quietBarBody(){
  const visit=residentVisit(),occupants=quietOccupants(),seat=occupants.find(q=>q.id===visit.selected);
  const person=seat&&residentRoom().byId.get(seat.id);
  if(visit.glasses&&ordersAtBar())return orderPanel();
- const place=residentRoom(),hearth=place===hearthResidentRoom,windowArt=place.horizon||(hearth?hearthRain.horizon():null);
+ const place=residentRoom(),hearth=place===hearthResidentRoom,windowArt=place.horizon||null;
+ // The talk with Marr is at the counter, and the others sit along the room.
+ const painting=hearth?hearthRain.plate('art/hearth-'+(!seat?'entrance':/counter/i.test(quietSeatName(seat.seat))?'counter':'aisle')+'.webp'):null;
  const service=p.recruitment?button('Return to the arrivals bar','hearth:residents-back','act'):'<div class="actions">'+button(atQuietHollow()?'Mission terminal':'Job board','dock:dispatch','smallBtn')+button('News terminal','dock:news','smallBtn')+'</div>';
- const art=windowArt?'<div class="quiet-room-art hearth-arrivals-window '+(place.windowStyle||'')+'" style="background-image:url('+Art.url(windowArt)+')" role="img" aria-label="'+esc(place.vista||'The harbor skyline through the windows of the Hearth arrivals bar')+'"><i></i><i></i></div>':'<div class="quiet-room-art" role="img" aria-label="The station bar looks over the illuminated traffic docks"></div>';
+ const art=painting?'<div class="quiet-room-art hearth-bar-room" style="background-image:url('+Art.url(painting)+')" role="img" aria-label="The Hearth arrivals bar, with the port beyond its tall windows"></div>':windowArt?'<div class="quiet-room-art hearth-arrivals-window '+(place.windowStyle||'')+'" style="background-image:url('+Art.url(windowArt)+')" role="img" aria-label="'+esc(place.vista||'The harbor skyline through the windows of the Hearth arrivals bar')+'"><i></i><i></i></div>':'<div class="quiet-room-art" role="img" aria-label="The station bar looks over the illuminated traffic docks"></div>';
  const room=place.liveBar?'':'<section class="quiet-room">'+art+
   '<div class="quiet-room-directory"><div class="quiet-floor"><h3>Bar floor</h3>'+quietSeatPlan()+'</div><div class="quiet-terminals">'+service+'</div></div></section>';
  const list='<article class="quiet-conversation leftcard"><h2>At the bar</h2><div class="quiet-people">'+occupants.map(r=>{
@@ -373,7 +375,7 @@ function quietBarBody(){
   button('Replay','residentreplay:'+person.id,'smallBtn','Replay dialogue')+button('Stop','residentstop:'+person.id,'smallBtn','Stop dialogue'):'';
  const talk=person?'<article class="quiet-conversation leftcard" aria-live="polite"><span class="eyebrow">'+esc(person.role+' / '+quietSeatName(seat.seat))+'</span><h2>'+esc(person.name)+'</h2><span class="small">'+esc(person.faction)+'</span>'+(visit.greeting?'<p>'+esc(visit.greeting)+'</p>':'')+'<p>'+esc(visit.reply||person.intro)+'</p>'+(ordersAtBar()?orderButton(p.lastOrders?'Last orders':'Ask about the two glass rings','ask'):'')+breadCard(person)+(place.aside?.(person)||'')+quietOfferBody(person,seat.offer)+'<div class="actions">'+button('Back to the bar','residentleave','act')+voice+'</div></article>':list;
  if(place.liveBar)return place.liveBar(person,talk,service);
- return '<div class="quiet-bar'+(windowArt?' hearth-residents':'')+'">'+room+talk+'</div>'+(p.recruitment?'':'<details class="quiet-survey"><summary>Station survey desk</summary>'+chartBrokerBody()+'</details>');
+ return '<div class="quiet-bar'+(windowArt||hearth?' hearth-residents':'')+'">'+room+talk+'</div>'+(p.recruitment?'':'<details class="quiet-survey"><summary>Station survey desk</summary>'+chartBrokerBody()+'</details>');
 }
 function quietBarAction(action,id){
  if(!['talkresident','residentaccept','residentleave','residentreplay','residentstop'].includes(action))return false;

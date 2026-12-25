@@ -100,6 +100,7 @@ const barEntrance=(()=>{
  function render(moment){
   const age=moment.age??0,view={scene:barEntrance,line,lineAge:age,turnAge:age,clock:moment.clock??age},r=renderer;
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  windowBooth.acting.warm(stage.cast.find(a=>a.role==='rook').fitted);
   r.fog=null;r.spaceDust=null;r.begin(stage.camera,art,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,view.clock);
   roomShader.around(r,'hearth',()=>{
    const put=(key,make,mode,q=[0,0,0])=>r.mesh('bar entrance '+key,()=>keep(key,make),hall.toWorld(q),1,root,mode);

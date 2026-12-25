@@ -6,6 +6,15 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 ## December 24 · Claude Code takes over from Codex
 
+**Paused December 25, 12:45 EST: start here**
+- dev and origin/expansion/beams-and-discoveries hold everything below. The full suite has not run on this state. On 5b2358cf, 1,761 tests had passed and none failed when the run was stopped, about a third of the way. After the last merges the changed and cut-off test files pass on Node 22.
+- Always run changed tests on Node 22 too (`npm i --prefix DIR node@22`), because the release uses it.
+- Next, in order: check run 51820013730; run the full suite on Node 22; fix the grey strip; squash nothing that is already pushed.
+- Paid work between chapters 1 and 2 (4ab7858d, expansion): the warrant order told the pilot to fire on unscanned ships and lost the job; fixed. Kade's call now plots Hearth. Not seen live: the 60-second hold at Silver Spire and the crane line. Open: no recovery when the WebGL context is lost (black screen, seen once); Kade's badge is missing in the fallback paintings.
+- University table with Voss: unfinished and not merged, local branch worktree-agent-ad65f45e442f2b58f-talks (c7e572bf). It conflicts with expansion in index.html, docs/CAST-APPEARANCES.md and scripts/align-hearth-booth.py. No tests since its last edits. Next: mouth timing (pocketsphinx 5.0.4 did not build), motion, a closer shot on the bicycle line, then fit Voss.
+- The live commendation is dropped and the painting stays. Its reusable parts are on local branch worktree-agent-ad65f45e442f2b58f (5140f5cf).
+- After the full suite: clip preflight, record and view every changed film, then main. Nobody has listened to the new voice clips.
+
 **Push rule from Jeremy** Push to main when the game is in a playable state. Push to dev when work is left in a temporary, in-progress state. Keep this file updated as work proceeds.
 
 **Release state** Main is cbff811c and expansion is 454ae0c7, both confirmed with git ls-remote. The game has not deployed from either of the last two main pushes. Pages runs 51416471145 and 51423361865 both ended in failure, the later one at "Run npm test" in the validate job. The four runs before them were cancelled. This replaces "pending" in the two sections below. The causes are being investigated in a separate worktree and are not known yet.
@@ -22,7 +31,7 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 **Smaller release live** 65aa6e53, with the chapter 1 fixes, deployed on December 25 (run 51744668533); the published navigation.js matches the commit.
 
-**Big release, now 8024b50e on main, December 25** Three earlier runs were cancelled so that the tilt fix (f4645615) and the Android start fix (5c7e1c94) go out together, run 51809275795. It carries release/combined with the Juniper order fix, the convoy rebalance, the clear flight start and the recorder fixes. Confirm its deploy job before saying it is live. 185 mesh generator tests stay on expansion. The next release comes from expansion: run the clip preflight, record every changed film whole, and look at every changed still first.
+**Big release, now 13b68ff3 on main, December 25** Run 51809275795 failed five tests on Node 22 only, where a test helper may not share a name with a game function. The helpers were renamed, and run 51820013730 started at 12:12 EST and needs about seven hours. The one-time live-line-fix job is deleted. Earlier: Three earlier runs were cancelled so that the tilt fix (f4645615) and the Android start fix (5c7e1c94) go out together, run 51809275795. It carries release/combined with the Juniper order fix, the convoy rebalance, the clear flight start and the recorder fixes. Confirm its deploy job before saying it is live. 185 mesh generator tests stay on expansion. The next release comes from expansion: run the clip preflight, record every changed film whole, and look at every changed still first.
 
 **The game did not start on some Android phones** Since cfc999d7 (December 23) one hull shader called fwidth without checking for the gradient extensions, and phones without them, the user's among them in Chrome, stopped at Flight display unavailable. 5c7e1c94 adds the fallback, and tests/shader-extensions.test.mjs checks every such call. With the user's approval the live site was republished at once with only that line changed (`.github/workflows/live-line-fix.yml`, run 51809292856, bundle 22dd0d74cb09120f), without a new recording. The public address was then opened in Chrome on the Android emulator and started. Delete that workflow and `.github/live-line-fix.py` with the next push to main. scripts/browser-smoke.mjs --no-planet-gradients covers this case but no release step runs it, and it now stops at its thruster check.
 
@@ -46,7 +55,7 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 **Capital ship fights, measured in simulation, 1-2 runs each** A big ship dies in 4-16 seconds of fire, loses no turrets and mostly never shoots at Rook. Damage does not show on the hulls compared, except Choir ships and prototypes. The weakest are the Sundial fleet (7.6), the Margravine (5.8, where Rook's hits do no damage) and the Veil line (10.3). The Sundial flagship is being rebuilt first as the pattern: guns that fire at Rook and shoot off, then shield, then hull, in about 60 seconds.
 
-**Sundial flagship fight** (dc494f63, expansion) Six guns, then the shield, then the hull, with fires at 60% and 30%. Both pilots won all 8 simulated flights in 52 to 73 seconds. Rook is barely hurt, so her fire is being raised a little. The Margravine (0ccb770e, expansion) works the same way: torpedoes open her, Rook breaks her guns, and her crew leaves after the last one. Both pilots won all 6 simulated flights in 45 to 53 seconds. The shared code is now src/gun-deck.js, which replaces src/sundial-flagship.js. An old save with her Mayday already queued skips the guns. The Veil line's look is approved (227f8ec7, not merged) and its fight is being tuned.
+**Sundial flagship fight** (dc494f63, expansion) Six guns, then the shield, then the hull, with fires at 60% and 30%. Both pilots won all 8 simulated flights in 52 to 73 seconds. Rook is barely hurt, so her fire is being raised a little. The Margravine (0ccb770e, expansion) works the same way: torpedoes open her, Rook breaks her guns, and her crew leaves after the last one. Both pilots won all 6 simulated flights in 45 to 53 seconds. The shared code is now src/gun-deck.js, which replaces src/sundial-flagship.js. An old save with her Mayday already queued skips the guns. The Veil line is tuned (c96ad4a2, expansion): 6/6 simulated wins, one ship at a time fires on Rook, and the plate says to hold the trigger once the target is in the sight.
 
 **Placed ships stay put after a clear start** (e6773538, expansion) The clear flight start had moved ships that already had a set place, which broke one test each in company-platforms and lens-rock-lookouts. Both pass again. scripts/browser-smoke.mjs now runs to its end with and without `--no-planet-gradients`. No release step runs it yet.
 
@@ -54,7 +63,7 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 **Orrel's last booth, live** (b3179d7d and 481439ec, expansion) All seven lines play in 3D, with one close shot on his face and one on the card. Nobody has listened to the film. The commendation is only a still so far (30c886e7, not merged), and the game keeps its painting.
 
-**One Hearth bar** (afe3d91e, not merged) Every Hearth bar view is being moved to the same room, with rain only on the first evening. Petra's scene is being built live.
+**One Hearth bar** (1f4eaffa, expansion) Every Hearth bar view is the same room, with rain only on the first evening. Petra's introduction and Marr's return play live. Open: on Canvas only, Rook's close shot in the first booth talk shows a grey strip at the left, probably from triangle culling in src/deck-raster.js near lines 815 to 865. Fix it, then record hearth-first-bar-visit again and watch it.
 
 **Tilt question** (5dc869a9, expansion) It hides while the flight console is open.
 

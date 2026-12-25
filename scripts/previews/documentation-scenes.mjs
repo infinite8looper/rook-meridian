@@ -164,6 +164,8 @@ export const documentationScenes={
  'hearth-afterwatch':{kind:'room',chapter:12,field:'evac',location:'home',cue:'medal',revision:1},
  'orrel-number':{kind:'room',chapter:12,field:'evac',location:'home',cue:'terms',revision:1,age:11},
  'hearth-last-booth':{kind:'room',chapter:12,field:'evac',location:'home',cue:'coat',revision:1,boothVisit:true,canvas:true,motion:{frames:774,hz:18},viewport:{width:1080,height:676}},
+ 'hearth-border-delegation':{kind:'barTalk',barTalk:'border',canvas:true,motion:{frames:396,hz:18},viewport:{width:1080,height:676}},
+ 'hearth-marr-return':{kind:'barTalk',barTalk:'marr',canvas:true,motion:{frames:702,hz:18},viewport:{width:1080,height:676}},
  'juniper-last-lighter':{kind:'room',chapter:12,field:'evac',location:'pad',cue:'manifest',revision:1},
  'canvas-waylark':flight({canvas:true}), 'weapon-volley':flight({weapon:'player'}), 'enemy-volley':flight({weapon:'enemy'}), 'launcher-reload':flight({weapon:'missile'}),
  'quiet-landing-yard':{kind:'heartwaterRaid',shot:'station'},
