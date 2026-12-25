@@ -35,6 +35,39 @@ test('single and paired guided rails keep a supported foot and a clear projectil
  assert.equal(report.bad.length,0,JSON.stringify(report.bad.slice(0,12)));
 });
 
+test('every round clears the launcher itself and stays between guides throughout the feed stroke',()=>{
+ const {run}=game();
+ const failures=run(`(()=>{
+  const blocked=[],mesh=shipMesh(44),socket=fixedSocket(44,0,true,mesh);
+  for(const spec of U.secondaries)for(const player of [false,true]){
+   const size=player?.36:.39,roundSize=player?.22:.26,stroke=player?.85:.72;
+   const fit=fitPortableRack(mesh,socket,2.25,size,spec,roundSize,player);
+   const rail=fit.model(),round=Items.projectile(spec),bounds=contactTree(round);
+   const slots=fit.rowHeight?[[-.115,0],[.115,0],[-.115,fit.rowHeight],[.115,fit.rowHeight]]:[[0,0]];
+   // Project the case, bell and fin vertices along the entire travel path.
+   // A hull-clear ray alone misses intrusions from the rack's own metalwork.
+   const outline=new Map();
+   for(let i=0;i<round.p.length;i+=3){
+    const x=round.p[i]*roundSize,y=round.p[i+1]*roundSize;
+    outline.set(x+','+y,[x,y]);
+   }
+   for(const [x,y] of slots){
+    const start=(bounds.lo[2]*roundSize-stroke)/size;
+    for(const [dx,dy] of outline.values()){
+     if(!meshContact(rail,[(x+dx)/size,(y+dy)/size,start],[0,0,1],2-start))continue;
+     blocked.push([spec.registry,player,x,y,'contact']);break;
+    }
+    for(const z of [-stroke,-stroke/2,0]){
+     const guide=meshContact(rail,[x/size,y/size,z/size],[Math.sign(x)||1,0,0],bounds.hi[0]*roundSize/size);
+     if(!guide)blocked.push([spec.registry,player,x,y,z,'missing runner']);
+    }
+   }
+  }
+  return blocked;
+ })()`,30000);
+ assert.equal(failures.length,0,JSON.stringify(failures.slice(0,8)));
+});
+
 test('player and NPC launch from the fitted rails while banked and moving',()=>{
  const {run}=game();
  const report=run(`(()=>{

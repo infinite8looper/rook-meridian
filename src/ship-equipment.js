@@ -95,9 +95,9 @@ function gunShoeCasting(mesh,seat,scale,ventral){
  let casting=null;
  // The shoulder of a heavy escort gun surrounds the hinge. Fit a
  // taller continuous shoe so the breech clears the skin even at rest.
- const pedestal=mesh.escortDrive?.085:0;
+ const pedestal=mesh.escortDrive?.105:0;
  if(panels.length&&(!singleFlatPanel||pedestal)){
-  const base=Items.mountBase(),fitted={p:base.p.slice(),n:base.n.slice(),c:base.c.slice(),e:base.e.slice()};
+  const base=Items.mountBase(),fitted={fittedMetal:true,p:base.p.slice(),n:base.n.slice(),c:base.c.slice(),e:base.e.slice()};
   const rise=pedestal+Math.max(0,high[1]-.004),pivot=.19+rise;
   const bottom=v=>[v[0]/.36,(v[1]-pivot-.012)/.36,v[2]/.36];
   // A narrow strut meets the full shoe by widening towards the top flange.
@@ -130,7 +130,17 @@ function gunShoeCasting(mesh,seat,scale,ventral){
 function escortGunStop(mesh,seat,scale,height,ventral){
  const pivot=V.add(seat.surface,V.mul(seat.normal,height/scale)),up=seat.normal;
  const sign=ventral?-1:1;
+ // Stowed and settled guns ask for the same bearing every frame. Only a
+ // new one needs the hull rays. Keep room for a wing sharing this casting.
+ const settled=new Map();
  return local=>{
+  const key=local.join(),known=settled.get(key);
+  if(known)return known.slice();
+  if(settled.size>=32)settled.delete(settled.keys().next().value);
+  const clear=stop(local);
+  settled.set(key,clear.slice());return clear;
+ };
+ function stop(local){
   const yaw=Math.atan2(local[0],local[2]),x=Math.sin(yaw),z=Math.cos(yaw);
   const right=worldWeaponAxis([z,0,-x],seat.basis);
   const pitch=sign*Math.asin(clamp(local[1],-1,1));
@@ -142,13 +152,13 @@ function escortGunStop(mesh,seat,scale,height,ventral){
    if(elevation>=Math.PI/2)return candidate;
    const axis=worldWeaponAxis(candidate,seat.basis);
    const down=V.unit(V.sub(V.mul(axis,V.dot(up,axis)),up));
-   const under=V.add(pivot,V.mul(down,.106/scale));
+   const under=V.add(pivot,V.mul(down,.167/scale));
    const blocked=pos=>meshContact(mesh,pos,axis,.735/scale);
    if(!blocked(pivot)&&!blocked(under)&&!blocked(V.add(under,V.mul(right,.087/scale)))&&
      !blocked(V.add(under,V.mul(right,-.087/scale))))return candidate;
    elevation=Math.min(Math.PI/2,elevation+Math.PI/36);
   }
- };
+ }
 }
 const turretSockets=new WeakMap();
 function turretSocket(model,slot,mesh=shipMesh(model)){
@@ -263,7 +273,13 @@ function renderArticulatedWeapon(index,anchor,axis,center,hullBasis,ventral=fals
  const base=ventral?[V.mul(hullBasis[0],-1),up,hullBasis[2]]:hullBasis;
  if(writ)return WaylarkWeapon.draw(r,anchor,center,equipmentAimBasis(yawAxis,hullBasis,ventral),
   equipmentAimBasis(axis,hullBasis,ventral),base,shoe,lift);
- r.mesh(shoe?.key||'equipment-base',shoe?.model||Items.mountBase,anchor,.36,base);
+ const seat=lift?V.sub(anchor,V.mul(up,lift)):anchor;
+ r.mesh(shoe?.key||'equipment-base',shoe?.model||Items.mountBase,seat,.36,base);
+ if(lift){
+  const count=Math.max(1,Math.floor(lift/(.36*.22)));
+  r.mesh('equipment-sleeve-'+count,()=>Items.mountJack(count),seat,.36,base);
+  r.mesh('equipment-ram',()=>Items.mountJack('ram'),anchor,.36,base);
+ }
  r.mesh('equipment-yoke',Items.mountYoke,anchor,.36,equipmentAimBasis(yawAxis,hullBasis,ventral));
  // The recoil slide runs through the bearing. The escort's shorter
  // receiver puts the trunnions aft of centre, still ending at the
@@ -306,12 +322,34 @@ function clearTurretBarrel(state,model,slot,scale,mesh=shipMesh(model),socket=tu
  for(let i=0;i<5;i++){const mid=(low+high)/2;if(blocked(at(mid)))low=mid;else high=mid}
  return {yaw:state.yaw,pitch:sign*high,axis:at(high)};
 }
+// The Writ cradle already lifts over the wing. A low bearing can still
+// point back into the nose beyond the tip. Stop at the last clear pitch.
+function writBearing(state,slot,socket){
+ const scale=pilotHullScale,mesh=shipMesh(ship().model);
+ const seat=V.mul(localWeaponAxis(V.sub(socket.anchor,flight.pos),flight.direction),1/scale);
+ const frame=socket.basis.map(v=>localWeaponAxis(v,flight.direction));
+ function blocked(local){
+  const lift=WaylarkWeapon.lift(local,slot);
+  return meshContact(mesh,V.add(seat,V.mul(frame[1],lift/scale)),worldWeaponAxis(local,frame));
+ }
+ if(!blocked(state.axis))return state;
+ const x=Math.sin(state.yaw),z=Math.cos(state.yaw);
+ const aim=t=>[x*Math.cos(t),Math.sin(t),z*Math.cos(t)];
+ let low=state.pitch,high=Math.max(low,0);
+ while(high<1.55&&blocked(aim(high)))high+=.05;
+ for(let i=0;i<8;i++){
+  const mid=(low+high)*.5;
+  if(blocked(aim(mid)))low=mid;else high=mid;
+ }
+ return {yaw:state.yaw,pitch:high,axis:aim(high),limit:'HULL MASK'};
+}
 function updatePlayerEquipment(dt){
  const states=flight.mountAim||(flight.mountAim={}),frame=fireFrame();
  for(const mount of weaponMounts()){
   const turret=mount.key.startsWith('t'),slot=turret?+mount.key.slice(1):+mount.key,socket=playerSocket(slot,turret);
   const solution=aimAt(frame,U.guns[mount.index],socket.anchor),desired=V.unit(V.sub(solution.hit,socket.anchor));
   let state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},localWeaponAxis(desired,socket.basis),dt,turret,slot,.5,U.guns[mount.index].turnRate);
+  if(!turret&&ship().model===0&&U.guns[mount.index].registry==='Justice Mk I')state=writBearing(state,slot,socket);
   if(turret){
    state=clearTurretBarrel(state,ship().model,slot,pilotHullScale);
    if(!weaponArcAllows(desired,true,slot,socket.basis))state.limit='OUT OF ARC';
@@ -320,17 +358,63 @@ function updatePlayerEquipment(dt){
   states[mount.key]=state;
  }
 }
+// A sliding plinth keeps the breech and focusing cage above the fixed
+// ring. The seat stays welded to the same triangles while the yoke rises.
+function playerGunTravel(pitch,short){
+ const c=Math.sqrt(Math.max(0,1-pitch*pitch));
+ // Maximum drop of the rear housing at full recoil and of the muzzle
+ // at rest. The inner end also has to clear the fixed bearing at -.058 m.
+ const reach=pitch>0?(short?.215:.755):.72;
+ const drop=Math.abs(pitch)*reach+(short?.161:.223)*c;
+ return Math.max(short?.107:.166,drop-.163);
+}
+function playerGunClearance(local,seat,basis,craft,short,ventral){
+ const up=ventral?V.mul(basis[1],-1):basis[1];
+ const mesh=shipMesh(ship().model);
+ const home=V.mul(localWeaponAxis(V.sub(seat,craft.pos),craft.direction),1/pilotHullScale);
+ const normal=localWeaponAxis(up,craft.direction);
+ const yaw=Math.atan2(local[0],local[2]),x=Math.sin(yaw),z=Math.cos(yaw),side=ventral?-1:1;
+ const right=localWeaponAxis(worldWeaponAxis([z,0,-x],basis),craft.direction);
+ const pitch=side*Math.asin(clamp(local[1],-1,1));
+ // Test the whole firing direction for a blocked bore. The two lower
+ // runners also have to clear the pod when swinging off the deck edge.
+ let lift=playerGunTravel(side*local[1],short);
+ for(let i=0;i<32;i++){
+  const tilt=Math.min(Math.PI/2,pitch+i*.075);
+  const axis=worldWeaponAxis(i?[x*Math.cos(tilt),side*Math.sin(tilt),z*Math.cos(tilt)]:local,basis);
+  if(tilt>=Math.PI/2)return {axis,lift};
+  const dir=localWeaponAxis(axis,craft.direction);
+  const low=V.unit(V.sub(V.mul(dir,V.dot(normal,dir)),normal));
+  const radius=(short?.14:.196)/pilotHullScale;
+  const offset=V.mul(right,.69*radius);
+  const back=V.mul(dir,(short?-.214:-.755)/pilotHullScale);
+  const length=(short?.94:1.48)/pilotHullScale;
+  const pivot=V.add(home,V.mul(normal,lift/pilotHullScale));
+  const under=V.add(V.add(pivot,back),V.mul(low,radius));
+  const aft=V.mul(dir,-1),sidewall=V.mul(right,.08/pilotHullScale);
+  const tailClear=short||(!meshContact(mesh,V.add(pivot,sidewall),aft,.755/pilotHullScale)&&
+   !meshContact(mesh,V.sub(pivot,sidewall),aft,.755/pilotHullScale));
+  if(tailClear&&!meshContact(mesh,pivot,dir)&&!meshContact(mesh,under,dir,length)&&
+    !meshContact(mesh,V.add(under,offset),dir,length)&&!meshContact(mesh,V.sub(under,offset),dir,length))return {axis,lift};
+  if(lift<.46){lift+=.045;i--}
+  else lift=Math.max(lift,playerGunTravel(Math.sin(tilt+.075),short));
+ }
+ return {axis:up,lift};
+}
 function playerMountPose(slot,turret,spec,craft=flight){
  const {anchor:seat,basis,shoe}=playerSocket(slot,turret,craft);
  const key=turret?'t'+slot:String(slot),local=craft.mountAim?.[key]?.axis||[0,0,1];
- const axis=worldWeaponAxis(shoe?.stop?shoe.stop(local):local,basis),recoil=mountRecoil(craft,key)*(shoe?.stop?.10:1);
+ const writ=!turret&&spec?.registry==='Justice Mk I';
+ const recoil=mountRecoil(craft,key)*(writ?1:.10);
  // Pose once for rendering, muzzle, ship sweeps and ammunition. The foot
  // stays on the gun shoe while its bearing clears the wing and drive.
- const writ=!turret&&spec?.registry==='Justice Mk I';
- const lift=writ&&ship().model===0?WaylarkWeapon.lift(local,slot):0;
- const anchor=lift?V.add(seat,V.mul(basis[1],lift)):seat;
+ const ventral=turret&&slot%2===1;
+ const {axis,lift}=writ?{axis:worldWeaponAxis(local,basis),lift:ship().model===0?WaylarkWeapon.lift(local,slot):0}:
+  playerGunClearance(local,seat,basis,craft,!!shoe?.stop,ventral);
+ const anchor=lift?V.add(seat,V.mul(basis[1],ventral?-lift:lift)):seat;
  const center=V.sub(anchor,V.mul(axis,recoil));
- return {shoe,anchor,center,axis,writ,lift,muzzle:V.add(center,V.mul(axis,spec?.splitBeam ? .48 : .72)),
+ return {shoe,anchor,center,axis,writ,lift,muzzle:spec?.splitBeam?
+  splitBeamMuzzle(spec,shoe,center,equipmentAimBasis(axis,basis,ventral)):V.add(center,V.mul(axis,.72)),
   socketBasis:basis,basis:equipmentAimBasis(axis,basis,turret&&slot%2===1)};
 }
 function missileRackFrame(craft=flight){
@@ -587,8 +671,8 @@ function visitNpcEquipment(e,r,scannedFit=null){
   r.fitting?.(mount);
   r.mesh(rack.key,rack.model,rack.pos,.39,rack.basis);
   const rail=e.escortFit?.rails[mount.key==='launcher'?0:1];
-  const stock=rail?e.missileStock-launchers.indexOf(mount):disrupt?e.disruptorStock:e.missileStock,delay=rail?rail.feed:disrupt?0:e.rackFeed||0;
-  if(stock>0&&delay<=1.1){
+  const stock=disrupt?e.disruptorStock:e.missileStock,delay=rail?rail.feed:disrupt?0:e.rackFeed||0;
+  if(stock>0&&delay<=1.1&&(!rail||stock>1||mount.key===sphereEscortLastRail(e))){
    const feed=clamp(delay/1.1,0,1),pos=V.add(rack.pos,V.mul(rack.basis[2],-.72*feed));
    r.mesh('rack-round-'+spec.registry,()=>Items.projectile(spec),pos,.26,rack.basis);
   }

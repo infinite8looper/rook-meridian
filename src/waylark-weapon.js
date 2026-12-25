@@ -89,10 +89,11 @@
     if(bases.has(source))return bases.get(source);
     const m=fresh();
     if(source!==loose){
+      // Writ supplies its own bearing. Only inherit the welded sole and
+      // any hull-specific casting appended after the shared mechanism.
+      const standard=Items.mountBase();
       for(let i=0;i<source.p.length;i+=9){
-        const low=Math.min(source.p[i+1],source.p[i+4],source.p[i+7]);
-        const high=Math.max(source.p[i+1],source.p[i+4],source.p[i+7]);
-        if(low>-.411&&(high>-.409||source.n[i+1]<0))continue;
+        if(i>=standard.soleEnd&&i<standard.p.length)continue;
         for(const field of ['p','n','c'])m[field].push(...source[field].slice(i,i+9));
         m.e.push(...source.e.slice(i/3,i/3+3));
         m.uv.push(-1,0,-1,0,-1,0);

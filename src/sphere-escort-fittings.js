@@ -99,6 +99,18 @@ function sphereEscortLaunchers(e){
   label:'Missile launcher · HpWeapon0'+(slot+i),launcher:true,slot:slot+i-1}));
 }
 
+// Both rails pull from one magazine. Leave the last round on its loaded
+// rail even after the other rail's cooling timer expires. For older saves
+// prefer a seated round, then the launcher that will be ready first.
+function sphereEscortLastRail(e){
+ const {rails,lastRail}=e.escortFit;
+ if(rails.length===1||e.fittingHealth?.launcher2===0)return 'launcher';
+ if(e.fittingHealth?.launcher===0)return 'launcher2';
+ if(lastRail)return lastRail;
+ const [a,b]=rails;
+ return b.feed<a.feed||b.feed===a.feed&&b.delay<a.delay?'launcher2':'launcher';
+}
+
 function sphereEscortRack(e,key){
  const mount=sphereEscortLaunchers(e).find(m=>m.key===key);
  const spec=U.secondaries[mount.index],hull=vesselHullMesh(e),basis=V.basis(e.yaw,e.pitch,e.roll);
@@ -198,6 +210,7 @@ function pursuerInMineCone(e,target){
 
 function updateSphereEscortOrdnance(e,target,dt){
  const state=e.escortFit;
+ if(e.missileStock===1)state.lastRail=sphereEscortLastRail(e);
  for(const rail of state.rails){
   rail.delay=Math.max(0,rail.delay-dt);
   rail.feed=Math.max(0,rail.feed-dt);
@@ -216,16 +229,18 @@ function updateSphereEscortOrdnance(e,target,dt){
  const ace=e.escortAce;
  const spec=U.secondaries[e.launcherIndex],limit=Math.cos((ace?15:8)*Math.PI/180);
  if(!e.missileStock||range>secondaryLockRange(spec)||cosine<limit)return;
- for(const mount of npcLauncherMounts(e)){
+ const launchers=npcLauncherMounts(e);
+ for(const mount of launchers){
   const rail=state.rails[mount.key==='launcher'?0:1];
-  if(rail.delay>0||!e.missileStock)continue;
+  if(rail.delay>0||rail.feed>0||!e.missileStock||e.missileStock===1&&mount.key!==state.lastRail)continue;
   const rack=sphereEscortRack(e,mount.key),axis=rack.basis[2];
   if(V.dot(axis,V.unit(V.sub(target.pos,rack.pos)))<limit)continue;
   const motion=missileFlight(spec,axis,e.vel);
   launchBolt(rack.pos,motion.vel,{...motion,who:'enemy',source:e.id,victim:target.id,missileModel:true,
-   missileIndex:e.launcherIndex,escortRound:state.role,escortTarget:target.expeditionRole,mount:mount.key,roundScale:.26,damage:spec.damage,shieldDamage:spec.shieldDamage,
+   railBasis:rack.basis,missileIndex:e.launcherIndex,escortRound:state.role,escortTarget:target.expeditionRole,mount:mount.key,roundScale:.26,damage:spec.damage,shieldDamage:spec.shieldDamage,
    weaponKind:'explosive',missileKind:spec.kind,track:spec.tracking,col:'#ef9355'});
   e.missileStock--;rail.delay=rail.interval;rail.feed=1.4;soundAt('missile',e.pos,{kind:spec.kind});
+  if(e.missileStock===1)state.lastRail=launchers.find(other=>other!==mount)?.key??mount.key;
   if(e.scanReport)updateSphereEscortReport(e);
  }
 }

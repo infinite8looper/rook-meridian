@@ -1320,7 +1320,7 @@ function firePrimary(singleMount=null,settled=false,heldContact=null){if(flight.
  if(!weaponArcAllows(desired,turret,i,mountPose.socketBasis)||!weaponArcAllows(axis,turret,i,mountPose.socketBasis))continue;
  if(turret&&(turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(axis,flight.direction))||turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(desired,flight.direction))))continue;
  markMountFired(flight,key);flight.gunShotAt=simTime;flight.energy-=draw;timers[key]=simTime+1/g.rate;const speed=g.projectileSpeed||600;
- if(g.beam)fireBeam(origin,axis,g,key,mountPose.basis[0],desired);else launchBolt(origin,V.mul(axis,speed),{patrolCrossfire:aimingAtPatrolEnemy(origin,axis,g,null,desired),ttl:g.range/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,weaponKind:g.kind,radius:1.55,endpoint:V.add(origin,V.mul(axis,g.range))});firedSounds.add(weaponSound(g))}}
+ if(g.beam)fireBeam(origin,axis,g,key,mountPose.basis[0],desired,mountPose.shoe);else launchBolt(origin,V.mul(axis,speed),{patrolCrossfire:aimingAtPatrolEnemy(origin,axis,g,null,desired),ttl:g.range/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,weaponKind:g.kind,radius:1.55,endpoint:V.add(origin,V.mul(axis,g.range))});firedSounds.add(weaponSound(g))}}
  if(firedSounds.size)flight.gunWait=null;
  else if(heldContact&&trackingWait)flight.gunWait={at:simTime,id:heldContact.id,text:trackingWait};
  if(firedSounds.size){for(const kind of firedSounds)sound(kind==='plasma'?'plasma':'laser',{kind,voices:firedSounds.size});wagerWeaponDischarge()}return firedSounds.size>0}
@@ -1328,9 +1328,9 @@ function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.ch
  const launchPosition=missileLaunchPosition(),slot=(flight.rackNext||0)%missileRackCapacity(),reload=secondaryRefire(spec);
  flight.rackShot={slot,time:simTime,secondary:p.secondary,reload};flight.rackNext=(slot+1)%missileRackCapacity();
  p.missiles--;wagerWeaponDischarge();flight.missileCD=reload;
- const {vel,...flown}=missileFlight(spec,missileRackFrame().basis[2],flight.vel);
+ const railBasis=missileRackFrame().basis,{vel,...flown}=missileFlight(spec,railBasis[2],flight.vel);
  launchBolt(launchPosition,vel,{
-  missileModel:true,missileIndex:p.secondary,missileKind:spec.kind,
+  missileModel:true,railBasis,missileIndex:p.secondary,missileKind:spec.kind,
   col:spec.kind==='emp'?'#9aedff':'#ffa664',radius:3.6,damage:spec.damage,shieldDamage:spec.shieldDamage,
   weaponKind:spec.kind==='emp'?'emp':'explosive',track:spec.tracking,lock:t.id,...(sphereInterceptor(t)?{sphereLockRole:t.expeditionRole}:{}),...(t.lanternHeavy?{lanternHeavyLock:t.outlawRole}:{}),patrolCrossfire:aimingAtPatrolEnemy(launchPosition,null,spec,t),
   disrupt:spec.kind==='disruptor',...flown

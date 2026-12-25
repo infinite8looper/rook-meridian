@@ -789,8 +789,21 @@ function receivingWarmup(t,r){
  }else pass.until=performance.now()+3;
  return pass;
 }
+// Keep the vanes aligned to the actual feed rails until the casing is
+// clear. A bank or lateral carrier velocity must not roll the round in
+// its carriage. The motor and the body use the same blended heading.
+function flyingRoundBasis(b,axis){
+ const launch=b.railBasis;
+ if(!launch)return lookAt(b.pos,V.add(b.pos,axis)).basis;
+ if(b.age<=.028||V.len(axis)<1e-7)return launch;
+ const normal=V.cross(launch[2],axis),sin=V.len(normal);
+ const turn=Math.atan2(sin,clamp(V.dot(launch[2],axis),-1,1))*smoothStep(clamp((b.age-.028)/.115,0,1));
+ const k=sin<1e-7?launch[1]:V.mul(normal,1/sin),s=Math.sin(turn),c=Math.cos(turn);
+ return launch.map(v=>V.add(V.add(V.mul(v,c),V.mul(V.cross(k,v),s)),V.mul(k,(1-c)*V.dot(v,k))));
+}
 function drawFlyingRound(r,b,a=V.unit(b.vel)){
-  const spec=b.warhead||U.secondaries[b.missileIndex],body=spec?Items.projectile(spec):missileBody(b.missileKind),basis=lookAt(b.pos,V.add(b.pos,a)).basis;
+  const spec=b.warhead||U.secondaries[b.missileIndex],body=spec?Items.projectile(spec):missileBody(b.missileKind),basis=flyingRoundBasis(b,a);
+  a=basis[2];
   const size=b.roundScale??.22;
   r.mesh('flying-missile-'+(b.warhead?.name??b.missileIndex??b.missileKind),()=>body,b.pos,size,basis);
   // Leave the tube before lighting. A spent motor coasts after its
