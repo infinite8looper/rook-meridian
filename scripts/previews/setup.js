@@ -48,6 +48,14 @@ function beginCopperfieldPreview(departure=false,portName='Stuttgart'){
   approachFrame(Math.max(0,s.duration-s.t)+.001);
   if(s.surfaceAge!==0)throw Error('Copperfield surface approach did not start');
 }
+// Live rooms hold a painting until their people arrive. Capture the room.
+async function previewRoom(name,preload,ready){
+ preload();
+ for(const start=performance.now();!ready();){
+  if(performance.now()-start>60000)throw Error(name+' did not finish loading');
+  await new Promise(resolve=>setTimeout(resolve,50));
+ }
+}
 async function preparePreview(scene){
  p=newPilot('classic');
  if(scene.nativePixels)prefs.quality='native';
@@ -704,7 +712,9 @@ async function preparePreview(scene){
   p.mission.quillLine=goldenLines().indexOf(scene.cue);
   if(p.mission.quillLine<0)throw Error('Unknown Golden Anchor cue '+scene.cue);
   showGoldenScene();
-  paint=()=>{if(scene.cue==='panelCut')viewerFrame(0);else if(!goldenBackdrop(visit.room,scene.cue))renderGoldenCanyon(visit)};
+  const live=!!goldenBackdrop(visit.room,scene.cue);
+  if(live)await previewRoom('Golden Anchor '+visit.room,goldenGroundPreload,()=>goldenGroundReady(visit.room==='trench'?'trench':'pad'));
+  paint=()=>{if(live)renderGoldenGround(visit,scene.cue);else renderGoldenCanyon(visit);if(scene.cue==='panelCut')viewerFrame(0)};
  }else if(scene.kind==='spireBar'){
   Object.assign(p,{chapter:9,system:'Chugoku',port:'Kyoto Base',rank:17,mission:null,folioCustody:'Kade'});
   spawnLocal();stationPage('bar');
@@ -747,11 +757,13 @@ async function preparePreview(scene){
   if(evacuationLine('offer')!=='secondLook'||storyBackdrop!=='juniper-requisition')throw Error('Orrel did not reopen the requisition');
   paint=()=>{};
  }else if(scene.kind==='carrierMess'){
-  Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('bar');
-  for(let i=0;i<12&&lairLine('offer')!=='messSignature';i++)lairAction('next');
-  if(p.mission||lairLine('offer')!=='messSignature'||storyBackdrop!=='night-ferry-mess')throw Error('Ward did not open the old work order');
+  Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('concourse');
+  // Ward's evening is the pilot's own choice, from its button on the concourse.
+  ui.querySelector('[data-action="dock:wardVisit"]').click();
+  for(let i=0;i<12&&lairLine('visit')!=='messSignature';i++)lairAction('next');
+  if(p.mission||lairRoom()!=='visit'||lairLine('visit')!=='messSignature'||storyBackdrop!=='night-ferry-guarantee')throw Error('Ward did not open the old work order');
   paint=()=>{};
- }else if(scene.kind==='custody'){paint=custodyPreview(scene.shot,mission,pointShip,scene.startTime)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
+ }else if(scene.kind==='custody'){if(['trolley','inspection','unload','receipt'].includes(scene.shot))await previewRoom('Slate receiving deck',slateDeck.preload,slateDeck.ready);paint=custodyPreview(scene.shot,mission,pointShip,scene.startTime)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
   const {chapter,field,location,cue}=scene;
   const rooms={
    evac:[evacuationLines,showEvacuationRoom,true],refuge:[roomDialogue,showOutlawRoom],arch:[archLines,showArchRoom],bell:[bellLines,showBellRoom],kessel:[kesselLines,showKesselRoom,true],
@@ -1349,6 +1361,10 @@ async function preparePreview(scene){
    flight.pos=V.add(boat.pos,[72,38,-122]);flight.throttle=0;flight.vel=[0,0,0];pointShip(V.unit(V.sub(boat.pos,flight.pos)));
    for(let i=0;i<1800&&mode==='flight'&&!bellState().weaponsFree;i++)updateFlight(1/20);
    if(mode!=='flight'||!bellState().weaponsFree||p.shield<=0)throw Error('Bellwether hail failed before the battle');
+   // Pick the fight up late, with the shield already worn down. A full
+   // one can outlast the picket guns for as long as the recorder waits.
+   // The last of it still has to fall to a real hit.
+   p.shield=Math.min(p.shield,12);
    for(let i=0;i<7200&&mode==='flight'&&p.shield>0;i++){
     updateFlight(1/120);
     if(i%20===0)pointShip(V.unit(V.sub(boat.pos,flight.pos)));
@@ -1421,7 +1437,7 @@ async function preparePreview(scene){
   else {animation.pause();animation.currentTime=0}
  }
  await document.fonts.ready;
- await Promise.all([...Art.images.values()].map(im=>im.decode()));
+ await Promise.all([...Art.images.values()].map(im=>im.decode?.()));
  // Art.opacity fades freshly decoded maps in over 450 ms of wall time.
  await new Promise(resolve=>setTimeout(resolve,500));
  paint();if(dockVista)renderPortVista();await document.fonts.ready;

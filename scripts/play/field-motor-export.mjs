@@ -36,7 +36,7 @@ function dye(rgb,target,middle){
 
 // Strands are drawn from two metres and beyond. Follow the original centreline
 // with fewer rings and enough width to read as a lock instead of a fibre.
-function thicken(m,rings,scale,least){
+export function thicken(m,rings,scale,least){
  const n=m.vertices.length/3;
  if(!m.fibre||!Number.isInteger(n))throw Error('Expected a fibre '+m.name);
  const count=Math.min(n,rings),vertices=[],triangles=[];
@@ -63,7 +63,7 @@ function canvas(rgb,middle){
 
 // Cut the shirt just below the armpits. Each sleeve is then a separate tube,
 // even where a loose panel hangs farther out than the wrist beside it.
-function sleeves(m,cut){
+export function sleeves(m,cut){
  const root=Int32Array.from(m.vertices,(_,i)=>i),parts=new Map(),cells=new Map(),size=12;
  const find=i=>{while(root[i]!==i)i=root[i]=root[root[i]];return i};
  const low=m.triangles.filter(t=>t.every(k=>m.vertices[k][1]<cut));

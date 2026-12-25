@@ -83,6 +83,26 @@ function missileReadiness(target){if(!U.secondaries[p.secondary])return 'NO LAUN
 function incomingMissileWarning(){
  return p.cm>0?'Incoming missile. Deploy countermeasures.':'Incoming missile.';
 }
+function homingMissile(){return nearest(bolts.filter(b=>countermeasureThreat(b)&&!b.victim))}
+// The alarm sounds at every launch. While somebody else is on the radio the
+// computer speaks over them and leaves their caption on the glass.
+function callIncomingMissile(){
+ const warning=incomingMissileWarning(),computer='Ship computer';
+ sound('alert');
+ if(radio?.time>0&&radio.speaker!==computer){AudioDeck.warn?.(warning,computer);return}
+ if(radio?.time>0&&radio.line===warning)return;
+ say(warning,computer);
+ if(radio.line===warning)radio.missileCall=true;
+}
+// The written warning lasts as long as the missile does. A voice already
+// speaking may finish its sentence.
+function updateMissileCall(){
+ if(!flight)return;
+ const homing=!!homingMissile();
+ if(flight.missileHoming&&!homing)flight.missileClearAt=simTime;
+ flight.missileHoming=homing;
+ if(radio?.missileCall&&!homing)radio.time=0;
+}
 // Target acquisition keeps running while the physical rack reloads.
 function missilePanelStatus(contact){
  if(!U.secondaries[p.secondary])return 'NO LAUNCHER FITTED';

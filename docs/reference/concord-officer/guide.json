@@ -1,6 +1,6 @@
 {
   "title": "Concord patrol officer, landing apron",
-  "stage": "reference for fitting, not yet a cast model",
+  "stage": "fitted as the story cast model officer-1",
   "generator": "Built-in imagegen through codex exec",
   "sheets": {
     "body": {
@@ -32,6 +32,51 @@
           "sha256": "cde97fc4c444ce45bc47db0533074b03d116f69718181c576f929d0cf8b74266"
         }
       ]
+    },
+    "torso": {
+      "file": "torso.png",
+      "sha256": "67eda9307894f8dbfb808b66c8ad82fea2d76c024a1e2ffa79a8c277541c70c7",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Concord patrol officer: the man in the attached images with the raised gloved hand and the standing officer at the right of the second image, same face, mid forties, lean, gray-brown stubble, short dark hair under a charcoal patrol cap with a short brim. Charcoal uniform jacket with stand collar, black segmented tactical vest with a row of brown leather belt pouches, tan armor patch on each shoulder, black leather gloves, padded forearm guards, charcoal trousers with brown knee pads, tall black lace-up boots. No weapon.\nThe attached turnaround sheet is this same person and outfit: match it exactly. A wide landscape sheet of FOUR equal tall panels in one horizontal row, each an enlarged upper-body crop of the same person from just above the chin down to just below the fingertips, all at identical scale and height, filling the panel from top to bottom. Left to right: straight front facing viewer; true side profile facing screen right; straight back; true side profile facing screen left. Same relaxed neutral stance as the turnaround, arms hanging straight at the sides with a visible gap from the torso, hands relaxed and completely visible, fingers gently curved. Orthographic level camera. Photographic material detail: weave, stitching, zips, wear, creases, skin and nails all crisp. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even frontal fill in every pose, no harsh shadows. No lettering, labels, dividers or marks. No overlap or cropped hands.",
+      "references": [
+        {
+          "file": "docs/reference/concord-officer/body.png",
+          "sha256": "9ee0199626e12e43d1bb4c6b8bfa05015e75c03ebbf1ebd41317c44f1e76ea50"
+        },
+        {
+          "file": "docs/reference/concord-officer/face.png",
+          "sha256": "2315153ddec52e6f8da8276eb18d895a316fe75b73036fc2388a077eaf57bfbb"
+        }
+      ]
     }
+  },
+  "shot": {
+    "file": "shot.webp",
+    "sha256": "109ad29a016b6b4e1a1a09022a5cb1ceb41d030bc5f5761a17988460ca3420e0",
+    "source_png_sha256": "07302f0b7d31c844d6b892c47b573a61566d7c489af1369b215a0a7bd3011534",
+    "prompt": "Original Rook Meridian game: performance and lighting study for a live 3D scene. Keep the camera, both standing positions and wide 16:9 framing of the first attached image. The right-hand man in it is only a stand-in for position. The last image shows the place: a wet spaceport landing apron at dusk outside a steel service building with warm caged wall lamps. The other images show how the two people look. Left, in profile: Commander Nami Kade, short dark hair, charcoal flight jacket with pale shoulder armor, left arm straight out with an open palm to stop him, chin down, furious and controlled. Right: the Concord patrol officer, charcoal patrol cap, black segmented vest with brown pouches, tan shoulder patches, black gloves, weight back on his heels, jaw set. No weapons. Photoreal, natural hands with five fingers. No lettering, captions, borders or watermarks.",
+    "references": [
+      {
+        "file": "blocking.webp",
+        "sha256": "1349bc23a8c43e4a43e9624637e8ccd96184c98985208db087b8fb0cd0378d99",
+        "note": "early game frame, camera and positions only; the original sent was a PNG"
+      },
+      {
+        "file": "docs/reference/concord-officer/face.png",
+        "sha256": "2315153ddec52e6f8da8276eb18d895a316fe75b73036fc2388a077eaf57bfbb"
+      },
+      {
+        "file": "docs/reference/concord-officer/torso.png",
+        "sha256": "67eda9307894f8dbfb808b66c8ad82fea2d76c024a1e2ffa79a8c277541c70c7"
+      },
+      {
+        "file": "docs/reference/motor-pool/attention.png",
+        "sha256": "12a871f9d715935a1fb1062e3b8a943d47439780a1b01952951ecbc7005848a3"
+      },
+      {
+        "file": "docs/reference/hearth-lonner/blocking.webp",
+        "sha256": "1d70c04368ceff13877a10a5aad6a0f235c06f49b9e700ad1e74464efdad0f45",
+        "note": "the place"
+      }
+    ]
   }
 }

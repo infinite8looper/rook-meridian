@@ -1580,8 +1580,8 @@ function overlayFlight(){
    pen.restore();
   }else drawFlightSymbology(w,h,frame,canopy,labelProgress);
  }
- seatOrderPlate(frame,w,h);
  paintPilot(w,h,frame);
+ seatOrderPlate(frame,w,h); // After the deck, whose open console can move it.
  drawFlightFlash(w,h);
 }
 // The emergency sight has a local gyro and can still read the selected

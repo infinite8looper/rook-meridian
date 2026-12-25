@@ -1,5 +1,73 @@
 // Generated from installed lines by scripts/sample-speech-motion.mjs. One amplitude per 50 ms.
 const hearthSpeech={
+ "Elias Rook\nThe pod’s holding pressure. Have your medic look at the return valve before anybody opens it.": {
+  "seconds": 5.12,
+  "envelope": "############3#1TbbZ2)JRCAA##GL6##4$############9BBKN[bbbD#KbJ<W#KIU*#M^\\P>a\\Y[G*KA#=USOSC5REGHH<#02'$%#"
+ },
+ "Kade\nBay three has its own air. Doctor, he goes with you. The watch can take his statement after you’ve seen him.": {
+  "seconds": 6.16,
+  "envelope": "###GUS4#;V_^O=GB@A#GNMJGA6+##############Kb^B##_bbX6#M+_bZ%Pb-#:5.############HBVbbU###KQ#>P&=I###RG.>?;:7+#9988##.A954/+###"
+ },
+ "Elias Rook\nQuite a reception for a man who needed a blanket and a lift.": {
+  "seconds": 3.36,
+  "envelope": "#########[bbU[[K##bb,#$OMC#6YPPPNNMJ>.BQWQDB;=-<KOUM#37##.775?H>/###"
+ },
+ "Kade\nI’ve signed for the pod. Check the customs key, Rook. All the Concord gates this time. The bounty’s already in your account.": {
+  "seconds": 6.24,
+  "envelope": "#1P=#,a\\a<%a[10;YSE?%###,P3#Z40YH##b_/#'RQ>RM8####################abTa-/\\aL-SbF#bb_###W3#&7HCFC7#;ENYU^bZ7bZVUOJ\\\\VOF4#(:82##"
+ },
+ "Kade\nWard brought him in with all his teeth. That's rarer than you'd think.": {
+  "seconds": 4.32,
+  "envelope": "#####*:bb`[9#GWVGMS\\\\][QF<1>KKCD-###=J8(##############4LQ##*4QbbbaZVFSXQP0##QX]>*######"
+ },
+ "Elias Rook\nDid anybody get a name off his buyers?": {
+  "seconds": 2.24,
+  "envelope": "######NDWZbbV^VbMR]NGCILTTNJL8#@-#?EGHJOK8###"
+ },
+ "Kade\nI asked to sit in on the questioning. Somebody higher up had me taken off the list.": {
+  "seconds": 4.561,
+  "envelope": "###==GFNS,#6=##\\K^MRXYWT2/E[@##HP:0+############AbbT]E/G`[^T\\bZ&+4[EVT)#XEMZbR#:PSbJ########"
+ },
+ "Ward\nStay inside three klicks of the carrier until you land. Kade put an escort bonus on your docket. Buy me breakfast when I get back.": {
+  "seconds": 8.16,
+  "envelope": "#######bbbA@bbA#ab]Z4#+WbV(2Eb<##J2C6#LOLFB<<;=6#BB9A??DB@=:76+##########'ab`]X9&%_VZXIL)##V^=%0KEB@C5#;GCAC?0=LE+#20##############HSOVX6M`L##EL###2OLM>I<#EKE6#####"
+ },
+ "Lane control\nGamma Six, Foundry convoy on channel nine. Their lead tug lost steering. Can you take the tail until they reach the yard?": {
+  "seconds": 7.6,
+  "envelope": "####'bZO]@#^]##########YRX^I\\Q04\\[bMYbaZ(>WZ2#EUZXQRUF3)'(######3L\\WMO^bbL#$8\\W>=HMYM.#####RK9/'##############?QDLb,I`9#b,(O^b\\K7YL#\\bMaZG_9##UBQNIEH5##"
+ },
+ "Kade\nTwo of those guards took statements from his last crew. The other two are here to keep him alive long enough to give his.": {
+  "seconds": 6.8,
+  "envelope": "##########Pbbb6IbbB,5_b`]ZA#####R8$##LUF3JI=##3JJG(9NPI*##%)EHC5###########Ib[SaL##MXZWMCSUI:#8Z.FRRQTYXS06FS`\\ORWP<##7#FL3/FH</########"
+ },
+ "Elias Rook\nEight hundred over the warrant. Did your accounts clerk count the pod twice?": {
+  "seconds": 5.200125,
+  "envelope": "############`b^+2:KSR<bbGQ\\HJNRI>NFB<1#################@3Ibb)&.HMN6##-#]bU$####$:II%#7A#+AON@'#'#BBC,####"
+ },
+ "Kade\nThat part came from my escort budget. You held formation when there was money to be made by opening the hatch. Keep it.": {
+  "seconds": 7.120125,
+  "envelope": "########Ab`/(:aU,&*[bb0N\\_YJ4I?#+TL%KQ@+B.##########Aab?6bb9##b_`_^H#8WRPLHVZXZLV*M^b_`U#6JQ]XYTXZA8OF,PA=U\\VF71AKA0#############TH*O<)########"
+ },
+ "Elias Rook\nWhere does he go after sickbay? I told him he would get to talk.": {
+  "seconds": 3.68,
+  "envelope": "###########ZbI<:HDb_[H#?;##b1#FF3)###########9#2^WRLI_aX7Db-I?#G[]Y;######"
+ },
+ "Kade\nA magistrate comes aboard at six bells. Ashby knows which holds those stones travelled in. His testimony might get the crews home.": {
+  "seconds": 7.68,
+  "envelope": "#############3]bbb_DB9##SK/,JbMT@6bbYID###R###MPH?3#########;QI0##PaaZ\\YM#3VD#*)Z`a4##\\WA###WORUI###RO@V@BWO==1######:L###K\\(#RbYZYbYVTJ#G=6F%#\\b@#=KB4-##"
+ },
+ "Kade\nThey doubled the watch while we were out. My relief is on her way up from Hearth.": {
+  "seconds": 4.48,
+  "envelope": "######\\B##YaRZb3Vb_b]P/##Q`][K`MPG-?B:$############Wb[b_O___#I^=[\\]SWVLSSUKI@##:KA,;J>/###"
+ },
+ "Elias Rook\nAnd where are they sending you, Nami?": {
+  "seconds": 1.76,
+  "envelope": "#######;^ZbZ__SY-#NTS[bSI>74;@>=DD,#"
+ },
+ "Kade\nI get my envelope when I turn in this badge. If you hear my call sign again, answer it.": {
+  "seconds": 4.8,
+  "envelope": "######%R?ZT0WYE,QbUQ\\_\\*8YZW2##KX]__\\8#9ZWOC7########C?]O#UbbbP*/PbU##`]_Q5[Y]XD####@VU##RE7)###"
+ },
  "Ward\nA promise is a promise, Rook. Ashby is carrying something Intelligence wants. They haven’t told me what. Now you know exactly as much as I do.": {
   "seconds": 10.96,
   "envelope": "########MQ#/[baH^H#QU*T$&-Wa]RUS8####9`bL##&########CTP@###ZXZ]aZ8##$Zbb^ZQO;#LQH#GXMH4########1b[4&,bbaY6:PM9#'5JXRF4################QbYbGPQ=#<bW5?MI92E8+##################JZX[]T^b^``bbM62G]H6#FURH0BW04N5QQIF2#61,*(####"
@@ -396,6 +464,90 @@ const hearthSpeech={
   "seconds": 5.52,
   "envelope": "###7<#(F\\bbZUb^^K;'######%=BJMM<##TH)G9Y[SO###Vb`_;/Q1#TD:GTZP;%#############2'>P1#bbY`UN[YYYI#3-&PPGU^K;3#####"
  },
+ "Kade\nI’ll get my flight bag. Watch the ships for me a minute.": {
+  "seconds": 2.56,
+  "envelope": "#2bS^]JaS#EbY#@JE@########?\\J##$L##bM###IQWYSOTKM?##"
+ },
+ "Freeport survivor\nYou kept a place on the bench for a man with a bad leg. I stood up the whole way in. Remember? Kez Marr. I worked the Haven cargo lifts.": {
+  "seconds": 8.8,
+  "envelope": "######7G%IF#U-'9bb0#b`b:#[aR6##IPHENPMEB>;#FHI9.@F>7,##############0.##PT`2#M.#EL<IXJ@DD:0%######>[Ub_Raa4########'Kb95bXNA84)##############2__Mb_.##TI7YMVb=36RJ)EB/13)########"
+ },
+ "Elias Rook\nYou were wearing that same coat. Sit down, Kez. What happened to your hand?": {
+  "seconds": 4.4,
+  "envelope": "##########Obb`Wb`]XPYV2##V\\XTD#;^[:##SR#4bUTH+#MSTQ8###########TbPZI:KA)A?TRAP[YXK91####"
+ },
+ "Freeport survivor\nBurned it on the lift brake. We’d lost the motor. I lowered the last car by hand. Then I went back for the one thing I should have left there.": {
+  "seconds": 7.92,
+  "envelope": "#########017bb^ZWMbQ[KJ;@bH####4D0)########>>.:JN@*##C<@?8/+'############2=<FYYbS2CCGC5#(%BF<#A4&&61*################&Pb[bbb7CT=#@JT;L\\PA%WHD5#3;=#@@+##51)$###"
+ },
+ "Freeport survivor\nThe lining comes away here. I took this stone on a private delivery. I do that sometimes. A man with a lift key can take the long way round customs.": {
+  "seconds": 8.96,
+  "envelope": "###########bX^b[^b`b^O+3VZLC^>bbU12NF6'###########D=#%[%#=E###5b[ZRRPQ8##KTS0N#;GEL/#(#############HK']bKbX@##XQ9'ESJ>#NMH>8411/2>67=#####)####8=##DA##F5<?<76<7/442.#&+0##$*#######"
+ },
+ "Elias Rook\nYou think somebody destroyed Haven for what you had in your pocket?": {
+  "seconds": 3.36,
+  "envelope": "###########SK#bT(#bZ[KV9?##Ebb_@5C]`W=XLA##A?L-#E23GK>AB<*#3?>3#66##"
+ },
+ "Freeport survivor\nMy buyer never came. The men who searched the rescue boat knew the stitch where I’d opened my coat. Someone gave them the tailor’s bill.": {
+  "seconds": 9.52,
+  "envelope": "###########Q[W/G\\WVZPJA?IWM8B###7<-+&##################+abbbbWGSL##HbF###R9TbJ##(W;.;5)######Kbbb5Y)##PR)########BOJH5##]Q#@B3$:7#(*IG##################[^WWQ@#;bb[;+9;444.#%>H:71###2'########"
+ },
+ "Elias Rook\nHow did you find my ship?": {
+  "seconds": 1.76,
+  "envelope": "#############@\\T]=@S#Fbb`b_]B##[U0##"
+ },
+ "Freeport survivor\nI knew your ship by a bent rung on the ladder. The little girl from the shuttle told me her father caught his sleeve on it.": {
+  "seconds": 7.2,
+  "envelope": "##############JWbb`bbbXNbI&#K`%#KKJL2##W[Z<#1PRKC?;754653.+#############1bS_\\bD/_bZU3#RNN?###XJG:,###EK*>@4+0###JNH0@.%(#8:-/####:5/#/)#########"
+ },
+ "Elias Rook\nWho was supposed to sign for the stone?": {
+  "seconds": 2.8,
+  "envelope": "##############O^bA#M53bb8#Q?##\\]^^\\Z=#>5@###TSD;0&######"
+ },
+ "Freeport survivor\nNobody gave me a name. They gave me half a tailor’s ticket. The buyer was meant to fit the torn edge to mine. Here. You keep my half.": {
+  "seconds": 8.72,
+  "envelope": "#######EbbQbR]9KbY6=NDA99981&#############(#G`6bb>N`O:/KU8#P##G^UVN,##5B#0##############Y<#SWX\\bbI\\:;V^E#B0##Y4#R$###=`b^C#:QV5###?GMKF:60(##1.#############S)#]V#BWK6+BH5+####"
+ },
+ "Elias Rook\nMilo Rell got his lighter clear. There’s at least one other person who can put you on that shuttle.": {
+  "seconds": 6.48,
+  "envelope": "###########6L[`]ba]GVXORH:%###?PFD?.4DQQ:I5#',F<4*&###########LB6Q5_bB##,Dbb]bbOb9#?B2##40.5#7>-#H9$/=<ABC>?<3###A<3-(############"
+ },
+ "Shear One\nHands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.": {
+  "seconds": 7.04,
+  "envelope": "##########MbZV:I^\\bbB#FLN('KS:###############R\\U@Bba8PVO*<8(BXRD(FWD>%#WT'4:6###########GbN.>D'GDGE@)QbLG#7?/#########@bb[B.<#7YX>##B<#-,####"
+ },
+ "Elias Rook\nKez! Nami, call a medic. He was showing me something. He hadn’t even let go of it.": {
+  "seconds": 5.84,
+  "envelope": "#################Tb^ZF*,LNJGHRRD)###########(,YbTWMNUUQJB+######O\\QR##JbbYRQQC#,YN4(LD=########bb]S=T[A\\VZS3)V`^U;+.#"
+ },
+ "Kade\nOfficer, put him in my custody. I will take his statement and I will answer for it in court. Give me your name.": {
+  "seconds": 5.52,
+  "envelope": "##S_?C:#SN$(QV_bbbbVB,IO##D<A>6'#####AYU\\&?a1CP##b^9LPG9NONNOPIQL)9<#;GB;:?4)7:4+###############J8X\\^_bYSKC73##"
+ },
+ "Shear One\nMy orders include the pilot. Step clear, Commander.": {
+  "seconds": 3.200125,
+  "envelope": "+IY`TZbbbKVK&OT7+Pb-J*(?YM@2%##############bR##(FR\\>#)CEA<1.#####"
+ },
+ "Elias Rook\nYou shot him. Nami, look at me. He’d already turned on you.": {
+  "seconds": 4.64,
+  "envelope": "########.HK3##8bTWREA/###########/HOPUVXZWS\\b<#P9'EKA6'########8VQbabZSQ2#N`]^NRbQLE>5)######"
+ },
+ "Kade\nI know what I did. He trained at my academy. I used to sign the late passes for his class. Is the man by the ladder breathing?": {
+  "seconds": 6.48,
+  "envelope": "###Ubbbbb^bAGb\\T+####U1##OZ]TP8NRR@'49>??;1+###########@aOQY/#IR#9TXZWPG[U0*-;D<#9>##BCC+#*0HB<7+####@G.#FKOUSFKIDJKIHBN'PZ^EULG.#"
+ },
+ "Elias Rook\nHis name was Kez Marr. No. I can’t feel anything. The stone’s here, under my knee.": {
+  "seconds": 5.84,
+  "envelope": "############=2H`bb`WE##,W]G1@Z\\[WL=1$############=b^VRPF#<^V0#F^SNKE5#A?2#########7G##bbbbV(2S\\NIDJU\\BRNSNMKNVSJ6'###"
+ },
+ "Kade\nTake it. There’s a scientist out in the badlands who used to examine seizures for us. I still know the way to his station.": {
+  "seconds": 5.68,
+  "envelope": "##H`M5T4####2OWAS;#X[`bMET)#VXKBLBKOKJ@KECC/#CHO1#<]52WRJK@#>WI>M:##BGE>%########4F-##^`abbb\\aTbbOS>V2##W_J#0>:4'#"
+ },
+ "Elias Rook\nAll right. I’ll be on your wing.": {
+  "seconds": 2.48,
+  "envelope": "####################C\\bbba_OSNI^\\WVTSQAIEB7.######"
+ },
  "Resolute bridge\nYou heard me on the bridge. This is Ada. I got out too. I still catch myself counting heads.": {
   "seconds": 5.76,
   "envelope": "#########?G)NbBbbb^[1C[SK@##############8Z2#ba</#B^bHI94%######=M>RKRNI###6RL?4###35##<RB$#G##DC#8A#$$C>/@</9=*#####"
@@ -531,6 +683,14 @@ const hearthSpeech={
  "Silas Lonner\nThree ships. I could see the stars right through the one that turned. When I told the doctor, he asked how much morphine I’d had. I hadn’t had any.": {
   "seconds": 10.64,
   "envelope": "##############4Tbb]>.0/ab;#)$################OO*X:###RaNEL###[UZTTJ.8B\\YR#####]bZFR7E?::>,#%*6><:7,#########LWWR%(CbbD)Q1B_VB##$?:2$#######bbbUPF4###2CZY^Z+'1abb];##DD<>==:->=D?2#########DN;=G^QQ`;8;D?3;856-######"
+ },
+ "Kade\nThe father and the girl are off the passenger lists. I took their names out myself. Now I need to find out who printed the first copy.": {
+  "seconds": 6.96,
+  "envelope": "#<6#]b_ObbbbZ&`b^]ZYQLI.#A#8C=#?D5E?B>4##############/K3L^#V_\\ZW\\W/NC5?>#(EE>##############Ab[`a^[bb5V/#STSQLF6GY,#RS7LM#J+#JC&#(25(.4./####"
+ },
+ "Kade\nI pulled the shuttle camera from stores. Nine seconds are gone. I’d have written it off as a bad reel if you hadn’t told me what Lonner saw.": {
+  "seconds": 6.96,
+  "envelope": "###59#Hb)S?#IWOS/(<HDF@)#=0##HA>60#######C][Vbb#EH#HP4EC+RPROC6############1JFb/#bMKbbKXTVD#I6H)D?L=3FV`[M>#:;=H:K8*:MKINMF=)8>B<6,#-==7*###"
  },
  "Olin Marr\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.": {
   "seconds": 10.16,

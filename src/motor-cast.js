@@ -4,7 +4,7 @@
 const motorCast=(()=>{
  const pointing={pitch:[-.24,-.41],roll:-.56};
  const revisions={rook:17,kade:19,clerk:8,fitter:8},models=new Map(),pending=new Map();
- const field={senet:8,nell:2};
+ const field={senet:8,nell:2,medic:8,guard:8,'port-watch':8};
  const revision=role=>role==='lookout'?8:field[role]??revisions[role];
  const path=role=>'assets/cast/'+role+'-'+revision(role)+'.bin';
  const ease=(n,a,b)=>smoothStep(clamp((n-a)/(b-a),0,1));
@@ -632,7 +632,8 @@ const motorCast=(()=>{
   const {mesh,bones,meta}=data;
   const xyz=data.support?.rest||data.xyz;
   const {role,phase=0,along=0,distance=1,yaw,pos,grips,restHands}=actor;
-  const root=V.basis(yaw),local=q=>root.map(axis=>V.dot(axis,V.sub(q,pos)));
+  // Somebody lying down carries a whole frame instead of a heading.
+  const root=actor.frame||V.basis(yaw),local=q=>root.map(axis=>V.dot(axis,V.sub(q,pos)));
   const gait=ease(Math.min(along,distance-along),0,.38);
   const stride=along*2*(actor.strides||6)*Math.PI/distance,swing=gait*Math.sin(stride);
   const breath=.0024*Math.sin(time*1.56+phase*4);
@@ -865,7 +866,7 @@ const motorCast=(()=>{
    matrices[j+2]=transform(w,reach,hand);
    matrices[j+3]=segment(h,k,hip,knee);
    matrices[j+4]=segment(k,a,knee,end);
-   matrices[j+5]=transform(a,ankle,V.basis());
+   matrices[j+5]=transform(a,ankle,actor.ankles?.[+(side>0)]||V.basis());
    // In the cloth study the two former forearm slots carry the
    // shoulder yokes. Forearm vertices already use the twist sections.
    if(target?.clavicle||(!marks&&press))matrices[j+1]=transform(s,shoulder,socket);
@@ -891,7 +892,7 @@ const motorCast=(()=>{
   const blinkPhase=(time+phase*7+(role==='kade'?.56:0))%4.8;
   // The upper lid closes briskly and takes longer to reopen. A blink
   // completes the remaining travel even if the pilot is looking down.
-  const shut=ease(blinkPhase,.524,.61)*(1-ease(blinkPhase,.638,.79));
+  const shut=Math.max(actor.closed||0,ease(blinkPhase,.524,.61)*(1-ease(blinkPhase,.638,.79)));
   const orbit=marks?.neck&&data.orbits?.[0];
   const drape=orbit?(rook?.04:.14)+.64*lowerLids:.61*lowerLids;
   const close=data.press||data.twist?(rook?.0078:.0097)*(drape+(1-drape)*shut):.011*shut;
@@ -1053,7 +1054,7 @@ const motorCast=(()=>{
   const mesh=prepared(data,actor,time,r);
   // Width of one pixel at a metre, for the hair filter in the vertex shader.
   if(data.onDevice)mesh.castRig.controls[0]=2*(r.lens?.[1]||.6)/(r.canvas?.height||900);
-  r.mesh('cast '+actor.role+' '+mesh.study,()=>mesh,actor.pos,1,V.basis(actor.yaw),24);
+  r.mesh('cast '+actor.role+' '+mesh.study,()=>mesh,actor.pos,1,actor.frame||V.basis(actor.yaw),24);
   if(actor.role==='lookout')drawLanternHands(r,data);
   return true;
  }

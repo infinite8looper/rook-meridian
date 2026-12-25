@@ -1066,14 +1066,16 @@ test('the outbound guide waits for the scientists’ call and physically turns h
  const roster=expeditionShips().length===2&&!expeditionShip('quill')&&krellObjective()===guide;
  r.heard.push('coastLead');flight.pos=V.add(hole.pos,[0,0,7005]);updateCoastDeparture(s);const quiet=r.course&&!r.called;
  flight.pos=V.add(hole.pos,[0,0,6999]);updateCoastDeparture(s);const received=r.calls.includes('callBack')&&!r.farewell;
- r.heard.push('coastAnswer');flight.pos=V.add(hole.pos,[0,0,1001]);updateCoastDeparture(s);const noFarewell=!r.farewell;
+ r.heard.push('coastAnswer');flight.pos=V.add(hole.pos,[0,0,999]);updateCoastDeparture(s);const contested=s.phase==='patrol'&&!r.farewell;
+ for(const foe of expeditionHostiles().slice())hurt(foe,1e5);updateCoastDeparture(s);
+ flight.pos=V.add(hole.pos,[0,0,1001]);updateCoastDeparture(s);const noFarewell=!r.farewell;
  flight.pos=V.add(hole.pos,[0,0,999]);updateCoastDeparture(s);const addressed=r.farewell&&!r.turning&&r.calls.includes('coastTurn');
  r.heard.push('coastTurn');updateCoastDeparture(s);guide.pos=hole.pos.slice();const originalGap=dist(guide.pos,port.pos);moveCoastGuide(guide,s,.25);
  const returns=r.turning&&dist(guide.pos,port.pos)<originalGap&&!expeditionCrossing(hole);
  flight.pos=hole.pos.slice();const pending=holdExpedition(hole)&&r.waiting;manualFlight();const cancelled=!r.waiting;
  r.heard.push('coastClear');updateCoastDeparture(s);const clearance=expeditionCrossing(hole);
  `);
- for(const k of ['roster','quiet','received','noFarewell','addressed','returns','pending','cancelled','clearance'])assert.ok(run(k),k);
+ for(const k of ['roster','quiet','received','contested','noFarewell','addressed','returns','pending','cancelled','clearance'])assert.ok(run(k),k);
 });
 
 

@@ -151,6 +151,11 @@ test('a homing missile puts the decoy key on the plate until a decoy draws it of
  assert.notEqual(run('task().action.command'),'decoy');
  run("bolts.at(-1).decoy=null;p.cm=0;refreshHud()");
  assert.notEqual(run('task().action.command'),'decoy');
+ assert.equal(run('task().progress'),'No decoys left');
+ run("updateRadio(.05);bolts=[];updateRadio(.05);refreshHud()");
+ assert.equal(run('task().progress'),'Missile clear');
+ run('simTime+=3.1;refreshHud()');
+ assert.notEqual(run('task().progress'),'Missile clear');
 });
 
 test('outside, a marker under the overhead console moves below it',()=>{
@@ -202,4 +207,24 @@ test('an order to listen never sends the pilot to an empty map',()=>{
  assert.ok(run("say('Fly on.').unresolved"));
  assert.equal(run("say('Fly on.').action.command"),'map');
  assert.equal(run("p.mission={source:'story',index:0,step:0,n:0,system:p.system};say('Fly on.').action.verb"),'Stand by');
+});
+
+test('an open touch console never hides its tabs behind the order plate',()=>{
+ const run=pursuit();
+ run(`const seat={style:{}};ui.orderPlate=seat;flight.consolePage='Combat';
+  const panel={offsetHeight:200};ui.deck={center:{offsetHeight:200,querySelector:()=>panel}};
+  const where=()=>{const at=name=>Number(seat.seat.match(new RegExp('(?:^|;)'+name+':([-0-9.]+)px'))[1]);
+   return {top:at('top')-at('height')/2,bottom:at('top')+at('height')/2}};`);
+ // A landscape phone, leaned toward the centre glass of each hull.
+ for(const name of ['fighter','courier','hauler','scout']){
+  const at=height=>JSON.parse(run(`panel.offsetHeight=${height};
+   seatOrderPlate({fit:{frame:'${name}'},width:1481,height:833,left:-740,top:-559,roll:0},844,390);JSON.stringify(where())`));
+  const edge=JSON.parse(run(`JSON.stringify(flightDecks['${name}'].center.map(q=>q[1]))`)),y=q=>195-559+833*q/394;
+  const low=y(Math.max(...edge)),deep=low-y(Math.min(...edge)),inside=at(200),risen=at(300);
+  assert.ok(risen.bottom<=low-deep*1.5+.2,name+' covers the open console');
+  assert.ok(risen.top>0&&risen.bottom-risen.top>=44,name+' loses the order');
+  assert.ok(inside.bottom>risen.bottom,name+' leaves the metal for a console inside the glass');
+  run('flight.consolePage=null');assert.deepEqual(at(300),inside,name+' moves without an open console');
+  run("flight.consolePage='Combat'");
+ }
 });

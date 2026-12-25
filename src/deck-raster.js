@@ -794,7 +794,7 @@ class DeckRaster {
   const fill=basis.map((axis,i)=>V.dot(axis,[.75,.24,.61])/scale[i]);
   const sky=basis.map((axis,i)=>axis[1]/scale[i]);
   const burst=camera.blastLight,flashLocal=burst&&mode===0?basis.map(axis=>V.dot(axis,V.sub(burst.pos,obj.pos))):null;
-  const lamps=camera.workLamps?.map(point=>[...basis.map(axis=>V.dot(V.sub(point,obj.pos),axis)),point[3]??1]);
+  const lamps=(obj.workLamps||camera.workLamps)?.map(point=>[...basis.map(axis=>V.dot(V.sub(point,obj.pos),axis)),point[3]??1]);
   // The cloth carries its cutting pattern in the bind pose. Supply
   // three extra interpolants only on these meshes, including at clips.
   const swatch=camera.studio&&mesh.swatch;

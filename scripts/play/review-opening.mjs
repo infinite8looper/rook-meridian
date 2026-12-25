@@ -233,8 +233,10 @@ async function preparePilots(){
   };
   flyLeg(0)`);
  await capture(run,'juniperturn','Juniper Reach · Change lanes','Resume and follow the second lane to Red Mesa. Let Ward speak to the Vigilant.',"mode==='flight'&&p.mission.outbound?.leg===1&&obj()===ashbyLaneRing(1)&&initialPortDisplay()==='orders'",['pause']);
- run(`flyLeg(1);flyLeg(2);
-  if(p.system!=='Colorado')throw Error('Did not reach the Red Mesa watch');
+ // One call a leg. Each call has its own time limit.
+ run('flyLeg(1)');
+ run('flyLeg(2)');
+ run(`if(p.system!=='Colorado')throw Error('Did not reach the Red Mesa watch');
   keyFlight('KeyN',{});keyFlight('F2',{});
   for(let i=0;i<980;i++)updateFlight(.05)`);
  await capture(run,'convoyeta','Red Mesa · Customs watch','Resume. Watch the three lane arrivals count down, then listen for Ward to split the work.',"inspectionReceiver()&&watchArrivalSeconds(watchShip('survey'))>0&&bandContacts('Watch').length===0",['pause']);
@@ -452,6 +454,7 @@ async function preparePilots(){
  await rehearseShear(wager,id=>capture(wager,id,...fieldStops[id]));
  const coastStops={
   pilotlight:['Verdant Gate · Shear One’s last job','Queue the jump. Who is staying behind?', "expeditionState().coastGuide.course&&assignmentText().includes('queue the jump')"],
+  coastpatrol:['Drift-23 · The Directorate patrol','Clear the hole with Kade and Shear One. Try losing the fight and reloading in it.', "expeditionState().phase==='patrol'&&expeditionHostiles().length>0"],
   shearhold:['Drift-23 · The pilot light','Wait for Shear to turn and Kade to clear you. Try cancelling and rejoining.', "expeditionState().coastGuide.waiting&&assignmentText().includes('Jump queued')"],
   tidehole:['Azure Coast · The tide hole','Resume mid-crossing and watch for the ferry frequency.', "transit?.hole&&assignmentText().includes('Azure Coast')"],
   factoryline:['Azure Coast · The factory line','Which relay has the next ferry connection?', "expeditionState().azureFlight.course&&assignmentText().includes('factory lane')"],
