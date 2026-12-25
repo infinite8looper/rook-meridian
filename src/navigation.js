@@ -31,6 +31,59 @@ function regionalTraffic(){
  for(let e of world.filter(c=>c.kind==='rock'&&!c.good)){let ores=l.ores||['Scrap Metal'];e.good=ores[(e.model+Math.floor(random()*ores.length))%ores.length]}
  world=world.filter(e=>!e.dead);
 }
+// A pilot starts a flight with room to leave. Every new flight, from a rescue, a
+// saved game, a launch, a jump or the end of a chapter, runs this once. Passing
+// traffic that counts Rook as an enemy begins well clear and lets the ship go
+// unless Rook comes back to it or opens fire. Story, contract and pursuit
+// contacts are part of the flight, so they stay where they were placed.
+const clearStartRange=2600,clearStartTime=60,clearStartReach=1000;
+function passingHostile(e){
+ // An officer or raider already dealing with Rook is an encounter, not traffic.
+ if(e===flight.inspector||e.policeSlot!=null&&p.policeWatch?.order)return false;
+ return e.kind==='traffic'&&e.regionalSlot!=null&&!e.mission&&!e.dead&&!e.docked&&!e.aggressed&&!e.retaliating&&isHostile(e)&&!piratePursuer(e)&&!policeHostileTo(e.faction);
+}
+// The rescue boat won't set a pilot down under the guns of a base that wants him
+// dead. This moves only a ship nobody has placed. A saved position, a jump exit
+// and the start of a story flight all stay as they are.
+const baseGunClearance=3200;
+function clearBaseGuns(){
+ if(p.mission&&p.mission.system===p.system)return;
+ const guns=world.filter(e=>e.structure&&!e.mission&&!e.dead&&isHostile(e)&&['enemy','traffic'].includes(e.kind));
+ const under=pos=>guns.some(e=>dist(e.pos,pos)<baseGunClearance);
+ if(!under(flight.pos))return;
+ const open=pos=>!under(pos)&&!world.some(q=>!q.dead&&q.pos&&dist(pos,q.pos)<Math.max(q.r||0,q.avoidRadius||0)+(['station','planet'].includes(q.kind)?300:80));
+ const dose=pos=>{const air=environmentAt(pos);return (air.sourceDamage||0)+(air.radiation||0)};
+ let best=null,least=Infinity;
+ for(let reach=1000;reach<=12000;reach+=500)for(let i=0;i<24;i++){
+  const turn=i*Math.PI/12,point=V.add(flight.pos,[Math.sin(turn)*reach,0,Math.cos(turn)*reach]);
+  if(!open(point))continue;
+  const harm=dose(point);
+  if(harm===0){flight.pos=point;return}
+  if(harm<least){best=point;least=harm}
+ }
+ if(best)flight.pos=best;
+}
+function clearFlightStart(unplaced=false){
+ if(unplaced)clearBaseGuns();
+ for(const e of world){
+  if(!passingHostile(e))continue;
+  e.passingUntil=simTime+clearStartTime;
+  const away=V.sub(e.pos,flight.pos),range=V.len(away);
+  if(range>=clearStartRange)continue;
+  const bearing=Math.atan2(away[0],away[2]);
+  for(let i=0;i<16;i++){
+   const turn=bearing+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/8;
+   const point=V.add(flight.pos,[Math.sin(turn)*clearStartRange,clamp(away[1],-200,200),Math.cos(turn)*clearStartRange]);
+   if(world.some(q=>q!==e&&!q.dead&&q.pos&&dist(point,q.pos)<Math.max(q.r||0,q.avoidRadius||0)+(['station','planet'].includes(q.kind)?250:60)))continue;
+   e.pos=point;e.vel=[0,0,0];delete e.routeLane;break;
+  }
+ }
+}
+function lettingPilotPass(e,range){
+ if(e.passingUntil==null)return false;
+ if(!e.aggressed&&!e.retaliating&&!(e.returnFireUntil>simTime)&&(simTime<e.passingUntil||range>clearStartReach))return true;
+ delete e.passingUntil;return false;
+}
 // Patrols and armed flights speak for their faction; only haulers use the merchant voice,
 // whose hostile line is a freighter's mayday.
 function hailVoice(e){return e.patrol||e.faction&&e.personality!=='merchant'&&(e.saffronPatrol||isHostile(e))?e.faction:'merchant'}

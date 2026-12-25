@@ -436,5 +436,5 @@ const slateDeck=(()=>{
   reflections(r,camera);
   r.finish(true);
  }
- return {render,preload,ready,party,sentry,stage,setupFor,cast,painted:false};
+ return {render,preload,ready,party,sentry,stage,setupFor,cameraFor,cast,painted:false};
 })();

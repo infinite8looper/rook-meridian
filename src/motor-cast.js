@@ -414,10 +414,11 @@ const motorCast=(()=>{
    if(models.has(role)||pending.has(role))continue;
    if(role==='rook'||role==='kade')Art.cache('art/motor-'+role+'-'+revisions[role]+'.webp');
    // A study may acquire new finger poses while keeping its neutral ID.
+   const light=role==='lookout'?null:castLight.load(path(role));
    const job=fetch(path(role),{cache:'no-cache'}).then(response=>{
     if(!response.ok)throw Error('HTTP '+response.status);
     return response.arrayBuffer();
-   }).then(buffer=>install(role,new Uint8Array(buffer))).catch(e=>console.warn('Could not load '+role,e)).finally(()=>pending.delete(role));
+   }).then(async buffer=>{const list=await light,data=install(role,new Uint8Array(buffer));castLight.attach(data,list);return data}).catch(e=>console.warn('Could not load '+role,e)).finally(()=>pending.delete(role));
    pending.set(role,job);
   }
   return Promise.all(pending.values());
@@ -550,13 +551,23 @@ const motorCast=(()=>{
    for(let k=0;k<3;k++)n[a+k]=n[b+k]=n[a+k]+n[b+k];
   }
  }
+ // A light figure has too few triangles to shade itself. It turns the normals
+ // of the full figure with its joints, as the vertex shader does.
+ function turnNormals({first,second,weight,normals},matrices,n){
+  for(let i=0,j=0;i<first.length;i++,j+=3){
+   const a=matrices[first[i]],b=matrices[second[i]],v=weight[i],u=1-v,x=normals[j],y=normals[j+1],z=normals[j+2];
+   n[j]=u*(a[0]*x+a[1]*y+a[2]*z)+v*(b[0]*x+b[1]*y+b[2]*z);
+   n[j+1]=u*(a[4]*x+a[5]*y+a[6]*z)+v*(b[4]*x+b[5]*y+b[6]*z);
+   n[j+2]=u*(a[8]*x+a[9]*y+a[10]*z)+v*(b[8]*x+b[9]*y+b[10]*z);
+  }
+ }
  // WebGL uses the same frames and weights as the software renderer.
  // Keep a separate rest mesh so a software draw, a later context and
  // the bench shadow sampler can never overwrite the device's bind pose.
  function bindDevice(data){
   const {mesh,first,second,weight,mouth,blink,finish,press}=data;
-  const p=data.support?.rest||data.xyz,n=new Float32Array(p.length);
-  accumulateNormals(data,p,n);
+  const p=data.support?.rest||data.xyz,n=data.normals?.slice()||new Float32Array(p.length);
+  if(!data.normals)accumulateNormals(data,p,n);
   // Crew have no finger morph. Their smaller meshes still use the same
   // joint stream, with a single draw covering the whole 16-bit index.
   const end=press?.end||p;
@@ -888,7 +899,7 @@ const motorCast=(()=>{
    }
   }
   // Keep the last joint frames beside the rig for off-line inspection.
-  data.frames=matrices;
+  data.frames=matrices;if(data.full)data.full.frames=matrices;
   const blinkPhase=(time+phase*7+(role==='kade'?.56:0))%4.8;
   // The upper lid closes briskly and takes longer to reopen. A blink
   // completes the remaining travel even if the pilot is looking down.
@@ -921,7 +932,7 @@ const motorCast=(()=>{
   data.flexSleeve?.(p,matrices);
   // Keep gaze separate from blink closure in the fitted portrait.
   data.relaxFace?.(p,matrices[1],close,lowerLids*(1-shut));
-  accumulateNormals(data,p,n);
+  if(data.normals)turnNormals(data,matrices,n);else accumulateNormals(data,p,n);
   data.groom?.normals(n,matrices[1]);
   // Soft light from the apron wraps over the moving silhouettes. Put
   // the reflection on the indexed vertices, so the two renderers sample
@@ -931,7 +942,14 @@ const motorCast=(()=>{
   const key=root.map(axis=>V.dot(axis,[.488,.814,-.315]));
   const rim=orbit&&root.map(axis=>V.dot(axis,[-.435,.51,-.742]));
   const {albedo,finish}=data;
+  // The same centre of the head as castPose in renderer.js uses for the hair.
+  const m=matrices[1],crown=[0,4,8].map(r=>m[r+1]*1.64+m[r+2]*.01+m[r+3]);
   for(let j=0;j<n.length;j+=3){
+   if(finish[j/3]===1){
+    const own=sqrt(n[j]*n[j]+n[j+1]*n[j+1]+n[j+2]*n[j+2])||1;
+    const cx=p[j]-crown[0],cy=p[j+1]-crown[1],cz=p[j+2]-crown[2],round=sqrt(cx*cx+cy*cy+cz*cz)||1;
+    n[j]=n[j]/own+cx/round;n[j+1]=n[j+1]/own+cy/round;n[j+2]=n[j+2]/own+cz/round;
+   }
    const x=n[j],y=n[j+1],z=n[j+2],len=sqrt(x*x+y*y+z*z);
    if(!len){n[j+1]=1;mesh.c[j]=albedo[j];mesh.c[j+1]=albedo[j+1];mesh.c[j+2]=albedo[j+2];continue}
    const nx=n[j]=x/len,ny=n[j+1]=y/len,nz=n[j+2]=z/len;
@@ -1010,7 +1028,7 @@ const motorCast=(()=>{
   contact.x0=93.68+(room.benchShift||0);
   let count=0;
   for(const actor of room.cast){
-   const data=actor.fitted||models.get(actor.role);
+   const data=castLight.pick(actor.fitted||models.get(actor.role),actor,r);
    if(!data||!actor.restHands)continue;
    prepared(data,actor,room.age,r);
    const {p}=data.mesh;
@@ -1049,7 +1067,7 @@ const motorCast=(()=>{
   return contact;
  }
  function draw(actor,time,r){
-  const data=actor.fitted||models.get(actor.role);
+  const data=castLight.pick(actor.fitted||models.get(actor.role),actor,r);
   if(!data)return false;
   const mesh=prepared(data,actor,time,r);
   // Width of one pixel at a metre, for the hair filter in the vertex shader.
@@ -1073,5 +1091,6 @@ const motorCast=(()=>{
   }
   return upright.get(role);
  }
- return {draw,standing,handLight,preload,install,path,revisions,has:role=>models.has(role),loading:()=>pending.size>0};
+ const roles=[...Object.keys(revisions),...Object.keys(field)];
+ return {draw,standing,handLight,preload,install,path,revisions,roles,accumulateNormals,has:role=>models.has(role),loading:()=>pending.size>0};
 })();

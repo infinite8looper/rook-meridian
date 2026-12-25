@@ -392,6 +392,8 @@ class SpaceRenderer{
    vec4 z=mix(castRows[i+2],castRows[j+2],aSpeech.z);
    vec4 v=vec4(point,1.);
    point=vec3(dot(x,v),dot(y,v),dot(z,v));
+   // Light the locks as one head of hair. Each lock's own round side makes rope.
+   if(f==1.)n=normalize(mix(n,normalize(aP-vec3(0.,1.64,.01)),.5));
    n=normalize(vec3(dot(x.xyz,n),dot(y.xyz,n),dot(z.xyz,n)));
    vec3 wn=orient*n,view=-relativePos-orient*point;
    // castControls.x is the width of a pixel one metre away. A lock thinner
@@ -1189,7 +1191,7 @@ class SpaceRenderer{
      shade+=garment*vec3(.202,.129,.083)*max(0.,dot(nn,high));
      // The teeth and tongue are sheltered from the backlight, even when
      // seen edge-on through the slit between the lips.
-     if(fittedSpeech>.5&&em== -7.5)shade=col*.86;
+     if(em== -7.5)shade=col*.86;
      if(fittedSpeech>.5&&em== -7.){
       float reach=smoothstep(.086,.111,loc.z);
       float exposed=smoothstep(.26,.84,abs(dot(nn,view)));

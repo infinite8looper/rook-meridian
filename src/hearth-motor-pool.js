@@ -380,6 +380,7 @@ function parkedLoaner(){
 }
 let motorPoolVisit=null;
 function showMotorPool(speaker,line){
+ roomShader.prepare(renderer,'hearth');
  if(p.hearthConcern){hearthSeated.preload();motorCast.preload(['fitter'])}
  else motorCast.preload(['rook','clerk','fitter']);
  const record=p.recruitment,prior=record.bayMoment;

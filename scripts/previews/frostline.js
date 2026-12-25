@@ -135,6 +135,18 @@ function stereoWave(chunks,rate,length){
  let text='';for(let i=0;i<bytes.length;i+=16384)text+=String.fromCharCode(...bytes.subarray(i,i+16384));
  return btoa(text);
 }
+// Without a graphics card, reading back the new cockpit's glass can freeze the
+// page for several seconds. Let that finish before the sound clock starts.
+async function flightGlassReady(){
+ let asked=null;
+ for(const start=performance.now();;){
+  const fit=cockpitFit(ship()),im=Art.images.get(fit.path);
+  if(im&&im===asked&&!flightGlassPending.has(im))return;
+  if(im?.naturalWidth&&im!==asked){asked=im;prepareFlightGlass(im,fit,false)}
+  if(performance.now()-start>60000)throw Error('The cockpit glass did not finish loading');
+  await new Promise(resolve=>setTimeout(resolve,50));
+ }
+}
 async function recordGameSound(frames,step,configure,voiceTakes=[]){
  let output;
  const prepared=new Map(),connect=AudioNode.prototype.connect,AudioElement=window.Audio;
@@ -161,6 +173,7 @@ async function recordGameSound(frames,step,configure,voiceTakes=[]){
   connect.call(output,tap);connect.call(tap,ctx.destination);
   // The tap outputs silence to the device while copying its stereo input.
   configure();
+  if(typeof p!=='undefined'&&p)await flightGlassReady();
   // The first HTML media decoder can take several hundred milliseconds to
   // open on a cold browser. Prime the actual takes through the same graph,
   // rewind, then hand each ready element to the game's ordinary speak call.
@@ -206,6 +219,7 @@ function rememberPreviewVoice(calls,key,elapsed){
 }
 async function openingSound(hearth){
  const frames=Math.round((hearth?hearthArrivalEnd:havenOpeningEnd)*30);
+ if(hearth)await previewRoom('Hearth receiving hall sound',arrivalTalk.preload,()=>arrivalTalk.ready(30));
  return recordGameSound(frames,i=>{
   if(i)(hearth?updateHearthArrival:updateHavenOpening)(1/30,false);
   tickSoundtrack(1/30);
@@ -266,6 +280,9 @@ async function barVisitSound(){
  const draw=renderHearthBar;
  try{
   renderHearthBar=()=>{};
+  // Unpacking the people can block the first speak(), as in Lantern below.
+  await previewRoom('Arrivals bar sound',()=>{counterTalk.preload();windowBooth.preload(false);motorCast.preload(['fitter'])},
+   ()=>counterTalk.ready()&&windowBooth.ready(false)&&motorCast.has('fitter'));
   const takes=hearthMeetings.bar.slice(0,3).map(([speaker,line])=>VoiceBank.clips[VoiceBank.key(line,speaker)]);
   return await recordGameSound(38*30,i=>{barVisitInput(i,30);tickSoundtrack(1/30)},()=>{
    AudioDeck.setVoice(true);p=newPilot('classic');spawnLocal();beginHearthRecruitment();

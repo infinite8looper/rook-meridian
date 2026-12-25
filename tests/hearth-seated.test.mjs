@@ -57,3 +57,17 @@ test('illustrated rooms keep native or full display quality on reduced flight se
    return value})()`),q==='native'?'native':1);
  }
 });
+
+test('lamplight stays off the teeth, tongue and lining inside both seated mouths',()=>{
+ const run=game(),play=run('hearthSeated');
+ const {cast}=play.install(gunzipSync(readFileSync(play.path)),b=>new TextDecoder().decode(b));
+ for(const role of ['rook','kade']){
+  const {e,mouth,uv,tongue}=cast[role];let inside=0;
+  for(let i=0;i<e.length;i++){
+   // Only the lower teeth travel fully with the jaw. The tongue has its own weight.
+   if(uv[2*i]<0&&(mouth[i]>.99||tongue[i]>0)){inside++;assert.equal(e[i],-7.5,role+' vertex '+i)}
+   if(uv[2*i]>=0)assert.notEqual(e[i],-7.5,role+' skin '+i);
+  }
+  assert.ok(inside>900,role+' '+inside);
+ }
+});
