@@ -7,12 +7,12 @@
 const roomShader=(()=>{
  // The rooms at Hearth share one set, with its own glass, paint and booth lamp.
  // The canyon at Golden Anchor is open air.
- const kinds={room:{modes:[24,27,30],free:[]},hearth:{modes:[5,11,17,24,25,26,30],free:['paneTime','boothLight','enclosedWorkroom']},
+ const kinds={room:{modes:[24,27,30],free:[]},hearth:{modes:[5,11,17,24,25,26,30],free:['paneTime','boothLight','lateLamp','enclosedWorkroom']},
   canyon:{modes:[5,12],free:['enclosedWorkroom']}};
  const {modes}=kinds.room;
  // Values that never change inside a room.
  const fixed={
-  float:{fogDensity:0,cloudScatter:0,jumpHull:0,siteShadow:0,roomLight:0,interstellarMix:0,surveySurface:0,meshDissolve:0,boothLight:0,
+  float:{fogDensity:0,cloudScatter:0,jumpHull:0,siteShadow:0,roomLight:0,interstellarMix:0,surveySurface:0,meshDissolve:0,boothLight:0,lateLamp:0,
    pressLoad:0,wickAlarm:0,paneTime:0,tinPart:0,wetYardTime:-1,cloudReflection:0,cloudCover:0,portraitFit:0,jawOpen:0,sleeveJoint:0,enclosedWorkroom:1},
   vec4:{fault:0,jointRotation:0,cuffPlane:0,cuffEdge:0,bellSkips:0,blastLight:0,revealPlane:null},
   vec2:{hullFinish:0,caseFinish:0},int:{starCount:0}

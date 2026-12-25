@@ -7,7 +7,7 @@ import {prepareScene} from '../scripts/previews/preflight.mjs';
 // sunward-broadcast is left out. It measures the page first, which needs a
 // browser, and then paints with the same step as copper-escort-offer.
 const live={
- 'ashby-briefing':'windowBooth','hearth-afterwatch':'windowBooth','hearth-window-table':'windowBooth',
+ 'ashby-briefing':'windowBooth','hearth-afterwatch':'windowBooth','hearth-window-table':'windowBooth','orrel-number':'lastBooth',
  'lonner-manifest':'stairsTalk','kez-marr':'stairsTalk','kez-at-the-ladder':'stairsTalk',
  'hearth-working-counter':'counterTalk',
  'hearth-ambulance-team':'arrivalTalk','hearth-ward-admission':'arrivalTalk','hearth-ward-departure':'arrivalTalk',

@@ -182,6 +182,41 @@ export async function barFilm(evaluate){
  }};
 }
 
+// Orrel's private number. Each row starts at the button that calls its line.
+const boothCuts=[[0,'coat'],[6.5,'recovery'],[15,'terms'],[25.5,'keep'],[36,'replyKeep']];
+export async function boothFilm(evaluate){
+ const radio=await evaluate(`(()=>{
+   if(!lastRender)lastRender=performance.now();
+   const sample=globalThis.boothRecording={frames:0,people:0,card:false,cards:[]},draw=motorCast.draw,mesh=renderer.mesh.bind(renderer);
+   motorCast.draw=(...args)=>{sample.people++;return draw(...args)};
+   renderer.mesh=(name,...args)=>{if(name==='Last booth number')sample.card=true;return mesh(name,...args)};
+   renderReunion(0);
+   return ${JSON.stringify(boothCuts)}.map(([at,cue])=>{
+     const [s,line]=sphereTalk[cue],key=VoiceBank.key(line,s);
+     if(!hearthSpeech[key]||!VoiceBank.clips[key])throw Error('Missing booth recording '+cue);
+     return {at,path:VoiceBank.clips[key]};
+   });
+ })()`);
+ return {radio,async frame(i){
+   const [,cue]=boothCuts.findLast(([second])=>i>=second*18);
+   await evaluate(`(()=>{
+     boothVisitInput(${i},18);
+     const o=boothRecording,v=reunionStage;
+     if(!v?.live||v.scene!==lastBooth||v.line!==sphereTalk[${JSON.stringify(cue)}][1]||o.frames!==${i}||!o.people||o.people%2)
+       throw Error('Incomplete last booth at frame ${i} '+JSON.stringify({o,line:v?.line,live:v?.live}));
+     if(o.cards.at(-1)?.[1]!==o.card)o.cards.push([${i},o.card]);
+     o.frames++;o.people=0;o.card=false;
+   })()`);
+ },async finish(){
+   const {frames,cards}=await evaluate('boothRecording');
+   // The card is shown once, in Orrel's hand, and leaves once, in Rook's.
+   const shown=cards.map(([i,card])=>[card,i/18]);
+   if(frames!==774||shown.length!==3||shown[0][0]||!shown[1][0]||shown[2][0]||shown[1][1]<17||shown[1][1]>18||shown[2][1]<33||shown[2][1]>36)
+     throw Error('Incomplete last booth '+JSON.stringify({frames,shown}));
+   return 'five timed voices, both men in every frame, one card laid down and taken';
+ }};
+}
+
 // Verify two different phrases of every call in the final encoded mix. Frame
 // counts alone miss a recorder dropping samples during a slow browser frame.
 export function verifyRecordedLines(movie,build,radio,{maxCueOffset=Infinity}={}){

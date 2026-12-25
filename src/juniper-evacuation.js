@@ -419,14 +419,16 @@ const homecomingShots={
  'hearth-private-number':'A brass contact card lies beside a glass on the table.',
  'hearth-border-envoy':'Kade introduces Rook to Petra Ilan at the bar.'
 };
-// Rook, Kade and Ward at the window booth after the last flight.
+// Rook, Kade and Ward at the window booth after the last flight, and then
+// Orrel with his private number at the last one.
 let reunionStage=null;
 function clearReunionPainting(){
  setBackdrop('');overlay.style.display='none';ui.className='hearth-meeting ashby-meeting';reunionStage.live=true;
 }
 function renderReunion(dt){
- if(!reunionStage.live){if(!windowBooth.ready())return;clearReunionPainting()}
- windowBooth.render(reunionStage,dt);
+ const {scene}=reunionStage;
+ if(!reunionStage.live){if(!scene.ready())return;clearReunionPainting()}
+ scene.render(reunionStage,dt);
 }
 function showEvacuationRoom(){
  const room=evacuationRoom();if(!room)return;
@@ -445,11 +447,12 @@ function showEvacuationRoom(){
   const choices=key==='terms'?button('Keep the number','evac:keep','act primary')+button('Leave it for tomorrow','evac:later','act'):button(key==='free'?'Step out onto the concourse':key==='pardon'?'Join Kade at the arrivals bar':'Continue','evac:next','act primary');
   showPortDialogue('evac',scene,sphereTalk[key],choices);
   windowBooth.preload();
-  if(scene.art==='hearth-afterwatch'){
+  if(key==='glance'||booth)lastBooth.preload();
+  if(booth||scene.art==='hearth-afterwatch'){
    const [speaker,line]=sphereTalk[key];
-   reunionStage=windowBooth.open(speaker,line,[],conversation,true);
+   reunionStage=booth?lastBooth.open(speaker,line,conversation):windowBooth.open(speaker,line,[],conversation,true);
    // Keep the painting up until the whole table can be drawn.
-   if(windowBooth.ready())clearReunionPainting();
+   if(reunionStage.scene.ready())clearReunionPainting();
   }
   return;
  }
