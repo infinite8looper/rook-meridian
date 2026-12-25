@@ -658,6 +658,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .hearth-inspecting .hearth-dialogue{align-self:flex-start;width:fit-content;max-width:100%;padding:.6rem .9rem}
 .hearth-inspecting .hearth-dialogue>p,.hearth-inspecting .hearth-dialogue>.eyebrow,
 .hearth-inspecting .actions:not(.beckford-controls)>button:not([data-action^="hearth:view-"]){display:none}
+/* The story cuts to the handover by itself. Keep Kade's caption there, and
+   keep the next step on screen from every angle in the bay. */
+.hearth-inspecting .actions>button.primary[data-action^="hearth:"]{display:inline-block}
+.hearth-handover .hearth-dialogue>:is(p,.eyebrow){display:block}
 .hearth-inspecting .hearth-inspection-readout{display:block;color:var(--amber);margin-bottom:.4rem}
 .hearth-inspecting .actions{gap:.3rem}
 /* Leave the task lamp clear and the dial legible during a loaded pull. */
