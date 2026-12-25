@@ -61,7 +61,7 @@ const barAisle=(()=>{
  const back=at(1210,509,desk),front=at(1210,534,desk),sx=back[0]+.02,sz=back[2]-.17;
  const oak=at(70,425.4,top),mx=oak[0]-.04,mz=oak[2]-.30;
  const strap=[-.098,1.39];
- const from=[-1.42,0,-1.75],to=[-.06,0,-4.62],walk=5.0,cut=4.35;
+ const from=[-1.10,0,-.95],to=[-.02,0,-4.72],walk=4.5,cut=3.97;
  const blocking={aisle:{
   kade:{belt:[sx,.60,sz],face:[-.16,1],turn:.50,chest:[-.12,.02],feet:[[sx-.13,ankle,sz+.31],[sx+.15,ankle,sz+.26]],phase:.42,
    right:hand([sx-.05,desk+.045,sz+.35],[.93,-.04,.30],[0,-1,0],[sx-.27,.82,sz+.18]),
@@ -71,11 +71,11 @@ const barAisle=(()=>{
    left:hand([mx+.17,top+.045,mz+.33],[-.20,-.06,.95],[0,-1,0],[mx+.32,1.24,mz+.06])}
  }};
  const eyes={kade:[sx,1.20,sz+.06],marr:[mx,1.64,mz]},places={mug:V.add(back,[-.38,.05,.10]),rook:[-.70,1.60,-3.6],aisle:V.add(to,[0,1.62,0]),table:[sx-.1,desk,sz+.4]};
- const cues={[speaker]:{look:{kade:[[0,'mug'],[2.0,'rook'],[2.9,'mug'],[4.0,'aisle']],marr:[[0,'rook'],[3.4,'table']]},nod:{},brow:{kade:[[2.0,2.4,3.0,3.4,.25]]},smile:{},lean:{}}};
+ const cues={[speaker]:{look:{kade:[[0,'mug'],[2.35,'aisle']],marr:[[0,'rook'],[3.4,'table']]},nod:{},brow:{kade:[[2.4,2.8,3.6,4.2,.30]]},smile:{},lean:{}}};
  const stageOf=()=>'aisle',present=()=>['kade','marr'];
  const {model,reactions,actor}=company({blocking,eyes,places,names:{},cues,stageOf,present,shapeOf:role=>role});
- // Kade watches her cup until his steps reach the table.
- const waiting={shot:'kade',look:{kade:[[0,'mug'],[2.2,'door'],[3.0,'mug'],[4.4,'aisle']]},nod:{kade:[[5.4,5.8,6.0,6.6,-.05]]},brow:{kade:[[4.6,5.0,7,9,.35]]}};
+ // She has already looked up when the shot changes, and watches him stop.
+ const waiting={shot:'kade',look:{kade:[[0,'aisle'],[9.5,'mug'],[12.5,'aisle']]},nod:{kade:[[5.4,5.8,6.0,6.6,-.05]]},brow:{kade:[[4.6,5.0,7,9,.35]]}};
  const close={eye:[-15.22,1.225,20.05],aim:[-14.02,1.005,19.72],fov:.60};
  // The pendants are amber. His jacket and hair take their colour from them.
  let warmed=null;
@@ -87,15 +87,15 @@ const barAisle=(()=>{
   return warmed={...base,albedo,device:undefined,actor:null,mesh:{...mesh,p:new Float32Array(mesh.p.length),n:new Float32Array(mesh.n.length),c:mesh.c.slice(),castRevision:0,study:mesh.study+' in the aisle'}};
  }
  function rook(t){
-  const distance=dist(from,to),k=smoothStep(clamp(t/walk,0,1)),dx=to[0]-from[0],dz=to[2]-from[2];
-  return {role:'rook',phase:.83,fitted:walker(),pos:hall.toWorld(V.mix(from,to,k)),yaw:hall.facing(dx,dz),along:distance*k,distance,strides:5,body:[0,-.035,0],look:hall.toWorld(eyes.kade)};
+  const distance=dist(from,to),s=clamp(t/walk,0,1),k=s*(1.5-.5*s*s),dx=to[0]-from[0],dz=to[2]-from[2];
+  return {role:'rook',phase:.83,fitted:walker(),pos:hall.toWorld(V.mix(from,to,k)),yaw:hall.facing(dx,dz),along:distance*k,distance,strides:3,body:[0,-.035,0],look:hall.toWorld(eyes.kade)};
  }
- // Under the table her legs are out of the lamplight.
+ // The lamp on her table is amber, and her legs are out of its light.
  function shadeLegs(fitted){
   if(!fitted||fitted.underTable)return;
   fitted.underTable=true;
   const {albedo,xyz}=fitted;
-  for(let i=0;i<albedo.length;i++)albedo[i]*=.20+.80*smooth(xyz[i-i%3+1],.70,.98);
+  for(let i=0;i<albedo.length;i++)albedo[i]*=(.20+.80*smooth(xyz[i-i%3+1],.70,.98))*[1,.84,.66][i%3];
  }
  // The table, her cup and the lamp on it, and Marr's counter stand in front of
  // the people behind them. Each piece carries the paint that it covers.
@@ -145,14 +145,16 @@ const barAisle=(()=>{
  }
  function render(moment){
   const r=renderer,stage=party(moment.age,moment.clock,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  // The objective moves off his head, and the caption comes with her badge.
+  ui.classList.toggle('aisle-walk',stage.shot==='walk');
   const people=()=>{for(const a of stage.cast)if(a.fitted){a.eye=stage.camera.eye;motorCast.draw(a,moment.clock,r)}patrolBadge.draw(stage.kade,r,stage.shot==='walk'?strap:undefined)};
-  if(stage.shot==='badge')return renderHearthArrival(hearthArrivalEnd,{cast:[],place:'booth',age:moment.clock,lamps:hearthBarLamps(true,false),camera:stage.camera,dress:people});
+  if(stage.shot==='badge'){renderHearthArrival(hearthArrivalEnd,{cast:[],place:'booth',age:moment.clock,lamps:hearthBarLamps(true,false),camera:stage.camera,dress:people});return stage}
   r.fog=null;r.spaceDust=null;r.begin(stage.camera,art,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,moment.clock);
   roomShader.around(r,'hearth',()=>{
    for(const [key,make] of [['painting',()=>backdrop('aisle')],['table and counter',pieces]])r.mesh('bar aisle '+key,()=>keep(key,make),hall.toWorld([0,0,0]),1,root,30);
    people();
   });
-  r.finish(true);
+  r.finish(true);return stage;
  }
  function preload(){windowBooth.preload(false);motorCast.preload(['rook','kade']);storyCast.preload('marr');Art.cache(art)}
  const ready=()=>windowBooth.ready(false)&&['rook','kade'].every(role=>motorCast.has(role))&&storyCast.ready('marr')&&!!Art.image(art);

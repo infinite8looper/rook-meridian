@@ -12,6 +12,7 @@ function aisle(){
  const run=game(),file=path=>new Uint8Array(readFileSync(path));
  for(const role of ['rook','kade'])run('motorCast').install(role,file(run('motorCast').path(role)));
  run('storyCast').install('marr',new Uint8Array(gunzipSync(file(run('storyCast').path('marr')))));
+ run('hearthSeated').install(gunzipSync(file(run('hearthSeated').path)),b=>new TextDecoder().decode(b));
  return {run,scene:run('barAisle')};
 }
 
@@ -53,6 +54,21 @@ test('Rook, Kade and Marr keep fixed bones on the walk to the last table',()=>{
   }
  }
  for(const [role,trace] of traces){const report=trace.result();assert.ok(report.maxGap<=1e-6&&report.maxSocketGap<=1e-6,role+' '+JSON.stringify(report))}
+});
+
+test('Rook walks to the last table without sliding, and the shot always cuts to her badge',()=>{
+ const {run,scene}=aisle(),cast=run('motorCast'),device={castRig:true,mesh(){}},V=run('V'),last=new Map();let planted=0;
+ for(let i=0;i/40<scene.cut;i++){
+  const a=scene.party(i/40,i/40+5).cast.find(({role})=>role==='rook'),root=V.basis(a.yaw);
+  cast.draw(a,i/40+5,device);
+  for(const [k,bone] of a.fitted.bones.entries()){
+   const q=at(a.fitted.frames[(k?8:2)+5],bone.a),foot=[0,1,2].map(j=>a.pos[j]+root.reduce((sum,axis,n)=>sum+axis[j]*q[n],0)),before=last.get(k);
+   last.set(k,foot);
+   if(before&&foot[1]<bone.a[1]+1e-4&&before[1]<bone.a[1]+1e-4){assert.ok(span(foot,before)<.0015,`foot ${k} slid ${span(foot,before)} at ${(i/40).toFixed(2)}`);planted++}
+  }
+ }
+ assert.ok(planted>40,'only '+planted+' planted frames');
+ for(const t of [scene.cut,9,60,600]){const stage=scene.party(t,t+5);assert.equal(stage.shot,'badge');assert.deepEqual(Array.from(stage.cast,a=>a.role),['kade'])}
 });
 
 test('the first evening at Hearth is wet until the launch, and a save comes back to it',()=>{
