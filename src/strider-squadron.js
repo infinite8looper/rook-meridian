@@ -25,7 +25,7 @@ function buildStriderSquadron(){
  const muster=passagePoint(5924,0,48057),basis=V.basis(striderYaw,0);
  for(let i=0;i<6;i++){
   const pos=mountToWorld(striderSlots[i],muster,basis,1);
-  if(i<3)returnActor('cruiser'+i,'CNS '+cruiserNames[i],35,pos,i===0?1800:1250,{capital:true,returnCruiser:i+1,vesselClass:'Concord cruiser',scale:18,r:43,gunIndex:reliefGunIndex(),yaw:striderYaw,passSlot:i+1});
+  if(i<3)returnActor('cruiser'+i,'CNS '+cruiserNames[i],35,pos,i===0?greyfinHull:1250,{capital:true,returnCruiser:i+1,vesselClass:'Concord cruiser',scale:18,r:43,gunIndex:reliefGunIndex(),yaw:striderYaw,passSlot:i+1});
   else returnActor('screen'+(i-3),'Greyfin escort · '+striderPilots[i-3],6,pos,180,{fleetScreen:true,vesselClass:'Naval patrol fighter',yaw:striderYaw,passSlot:i-3});
  }
  const lead=returnShip('cruiser0'),fleet=sunwardFlight().squadron;

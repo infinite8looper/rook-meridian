@@ -55,7 +55,7 @@ test('approach protection limits both kinds of incoming fire without repairing e
  for(const ship of [flag,kade]){
   hurt(ship,1e5,1e5,'kinetic',false);hurt(ship,1e5,1e5,'explosive',true);
  }`);
- assert.equal(run('flag.health'),180);assert.equal(run('kade.health'),24);
+ assert.equal(run('flag.health/flag.maxHealth'),.1);assert.equal(run('kade.health'),24);
  assert.equal(run('flag.shield'),6.5);assert.equal(run('kade.shield'),6.5);
  run(`kade.health=8;kade.shield=2;d.flagOnScene=true;hurt(kade,1e5,1e5,'kinetic',false)`);
  assert.equal(run('kade.health'),8);assert.equal(run('kade.shield'),2);
