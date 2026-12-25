@@ -37,8 +37,9 @@ test('capture workers own every public movie, still and audio file exactly once'
 test('hosted capture times leave room for retries and audio before the six-hour limit',()=>{
  // Rounded minutes from run 49821765211. Gallery 5 used five hours
  // just on its films, then hit the job limit recording the stills.
+ // The bar film is an estimate since its move to Canvas (parts.mjs).
  const minutes={'hearth-east-apron':202,'lantern-seat-repair':102,'tobin-tool-tin':118,
-  'beckford-stone-examination':123,'hearth-first-bar-visit':160,'haven-seven-last-departure':172,
+  'beckford-stone-examination':123,'hearth-first-bar-visit':10,'haven-seven-last-departure':172,
   'texas-hole-crossing':59,'slate-receiving-walk':68,'slate-valve-check':17,
   'foundry-depot-breakup':19,'projector-ignition':7,'foundry-rescue-beacon':6,
   'slate-noodle-counter':1,'ember-rest-surface-landing':14,'ember-rest-surface-launch':31,

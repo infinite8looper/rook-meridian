@@ -8,7 +8,9 @@ const secondsPerFrame={
  'lantern-seat-repair':6127/576,
  'tobin-tool-tin':7102/540,
  'beckford-stone-examination':7390/486,
- 'hearth-first-bar-visit':9600/684,
+ // Now on Canvas with lighter people: 228 s on an M2 Max, times the 2.7 that
+ // the hosted recorder is slower. Replace this estimate after the next run.
+ 'hearth-first-bar-visit':616/684,
  'haven-seven-last-departure':10293/1233,
  'texas-hole-crossing':3527/420,
  'slate-receiving-walk':4067/342,
