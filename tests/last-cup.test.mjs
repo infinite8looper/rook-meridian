@@ -10,7 +10,7 @@ function mess(){
  stationFerry(p.system);spawnLocal();stationPage('bar');
  const next=()=>lairAction('next');
  const until=key=>{for(let i=0;i<28&&lairLine(lairRoom())!==key;i++)next();return lairLine(lairRoom())};
- const reopen=()=>{startPilot('classic');stationPage('bar')};`);
+ const reopen=()=>{startPilot('classic');stationPage('bar')};stationPage('wardVisit')`);
  return run;
 }
 
@@ -44,7 +44,7 @@ for(const [choice,route,reply] of [['next','desk','cupDesk'],['pocket','pocket',
   assert.equal(r("lastPortTab"),'lair');
   assert.match(r('independentBrief()'),/phone desk.*Ward/);
   assert.ok(r("!p.wardOrder.cup.route&&ui.innerHTML.includes('lair:pocket')"));
-  r(`lairAction('${choice}');lairAction('pocket');until('offer');lairAction('later');startPilot('classic')`);
+  r(`lairAction('${choice}');lairAction('pocket');stationPage('lair');until('offer');lairAction('later');startPilot('classic')`);
   assert.ok(r("!p.lairVisit&&lastPortTab==='concourse'"));
   r("stationPage('lair')");
   assert.equal(r('p.wardOrder.cup.route'),route);

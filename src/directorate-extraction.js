@@ -224,7 +224,7 @@ function kesselTableBrief(room){
  if(room==='deck'){
   if(key==='copies')return 'Hand the plans to Hasumi. Anja’s signature is on the copy.';
   if(key==='missing'&&amberKeyOffer())return 'Decide how Niko’s key will reach Anja’s sister. Mail it or carry it back to Amber Rest.';
-  if(key==='invitation')return 'Collect your flight pay and join Ward below deck. Stay aboard Night Ferry for the crossing.';
+  if(key==='invitation')return 'Collect your flight pay. Stay aboard Night Ferry for the crossing, then join Ward from the concourse.';
   return p.kesselPlans==='Vigil'?'Stay for the flight deck briefing with Ward and Orrel.':'Meet Hasumi on the flight deck to deliver both sets of plans.';
  }
  if(key==='read')return 'Ask what Emil remembers, or take your hand back. Either choice lets you continue.';
@@ -608,7 +608,7 @@ function showKesselRoom(turning=false){
  const act=(text,action,primary=false)=>button(text,'kessel:'+action,primary?'act primary':'act');
  const last=key===lines.at(-1);
  let buttons=act(last?'Return to the concourse':key==='copies'?'Hand the plans to Hasumi':'Continue','next',true);
- if(room==='deck'&&key==='invitation')buttons=act('Collect pay and join Ward','next',true);
+ if(room==='deck'&&key==='invitation')buttons=act('Collect flight pay','next',true);
  if(key==='offer'||key==='choiceAgain')buttons=act('Bring von Kessel out','sign',true)+act('Give me some time','later');
  if(last&&['decline','deferAgain'].includes(p.kesselConversation))buttons=act('Leave the table','next',true);
  if(key==='passport'&&p.mission?.kesselRevision>=2)buttons=act(p.mission.addressCopied?'Take Kade’s copy':'Take the folded address','next',true);

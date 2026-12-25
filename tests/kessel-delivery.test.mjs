@@ -22,10 +22,12 @@ test('older approaches retain their assigned carrier through landing, then settl
   assert.ok(run("sequence==='dock'&&p.system===originalSystem&&p.port===ferryName&&p.mission.tidalBoarded&&p.kesselPlans==='Vigil'"));
   assert.ok(run("p.rep['The Order']===90&&p.rep.Nomads===2&&p.credits===originalCash"));
   run(`while(p.mission&&kesselCurrent('deck')!=='invitation')doAction('kessel:next')`);
-  assert.match(run('ui.innerHTML'),/Collect pay and join Ward/);
-  assert.match(run('assignmentText()'),/join Ward.*Stay aboard Night Ferry/);
+  assert.match(run('ui.innerHTML'),/Collect flight pay/);
+  assert.match(run('assignmentText()'),/Stay aboard Night Ferry.*join Ward/);
   assert.ok(run("[kesselDeckTalk.invitation,rescueTalk.bunk].every(([actor,line])=>VoiceBank.clips[VoiceBank.key(line,actor)])"));
   run(`doAction('kessel:next')`);
+  assert.ok(run("lastPortTab==='concourse'&&!vigilOfferPlaying()"));
+  run("doAction('dock:president')");
   assert.ok(run("lastPortTab==='president'&&rescueLine('brief')==='bunk'"));
   run(`doAction('kessel:next');save();startPilot('classic')`);
   assert.equal(run('p.credits-originalCash'),commission-advance-balance);

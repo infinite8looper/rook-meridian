@@ -241,8 +241,10 @@ function flightLineBrief(){
 function vigilOfferPlaying(){
  if(!p?.ferryCrossed||presidentialRoom()!=='brief')return false;
  if(p.mission)return p.mission.rescueLine==='lead';
- // Older saves used the same bookmark for the decision and an explicit refit.
- return p.rescueOfferOpen??(p.rescueBookmark!=='offer');
+ // The briefing waits on the flight line until the pilot speaks to Orrel.
+ // Once it has started, a reload goes back to the line on screen. Older saves
+ // used the same bookmark for the decision and an explicit refit.
+ return p.rescueOfferOpen??(!!p.rescueBookmark&&p.rescueBookmark!=='offer');
 }
 function infirmaryTicket(joined=true){
  // Use the same cut in both copies of the form. Both sides have
