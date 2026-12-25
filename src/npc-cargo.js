@@ -35,7 +35,7 @@ function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchAr
 function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', ')+(report.seal?' · '+report.seal:''):'Empty commodity hold'}
 function scanWeaponRows(e,heavy=twinBatteryShip(e)){
  return npcWeaponMounts(e,true).map(m=>{
-  const g=m.spec||U.guns[m.index],rate=m.spec?1/g.refire:heavy?Number((1/batteryRefireTime(e,g)).toFixed(2)):g.rate;
+  const g=m.spec||U.guns[m.index],rate=m.spec?1/g.refire:heavy?Number((1/batteryRefireTime(e,g,flight)).toFixed(2)):g.rate;
   const remaining=e.fittingHealth?.[m.key];
   return {key:m.key,label:m.label,index:m.index,name:g.name,tier:g.tier,rate,range:g.range,condition:remaining==null?undefined:ceilCaseReading(100*remaining/npcFittingConditionScale(m))};
  });

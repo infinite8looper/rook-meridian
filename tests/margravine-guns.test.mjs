@@ -81,3 +81,26 @@ test('a save made mid-fight keeps her lost guns, and one from before still ends 
  run(`run.heard.push('margravineMayday');reload();tick()`);
  assert.ok(run('run.fuseAt!=null'));
 });
+
+test('once her Mayday is on the air no order asks for her guns',()=>{
+ const run=attack();
+ // An older save: the torpedoes have hit, the call is queued and every gun stands.
+ run(`run.calls.push('margravineMayday');rounds(true);tick();focusId=e.id;flight.pos=V.add(e.pos,[0,400,300])`);
+ assert.ok(run(`deckGunMounts(e).length===5&&run.fuseAt==null&&!called('margravineBreach')`));
+ for(const stage of ['calls','heard']){
+  assert.equal(run('gunDeckStage(e)'),null,stage);
+  assert.deepEqual([...run('expeditionOrders().slice(0,1)')],['Get clear of the Margravine.']);
+  assert.match(run(`taskLine({goal:'',...hostileTask(e)},'keyboard')`),/Get clear of the Margravine/);
+  run(`run.calls=[];run.heard.push('margravineMayday');tick()`);
+ }
+ assert.ok(run('run.fuseAt!=null'));
+});
+
+test('a pilot who never fires keeps a clear order and the fight stays open',()=>{
+ const run=attack();
+ run('rounds(true);tick();for(let i=0;i<180*20;i++)tick()');
+ assert.ok(run('run.fuseAt==null&&deckGunMounts(e).length===5&&run.breachedAt!=null'));
+ assert.match(run('gunDeckStage(e).order'),/Shoot out the Margravine’s guns/);
+ for(const key of ['t0','t1','t2','t3','t4'])run(`lose('${key}')`);
+ run('tick()');assert.ok(run(`called('margravineMayday')`));
+});
