@@ -11,6 +11,8 @@
  *        [--relay-clearance] [--copper-table accept|decline [--bench-record count|private] [--gate-statement sign|withhold]]
  *        [--sable-escort [--scan-iona] [--freight-desk read|listen]]
  *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol [--skip-ferry-scan] | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --four-birthdays phone|reply|return | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign|nearest | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print|both | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage [--watch-enclose]] | --drift-gate | --cedar-flight brass|ink | --verdant-flight names|debt [--through-breach] | --azure-crossing | --tide-board kade|boat | --coast-contract label | --silver-refit | --cedar-bore | --cedar-feeds | --cedar-gallery photograph|remember | --cedar-west | --cedar-supper handle|hearing | --folded-address [--reoffer] | --veil-departure | --veil-fleet | --eisenmark-ring | --vahls ask|stop | --tin-kettle | --juniper-ring | --pump-keeper | --amber-rest | --print-room | --forge-lights | --forge-yard | --night-ferry [--carry-key] | --laundry-ticket sign|refit | --vigil-launch | --badlands-watch | --empty-bunks ticket|aunt | --inner-fold | --receiver-watch | --frostline-convoy | --gate-watch | --prison-inbound | --visitors-ward | --ward-outbound | --carrier-return | --recovery-report | --greyfin-letter cap|clock|eyelet | --watch-mess sign|refit|lintel | --plasma-survey | --shell-feeds | --cell-chamber | --cell-escape | --juniper-recovery | --folio-bench print|tape [--trace-glider] | --ridge-stores sign|refit|inspect | --ridge-defense | --last-lighter | --lighter-escort | --four-flights | --home-gate | --outer-wall | --choir-city | --after-watch keep|later | --silver-patrol | --silver-lift | --onda-table [--reoffer] | --spire-contract label | --spire-mail | --coast-mail | --slate-arrival | --night-watch warn|roll [--reoffer] | --serpent-flight | --quiet-landing | --heron-escort | --spire-arrival | --inspection-slip lend|copy | --bell-visit channel|berth|hoist|chart]
+ *        [--slot register]  play The Second Register instead
+ *        [--reload-every N] reload the page in the middle of every Nth spoken line and continue
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -194,6 +196,8 @@ const { values: opt } = parseArgs({ options: {
   'listen-clocks': { type:'boolean',default:false },
   'kade-return': { type:'string' },
   'skip-scenes': { type: 'boolean', default: false },
+  slot: { type: 'string', default: 'classic' },
+  'reload-every': { type: 'string' },
   'checkpoint-every-step': { type: 'boolean', default: false },
   audit: { type: 'boolean', default: false },
   'probe-gpu': { type: 'boolean', default: false },
@@ -240,7 +244,8 @@ if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes:
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
 const [chapterFrom, chapterTo] = (opt.chapters.includes('-') ? opt.chapters : opt.chapters + '-' + opt.chapters).split('-').map(Number);
-const SLOT_KEY = 'sirius.pilot.3.classic';
+if(!['classic','register'].includes(opt.slot))throw Error('--slot accepts classic or register');
+const SLOT_KEY = 'sirius.pilot.3.' + opt.slot;
 const started = Date.now();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const stamp = () => new Date().toISOString().slice(11, 19) + ' +' + String(Math.round((Date.now() - started) / 1000)).padStart(4) + 's';
@@ -398,6 +403,12 @@ const READS = Object.freeze({
      if(dig?.innerFlight)o.p.city={phase:dig.phase,heard:dig.innerFlight.heard,bearing:!!dig.innerFlight.bearing,
        near:dig.innerFlight.near!=null,split:!!dig.innerFlight.split,opened:dig.innerFlight.opened!=null,
        supplies:dig.lost.filter(key=>/^crystal[0-4]$/.test(key)).length,age:dig.age};
+     if(ui.orderPlate?.isConnected){
+       const {cap,verb,object,goal,progress}=ui.orderPlate.parts,text=node=>node.textContent.trim();
+       o.plate={cap:text(cap),verb:text(verb),object:text(object),goal:text(goal),progress:text(progress),note:ui.orderPlate.dataset.note||'',
+         shown:ui.orderPlate.getBoundingClientRect().width>0&&getComputedStyle(ui.orderPlate).visibility!=='hidden'};
+     }
+     o.broadcast=mode==='flight'?flightBroadcastName()||null:null;
      if(p.port==='Manhattan'&&p.system==='New York'&&p.chapter>=12)o.p.reunion={
        line:evacuationRoom()==='home'?evacuationLine('home'):null,choice:p.orderContact,pardoned:!!p.pardonGranted,star:!!p.solitaryStar,roll:!!p.wardRollRead};
      if(dig?.gateSortie){
@@ -816,7 +827,10 @@ async function openGame(gpu, url, saveJson) {
       await input.move(button.x, button.y); await sleep(60); await input.mouseDown(); await sleep(50); await input.mouseUp(); return true;
     },
   };
-  for (let i = 0; i < 150; i++) { if (await read('ready').catch(() => false)) break; if (i === 149) throw Error('Game did not load'); await sleep(100); }
+  const settle = async () => { for (let i = 0; i < 150; i++) { if (await read('ready').catch(() => false)) return; await sleep(100); } throw Error('Game did not load'); };
+  await settle();
+  // The browser's own reload button. The stored pilot is all that survives.
+  input.reload = async () => { note('reload the page'); await cdp.send('Page.reload'); await sleep(400); await settle(); };
   const screenshot = async file => {
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'webp', quality: 78, optimizeForSpeed: true }, 20000);
     fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, Buffer.from(data, 'base64'));
@@ -862,7 +876,7 @@ async function main() {
   let saveJson = null;
   if (opt.from) {
     const parsed = JSON.parse(fs.readFileSync(opt.from, 'utf8')), pilot = parsed.pilot || parsed;
-    if (pilot.slot !== 'classic') throw Error('--from must be a story campaign pilot (slot classic)');
+    if (pilot.slot !== opt.slot) throw Error('--from must be a pilot from the ' + opt.slot + ' slot');
     if(opt['weather-run']&&(pilot.ashbyInvited||pilot.hearthPost?.filed||!pilot.mission&&pilot.port!=='Manhattan'||pilot.chapter!==1||pilot.system!=='New York'||pilot.mission&&pilot.mission.def?.kind!=='Recon sweep'||!pilot.kestrelTable?.delivery))
       throw Error('--weather-run requires a Kestrel handover or its in-progress weather survey');
     if(opt['pale-relief']){
@@ -1305,7 +1319,9 @@ async function main() {
     fs.writeFileSync(file, JSON.stringify({ format: 'rook-meridian-pilot-3', pilot: JSON.parse(raw) })); say('checkpoint', file); return file;
   };
   const progress = { at: Date.now(), signature: '', bestDistance: Infinity, hostileHealth: Infinity, seenCaptions: new Set() };
-  let stopping = false;
+  let stopping = false, reloaded = null;
+  const heard = new Set();
+  let plateSeen='',plateGone=null;
   process.on('SIGINT', () => { stopping = true; stopReason = 'SIGINT'; });
   process.on('SIGTERM', () => { stopping = true; stopReason = 'SIGTERM'; });
 
@@ -2832,6 +2848,35 @@ async function main() {
       lastStatus = tickStart;
       say('status', 'ch' + chapter, 'mode', s.mode + (s.page ? '/' + s.page : ''), 'step', stepKey, s.m ? s.m.kind : '', '· fps', s.fps ? s.fps.toFixed(0) : '?', 'sim/wall', s.simRate ? s.simRate.toFixed(2) : '?',
         s.p ? '· hull ' + Math.round(s.p.hull) + ' shield ' + Math.round(s.p.shield) + ' cr ' + s.p.credits : '', s.f ? '· ' + s.f.maneuver + (s.f.cruise ? '+cruise' : '') + ' v' + Math.round(s.f.speed) : '', objective ? '· obj ' + objective.name + ' ' + Math.round(objective.d) + 'm' : '', s.hostiles ? '· hostiles ' + s.hostiles : '');
+    }
+
+    // Keep the order plate beside the story step. A missing plate, or one that
+    // never changes through a step, is worth reading.
+    if(s.mode==='flight'&&!s.page&&s.p&&!s.broadcast){
+      const {cap,verb,object,goal,progress,note}=s.plate?.shown?s.plate:{},text=s.plate?.shown?[cap&&'['+cap+']',verb,object,'|',goal,progress&&'('+progress+')'].filter(Boolean).join(' '):'';
+      const same=text.replace(/[0-9][0-9,.]*/g,'#');
+      if(text&&!note&&same!==plateSeen){plateSeen=same;say('PLATE',stepKey,text)}
+      if(text||s.f?.transit)plateGone=null;
+      else if(plateGone===null)plateGone=Date.now();
+      else if(plateGone&&Date.now()-plateGone>4000){plateGone=0;await shot('plate-blank',s);ledger.anomaly(s,'plate-blank','step '+stepKey+' · '+(s.m?.text||'free flight'))}
+    }
+
+    // Interrupt a line part way through, then see where Continue resumes.
+    const spoken=s.mode==='cine'?s.cine:s.mode==='station'?s.dialogue:null;
+    if(reloaded&&s.mode!=='home'&&s.p&&!['home','campaigns'].includes(s.page)&&Date.now()-reloaded.at>4000){
+      const now=spoken?.line||'',same=now===reloaded.line&&stepKey===reloaded.step&&s.p.credits===reloaded.credits;
+      const note=reloaded.mode+' '+reloaded.step+' "'+reloaded.line.slice(0,70)+'" > '+s.mode+' '+stepKey+' "'+now.slice(0,70)+'" · credits '+reloaded.credits+' > '+s.p.credits;
+      say(same?'RELOAD ok':'RELOAD moved',note);
+      if(!same){await shot('reload-moved',s);ledger.anomaly(s,'reload-moved',note)}
+      reloaded=null;
+    }
+    if(opt['reload-every']&&spoken?.line&&!reloaded&&!heard.has(spoken.line)){
+      heard.add(spoken.line);
+      if(heard.size%Number(opt['reload-every'])===0){
+        await sleep(900);
+        reloaded={line:spoken.line,step:stepKey,mode:s.mode,credits:s.p.credits,at:Infinity};
+        await input.reload();reloaded.at=Date.now();prev=null;continue;
+      }
     }
 
     // Act.

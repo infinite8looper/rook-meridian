@@ -177,6 +177,38 @@ test('the unclear orders have a goal of their own',()=>{
  assert.equal(goal('Fly the unpowered ore lane · ring 3 of 5'),'Reach Bellwether through ore ring 3 of 5');
  assert.equal(goal('Land at Foundry'),'Land at Foundry');
 });
+
+test('outside Alder’s radius the plate brings the pilot back before it names another raider',()=>{
+ const {run,context,updateFlightHud}=game({startFree:false});context.refreshHud=updateFlightHud;
+ run(`p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,system:'California',port:null,copperSurvey:1,borderSurvey:1});
+  p.mission={source:'story',index:2,step:3,n:0,system:p.system,willardRevision:7};
+  spawnLocal();enterFlight();
+  Object.assign(passageState(),{phase:'travel',mark:4,convoyOrders:true,entrance:true});buildStage(false);
+  const lead=passageShip('lead');lead.pos=passagePoint(-34010,-200,62219);passageShip('wing').pos=V.add(lead.pos,[120,50,0]);
+  flight.pos=V.add(lead.pos,[0,40,-120]);updatePassage(.05);updatePassage(.05);
+  const raider=world.find(e=>e.passageFoe&&!e.dead);
+  flight.pos=V.add(lead.pos,[0,1700,0]);raider.pos=V.add(flight.pos,[0,0,500]);focusId=raider.id;updatePassage(.05);refreshHud()`);
+ assert.ok(run('!!raider&&passageState().outside'));
+ assert.match(run('currentTask().goal'),/Return to Alder/);
+ assert.match(run("currentTask().action.verb+' '+currentTask().action.object"),/^Join formation with .*Alder/);
+ run("doAction(taskControl(currentTask().action,'keyboard').press);refreshHud()");
+ assert.ok(run("flight.autoMode==='formation'&&flight.auto===lead.id"));
+ run("flight.pos=V.add(lead.pos,[0,200,0]);updatePassage(.05);refreshHud()");
+ assert.doesNotMatch(run('currentTask().goal'),/Return to Alder/);
+});
+
+test('an order to listen never sends the pilot to an empty map',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+  const say=(hint,text='Stay with the surviving escort.')=>flightOrderTask({goal:text},null,null,{text,hint})`);
+ assert.equal(run("say('Listen for Ward on the far side of the gate.').action.object"),'and listen');
+ assert.equal(run("say('Launch window open.','Stay near Night Ferry. Wait for Orrel’s survey fix.').action.object"),'and listen');
+ assert.equal(run("say('Watch for fighters.','Evade fire while Kade marks the generators.').action.verb"),'Keep moving');
+ assert.ok(run("say('Fly on.').unresolved"));
+ assert.equal(run("say('Fly on.').action.command"),'map');
+ assert.equal(run("p.mission={source:'story',index:0,step:0,n:0,system:p.system};say('Fly on.').action.verb"),'Stand by');
+});
+
 test('an open touch console never hides its tabs behind the order plate',()=>{
  const run=pursuit();
  run(`const seat={style:{}};ui.orderPlate=seat;flight.consolePage='Combat';
