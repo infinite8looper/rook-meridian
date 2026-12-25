@@ -177,3 +177,22 @@ test('the unclear orders have a goal of their own',()=>{
  assert.equal(goal('Fly the unpowered ore lane · ring 3 of 5'),'Reach Bellwether through ore ring 3 of 5');
  assert.equal(goal('Land at Foundry'),'Land at Foundry');
 });
+test('an open touch console never hides its tabs behind the order plate',()=>{
+ const run=pursuit();
+ run(`const seat={style:{}};ui.orderPlate=seat;flight.consolePage='Combat';
+  const panel={offsetHeight:200};ui.deck={center:{offsetHeight:200,querySelector:()=>panel}};
+  const where=()=>{const at=name=>Number(seat.seat.match(new RegExp('(?:^|;)'+name+':([-0-9.]+)px'))[1]);
+   return {top:at('top')-at('height')/2,bottom:at('top')+at('height')/2}};`);
+ // A landscape phone, leaned toward the centre glass of each hull.
+ for(const name of ['fighter','courier','hauler','scout']){
+  const at=height=>JSON.parse(run(`panel.offsetHeight=${height};
+   seatOrderPlate({fit:{frame:'${name}'},width:1481,height:833,left:-740,top:-559,roll:0},844,390);JSON.stringify(where())`));
+  const edge=JSON.parse(run(`JSON.stringify(flightDecks['${name}'].center.map(q=>q[1]))`)),y=q=>195-559+833*q/394;
+  const low=y(Math.max(...edge)),deep=low-y(Math.min(...edge)),inside=at(200),risen=at(300);
+  assert.ok(risen.bottom<=low-deep*1.5+.2,name+' covers the open console');
+  assert.ok(risen.top>0&&risen.bottom-risen.top>=44,name+' loses the order');
+  assert.ok(inside.bottom>risen.bottom,name+' leaves the metal for a console inside the glass');
+  run('flight.consolePage=null');assert.deepEqual(at(300),inside,name+' moves without an open console');
+  run("flight.consolePage='Combat'");
+ }
+});

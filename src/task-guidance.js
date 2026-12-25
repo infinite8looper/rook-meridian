@@ -347,6 +347,14 @@ function outsideViewTop(x,radius=0){
  return (ui.rearBoxes||[]).reduce((top,r)=>r.top<innerHeight/3&&x>r.left-side&&x<r.right+side?Math.max(top,r.bottom+room):top,Math.max(40,room));
 }
 function rearCompassTop(){return ui.orderPlate&&ui.orderConsole?Math.max(76,ui.orderConsole+34):76}
+// Where an open console that has risen out of the centre glass now ends, in the
+// frame's own pixels. Consoles inside the glass leave the plate alone.
+function openConsoleTop(frame){
+ const panel=flight.consolePage&&ui.deck?.center?.querySelector('.flight-console'),deep=ui.deck?.center?.offsetHeight;
+ if(!(panel?.offsetHeight>deep+1))return Infinity;
+ const edge=flightDecks[frame.fit.frame].center.map(q=>q[1]),low=Math.max(...edge),high=Math.min(...edge);
+ return frame.top+frame.height/394*(low-(low-high)*panel.offsetHeight/deep);
+}
 // Follow the painted glareshield, including its bank. The rear views fix the
 // plate to the overhead console in the stylesheet instead.
 function seatOrderPlate(frame,w=0,h=0){
@@ -356,8 +364,12 @@ function seatOrderPlate(frame,w=0,h=0){
   const [l,r,t,b]=orderPlateSeats[frame.fit.frame],{width,height,left,top,roll}=frame;
   // A landscape phone paints the glareshield about twenty-five pixels high. Keep
   // the lower edge on the metal and let the plate stand up to a readable size.
-  const wide=Math.max(232,(r-l)/700*width),two=ui.dataset.taskLines?9:0,tall=Math.max(44+two,(b-t)/394*height);
-  const x=left+width*(l+r)/1400,y=top+height*b/394-tall/2+two/2;
+  const wide=Math.max(232,(r-l)/700*width),two=ui.dataset.taskLines?9:0,risen=openConsoleTop(frame);
+  let tall=Math.max(44+two,(b-t)/394*height),y=top+height*b/394-tall/2+two/2;
+  // An open touch console rises over the glareshield. Stand on its upper edge,
+  // so neither the order nor the console's tabs are covered.
+  if(risen<y+tall/2){tall=44+two;y=risen-tall/2}
+  const x=left+width*(l+r)/1400;
   const c=Math.cos(roll),s=Math.sin(roll);
   seat='left:'+(w/2+x*c-y*s).toFixed(1)+'px;top:'+(h/2+x*s+y*c).toFixed(1)+'px;width:'+wide.toFixed(1)+'px;height:'+tall.toFixed(1)+
    'px;transform:translate(-50%,-50%) rotate('+roll.toFixed(4)+'rad);--order-size:'+((tall-two)/60).toFixed(3);
