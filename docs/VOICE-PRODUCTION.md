@@ -516,8 +516,8 @@ Run scripts/voice-catalog.cjs and use scripts/record-qwen.py once per speaker wi
 
 ## Corrected story lines
 
-Seven corrected lines, three new story lines and three radio calls for the Azure Coast patrol were recorded with `scripts/record-qwen.py --line`. Hasumi and Orrel use `docs/voice-auditions/supporting-cast`, Rook uses `rook-natural` and Kade uses `kade-natural`. Rook's lines about the river gravel and the bent rung use `--seed-offset 13`, because the first takes blurred a few words. The rest use offset zero.
+Seven corrected lines, three new story lines and three radio calls for the Azure Coast patrol were recorded with `scripts/record-qwen.py --line`. Hasumi and Orrel use `docs/voice-auditions/supporting-cast`, Rook uses `rook-natural` and Kade uses `kade-natural`. Rook's lines about the river gravel and the bent rung use `--seed-offset 13`, because the first takes blurred a few words. Hasumi's “This passport is Crown League” uses offset 71 and the spoken spelling “This passport is Crown-League, in another name... They still admit”, because earlier takes sounded like “crowned”. The rest use offset zero.
 
 Three calls from the print flight still said “Ena” after the script changed to “Rika”. They were recorded again from the same Ira Voigt and Anja Reiss references. `tests/voice-production.test.mjs` now fails when an installed recording no longer matches its line.
 
-Nobody has listened to these sixteen clips yet. They were checked by transcription, loudness and pace against other lines by the same speaker. Listen first to Hasumi's “This passport is Crown League”, which the transcriber hears as “crowned”.
+Nobody has listened to these sixteen clips yet. They were checked by transcription, loudness and pace against other lines by the same speaker. Three transcription models read the new passport take as “Crown League”.
