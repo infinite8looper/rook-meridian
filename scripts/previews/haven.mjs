@@ -92,7 +92,7 @@ function observeHearth(record){
  return sample;
 }
 
-const apronCuts=[[0,'scene-manhattan'],[21,'hearth-hall-bay'],[44,'hearth-hall-desk'],[106,'hearth-hall-bay']];
+const apronCuts=[[0,'hearth-landing-rain'],[21,'hearth-hall-bay'],[44,'hearth-hall-desk'],[106,'hearth-hall-bay']];
 const apronVoices=[[0,''],[3,'Meridian Wire'],[13,'Meridian Wire'],[26,'Freeport survivor'],[34,'Elias Rook'],
  [44,'Sima Ilyan'],[52,'Elias Rook'],[61,'Sima Ilyan'],[70,'Elias Rook'],[81,'Sima Ilyan'],
  [89,'Elias Rook'],[96,'Sima Ilyan'],[106,'Freeport survivor']];

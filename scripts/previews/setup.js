@@ -56,13 +56,28 @@ async function previewRoom(name,preload,ready){
   await new Promise(resolve=>setTimeout(resolve,50));
  }
 }
+// A live room that isn't ready draws its old painting, or nothing at all.
+// Refuse that frame, and one with nobody in it, rather than publish it.
+function livePreview(name,ready,draw){
+ return ()=>{
+  if(!ready())throw Error(name+' is not ready to draw');
+  const each=motorCast.draw;let people=0;
+  motorCast.draw=(...args)=>{people++;return each(...args)};
+  try{draw()}finally{motorCast.draw=each}
+  if(!people)throw Error(name+' drew nobody');
+ };
+}
 // Hold a live conversation at one moment of its current line.
-function talkPreview(stage,render,seconds){
- return ()=>{Object.assign(stage(),{lineAge:seconds,turnAge:seconds,clock:seconds+3});render(stage(),0)};
+function talkPreview(name,stage,talk,seconds){
+ return livePreview(name,()=>stage()&&talk.ready(stage().room),()=>{
+  Object.assign(stage(),{lineAge:seconds,turnAge:seconds,clock:seconds+3});talk.render(stage(),0);
+ });
 }
 // Hold the live canteen table at one moment of its current line.
 function canteenPreview(seconds){
- return ()=>{Object.assign(copperStage,{lineAge:seconds,turnAge:seconds,clock:seconds+3});renderCopperTable(0)};
+ return livePreview('Copper Reach canteen',()=>copperStage?.scene.ready(),()=>{
+  Object.assign(copperStage,{lineAge:seconds,turnAge:seconds,clock:seconds+3});renderCopperTable(0);
+ });
 }
 async function preparePreview(scene){
  p=newPilot('classic');
@@ -109,9 +124,14 @@ async function preparePreview(scene){
   }
   if(scene.hearthArrival!=null)await previewRoom('Hearth receiving hall',arrivalTalk.preload,()=>arrivalTalk.ready(30));
   if(scene.hearthBar)await previewRoom('Arrivals bar',()=>{counterTalk.preload();windowBooth.preload(false)},()=>counterTalk.ready()&&windowBooth.ready(false));
-  if(scene.caseRoom==='bar')await previewRoom('Hearth window booth',()=>{windowBooth.preload();Art.cache(SlateCase.art)},windowBooth.ready);
+  if(scene.caseRoom==='bar')await previewRoom('Hearth window booth',windowBooth.preload,windowBooth.ready);
   if(scene.caseRoom==='pad')await previewRoom('Hearth service stairs',()=>stairsTalk.preload('pad'),()=>stairsTalk.ready('pad'));
   paint=documentationPreview(scene,pointShip);
+  if(!scene.motion){
+   if(scene.hearthArrival>=21)paint=livePreview('Hearth receiving hall',()=>arrivalTalk.ready(scene.hearthArrival),paint);
+   if(scene.hearthBar==='counter')paint=livePreview('Hearth bar counter',counterTalk.ready,paint);
+   if(scene.hearthBar==='booth'&&!scene.watchWard)paint=livePreview('Hearth window booth',()=>windowBooth.ready(false),paint);
+  }
  }else if(scene.kind==='laneHorizon'){
   p.system=scene.system||'New York';p.port=null;
   if(scene.lane)p.greyhavenSurvey=1;
@@ -200,7 +220,7 @@ async function preparePreview(scene){
    if(!apronStage?.live)throw Error('Kez Marr is still a painting');
   }
   if(state.room!==scene.room)throw Error('Missing Hearth meeting '+scene.room);
-  paint=scene.room==='witness'?talkPreview(()=>apronStage,stairsTalk.render,scene.age??2.4):()=>{};
+  paint=scene.room==='witness'?talkPreview('Hearth landing apron',()=>apronStage,stairsTalk,scene.age??2.4):()=>{};
  }else if(scene.kind==='academyFlight'){
   mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();
   const s=escapeState();s.relieved=true;s.lost.push('flag');escapePhase('academy');
@@ -788,9 +808,12 @@ async function preparePreview(scene){
   spawnLocal();stationPage('concourse');
   const [lines,show,keyed]=rooms[field],index=lines(location).indexOf(cue);
   if(index<0)throw Error('Unknown dialogue '+location+' '+cue);
+  const booth=field==='evac'&&location==='home';
+  if(booth)await previewRoom('Hearth window booth',windowBooth.preload,windowBooth.ready);
   p.mission[field+'Line']=keyed?cue:index;show();
-  if(!backdrop.style.backgroundImage||!ui.querySelector('.hearth-dialogue p'))throw Error('Dialogue failed to open: '+location);
-  paint=()=>{};
+  const live=booth&&reunionStage;
+  if(!live&&!backdrop.style.backgroundImage||!ui.querySelector('.hearth-dialogue p'))throw Error('Dialogue failed to open: '+location);
+  paint=live?talkPreview('Hearth window booth',()=>reunionStage,windowBooth,2.4):()=>{};
  }else if(scene.kind==='dealer'){
   Object.assign(p,{system:scene.system,port:scene.port});spawnLocal();
   const index=U.ships.findIndex(s=>s.name===scene.ship);
