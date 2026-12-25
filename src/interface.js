@@ -894,8 +894,19 @@ function valeRoundLeg(){
  if(p.port||p.mission||!valeRoundAvailable()||valeRoundMemory())return;
  return tradeLeadDestination({system:'New York',port:'Manhattan'});
 }
+// The convoy came home, so Yarrow has to answer the claims she settled.
+function yarrowHearingCard(){
+ return '<article class="leftcard section"><span class="eyebrow">Frostline · Notice of hearing</span><h3>Twenty-eight claims reopened</h3>'+
+  '<p>Every claim Marta Yarrow settled on the Second Shift convoy is open again. The ships are home, so the auction cannot cover her bond. Twenty-eight claimants will sit across the table from her.</p>'+
+  '<p>Her husband came home with the convoy. He has a seat at the hearing, and he has given the name of the person who lent her the money. Ada wrote it in both books.</p></article>';
+}
 function valeRoundCard(tab){
  if(!valeRoundAvailable())return '';
+ if(tab==='log')return yarrowHearingCard()+valeRoundReceipt(tab);
+ if(tab==='concourse'&&p.port==='Juneau Shipyard')return yarrowHearingCard()+valeRoundReceipt(tab);
+ return valeRoundReceipt(tab);
+}
+function valeRoundReceipt(tab){
  const memory=valeRoundMemory(),here=valeRoundHome();
  if(memory){
   if(tab!=='log'&&!(tab==='bar'&&here))return '';

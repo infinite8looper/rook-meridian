@@ -125,7 +125,7 @@ function wickPrintNote(){
   p.docketCustody==='rook'?'I turned my blue copy over. Two signatures under a corner burnt clean away. I know who signed for the finds. I still don’t know who opened the box.':
   'A carrier could weigh the box at both ends and never see the switch.';
  const witness=p.havenStone?.evidence==='ticket'?'Kez’s half-ticket is still folded in my coat.':
-  p.havenStone?.evidence==='ladder'?'I kept thinking of the girl on the ladder. She saw more of that handoff than the carrier did.':'';
+  p.havenStone?.evidence==='ladder'?'I kept thinking of the bent rung on my ladder. A little girl remembered it, and that was how Kez found me.':'';
  return 'Pryce, 14 March. The nick runs through a stripe in Mara’s print. On my stone the stripe misses it. '+border+(witness?' '+witness:'');
 }
 function showWickScene(reframe=false){

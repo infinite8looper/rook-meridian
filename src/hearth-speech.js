@@ -292,9 +292,9 @@ const hearthSpeech={
   "seconds": 5.68,
   "envelope": "##########DaZI'#4Y:#D##[E1J-#ELLF2\\VTNL@2#############UN>Q%b^0E`bb_Ob=Nb\\\\]ZY\\CZbR#?3#Ub^*@7,DBB;##?@::('KF>5+####"
  },
- "Elias Rook\nA child saw the handoff from a ladder on Haven. It’s a long way from a field crate to a mechanic’s pocket.": {
-  "seconds": 6.48,
-  "envelope": "#########;)#X^XTT>##VU=E>9ONG?GC5##BEFC@MOKHAAB;=:55IJ=.6,##############,#AMN_bbZVbbb\\#0RQJ2#FbbZ@##=D8)##/A@?E0#ONFC%##2GD7#0+###"
+ "Elias Rook\nThe mechanic found my ship by a bent rung on the ladder. It’s a long way from a field crate to his pocket.": {
+  "seconds": 6.56,
+  "envelope": "############M^`+B_\\ZJ##a^][bZT?#'bV#)QOLE0*XV@#3ORMGA?@=?>=?==481################5@4_WbbbZY^bbT:#AE9##PWM2#$=IB6#398##'CF<%*2(######"
  },
  "Mara Senet\nLook at the stripes in the photograph. Now look at the same edge in your hand. They’ve moved. I took that exposure myself.": {
   "seconds": 8.24,
