@@ -1124,7 +1124,7 @@ function showHearthBar(place,speaker='',line=''){
  hearthBarVisit={place,speaker,line,age,lineAge:0,clock:prior?.clock||0,act};
  if(renderer.presentingStory){
    for(const art of ['bar','hearth-marr','hearth-bar','hearth-listen'])Art.cache('art/'+art+'.webp');
-   windowBooth.preload(false);counterTalk.preload();
+   windowBooth.preload(false);counterTalk.preload();barAisle.preload();
  }else for(const name of ['kade-skin','bartender-skin','rook-skin','family-head-wrap','survivor-head-wrap','hearth-bar','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
    Art.cache('art/'+name+'.webp');
  setBackdrop('');overlay.style.display='none';
@@ -1353,6 +1353,7 @@ function renderHearthBar(dt){
      Object.assign(view.act,{clock:view.clock-dt,lineAge:view.lineAge-dt});
      return windowBooth.render(view.act,dt);
    }
+   if(view.place==='aisle'&&barAisle.ready())return barAisle.render(view);
    return renderer.storyFrame('art/bar.webp');
  }
  const room=renderer.presentingStory?

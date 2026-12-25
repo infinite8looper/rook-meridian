@@ -139,14 +139,15 @@ function readPage(run){
 }
 
 // Start a game and set the scene up in it, ready for its first frame.
-export async function prepareScene(scene){
+// A test may change the loaded game first, with a script run before the setup.
+export async function prepareScene(scene,before=''){
  const run=game();
  run('{let seed=2026;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}');
  for(const file of setupFiles(scene))vm.runInContext(readFileSync(here(file),'utf8'),run.context,{filename:here(file)});
  const root=new URL('../../',import.meta.url);
  run.context.assetBytes=file=>{const at=new URL(file,root);return readFileSync(existsSync(at)?at:new URL('assets/'+file,root))};
  run.context.unpackedAsset=file=>new Uint8Array(gunzipSync(run.context.assetBytes(file)));run.context.TextDecoder??=TextDecoder;
- run(standIns);readPage(run);
+ run(standIns);readPage(run);if(before)run(before);
  await run('preparePreview('+JSON.stringify(scene)+')');
  return run;
 }
