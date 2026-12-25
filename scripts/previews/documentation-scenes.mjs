@@ -71,7 +71,7 @@ export const documentationScenes={
  'natural-jump-tunnel':flight({system:'Texas',holeDestination:'New York',tunnelAge:3.05,nativePixels:true,viewport:{width:1920,height:1080}}),
  'green-jump-hole':flight({system:'Omicron Gamma',holeDestination:'Unknown Gamma',nativePixels:true,viewport:{width:1920,height:1080}}),
  'hearth-bar-entrance':flight({hearthBar:'entrance'}),
- 'hearth-first-bar-visit':flight({hearthBar:'entrance',requireNativeWebGL:true,motion:{frames:684,hz:18},viewport:{width:1080,height:676}}),
+ 'hearth-first-bar-visit':flight({hearthBar:'entrance',canvas:true,motion:{frames:684,hz:18},viewport:{width:1080,height:676}}),
  'hearth-working-counter':flight({hearthBar:'counter',age:12.5,nativePixels:true,viewport:{width:1440,height:900}}),
  'hearth-through-the-bar':flight({hearthBar:'aisle',age:3.8}),
  'hearth-window-table':flight({hearthBar:'booth',age:3.2,nativePixels:true,viewport:{width:1440,height:900}}),
@@ -79,9 +79,9 @@ export const documentationScenes={
  'hearth-loaner-airframe':flight({recruit:true,view:'airframe'}),
  'hearth-loaner-gun':flight({recruit:true,view:'gun'}),
  'hearth-loaner-tag':flight({recruit:true,view:'tag'}),
- // A live cast needs the real graphics card. Software WebGL takes most of a
- // minute for each frame of this film.
- 'hearth-east-apron':flight({hearthArrival:0,requireNativeWebGL:true,motion:{frames:2142,hz:18},viewport:{width:1080,height:676}}),
+ // The hosted recorder has no graphics card. A live cast draws several times
+ // faster on Canvas there than in software WebGL.
+ 'hearth-east-apron':flight({hearthArrival:0,canvas:true,motion:{frames:2142,hz:18},viewport:{width:1080,height:676}}),
  'hearth-rescue-apron':flight({hearthArrival:4}),
  'hearth-ambulance-team':flight({hearthArrival:32,nativePixels:true,viewport:{width:1440,height:900}}),
  'hearth-ward-admission':flight({hearthArrival:84.7,nativePixels:true,viewport:{width:1440,height:900}}),

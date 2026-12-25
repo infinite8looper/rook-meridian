@@ -30,7 +30,7 @@ const counterTalk=(()=>{
  const shots={two:[[.02,1.37,-1.2],.585],marr:[[.012,1.42,-1.75],.31],coins:[[.10,1.095,-1.57],.25]};
  // A phone's task line crosses the top of the picture and its captions cover
  // the counter. Aim higher and wider at Marr, and lower at the coins.
- const low={two:0,marr:-.022,coins:.03},wider={marr:1.12};
+ const low={two:0,marr:-.022,coins:.03},wider={marr:1.12},aside={marr:1,two:.45};
  const stageOf=()=>'counter',present=()=>['marr','rook'];
  const {model,reactions,actor}=company({blocking,eyes,places,names,cues,stageOf,present,shapeOf:role=>role==='rook'?'rookBar':role});
  const shotFor=view=>cues[view.line].shot.findLast(([,from])=>view.lineAge>=from)[0];
@@ -39,6 +39,9 @@ const counterTalk=(()=>{
   const framing=Math.max(1,Math.min(1.46,1.6/wide)),full=Math.tan(hall.plates.counter.fov/2),shape=1672/941;
   const tan=Math.min(full*.985,full*.985*shape/wide,Math.tan(fov/2)*framing*(phone&&wider[name]||1)*(quiet?1:1-.035*(1-Math.exp(-view.lineAge/9)))),v=tan/full/2,u=v*wide/shape;
   const keep=(x,k)=>k>=.488?.5:clamp(x,k+.012,1-k-.012),spot=hall.spot('counter',V.sub(mid,[0,phone?low[name]:0,0]));
+  // The task card stays 390 pixels wide. The more of the window it fills,
+  // the further Marr slides clear of it.
+  if(!phone)spot[0]-=u*(aside[name]||0)*Math.max(0,1.78*(390/(surface?.clientWidth||1440)-.21));
   return hall.camera('counter',{at:[keep(spot[0],u),keep(spot[1],v)],fov:2*Math.atan(tan)});
  }
  function party(view,quiet=false){
