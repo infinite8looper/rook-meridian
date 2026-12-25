@@ -584,13 +584,17 @@ function renderHearthArrival(t,bar=null){
    camera.atmosphere=hearthHarbour;
  }
  r.fog=null;r.spaceDust=null;r.begin(camera,horizon,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,t+clock);
+ roomShader.around(r,'hearth',()=>{
  r.mesh('Hearth eastern apron',Landmarks.hearthArrivalHall,[0,0,0],1,up,{mode:5,cityTime:t+clock},'#ffffff',null,hearthApronLight(t,cart,actors));
  if(live&&bar&&!bar.motorPool){
    for(const x of [-6.2,6.2])r.glow([x-.13,2.19,21.70],'#ff903c',2.48);
  }
- r.mesh('Hearth arrivals bar',Landmarks.hearthBarRoom,hearthBarOrigin,1,up,26,'#ffffff',null,bar&&!bar.motorPool&&hearthBarFurnitureLight(bar));
- r.mesh('Hearth bottle stock',()=>Landmarks.hearthBarRoom().labels,hearthBarOrigin,1,up,26);
- if(bar&&!bar.motorPool)r.mesh('Hearth pressure glass',()=>Landmarks.hearthBarRoom().panes,hearthBarOrigin,1,up,25);
+ // No shot in the motor pool or on the service stairs has the bar in view.
+ if(!bar?.motorPool&&bar?.place!=='stairs'){
+  r.mesh('Hearth arrivals bar',Landmarks.hearthBarRoom,hearthBarOrigin,1,up,26,'#ffffff',null,bar&&hearthBarFurnitureLight(bar));
+  r.mesh('Hearth bottle stock',()=>Landmarks.hearthBarRoom().labels,hearthBarOrigin,1,up,26);
+  if(bar)r.mesh('Hearth pressure glass',()=>Landmarks.hearthBarRoom().panes,hearthBarOrigin,1,up,25);
+ }
  r.mesh('Hearth motor pool',Landmarks.hearthMotorPool,motorPoolOrigin,1,up,17);
  r.mesh('Hearth motor pool deck',()=>Landmarks.hearthMotorPool().floor,motorPoolOrigin,1,up,5,'#ffffff',null,motorPoolFloorLight(bar?.motorPool?bar:null));
  if(bar?.motorPool)bar.handLight=motorCast.handLight(bar);
@@ -635,6 +639,7 @@ function renderHearthArrival(t,bar=null){
    }
    bar?.dress?.();
  }
+ });
  r.finish(true);
 }
 function hearthArrivalCast(t,cart){

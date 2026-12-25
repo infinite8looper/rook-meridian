@@ -55,6 +55,7 @@ function goldenBrief(){
  return 'Compare the stone with Senet’s field records. Listen or choose Continue.';
 }
 function beginGoldenVisit(){
+ roomShader.prepare(renderer,'canyon');
  const m=p.mission;
  if(m.goldenVisit)return true;
  // A pilot already reading the earlier version keeps the same line in that interview.
@@ -299,12 +300,7 @@ function renderGoldenCanyon(s){
  // The close camera is inside the enclosed cut. The two ships and
  // their landing gear are behind it. Draw the near surfaces first on
  // the GPU so the covered part of the yard can fail the depth test.
- // Use one depth buffer for the valley and the deck. A separate
- // pass used to show piers through the near mesa.
- if(!onFoot){
-  r.mesh('golden-canyon-strata',()=>Landmarks.goldenCanyon(!!r.gl),[0,0,0],20,null,12,'#ffffff','art/material-canyon.webp');
-  r.mesh('golden-canyon-bluff',Landmarks.goldenBluff,[course(last),0,last],20,null,12,'#ffffff','art/material-canyon.webp');
- }
+ roomShader.around(r,'canyon',()=>{
  const table=()=>r.mesh('golden-survey-bench',Landmarks.goldenSurveyBench,[cx-9,0,last+6.5],1,null,27);
  if(r.gl)table();
  r.mesh('golden-cut-face',Landmarks.goldenCutFace,[cx,0,last],1,null,12,'#ffffff','art/material-canyon.webp');
@@ -315,7 +311,7 @@ function renderGoldenCanyon(s){
  }
  if(onFoot){
   goldenFieldSteam(r,camera,cx,s.shotTime||0);
-  r.finish(true);return;
+  return;
  }
  for(let i=0;i<18;i++)for(const side of [-1,1]){
   const pt=[cx+side*32,1.044,last+24-i*8];r.glow(pt,'#ffd99a',1+.55*Math.max(0,Math.cos(i*.7-s.shotTime*2)));
@@ -337,6 +333,11 @@ function renderGoldenCanyon(s){
    floor,[1,height,1],hull.basis);
  }
  renderPlayerEquipment({pos:pilot.pos,direction:pilot.basis});
+ // The valley fills the view behind everything else, so it goes last. It shares
+ // one depth buffer with the deck. A separate pass showed piers through the mesa.
+ r.mesh('golden-canyon-bluff',Landmarks.goldenBluff,[course(last),0,last],20,null,12,'#ffffff','art/material-canyon.webp');
+ r.mesh('golden-canyon-strata',()=>Landmarks.goldenCanyon(!!r.gl),[0,0,0],20,null,12,'#ffffff','art/material-canyon.webp');
+ });
  r.finish(true);
 }
 

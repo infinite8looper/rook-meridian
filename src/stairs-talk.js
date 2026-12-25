@@ -409,7 +409,7 @@ const stairsTalk=(()=>{
  }
  const guests=room=>outside(room)?['officer','kez']:[room==='witness'?'witness':'lonner'],leads=room=>outside(room)?['kade','rook']:['rook'];
  const pictures=['art/ashby-paper.webp'];
- function preload(room){motorCast.preload(leads(room));guests(room).forEach(storyCast.preload);set.preload(place(room));pictures.forEach(path=>Art.cache(path))}
+ function preload(room){roomShader.prepare(renderer,'hearth');motorCast.preload(leads(room));guests(room).forEach(storyCast.preload);set.preload(place(room));pictures.forEach(path=>Art.cache(path))}
  const ready=room=>leads(room).every(motorCast.has)&&guests(room).every(storyCast.ready)&&set.ready(place(room))&&pictures.every(path=>!!Art.image(path));
  return {open:start,party,show,render,preload,ready,plate,present,acted:line=>!!cues[line],cues,blocking,places,shots,holder,model,company,packet,heldAt,shapes};
 })();

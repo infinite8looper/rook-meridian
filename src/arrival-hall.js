@@ -238,11 +238,11 @@ const arrivalHall=(()=>{
  function render(name,view,clock,things,dress){
   const r=renderer;r.fog=null;r.spaceDust=null;
   r.begin(view,plates[name].art,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,clock);
-  draw(r,name,things);dress?.();r.finish(true);
+  roomShader.around(r,'hearth',()=>{draw(r,name,things);dress?.()});r.finish(true);
  }
  const wheels=at=>[-.67,.75].flatMap(x=>[-.27,.27].map(z=>[at[0]+x,at[2]+z,.12,.09,.75])).concat([[at[0],at[2],1.05,.42,.42]]);
  const pictures=name=>[plates[name].art,clothArt,woolArt];
- const preload=()=>Object.keys(plates).forEach(name=>pictures(name).forEach(path=>Art.cache(path)));
+ const preload=()=>{roomShader.prepare(renderer,'hearth');Object.keys(plates).forEach(name=>pictures(name).forEach(path=>Art.cache(path)))};
  const ready=name=>pictures(name).every(path=>!!Art.image(path));
  return {plates,toWorld,facing,camera,render,preload,ready,wheels,cart,bed,lay,reader,counterTop,ray,spot,ends,sill};
 })();
