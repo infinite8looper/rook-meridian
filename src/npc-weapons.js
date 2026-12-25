@@ -349,7 +349,10 @@ function npcMountPose(e,mount,mounts,fallback){
  const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),socket=npcSocket(e,mount,basis),state=e.mountAim?.[mount.key];
  let axis=socket.fixture?worldWeaponAxis(state?.armoredSeat?state.axis:[0,0,1],socket.basis):state?worldWeaponAxis(state.axis,socket.basis):fallback||e.mountAxes?.[mount.key]||socket.basis[2];
  if(socket.shoe?.stop){
-  const local=state?.axis||localWeaponAxis(axis,socket.basis);
+  // Name the rest bearing exactly. Turning it through a banked hull and
+  // back leaves rounding error that would miss the casting's stored stop.
+  const aim=fallback||e.mountAxes?.[mount.key];
+  const local=state?.axis||(aim?localWeaponAxis(aim,socket.basis):[0,0,1]);
   axis=worldWeaponAxis(socket.shoe.stop(local),socket.basis);
  }
  const center=V.sub(socket.anchor,V.mul(axis,mountRecoil(e,mount.key)*(socket.shoe?.stop?.10:1)));

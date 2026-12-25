@@ -130,17 +130,11 @@ function gunShoeCasting(mesh,seat,scale,ventral){
 function escortGunStop(mesh,seat,scale,height,ventral){
  const pivot=V.add(seat.surface,V.mul(seat.normal,height/scale)),up=seat.normal;
  const sign=ventral?-1:1;
- // Stowed and settled guns ask for the same bearing every frame. Only a
- // new one needs the hull rays. Keep room for a wing sharing this casting.
- const settled=new Map();
- return local=>{
-  const key=local.join(),known=settled.get(key);
-  if(known)return known.slice();
-  if(settled.size>=32)settled.delete(settled.keys().next().value);
-  const clear=stop(local);
-  settled.set(key,clear.slice());return clear;
- };
- function stop(local){
+ // Passing traffic flies with its guns at rest. Keep that bearing with the
+ // casting so a hull already fitted does not probe its skin every frame.
+ let rest=null;
+ return local=>local[0]===0&&local[1]===0&&local[2]===1?rest??=clear([0,0,1]):clear(local);
+ function clear(local){
   const yaw=Math.atan2(local[0],local[2]),x=Math.sin(yaw),z=Math.cos(yaw);
   const right=worldWeaponAxis([z,0,-x],seat.basis);
   const pitch=sign*Math.asin(clamp(local[1],-1,1));
@@ -152,7 +146,7 @@ function escortGunStop(mesh,seat,scale,height,ventral){
    if(elevation>=Math.PI/2)return candidate;
    const axis=worldWeaponAxis(candidate,seat.basis);
    const down=V.unit(V.sub(V.mul(axis,V.dot(up,axis)),up));
-   const under=V.add(pivot,V.mul(down,.167/scale));
+   const under=V.add(pivot,V.mul(down,.106/scale));
    const blocked=pos=>meshContact(mesh,pos,axis,.735/scale);
    if(!blocked(pivot)&&!blocked(under)&&!blocked(V.add(under,V.mul(right,.087/scale)))&&
      !blocked(V.add(under,V.mul(right,-.087/scale))))return candidate;
