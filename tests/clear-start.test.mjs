@@ -61,3 +61,21 @@ test('story, contract and pursuit contacts keep the places they were given',()=>
   const before=[raider,stranger,cargo].map(e=>e.pos.slice());clearFlightStart()`);
  assert.equal(run('JSON.stringify([raider,stranger,cargo].map(e=>e.pos))===JSON.stringify(before)'),true);
 });
+
+test('a rescue never ends under the guns of a hostile base',()=>{
+ for(const [system,faction] of [['Tohoku','Blood Dragons'],['Galileo','Lane Hackers']]){
+  const {run}=game({startFree:false});
+  run(`mountViewer=()=>{};updateFlightConsole=()=>{};Math.random=seeded('base guns');
+   p=newPilot('free');p.system='${system}';p.port=null;p.rep['${faction}']=-90;spawnLocal();enterFlight();respawn();
+   var guns=()=>world.filter(e=>e.structure&&!e.dead&&isHostile(e)&&['enemy','traffic'].includes(e.kind)).map(e=>dist(e.pos,flight.pos));`);
+  assert.ok(run('Math.min(...guns())<1000'),system+' has no base guns near the old rescue point');
+  run('updateFlight(.05)');
+  assert.ok(run('Math.min(...guns())>=3150'),system+' '+run('Math.round(Math.min(...guns()))'));
+  run("for(let i=0;i<1200&&mode==='flight';i++)updateFlight(.05)");
+  assert.equal(run("mode+' '+(p.hull===maxHull())"),'flight true',system);
+  // A pilot who flew to the base and saved there continues from the same place.
+  run(`flight.pos=V.add(world.find(e=>e.structure&&isHostile(e)).pos,[600,0,0]);save();const at=p.loc.pos.slice(),kept=JSON.stringify(p);
+   readStore=()=>JSON.parse(kept);startPilot('free');updateFlight(.001)`);
+  assert.ok(run('dist(flight.pos,at)<20'),system+' moved a saved ship');
+ }
+});
