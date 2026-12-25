@@ -79,6 +79,9 @@ function taskArrival(e){
  const delta=V.sub(pilotSightFix(e),flight.pos),range=V.len(delta),closing=range>1?V.dot(flight.vel,V.mul(delta,1/range)):0;
  if(closing<20)return displayDistance(range)+' to go';
  const seconds=range/closing;
+ // Cruise takes a few seconds to build. Until then a long leg would read as
+ // half an hour, when it takes two minutes.
+ if(seconds>300&&closing<300)return displayDistance(range)+' to go';
  return 'about '+(seconds<90?Math.max(5,Math.ceil(seconds/5)*5)+' s':Math.round(seconds/60)+' min');
 }
 function taskBearing(e){
