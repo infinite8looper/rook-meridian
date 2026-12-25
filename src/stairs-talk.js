@@ -42,8 +42,8 @@ const stairsTalk=(()=>{
  // at his shoulder. A foot behind a kneeling pilot rests on its laces.
  const tucked=V.basis(0,-1.15,0);
  const down={
-  kez:{belt:[1.45,.16,3.08],face:[0,1],flat:[2.38,.165,3.08],chest:[0,0],feet:[[2.24,.115,2.95],[2.21,.115,3.25]],ankles:[V.basis(-.42),V.basis(.55)],phase:.72,
-   right:hand([1.30,.075,3.43],[.50,-.02,.80],[0,1,.05],[1.02,.06,3.52]),
+  kez:{belt:[1.45,.16,3.08],face:[0,1],flat:[2.38,.165,3.08],chest:[0,0],feet:[[2.245,.090,2.95],[2.215,.090,3.25]],ankles:[V.basis(-.42),V.basis(.55)],phase:.72,
+   right:hand([1.30,.060,3.43],[.50,-.02,.80],[0,1,.05],[1.02,.06,3.52]),
    left:hand([1.36,.335,3.00],[.28,-.10,.90],[0,-1,-.10],[1.16,.12,2.74])},
   rook:{belt:[.99,.47,2.42],face:[-.06,1],chest:[-.72,.02],feet:[[1.20,ankle,2.72],[.86,.075,2.22]],ankles:[V.basis(),tucked],phase:.11,
    right:hand([.83,.41,2.87],[.12,-.42,.90],[.05,-.90,-.40],[.56,.70,2.66]),
@@ -208,8 +208,9 @@ const stairsTalk=(()=>{
  const flat={thumb:[-.16,-.12,-.08,-.10],index:[-.24,-.34,-.18],middle:[-.24,-.34,-.18],ring:[-.24,-.34,-.18],little:[-.24,-.32,-.16]};
  const wrap={thumb:[.20,.30,.20],index:[.55,.62,.34],middle:[.62,.66,.36],ring:[.64,.66,.36],little:[.62,.62,.34]};
  const cupped={thumb:[.16,.18,.12],index:[.30,.36,.20],middle:[.32,.40,.22],ring:[.36,.42,.24],little:[.40,.42,.24]};
- const shapes={rook:{left:still,right:still},rookTalk:{left:wrap,right:still},witness:{left:still,right:pinch},lonner:{left:pinch,right:open},kade:{left:open,right:still},officer:{left:flat,right:still},kez:{left:open,right:cupped},rookKneel:{left:cupped,right:open}};
- const people=new Map(),pilots=new Set(['rook','kade']);
+ const point={...wrap,thumb:[.06,.08,.06],index:[-.10,-.10,-.06]};
+ const shapes={rook:{left:still,right:still},rookTalk:{left:wrap,right:still},witness:{left:still,right:pinch},lonner:{left:pinch,right:open},kade:{left:open,right:still},officer:{left:flat,right:still},kez:{left:open,right:cupped},rookKneel:{left:cupped,right:open},lonnerGrip:{left:open,right:wrap},doctor:{left:pinch,right:still},kezPoint:{left:point,right:still}};
+ const pilots=new Set(['rook','kade','porter']);
  function joints(fitted){
   if(fitted.meta.hands)return fitted.meta.hands;
   const out={};
@@ -219,9 +220,15 @@ const stairsTalk=(()=>{
   }
   return out;
  }
+ // One company of actors working from a script's own marks and cues. The
+ // arrivals hall uses it too.
+ function company({blocking,eyes,places,names,cues,stageOf,present,shapeOf,rest,lying}){
+ const people=new Map();
  function model(role,stage){
-  const source=pilots.has(role)?motorCast.standing(role):storyCast.get(role),key=role!=='rook'?role:stage==='talk'?'rookTalk':stage==='witness'?'rook':'rookKneel';
+  const source=pilots.has(role)?motorCast.standing(role):storyCast.get(role),key=shapeOf(role,stage);
   if(!source)return null;
+  // The deck crews keep the loose hands of their neutral study.
+  if(!source.meta.hands&&!source.meta.digits)return source;
   let cached=people.get(key);
   if(cached?.first!==source.first){
    people.set(key,cached=handPose.shaped(source,joints(source),shapes[key],shapes[key],key));
@@ -237,7 +244,7 @@ const stairsTalk=(()=>{
  const eyeOf=(role,stage)=>eyes[role][stage]||eyes[role];
  function facing(role,stage,place){
   const from=eyeOf(role,stage),d=V.sub(place,from),{face}=blocking[stage][role],home=set.facing(...face);
-  const turn=clamp(normAngle(set.facing(d[0],d[2])-home),-1.35,1.35)*.80;
+  const turn=clamp(normAngle(set.facing(d[0],d[2])-home),-1.35,1.35)*(blocking[stage][role].turn??.80);
   return [home+turn,clamp(.62*Math.atan2(d[1],Math.hypot(d[0],d[2])),-.42,.24)-.02,0];
  }
  function reactions(view){
@@ -246,7 +253,7 @@ const stairsTalk=(()=>{
   for(const role of present(view)){
    const hands={};
    for(const side of ['left','right']){
-    let at=role==='lonner'&&side==='left'&&view.room==='after'?shut:blocking[stage][role][side];
+    let at=rest?.(role,side,view)||blocking[stage][role][side];
     for(const [who,arm,goal,[a,b,c,d]] of cue.pose||[])if(who===role&&arm===side){
      const k=smooth(t,a,b)*(1-smooth(t,c,d));if(k)at=mix(at,goal,k);
     }
@@ -259,14 +266,14 @@ const stairsTalk=(()=>{
  }
  function actor(role,view,play){
   const stage=stageOf(view),seat=blocking[stage][role],fitted=model(role,stage),t=view.clock,{phase}=seat;
-  const gone=role==='kez'&&stage!=='care';
-  const breath=gone?0:Math.sin(t*1.47+phase*9),drift=gone?0:Math.sin(t*.61+phase*17),talking=names[view.speaker]===role,mouth=talking?speech(view):null;
-  if(seat.flat)return lying(role,view,seat,fitted,play,breath,gone);
+  if(seat.flat)return lying(role,view,seat,fitted,play);
+  const breath=Math.sin(t*1.47+phase*9),drift=Math.sin(t*.61+phase*17),talking=names[view.speaker]===role,mouth=talking?speech(view):null;
   const home=set.facing(...seat.face),chest=[home+.18*normAngle(play.head[0]-home)+.008*drift,seat.chest[0]+.0045*breath+play.lean,seat.chest[1]+.006*drift];
-  const arms=['left','right'].map(side=>({elbow:world(play[side].elbow),clavicle:[0,0]}));
+  // Somebody at ease keeps the hanging arms of the neutral study.
+  const arms=seat.easy?[]:['left','right'].map(side=>({elbow:world(play[side].elbow),clavicle:[0,0]}));
   const a={role,fitted,feet:seat.feet.map(world),ankles:seat.ankles,pos:world([0,0,0]),yaw:home,restHands:true,press:0,phase,bareHands:.9,
    marks:{belt:world(seat.belt),chest,neck:[0,0,0],arms,head:[play.head[0]+.012*Math.sin(t*.83+phase*23),play.head[1]+.008*breath+play.nod+(mouth?.022*mouth.jaw:0),.012*Math.sin(t*.47+phase*31)+.03*play.smile+.02*normAngle(play.head[0]-home)]},
-   hands(side){const h=play[side<0?'left':'right'];return {wrist:world(h.wrist),fingers:turned(h.fingers),palm:turned(h.palm)}},
+   hands(side){const h=play[side<0?'left':'right'];return {wrist:world(h.wrist),fingers:turned(h.fingers),palm:turned(h.palm),weight:seat.easy?0:1}},
    look:play.look,brow:play.brow,smile:play.smile*(talking?.85:1.35),jaw:0};
   if(mouth){
    a.speech=mouth;a.jaw=mouth.jaw;
@@ -275,13 +282,19 @@ const stairsTalk=(()=>{
   }
   return a;
  }
+ return {model,reactions,actor};
+ }
+ const {model,reactions,actor}=company({blocking,eyes,places,names,cues,stageOf:view=>stageOf(view),present:view=>present(view),lying,
+  shapeOf:(role,stage)=>role!=='rook'?role:stage==='talk'?'rookTalk':stage==='witness'?'rook':'rookKneel',
+  rest:(role,side,view)=>role==='lonner'&&side==='left'&&view.room==='after'&&shut});
  // On his back the whole figure tips over. He watches Rook until the last
  // of his breath goes, and does not move after that.
- function lying(role,view,seat,fitted,play,breath,gone){
+ function lying(role,view,seat,fitted,play){
+  const gone=stageOf(view)!=='care',breath=gone?0:Math.sin(view.clock*1.47+seat.phase*9);
   const up=turned([-1,0,0]),front=turned([0,1,0]),frame=[V.cross(up,front),up,front],t=view.lineAge,still=gone?0:1;
   const arms=['left','right'].map(side=>({elbow:world(play[side].elbow),clavicle:[0,0]}));
   return {role,fitted,frame,feet:seat.feet.map(world),ankles:seat.ankles,pos:world(seat.flat),yaw:0,restHands:true,press:0,phase:seat.phase,bareHands:.9,
-   marks:{belt:V.add(world(seat.flat),V.mul(up,.93)),chest:[0,.010*breath,0],neck:[0,0,0],arms,head:[still?.34*smooth(t,.1,.7)*(1-smooth(t,3.3,4.3))-.10:-.10,.10+.06*still*(1-smooth(t,3.3,4.3))+play.nod,.05]},
+   marks:{belt:V.add(world(seat.flat),V.mul(up,.93)),chest:[0,.010*breath,0],neck:[0,0,0],arms,head:[still?.34*smooth(t,.1,.7)*(1-smooth(t,3.3,4.3))-.10:-.10,.30+.06*still*(1-smooth(t,3.3,4.3))+play.nod,.05]},
    hands(side){const h=play[side<0?'left':'right'];return {wrist:world(h.wrist),fingers:turned(h.fingers),palm:turned(h.palm)}},
    look:play.look,brow:play.brow,smile:0,jaw:.10+.12*still*Math.max(0,breath),closed:still?.45*smooth(t,2.8,4.4):1};
  }
@@ -290,7 +303,7 @@ const stairsTalk=(()=>{
   return typeof shot==='string'?shot:shot.findLast(([,at])=>view.lineAge>=at)[0];
  }
  function cameraFor(view,quiet){
-  const {eye,aim,fov}=shotsOf(view)[shotFor(view)],surface=renderer.canvas;
+  const surface=renderer.canvas,shot=shotsOf(view)[shotFor(view)],{eye}=shot,{aim,fov}=surface?.clientHeight<=560&&shot.low||shot;
   const aspect=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9,framing=Math.max(1,Math.min(1.46,1.6/aspect));
   const push=quiet?0:.04*(1-Math.exp(-view.lineAge/9));
   return Object.assign(lookAt(world(V.mix(eye,aim,push)),world(aim),2*Math.atan(Math.tan(fov/2)*framing)),{enclosedWorkroom:true,closeupDetail:true});
@@ -369,7 +382,7 @@ const stairsTalk=(()=>{
   const out=[];
   for(const role of present(view)){
    const {feet,belt,flat}=blocking[stageOf(view)][role];
-   if(flat){out.push([1.30,3.08,.60,.27,.78],[.78,3.08,.17,.16,.74],[2.02,3.09,.42,.21,.62],[1.24,3.42,.20,.09,.55]);continue}
+   if(flat){out.push([1.30,3.11,.74,.39,.94],[.76,3.08,.15,.13,.90],[1.90,3.11,.42,.29,.88],[2.10,2.98,.24,.085,.80],[2.08,3.21,.24,.085,.80],[2.31,2.94,.075,.07,.92],[2.28,3.26,.075,.07,.92],[1.20,3.45,.30,.15,.86]);continue}
    for(const [x,,z] of feet)out.push([x,z+.05,.10,.17,.62]);
    if(view.room==='witness')out.push([belt[0],belt[2]+.02,.27,.21,.72]);else out.push([belt[0],belt[2]+.05,.34,.30,.30]);
   }
@@ -398,5 +411,5 @@ const stairsTalk=(()=>{
  const pictures=['art/ashby-paper.webp'];
  function preload(room){motorCast.preload(leads(room));guests(room).forEach(storyCast.preload);set.preload(place(room));pictures.forEach(path=>Art.cache(path))}
  const ready=room=>leads(room).every(motorCast.has)&&guests(room).every(storyCast.ready)&&set.ready(place(room))&&pictures.every(path=>!!Art.image(path));
- return {open:start,party,show,render,preload,ready,plate,present,acted:line=>!!cues[line],cues,blocking,places,shots,holder,model};
+ return {open:start,party,show,render,preload,ready,plate,present,acted:line=>!!cues[line],cues,blocking,places,shots,holder,model,company,packet,heldAt,shapes};
 })();

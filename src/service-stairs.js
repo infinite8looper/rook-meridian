@@ -271,16 +271,18 @@ const serviceStairs=(()=>{
  // The two scene views come first; two wider ones serve cameras that turn
  // along the stair toward the port and out toward the apron.
  const wetViews={...shots,west:{eye:[.66,1.25,1.55],aim:[-.74,1.11,.20],fov:1.05},east:{eye:[1.4,1.4,2.4],aim:[2.96,1.27,1.68],fov:.95}};
+ // A caption covers the bottom fifth of a phone. The low framing keeps a man
+ // on the deck above it, and its picture of the deck serves both.
  // The officer's scene turns through the whole apron, so each of its cameras
  // has a picture of the deck, on a sheet that only loads for that scene.
- const apronViews={entrance:{eye:[1.72,1.30,2.62],aim:[3.28,1.42,1.90],fov:.56},officer:{eye:[1.99,1.60,2.50],aim:[3.46,1.47,1.74],fov:.46},kade:{eye:[3.62,1.60,2.72],aim:[2.30,1.44,1.86],fov:.46},
-  standoff:{eye:[2.36,1.34,4.55],aim:[2.90,1.32,1.80],fov:.50},care:{eye:[1.60,1.38,6.20],aim:[1.94,.74,2.60],fov:.58},kneel:{eye:[1.56,1.12,4.90],aim:[.98,.60,2.90],fov:.71},
-  turned:{eye:[1.36,1.36,3.62],aim:[2.18,1.49,2.06],fov:.44},across:{eye:[1.06,1.20,5.55],aim:[1.56,.64,2.60],fov:.69},crouch:{eye:[1.42,1.06,5.00],aim:[1.40,.56,2.60],fov:.68},stone:{eye:[1.40,1.24,3.94],aim:[1.88,1.06,2.48],fov:.42},
+ const apronViews={entrance:{eye:[1.72,1.30,2.62],aim:[3.28,1.42,1.90],fov:.56},officer:{eye:[2.38,1.60,2.72],aim:[3.46,1.47,1.74],fov:.48},kade:{eye:[3.62,1.60,2.72],aim:[2.30,1.44,1.86],fov:.46},
+  standoff:{eye:[2.36,1.34,4.55],aim:[2.90,1.32,1.80],fov:.50},care:{eye:[1.60,1.38,6.20],aim:[1.94,.74,2.60],fov:.58,low:{aim:[1.94,.565,2.60],fov:.66}},kneel:{eye:[1.56,1.12,4.90],aim:[.98,.60,2.90],fov:.71,low:{aim:[.98,.48,2.90],fov:.735}},
+  turned:{eye:[1.36,1.36,3.62],aim:[2.18,1.49,2.06],fov:.44},across:{eye:[1.06,1.20,5.55],aim:[1.56,.64,2.60],fov:.69,low:{aim:[1.56,.525,2.60],fov:.79}},crouch:{eye:[1.42,1.06,5.00],aim:[1.40,.56,2.60],fov:.68,low:{aim:[1.40,.365,2.60],fov:.845}},stone:{eye:[1.40,1.24,3.94],aim:[1.88,1.06,2.48],fov:.42},
   meeting:{eye:[1.55,1.44,5.05],aim:[1.50,1.20,2.60],fov:.50},kez:{eye:[.72,1.63,3.30],aim:[1.96,1.47,2.74],fov:.44},rook:{eye:[2.15,1.60,3.62],aim:[1.02,1.46,2.46],fov:.44},coat:{eye:[.94,1.54,3.74],aim:[1.86,1.36,2.76],fov:.55}};
  const allViews={...wetViews,...apronViews},apronSheet=[2048,420*Math.ceil(Object.keys(apronViews).length/2)];
  const wet={tall:660,span:[1.86,1.08],reach:62,at:{witness:[0,0,1024,420],lonner:[1024,0,1024,420],west:[0,420,1024,240],east:[1024,420,1024,240],...Object.fromEntries(Object.keys(apronViews).map((name,i)=>[name,[i%2*1024,(i>>1)*420,1024,420]]))}};
  function frame(name){
-  const {eye,aim,fov}=allViews[name],f=V.unit(V.sub(aim,eye)),r=V.unit([-f[2],0,f[0]]),k=Math.tan(fov/2);
+  const {eye}=allViews[name],{aim,fov}=allViews[name].low||allViews[name],f=V.unit(V.sub(aim,eye)),r=V.unit([-f[2],0,f[0]]),k=Math.tan(fov/2);
   return {eye,f,r,u:V.cross(r,f),k};
  }
  // Columns span the picture; rows run from the horizon down to its lower edge.

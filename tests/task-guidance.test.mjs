@@ -228,3 +228,26 @@ test('an open touch console never hides its tabs behind the order plate',()=>{
   run("flight.consolePage='Combat'");
  }
 });
+
+test('an order pairs its verb with the kind of place it names',()=>{
+ const {run}=game();
+ const said=(verb,object)=>run(`(a=>a.verb+' '+a.object+' '+a.command)(naturalOrder({verb:'${verb}',object:'${object}',command:'dock'}))`);
+ assert.equal(said('Dock with','survey hole'),'Take the survey hole dock');
+ assert.equal(said('Dock at','Meridian jump gate'),'Take Meridian jump gate dock');
+ assert.equal(said('Dock with','relay'),'Enter the relay dock');
+ assert.equal(said('Dock at','Enter the airlock'),'Enter the airlock dock');
+ assert.equal(said('Dock at','Verdant Gate'),'Dock at Verdant Gate dock');
+ assert.equal(said('Dock at','Copper Reach'),'Dock at Copper Reach dock');
+ assert.equal(said('Go To','survey fix'),'Go to the survey fix dock');
+ assert.equal(said('Approach','light 10'),'Approach light 10 dock');
+});
+
+test('a long leg gives its range until the ship is up to cruise speed',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+  const port=world.find(e=>e.kind==='station');port.pos=V.add(flight.pos,[60000,0,0]);`);
+ assert.match(run('flight.vel=[60,0,0];taskArrival(port)'),/km to go$/);
+ assert.match(run('flight.vel=[565,0,0];taskArrival(port)'),/^about 2 min$/);
+ run('port.pos=V.add(flight.pos,[6000,0,0])');
+ assert.match(run('flight.vel=[60,0,0];taskArrival(port)'),/^about 2 min$/);
+});
