@@ -77,6 +77,21 @@ function weaponRayContact(from,axis,e,limit,margin=0){
   });
   return nearest;
  }
+ if(e.gunDeck){
+  // Her gun houses can be hit through the field. Everything else is behind it.
+  if(volleyBounds&&!volleyBounds.has(e))rememberVolleyHull(e,vesselReach(e));
+  const entry=raySphere(from,axis,e.pos,vesselReach(e));if(entry===null||entry>limit)return null;
+  let first=null;
+  visitVesselSolids(e,(mesh,pos,scale,basis,mount)=>{
+   const hit=orientedMeshContact(mesh,pos,basis,scale,from,axis,first?.distance??limit);
+   if(hit&&(!first||hit.distance<first.distance))first=mount?{...hit,mount}:hit;
+  });
+  if(first?.mount)return first;
+  const grazed=sundialGunGraze(e,from,axis,first?.distance??limit);if(grazed)return grazed;
+  if(!(e.shield>0))return first;
+  const field=entityRayHit(from,axis,e,margin),near=Math.min(field??Infinity,first?.distance??Infinity);
+  return near<=limit?{distance:near}:null;
+ }
  if(e.surveySite||e.surveyRecorder)return surveyRayContact(e,from,axis,limit);
  if(hullWreck(e)){
   const hull=e.foundryWreck?vesselHullMesh(e):shipMesh(e.model),bound=contactTree(hull).radius*e.scale;

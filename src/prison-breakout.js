@@ -664,12 +664,16 @@ function drawPrisonHullFires(e,renderer,basis,time){
  const seats=prisonHullSeats(e);
  for(const [i,seat] of seats.entries()){
   if(!seat||i>=2&&!breaking)continue;
-  const flash=.8+.2*Math.sin(time*14+i*2.1),origin=mountToWorld(seat,e.pos,basis,e.scale);
-  renderer.glow(origin,'#ffad53',e.scale*.22*flash);
-  for(let j=0;j<6;j++){
-   const age=(time*(.9+i*.07)+j/6)%1,point=[seat[0]+(i%2?1:-1)*age*.17,seat[1]+age*.65,seat[2]-age*age*.3];
-   renderer.glow(mountToWorld(point,e.pos,basis,e.scale),j%3?'#db6945':'#ffcc8b',e.scale*.11*(1-age)*flash);
-  }
+  drawHullFire(renderer,seat,i,e.pos,basis,e.scale,time);
+ }
+}
+// One seat of burning gas. Hull is the ship's scale when the fire has its own size.
+function drawHullFire(renderer,seat,i,pos,basis,scale,time,hull=scale){
+ const flash=.8+.2*Math.sin(time*14+i*2.1),size=scale/hull;
+ renderer.glow(mountToWorld(seat,pos,basis,hull),'#ffad53',scale*.22*flash);
+ for(let j=0;j<6;j++){
+  const age=(time*(.9+i*.07)+j/6)%1,point=[seat[0]+(i%2?1:-1)*age*.17*size,seat[1]+age*.65*size,seat[2]-age*age*.3*size];
+  renderer.glow(mountToWorld(point,pos,basis,hull),j%3?'#db6945':'#ffcc8b',scale*.11*(1-age)*flash);
  }
 }
 const prisonEscapeTimes={linnetLight:9.76,linnetFound:5.04,linnetGone:5.52,mayCaught:8.64,mayClear:4.72,mayLost:5.6,
