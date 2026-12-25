@@ -267,3 +267,16 @@ test('a raider sent in alone is armed for its region without changing wings, con
   p.system='New York';localProfile=Regions.profile(p.system);world=[];flight.pos=[0,0,0];flight.raiderSeed=1;
   introduceRaider();return world.some(e=>e.kind==='enemy'&&loneRaider(e))})()`));
 });
+
+test('shields recharge under fire by default and wait only when a recharge pause is set',()=>{
+ const {run}=game();
+ run(`p.ship=U.ships.findIndex(h=>h.name==='Lintel');delete p.hardware.shield;world=[];
+  const after=(pause,seconds)=>{shieldHitPause=pause;p.shield=100;simTime=50;flight.lastHit=50;
+   for(let i=0;i<seconds*30;i++){simTime+=1/30;updateShieldRecovery(1/30)}return p.shield};
+  const standard=shieldHitPause;`);
+ assert.equal(run('standard'),0);
+ assert.ok(run('after(0,1)>100'));
+ assert.ok(run('after(3,2.9)===100&&after(3,4)>100&&after(3,4)<after(0,4)'));
+ // A collapsed field keeps its own timer.
+ assert.ok(run('shieldHitPause=3;p.shield=0;p.shieldRecovery=1;flight.lastHit=simTime;updateShieldRecovery(1.5);p.shield>0'));
+});

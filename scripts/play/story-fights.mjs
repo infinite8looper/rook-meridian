@@ -12,15 +12,16 @@
 // outright, so these are plausible openings and not the end of a flown approach.
 // A fight is won when its step or phase moves on, or no hostile ship within
 // 5 km has been left for four seconds. --only=2.8 selects a chapter index and
-// step. --bank and --hz work as in regional-duels.mjs. --json lists every run.
+// step. --bank and --hz work as in regional-duels.mjs. --json lists
+// every run. --starter, --pause and --first are as there.
 import fs from 'node:fs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {repoRoot,walkthroughSource} from './seed-chapter.mjs';
-import {manualGame,pilotGrades,summarize,summaryHeader} from './manual-pilot.mjs';
+import {manualGame,starterCode,pilotGrades,summarize,summaryHeader} from './manual-pilot.mjs';
 
 const {values,positionals}=parseArgs({allowPositionals:true,options:{capture:{type:'string'},fights:{type:'string'},pilot:{type:'string',default:'typical'},
- runs:{type:'string',default:'8'},hz:{type:'string',default:'30'},limit:{type:'string',default:'240'},bank:{type:'string',default:'mixed'},only:{type:'string'},json:{type:'boolean'}}});
+ runs:{type:'string',default:'8'},hz:{type:'string',default:'30'},limit:{type:'string',default:'240'},bank:{type:'string',default:'mixed'},only:{type:'string'},starter:{type:'boolean'},pause:{type:'string',default:'0'},first:{type:'string',default:'0'},json:{type:'boolean'}}});
 const phaseCode=`
 function fightPhase(){
  const m=p.mission;if(!m)return '';
@@ -67,7 +68,7 @@ function fly(key,i){
  return {fight:key,run:i,...JSON.parse(run(phaseCode+`
   mountViewer=renderPortVista=()=>{};ui.querySelector=()=>null;
   Math.random=seeded('story ${i}');startPilot('classic');renderer.cam=null;
-  const fit=expectedCombatFit({mission:true});fitBenchmark(fit,'${values.bank}');
+  const fit=expectedCombatFit({mission:true});${values.starter?starterCode:`fitBenchmark(fit,'${values.bank}');`}shieldHitPause=${Number(values.pause)};
   p.hull=maxHull();p.shield=maxShield();flight.energy=100;
   const begin=fightKey(),opening=fightFoes(5000),pilot=manualPilot('${i}',${JSON.stringify(pilotGrades[values.pilot])},${hz});
   let quiet=0;
@@ -76,11 +77,11 @@ function fly(key,i){
   }
   const s=pilot.stats,lost=mode==='dead'||p.hull<=0||!p.mission;
   JSON.stringify({begin,end:fightKey(),mode,foes:opening.length,killed:opening.filter(e=>e.dead).length,left:fightFoes(5000).length,
-   outcome:lost?'lost':mode!=='flight'||fightKey()!==begin||quiet>=4?'won':'timeout',seconds:s.seconds,shield:100*s.lowShield/maxShield(),hull:100*p.hull/maxHull(),ship:fit.hull.name,
+   outcome:lost?'lost':mode!=='flight'||fightKey()!==begin||quiet>=4?'won':'timeout',seconds:s.seconds,shield:100*s.lowShield/maxShield(),hull:100*p.hull/maxHull(),ship:ship().name,
    cut:100*s.cuts/Math.max(1,s.firing),longestCut:s.longestCut,energy:s.lowEnergy,shots:s.shots,hit:100*s.hits/Math.max(1,s.shots),missed:100*s.dry/Math.max(1,s.spells)})`,600000))};
 }
 if(!values.json)console.log(summaryHeader);
 for(const key of Object.keys(saves).filter(k=>!values.only||k.startsWith(values.only+' '))){
- const rows=Array.from({length:runs},(_,i)=>fly(key,i));
+ const rows=Array.from({length:runs},(_,i)=>fly(key,i+Number(values.first)));
  if(values.json)for(const row of rows)console.log(JSON.stringify(row));else console.log(summarize(key,rows));
 }
