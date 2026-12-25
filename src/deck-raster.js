@@ -751,10 +751,12 @@ class DeckRaster {
     }
     if(lamps){
      q[5]*=.76;q[8]=0;
+     // Large rooms ask for the same lamp falloff on the people and the walls.
+     const near=actor&&camera.roomLamps;
      for(const lamp of lamps){
       const lx=lamp[0]-x*scale[0],ly=lamp[1]-y*scale[1],lz=lamp[2]-z*scale[2],d2=lx*lx+ly*ly+lz*lz;
       const cosine=(lx*nx*invScale[0]+ly*ny*invScale[1]+lz*nz*invScale[2])*norm/Math.sqrt(d2||1);
-      q[8]+=Math.max(0,cosine)*1.5*lamp[3]/(1+(mode===27?.55:.030)*d2);
+      q[8]+=(Math.max(0,cosine)+(near?.30:0))*1.5*lamp[3]/(1+(mode===27||near?.55:.030)*d2);
      }
     }
     const combed=mesh.boothPortrait===1&&e[k]===-10&&q[3]>.82&&q[4]>.914;

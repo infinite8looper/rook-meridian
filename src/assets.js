@@ -227,6 +227,8 @@ globalThis.SIRIUS_ART={
   "art/krell-hangar.webp": "assets/art/krell-hangar.webp",
   "art/juniper-radio.webp": "assets/art/juniper-radio.webp",
   "art/golden-anchor-lintel.webp": "assets/art/golden-anchor-lintel.webp",
+  "art/golden-trench-materials.webp": "assets/art/golden-trench-materials.webp",
+  "art/golden-loading-materials.webp": "assets/art/golden-loading-materials.webp",
   "art/golden-anchor-loading-cut.webp": "assets/art/golden-anchor-loading-cut.webp",
   "art/golden-anchor-descent.webp": "assets/art/golden-anchor-descent.webp",
   "art/university-table.webp": "assets/art/university-table.webp",

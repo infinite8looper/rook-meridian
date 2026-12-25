@@ -164,6 +164,118 @@ const hearthSpeech={
   "seconds": 5.12,
   "envelope": "#############U`O#`JbbbbM1#####+;KW\\Lb^]\\P2#-8##BKA##>JD>5*#############.#\\aKbGN\\8Cb]M#,C4@9##(EA3######"
  },
+ "Mara Senet\nPut your light low. Start at the notch on the middle crescent. The hand that made the first two went clean through the stone dust. See where this one stops?": {
+  "seconds": 8.8,
+  "envelope": "######Q#5abb]]XE#CRTOE8.##########6bYIW(RY_bZE##$CLRRUBQ#%0F;##0&#############MGHZ_][TbG:Z]/0:##US)###D^Z?TK:##,#OQKB=#5B67##4KB?:<@9-################bbKbb;bO##Z_V##A\\G.#######"
+ },
+ "Elias Rook\nThere’s another cut inside it. Shallower. Somebody went back over the part the first hand missed.": {
+  "seconds": 5.36,
+  "envelope": "###########2P=Ubbbb?#=UH;4.##EA:6#,%#########DbIZ`bZMNF)#QbT`ROFNSD#6]P@#I^CI:A##5XP9#.##8OF)##5@<85036/####"
+ },
+ "Mara Senet\nYou come here with a stolen find and tell me to leave with you. How do I know you didn’t set fire to Rowan’s rooms?": {
+  "seconds": 7.6,
+  "envelope": "##########PaU*,P\\YTRQ]b^T\\O4A####bbb^RPL1##Z_UL>;52#####3OD#>YaMRE#=JN`^R63LC##3C=6/#############@^bRbbTRY`^^EMFNb9D3##<J###>QPKG4#:9N[ZQ@:((5PPB91-'###"
+ },
+ "Kade\nThere was a woman on my watch who kept a photograph of her son in her locker. They’ve stripped the locker. Nobody at the office remembers her name. I remember his.": {
+  "seconds": 7.28,
+  "envelope": "#(ab\\b5bOXb_b_[XYUOPKJ##>*&>#A<#8WYS)MMC#K20C1#5HGFC@ABA=:#-2/'############@E###?b/#<[QJ<#;C=AKN?JbbH#XUN:B3#BGMF?J#%EEA@94-####=GNPN@<?7@;4(#####"
+ },
+ "Nell Ives\nDoctor, the repeater just came back. Twelve drives over the cut, maybe more. They were already inside the fence when the first alarm went.": {
+  "seconds": 9.2,
+  "envelope": "########_[A##GG7#####PZb'##TbQbJ#QR####Nb`U?SL=&###########LXX\\R>3#AYWRTTV<,NWAMJ7#&7E:##########JZ^bAX`bbb_ZSG9#########B\\JYKAX_U8UNNC&Sbb]##CENV?:<##LID.##>ED?##:QC##@FIOPRPMEF@:2###"
+ },
+ "Mara Senet\nNell, get everybody off the lower grid. Count them at the ramp. Pull the two loose panels. We can leave the rest where they stood.": {
+  "seconds": 7.6,
+  "envelope": "###H][VLC<3-%######'KbVb_:bUM^\\Y\\bP##%RJPb`aS:#6CEA/#####&Ib_D#7XJM?#MAP`WG/##%Rbb]4N7##GVJCO\\N###*@JD:=6+########6bCDNRV\\X[=#BUN[R3####4FA<B8###?E<2###"
+ },
+ "Nell Ives\nYes, Doctor. Sam’s on the hoist. I’ll go back for the last pair on the lamps.": {
+  "seconds": 4.96,
+  "envelope": "####-VbbY####+)###KM<#BY(#=QV[bb4WW[O=(=ONI,############Za>\\bFNZU1##WD]R^ZTH####*CTSJ8HRKOJKFC>.####"
+ },
+ "Mara Senet\nMy father thought I should teach. I wanted to be the person who could go back to the wall and check. Give me that print. I’m coming.": {
+  "seconds": 8.56,
+  "envelope": "#######AQSS5##bbbb:`Y=#V`[JXP,#1####AG7##################GKTS<bbZUY,),WVA9#/CJG+#BE?/7O'D]S+PWF##6.P;?abbbZNGA###>WF-#############,-L`DHTR4RN7##2B<6,#########XXI;&<XMB>4.'#"
+ },
+ "Nell Ives\nTwo panels in the orange rack, Doctor. Your freighter’s full with the crew. Rook, I can pin the rack across your service rails. Open the hatch for me.": {
+  "seconds": 9.12,
+  "envelope": "########Rb]#,1R_b]K#LXSQ2OROQL##?QF7%#########Q[H##F\\VF[D##K_S]H###Zb^MR#H#''M][OB/########@Mb^H#&########)HN#Pbb0[bbUAQPK#G>#$JJ.#F=##MQ9C##0?;85'##########.bL#Tb`M4-DF###=GJF>2#####"
+ },
+ "Elias Rook\nBoth pins are home. I can feel them through the sill. The panels are riding with me, Mara.": {
+  "seconds": 6,
+  "envelope": "###########\\b\\$#*WbbR.ME9PUNC9#########53=O7#6bbb\\MVK;#9RI@7##R]YF8(############:*#:OYY\\UC#FIDONPKGEB<)#BJE?9,3@?C=>7-##"
+ },
+ "Nell Ives\nSix from the trench, two from the lamp run. Eight out of eight. I’ve got the last one by the sleeve.": {
+  "seconds": 7.040125,
+  "envelope": "#######Fb8###H[[G'(M[O?)############%bbbE#1Y[EWRNZ^bb+#/OLD?:*##############IbbO###M]XN*.U_I.#############IS#'\\_8A\\X`\\T7##JPNDO=<##0X^XR?####"
+ },
+ "Mara Senet\nClose up, Nell. Elias, take her out. Whatever happens up there, those two stones have got to reach Rowan.": {
+  "seconds": 7.68,
+  "envelope": "########;bbb4*\\T;#?Q]__XRLC9)################[^b[^VOC-#######O])Ib]ZVLB0############4b^bZFRP?NQ#DCA%R@##6PNPSI.O^]*##@UC##)baVIA#5@#-^G#%G;RH##(;bZPHA70##"
+ },
+ "Mara Senet\nThose panels behind you were cut before anything in our museums was alive. The people who made them worked across this whole part of the sky. Here, the same mark appears above every doorway.": {
+  "seconds": 12.8,
+  "envelope": "#################/?bbbb[&##,8R\\ZXUA%>V>@NQI;=\\NG_@#+1IA##F.#S^V,#AWPVS%#EBBGDQVMDFNQ7*LV[K=95#8O5ERY^VVMD4-#######N0B_H2_W=XUSWZb`1;S=AAT_[/##=#(DUA##=<#$'Xbb@#/O\\ME0D>###>KJHB:4-###################FbbaN<+#SO###bb`ZY_aV6#F'#:NbbP-G2RVE'#.NG3YV0B`\\XN27984-#"
+ },
+ "Elias Rook\nYou can read the stone because the same hand wrote on a wall?": {
+  "seconds": 4.08,
+  "envelope": "#################QNUbbabbb4G>###[^QH:4*######%#E;#:7##XYXWHSTOLC93EOF>?;:87:>>:7,#"
+ },
+ "Mara Senet\nDifferent hands. The crew who carved the lintel dropped a stroke on the third sign. Somebody noticed and put it back. That correction gave me my first sound. The stone might give me the rest.": {
+  "seconds": 12.08,
+  "envelope": "####*-]b,)NM?CFOVXTLF4###########b3*.S\\[ZYWUH#,5IabP/%_TabSH#:PG'#X]+#J0####ZbV#,NIOF##T`_T/###=WSVSMD#######LbZWbXYW_bbU#:=##+EA#5E2R$#5\\R<'###########9WD#(5IKW?###EJ=5bbL<PSI[[@##G\\U5#####LURJ@6.$########5H*###W`_TNP]ZC##bR1FYGUU\\b]I)######"
+ },
+ "Mara Senet\nA ship you couldn’t see? I can measure a stone. I can’t measure a frightened pilot’s impression. Rowan used to go quiet for a month just to get his work done.": {
+  "seconds": 12,
+  "envelope": "#######&Q;##JZ##HJ#3STQO)####QYN>5.############JZC#Vb]Zbb<?WXS.####S[ZTF72-)##########@L###.:T^[E##CKOP5)IPSD##3XWE#=A+##*=RVL=8###672##$FE###.,)###########%3HbbbbbWOPJTU###N1]a,'/.Qbbb\\NB3##2KSPEHTME7###########bP##CE[bH<V7*6;bbN###2E<70,#"
+ },
+ "Kade\nWe spoke to their museum delegation’s last contact. Then four armed ships came out of empty space above this site. There are people outside your trench who need a decision from you.": {
+  "seconds": 10.32,
+  "envelope": "####<P1##b_5#?Qbb][]bP2N_bYTBXONE=TR<#@G?-BHLE0#'#EFA)2/##############)UbZQ##8bbbT#FWWWTH###bR#####/W\\PMPTQHBOI.@>##9QSB#B.KQ/#E6##<B5/#########SbYX>##VH8]J#N[N####IXX[]L+UB##5C?5##OUWSLI<A#BG5B7#8??BD8,####"
+ },
+ "Mara Senet\nWatch the string. It took my students two days to square that trench, and one boot would put us back to Monday. Who gave you this field number?": {
+  "seconds": 9.6,
+  "envelope": "#######bbF###I3###Ob\\H;1##########.S#B`#9_X3##IVINE#####P[SM9JaXYZF##,.###(M\\ZVT@XR,###.IA6+########KZ]^bZ\\X6HbU-(GR#'QOV,##SQ-#7KOQ[[ULUTH7#############\\bR_bbU<\\bSSU####YZWCKbbVJb`;##########"
+ },
+ "Kade\nYour pilot did. We tried Professor Quill’s laboratory first. There was a fire. We haven’t been able to find him.": {
+  "seconds": 5.92,
+  "envelope": "##BW++,6S\\a\\bW#Lbbb?2ZA%%HOXb=&*5#IR+.O#&#]_L$/FK?OO%#OTL##8J:/#############VWZHO#-`WTH:2&####EWWMWbURbRUGM#GEGC173/###"
+ },
+ "Mara Senet\nHis letters stopped. I told the students he was too busy to write. It sounded kinder than saying he might be dead.": {
+  "seconds": 7.04,
+  "envelope": "#########3T>:bbNDOF)###JF;,#################2E))\\b<HE##PbKZF#(UKM###ULKb9KD#7LOURI8'#########U?##Va[Jb=#*G\\_Z[MbbLSWL##:^`RKKSV^Q/#PC#FUKC1##"
+ },
+ "Elias Rook\nWould you look at something before we go any further? A mechanic carried it off Haven. This edge has been broken a long time.": {
+  "seconds": 7.28,
+  "envelope": "############1JObbbJHW##_aB8[ZRB?#UbUGE_UTT;#;bbOC@3############5OL#'N[XQE##&BXURHO?TVN#/TSK1;1$###########DQ#YbbKBK11SN,Jb`6?IFDOSQMI5#,FFD;2(####"
+ },
+ "Mara Senet\nSet it there, with the chip to your left. I dug that piece out on Pryce. I still have the photographs from the day we lifted it. Somebody stole it in transit.": {
+  "seconds": 9.92,
+  "envelope": "#########W^7M@#FVQFC:#######/V6b<#[b###Kb`QT[UI2######################W\\9<bb[.?_X:##<J?##JUQ?IKB;#$FNMC6############IS0#PbTN`S,I*1bbLE7SQI4##3GKR;a\\[CbRPbB##@9A2########^`\\[UYS'##[b_MNHPG#D\\^VJ)89###"
+ },
+ "Elias Rook\nKez kept a ticket from the buyer. You can take the number down. I’d like the paper back when you’re done.": {
+  "seconds": 5.68,
+  "envelope": "##########DaZI'#4Y:#D##[E1J-#ELLF2\\VTNL@2#############UN>Q%b^0E`bb_Ob=Nb\\\\]ZY\\CZbR#?3#Ub^*@7,DBB;##?@::('KF>5+####"
+ },
+ "Elias Rook\nA child saw the handoff from a ladder on Haven. It’s a long way from a field crate to a mechanic’s pocket.": {
+  "seconds": 6.48,
+  "envelope": "#########;)#X^XTT>##VU=E>9ONG?GC5##BEFC@MOKHAAB;=:55IJ=.6,##############,#AMN_bbZVbbb\\#0RQJ2#FbbZ@##=D8)##/A@?E0#ONFC%##2GD7#0+###"
+ },
+ "Mara Senet\nLook at the stripes in the photograph. Now look at the same edge in your hand. They’ve moved. I took that exposure myself.": {
+  "seconds": 8.24,
+  "envelope": "########2LU$>#@###&WTH###>GI'#JZ7A$8@80##############CZa`_]^b5C>FN###bbbZ5#[bY###R^`bVHCNSTJ>6.###########TbD4KPYYUOC3##########QT$#PB#&[QS2###-bbb6,NDHK=##@OG1#####"
+ },
+ "Mara Senet\nQuill knew how to read the repetitions. I can make out a few, enough to be very careful about what we do next.": {
+  "seconds": 6.32,
+  "envelope": "########(#Lbbb\\ONRVM@ERFSE>]ZQ#EHP53-#?2#.1,'#######>O*S^ba.W]QJ+#2QaU?########:bb[/#>JXBCbWXS-#8RT?#.AB8SN6@T,BA6OBDFE9#######"
+ },
+ "Kade\nGet down! They’re hitting the field buildings. Doctor, leave the table. Where’s your ship?": {
+  "seconds": 3.76,
+  "envelope": "#######X@#LMDGQWIBSJ8YUTNU#2b\\X-?bWGED51##/TM#+WJ>TS4=S#KbKL>##&_b=:G-#U\\<##"
+ },
+ "Mara Senet\nBehind the loading cut. I have a freighter and three people already aboard. Give me room to pull out with that trailer hitch stuck open.": {
+  "seconds": 7.52,
+  "envelope": "###RQEW^aWK^NbbbEH;2#%34,#########@XPVZMR###ZbbNM=-%.KI*#4I]V,?U/OY:M[]R^Ob]C,LK>4,############SCA\\bOUb[O<?$#>POPLJ6-E1QN,##JQKN?*#?3#####$C0##:;##(###"
+ },
  "Tobin\nYou said you’d be back after the university run. Every time that door rattled I set a second cup out. Where have you been, lad?": {
   "seconds": 6.8,
   "envelope": "#######6##bY4RC>R9VZS>&SI#LNUSbSRNbb9#=HL:HD?8%#######53B5$LMGIKD,,YUXIEZSSQW6########0,#PFA##VE8H8+LR#>9.##########K\\bLQbbASY=<;730####"
