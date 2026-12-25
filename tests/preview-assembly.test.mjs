@@ -35,17 +35,17 @@ test('capture workers own every public movie, still and audio file exactly once'
 });
 
 test('hosted capture times leave room for retries and audio before the six-hour limit',()=>{
- // Rounded minutes from run 49821765211. Gallery 5 used five hours
- // just on its films, then hit the job limit recording the stills.
+ // Rounded minutes from run 51707066209. In run 49821765211, gallery 5 used
+ // five hours just on its films, then hit the job limit recording the stills.
  // The bar film is an estimate since its move to Canvas (parts.mjs).
- const minutes={'hearth-east-apron':202,'lantern-seat-repair':102,'tobin-tool-tin':118,
-  'beckford-stone-examination':123,'hearth-first-bar-visit':10,'haven-seven-last-departure':172,
-  'texas-hole-crossing':59,'slate-receiving-walk':68,'slate-valve-check':17,
-  'foundry-depot-breakup':19,'projector-ignition':7,'foundry-rescue-beacon':6,
-  'slate-noodle-counter':1,'ember-rest-surface-landing':14,'ember-rest-surface-launch':31,
-  'copperfield-surface-launch':23,'copperfield-surface-landing':11,'copperfield-harbor-watch':16,
-  'ember-rest-harbor-watch':4,'copperfield-warehouse-launch':8,'ironmere-separator-watch':27,
-  'sable-departure':16};
+ const minutes={'hearth-east-apron':202,'lantern-seat-repair':141,'tobin-tool-tin':119,
+  'beckford-stone-examination':89,'hearth-first-bar-visit':10,'haven-seven-last-departure':138,
+  'texas-hole-crossing':72,'slate-receiving-walk':41,'slate-valve-check':40,
+  'foundry-depot-breakup':29,'projector-ignition':17,'foundry-rescue-beacon':18,
+  'slate-noodle-counter':8,'ember-rest-surface-landing':42,'ember-rest-surface-launch':48,
+  'copperfield-surface-launch':37,'copperfield-surface-landing':31,'copperfield-harbor-watch':20,
+  'ember-rest-harbor-watch':3,'copperfield-warehouse-launch':9,'ironmere-separator-watch':97,
+  'sable-departure':28};
  const groups=Object.values(galleryParts(Object.keys(scenes)));
  const apron=groups.find(group=>group.scenes.includes('hearth-east-apron'));
  assert.deepEqual(apron.scenes,['hearth-east-apron']);

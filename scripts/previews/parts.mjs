@@ -1,33 +1,32 @@
 import {scenes,previewFilename} from './scenes.mjs';
 
-// Hosted time from first exposure through encoding. The new lighting and
-// actors changed the cost substantially. Use the December 16 run for the
-// completed films and the time to the final cast check for the bar.
-// https://github.com/infinite8looper/rook-meridian/actions/runs/49821765211
+// Hosted time from first exposure through encoding, from the December 25 run.
+// It predates the live Slate deck, so refresh those two after the next run.
+// https://github.com/infinite8looper/rook-meridian/actions/runs/51707066209
 const secondsPerFrame={
- 'lantern-seat-repair':6127/576,
- 'tobin-tool-tin':7102/540,
- 'beckford-stone-examination':7390/486,
+ 'lantern-seat-repair':8459/576,
+ 'tobin-tool-tin':7149/540,
+ 'beckford-stone-examination':5359/486,
  // Now on Canvas with lighter people: 228 s on an M2 Max, times the 2.7 that
  // the hosted recorder is slower. Replace this estimate after the next run.
  'hearth-first-bar-visit':616/684,
- 'haven-seven-last-departure':10293/1233,
- 'texas-hole-crossing':3527/420,
- 'slate-receiving-walk':4067/342,
- 'slate-valve-check':1007/108,
- 'foundry-depot-breakup':1127/288,
- 'projector-ignition':426/108,
- 'foundry-rescue-beacon':366/108,
- 'slate-noodle-counter':33/144,
- 'ember-rest-surface-landing':861/556,
- 'ember-rest-surface-launch':1842/568,
- 'copperfield-surface-launch':1356/432,
- 'copperfield-surface-landing':636/382,
- 'copperfield-harbor-watch':937/1260,
- 'ember-rest-harbor-watch':216/288,
- 'copperfield-warehouse-launch':462/840,
- 'sable-departure':931/240,
- 'ironmere-separator-watch':1608/144
+ 'haven-seven-last-departure':8278/1233,
+ 'texas-hole-crossing':4311/420,
+ 'slate-receiving-walk':2442/342,
+ 'slate-valve-check':2422/108,
+ 'foundry-depot-breakup':1728/288,
+ 'projector-ignition':1009/108,
+ 'foundry-rescue-beacon':1089/108,
+ 'slate-noodle-counter':486/144,
+ 'ember-rest-surface-landing':2516/556,
+ 'ember-rest-surface-launch':2891/568,
+ 'copperfield-surface-launch':2239/432,
+ 'copperfield-surface-landing':1871/382,
+ 'copperfield-harbor-watch':1184/1260,
+ 'ember-rest-harbor-watch':190/288,
+ 'copperfield-warehouse-launch':543/840,
+ 'sable-departure':1709/240,
+ 'ironmere-separator-watch':5803/144
 };
 
 export function galleryParts(names){
