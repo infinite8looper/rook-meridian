@@ -25,7 +25,9 @@ function notify(text,time=2600){if(flight?.view==='cockpit'||flight&&ui.orderPla
 function updateRadio(dt){
  updateMorningChannel(dt);
  updateTerminalClosing(dt);
- if(radio)radio.time=Math.max(AudioDeck.isSpeaking()?.25:0,radio.time-dt);
+ // A caption stays up for its own recording. A later warning with no caption
+ // must not bring back one that has already closed.
+ if(radio)radio.time=Math.max(radio.time>0&&AudioDeck.isSpeaking()?.25:0,radio.time-dt);
  updateMissileCall();
  if(radio){
   // Record the last syllable before an environmental advisory can take
