@@ -146,7 +146,7 @@ function escortGunStop(mesh,seat,scale,height,ventral){
    if(elevation>=Math.PI/2)return candidate;
    const axis=worldWeaponAxis(candidate,seat.basis);
    const down=V.unit(V.sub(V.mul(axis,V.dot(up,axis)),up));
-   const under=V.add(pivot,V.mul(down,.106/scale));
+   const under=V.add(pivot,V.mul(down,.167/scale));
    const blocked=pos=>meshContact(mesh,pos,axis,.735/scale);
    if(!blocked(pivot)&&!blocked(under)&&!blocked(V.add(under,V.mul(right,.087/scale)))&&
      !blocked(V.add(under,V.mul(right,-.087/scale))))return candidate;
