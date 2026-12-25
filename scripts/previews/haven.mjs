@@ -67,13 +67,16 @@ function observeHearth(record){
      const ready=live(...args);people=0;
      const result=render(...args);
      if(ready){
-       if(people!==2)throw Error('Hearth bar drew '+people+' of 2 people');
-       sample.file=file;record?.(file);
+       const [shot,count]=typeof file==='function'?file(result):[file,2];
+       if(people!==count)throw Error('Hearth bar drew '+people+' of '+count+' people');
+       sample.file=shot;record?.(shot);
      }
      return result;
    };
  };
+ table(barEntrance,()=>[barEntrance.art,4],()=>true);
  table(counterTalk,barCounter.art,()=>true);
+ table(barAisle,({shot})=>shot==='walk'?[barAisle.art,3]:['live badge',1],()=>true);
  table(windowBooth,'live booth',view=>windowBooth.ready(view.company));
  renderer.mesh=(key,...args)=>{
    if(typeof key==='string'){
@@ -144,9 +147,10 @@ export function verifyApron(samples){
 }
 
 const barCuts=[
- [0,'entrance','art/bar.webp','Arrivals bar'],[2,'counter','art/hearth-counter.webp','Olin Marr',0],[12,'aisle','art/bar.webp','The last table'],
- [20,'booth','live booth','Elias Rook',1],[28,'booth','live booth','Kade',2],
- [34,'booth',null,'Kade',2],[36,'booth','live booth','Kade',2]
+ [0,'entrance','art/hearth-entrance.webp','Arrivals bar'],[10,'counter','art/hearth-counter.webp','Olin Marr',0],
+ [20,'aisle','art/hearth-aisle.webp','The last table'],[24,'aisle','live badge','The last table'],
+ [28,'booth','live booth','Elias Rook',1],[36,'booth','live booth','Kade',2],
+ [42,'booth',null,'Kade',2],[44,'booth','live booth','Kade',2]
 ];
 
 export async function barFilm(evaluate){
@@ -154,7 +158,7 @@ export async function barFilm(evaluate){
    const sample=globalThis.barRecording=(${observeHearth})();
    sample.frames=0;
    renderHearthBar(0);
-   return [2,20,28].map((at,i)=>{
+   return [10,28,36].map((at,i)=>{
      const [s,line]=hearthMeetings.bar[i],key=VoiceBank.key(line,s);
      if(!hearthSpeech[key]||!VoiceBank.clips[key])throw Error('Missing bar recording '+s);
      return {at,path:VoiceBank.clips[key]};
@@ -172,9 +176,9 @@ export async function barFilm(evaluate){
      o.frames++;o.file=null;o.glass=false;o.doors=0;
    })()`);
  },async finish(){
-   if(!await evaluate("barRecording.frames===684&&!p.recruitment.watchingWard&&hearthBarVisit.speaker==='Kade'"))
+   if(!await evaluate("barRecording.frames===828&&!p.recruitment.watchingWard&&hearthBarVisit.speaker==='Kade'"))
      throw Error('Incomplete bar visit');
-   return 'three timed voices, the live counter, both live booth shots and a live ward window';
+   return 'three timed voices, the live entrance, counter, walk and badge, both live booth shots and a live ward window';
  }};
 }
 

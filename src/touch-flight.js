@@ -98,7 +98,7 @@ function installPhoneLayout(){
  });
  syncPhoneTurn();
 }
-const motionHelm={mode:'off',neutral:null,last:0,angle:null,yaw:0,pitch:0};
+const motionHelm={mode:'off',neutral:null,last:0,angle:null,yaw:0,pitch:0,gravity:0,resumed:false,dismissed:false};
 let touchPress=null,secondTouch=null,touchShot=null,wasTouchAim=false;
 function centerMotionHelm(){
  motionHelm.neutral=null;motionHelm.last=0;motionHelm.yaw=motionHelm.pitch=0;
@@ -110,8 +110,15 @@ function readHelmMotion(event){
  const length=Math.hypot(g.x,g.y,g.z);
  if(length<5||length>15)return;
  const angle=globalThis.screen?.orientation?.angle??globalThis.orientation??0;
- const r=angle*Math.PI/180,x=(g.x*Math.cos(r)-g.y*Math.sin(r))/length;
- const y=(g.x*Math.sin(r)+g.y*Math.cos(r))/length,z=g.z/length;
+ const r=angle*Math.PI/180;
+ // Some phones report gravity toward the ground and others away from it.
+ // A phone in the hands has its top or its screen facing up, so the first
+ // clear reading shows which. Keep that sign through later poses.
+ const up=(g.x*Math.sin(r)+g.y*Math.cos(r)+g.z)/length;
+ if(!motionHelm.gravity&&Math.abs(up)>.2)motionHelm.gravity=Math.sign(up);
+ const scale=(motionHelm.gravity||1)/length;
+ const x=(g.x*Math.cos(r)-g.y*Math.sin(r))*scale;
+ const y=(g.x*Math.sin(r)+g.y*Math.cos(r))*scale,z=g.z*scale;
  const roll=Math.asin(clamp(-x,-1,1)),pitch=Math.atan2(y,z),now=Date.now();
  if(motionHelm.angle!==angle||now-motionHelm.last>1000)centerMotionHelm();
  motionHelm.angle=angle;motionHelm.neutral??={roll,pitch};
@@ -130,32 +137,59 @@ function disableMotionHelm(){
 }
 async function toggleMotionHelm(){
  if(motionHelm.mode==='requesting')return;
- if(motionHelm.mode!=='off'){disableMotionHelm();return}
+ if(motionHelm.mode!=='off'){chooseSteering('drag');disableMotionHelm();return}
+ motionHelm.dismissed=true;
+ if(await startMotionHelm())chooseSteering('tilt');
+}
+function dragToSteer(){motionHelm.dismissed=true;chooseSteering('drag');updateTouchControls()}
+function chooseSteering(choice){prefs.tilt=choice;cfg()}
+// A phone that allowed motion before can start without another prompt. If the
+// browser wants a tap first, the offer in the windshield asks for it.
+async function resumeTilt(){
+ if(motionHelm.resumed||prefs.tilt!=='tilt'||motionHelm.mode!=='off'||!phoneDisplay()||!globalThis.DeviceMotionEvent)return;
+ motionHelm.resumed=true;
+ await startMotionHelm(true);
+}
+async function startMotionHelm(quiet=false){
  const source=globalThis.DeviceMotionEvent;
- if(!source){notify('Motion sensor unavailable · drag to steer');return}
+ if(!source){notify('Motion sensor unavailable · drag to steer');return false}
  motionHelm.mode='requesting';updateTouchControls();
  try{
   if(source.requestPermission&&await source.requestPermission()!=='granted'){
-   disableMotionHelm();notify('Motion access declined · drag to steer');return;
+   disableMotionHelm();if(!quiet)notify('Motion access declined. Reopen the game and choose Allow to tilt.',6000);return false;
   }
   centerMotionHelm();motionHelm.mode='waiting';updateTouchControls();
   addEventListener('devicemotion',readHelmMotion);
   const timer=setTimeout(()=>{
    if(motionHelm.timer===timer&&motionHelm.mode==='waiting'){disableMotionHelm();notify('No motion readings · drag to steer')}
   },5000);
-  motionHelm.timer=timer;
- }catch{disableMotionHelm();notify('Motion sensor unavailable · drag to steer')}
+  motionHelm.timer=timer;return true;
+ }catch{disableMotionHelm();if(!quiet)notify('Motion sensor unavailable · drag to steer');return false}
 }
 function touchControls(){
  if(!(navigator.maxTouchPoints>0))return '';
- return '<div class="touch-helm">'+button('Tilt off','tilthelm','smallBtn','Toggle tilt steering')+
+ return '<div class="touch-helm">'+button(tiltLabel(),'tilthelm','smallBtn')+
   button('Center','tiltcenter','smallBtn','Recenter tilt steering',true)+'</div>';
 }
+// The switch names what a tap will do.
+function tiltLabel(){return ({off:'Use tilt',requesting:'Requesting',waiting:'Hold steady',on:'Stop tilt'})[motionHelm.mode]}
+function tiltOfferOpen(){
+ return mode==='flight'&&motionHelm.mode==='off'&&!motionHelm.dismissed&&phoneDisplay()&&!!globalThis.DeviceMotionEvent&&
+  (!prefs.tilt||prefs.tilt==='tilt'&&motionHelm.resumed);
+}
+function updateTiltOffer(){
+ const open=tiltOfferOpen();let offer=ui.querySelector('#tilt-offer');
+ if(!open){offer?.remove();return}
+ if(offer)return;
+ offer=document.createElement('section');offer.id='tilt-offer';offer.setAttribute('aria-label','Steering');
+ offer.innerHTML='<b>Tilt your phone to steer?</b><div>'+button('Use tilt','tilthelm','act primary')+button('Drag to steer','tiltdrag','act')+'</div>';
+ ui.append(offer);
+}
 function updateTouchControls(){
+ resumeTilt();updateTiltOffer();
  const mode=motionHelm.mode;
  for(const toggle of ui.querySelectorAll('[data-action="tilthelm"]')){
-  toggle.textContent=({off:'Tilt off',requesting:'Requesting',waiting:'Hold steady',on:'Tilt on'})[mode];
-  toggle.setAttribute('aria-pressed',String(mode==='on'));toggle.disabled=mode==='requesting';
+  toggle.textContent=tiltLabel();toggle.disabled=mode==='requesting';
  }
  for(const center of ui.querySelectorAll('[data-action="tiltcenter"]'))center.disabled=mode!=='on';
 }

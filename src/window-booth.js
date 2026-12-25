@@ -343,12 +343,13 @@ const windowBooth=(()=>{
   const first=lines.findIndex(([who])=>who==='Ward'),index=lines.findIndex(row=>row[1]===line);
   return {scene:windowBooth,speaker,line,lineAge:0,turnAge:0,clock:previous?.clock??0,from:previous?.play,reunion,company:reunion||first>=0,ward:reunion||first>=0&&index>=first,entrance:first>=0&&index===first};
  }
- const art=['horizon-capital-rain','hearth-bar-materials','hearth-apron-materials','seated-rook-1','seated-kade-1'];
+ const art=['hearth-bar-materials','hearth-apron-materials','seated-rook-1','seated-kade-1'];
+ const pictures=()=>[hearthRain.horizon(),...art.map(name=>'art/'+name+'.webp')];
  function preload(company=true){
   roomShader.prepare(renderer,'hearth');hearthSeated.preload();if(company){storyCast.preload('ward');Art.cache(SlateCase.art)}
-  for(const name of art)Art.cache('art/'+name+'.webp');
+  for(const name of pictures())Art.cache(name);
  }
- const ready=(company=true)=>hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&art.every(name=>Art.image('art/'+name+'.webp'));
+ const ready=(company=true)=>hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&pictures().every(name=>Art.image(name));
  // Other acted rooms share the clocks, the glances and the mouths.
  const acting={smooth,swell,glance,mix,speech,step,roles,model};
  return {open,party,render,preload,ready,cues,marks,seats,pinned,acting};

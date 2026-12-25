@@ -1,0 +1,44 @@
+{
+  "title": "Arrivals bar, towards the last table",
+  "generator": "Built-in imagegen through codex exec",
+  "study": {
+    "file": "docs/reference/hearth-aisle/study.webp",
+    "sha256": "5aaf9c42b4b9ac15e539be702383fadc547cd33f7123399eaa17ffc4d4eb1a46",
+    "prompt": "Paint one cinematic 16:9 frame inside the same arrivals bar as the first two attached paintings: same dark wood and riveted iron, same amber caged lamps and black iron pendants, same bottle shelves lit from below, same tall leaning windows with blue rain and the lit port outside, same dark polished floorboards with warm reflections, same oxblood booths, same small table candles, same warm and cold light, same painterly realism. The first painting shows the bar from its door. This frame is further inside, a few steps past the end of the counter, looking towards the last table by the windows at the far right corner of the room.\nComposition: camera at standing eye height, level, lens about 50 degrees across. At the far left edge, the end of the oak counter with the moustached barman in a cream shirt and dark waistcoat behind it, small, looking after his customer, bottle shelves glowing behind him. Left of centre, Rook in a brown leather flight jacket and dark trousers, tousled light brown hair, seen from behind in full stride along the open floor towards the last table; his head reaches about one quarter from the top of the frame. Right of centre and the brightest thing in the picture, Kade: a young woman with short dark brown hair, navy flight jacket with worn cream shoulder plates and harness straps, a blue and brass patrol badge on her chest, seated behind a square dark wood pedestal table on an oxblood booth bench, forearms resting on the table, facing us, warm lamp light on her face, rainy blue window behind her. She sits in the middle distance, her head and torso about one third of the frame height, her head at about one third from the top and the tabletop at about 58 percent from the top. Between them the back wall is dark wood panelling with iron ribs, a round brass clock and a few framed port notices, with a low band of dark green tile only near the floor. Two other tables behind and beside: one with two dock workers talking, one half cleared with two mugs and a candle. Third attached picture shows Kade's face, clothes and badge. No text except the small badge, no modern objects. Overall as bright as the first painting.",
+    "references": [
+      {
+        "file": "assets/art/hearth-entrance.webp",
+        "sha256": "c515c898b4951f6450ba66aa7f9e6a88e7185be14497aaa913f45977560711e9"
+      },
+      {
+        "file": "assets/art/hearth-counter.webp",
+        "sha256": "567381ae6b3dc6ec2d6d046a3f73f949c2c9044ea889d636522e206c79690dbd"
+      }
+    ]
+  },
+  "plate": {
+    "file": "assets/art/hearth-aisle.webp",
+    "sha256": "ab334805190d3e5a980a6f5f9e186cebb72e98adf0065562047eb4b7d9ba038b",
+    "prompt": "Edit the attached painting into a background plate. Keep everything exactly the same: camera, framing, perspective, every object, lamp, bottle, window, rain, port, booth, table, mug, candle, chair, floorboard, reflection, light and colour, and the two dock workers talking at the far table. REMOVE only three people completely, with their shadows and reflections: the man in the brown jacket walking away on the left, the barman behind the counter at the far left edge, and the woman sitting in the booth on the right. Paint what would be seen behind them: the floorboards with their warm lamp reflections, the panelled wall with its iron pipes and lamp, the bottle shelves and back bar behind the counter, the empty oxblood booth seat and back, the table's pedestal and the dark space beneath the table. Leave the mug and the candle on her table. No people anywhere except the two far dock workers. No text.",
+    "references": [
+      {
+        "file": "docs/reference/hearth-aisle/study.webp",
+        "sha256": "5aaf9c42b4b9ac15e539be702383fadc547cd33f7123399eaa17ffc4d4eb1a46"
+      }
+    ]
+  },
+  "materials": {
+    "file": "assets/art/hearth-bar-materials.webp",
+    "sha256": "a68647e2be086718deae2e6086bd3aca12366257b151464273631ad4f47071b4",
+    "edits": "The green tile in the lower right quarter gave way to wall boards on its left half and floorboards, turned upright, on its right half. The other three quarters are unchanged.",
+    "wallPrompt": "Paint a square, flat, seamless material swatch for the wall of the bar in the attached painting: old dark brown vertical wood panelling boards, almost black in the joints, softly polished with worn edges, crossed by one narrow horizontal riveted black iron strap near the top and one near the bottom. Straight-on orthographic view, perfectly even flat lighting, no lamps, no objects, no shadows cast from outside, no perspective, tiles left to right. Rich dark walnut colour as in the attached painting. No text.",
+    "floorPrompt": "Paint a square, flat, seamless material swatch for the floor of the bar in the attached painting: narrow old dark brown floorboards running left to right, slightly uneven, polished by years of boots, thin black joints with staggered board ends, small scratches and nail heads. Straight-down orthographic view, perfectly even flat lighting, no reflections, no lamps, no perspective, tiles in both directions. Same deep dark brown as the attached painting. No text.",
+    "references": [
+      {
+        "file": "docs/reference/hearth-aisle/study.webp",
+        "sha256": "5aaf9c42b4b9ac15e539be702383fadc547cd33f7123399eaa17ffc4d4eb1a46"
+      }
+    ]
+  },
+  "note": "A game still of Kade was the third reference for the study. The study and its edits were attached as PNGs; the files here are WebP copies."
+}

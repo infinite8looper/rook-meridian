@@ -100,6 +100,63 @@ test('tilt steering recenters and responds in the same direction in either lands
  assert.ok(run('Math.abs(before[0]-motionHelm.yaw)<.001&&Math.abs(before[1]-motionHelm.pitch)<.001'));
 });
 
+// iPhones have reported gravity toward the ground, Android phones away from it.
+test('tilt turns the ship the same way whichever sign a phone gives gravity',()=>{
+ const steer=sign=>{
+  const run=game();
+  run(`globalThis.screen={width:844,height:390,orientation:{type:'landscape-primary',angle:90}};
+  navigator.maxTouchPoints=5;innerWidth=844;innerHeight=390;
+  let tick=2000;Date.now=()=>tick;const sign=${sign};
+  const motion=(x,y,z)=>{tick+=150;readHelmMotion({accelerationIncludingGravity:{x:sign*x,y:sign*y,z:sign*z}})};
+  motionHelm.mode='on';motion(6.94,0,6.94);motion(6.83,1.7,6.83);const right=motionHelm.yaw;
+  motion(6.83,-1.7,6.83);motion(6.83,-1.7,6.83);const left=motionHelm.yaw;
+  motion(8.04,0,5.63);motion(8.04,0,5.63);const up=motionHelm.pitch`);
+  return JSON.parse(run('JSON.stringify([right,left,up])'));
+ };
+ const android=steer(1),iphone=steer(-1);
+ assert.ok(android[0]>.2&&android[1]<-.1&&android[2]>.2,String(android));
+ android.forEach((value,i)=>assert.ok(Math.abs(value-iphone[i])<1e-9,`${android} / ${iphone}`));
+});
+
+const tiltPhone=`globalThis.screen={width:844,height:390,orientation:{type:'landscape-primary',angle:90}};
+ navigator.maxTouchPoints=5;innerWidth=844;innerHeight=390;
+ globalThis.DeviceMotionEvent=function(){};startPilot('free');mode='flight'`;
+test('a phone offers tilt steering until the pilot chooses, and the button names its action',()=>{
+ const run=game();
+ assert.equal(run('tiltOfferOpen()'),false,'no offer on a computer');
+ run(tiltPhone);
+ assert.equal(run('tiltOfferOpen()'),true);
+ assert.equal(run('tiltLabel()'),'Use tilt');
+ run("motionHelm.mode='on'");
+ assert.equal(run('tiltOfferOpen()'),false);
+ assert.equal(run('tiltLabel()'),'Stop tilt');
+ run("motionHelm.mode='off';dragToSteer()");
+ assert.equal(run('prefs.tilt'),'drag');
+ assert.equal(run('tiltOfferOpen()'),false);
+});
+
+test('a pilot who chose tilt gets it back on the next visit, or is asked again',async()=>{
+ for(const answer of ['granted','denied']){
+  const run=game();
+  run(tiltPhone+`;let asked=0;DeviceMotionEvent.requestPermission=async()=>{asked++;return '${answer}'};
+  prefs.tilt='tilt'`);
+  await run('resumeTilt()');await run('resumeTilt()');
+  assert.equal(run('asked'),1,answer);
+  assert.equal(run('motionHelm.mode'),answer==='granted'?'waiting':'off');
+  assert.equal(run('tiltOfferOpen()'),answer==='denied');
+  assert.equal(run('prefs.tilt'),'tilt','a refused prompt is not a choice to drag');
+  run('disableMotionHelm()');
+ }
+});
+
+test('the motion permission prompt does not open the pause menu over the flight',()=>{
+ const run=game();
+ run(tiltPhone+";let opened=[];openPage=page=>opened.push(page);motionHelm.mode='requesting';windowBlurred()");
+ assert.equal(run('opened.length'),0);
+ run("motionHelm.mode='off';windowBlurred()");
+ assert.equal(run('opened.length'),1);
+});
+
 test('every phone gallery recipe uses a landscape viewport and orientation',()=>{
  const phone=Object.entries(scenes).filter(([,scene])=>scene.viewport?.mobile);
  assert.ok(phone.length>=16);

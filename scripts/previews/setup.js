@@ -82,6 +82,7 @@ function canteenPreview(seconds){
 async function preparePreview(scene){
  p=newPilot('classic');
  if(scene.nativePixels)prefs.quality='native';
+ prefs.tilt='drag'; // A returning pilot has already answered the steering question.
  Object.assign(p,{rank:22,credits:83000,havenStone:{evidence:'ticket'},concordClearance:true});
  AudioDeck.setVoice(false);
  const wager='Battleship Wager';
@@ -123,12 +124,14 @@ async function preparePreview(scene){
    if(!hearthSeated.ready()||!motorCast.has('fitter'))throw Error('Motor pool cast failed to load');
   }
   if(scene.hearthArrival!=null)await previewRoom('Hearth receiving hall',arrivalTalk.preload,()=>arrivalTalk.ready(30));
-  if(scene.hearthBar)await previewRoom('Arrivals bar',()=>{counterTalk.preload();windowBooth.preload(false)},()=>counterTalk.ready()&&windowBooth.ready(false));
+  if(scene.hearthBar)await previewRoom('Arrivals bar',()=>{Art.cache('art/horizon-capital-rain.webp');barEntrance.preload();counterTalk.preload();barAisle.preload()},()=>barEntrance.ready()&&counterTalk.ready()&&barAisle.ready()&&!!Art.image('art/horizon-capital-rain.webp'));
   if(scene.caseRoom==='bar')await previewRoom('Hearth window booth',windowBooth.preload,windowBooth.ready);
   if(scene.caseRoom==='pad')await previewRoom('Hearth service stairs',()=>stairsTalk.preload('pad'),()=>stairsTalk.ready('pad'));
   paint=documentationPreview(scene,pointShip);
   if(!scene.motion){
    if(scene.hearthArrival>=21)paint=livePreview('Hearth receiving hall',()=>arrivalTalk.ready(scene.hearthArrival),paint);
+   if(scene.hearthBar==='entrance')paint=livePreview('Hearth bar entrance',barEntrance.ready,paint);
+   if(scene.hearthBar==='aisle')paint=livePreview('Hearth bar aisle',barAisle.ready,paint);
    if(scene.hearthBar==='counter')paint=livePreview('Hearth bar counter',counterTalk.ready,paint);
    if(scene.hearthBar==='booth'&&!scene.watchWard)paint=livePreview('Hearth window booth',()=>windowBooth.ready(false),paint);
   }
