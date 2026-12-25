@@ -151,6 +151,11 @@ test('a homing missile puts the decoy key on the plate until a decoy draws it of
  assert.notEqual(run('task().action.command'),'decoy');
  run("bolts.at(-1).decoy=null;p.cm=0;refreshHud()");
  assert.notEqual(run('task().action.command'),'decoy');
+ assert.equal(run('task().progress'),'No decoys left');
+ run("updateRadio(.05);bolts=[];updateRadio(.05);refreshHud()");
+ assert.equal(run('task().progress'),'Missile clear');
+ run('simTime+=3.1;refreshHud()');
+ assert.notEqual(run('task().progress'),'Missile clear');
 });
 
 test('outside, a marker under the overhead console moves below it',()=>{

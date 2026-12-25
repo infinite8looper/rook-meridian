@@ -49,7 +49,7 @@ These come from reading the code and from sampled frames, not from playing each 
 
 The functions in `taskSources` are asked in turn. Each reads live flight and mission state and stores nothing.
 
-**Priority** Danger replaces the action and keeps the goal underneath. It is limited to hazards the pilot can end with one control: a hull or shield under 30% with supplies aboard, a homing missile with decoys aboard, and guns that have run out of charge while the trigger is held. With no supplies the task keeps the plate.
+**Priority** Danger replaces the action and keeps the goal underneath. It is limited to hazards the pilot can end with one control: a hull or shield under 30% with supplies aboard, a homing missile with decoys aboard, and guns that have run out of charge while the trigger is held. With no supplies the task keeps the plate. While a missile is homing with no decoys aboard the plate says “No decoys left”, and for three seconds after the last one is gone it says “Missile clear”. The computer’s spoken warning keeps the center glass only while a missile is homing, and never takes it from somebody who is speaking.
 
 **Completion** The next order appears at once. The line under it reads “Done:” and the finished goal for 1.8 seconds.
 
