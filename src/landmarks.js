@@ -17255,6 +17255,7 @@
     tobinWorkshop:()=>cache.tobinWorkshop??=buildTobinShop({mesh,box,tube,quad,cap,panel:mappedRoomPanel}),
     tobinCastor:()=>cache.tobinCastor??=buildTobinCastor({mesh,tube}),
     goldenTrench:()=>cache.goldenTrench??=buildGoldenTrench({mesh,box,tube,quad,cap,join,grow}),
+    goldenPanels:()=>cache.goldenPanels??=buildGoldenPanels({mesh,box,tube,tri,quad,join,shade}),
     goldenLoading:()=>cache.goldenLoading??=buildGoldenLoading({mesh,box,tube,quad,cap,join,grow}),
     tobinPanelCart:()=>cache.tobinPanelCart??=buildTobinPanelCart({mesh,box,tube}),
     tobinLoanCoat:()=>cache.tobinLoanCoat??=buildTobinLoanCoat({mesh,tube,quad}),

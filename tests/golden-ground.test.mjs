@@ -43,7 +43,7 @@ test('the six people keep their limb lengths and planted feet through both rooms
      for(const {side,w,a:ankle} of a.fitted.bones){
       const j=side<0?2:8,f=a.fitted.frames[j+5],m=a.fitted.frames[j+2];
       const height=f[4]*ankle[0]+f[5]*ankle[1]+f[6]*ankle[2]+f[7]-ankle[1];
-      if(a.along==null)lift[a.role]=Math.max(lift[a.role]||0,Math.abs(height));
+      if(!a.along)lift[a.role]=Math.max(lift[a.role]||0,Math.abs(height));
       const at=[0,4,8].map(k=>m[k]*w[0]+m[k+1]*w[1]+m[k+2]*w[2]+m[k+3]),key=a.role+side;
       if(wrists[key]){
        const speed=60*Math.hypot(...at.map((v,k)=>v-wrists[key][k]));
@@ -61,6 +61,29 @@ test('the six people keep their limb lengths and planted feet through both rooms
  }
  for(const [role,height] of Object.entries(lift))assert.ok(height<.001,role+' floats '+height+' m');
  t.diagnostic('fastest wrist '+worst.toFixed(2)+' m/s');
+});
+
+test('the blast drops all three people, turns them to the hit and gets them moving',()=>{
+ const {run,cast}=ground(),renderer={castRig:true,mesh(){}},seen={};
+ for(let i=0;i<=360;i++){
+  const t=i/60,people=run(`(()=>{goldenPace('pad/blast',${t},${t});return goldenPadParty('shock',${t},${t}).people})()`);
+  for(const a of people.filter(a=>['kade','senet','nell'].includes(a.role))){
+   a.fitted=cast.standing(a.role);a.jaw=0;cast.draw(a,t,renderer);
+   const {h,k,a:ankle}=a.fitted.bones[0],put=(j,p)=>{const f=a.fitted.frames[j];return [0,4,8].map(r=>f[r]*p[0]+f[r+1]*p[1]+f[r+2]*p[2]+f[r+3])};
+   const j=a.fitted.bones[0].side<0?2:8,hip=put(j+3,h),knee=put(j+4,k),foot=put(j+5,ankle);
+   const u=hip.map((v,n)=>v-knee[n]),w=foot.map((v,n)=>v-knee[n]);
+   const angle=Math.acos((u[0]*w[0]+u[1]*w[1]+u[2]*w[2])/Math.hypot(...u)/Math.hypot(...w))*180/Math.PI;
+   (seen[a.role]??=[]).push({t,hip:hip[1],angle,look:a.look,x:a.pos[0],z:a.pos[2]});
+  }
+ }
+ for(const [role,frames] of Object.entries(seen)){
+  const at=t=>frames[Math.round(t*60)];
+  assert.ok(at(0).angle>145,role+' starts on bent knees '+at(0).angle);
+  assert.ok(at(1.5).angle<112&&at(0).hip-at(1.5).hip>.28,role+' does not crouch '+JSON.stringify([at(0),at(1.5)]));
+  assert.ok(at(2).look[2]>25,role+' does not look for the hit');
+  assert.ok(at(6).hip-at(1.5).hip>.18,role+' stays down');
+ }
+ assert.ok(seen.kade.at(-1).z-seen.kade[0].z>2,'Kade does not run for the hatch');
 });
 
 test('the painting holds the frame only until the people and materials arrive',()=>{

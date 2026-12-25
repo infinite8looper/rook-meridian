@@ -86,7 +86,7 @@ function showGoldenScene(reframe=false){
  mode='station';page='station';lastPortTab='expedition';clearTimeout(notify.timer);$('#toast').classList.remove('show');
  setBackdrop('');overlay.style.display='none';
  const shortcut=(label,id)=>button(label,'expedition:'+id,'act');
- ui.className='hearth-meeting golden-visit'+(s.room==='trench'?' golden-trench':'')+(key==='beacon'?' golden-receiver':s.room==='canyon'?' golden-approach':'')+(inspection||present||tally?' golden-inspection':'');
+ ui.className='hearth-meeting golden-visit'+(s.room==='canyon'?'':' golden-ground')+(key==='beacon'?' golden-receiver':s.room==='canyon'?' golden-approach':'')+(inspection||present||tally?' golden-inspection':'')+(present||tally?' golden-ticket':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Golden Anchor</span><h1>'+goldenRooms[s.room].title+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
   (key==='beacon'?goldenReceiver(s):'')+
   (present?modelViewerControls(docketFace(false)[0]):tally?modelViewerControls('Nell’s count · six from the trench, two from the lamps'):inspection?modelViewerControls('Western trench · the third crescent'):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+

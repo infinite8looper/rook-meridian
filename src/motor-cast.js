@@ -4,7 +4,7 @@
 const motorCast=(()=>{
  const pointing={pitch:[-.24,-.41],roll:-.56};
  const revisions={rook:17,kade:19,clerk:8,fitter:8},models=new Map(),pending=new Map();
- const field={senet:7,nell:1};
+ const field={senet:8,nell:2};
  const revision=role=>role==='lookout'?8:field[role]??revisions[role];
  const path=role=>'assets/cast/'+role+'-'+revision(role)+'.bin';
  const ease=(n,a,b)=>smoothStep(clamp((n-a)/(b-a),0,1));
@@ -639,7 +639,8 @@ const motorCast=(()=>{
   const torso=V.basis(turn,tilt,roll);
   const pivot=[0,.93,0],belt=marks?local(marks.belt):restHands?
    (rook?[.007,.861+.019*lead+breath,-.025+.011*lead]:[-.014+.035*lead+.010*settle,.899+breath+.009*lead-.02*settle,-.052+.02*lead+.067*settle]):
-   [.028*swing,.918+breath-gait*(.037+.019*Math.cos(2*stride)),0];
+   // A crouch lowers the hips and sets them back over the planted feet.
+   [.028*swing,.918+breath-gait*(.037+.019*Math.cos(2*stride))-(body?.[3]||0),-(body?.[4]||0)];
   const chest=p=>mountToWorld(V.sub(p,pivot),belt,torso,1);
   const pelvis=V.basis(turn*.22,tilt*.25,roll*.28);
   const hipAt=p=>mountToWorld(V.sub(p,pivot),belt,pelvis,1);
@@ -1037,6 +1038,8 @@ const motorCast=(()=>{
   const data=actor.fitted||models.get(actor.role);
   if(!data)return false;
   const mesh=prepared(data,actor,time,r);
+  // Width of one pixel at a metre, for the hair filter in the vertex shader.
+  if(data.onDevice)mesh.castRig.controls[0]=2*(r.lens?.[1]||.6)/(r.canvas?.height||900);
   r.mesh('cast '+actor.role+' '+mesh.study,()=>mesh,actor.pos,1,V.basis(actor.yaw),24);
   if(actor.role==='lookout')drawLanternHands(r,data);
   return true;
