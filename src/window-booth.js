@@ -111,19 +111,24 @@ const windowBooth=(()=>{
  const smooth=(t,a,b)=>smoothStep(clamp((t-a)/(b-a),0,1));
  const swell=(rows,t)=>(rows||[]).reduce((sum,[a,b,c,d,power])=>sum+power*smooth(t,a,b)*(1-smooth(t,c,d)),0);
  const model=role=>role==='ward'||role==='orrel'?storyCast.get(role):role==='kade'?lampedKade():hearthSeated.cast()?.[role];
- // The amber falls from the lamps in the hardware picture. The software one
- // has white lamps, so there the same people carry a little of it themselves.
- const tones={rook:{skin:[.98,.89,.76],hair:[.96,.90,.78],cloth:[.66,.60,.54],legs:[.80,.72,.64]},
-  kade:{skin:[1,.86,.70],hair:[1,.86,.70],cloth:[.74,.79,.90]},ward:{skin:[1,.88,.74],hair:[1,.88,.74],cloth:[.80,.82,.92]}},glow=[1.10,.94,.76];
+ // The amber falls from the lamps. These tints only settle the fitted colours,
+ // so Rook keeps his light brown hair and dark worn leather in every view. The
+ // software lamps are a little redder on people who stand.
+ const tones={rook:{skin:[.98,.89,.76],hair:[1.03,.93,.77],cloth:[.76,.62,.50],legs:[.80,.72,.64]},
+  kade:{skin:[1,.86,.70],hair:[1,.86,.70],cloth:[.74,.79,.90]},ward:{skin:[1,.88,.74],hair:[1,.88,.74],cloth:[.80,.82,.92]},
+  kadeStanding:{skin:[.86,.74,.61],hair:[.92,.84,.76],cloth:[.68,.74,.86]},petra:{skin:[.80,.73,.67],hair:[.72,.67,.60],cloth:[.78,.73,.66]}};
  function warm(fitted,role='rook',seated=false){
   if(!fitted||fitted.warmed)return fitted;
   fitted.warmed=true;
-  const {albedo,xyz}=fitted,hands=new Set(fitted.handPoints),{skin,hair,cloth,legs}=tones[role],lamp=renderer?.gl?[1,1,1]:glow;
+  const {albedo,xyz}=fitted,hands=new Set(fitted.handPoints),{skin,hair,cloth,legs}=tones[role],soft=!seated&&!renderer?.gl?[.93,.97,1.06]:[1,1,1];
+  // The collar stands beside the neck. Leather is darker or greyer than skin,
+  // and her suit is bluer than her lips and teeth.
+  const skinny=Uint8Array.from({length:xyz.length/3},(_,j)=>{const [x,y,z]=xyz.subarray(3*j,3*j+3),[r,,b]=albedo.subarray(3*j,3*j+3);return y>1.47&&Math.abs(x)<.115&&(y>1.56||r>.30&&r>1.7*b)||y>1.49&&Math.abs(x)<.07&&z>.03&&r>.9*b});
   for(let i=0;i<albedo.length;i++){
-   const v=i-i%3,k=i%3,y=xyz[v+1],hand=hands.has(v),head=y>1.47&&Math.abs(xyz[v])<.115;
+   const v=i-i%3,k=i%3,y=xyz[v+1],hand=hands.has(v),head=skinny[v/3];
    // Sitting down, the legs are in the dark under the table.
    const tint=hand?skin:head?(y>1.62?hair:skin):!seated&&legs&&y<.92?legs:cloth,shade=seated&&!hand?.20+.80*smooth(y,.70,.98):1;
-   albedo[i]=Math.min(1,albedo[i]*tint[k]*lamp[k]*shade);
+   albedo[i]=Math.min(1,albedo[i]*tint[k]*soft[k]*shade);
   }
   return fitted;
  }
@@ -259,7 +264,7 @@ const windowBooth=(()=>{
   // Keep the lit sign outside from standing behind the reunion's title.
   else if(view.reunion&&name==='kade')aim=V.add(aim,[0,-.09,0]);
   // On a phone the task note runs right across the top of the picture.
-  if(!view.company&&renderer.canvas?.clientHeight<560)aim=V.add(aim,[0,.06,0]);
+  if(!view.company&&renderer.canvas?.clientHeight<560)aim=V.add(aim,[0,.06,.05]);
   return boothPainting.camera(aim,fov*(still?1:1-.035*(1-Math.exp(-view.lineAge/9))));
  }
  function party(view,still=false){
@@ -376,5 +381,5 @@ const windowBooth=(()=>{
  const ready=(company=true)=>boothPainting.ready()&&hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&pictures().every(name=>Art.image(name));
  // Other acted rooms share the clocks, the glances and the mouths.
  const acting={warm,smooth,swell,glance,mix,speech,step,roles,model,reactions,actor,facing};
- return {open,party,render,shots,preload,ready,cues,marks,seats,pinned,acting};
+ return {open,party,render,shots,preload,ready,cues,marks,seats,pinned,solitaryStar,acting};
 })();

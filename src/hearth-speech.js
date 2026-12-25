@@ -160,6 +160,18 @@ const hearthSpeech={
   "seconds": 5.28,
   "envelope": "#####b\\_bYQQOIE4#########%N+-\\RSXa[OJ=;3'#####(HSVES-##SUC84,*'##########8][3#2UWURUPI]Z=0EbbbbOF>3/)&####"
  },
+ "Nami Kade\nThere you are. Elias, this is Petra Ilan. She’s taking a civilian delegation to the border. Petra, the pilot I told you about.": {
+  "seconds": 6.32,
+  "envelope": "###Xbbbbbb`\\]`b^][G###FK#C4#1T,#K>ISRJEDA=4###-Q6##BV$JRR7#J9X]ZZTAYUU1OZJ#:N)5K0:HH>C=(######JB##IF;3###?#5HNLJ7?<#<>#A<../(##"
+ },
+ "Petra Ilan\nThe last time I came through this port, the departures board had one name on it. Tonight it’s full. It’s a pleasure to meet you, Mr. Rook.": {
+  "seconds": 9.44,
+  "envelope": "#######?bT]WP##.ZbUZ]X+,^XPF#7QXX=bO###?RE=(#########+ZKK3#I]T'#=SH;$%7TRTND*0@G=*/7UOB>?GF?585/.(#################FWbb^M####7W>###Rb_<-############-bC#a.3bb2BbU)2EN\\J#1<<3.%##,B*#4769)####"
+ },
+ "Elias Rook\nElias is fine. Ward, order another round. I’ll pick up the tab.": {
+  "seconds": 4.24,
+  "envelope": "#######0JUbbbO#@O+##`[]]`]NLZbbbNB0#######-NPFSMJPMMI@@>:952-22#0I)?@#3@#0@>;<4######"
+ },
  "Van Esch\nNami. You brought a visitor. Give me both your coats. If you put them on the air intake the whole place will smell of wet wool.": {
   "seconds": 7.84,
   "envelope": "#######UbSMB:/###########9ZbC][OJK<\\S3K8?10#######-bUE`bR4YbY*#TR##8Tb?############OH#VQ#MV#bUXVQUZA*OVVRUVS5$L\\0#-R3Dbb2,*OZW:##NB##9WWTPNF,6QYD##=[]Q>1'###"
@@ -771,6 +783,30 @@ const hearthSpeech={
  "Kade\nAlder checked in while you were away. Both transports are loaded. I still have an empty line on the escort roster. Is it yours?": {
   "seconds": 7.28,
   "envelope": "#######6VbbAbI#BY2#Zab]b`W_[[]aXZSMND##########_bbH###?OSB#&QX):MFFJOH[=#####'3S8##b`R1T\\F_DC^MFSZ]ba^W]]VYV\\H##,T>,U`W4##C+######85,3UX\\\\7#######"
+ },
+ "Olin Marr\nIf it’s Nami you’re looking for, you just missed her. I’ve still got her change sitting here.": {
+  "seconds": 6,
+  "envelope": "######bAVG29S[ZSVLXa[Wb\\RbW#JSNB##Yabba_PEZV>/;bVA##2NTUV2####;?=95+##########CP/##7a\\D/LFA,A:####LOA:5,,&##DJBB20AIEC6#"
+ },
+ "Elias Rook\nSomebody from Haven was out on the apron. Did he come in through here? Gray coat, favoring one leg.": {
+  "seconds": 5.6,
+  "envelope": "########DbbQOW:0OJJ]bCGHHJB#RWVKKGHGMRB#75/)##########NQI(X]Ya^S$L\\\\M`bb\\J1########;b^Y;,_b]1##^_BKXROWWKJT\\YP>#"
+ },
+ "Olin Marr\nI saw a coat go by the kitchen window. I kept washing my glasses. Sometimes all a man wants is to get to the street.": {
+  "seconds": 8.72,
+  "envelope": "#######)TQ;#Jbb\\O@U##20SbbL####]bOEbRFT-#GE#8HKKZJC7GC;.################+#<X<#4UbQ9#;@AGI4Fb[MD'#197+##############bSJ,VZRMGA+9_baX[DNTNKEAD]UJ@6###:9###8/0]M##64C+###XL8&####"
+ },
+ "Elias Rook\nDid Kade leave a number?": {
+  "seconds": 1.76,
+  "envelope": "##############XF%1]`bYC]bC[^b]^R`G(#"
+ },
+ "Olin Marr\nA place. The terraforming station on California Minor. Said you’d know why she couldn’t say it on an open channel. Want something for the ride?": {
+  "seconds": 9.44,
+  "envelope": "##########/[/1bbUB6############7bK#G`XSWL#3bbNHME;##RYN7#.?=DD=3)@ZO%DODJPF=############`UM55J\\F4PX^\\ISb[QLM>#-F&1O5E6##^[LO?EJLHCCOT)484#'VPG261.$#########\\b]L-##^N?#ObQK.bQb_b_[WZ=+######"
+ },
+ "Elias Rook\nI’d better get going. Keep the change for her. She’ll come looking for it.": {
+  "seconds": 4.96,
+  "envelope": "#################?O5^bNS1]`1#ZbXM@5'########SI#J*#XbbbU##G:4?6'###############R.3\\YV^C.I=#/A=4+#####"
  },
  "Elias Rook\nMilo Rell sent his clearance. I heard the acknowledgment. They fired anyway. I’ve got the time and the flight numbers.": {
   "seconds": 7.84,

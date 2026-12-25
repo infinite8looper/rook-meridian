@@ -15,7 +15,8 @@ const source=['hearth-recruitment','foundry-patrol','ashby-briefing'].map(name=>
  require('fs').readFileSync('src/'+name+'.js','utf8')).join('\\n')+
  require('fs').readFileSync('src/sphere-assault.js','utf8').match(/const sphereTalk=\\{[^]*?\\n\\};/)[0]+
  require('fs').readFileSync('src/hearth-arrival.js','utf8').match(/const hearthArrivalLines=\\[[^]*?\\n\\];/)[0]+
- require('fs').readFileSync('src/hearth-departure.js','utf8').match(/const departureTalk=\\{[^]*?\\n\\};/)[0];
+ require('fs').readFileSync('src/hearth-departure.js','utf8').match(/const departureTalk=\\{[^]*?\\n\\};/)[0]+
+ require('fs').readFileSync('src/lonner-warning.js','utf8').match(/const warningRooms=\\{[^]*?\\n\\};/)[0];
 // Both canteen meetings, with every account and reply a pilot can hear there.
 const table=(file,name)=>require('fs').readFileSync('src/'+file+'.js','utf8').match(new RegExp('const '+name+'=\\\\{[^]*?\\\\n\\\\};'))[0];
 const copper=[table('lonner-warning','witnessReport'),table('lonner-warning','canteenTalk'),table('willow-weigh-house','willowVoices'),
@@ -32,22 +33,24 @@ const groups=require('vm').runInNewContext(source + `
  ...Object.values(hearthConcerns).map(c=>['Kade',c.callback]),
  ...Object.values(wardReplies).map(w=>['Ward',w.callback])],
  reunionPhones:['change','window','neither','wardBar','medal','glance',
-  'coat','recovery','terms','keep','later','replyKeep','replyLater'].map(key=>sphereTalk[key]),
+  'coat','recovery','terms','keep','later','replyKeep','replyLater','envoy','introduction','free'].map(key=>sphereTalk[key]),
  apronPhones:[...departureTalk.officer,...departureTalk.witness,...['ledgerQuestion','ledgerAnswer','buyerQuestion','buyerAnswer','milo'].map(key=>departureTalk[key])],
  arrivalPhones:hearthArrivalLines.map(row=>row.slice(1)).filter(([who])=>who!=='Meridian Wire'),
- hearthBoothPhones:[...hearthMeetings.bar,hearthCounterLines.concern,
+ hearthBoothPhones:[...hearthMeetings.bar,...warningRooms.bar,hearthCounterLines.concern,
  ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])]})`);
 groups.copperPhones=require('vm').runInNewContext(copper);
 console.log(JSON.stringify(groups));
 """]))
 clips = Path("src/voice-clips.js").read_text()
+# A place can be renamed on screen after its line was recorded.
+spoken = {r["key"]: r["text"] for r in json.loads(Path("assets/voice-catalog.json").read_text())}
 names = {"ilyan": "IH L Y AA N", "elias": "IH L AY AH S", "rook": "R UH K", "footboard": "F UH T B AO R D", "nami": "N AA M IY", "kez": "K EH Z", "marr": "M AA R", "tailor's": "T EY L ER Z", "milo": "M AY L OW", "rell": "R EH L", "haven": "HH EY V AH N", "waylark": "W EY L AA R K", "lonner": "L AA N ER", "wristband": "R IH S T B AE N D",
          "thumbprint": "TH AH M P R IH N T", "loaners": "L OW N ER Z",
          "lonner's": "L AA N ER Z", "ashby": "AE SH B IY", "silas": "S AY L AH S", "alder's": "AO L D ER Z",
          "iona": "AY OW N AH", "waylark's": "W EY L AA R K S", "loaner": "L OW N ER", "deckhands": "D EH K HH AE N D Z",
          "cribbage": "K R IH B IH JH", "freighters": "F R EY T ER Z", "morphine": "M AO R F IY N",
          "washroom": "W AA SH R UH M", "manifest": "M AE N AH F EH S T", "manifests": "M AE N AH F EH S T S",
-         "greyfin's": "G R EY F IH N Z", "ashby's": "AE SH B IY Z", "orrel": "AO R EH L", "rell": "R EH L"}
+         "greyfin's": "G R EY F IH N Z", "ashby's": "AE SH B IY Z", "orrel": "AO R EH L", "rell": "R EH L", "terraforming": "T EH R AH F AO R M IH NG", "petra": "P EH T R AH", "ilan": "IH L AA N"}
 
 
 def align(lines, name, path):
@@ -58,7 +61,7 @@ def align(lines, name, path):
         clip = re.search(re.escape(key) + r':\s*"([^"]+)"', clips)[1]
         samples = subprocess.check_output(["ffmpeg", "-v", "error", "-i", clip, "-ar", "16000",
                                            "-ac", "1", "-f", "s16le", "pipe:1"])
-        words = re.findall(r"[a-z']+", line.lower().replace("’", "'"))
+        words = re.findall(r"[a-z']+", spoken.get(speaker + "\n" + line, line).lower().replace("’", "'"))
         decoder = Decoder(bestpath=False)
         for word in dict.fromkeys(words):
             if not decoder.lookup_word(word):

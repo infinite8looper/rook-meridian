@@ -217,6 +217,34 @@ export async function boothFilm(evaluate){
  }};
 }
 
+// Marr's change for Kade, and Petra Ilan. The rows are in bar-talks.js.
+export async function barTalkFilm(evaluate,name){
+ const {radio,total}=await evaluate(`(()=>{
+   if(!lastRender)lastRender=performance.now();
+   const talk=barTalks[${JSON.stringify(name)}],draw=motorCast.draw;
+   globalThis.barTalkRecording={frames:0,people:0};
+   motorCast.draw=(...args)=>{barTalkRecording.people++;return draw(...args)};
+   return {total:talk.seconds*18,radio:talk.rows.map(([at,,row])=>{
+     const [s,line]=row(),key=VoiceBank.key(line,s);
+     if(!hearthSpeech[key]||!VoiceBank.clips[key])throw Error('Missing bar recording '+line);
+     return {at,path:VoiceBank.clips[key]};
+   })};
+ })()`);
+ return {radio,async frame(i){
+   await evaluate(`(()=>{
+     const talk=barTalks[${JSON.stringify(name)}],o=barTalkRecording;barTalkInput(${JSON.stringify(name)},${i},18);
+     const v=talk.stage(),line=talk.rows.findLast(([at])=>${i}>=at*18)[2]()[1];
+     if(v?.scene!==talk.scene()||v.line!==line||o.frames!==${i}||${i}&&(!o.people||o.people%talk.people))
+       throw Error('Incomplete bar talk at frame ${i} '+JSON.stringify({o,line:v?.line}));
+     o.frames++;o.people=0;
+   })()`);
+ },async finish(){
+   const {frames}=await evaluate('barTalkRecording');
+   if(frames!==total)throw Error('Incomplete bar talk '+frames);
+   return radio.length+' timed voices, everybody in every frame';
+ }};
+}
+
 // Verify two different phrases of every call in the final encoded mix. Frame
 // counts alone miss a recorder dropping samples during a slow browser frame.
 export function verifyRecordedLines(movie,build,radio,{maxCueOffset=Infinity}={}){

@@ -35,7 +35,7 @@ function stage(){
 test('arrival cuts and voice use the same running and restored clock',()=>{
  const {run,shot}=stage();
  for(const [t,image] of [[0,'hearth-landing-rain'],[20.99,'hearth-landing-rain'],[21,'hearth-footboard'],
-    [43,'hearth-admissions'],[95.99,'hearth-admissions'],[96,'hearth-footboard'],[106,'bar']])
+    [43,'hearth-admissions'],[95.99,'hearth-admissions'],[96,'hearth-footboard'],[106,'hearth-aisle']])
    assert.deepEqual(shot('renderHearthArrival('+t+')',image),[]);
  shot('p.hearthArrival={at:80.8};beginHearthArrival();updateHearthArrival(.3)','hearth-admissions');
  assert.equal(run('hearthArrivalElapsed()'),81.1);
@@ -46,19 +46,19 @@ test('arrival cuts and voice use the same running and restored clock',()=>{
 
 test('Marr at the counter, the booth, the ward window and a recorded question stay distinct',()=>{
  const {run,shot}=stage();
- shot('beginHearthRecruitment()','bar');
- shot("hearthAction('next')",'hearth-marr');
+ shot('beginHearthRecruitment()','hearth-entrance');
+ shot("hearthAction('next')",'hearth-counter');
  assert.equal(run('storyVoices.at(-1)'),'Olin Marr');
- shot("hearthAction('next')",'bar');
- shot("hearthAction('next')",'hearth-bar');
- shot("hearthAction('next')",'hearth-listen');
+ shot("hearthAction('next')",'hearth-entrance');
+ shot("hearthAction('next')",'hearth-booth');
+ shot("hearthAction('next')",'hearth-booth');
  const ward=shot("hearthAction('window')",'horizon-capital-rain');
  assert.ok(ward.includes('Hearth ward door'));
  assert.ok(!ward.some(key=>key.startsWith('cast ')));
- shot("hearthAction('window')",'hearth-listen');
- shot("hearthAction('skip');AudioDeck.recordedTime=()=>.48;hearthAction('lonner');renderHearthBar(.5)",'hearth-bar');
+ shot("hearthAction('window')",'hearth-booth');
+ shot("hearthAction('skip');AudioDeck.recordedTime=()=>.48;hearthAction('lonner');renderHearthBar(.5)",'hearth-booth');
  assert.equal(run('hearthBarVisit.speaker'),'Elias Rook');
- shot('AudioDeck.recordedTime=()=>null;renderHearthBar(.75)','hearth-listen');
+ shot('AudioDeck.recordedTime=()=>null;renderHearthBar(.75)','hearth-booth');
  assert.equal(run('hearthBarVisit.speaker'),'Kade');
  assert.equal(run('p.recruitment.barMoment.clock'),1.25);
 });

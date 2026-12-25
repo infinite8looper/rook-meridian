@@ -42,17 +42,20 @@ const boothPainting=(()=>{
   for(let i=0;i<from.p.length;i+=9){
    let inside=true;
    for(let j=i;j<i+9;j+=3)inside&&=Math.hypot(from.p[j]+o[0]-x,from.p[j+2]+o[2]-z)<.125&&from.p[j+1]+o[1]>table-.002&&from.p[j+1]+o[1]<table+.16;
-   if(inside)for(let j=i;j<i+9;j++){m.p.push(from.p[j]);m.n.push(from.n[j]);m.c.push(from.c[j]*[.62,.56,.50][j%3])}
+   if(inside)for(let j=i;j<i+9;j++){m.p.push(from.p[j]);m.n.push(from.n[j]);m.c.push(from.c[j]*(renderer.gl?[.62,.56,.50]:[.20,.19,.18])[j%3])}
    if(inside)m.e.push(...from.e.slice(i/3,i/3+3));
   }
   return m;
  }
  // A shot is a point at the table and an angle, kept inside the painting.
  const lamps=[[-15.55,2.05,21.25,1.10],[-15.35,2.20,18.75,.72],[-13.25,1.42,20.25,.50]];
+ // How far from the middle of a painting a view may turn before its side shows,
+ // as a share of the painting. A turned view reaches further than a straight one.
+ const turnRoom=(half,edge)=>Math.max(0,Math.tan(Math.atan(edge)-Math.atan(half))/edge/2-.022);
  function camera(aim,angle){
   const surface=renderer.canvas,wide=surface?.clientWidth/Math.max(1,surface?.clientHeight)||shape,framing=Math.max(1,Math.min(1.46,1.6/wide));
-  const zoom=Math.min(.985,.985*shape/wide,Math.tan(angle/2)*framing/k),[u,v]=spot(aim),side=zoom*wide/shape/2;
-  const x=clamp(u,side+.004,.996-side),y=clamp(v,zoom/2+.004,.996-zoom/2);
+  const zoom=Math.min(.985,.985*shape/wide,Math.tan(angle/2)*framing/k),[u,v]=spot(aim),across=turnRoom(k*zoom*wide,k*shape),up=turnRoom(k*zoom,k);
+  const x=clamp(u,.5-across,.5+across),y=clamp(v,.5-up,.5+up);
   return Object.assign(lookAt(eye,V.add(eye,ray(x*W,y*H)),2*Math.atan(k*zoom)),{enclosedWorkroom:true,closeupDetail:true,surfacePan:.5,surfaceTilt:.45,workLamps:lamps});
  }
  function render(camera,clock,dress){
@@ -61,10 +64,10 @@ const boothPainting=(()=>{
   r.begin(camera,path,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,clock);
   roomShader.around(r,'hearth',()=>{
    put('room '+path,()=>keep('room'+path,()=>room(path)),30);put('table '+path,()=>keep('top'+path,()=>top(path)),30);
-   put('cup',()=>keep('cup',cup),26,hearthBarOrigin);dress();
+   put('cup',()=>keep('cup',cup),r.gl?26:17,hearthBarOrigin);dress();
   });
   r.finish(true);
  }
  const preload=()=>{Art.cache(art());roomShader.prepare(renderer,'hearth')},ready=()=>!!Art.image(art());
- return {eye,camera,render,preload,ready,art,spot,onTable};
+ return {eye,camera,turnRoom,render,preload,ready,art,spot,onTable};
 })();

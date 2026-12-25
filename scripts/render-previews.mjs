@@ -3,7 +3,7 @@ import {apronRange,writeApronReceipt} from './previews/apron.mjs';
 import {audioPreviews} from './previews/parts.mjs';
 import {workshopFilm} from './previews/workshop-films.mjs';
 import {CaptureCommandTimeout,captureDeadline,captureStill} from './previews/browser-retry.mjs';
-import {havenFilm,hearthFilm,barFilm,boothFilm,verifyRecordedLines} from './previews/haven.mjs';
+import {havenFilm,hearthFilm,barFilm,boothFilm,barTalkFilm,verifyRecordedLines} from './previews/haven.mjs';
 // Capture the deployed build with a separate browser profile; Node 22, Chrome.
 import {spawn,execFileSync} from 'node:child_process';
 import {miningFilm} from './previews/mining-film.mjs';
@@ -295,6 +295,7 @@ async function capture(name,url,take){
   if(scenes[name]?.visit)await evaluate(await readFile(new URL('./previews/workshop-visit.js',import.meta.url),'utf8'));
   if(scenes[name]?.hearthBar)await evaluate(await readFile(new URL('./previews/bar-visit.js',import.meta.url),'utf8'));
   if(scenes[name]?.boothVisit)await evaluate(await readFile(new URL('./previews/booth-visit.js',import.meta.url),'utf8'));
+  if(scenes[name]?.barTalk)await evaluate(await readFile(new URL('./previews/bar-talks.js',import.meta.url),'utf8'));
   const natural=scenes[name]?.kind==='naturalPassage';
   if(natural)await evaluate(await readFile(new URL('./previews/natural-passage.js',import.meta.url),'utf8'));
   if(take){
@@ -316,9 +317,9 @@ async function capture(name,url,take){
    }else if(take==='workshopSound'){
     const data=await evaluate('workshopVisitSound('+JSON.stringify(scenes[name].visit)+')');
     await writeFile(path.join(drafts,name+'.wav'),Buffer.from(data,'base64'));
-   }else if(take==='havenSound'||take==='hearthSound'||take==='barSound'||take==='boothSound'){
+   }else if(take==='havenSound'||take==='hearthSound'||take==='barSound'||take==='boothSound'||take==='talkSound'){
     await evaluate(await readFile(new URL('./previews/setup.js',import.meta.url),'utf8'));
-    const data=await evaluate(take==='barSound'?'barVisitSound()':take==='boothSound'?'boothVisitSound()':'openingSound('+String(take==='hearthSound')+')');await writeFile(path.join(drafts,name+'.wav'),Buffer.from(data,'base64'));
+    const data=await evaluate(take==='barSound'?'barVisitSound()':take==='boothSound'?'boothVisitSound()':take==='talkSound'?'barTalkSound('+JSON.stringify(scenes[name].barTalk)+')':'openingSound('+String(take==='hearthSound')+')');await writeFile(path.join(drafts,name+'.wav'),Buffer.from(data,'base64'));
    }else if(audioPreviews.includes(take)){
     const {wav,radio}=await evaluate('documentationSound('+JSON.stringify(take)+')');
     await writeFile(path.join(drafts,take+'.wav'),Buffer.from(wav,'base64'));
@@ -397,7 +398,7 @@ async function capture(name,url,take){
   if(scenes[name].motion){
    const {hz,dialogue}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
-   const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,booth=!!scenes[name].boothVisit,visit=scenes[name].visit,opening=haven||hearth||bar||booth||!!visit;
+   const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,booth=!!scenes[name].boothVisit,talk=scenes[name].barTalk,visit=scenes[name].visit,opening=haven||hearth||bar||booth||!!talk||!!visit;
    const harbor=scenes[name].harborWatch,landing=scenes[name].kind==='copperfieldLanding';
    // Replay the same simulation steps as preceding workers without paying
    // for duplicate pictures. Install the mesh observer only after the seek.
@@ -411,7 +412,7 @@ async function capture(name,url,take){
     })()`);
     await delay(500);
    }
-   const film=scenes[name].slatePass?slatePassFilm(evaluate):scenes[name].ironmereMoor?await miningFilm(evaluate,scenes[name].ironmereMoor,hz):landing?copperfieldFilm(evaluate,hz,scenes[name].departure,scenes[name].port):harbor?await harborFilm(evaluate,hz,harbor==='warehouse'):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):booth?await boothFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?await valveFilm(evaluate,scenes[name]):await projectorFilm(evaluate,scenes[name].sable);
+   const film=scenes[name].slatePass?slatePassFilm(evaluate):scenes[name].ironmereMoor?await miningFilm(evaluate,scenes[name].ironmereMoor,hz):landing?copperfieldFilm(evaluate,hz,scenes[name].departure,scenes[name].port):harbor?await harborFilm(evaluate,hz,harbor==='warehouse'):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):talk?await barTalkFilm(evaluate,talk):booth?await boothFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?await valveFilm(evaluate,scenes[name]):await projectorFilm(evaluate,scenes[name].sable);
    const frames=film.frames??scenes[name].motion.frames;
    const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
    const first=slice?.start??0;
@@ -443,7 +444,7 @@ async function capture(name,url,take){
    }
    const result=await film.finish();
    if(errors.length)throw Error(errors.join('\n'));
-   if(opening)await capture(name,url,visit?'workshopSound':bar?'barSound':booth?'boothSound':hearth?'hearthSound':'havenSound');
+   if(opening)await capture(name,url,visit?'workshopSound':bar?'barSound':booth?'boothSound':talk?'talkSound':hearth?'hearthSound':'havenSound');
    const transfer=landing||scenes[name].sable;
    if(transfer)await capture(name,url,'landingSound');
    if(natural)await capture(name,url,'naturalSound');

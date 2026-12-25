@@ -142,6 +142,8 @@ For review, capture `hearth-first-bar-visit` with the normal preview command. Fo
 
 Capture `hearth-last-booth` the same way for Orrel’s talk with Rook. His smile starts on “nothing sewn on the shoulders” at 3.8 seconds. The card leaves his coat at about 17 seconds, reaches the table at 20 and goes into Rook’s jacket at about 34.
 
+The arrivals bar is one room in every scene. It rains on the first evening and is dry afterwards. `hearth-marr-return` shows Rook asking Marr after Kade. Marr touches her coins at 3.8 seconds and again on “keep the change”. `hearth-border-delegation` shows Kade introducing Petra Ilan. Kade’s hands open on “Petra Ilan” at 1.4 seconds and must stay clear of the coat, and the handshake lands on “pleasure” in the second line. Listeners smile with their lips together.
+
 ### Contact through a whole wipe
 
 Run `node scripts/play/counter-contact.mjs --check` or use `--json` for the individual frames. Sample the two hand transforms at 12 Hz for the first 12 seconds, including the pause. Test each pad, the heel and the whole underside against the actual moving towel triangles or the oak. A single point near zero can mask the other four fingers floating. Before fitting, the ring fingers cleared their surfaces by 10.9 and 11.7 mm. With two fitted poses and wrist roll the four long fingers clear the cloth by 0.1–1.4 mm and the oak by 0.2–1.3 mm. Deepest sampled overlap is 0.4 mm at the thumb on cloth and 0.3 mm on wood. The rolled wrist shifts pressure. There is no soft tissue or fabric simulation.

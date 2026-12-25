@@ -2,7 +2,7 @@
 // Rook's first drink in the arrivals bar. Olin Marr points out Kade, slides
 // Rook's change back across the oak and tells him why.
 const counterTalk=(()=>{
- const {smooth,swell}=windowBooth.acting,{company,shapes}=stairsTalk,{at,way,top}=barCounter,hall=arrivalHall,ankle=.115;
+ const {smooth,swell,mix}=windowBooth.acting,{company,shapes}=stairsTalk,{at,way,top}=barCounter,hall=arrivalHall,ankle=.115;
  const names={'Olin Marr':'marr','Elias Rook':'rook'},[,line]=hearthMeetings.bar[0];
  const hand=(wrist,fingers,palm,elbow)=>({wrist,fingers,palm,elbow}),flat=(along,across)=>{const d=way(along,across);return [d[0],d[2]]};
  const curl=(a,b,c)=>[a,b,c],rest={thumb:[.02,.04,.04],index:curl(-.10,-.10,-.04),middle:curl(-.08,-.08,-.02),ring:curl(-.06,-.06,0),little:curl(-.04,-.04,.02)};
@@ -26,6 +26,7 @@ const counterTalk=(()=>{
   brow:{marr:[[.5,.9,1.5,2.2,.55],[5.3,5.7,7.4,8.4,-.55],[8.6,9.0,9.8,11,.45]],rook:[[1.0,1.4,2.2,3,.3],[3.2,3.7,4.8,5.8,.65],[7.2,7.8,9.4,10.6,-.35]]},
   smile:{marr:[[3.9,4.4,4.9,5.6,.45],[9.3,10.0,13,17,.8]],rook:[[4.6,5.1,6.0,7.0,.35],[10.3,11,13.5,17,.6]]},
   lean:{marr:[[5.2,5.9,8.2,9.8,-.055]],rook:[[3.0,3.6,4.6,5.6,-.03]]},
+  wipe:t=>1-smooth(t,1.5,2.2)+.8*smooth(t,10.4,11.6),
   pose:[['marr','left',touch,[2.25,2.95,4.4,5.1]],['marr','left',give,[3.05,4.15,4.4,5.1]],['rook','right',cover,[8.5,9.5,1e4,2e4]]]}};
  const shots={two:[[.02,1.37,-1.2],.585],marr:[[.012,1.42,-1.75],.31],coins:[[.10,1.095,-1.57],.25]};
  // A phone's task line crosses the top of the picture and its captions cover
@@ -33,27 +34,31 @@ const counterTalk=(()=>{
  const low={two:0,marr:-.022,coins:.03},wider={marr:1.12},aside={marr:1,two:.45};
  const stageOf=()=>'counter',present=()=>['marr','rook'];
  const {model,reactions,actor}=company({blocking,eyes,places,names,cues,stageOf,present,shapeOf:role=>role==='rook'?'rookBar':role});
- const shotFor=view=>cues[view.line].shot.findLast(([,from])=>view.lineAge>=from)[0];
+ const shotFor=(view,phone=false)=>(phone&&cues[view.line].phone||cues[view.line].shot).findLast(([,from])=>view.lineAge>=from)[0];
  function cameraFor(view,quiet){
-  const name=shotFor(view),[mid,fov]=shots[name],surface=renderer.canvas,phone=surface?.clientHeight<=560,wide=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9;
+  const surface=renderer.canvas,phone=surface?.clientHeight<=560,name=shotFor(view,phone),[mid,fov]=shots[name],wide=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9;
   const framing=Math.max(1,Math.min(1.46,1.6/wide)),full=Math.tan(hall.plates.counter.fov/2),shape=1672/941;
   const tan=Math.min(full*.985,full*.985*shape/wide,Math.tan(fov/2)*framing*(phone&&wider[name]||1)*(quiet?1:1-.035*(1-Math.exp(-view.lineAge/9)))),v=tan/full/2,u=v*wide/shape;
-  const keep=(x,k)=>k>=.488?.5:clamp(x,k+.012,1-k-.012),spot=hall.spot('counter',V.sub(mid,[0,phone?low[name]:0,0]));
+  const keep=(x,k,edge)=>{const room=boothPainting.turnRoom(k*2*edge,edge);return clamp(x,.5-room,.5+room)},spot=hall.spot('counter',V.sub(mid,[0,phone?low[name]:0,0]));
   // The task card stays 390 pixels wide. The more of the window it fills,
   // the further Marr slides clear of it.
   if(!phone)spot[0]-=u*(aside[name]||0)*Math.max(0,1.78*(390/(surface?.clientWidth||1440)-.21));
-  return hall.camera('counter',{at:[keep(spot[0],u),keep(spot[1],v)],fov:2*Math.atan(tan)});
+  return hall.camera('counter',{at:[keep(spot[0],u,full*shape),keep(spot[1],v,full)],fov:2*Math.atan(tan)});
  }
  function party(view,quiet=false){
-  const play=reactions(view);
+  let play=reactions(view);
+  // Every line starts from the pose the last one ended in.
+  if(view.from&&view.turnAge<.6)play=mix(view.from,play,smooth(view.turnAge,0,.6));
+  view.play=play;play={...play};
   // He wipes the oak in small circles until he has something to say.
-  const wiping=(1-smooth(view.lineAge,1.5,2.2))+.8*smooth(view.lineAge,10.4,11.6),turn=view.clock*3.1,wipe=[.020*Math.cos(turn)*wiping,.026*Math.sin(turn)*wiping],d=way(...wipe);
-  if(wiping>0){const q=play.marr.right;play.marr.right={...q,wrist:V.add(q.wrist,d),elbow:V.add(q.elbow,V.mul(d,.4))}}
+  const wiping=cues[view.line].wipe(view.lineAge),turn=view.clock*3.1,wipe=[.020*Math.cos(turn)*wiping,.026*Math.sin(turn)*wiping],d=way(...wipe);
+  if(wiping>0){const q=play.marr.right;play.marr={...play.marr,right:{...q,wrist:V.add(q.wrist,d),elbow:V.add(q.elbow,V.mul(d,.4))}}}
   return {cast:present().map(role=>actor(role,view,play[role])),camera:cameraFor(view,quiet),slide:smooth(view.lineAge,3.05,4.15),wipe};
  }
  function render(moment,change){
-  const view={scene:counterTalk,speaker:moment.speaker,line:cues[moment.line]?moment.line:line,lineAge:moment.lineAge,turnAge:moment.lineAge,clock:moment.clock},r=renderer;
+  const view={scene:counterTalk,speaker:moment.speaker,line:cues[moment.line]?moment.line:line,lineAge:moment.lineAge,turnAge:moment.lineAge,clock:moment.clock,from:moment.from},r=renderer;
   const stage=Object.assign(party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),change);
+  moment.play=view.play;
   windowBooth.acting.warm(stage.cast.find(a=>a.role==='rook').fitted);
   r.fog=null;r.spaceDust=null;r.begin(stage.camera,barCounter.art,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,view.clock);
   roomShader.around(r,'hearth',()=>{barCounter.draw(stage);for(const a of stage.cast){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}});
@@ -61,5 +66,5 @@ const counterTalk=(()=>{
  }
  function preload(){roomShader.prepare(renderer,'hearth');motorCast.preload(['rook']);storyCast.preload('marr');barCounter.preload()}
  const ready=()=>motorCast.has('rook')&&storyCast.ready('marr')&&barCounter.ready();
- return {party,render,preload,ready,cues,blocking,places,shots,shotFor,stageOf,present,model,line};
+ return {touch,party,render,preload,ready,cues,blocking,places,shots,shotFor,stageOf,present,model,line};
 })();

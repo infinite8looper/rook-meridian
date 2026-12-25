@@ -85,5 +85,5 @@ test('the painting stands in until the people and the bar have loaded',()=>{
  const run=game();
  assert.equal(run('counterTalk.ready()'),false);
  for(const file of ['hearth-counter','story-marr-1'])assert.ok(existsSync(run('SIRIUS_ART')['art/'+file+'.webp']),file);
- assert.equal(run("p=newPilot('classic');spawnLocal();let shown;Object.assign(renderer,{presentingStory:true,storyFrame:file=>{shown=file}});beginHearthRecruitment();hearthAction('next');renderHearthBar(0);shown"),'art/hearth-marr.webp');
+ assert.equal(run("p=newPilot('classic');spawnLocal();let shown;Object.assign(renderer,{presentingStory:true,storyFrame:file=>{shown=file}});beginHearthRecruitment();hearthAction('next');renderHearthBar(0);shown"),'art/hearth-counter.webp');
 });
