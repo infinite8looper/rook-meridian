@@ -106,7 +106,7 @@ test('the Lantern stills advance the press and desk controls before drawing thei
 test('software WebGL gets time for full preview setup while ordinary still commands stay bounded',()=>{
  for(const name of ['tobin-tool-tin','arch-rendezvous','waylark-maneuver-switches']){
   const scene=scenes[name];
-  assert.equal(captureDeadline(scene,null,'prepare '+scene.kind),300000);
+  assert.equal(captureDeadline(scene,null,'prepare '+scene.kind),600000);
  }
  assert.equal(captureDeadline(scenes['tobin-tool-tin']),300000);
  assert.equal(captureDeadline(scenes['arch-rendezvous']),90000);

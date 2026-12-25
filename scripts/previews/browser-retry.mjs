@@ -9,7 +9,9 @@ export function captureDeadline(scene,take,stage,prepareMs=0){
  // Budget the same five minutes for their readback, including a retry.
  const canyon=scene?.kind==='goldenGround'&&scene.room==='canyon';
  if(stage==='still readback'&&(scene?.recruit||deck||canyon||prepareMs>=60000))return 300000;
- return take||scene?.nativePixels||scene?.motion||stage?.startsWith('prepare ')?300000:90000;
+ // The Golden Anchor landing shelf took 287 s to prepare in run 51707066209.
+ if(stage?.startsWith('prepare '))return 600000;
+ return take||scene?.nativePixels||scene?.motion?300000:90000;
 }
 
 export class CaptureCommandTimeout extends Error{
