@@ -36159,5 +36159,15 @@
     "text": "That\u2019s the last one. Let\u2019s be through that hole before anybody asks why they\u2019ve stopped answering.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "19a4296e43f1ec17b190.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 430188911,
+    "speaker": "Nami Kade",
+    "text": "This yard sells better than what you\u2019re flying, Rook. Yarrow can afford people who shoot straight. You\u2019ve been paid. Spend some of it.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

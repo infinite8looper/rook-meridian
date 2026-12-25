@@ -63201,5 +63201,23 @@
       "direction": "A man in his late twenties speaking English with a gentle northern Irish accent. A soft, clear middle register and an easy rhythm, a little tired. Talking to one close friend over a quiet phone line."
     },
     "scene": "borrowed-suit"
+  },
+  {
+    "key": "Kade\nThis yard sells better than what you’re flying, Rook. Yarrow can afford people who shoot straight. You’ve been paid. Spend some of it.",
+    "line": "This yard sells better than what you’re flying, Rook. Yarrow can afford people who shoot straight. You’ve been paid. Spend some of it.",
+    "speaker": "Kade",
+    "text": "This yard sells better than what you’re flying, Rook. Yarrow can afford people who shoot straight. You’ve been paid. Spend some of it.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "register-refit"
   }
 ]

@@ -1757,6 +1757,7 @@ function steerPilot(f,yaw,pitch,bank,dt){
  f.direction=V.basis(f.yaw,f.pitch,f.roll);
 }
 function updateFlight(dt){
+ closeRegisterRefit();
  if(flight.freshStart){const unplaced=flight.freshStart==='unplaced';delete flight.freshStart;clearFlightStart(unplaced)}
  if(p.projectorIntegrity===0&&flight.projectorRestoreAt==null)primeProjector();
  ageRiftPackets(dt);

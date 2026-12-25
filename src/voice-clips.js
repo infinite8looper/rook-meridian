@@ -3502,5 +3502,6 @@ Object.assign(VoiceBank.clips,{
   "Jori Olt\nMost receivers throw those little pressure drops away. Mina pulled my pattern from the suit. She says you can teach your cradle to listen for it.": "assets/voices/5669d56e6076bd71a83a.mp3",
   "Jori Olt\nMina brought my cuff back from the wash.": "assets/voices/720252372e0011543c15.mp3",
   "Jori Olt\nDad\u2019s still got your plate on the table. Mina says I can have your pie.": "assets/voices/38904b1e927e701f20a6.mp3",
-  "Jori Olt\nThey turned our ferry back. Mina\u2019s asleep under my chair and I can\u2019t feel my left foot. I think she\u2019s lying on it.": "assets/voices/cfd854925cbf0e540f84.mp3"
+  "Jori Olt\nThey turned our ferry back. Mina\u2019s asleep under my chair and I can\u2019t feel my left foot. I think she\u2019s lying on it.": "assets/voices/cfd854925cbf0e540f84.mp3",
+  "Kade\nThis yard sells better than what you\u2019re flying, Rook. Yarrow can afford people who shoot straight. You\u2019ve been paid. Spend some of it.": "assets/voices/19a4296e43f1ec17b190.mp3"
 });

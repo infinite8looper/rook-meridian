@@ -452,5 +452,7 @@ const family=vm.runInNewContext(fs.readFileSync('src/field-survey.js','utf8')+'\
 for(const [speaker,script] of Object.entries(family))for(const line of Object.values(script)){
  add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='borrowed-suit';
 }
+const refit=vm.runInNewContext(fs.readFileSync('src/register-refit.js','utf8')+'\nregisterRefitLine');
+add(refit,'Kade');lines.find(r=>r.key===VoiceBank.key(refit,'Kade')).scene='register-refit';
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');
