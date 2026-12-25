@@ -195,7 +195,9 @@ test('outside Alder’s radius the plate brings the pilot back before it names a
 test('an order to listen never sends the pilot to an empty map',()=>{
  const {run}=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();
-  const say=hint=>flightOrderTask({goal:'Stay with the surviving escort'},null,null,{text:'Stay with the surviving escort.',hint})`);
+  const say=(hint,text='Stay with the surviving escort.')=>flightOrderTask({goal:text},null,null,{text,hint})`);
  assert.equal(run("say('Listen for Ward on the far side of the gate.').action.object"),'and listen');
+ assert.equal(run("say('Launch window open.','Stay near Night Ferry. Wait for Orrel’s survey fix.').action.object"),'and listen');
+ assert.equal(run("say('Watch for fighters.','Evade fire while Kade marks the generators.').action.verb"),'Keep moving');
  assert.ok(run("say('Fly on.').unresolved"));
 });

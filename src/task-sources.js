@@ -181,7 +181,8 @@ function flightOrderTask(task,e,st,order){
  if(order.control)return {...task,state:'act',action:offeredAction(order.control),progress:e?taskRange(e):''};
  // A scene is playing out around the ship. Say what to watch.
  if(e)return {...task,state:'wait',action:{verb:'Hold position',object:'near '+contactName(e),command:''},progress:taskBearing(e)};
- if(/^Listen\b/.test(order.hint||''))return {...task,state:'wait',action:{verb:'Hold position',object:'and listen',command:''},progress:'No key needed'};
+ if(/^Evade\b/.test(order.text||''))return {...task,state:'wait',action:{verb:'Keep moving',object:'',command:''},progress:'No target yet'};
+ if(/^Listen\b/.test(order.hint||'')||/\b(?:Wait|Stand by) for\b/.test(orderText))return {...task,state:'wait',action:{verb:'Hold position',object:'and listen',command:''},progress:'No key needed'};
  // Nothing on the sensors answers the order. The census test rejects this.
  return {...task,unresolved:true,state:'act',action:{verb:'Open the nav map',object:'to find the objective',command:'map'},progress:''};
 }
