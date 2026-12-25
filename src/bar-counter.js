@@ -58,5 +58,5 @@ const barCounter=(()=>{
   for(const [i,[along,across]] of coins.entries())r.mesh('bar counter coin '+i,()=>keep('coin',coin),hall.toWorld(at(along,across-push_*slide,top)),1,root,17);
  }
  const preload=()=>[art,clothArt].forEach(path=>Art.cache(path)),ready=()=>[art,clothArt].every(path=>!!Art.image(path));
- return {art,at,way,top,width,cloth,coins,push:push_,mugAt,draw,preload,ready};
+ return {art,at,way,top,width,cloth,coins,push:push_,mugAt,draw,mug,towel,preload,ready};
 })();

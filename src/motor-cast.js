@@ -880,7 +880,8 @@ const motorCast=(()=>{
    matrices[j+5]=transform(a,ankle,actor.ankles?.[+(side>0)]||V.basis());
    // In the cloth study the two former forearm slots carry the
    // shoulder yokes. Forearm vertices already use the twist sections.
-   if(target?.clavicle||(!marks&&press))matrices[j+1]=transform(s,shoulder,socket);
+   // Crew without those sections keep the slot for their own forearms.
+   if((target?.clavicle&&(data.twist||data.press))||(!marks&&press))matrices[j+1]=transform(s,shoulder,socket);
    // One rigid frame for the ceramic shell and all its attachments.
    if(role==='kade'){
     const relaxed=target?.clavicle||(!marks&&press)?mountToWorld(V.sub(e,s),shoulder,socket,1):chest(e);
