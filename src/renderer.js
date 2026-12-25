@@ -392,6 +392,8 @@ class SpaceRenderer{
    vec4 z=mix(castRows[i+2],castRows[j+2],aSpeech.z);
    vec4 v=vec4(point,1.);
    point=vec3(dot(x,v),dot(y,v),dot(z,v));
+   // Light the locks as one head of hair. Each lock's own round side makes rope.
+   if(f==1.)n=normalize(mix(n,normalize(aP-vec3(0.,1.64,.01)),.5));
    n=normalize(vec3(dot(x.xyz,n),dot(y.xyz,n),dot(z.xyz,n)));
    vec3 wn=orient*n,view=-relativePos-orient*point;
    // castControls.x is the width of a pixel one metre away. A lock thinner
