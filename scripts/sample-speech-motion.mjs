@@ -29,6 +29,11 @@ for(const line of apron)lab.add(line.join('\n'));
 // Senet's trench and the loading cut. The evidence cue has two versions.
 const goldenRooms=vm.runInNewContext('('+fs.readFileSync('src/golden-anchor.js','utf8').match(/const goldenRooms=([\s\S]+?\n});/)[1]+')');
 for(const key of [...goldenRooms.trench.lines,...goldenRooms.pad.lines,'ticket','ladder'])if(quillLines[key])lab.add(quillLines[key].join('\n'));
+// The receiving deck at Slate, with either answer Rook gave about Ashby.
+const slate=vm.runInNewContext(['juniper-escort','ashby-briefing'].map(name=>fs.readFileSync('src/'+name+'.js','utf8')).join('\n')+';[...Object.values(slateHandoffTalk),...Object.values(ashbyHandoff)]');
+for(const line of slate)lab.add(line.join('\n'));
+const campaign={};vm.runInNewContext(fs.readFileSync('src/classic-campaign.js','utf8')+';globalThis.story=ClassicStory',campaign);
+for(const {speaker,line} of campaign.story[1].outro)lab.add(speaker+'\n'+line);
 const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival'||r.scene==='hearth'||r.scene==='night-launch'||lab.has(r.key));
 const voices={};
 for(const {key} of records){

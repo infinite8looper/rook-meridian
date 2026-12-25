@@ -615,7 +615,7 @@ function renderCustodyDeck(){
   const r=renderer,t=cinema.deckAge||0,{z,walk}=custodyDeckPose(t),check=custodyPressureCheck(t);
   // Share the original deck clock, including a resume during the check.
   // Keep the three-person tracking pass available for offline rig fitting.
-  if(r.presentingStory)return check.reach?renderCustodyMeter(r,z,check):r.storyFrame('art/slate-receiving-deck.webp');
+  if(r.presentingStory)return check.reach&&cinema.frames[cinema.index]?.shot!=='receipt'?renderCustodyMeter(r,z,check):slateDeck.render();
   const follow=smoothStep(clamp((t-.65)/7.5,0,1));
   // Open down the aisle so both escorts can exchange a look across the pod.
   // Track around its starboard side as the medic moves to the instrument panel.
@@ -657,10 +657,11 @@ function beginCustodyHandoff(){
   const frames=d.outro.map(frame=>({...frame,shot:frame.shot==='deck'?'deck':'receipt'}));
   const take=(key,shot='receipt')=>{
     const [speaker,line]=slateHandoffTalk[key]||custodyRadio[key];
-    return {speaker,line,shot,receiptPage:key==='bonus'||key==='earned'?key:null};
+    return {speaker,line,shot,deckKey:key,receiptPage:key==='bonus'||key==='earned'?key:null};
   };
   if(deck.expanded){
     const [medic,receive,security,sign,ward,buyers,classified]=frames;
+    Object.entries({sign,ward,buyers,classified}).forEach(([key,frame])=>frame.deckKey=key);
     frames.splice(0,frames.length,...(deck.pendingCalls||[]).map(key=>take(key,'deck')),
       medic,receive,security,take('guard'),sign,take('bonus'),take('earned'),ward,
       take('witness'),take('interview'),buyers,classified);
@@ -672,6 +673,7 @@ function beginCustodyHandoff(){
   if(lastDeck)lastDeck.holdDeckUntil=19.25;
   const callback=ashbyHandoff[p.ashbyQuestion];if(callback)frames.push({speaker:callback[0],line:callback[1],shot:'receipt'});
   for(const art of ['slate-receiving-deck','slate-customs-case','slate-bench','deck-engineering','deck-bay-materials'])Art.cache('art/'+art+'.webp');
+  slateDeck.preload();
   if(!renderer.presentingStory)for(const art of ['deck-twill','deck-heads','deck-workwear','deck-uniforms'])Art.cache('art/'+art+'.webp');
   playScene(frames,{...d,location:'Slate Reach Command · receiving deck three'},()=>{
     m.prisoner=false;delete m.transferDeck;progressStage();
@@ -715,6 +717,8 @@ function showCustodyReceipt(){
     if(cue.page==='signature'&&cue.age<.075)sound('slateClearance');
     return;
   }
+  // The live deck draws its own frames. Hold the painting while it loads.
+  if(slateDeck.ready())return;
   const background='url("'+Art.url('art/slate-receiving-deck.webp')+'")';
   if(backdrop.style.backgroundImage===background)return;
   setBackdrop('receipt');backdrop.style.backgroundImage=background;
