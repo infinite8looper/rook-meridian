@@ -9,7 +9,7 @@ import {anchoredCastTrace} from '../scripts/play/cast-bone-audit.mjs';
 const people=['lonner','kez','doctor'];
 function hall(){
  const run=game();
- for(const role of ['rook','medic'])run('motorCast').install(role,new Uint8Array(readFileSync(run('motorCast').path(role))));
+ for(const role of ['rook','porter'])run('motorCast').install(role,new Uint8Array(readFileSync(run('motorCast').path(role))));
  for(const role of people)run('storyCast').install(role,new Uint8Array(gunzipSync(readFileSync(run('storyCast').path(role)))));
  return run;
 }

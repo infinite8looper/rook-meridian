@@ -31,7 +31,7 @@ def exercise(page, base, folder, cue):
         action(page, "captain:open")
         for _ in range(5):
             action(page, "captain:next")
-        page.wait_for_function("document.querySelector('.captain-frame')?.naturalWidth>0")
+        page.wait_for_function("copperStage?.live||document.querySelector('.captain-frame')?.naturalWidth>0")
         page.screenshot(path=folder / "01-report.jpg", quality=94)
         action(page, "captain:attach")
         page.wait_for_function("!!p.greyfinRecord")

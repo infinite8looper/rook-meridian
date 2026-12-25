@@ -151,6 +151,11 @@ test('a homing missile puts the decoy key on the plate until a decoy draws it of
  assert.notEqual(run('task().action.command'),'decoy');
  run("bolts.at(-1).decoy=null;p.cm=0;refreshHud()");
  assert.notEqual(run('task().action.command'),'decoy');
+ assert.equal(run('task().progress'),'No decoys left');
+ run("updateRadio(.05);bolts=[];updateRadio(.05);refreshHud()");
+ assert.equal(run('task().progress'),'Missile clear');
+ run('simTime+=3.1;refreshHud()');
+ assert.notEqual(run('task().progress'),'Missile clear');
 });
 
 test('outside, a marker under the overhead console moves below it',()=>{
@@ -171,4 +176,68 @@ test('the unclear orders have a goal of their own',()=>{
  assert.equal(goal('Enter the lair and return through the collapsing hole'),'Take the power cell and escape');
  assert.equal(goal('Fly the unpowered ore lane · ring 3 of 5'),'Reach Bellwether through ore ring 3 of 5');
  assert.equal(goal('Land at Foundry'),'Land at Foundry');
+});
+
+test('outside Alder’s radius the plate brings the pilot back before it names another raider',()=>{
+ const {run,context,updateFlightHud}=game({startFree:false});context.refreshHud=updateFlightHud;
+ run(`p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,system:'California',port:null,copperSurvey:1,borderSurvey:1});
+  p.mission={source:'story',index:2,step:3,n:0,system:p.system,willardRevision:7};
+  spawnLocal();enterFlight();
+  Object.assign(passageState(),{phase:'travel',mark:4,convoyOrders:true,entrance:true});buildStage(false);
+  const lead=passageShip('lead');lead.pos=passagePoint(-34010,-200,62219);passageShip('wing').pos=V.add(lead.pos,[120,50,0]);
+  flight.pos=V.add(lead.pos,[0,40,-120]);updatePassage(.05);updatePassage(.05);
+  const raider=world.find(e=>e.passageFoe&&!e.dead);
+  flight.pos=V.add(lead.pos,[0,1700,0]);raider.pos=V.add(flight.pos,[0,0,500]);focusId=raider.id;updatePassage(.05);refreshHud()`);
+ assert.ok(run('!!raider&&passageState().outside'));
+ assert.match(run('currentTask().goal'),/Return to Alder/);
+ assert.match(run("currentTask().action.verb+' '+currentTask().action.object"),/^Join formation with .*Alder/);
+ run("doAction(taskControl(currentTask().action,'keyboard').press);refreshHud()");
+ assert.ok(run("flight.autoMode==='formation'&&flight.auto===lead.id"));
+ run("flight.pos=V.add(lead.pos,[0,200,0]);updatePassage(.05);refreshHud()");
+ assert.doesNotMatch(run('currentTask().goal'),/Return to Alder/);
+});
+
+test('an order to listen never sends the pilot to an empty map',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+  const say=(hint,text='Stay with the surviving escort.')=>flightOrderTask({goal:text},null,null,{text,hint})`);
+ assert.equal(run("say('Listen for Ward on the far side of the gate.').action.object"),'and listen');
+ assert.equal(run("say('Launch window open.','Stay near Night Ferry. Wait for Orrel’s survey fix.').action.object"),'and listen');
+ assert.equal(run("say('Watch for fighters.','Evade fire while Kade marks the generators.').action.verb"),'Keep moving');
+ assert.ok(run("say('Fly on.').unresolved"));
+ assert.equal(run("say('Fly on.').action.command"),'map');
+ assert.equal(run("p.mission={source:'story',index:0,step:0,n:0,system:p.system};say('Fly on.').action.verb"),'Stand by');
+});
+
+test('an open touch console never hides its tabs behind the order plate',()=>{
+ const run=pursuit();
+ run(`const seat={style:{}};ui.orderPlate=seat;flight.consolePage='Combat';
+  const panel={offsetHeight:200};ui.deck={center:{offsetHeight:200,querySelector:()=>panel}};
+  const where=()=>{const at=name=>Number(seat.seat.match(new RegExp('(?:^|;)'+name+':([-0-9.]+)px'))[1]);
+   return {top:at('top')-at('height')/2,bottom:at('top')+at('height')/2}};`);
+ // A landscape phone, leaned toward the centre glass of each hull.
+ for(const name of ['fighter','courier','hauler','scout']){
+  const at=height=>JSON.parse(run(`panel.offsetHeight=${height};
+   seatOrderPlate({fit:{frame:'${name}'},width:1481,height:833,left:-740,top:-559,roll:0},844,390);JSON.stringify(where())`));
+  const edge=JSON.parse(run(`JSON.stringify(flightDecks['${name}'].center.map(q=>q[1]))`)),y=q=>195-559+833*q/394;
+  const low=y(Math.max(...edge)),deep=low-y(Math.min(...edge)),inside=at(200),risen=at(300);
+  assert.ok(risen.bottom<=low-deep*1.5+.2,name+' covers the open console');
+  assert.ok(risen.top>0&&risen.bottom-risen.top>=44,name+' loses the order');
+  assert.ok(inside.bottom>risen.bottom,name+' leaves the metal for a console inside the glass');
+  run('flight.consolePage=null');assert.deepEqual(at(300),inside,name+' moves without an open console');
+  run("flight.consolePage='Combat'");
+ }
+});
+
+test('an order pairs its verb with the kind of place it names',()=>{
+ const {run}=game();
+ const said=(verb,object)=>run(`(a=>a.verb+' '+a.object+' '+a.command)(naturalOrder({verb:'${verb}',object:'${object}',command:'dock'}))`);
+ assert.equal(said('Dock with','survey hole'),'Take the survey hole dock');
+ assert.equal(said('Dock at','Meridian jump gate'),'Take Meridian jump gate dock');
+ assert.equal(said('Dock with','relay'),'Enter the relay dock');
+ assert.equal(said('Dock at','Enter the airlock'),'Enter the airlock dock');
+ assert.equal(said('Dock at','Verdant Gate'),'Dock at Verdant Gate dock');
+ assert.equal(said('Dock at','Copper Reach'),'Dock at Copper Reach dock');
+ assert.equal(said('Go To','survey fix'),'Go to the survey fix dock');
+ assert.equal(said('Approach','light 10'),'Approach light 10 dock');
 });

@@ -210,7 +210,7 @@ const stairsTalk=(()=>{
  const cupped={thumb:[.16,.18,.12],index:[.30,.36,.20],middle:[.32,.40,.22],ring:[.36,.42,.24],little:[.40,.42,.24]};
  const point={...wrap,thumb:[.06,.08,.06],index:[-.10,-.10,-.06]};
  const shapes={rook:{left:still,right:still},rookTalk:{left:wrap,right:still},witness:{left:still,right:pinch},lonner:{left:pinch,right:open},kade:{left:open,right:still},officer:{left:flat,right:still},kez:{left:open,right:cupped},rookKneel:{left:cupped,right:open},lonnerGrip:{left:open,right:wrap},doctor:{left:pinch,right:still},kezPoint:{left:point,right:still}};
- const pilots=new Set(['rook','kade','medic']);
+ const pilots=new Set(['rook','kade','porter']);
  function joints(fitted){
   if(fitted.meta.hands)return fitted.meta.hands;
   const out={};

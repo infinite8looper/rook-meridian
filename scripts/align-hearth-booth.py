@@ -1,4 +1,4 @@
-"""Align the English Hearth counter, booth, motor pool, Ashby, reunion, apron and arrival takes. Run from the repo root with
+"""Align the English Hearth counter, booth, motor pool, Ashby, reunion, apron and arrival takes, and the Copper Reach canteen. Run from the repo root with
 PocketSphinx 5.0.4, Node and ffmpeg. No models or audio analysis ship to browsers.
 Name one or more tables (e.g. ashbyPhones) to leave the others as they are.
 """
@@ -16,6 +16,14 @@ const source=['hearth-recruitment','foundry-patrol','ashby-briefing'].map(name=>
  require('fs').readFileSync('src/sphere-assault.js','utf8').match(/const sphereTalk=\\{[^]*?\\n\\};/)[0]+
  require('fs').readFileSync('src/hearth-arrival.js','utf8').match(/const hearthArrivalLines=\\[[^]*?\\n\\];/)[0]+
  require('fs').readFileSync('src/hearth-departure.js','utf8').match(/const departureTalk=\\{[^]*?\\n\\};/)[0];
+// Both canteen meetings, with every account and reply a pilot can hear there.
+const table=(file,name)=>require('fs').readFileSync('src/'+file+'.js','utf8').match(new RegExp('const '+name+'=\\\\{[^]*?\\\\n\\\\};'))[0];
+const copper=[table('lonner-warning','witnessReport'),table('lonner-warning','canteenTalk'),table('willow-weigh-house','willowVoices'),
+ table('sunward-return','captainLines'),table('sunward-return','eyeletLines'),table('pale-reach-defense','defenseCalls'),
+ require('fs').readFileSync('src/classic-campaign.js','utf8'),`
+ [...ClassicStory[2].scenes.slice(0,7).map(s=>[s.speaker,s.line]),...Object.values(witnessReport),...Object.values(canteenTalk),
+ ...['landed','tally','protect','kept'].map(key=>willowVoices[key]),...Object.values(captainLines),
+ ...Object.entries(eyeletLines).filter(([key])=>!['home','queue'].includes(key)).map(([,line])=>line),defenseCalls.firstFire]`].join('\\n');
 const groups=require('vm').runInNewContext(source + `
  ({hearthMotorPhones:[...hearthMeetings.outfit,hearthCounterLines.offer,
  ...Object.values(hearthConcerns).map(c=>['Kade',c.returnLine])],
@@ -28,6 +36,7 @@ const groups=require('vm').runInNewContext(source + `
  arrivalPhones:hearthArrivalLines.map(row=>row.slice(1)).filter(([who])=>who!=='Meridian Wire'),
  hearthBoothPhones:[...hearthMeetings.bar,hearthCounterLines.concern,
  ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])]})`);
+groups.copperPhones=require('vm').runInNewContext(copper);
 console.log(JSON.stringify(groups));
 """]))
 clips = Path("src/voice-clips.js").read_text()
@@ -36,7 +45,8 @@ names = {"ilyan": "IH L Y AA N", "elias": "IH L AY AH S", "rook": "R UH K", "foo
          "lonner's": "L AA N ER Z", "ashby": "AE SH B IY", "silas": "S AY L AH S", "alder's": "AO L D ER Z",
          "iona": "AY OW N AH", "waylark's": "W EY L AA R K S", "loaner": "L OW N ER", "deckhands": "D EH K HH AE N D Z",
          "cribbage": "K R IH B IH JH", "freighters": "F R EY T ER Z", "morphine": "M AO R F IY N",
-         "washroom": "W AA SH R UH M", "manifest": "M AE N AH F EH S T", "manifests": "M AE N AH F EH S T S"}
+         "washroom": "W AA SH R UH M", "manifest": "M AE N AH F EH S T", "manifests": "M AE N AH F EH S T S",
+         "greyfin's": "G R EY F IH N Z", "ashby's": "AE SH B IY Z", "orrel": "AO R EH L", "rell": "R EH L"}
 
 
 def align(lines, name, path):
@@ -77,6 +87,7 @@ for table, path in (("hearthBoothPhones", "src/hearth-booth-phones.js"),
                     ("ashbyPhones", "src/ashby-phones.js"),
                     ("reunionPhones", "src/reunion-phones.js"),
                     ("apronPhones", "src/apron-phones.js"),
-                    ("arrivalPhones", "src/arrival-phones.js")):
+                    ("arrivalPhones", "src/arrival-phones.js"),
+                    ("copperPhones", "src/copper-phones.js")):
     if len(sys.argv) < 2 or table in sys.argv[1:]:
         align(groups[table], table, path)

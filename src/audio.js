@@ -9,6 +9,7 @@
   let masterLevel = 0.68, musicOn = true, voiceOn = false, voiceFallback = false, speechToken = 0, duck = false, unlocked = false;
   let tickTime = 0, nextBeat = 0, count = 0, panIndex = 0;
   let library = [], lastTrack = '', playing = null, mediaGroup = '', mediaToken = 0, tracksAccepted = false;
+  let warningAudio=null;
   let voiceAudio=null,voiceKey=null,voiceBusy=false,voicePlayAttempt=0,conversationToken=null;
   let filmMix=false,filmOutput,turnHeld=false;
   let wantedGroup = '', groupSince = 0, retryAt = 0;
@@ -177,6 +178,9 @@
     } catch { /* Audio remains optional on devices without an available audio output. */ }
   }
   function updateVolumes() {
+    if(warningAudio&&(filmMix||document.hidden||turnHeld))stopWarning();
+    if(warningAudio)warningAudio.volume=masterLevel;
+    if(voiceAudio)voiceAudio.volume=masterLevel*(warningAudio?.4:1);
     if(!ctx) return;
     smooth(mix.gain,filmMix||document.hidden||turnHeld?0:masterLevel,.045);
     smooth(filmOutput.gain,(document.hidden||turnHeld)?0:masterLevel,.045);
@@ -207,7 +211,18 @@
     try { if(global.speechSynthesis?.speaking || global.speechSynthesis?.pending) global.speechSynthesis.cancel(); }catch{}
     updateVolumes();
   }
-  function setVoice(on) { voiceOn=!!on; if(!voiceOn) stopVoice(); }
+  // A recorded alarm call plays over whoever is speaking, who drops behind it
+  // until it ends. The dialogue channel and its token are left alone.
+  function warn(line,speaker) {
+    const clip=VoiceBank.clips[VoiceBank.key(line,speaker)];
+    if(!clip||warningAudio||!voiceOn||!unlocked||filmMix||document.hidden||turnHeld)return;
+    const audio=warningAudio=new Audio(clip);
+    const done=()=>{if(warningAudio===audio){warningAudio=null;updateVolumes()}};
+    audio.volume=masterLevel;audio.onended=audio.onerror=done;
+    audio.play().catch(done);updateVolumes();
+  }
+  function stopWarning() { if(warningAudio){warningAudio.pause();warningAudio=null} }
+  function setVoice(on) { voiceOn=!!on; if(!voiceOn) {stopWarning();stopVoice()} }
   function setVoiceFallback(on) { const next=!!on;if(next!==voiceFallback)stopVoice();voiceFallback=next; }
   function syncRecordedVoice() {
     const audio = voiceAudio;
@@ -1420,5 +1435,5 @@
     }
     updateVolumes();
   }
-  global.AudioDeck={holdForTurn,unlock,cue,stopPump,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,voiceStrip,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
+  global.AudioDeck={holdForTurn,unlock,cue,stopPump,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,warn,stopVoice,playConversation,stopConversation,setTracks,setSystem,voiceStrip,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
 })(globalThis);

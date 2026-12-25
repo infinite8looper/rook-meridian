@@ -56,6 +56,14 @@ async function previewRoom(name,preload,ready){
   await new Promise(resolve=>setTimeout(resolve,50));
  }
 }
+// Hold a live conversation at one moment of its current line.
+function talkPreview(stage,render,seconds){
+ return ()=>{Object.assign(stage(),{lineAge:seconds,turnAge:seconds,clock:seconds+3});render(stage(),0)};
+}
+// Hold the live canteen table at one moment of its current line.
+function canteenPreview(seconds){
+ return ()=>{Object.assign(copperStage,{lineAge:seconds,turnAge:seconds,clock:seconds+3});renderCopperTable(0)};
+}
 async function preparePreview(scene){
  p=newPilot('classic');
  if(scene.nativePixels)prefs.quality='native';
@@ -99,6 +107,9 @@ async function preparePreview(scene){
    await Promise.all([hearthSeated.preload(),motorCast.preload(['fitter'])]);
    if(!hearthSeated.ready()||!motorCast.has('fitter'))throw Error('Motor pool cast failed to load');
   }
+  if(scene.hearthArrival!=null)await previewRoom('Hearth receiving hall',arrivalTalk.preload,()=>arrivalTalk.ready(30));
+  if(scene.caseRoom==='bar')await previewRoom('Hearth window booth',()=>{windowBooth.preload();Art.cache(SlateCase.art)},windowBooth.ready);
+  if(scene.caseRoom==='pad')await previewRoom('Hearth service stairs',()=>stairsTalk.preload('pad'),()=>stairsTalk.ready('pad'));
   paint=documentationPreview(scene,pointShip);
  }else if(scene.kind==='laneHorizon'){
   p.system=scene.system||'New York';p.port=null;
@@ -181,13 +192,14 @@ async function preparePreview(scene){
   while(state.line<departureDialogue(state).length-1)departureAction('next');
   departureAction('review');
   if(scene.room==='witness'){
+   await previewRoom('Hearth landing apron',()=>stairsTalk.preload('kez'),()=>stairsTalk.ready('kez'));
    departureAction('join');
    while(state.room==='accepted')departureAction('next');
    while(state.line<scene.line)departureAction('next');
-   await ui.querySelector('.dialogue-frame').decode();
+   if(!apronStage?.live)throw Error('Kez Marr is still a painting');
   }
   if(state.room!==scene.room)throw Error('Missing Hearth meeting '+scene.room);
-  paint=()=>{};
+  paint=scene.room==='witness'?talkPreview(()=>apronStage,stairsTalk.render,scene.age??2.4):()=>{};
  }else if(scene.kind==='academyFlight'){
   mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();
   const s=escapeState();s.relieved=true;s.lost.push('flag');escapePhase('academy');
@@ -484,7 +496,7 @@ async function preparePreview(scene){
    captainAction(captainSequence()[p.mission.captainLine]==='offer'?'freedom':'next');
   }
   if(captainSequence()[p.mission.captainLine]!==cue)throw Error('Missing captain dialogue '+cue);
-  await ui.querySelector('.captain-frame').decode();paint=()=>{};
+  await previewRoom('Copper Reach canteen',captainTalk.preload,captainTalk.ready);paint=canteenPreview({haven:3,chart:1}[cue]??2.4);
  }else if(scene.kind==='paleGuardDeck'){
   mission(2,'kind','cruiserRun');Object.assign(p,{port:'California Minor',copperSurvey:1,borderSurvey:1});
   p.mission.willardRevision=6;spawnLocal();finishLaunch();
@@ -597,8 +609,9 @@ async function preparePreview(scene){
      warningAction('accept');for(let i=0;i<12&&!p.lonnerBulletin;i++)warningAction('next');
      if(!p.lonnerBulletin)throw Error('Missing canteen bulletin');
     }
+    await previewRoom('Copper Reach canteen',copperTalk.preload,copperTalk.ready);
    }
-   paint=()=>{};
+   paint=apron?()=>{}:canteenPreview(3);
   }
  }else if(scene.kind==='wickGallery'){
   mission(4,'quillRoom','darkroom');p.riftSurvey=1;p.mission.escapeCollar=true;spawnLocal();beginWickVisit();
@@ -757,9 +770,11 @@ async function preparePreview(scene){
   if(evacuationLine('offer')!=='secondLook'||storyBackdrop!=='juniper-requisition')throw Error('Orrel did not reopen the requisition');
   paint=()=>{};
  }else if(scene.kind==='carrierMess'){
-  Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('bar');
-  for(let i=0;i<12&&lairLine('offer')!=='messSignature';i++)lairAction('next');
-  if(p.mission||lairLine('offer')!=='messSignature'||storyBackdrop!=='night-ferry-guarantee')throw Error('Ward did not open the old work order');
+  Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('concourse');
+  // Ward's evening is the pilot's own choice, from its button on the concourse.
+  ui.querySelector('[data-action="dock:wardVisit"]').click();
+  for(let i=0;i<12&&lairLine('visit')!=='messSignature';i++)lairAction('next');
+  if(p.mission||lairRoom()!=='visit'||lairLine('visit')!=='messSignature'||storyBackdrop!=='night-ferry-guarantee')throw Error('Ward did not open the old work order');
   paint=()=>{};
  }else if(scene.kind==='custody'){if(['trolley','inspection','unload','receipt'].includes(scene.shot))await previewRoom('Slate receiving deck',slateDeck.preload,slateDeck.ready);paint=custodyPreview(scene.shot,mission,pointShip,scene.startTime)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
   const {chapter,field,location,cue}=scene;
