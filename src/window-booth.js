@@ -327,7 +327,7 @@ const windowBooth=(()=>{
  }
  const art=['horizon-capital','hearth-bar-materials','hearth-apron-materials','seated-rook-1','seated-kade-1'];
  function preload(company=true){
-  roomShader.prepare(renderer,'hearth');hearthSeated.preload();if(company)storyCast.preload('ward');
+  roomShader.prepare(renderer,'hearth');hearthSeated.preload();if(company){storyCast.preload('ward');Art.cache(SlateCase.art)}
   for(const name of art)Art.cache('art/'+name+'.webp');
  }
  const ready=(company=true)=>hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&art.every(name=>Art.image('art/'+name+'.webp'));
