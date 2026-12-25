@@ -2,7 +2,15 @@
 // The evening Rook lands at Hearth is a wet one. Rain falls past the open side
 // of the arcade and runs down the outside of the bar's tall panes.
 const hearthRain=(()=>{
- const horizon='art/horizon-capital-rain.webp',tall=9,speed=8.6,drop=2.2;
+ const dry='art/horizon-capital.webp',wet='art/horizon-capital-rain.webp',tall=9,speed=8.6,drop=2.2;
+ // It lasts from the landing until he takes the Waylark up to meet Ward, and a
+ // save made in between comes back to it. Every later visit has its usual sky.
+ function evening(){
+  if(p?.port!=='Manhattan')return false;
+  const m=p.mission;
+  return !!p.recruitment||m?.source==='story'&&p.slot==='classic'&&m.index===0&&!m.step&&!m.meeting?.met;
+ }
+ const over=path=>path===dry&&evening()?wet:path,horizon=()=>over(dry);
  const blank=()=>({p:[],n:[],c:[],e:[]});
  // Each strip faces the bar along the negative X axis.
  function strip(m,x,y,z,long,wide,lean,tone,e){
@@ -32,12 +40,13 @@ const hearthRain=(()=>{
   return {...panes,c:Array.from(panes.c,(_,i)=>[.10,.29,.56][i%3])};
  }
  function draw(r,clock){
-  r.mesh('Hearth falling rain',falling,[0,-.3-(clock*speed)%tall,0],1,V.basis(),25);
+  const rain=evening();
+  if(rain)r.mesh('Hearth falling rain',falling,[0,-.3-(clock*speed)%tall,0],1,V.basis(),25);
   if(r.gl)return;
   // The software glass has no moving water of its own, and its tint is thin.
   // Looking straight out from the last pane, one thickness is enough.
   if(r.cam.eye[0]<-13.3)r.mesh('Hearth night glass',night,V.add(hearthBarOrigin,[.03,0,0]),1,V.basis(),25);
-  r.mesh('Hearth water on the glass',runs,[0,-(clock*.16)%drop,0],1,V.basis(),25);
+  if(rain)r.mesh('Hearth water on the glass',runs,[0,-(clock*.16)%drop,0],1,V.basis(),25);
  }
- return {horizon,draw};
+ return {horizon,over,evening,draw};
 })();

@@ -96,7 +96,7 @@ function inspectionBackdrop(el,plan=dockVista?.plan){
  // in src/. Anchor the two plates to the game page, including on Pages.
  const image=path=>'url('+JSON.stringify(new URL(Art.url(path),document.baseURI).href)+')';
  el.style.setProperty('--inspection-room',image(plan?.plate||'art/dock.webp'));
- el.style.setProperty('--inspection-view',image(plan?.horizon||'art/sky-'+regionArt()+'.webp'));
+ el.style.setProperty('--inspection-view',image(hearthRain.over(plan?.horizon)||'art/sky-'+regionArt()+'.webp'));
  el.style.setProperty('--inspection-frame',(plan?.frameX??.5)*100+'%');
  el.style.setProperty('--inspection-pan',(plan?.pan??.5)*100+'%');
  el.style.setProperty('--inspection-side',plan?.mirror?'-1':'1');
@@ -299,7 +299,7 @@ function openPortVista(receivingPort=null){
    stageDepartureHull(port,renderer);
   }
  }
- Art.cache(plan.plate);if(plan.horizon)Art.cache(plan.horizon);
+ Art.cache(plan.plate);if(plan.horizon)Art.cache(hearthRain.over(plan.horizon));
  if(port.name==='Stuttgart'&&plan.surface)Art.cache('art/copperfield-works.webp');
  const surfaceLights=plan.horizon==='art/horizon-ember-rest.webp'?emberRestApronLights:chartedVeil19Clouds()&&plan.surface&&port.landingRing?veil19SurfaceLighting(port):null;
  // When resuming directly inside a hangar, bring the exterior into
@@ -638,7 +638,7 @@ function apronReflection(v){
  if(v.reflection)return v.reflection;
  const {plan}=v;
  if(!plan.horizon?.startsWith('art/horizon-'))return null;
- const lining=Art.image(plan.plate),horizon=Art.image(plan.horizon);
+ const lining=Art.image(plan.plate),horizon=Art.image(hearthRain.over(plan.horizon));
  if(!lining||!horizon)return null;
  const w=256,h=128,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
  const g=canvas.getContext('2d',{willReadFrequently:true});
@@ -826,7 +826,7 @@ function drawHangarInterior(v){
  const layoutKey=hangarLayoutKey(width,height,finish);
  const paths=[v.plan.plate,...bayMaterials];
  const ready=paths.map(path=>Art.image(path)!=null);
- const key=layoutKey+JSON.stringify([v.plan.horizon&&Art.image(v.plan.horizon)!=null,...ready]);
+ const key=layoutKey+JSON.stringify([v.plan.horizon&&Art.image(hearthRain.over(v.plan.horizon))!=null,...ready]);
  if(v.interiorKey===key)return;
  if(v.interiorKey&&v.layoutKey===layoutKey&&v.parked&&!v.plan.surface&&mode==='station'&&r.gl&&globalThis.performance?.now&&
     !stageHangarMaterials(r,paths,ready))return;
@@ -889,7 +889,7 @@ function renderPortVista(){
   }
   const kind=v.plan.horizon?.replace('art/horizon-','').replace('.webp',''),profile=portAtmospheres[kind];
   if(profile){
-   const image=Art.image(v.plan.horizon);
+   const image=Art.image(hearthRain.over(v.plan.horizon));
    const copperfield=v.port.name==='Stuttgart',quayKey='art/copperfield-warehouse-quay.webp';
    const quay=copperfield?Art.image(quayKey):null;
    if(image&&(!copperfield||quay||Art.faults.has(quayKey))){
@@ -946,7 +946,7 @@ function renderPortVista(){
    document.getElementById('game').style.setProperty('--landing-crop',wide?'1':String(1+.09*(1-lower)));
   }
   renderer.fog=null;renderer.spaceDust=null;
-  renderer.begin(v.camera,v.plan.horizon,sys().color||'#8196a1',prefs.quality,null,null,1,v.surfaceLights,v.elapsed);
+  renderer.begin(v.camera,hearthRain.over(v.plan.horizon),sys().color||'#8196a1',prefs.quality,null,null,1,v.surfaceLights,v.elapsed);
   if(climb)drawBerthLights(renderer,v,climb);
   const clip=drawSurfaceTraffic(renderer,v);renderer.finish();
   if(clip)clip.restore();

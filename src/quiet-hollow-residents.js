@@ -361,7 +361,7 @@ function quietBarBody(){
  const visit=residentVisit(),occupants=quietOccupants(),seat=occupants.find(q=>q.id===visit.selected);
  const person=seat&&residentRoom().byId.get(seat.id);
  if(visit.glasses&&ordersAtBar())return orderPanel();
- const place=residentRoom(),hearth=place===hearthResidentRoom,windowArt=place.horizon||(hearth?'art/horizon-capital.webp':null);
+ const place=residentRoom(),hearth=place===hearthResidentRoom,windowArt=place.horizon||(hearth?hearthRain.horizon():null);
  const service=p.recruitment?button('Return to the arrivals bar','hearth:residents-back','act'):'<div class="actions">'+button(atQuietHollow()?'Mission terminal':'Job board','dock:dispatch','smallBtn')+button('News terminal','dock:news','smallBtn')+'</div>';
  const art=windowArt?'<div class="quiet-room-art hearth-arrivals-window '+(place.windowStyle||'')+'" style="background-image:url('+Art.url(windowArt)+')" role="img" aria-label="'+esc(place.vista||'The harbor skyline through the windows of the Hearth arrivals bar')+'"><i></i><i></i></div>':'<div class="quiet-room-art" role="img" aria-label="The station bar looks over the illuminated traffic docks"></div>';
  const room=place.liveBar?'':'<section class="quiet-room">'+art+
