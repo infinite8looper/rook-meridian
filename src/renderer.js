@@ -2647,7 +2647,7 @@ class SpaceRenderer{
      // surface coordinates so the pieces retain the same grain in flight.
      float fold=7.8*z+3.7*arc+1.3*along+.25*mat.r+.19*sin(12.*radius+z*11.);
      float plate=fract(fold),weld=min(plate,1.-plate);
-     float visible=1.-smoothstep(.10,.46,fwidth(fold));
+     float visible=${this.planetGradients?'1.-smoothstep(.10,.46,fwidth(fold))':'nearHull'};
      float bevel=(1.-smoothstep(0.,.14,weld))*visible;
      albedo*=mix(vec3(1.),vec3(.65,.72,.78),nearHull)*(1.-.53*bevel);
      albedo+=vec3(.09,.064,.084)*visible*(1.-smoothstep(.012,.084,abs(plate-.155)));

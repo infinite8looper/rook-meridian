@@ -342,6 +342,7 @@ function spawnLocal(restore=false,arrival=null){
  restoreVeil19Refineries(restore,arrival);restoreRift5Ports(restore,arrival);restoreLensPorts(restore,arrival);restoreAsterTrade(restore,arrival);if(restore)restoreHudsonFlight();restorePoliceWatch(restore,arrival);
  restoreCompanyRounds(restore,arrival);restoreCompanyFighterRounds(restore,arrival);if(restore&&!arrival&&!p.port)restoreCommandDefense(p.loc?.commandDefense);if(restore&&!arrival&&!p.port&&p.loc?.zoneExposure)flight.zoneExposure={...p.loc.zoneExposure};else delete flight.zoneExposure;restoreRepairShips();restoreLooseSalvage(restore,arrival);restoreDeployedMines(restore);
  if(restore&&!arrival)restoreMiningDrift(p.loc?.miningDrift);
+ if(flight.freshStart==='unplaced')flight.spawnedAt=flight.pos.slice();
  warmFlightContacts(flight);loadFlightArt();
 }
 function currentDef(){if(!p?.mission)return null;return p.mission.source==='story'?allStory()[p.mission.index]:p.mission.def}
@@ -1762,7 +1763,9 @@ function steerPilot(f,yaw,pitch,bank,dt){
 }
 function updateFlight(dt){
  closeRegisterRefit();
- if(flight.freshStart){const unplaced=flight.freshStart==='unplaced';delete flight.freshStart;clearFlightStart(unplaced)}
+ if(flight.freshStart){// Anything that has set the ship's position since the region was built has placed it.
+  const unplaced=flight.freshStart==='unplaced'&&(!flight.spawnedAt||dist(flight.pos,flight.spawnedAt)<1);
+  delete flight.freshStart;delete flight.spawnedAt;clearFlightStart(unplaced)}
  if(p.projectorIntegrity===0&&flight.projectorRestoreAt==null)primeProjector();
  ageRiftPackets(dt);
  if(p.ternPost)checkTern(dt);
