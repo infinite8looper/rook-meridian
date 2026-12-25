@@ -38,9 +38,33 @@ function regionalTraffic(){
 // contacts are part of the flight, so they stay where they were placed.
 const clearStartRange=2600,clearStartTime=60,clearStartReach=1000;
 function passingHostile(e){
- return e.kind==='traffic'&&e.regionalSlot!=null&&!e.mission&&!e.dead&&!e.docked&&!e.aggressed&&!e.retaliating&&isHostile(e)&&!piratePursuer(e);
+ // An officer or raider already dealing with Rook is an encounter, not traffic.
+ if(e===flight.inspector||e.policeSlot!=null&&p.policeWatch?.order)return false;
+ return e.kind==='traffic'&&e.regionalSlot!=null&&!e.mission&&!e.dead&&!e.docked&&!e.aggressed&&!e.retaliating&&isHostile(e)&&!piratePursuer(e)&&!policeHostileTo(e.faction);
 }
-function clearFlightStart(){
+// The rescue boat won't set a pilot down under the guns of a base that wants him
+// dead. This moves only a ship nobody has placed. A saved position, a jump exit
+// and the start of a story flight all stay as they are.
+const baseGunClearance=3200;
+function clearBaseGuns(){
+ if(p.mission&&p.mission.system===p.system)return;
+ const guns=world.filter(e=>e.structure&&!e.mission&&!e.dead&&isHostile(e)&&['enemy','traffic'].includes(e.kind));
+ const under=pos=>guns.some(e=>dist(e.pos,pos)<baseGunClearance);
+ if(!under(flight.pos))return;
+ const open=pos=>!under(pos)&&!world.some(q=>!q.dead&&q.pos&&dist(pos,q.pos)<Math.max(q.r||0,q.avoidRadius||0)+(['station','planet'].includes(q.kind)?300:80));
+ const dose=pos=>{const air=environmentAt(pos);return (air.sourceDamage||0)+(air.radiation||0)};
+ let best=null,least=Infinity;
+ for(let reach=1000;reach<=12000;reach+=500)for(let i=0;i<24;i++){
+  const turn=i*Math.PI/12,point=V.add(flight.pos,[Math.sin(turn)*reach,0,Math.cos(turn)*reach]);
+  if(!open(point))continue;
+  const harm=dose(point);
+  if(harm===0){flight.pos=point;return}
+  if(harm<least){best=point;least=harm}
+ }
+ if(best)flight.pos=best;
+}
+function clearFlightStart(unplaced=false){
+ if(unplaced)clearBaseGuns();
  for(const e of world){
   if(!passingHostile(e))continue;
   e.passingUntil=simTime+clearStartTime;
@@ -54,7 +78,6 @@ function clearFlightStart(){
    e.pos=point;e.vel=[0,0,0];delete e.routeLane;break;
   }
  }
- if(!p.mission)spawnClock=Math.max(spawnClock,12);
 }
 function lettingPilotPass(e,range){
  if(e.passingUntil==null)return false;

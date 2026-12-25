@@ -96,10 +96,13 @@ function rememberReturnShips(){
   if(kade){s.moonBerth=kade.npcPort?{pose:escortShipPose(kade),visit:escortPortVisit(kade)}:null;
    s.moonDock=flight.auto===moon.id&&flight.autoMode==='dock'||flight.portRequest?.port===moon.id&&flight.portRequest.kind==='dock'}
  }
- for(const e of world)if(e.returnRole&&!e.dead)s.poses[e.returnRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass};
+ for(const e of world)if(e.returnRole&&!e.dead)s.poses[e.returnRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,...(e.returnRole==='cruiser0'?{hullRating:e.maxHealth}:{}),shield:e.shield,fire:e.fire,pass:e.pass};
 }
 const crossingPilots=['Oriel','Brant','Merle'];
 const cruiserNames=['Greyfin','Downriver','Mercer'];
+// Losing Greyfin ends the approach. She has to stay up long enough for a pilot
+// who clears the fighters first to reach the torpedo bombers.
+const greyfinHull=3000,formerGreyfinHull=1800;
 function returnActor(role,name,model,pos,hull,opts={}){
  const s=sunwardFlight();if(s.lost.includes(role))return;
  let e=returnShip(role);if(e)return e;
@@ -108,6 +111,8 @@ function returnActor(role,name,model,pos,hull,opts={}){
  e??=add('traffic',name,pos);
  Object.assign(e,{name,mission:true,returnRole:role,model,scale:3.1,r:7,t0:1,fire:1,slow:0,passSlot:0,health:hull,maxHealth:hull,maxShield:65,shield:65,
   faction:'Liberty Navy',vesselClass:'Security escort',gunIndex:4,yaw:.4,...opts,...s.poses[role]});
+ // A save from before the stronger hull keeps the same share of it.
+ if(role==='cruiser0'&&s.poses[role]?.health&&!s.poses[role].hullRating)e.health*=hull/formerGreyfinHull;
  return e;
 }
 function returnFighters(){return world.filter(e=>e.returnPilot&&!e.dead)}
@@ -144,7 +149,7 @@ function buildSunwardFlight(){
   if(st.kind==='cruiserRun')positionPaleAttackers(true);
   return buildStriderSquadron();
  }
- for(let i=0;i<3;i++)returnActor('cruiser'+i,'CNS '+cruiserNames[i],35,V.add(muster,V.add(V.mul(side,(i===1?1:i===2?-1:0)*180),V.mul(axis,i?130:0))),i===0?1800:1250,
+ for(let i=0;i<3;i++)returnActor('cruiser'+i,'CNS '+cruiserNames[i],35,V.add(muster,V.add(V.mul(side,(i===1?1:i===2?-1:0)*180),V.mul(axis,i?130:0))),i===0?greyfinHull:1250,
   {capital:true,returnCruiser:i+1,vesselClass:'Concord cruiser',scale:18,r:43,passSlot:i+1,gunIndex:reliefGunIndex()});
  return returnShip('cruiser0');
 }
