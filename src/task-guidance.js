@@ -15,6 +15,7 @@ const taskCommands={
  goto:{code:'F2',key:'F2',pad:'LB + ↑',mode:'goto'},
  dock:{code:'F3',key:'F3',pad:'LB + ↓',mode:'dock'},
  battery:{code:'KeyF',key:'F',pad:'LB + A'},
+ decoy:{code:'KeyY',key:'Y',pad:'LB + Y'},
  nanobots:{code:'KeyG',key:'G',pad:'LB + X'},
  // Hold the plate itself to fire on a phone.
  wing:{code:'F4',key:'F4',pad:'LB + →',mode:'wing'},
@@ -66,6 +67,9 @@ function hazardTask(){
   return {id:'hull',state:'danger',action:{verb:'Repair the hull',command:'nanobots'},progress:'Hull '+Math.ceil(hull*100)+'%'};
  if(maxShield()&&shield<.3&&!shieldCaseOffline()&&repairDischarge(false).count)
   return {id:'shield',state:'danger',action:{verb:'Recharge the shield',command:'battery'},progress:'Shield '+Math.ceil(shield*100)+'%'};
+ // The computer says to deploy countermeasures. Name the key while one is still homing.
+ const homing=p.cm>0&&nearest(bolts.filter(b=>countermeasureThreat(b)&&!b.victim&&dist(b.pos,flight.pos)<1200));
+ if(homing)return {id:'missile',state:'danger',action:{verb:'Drop a decoy',command:'decoy'},progress:'Missile '+taskBearing(homing)};
  return null;
 }
 

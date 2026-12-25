@@ -108,3 +108,16 @@
  #ui.flight[data-rear-deck]>.tele .speed{border:0;margin-top:2px;padding-top:2px}
  #ui.flight[data-rear-deck]>.tele .speed small{display:none}
 }
+
+/* ---- in port and between scenes ---- */
+button[data-key]:not(:disabled)::after{content:attr(data-key);display:inline-block;margin-left:.7em;padding:.1em .45em .14em;border-radius:3px;font:700 .8em/1.1 var(--mono);color:#231605;background:linear-gradient(#ffe2ac,#ffcb7c 60%);box-shadow:0 1px 0 #7d5526}
+.primary[data-key]::after{color:#ffe2ac;background:#33240f;box-shadow:inset 0 0 0 1px #0004}
+.viewhead>.port-order{flex:0 1 460px;min-width:0;margin-left:auto;box-sizing:border-box;display:grid;gap:3px;padding:7px 12px 8px;color:#f2ebdc;border:9px solid #20282b;
+ border-image:url("../assets/art/task-bezel-fighter.webp") 26 28/9px stretch;background:linear-gradient(172deg,#17262a,#081214 45%) padding-box;box-shadow:0 3px 9px #0008}
+.port-order>span{font:12.5px/1.25 var(--sans);color:#b9c8c6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.port-order>button{justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/1.3 var(--sans);color:#ffcb7c;text-align:left;background:none;border:0;padding:0;cursor:pointer}
+.port-order[data-quiet=true]>button{color:#cdd6cf}
+.port-order>button:disabled{color:#cdd6cf;cursor:default}
+.port-order>button:focus-visible{outline:2px solid #ffcb7c;outline-offset:3px}
+@media(max-width:900px),(max-height:540px){.viewhead>.port-order{flex-basis:300px;padding:2px 8px;border-width:5px;border-image-width:5px}.port-order>span{font-size:11px}.port-order>button{font-size:13px}}
+@media(max-width:560px){.viewhead:has(>.port-order){flex-wrap:wrap}.viewhead>.port-order{order:3;flex:1 0 100%}}

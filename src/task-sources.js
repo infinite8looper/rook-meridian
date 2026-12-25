@@ -53,7 +53,7 @@ function contactTask(e,hint=''){
  }
  if(e.kind==='rock'){
   if(e.ore===0)return null;
-  return dist(e.pos,flight.pos)<=gun().range?say('hold','Fire on',name,'fire','Releases ore'):say('act','Approach',name,'goto',taskRange(e));
+  return dist(e.pos,flight.pos)<=gun().range?say('hold','Fire on',name,'fire',/ ahead$/.test(taskBearing(e))?'Releases ore':taskBearing(e)):say('act','Approach',name,'goto',taskRange(e));
  }
  if(e.kind==='beacon'){
   const arrived=engaged&&V.len(flight.vel)<12&&dist(e.pos,flight.pos)<2200;
@@ -180,7 +180,7 @@ function freeFlightTask(){
  if(loose)return {...task,state:'idle',action:{verb:'Tractor',object:'the loose cargo nearby',command:'tractor'},progress:'In range'};
  const next=selected&&contactTask(selected);
  if(next)return {...task,...next,state:next.state==='act'?'idle':next.state};
- return {...task,state:'idle',action:{verb:'Open Contacts',object:'to choose a port',command:'contacts'},progress:''};
+ return {...task,state:'idle',action:{verb:'Open Contacts',command:'contacts'},progress:'Choose a port'};
 }
 taskSources.push(missionFlightTask,freeFlightTask);
 // The plate marks a contact by name, so a pilot need not cycle through the rest.

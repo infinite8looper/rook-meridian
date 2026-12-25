@@ -141,3 +141,14 @@ test('a refused berth is not asked for again',()=>{
   const berth=obj();flight.dockRefused={id:berth.id,at:simTime};flight.order={text:'Land',hint:''}`);
  assert.notEqual(run("contactTask(berth,'').action.command"),'dock');
 });
+
+test('a homing missile puts the decoy key on the plate until a decoy draws it off',()=>{
+ const run=pursuit();run('reveal();focusId=scout.id;p.cm=3;refreshHud()');
+ run("launchBolt(V.add(flight.pos,[0,0,-600]),[0,0,200],{who:'enemy',radius:3,ttl:9,track:2,damage:5});refreshHud()");
+ assert.equal(run("task().action.verb+'/'+cap('keyboard')+'/'+cap('touch')+'/'+task().state"),'Drop a decoy/Y/TAP/danger');
+ assert.equal(run('task().goal'),'Fight off the Choir');
+ run("bolts.at(-1).decoy=1;refreshHud()");
+ assert.notEqual(run('task().action.command'),'decoy');
+ run("bolts.at(-1).decoy=null;p.cm=0;refreshHud()");
+ assert.notEqual(run('task().action.command'),'decoy');
+});
