@@ -109,7 +109,7 @@ const windowBooth=(()=>{
  };
  const smooth=(t,a,b)=>smoothStep(clamp((t-a)/(b-a),0,1));
  const swell=(rows,t)=>(rows||[]).reduce((sum,[a,b,c,d,power])=>sum+power*smooth(t,a,b)*(1-smooth(t,c,d)),0);
- const model=role=>role==='ward'?storyCast.get(role):role==='kade'?lampedKade():hearthSeated.cast()?.[role];
+ const model=role=>role==='ward'||role==='orrel'?storyCast.get(role):role==='kade'?lampedKade():hearthSeated.cast()?.[role];
  // The lamps over a table stain Kade's bare hands more orange than her face,
  // and her left hand was fitted warmer than her right. Correct a copy, so
  // the motor pool keeps the colours it was painted with.
@@ -161,8 +161,8 @@ const windowBooth=(()=>{
   return [head[0]+turn(next[0])-turn(home[0]),head[1]+Math.max(-.21,.55*(next[1]-home[1])),head[2]];
  }
  function reactions(view){
-  const cue=cues[view.line]||wardCue,t=view.lineAge,rows=(name,role)=>swell(cue[name]?.[role],t),people={};
-  for(const role of ['rook','kade','ward']){
+  const cue=view.cue||cues[view.line]||wardCue,t=view.lineAge,rows=(name,role)=>swell(cue[name]?.[role],t),people={};
+  for(const role of view.roles||['rook','kade','ward']){
    const look=cue.look[role]||[[0,'case']];
    people[role]={look:glance(look,t,place=>marks[place],0,.15),head:glance(look,t,place=>facing(role,place),.05,.52),
     nod:rows('nod',role),brow:rows('brow',role),smile:rows('smile',role),lean:rows('lean',role),hand:rows('hand',role)};
@@ -351,6 +351,6 @@ const windowBooth=(()=>{
  }
  const ready=(company=true)=>hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&pictures().every(name=>Art.image(name));
  // Other acted rooms share the clocks, the glances and the mouths.
- const acting={smooth,swell,glance,mix,speech,step,roles,model};
+ const acting={smooth,swell,glance,mix,speech,step,roles,model,reactions,actor,facing};
  return {open,party,render,preload,ready,cues,marks,seats,pinned,acting};
 })();

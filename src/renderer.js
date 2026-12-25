@@ -643,7 +643,7 @@ class SpaceRenderer{
   uniform bool outerPlate;
   uniform float wallTime,wallCharge;
   uniform vec4 wallFeeds;
-  uniform float canyonPad,cityTime,wickAlarm,paneTime,boothLight,pressLoad,tinPart;
+  uniform float canyonPad,cityTime,wickAlarm,paneTime,boothLight,lateLamp,pressLoad,tinPart;
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   vec3 systemDiffuse(vec3 n){
    vec3 diffuse=vec3(0.);
@@ -1514,6 +1514,19 @@ class SpaceRenderer{
      else if(em== -7.)result=col*(.39+.47*smoothstep(.079,.108,loc.z));
      else if(surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70)result=portraitEye(false,true,${boothEyeHeight.bartender});
      else if(surfaceUV.x>.819&&surfaceUV.y>.70&&surfaceUV.y<.90)result*=vec3(.32,.28,.28);
+    }
+    if(lateLamp>0.){
+     // One low table lamp is the only strong light. What it cannot reach
+     // falls away, with the wet window cold along the far edges.
+     vec3 lamp=workLamps[2].xyz+fromEye,wall=workLamps[0].xyz+fromEye;
+     float near=dot(lamp,lamp),lit=max(0.,dot(nn,normalize(lamp))+.34)/1.34;
+     float edge=pow(1.-clamp(dot(nn,view),0.,1.),2.);
+     vec3 tone=mix(result*vec3(.74,.94,1.16),garment,.68);
+     vec3 late=vec3(.150,.150,.172)+vec3(1.02,.59,.29)*lit*workLamps[2].w/(.42+2.2*near);
+     late+=vec3(.42,.235,.11)*max(0.,dot(nn,normalize(wall)))*workLamps[0].w/(.6+dot(wall,wall));
+     vec3 dim=tone*late+vec3(.070,.115,.185)*edge*(.35+.65*max(0.,nn.x+.35*nn.y));
+     dim/=1.+.55*max(0.,max(dim.r,dim.g)-.42);
+     result=mix(result,dim,lateLamp);
     }
    }
    else if(mode==5||mode==37){
@@ -4376,6 +4389,7 @@ class SpaceRenderer{
    gl.uniform1f(this.loc(this.geo,'wickAlarm'),camera.wickAlarm??0);
    gl.uniform1f(this.loc(this.geo,'paneTime'),camera.paneTime??0);
    gl.uniform1f(this.loc(this.geo,'boothLight'),camera.boothLight??0);
+   gl.uniform1f(this.loc(this.geo,'lateLamp'),camera.lateLamp??0);
    gl.uniform1f(this.loc(this.geo,'pressLoad'),camera.pressReading==null?0:1+camera.pressReading);
    gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
   }

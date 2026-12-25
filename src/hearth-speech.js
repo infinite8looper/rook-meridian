@@ -132,6 +132,34 @@ const hearthSpeech={
   "seconds": 5.92,
   "envelope": "############bRD]UI##KbR;###################*baTbR\\\\WPKKSSRA##:bbW>##@O;#BSNH&#;<,<NLIKPLONH1#2,#&HNKE9?IJI?##A?=4.#####"
  },
+ "Orrel\nSit a moment. I get a surprising amount done in a coat with nothing sewn on the shoulders.": {
+  "seconds": 6,
+  "envelope": "######b\\_N^`bD`H*##########;L7WUT.#K,#ZbZbZ7KLXSHSRR3,,;b`VIDSCL*#.bbH-##.H5#?N_P,#`QEC'##`^ME?<777>;=C/#DZ]I5(4/(######"
+ },
+ "Orrel\nThe people they took are waking up in their own beds. Most won’t talk about it. Some of the ones who will could use a friend outside the service.": {
+  "seconds": 8.08,
+  "envelope": "##:-'NT39S?IZ;#'Y_++UYP:ObH&4LMPR/4KJR^bbZVMJ<*QXC7&######4?RXK+#+SYG3#AbU,H:@LE;A5##############ab[b@MbMbUN>#CSALbb\\RD#(H<2EJ>4J,#V^I?C@OO<##SRK2J1#Wb[1)3#######"
+ },
+ "Orrel\nI’d like a pair of eyes here on Hearth. Someone who hears about a missing ship before the story reaches my desk. Would you mind keeping this number?": {
+  "seconds": 10.08,
+  "envelope": "#######-JSRCb[R5EX+&Hbb^aaL\\b_WOJKL@*#8RVMJPFA;0.BIC;9/##############5baZbb]QWbT5=WXYYVSE/Y8TWITMS_R##GNLA&#$K\\8#0K/#KUN7E$##F]YVTMB:8IE+#/A06GFE8#HQI>6#############NZ@babbb]^X/&R^*b\\^K]F#7NOHB6HF8&####"
+ },
+ "Elias Rook\nIf somebody comes to me for help, they get to decide who hears their story. On those terms, I’ll take it.": {
+  "seconds": 6.72,
+  "envelope": "###########4$#bb_abF%UbbbX##GWS?#C@=NKH7######5O<S?.B9>#;WOOJ3@ZbaRN[YP?-IQOK###GL?<31,#########'@HOX\\J##9>72-##############)42#$8/#)##"
+ },
+ "Elias Rook\nLeave it here. I’d like to go back to that stool and spend one evening with no orders coming through. I’ll know where to look tomorrow.": {
+  "seconds": 7.84,
+  "envelope": "############/abZVY]bbWC-###########CBG^U&C?BbN.ZX@#G7RH####QVSH@454###DUNC8MTVVQT?6EA8,#1=,MYW]^_bEF1##MMKA##;QK:)############&?ORXbbbZXC@BJG#%CKMJA5.&######"
+ },
+ "Orrel\nThose terms would have saved a few good lives. I can work with them. Enjoy the rest of your evening.": {
+  "seconds": 6.16,
+  "envelope": "#######(Rb]Q/#%Tb^YRP89PU[>)##abbJ1XH##CXP/XP5IWYQJC>(&#######0RJ:\\MIQb`A#:b@#<]SOGI4#######BH/RbbIZPaT@#IC?PULHC/3B6,'#####"
+ },
+ "Orrel\nFair enough. It’s a number, not a summons. Your time is your own.": {
+  "seconds": 5.28,
+  "envelope": "#####b\\_bYQQOIE4#########%N+-\\RSXa[OJ=;3'#####(HSVES-##SUC84,*'##########8][3#2UWURUPI]Z=0EbbbbOF>3/)&####"
+ },
  "Van Esch\nNami. You brought a visitor. Give me both your coats. If you put them on the air intake the whole place will smell of wet wool.": {
   "seconds": 7.84,
   "envelope": "#######UbSMB:/###########9ZbC][OJK<\\S3K8?10#######-bUE`bR4YbY*#TR##8Tb?############OH#VQ#MV#bUXVQUZA*OVVRUVS5$L\\0#-R3Dbb2,*OZW:##NB##9WWTPNF,6QYD##=[]Q>1'###"

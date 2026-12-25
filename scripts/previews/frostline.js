@@ -289,6 +289,22 @@ async function barVisitSound(){
   },takes);
  }finally{renderHearthBar=draw}
 }
+async function boothVisitSound(){
+ // As above, for the evening's last conversation. Its first line opens the
+ // film, so the room is shown only once the mixer is recording.
+ const draw=renderReunion,keys=['coat','recovery','terms','keep','replyKeep'];
+ try{
+  renderReunion=()=>{};
+  await previewRoom('Last booth sound',lastBooth.preload,lastBooth.ready);
+  const takes=keys.map(key=>{const [speaker,line]=sphereTalk[key];return VoiceBank.clips[VoiceBank.key(line,speaker)]});
+  return await recordGameSound(43*30,i=>{if(!i)showEvacuationRoom();boothVisitInput(i,30);tickSoundtrack(1/30)},()=>{
+   AudioDeck.setVoice(true);p=newPilot('classic');
+   const chapter=ClassicStory[12],step=chapter.steps.findIndex(s=>s.evacRoom==='home'),st=chapter.steps[step];
+   Object.assign(p,{chapter:12,system:st.system||chapter.system,port:st.targetName||null,mission:{source:'story',index:12,step,n:0,system:st.system||chapter.system,evacRevision:1,evacLine:'coat'}});
+   spawnLocal();stationPage('concourse');
+  },takes);
+ }finally{renderReunion=draw}
+}
 async function frostlineRadioPreview(){
  // Start on the cleared approach. The pilot flies across the sentry perimeter
  // and the mission itself schedules all three recordings and both music cues.

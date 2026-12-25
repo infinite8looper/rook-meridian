@@ -17,28 +17,28 @@ function battle(){
   flight.pos=mountToWorld([x,y,z],e.pos,b,e.scale);flight.vel=[0,0,0];
  }
  function strike(key,damage=100){
-  const mount=sundialGunMounts(e).find(m=>m.key===key),to=npcMountPose(e,mount).targetPoint;
+  const mount=deckGunMounts(e).find(m=>m.key===key),to=npcMountPose(e,mount).targetPoint;
   const b=V.basis(e.yaw,e.pitch,e.roll),from=V.add(to,V.mul(b[1],120)),hit=weaponRayContact(from,V.mul(b[1],-1),e,200);
   const left=hitNpcFitting(e,hit.mount,damage);
   return hit.mount?.key;
  }
- const loseAll=()=>{for(const m of sundialGunMounts(e))while(e.fittingHealth?.[m.key]!==0)strike(m.key)};`);
+ const loseAll=()=>{for(const m of deckGunMounts(e))while(e.fittingHealth?.[m.key]!==0)strike(m.key)};`);
  return run;
 }
 
 test('each of the six guns is hit through the raised field and shot off alone',()=>{
  const run=battle();run('updateSundial(e,s,.05)');
  assert.equal(run('e.shield'),run('sundialField'));
- assert.deepEqual([...run('sundialGunMounts(e).map(m=>strike(m.key,1))')],['t0','t1','t2','t3','t4','t5']);
+ assert.deepEqual([...run('deckGunMounts(e).map(m=>strike(m.key,1))')],['t0','t1','t2','t3','t4','t5']);
  run(`while(e.fittingHealth.t2!==0)strike('t2')`);
- assert.deepEqual([...run('sundialGunMounts(e).map(m=>m.key)')],['t0','t1','t3','t4','t5']);
+ assert.deepEqual([...run('deckGunMounts(e).map(m=>m.key)')],['t0','t1','t3','t4','t5']);
  assert.equal(run('e.shield'),run('sundialField'));
  assert.equal(run('e.health'),run('sundialHull-580'));
 });
 
 test('a close pass by a gun house counts and a wide one meets the field',()=>{
  const run=battle();run('updateSundial(e,s,.05)');
- const pass=run(`(()=>{const b=V.basis(e.yaw,e.pitch,e.roll),to=npcMountPose(e,sundialGunMounts(e)[0]).targetPoint;
+ const pass=run(`(()=>{const b=V.basis(e.yaw,e.pitch,e.roll),to=npcMountPose(e,deckGunMounts(e)[0]).targetPoint;
   return [5.5,14].map(x=>weaponRayContact(V.add(to,V.add(V.mul(b[1],120),V.mul(b[2],x))),V.mul(b[1],-1),e,200)?.mount?.key||'field')})()`);
  assert.deepEqual([...pass],['t0','field']);
 });
@@ -62,13 +62,13 @@ test('her shield holds until the last gun, then breaks for good, and the orders 
  const run=battle();
  run(`place(0,14,3);const step=()=>{s.age+=.05;updateSundial(e,s,.05)};step();hurt(e,300,300,'energy');step()`);
  assert.equal(run('e.shield'),run('sundialField'));
- assert.match(run('sundialStage(e).order'),/guns/);
+ assert.match(run('gunDeckStage(e).order'),/guns/);
  assert.match(run(`taskLine(currentTask(),'keyboard')`),/gun/);
  run('loseAll();step();hurt(e,300,300,"energy");for(let i=0;i<100;i++)step()');
  assert.ok(run('e.shield')<run('sundialField'));
- assert.match(run('sundialStage(e).order'),/shield/);
+ assert.match(run('gunDeckStage(e).order'),/shield/);
  run('e.shield=0;step()');
- assert.match(run('sundialStage(e).order'),/Finish/);
+ assert.match(run('gunDeckStage(e).order'),/Finish/);
  assert.match(run(`taskLine(currentTask(),'keyboard')`),/hull/);
 });
 
@@ -88,10 +88,10 @@ test('the sight moves to a gun ahead once the last one has slid off the nose',()
 
 test('fires come at sixty and thirty percent hull, and only then',()=>{
  const run=battle();
- assert.deepEqual([...run('[1,.61,.6,.31,.3,.05].map(x=>sundialFireCount({health:x,maxHealth:1}))')],[0,0,2,2,6,6]);
+ assert.deepEqual([...run('[1,.61,.6,.31,.3,.05].map(x=>deckFireCount({health:x,maxHealth:1}))')],[0,0,2,2,6,6]);
  const drawn=share=>run(`(()=>{e.health=e.maxHealth*${share};const seen=[];
   const r={glow(){},card(path){seen.push(path)},mesh(key){seen.push(key)}};
-  drawSundialWounds(e,r,V.basis(e.yaw,e.pitch,e.roll),200,4);return seen.length})()`);
+  drawDeckWounds(e,r,V.basis(e.yaw,e.pitch,e.roll),200,4);return seen.length})()`);
  const [whole,first,last]=[1,.6,.05].map(drawn);
  assert.equal(whole,0);assert.ok(first>0&&last>first*2,`${first} then ${last}`);
 });
@@ -100,12 +100,12 @@ test('a save made mid-fight keeps the lost guns, and one from before keeps its s
  const run=battle();
  run(`updateSundial(e,s,.05);while(e.fittingHealth?.t1!==0)strike('t1');e.health=1900;save();
  p=JSON.parse(JSON.stringify(p));spawnLocal();s=expeditionState();e=expeditionShip('sundial')`);
- assert.deepEqual([...run('[e.health,e.maxHealth,e.shield,e.fittingHealth.t1,sundialGunMounts(e).length]')],[1900,3200,1000,0,5]);
+ assert.deepEqual([...run('[e.health,e.maxHealth,e.shield,e.fittingHealth.t1,deckGunMounts(e).length]')],[1900,3200,1000,0,5]);
  run(`save();p=JSON.parse(JSON.stringify(p));
  {const old=p.mission.expeditionState,ship=old.ships.sundial;delete old.fieldDeparture.flagField;
  for(const key of ['hullRating','batteries','batteryReload','fittingHealth'])delete ship[key];Object.assign(ship,{health:400,shield:0})}
  spawnLocal();s=expeditionState();e=expeditionShip('sundial');updateSundial(e,s,.05)`);
- assert.deepEqual([...run('[e.health,e.maxHealth,e.shield,sundialGunMounts(e).length]')],[800,3200,0,6]);
+ assert.deepEqual([...run('[e.health,e.maxHealth,e.shield,deckGunMounts(e).length]')],[800,3200,0,6]);
  run('focusId=e.id;loseAll();updateSundial(e,s,.05);hurt(e,5000,5000,"energy")');
  assert.equal(run('!!e.dead'),true);
 });

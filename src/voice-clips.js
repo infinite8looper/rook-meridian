@@ -1635,6 +1635,7 @@ Object.assign(VoiceBank.clips,{
   "Directorate examiner\nSurvey freighter, this is the examiner aboard the Margravine. Cut your drive and put Doctor Senet on the circuit. Surrender the panels and your crew may leave.": "assets/voices/a1c8e6b4e1005baeb30a.mp3",
   "Directorate examiner\nVery well. Escort leader, take the freighter\u2019s engines. Keep your fire off the cargo compartment. I want those panels intact.": "assets/voices/f884cfbbf48384d25918.mp3",
   "Directorate examiner\nThose are our own ships! Helm, hard over. Two launches off the port bow!": "assets/voices/0b89b0c23fe34c403633.mp3",
+  "Hanne Voll\nWe\u2019ve holed her below the bridge and her shield is down. Those deck guns still have power. Elias, take them off her.": "assets/voices/39f0941619616e85d445.mp3",
   "Directorate examiner\nMargravine to escort. We have a breach below the bridge. The forward batteries are gone. Can anybody hear me?": "assets/voices/c6e8911875252d04dcce.mp3",
   "Directorate examiner\nAll hands clear the tower. Get to the boats while the lifts still have power.": "assets/voices/470231670cae3d330351.mp3",
   "Kade\nElias, I have three kilometres between us. Turn back toward the freighter. Voll can take the ships that break away.": "assets/voices/198be6ab3f2394292932.mp3",

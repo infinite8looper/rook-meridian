@@ -98,3 +98,11 @@ test('the supply haulers at Silver Spire also let a rescued pilot go for a minut
  run("for(let i=0;i<55*20&&mode==='flight';i++)updateFlight(.05)");
  assert.equal(run("mode==='flight'&&p.hull===maxHull()&&p.shield===maxShield()"),true);
 });
+
+test('a ship placed near a base before its first frame stays where it was put',()=>{
+ const {run}=game({startFree:false});
+ run(`p=newPilot('free');p.system='Galileo';p.port=null;p.rep['Lane Hackers']=-90;spawnLocal();enterFlight();
+  flight.pos=V.add(world.find(e=>e.structure&&isHostile(e)).pos,[600,0,0]);flight.vel=[0,0,0];flight.throttle=0;
+  const put=flight.pos.slice();updateFlight(.001)`);
+ assert.ok(run('dist(flight.pos,put)<20'),run('Math.round(dist(flight.pos,put))')+' m away');
+});

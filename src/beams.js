@@ -87,7 +87,7 @@ function weaponRayContact(from,axis,e,limit,margin=0){
    if(hit&&(!first||hit.distance<first.distance))first=mount?{...hit,mount}:hit;
   });
   if(first?.mount)return first;
-  const grazed=sundialGunGraze(e,from,axis,first?.distance??limit);if(grazed)return grazed;
+  const grazed=deckGunGraze(e,from,axis,first?.distance??limit);if(grazed)return grazed;
   if(!(e.shield>0))return first;
   const field=entityRayHit(from,axis,e,margin),near=Math.min(field??Infinity,first?.distance??Infinity);
   return near<=limit?{distance:near}:null;
