@@ -1,0 +1,37 @@
+{
+  "title": "Concord patrol officer, landing apron",
+  "stage": "reference for fitting, not yet a cast model",
+  "generator": "Built-in imagegen through codex exec",
+  "sheets": {
+    "body": {
+      "file": "body.png",
+      "sha256": "9ee0199626e12e43d1bb4c6b8bfa05015e75c03ebbf1ebd41317c44f1e76ea50",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Concord patrol officer: the man in the attached images with the raised gloved hand and the standing officer at the right of the second image, same face, mid forties, lean, gray-brown stubble, short dark hair under a charcoal patrol cap with a short brim. Charcoal uniform jacket with stand collar, black segmented tactical vest with a row of brown leather belt pouches, tan armor patch on each shoulder, black leather gloves, padded forearm guards, charcoal trousers with brown knee pads, tall black lace-up boots. No weapon.\nNo labels or text. Generate a WIDE PANORAMIC full-body 3D modeling turnaround sheet in one horizontal row of six equal spaces. Left to right EXACTLY these six views: straight front facing viewer, front 3/4 facing screen right, true side profile facing screen right, straight rear back to viewer, true side profile facing screen left, front 3/4 facing screen left. Lens effectively orthographic, waist-height, level. Heads aligned to the very top with small margin, entire soles resting at same ground line near bottom. Same relaxed neutral stance in each, both arms hanging straight at sides, slight gap from torso, wrists relaxed fingers gently curved visible, feet shoulder width apart. No gesture. Do not crop any feet or hair. Head and body rotate together. Neutral closed-mouth expression. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+      "references": [
+        {
+          "file": "assets/art/hearth-officer-entrance.webp",
+          "sha256": "cde97fc4c444ce45bc47db0533074b03d116f69718181c576f929d0cf8b74266"
+        },
+        {
+          "file": "assets/art/hearth-pad-standoff.webp",
+          "sha256": "ff7612b2a6f30e97c0f67dae273498848f9fd32c088c988f34280c90cfef5840"
+        }
+      ]
+    },
+    "face": {
+      "file": "face.png",
+      "sha256": "2315153ddec52e6f8da8276eb18d895a316fe75b73036fc2388a077eaf57bfbb",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Concord patrol officer: the man in the attached images with the raised gloved hand and the standing officer at the right of the second image, same face, mid forties, lean, gray-brown stubble, short dark hair under a charcoal patrol cap with a short brim. Charcoal uniform jacket with stand collar, black segmented tactical vest with a row of brown leather belt pouches, tan armor patch on each shoulder, black leather gloves, padded forearm guards, charcoal trousers with brown knee pads, tall black lace-up boots. No weapon.\nThe attached turnaround sheet is this same person: match it exactly. A reference sheet in precisely TWO rows of THREE equally sized square head closeups (3:2 wide sheet). Every panel holds the same person's entire head, with a small margin over hair, neck, and top of shoulders, at identical scale. Very sharp detailed skin, eye anatomy, hair, natural expression with lips together, eyes looking forward in direction of nose. Orthographic eye level lens. Row 1 left to right: straight front facing viewer; 3/4 view facing screen right; strict profile facing screen right. Row 2 left to right: straight back looking away showing back of head and neck; strict profile facing screen left; 3/4 view facing screen left. No smile. Strict photo realism. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill, no harsh shadows. No lettering, labels, dividers or marks. Absolutely crisp in focus.",
+      "references": [
+        {
+          "file": "body.png",
+          "sha256": "9ee0199626e12e43d1bb4c6b8bfa05015e75c03ebbf1ebd41317c44f1e76ea50"
+        },
+        {
+          "file": "assets/art/hearth-officer-entrance.webp",
+          "sha256": "cde97fc4c444ce45bc47db0533074b03d116f69718181c576f929d0cf8b74266"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "purpose": "Rook, Kade and Ward after the last flight, played live at the window booth",
+  "scene": "src/window-booth.js",
+  "references": [
+    {
+      "file": "assets/art/hearth-afterwatch.webp",
+      "sha256": "49112ce3fff3eabde28eb98bf7ec764fbf6fdd865827cb66853ce7dd91529c9c"
+    },
+    {
+      "file": "assets/art/hearth-commendation.webp",
+      "sha256": "cc1141451baa304be3908e5517b25c0de899032d116ad91effe47adfc5762d0b"
+    }
+  ],
+  "timing": "src/reunion-phones.js",
+  "notes": "The seating follows the painting. The Solitary Star follows the commendation painting. No new image was generated for this scene."
+}

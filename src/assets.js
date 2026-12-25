@@ -27,6 +27,7 @@ globalThis.SIRIUS_ART={
   "art/family-head-wrap.webp": "assets/art/family-head-wrap.webp",
   "art/hearth-bar-workwear.webp": "assets/art/hearth-bar-workwear.webp",
   "art/seated-kade-1.webp": "assets/art/seated-kade-1.webp",
+  "art/story-ward-1.webp": "assets/art/story-ward-1.webp",
   "art/seated-rook-1.webp": "assets/art/seated-rook-1.webp",
   "art/motor-rook-17.webp": "assets/art/motor-rook-17.webp",
   "art/motor-kade-19.webp": "assets/art/motor-kade-19.webp",

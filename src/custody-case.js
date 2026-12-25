@@ -140,6 +140,28 @@ const SlateCase=(()=>{
     const p=lid(u,v,.064);
     lathe((d,x,y)=>V.add(p,[x,y+.47*d,.47*y-d]),[[0,r],[.043,r],[.067,.84*r],[.071,0]],16);
    }
+  }else if(part==='crown'){
+   // The insert crops the lid. A wider shot also sees its upper lining
+   // and rim. Repeat clean padding and lacquer from inside the picture.
+   const wave=(t,lo,hi)=>{const span=hi-lo,q=(((t-lo)%(2*span))+2*span)%(2*span);return lo+Math.min(q,2*span-q)};
+   const pad=(u,v)=>{
+    const y=v*4+2.3,r=.38,over=Math.max(0,y-6.3+r),half=4.67-r+Math.sqrt(Math.max(0,r*r-over*over)),x=(u-.5)*2*half+.34;
+    return [x,y,3.225+.47*y+.063*Math.cos(8*x)*Math.cos(9*y)];
+   };
+   const swatch=([x,y])=>{const at=wave(y,1.85,2.65);return uv([wave(x,1.3,4.2),at,3.25+.47*at])};
+   for(let i=0;i<60;i++)for(let j=0;j<36;j++){
+    const [a,b,c,d]=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([x,y])=>pad(x/60,y/36));
+    face(a,b,c,[a,b,c].map(swatch));face(a,c,d,[a,c,d].map(swatch));
+   }
+   const ring=(k,t)=>rounded(10.09-2*k,6.49-2*k,.72-k,(x,y)=>[x+.34,y+3.427,3.115+.47*(y+3.427)-t]);
+   const rims=[ring(.12,-.44),ring(0,-.31),ring(0,.045),ring(.06,.125),ring(.22,.125),ring(.29,.045),ring(.34,-.17)];
+   const steel=(i,j)=>uv([wave(j*.19,-3,3),0,-3.19+.025*i]);
+   for(let i=1;i<rims.length;i++)for(let j=0;j<rims[i].length;j++){
+    const k=(j+1)%rims[i].length,a=rims[i-1][j],b=rims[i-1][k],c=rims[i][k],d=rims[i][j];
+    if(Math.min(a[1],b[1])<2.3)continue;
+    const [e,f,g,h]=[steel(i-1,j),steel(i-1,j+1),steel(i,j+1),steel(i,j)];
+    face(a,b,c,[e,f,g]);face(a,c,d,[e,g,h]);
+   }
   }else if(part==='key'){
    // Turned shank and ferrules. The key is one rigid object seated in the
    // lining. The wards and the negative space in the bow are through cuts.

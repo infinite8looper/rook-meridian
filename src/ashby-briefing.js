@@ -213,6 +213,7 @@ function ashbyBrief(){
 
 function ashbyInvitation(){
   const room=p.mission?.ashby?.room||'bar';
+  if(room==='bar')windowBooth.preload();
   const where=room==='bar'?'Hearth arrivals bar':'Service stairs · landing apron';
   const action=room==='bar'?'Meet Kade and Ward':room==='witness'?'Talk to the equipment clerk':'Return to the service stairs';
   return '<article class="leftcard section"><span class="eyebrow">Ashby</span><h2>'+where+'</h2>'+button(action,p.mission?'ashby:open':'acceptstory','act primary')+'</article>';
@@ -241,17 +242,24 @@ function showAshbyRoom(){
     Art.cache(HearthLift.open);Art.cache(HearthLift.shut);
     Art.cache('art/ashby-manifest.webp');Art.cache('art/ashby-paper.webp');
   }
+  const conversation=ashbyStage;
+  ashbyStage=null;
   showAshbyProp(id);
-  if(!id){
+  if(bar&&!id){
+    windowBooth.preload();
+    ashbyStage=windowBooth.open(speaker,line,lines,conversation);
+    setBackdrop('');overlay.style.display='none';
+    if(!conversation)cutPicture();
+  }else if(!id){
     const previous=backdrop.style.backgroundImage;
-    setBackdrop(bar?'bar':'dock');backdrop.classList.add('ashby-plate');
-    const art=bar?(s.line<lines.findIndex(([speaker])=>speaker==='Ward')?'hearth-bar':'hearth-customs-key'):witness?'hearth-witness':'hearth-service-stairs';
+    setBackdrop('dock');backdrop.classList.add('ashby-plate');
+    const art=witness?'hearth-witness':'hearth-service-stairs';
     backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 44%),url("'+Art.url('art/'+art+'.webp')+'")';
     if(previous!==backdrop.style.backgroundImage&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
       backdrop.animate?.([{opacity:0},{opacity:1}],{duration:witness?850:300,easing:'ease-out'});
     }
   }
-  if(s.line===0){if(bar)Art.cache('art/hearth-customs-key.webp');if(room==='pad')Art.cache('art/hearth-witness.webp')}
+  if(s.line===0){if(bar)for(const art of ['hearth-bar','hearth-customs-key'])Art.cache('art/'+art+'.webp');if(room==='pad')Art.cache('art/hearth-witness.webp')}
   ui.className='hearth-meeting ashby-meeting'+(id?' ashby-close':'');
   ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth spaceport</span><h1>'+
     (bar?'Arrivals bar':witness?'Equipment bay':'Service stairs')+'</h1></div><details><summary class="smallBtn">Menu</summary><nav>'+
@@ -268,7 +276,7 @@ function ashbyAction(action){
   const s=p.mission.ashby;
   if(!s||lastPortTab!=='case')return;
   if(action==='later'&&s.room==='bar'){
-    ashbyInsert=null;p.ashbyBookmark=s.line;p.mission=null;objectiveId=null;routeEnd=null;
+    ashbyInsert=ashbyStage=null;p.ashbyBookmark=s.line;p.mission=null;objectiveId=null;routeEnd=null;
     AudioDeck.stopVoice();stationPage('bar');save();return;
   }
   const length=ashbyDialogue(s.room).length;
