@@ -467,6 +467,8 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     if(expeditionShip('senet'))expeditionShip('senet').pos=V.add(flight.pos,[70,0,0]);
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(['fight','battle'].includes(s.phase)||s.leg==='breakout')for(const e of expeditionHostiles())hurt(e,1e5);
+    // Voll's torpedoes open the Margravine. Her crew leaves once Rook has broken her guns.
+    if(s.phase==='attack'&&s.margravineRun?.breachedAt!=null)hurt(expeditionShip('flag'),1e5);
     if(['guide','intercept','attack'].includes(s.phase))for(const q of expeditionShips().filter(e=>e.expeditionRole.startsWith('defector')))moveExpedition(q,1);
     updateExpedition(1);
    }

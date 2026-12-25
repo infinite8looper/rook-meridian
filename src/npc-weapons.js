@@ -210,7 +210,7 @@ function npcWeaponMounts(e,includeDestroyed=false){
  if(e.companyPlatform)return companyPlatformMounts(e,false,includeDestroyed);
  if(e.rockPlatform)return rockGunMounts.filter(m=>m.slot<defenseGunCount(e)&&(includeDestroyed||e.fittingHealth?.[m.key]!==0));
  if(cedarGunLayout(e))return cedarBatteryMounts(e,includeDestroyed);
- if(e.gunDeck)return sundialGunMounts(e,includeDestroyed);
+ if(e.gunDeck)return deckGunMounts(e,includeDestroyed);
  if(e.foundryBattery)return Landmarks.foundryBattery().seats.map((seat,slot)=>({
   index:e.gunIndex,slot,key:'t'+slot,turret:true,label:(seat[1]>0?'Upper':'Keel')+' carriage '+(slot+1),
   // The exposed carriage drive has one tenth the armor of a complete yard gun.

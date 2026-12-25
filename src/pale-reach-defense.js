@@ -402,7 +402,7 @@ function defenseMount(e,i){
   const seat=shipMesh(e.model).batterySeats?.[i];
   if(seat)return {b,anchor:mountToWorld(seat,e.pos,b,e.scale)};
  }
- const socket=e.gunDeck?sundialSeats[i][0]:e.krellFlag?[i?-.883:.883,.436,2.25]:e.evacHeavy?[i?-.46:.46,.47,i?-.6:.55]:e.yardBattery?[i?-.43:.43,.65,i?-.25:.25]:e.expeditionRole==='flag'?[i?-.91:.91,.42,i?-.88:.64]:[i?-.43:.43,e.gunboat?.31:.24,i?-.65:.62];
+ const socket=e.gunDeck?gunDeckPlan(e).seats[i][0]:e.krellFlag?[i?-.883:.883,.436,2.25]:e.evacHeavy?[i?-.46:.46,.47,i?-.6:.55]:e.yardBattery?[i?-.43:.43,.65,i?-.25:.25]:e.expeditionRole==='flag'?[i?-.91:.91,.42,i?-.88:.64]:[i?-.43:.43,e.gunboat?.31:.24,i?-.65:.62];
  const anchor=mountToWorld(socket,e.pos,b,e.scale);
  return {b,anchor};
 }
@@ -473,7 +473,7 @@ function trackBatteryAxis(from,to,basis,dt,rate=0){
  const angle=Math.acos(cosine),step=rate?Math.min(angle,rate*dt):angle*(1-Math.exp(-2.7*dt));
  return V.unit(V.add(V.mul(from,Math.cos(step)),V.mul(V.unit(tangent),Math.sin(step))));
 }
-function defenseGunCount(e){if(e.gunDeck)return sundialSeats.length;if(e.rockPlatform)return rockEmplacements[e.rockPlatform].seats.length;return e.stationGuns?.length||(e.foundryBattery?4:e.furnaceWatch||e.picket===1?1:e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null||e.plasmaBattery?1:2)}
+function defenseGunCount(e){if(e.gunDeck)return gunDeckPlan(e).seats.length;if(e.rockPlatform)return rockEmplacements[e.rockPlatform].seats.length;return e.stationGuns?.length||(e.foundryBattery?4:e.furnaceWatch||e.picket===1?1:e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null||e.plasmaBattery?1:2)}
 function sphereEmitterMount(e,i){
  const spec=e.plasmaBattery?plasmaPlatformGun(e):e.outerBattery!=null?sphereTowerGuns.wall:sphereTowerGuns.city;
  return {key:'t'+i,label:'Emitter '+(i+1),turret:true,slot:i,spec,index:spec.index};
@@ -482,17 +482,17 @@ function sphereGunCanTrain(desired,b,yawLimit=Math.PI,tolerance=0,minElevation=-
  const legal=trackRockTurret(b[2],desired,b,8,minElevation,yawLimit);
  return V.dot(desired,legal)>=Math.cos(tolerance)-1e-8;
 }
-function batteryRefireTime(e,weapon){if(e.foundryBattery)return 1/weapon.rate;if(isWalkerRig(e)||e.stationGuns||e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}
+function batteryRefireTime(e,weapon){if(e.gunDeck&&gunDeckPlan(e).refire)return gunDeckPlan(e).refire;if(e.foundryBattery)return 1/weapon.rate;if(isWalkerRig(e)||e.stationGuns||e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}
 function updateDefenseBattery(e,victim,dt){
  if(e.lensDocks){updateLensBaseGuns(e,victim,dt);return}
  e.fire=Math.max(0,(e.fire??1)-dt);e.batteries??=[];
  e.batteryReload??=[0,0];e.batteryFlash??=[];e.batteryTube??=[0,1];
  const industrial=isWalkerRig(e),base=e.perimeterGun||U.guns[e.gunIndex],defaultWeapon=e.shelfBattery||e.shelfBerth||e.stationGuns?shelfWeapon(e,base):e.cityGun!=null?{...base,range:3000,projectileSpeed:1500}:base;
- const defaultDamage=e.rockPlatform?defaultWeapon.damage:e.foundryBattery?base.damage:e.shelfBerth?26.35:e.shelfBattery?13.18:e.cityGun!=null?15:e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:10;
+ const defaultDamage=e.rockPlatform?defaultWeapon.damage:e.foundryBattery?base.damage:e.shelfBerth?26.35:e.shelfBattery?13.18:e.cityGun!=null?15:e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:e.gunDeck&&victim===flight?gunDeckPlan(e).damage:10;
 
  for(let i=0;i<defenseGunCount(e);i++){
   if(choirBatteryDark(e,i)||(e.rockPlatform||e.perimeterWatch||e.gunDeck)&&e.fittingHealth?.['t'+i]===0)continue;
-  // Only the Sundial's bow pair reaches for Rook's friends.
+  // Only her first pair reaches for Rook's friends.
   if(e.gunDeck&&victim!==flight&&i>1)continue;
   const weapon=industrial?walkerBattery(e,i,base):defaultWeapon,damage=e.stationGuns?(e.stationGuns[i]===2?15.8:26.35):industrial?weapon.damage:defaultDamage;
   const {b,anchor,pivot=anchor}=defenseMount(e,i),interceptPoint=intercept(victim,weapon.projectileSpeed,pivot)||victim.pos;
@@ -547,8 +547,8 @@ function drawDefenseBattery(e,r,t,cut=null){
    }
    continue;
   }
-  if(e.gunDeck&&e.fittingHealth?.['t'+i]===0){r.fitting?.(null);drawSundialGunWreck(r,gun,i);continue}
-  if(e.gunDeck)r.fitting?.(sundialGunMounts(e,true)[i]);
+  if(e.gunDeck&&e.fittingHealth?.['t'+i]===0){r.fitting?.(null);drawDeckGunWreck(r,gun,i);continue}
+  if(e.gunDeck)r.fitting?.(deckGunMounts(e,true)[i]);
   if(e.veilFlagship)r.mesh('flagship-cradle',Landmarks.flagshipCradle,anchor,size,b,0,'#ffffff',null,0,cut);
   else r.mesh('cruiser-gun-cradle',Landmarks.cruiserCradle,anchor,size,b,0,'#ffffff',null,0,cut);
   if(e.perimeterWatch&&e.fittingHealth?.['t'+i]===0)continue;
