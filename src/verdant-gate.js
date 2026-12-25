@@ -111,7 +111,7 @@ function updateCoastDeparture(s){
 }
 // A Directorate wing waits off the aperture. Kade and Shear One stay in the
 // fight, and the pilot takes the crossing once the wing is gone.
-const coastPatrolWing=6;
+const coastPatrolWing=8;
 function coastPatrolStation(hole){
  return V.add(hole.pos,V.mul(V.unit(V.sub(laneRoutePort('Cali Base').pos,hole.pos)),1500));
 }
@@ -147,8 +147,8 @@ function coastPatrolVictim(e){
  if(!e.expeditionFoe){
   return expeditionHostiles().filter(q=>q.cloak<.9).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0]||null;
  }
- // One fighter hunts Kade and one Shear. The rest come for the pilot.
- return e.passSlot===1&&expeditionShip('kade')||e.passSlot===3&&expeditionShip('shear0')||null;
+ // Half the wing hunts Kade and Shear One. The rest come for the pilot.
+ return e.passSlot%4===1&&expeditionShip('kade')||e.passSlot%4===3&&expeditionShip('shear0')||null;
 }
 function moveCoastGuide(e,s,dt){
  const r=s.coastGuide;

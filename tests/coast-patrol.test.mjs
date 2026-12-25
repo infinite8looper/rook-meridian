@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
+import {coastPatrolCensus} from '../scripts/play/task-census.mjs';
 
 // Fly the last leg out of Verdant Gate up to the hole, with the saves the game
 // writes. `patrol` is absent from any flight begun before the patrol existed.
@@ -29,15 +30,15 @@ test('a Directorate patrol holds the Azure Coast hole until the whole wing is do
  assert.ok(run("expeditionHostiles().every(e=>moveKrellShip(e,1)&&e.cloak===1)"));
  assert.match(run('krellFlightGuide().title'),/Contacts/);
  run("maneuver('formation',expeditionShip('kade'));guide().heard.push('coastAnswer');tick()");
- assert.ok(run("state().phase==='patrol'&&expeditionHostiles().length===6&&flight.auto==null&&guide().calls.includes('azurePatrol')"));
+ assert.ok(run("state().phase==='patrol'&&expeditionHostiles().length===8&&flight.auto==null&&guide().calls.includes('azurePatrol')"));
  assert.ok(run("!!expeditionShip('kade')&&!!expeditionShip('shear0')&&!expeditionCrossing(krellPortal())"));
  assert.match(run('krellFlightGuide().title'),/Directorate patrol/);
  assert.ok(run("krellObjective().expeditionFoe"));
- run('down(2);tick()');
+ run('down(3);tick()');
  assert.ok(run("!guide().patrol.half"));
  run('down(1);tick()');
  assert.ok(run("guide().patrol.half&&guide().calls.includes('azurePatrolHalf')"));
- run('down(3);tick()');
+ run('down(4);tick()');
  assert.ok(run("state().phase==='start'&&guide().patrol.cleared&&guide().calls.includes('azurePatrolClear')&&!guide().calls.includes('azurePatrolHalf')"));
  assert.ok(run("!state().verdantCheckpoint&&krellObjective()===krellPortal()"));
  run("range(900);tick();guide().heard.push('coastTurn','coastClear');tick()");
@@ -49,9 +50,9 @@ test('Continue keeps the patrol fight as it was left, and the cleared hole stays
  run(contact);
  run("down(1);expeditionShip('coastWing2').health=61;expeditionShip('kade').health=433;save();startPilot('classic')");
  assert.equal(run('state().phase'),'patrol');
- assert.equal(run('roles()'),'coastWing1,coastWing2,coastWing3,coastWing4,coastWing5,kade,shear0');
+ assert.equal(run('roles()'),'coastWing1,coastWing2,coastWing3,coastWing4,coastWing5,coastWing6,coastWing7,kade,shear0');
  assert.ok(run("expeditionShip('coastWing2').health===61&&expeditionShip('kade').health===433"));
- run("down(5);tick();save();startPilot('classic');range(3000);tick()");
+ run("down(7);tick();save();startPilot('classic');range(3000);tick()");
  assert.ok(run("state().phase==='start'&&guide().patrol.cleared&&!expeditionHostiles().length"));
 });
 
@@ -61,9 +62,9 @@ test('losing Kade, Shear One or the pilot restores the start of the patrol fight
   run(contact);
   run('down(4);tick();'+loss);
   assert.equal(run('state().phase'),'patrol',loss);
-  assert.equal(run('roles()'),'coastWing0,coastWing1,coastWing2,coastWing3,coastWing4,coastWing5,kade,shear0',loss);
+  assert.equal(run('roles()'),'coastWing0,coastWing1,coastWing2,coastWing3,coastWing4,coastWing5,coastWing6,coastWing7,kade,shear0',loss);
   assert.ok(run("p.hull>0&&!guide().patrol.half&&mode==='flight'"),loss);
-  run('down(6);tick()');
+  run('down(8);tick()');
   assert.ok(run('guide().patrol.cleared'),loss);
  }
 });
@@ -75,4 +76,13 @@ test('a crossing already under way in an older save meets no patrol',()=>{
  assert.ok(run("state().phase==='start'&&!expeditionHostiles().length&&guide().farewell"));
  run("guide().heard.push('coastTurn','coastClear');tick()");
  assert.ok(run("expeditionCrossing(krellPortal())"));
+});
+
+test('the order plate names each stage of the patrol and the control for it',()=>{
+ const rows=coastPatrolCensus();
+ assert.deepEqual(rows.flatMap(r=>r.problems),[]);
+ assert.deepEqual(rows.map(r=>[r.goal,r.first]),[
+  ['Contacts at the Azure Coast hole','Join formation with Nami Kade [F4]'],
+  ['Break the Directorate patrol','Track Directorate interceptor 1 [F2]'],
+  ['Fly to the Azure Coast hole','Queue jump [F3]']]);
 });
