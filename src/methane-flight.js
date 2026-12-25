@@ -357,10 +357,11 @@ function fieldFight(s,dt){
  }
  playFlightOrders(r,krellTalk,fieldClipSeconds);
 }
-// The flagship's gunners take Rook on while she lives. Her fighters stay on
-// Shear and Kade, so most of the fire at Rook comes from the ship he is facing.
+// The flagship's gunners take Rook on while she lives, so most of the fire at
+// him comes from the ship he is facing. Every third fighter still turns on him
+// if he comes close to it, and hunts him anywhere once she is gone.
 function sundialInterceptor(e){
- return !expeditionShip('sundial')?.gunDeck&&e.sundialScreen&&e.expeditionFoe&&!e.capital&&e.passSlot%3===0;
+ return e.sundialScreen&&e.expeditionFoe&&!e.capital&&e.passSlot%3===0&&(!expeditionShip('sundial')?.gunDeck||dist(e.pos,flight.pos)<600);
 }
 function fieldBattleTarget(e,s){
  if(!s.fieldDeparture.battle)return null;
