@@ -47,8 +47,8 @@ function canteenSheet(path){
 }
 const canteenType='"IBM Plex Mono",ui-monospace,Menlo,monospace';
 
-function buildCopperCanteen(kit){
- const {mesh,box,tube,quad,cap,join}=kit,room=canteenRoom;
+function buildCopperCanteen(tools){
+ const {mesh,box,tube,quad,cap,join}=tools,room=canteenRoom;
  const iron='#2a2f33',steel='#6b7175',pale='#8a9193',yellow='#96742a',cream='#b7ad97';
  const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
  const start=()=>{const m=mesh();m.surfaceAtlas=canteenAtlas;m.uv=[];return m};
@@ -255,14 +255,14 @@ function buildCopperCanteen(kit){
  block(table,[mid[0],top-.10,mid[1]],[w-.14,.066,d-.14],iron,{r:.03,top:false});
  for(const s of [-1,1]){pipe(table,[[mid[0]+.05,.05,mid[1]+s*.72],[mid[0]+.05,.70,mid[1]+s*.72]],.045,iron,16);block(table,[mid[0]+.05,0,mid[1]+s*.72],[.62,.05,.12],iron,{r:.03})}
  // Things left on it: the kit case, a flask, the mug on its coaster and a pencil.
- const props=start(),kitAt=[-14.66,top,19.49];
+ const props=start(),kit=start(),kitAt=[-14.66,top,19.49];
  {
   const yaw=-.16,c=Math.cos(yaw),s=Math.sin(yaw),at=(a,b,g)=>[kitAt[0]+a*c+g*s,kitAt[1]+b,kitAt[2]-a*s+g*c],o={yaw,r:.022,tile:canteenPlate,size:.7};
-  block(props,at(0,.004,0),[.26,.070,.34],'#777c7c',{...o,shift:.4});block(props,at(0,.078,0),[.264,.044,.344],'#777c7c',{...o,shift:.9});
-  for(const h of [.066,.080])block(props,at(0,h,0),[.270,.008,.350],iron,{yaw,r:.024,ease:.003,top:true});
-  for(const g of [-.11,.11]){block(props,at(-.136,.052,g),[.012,.050,.034],'#6b7072',{yaw,r:.004,ease:.003});block(props,at(-.142,.064,g),[.008,.024,.020],iron,{yaw,r:.003,ease:.002})}
-  pipe(props,bend([at(-.132,.040,-.05),at(-.152,.034,-.05),at(-.152,.034,.05),at(-.132,.040,.05)],.010,4),.0052,iron,8);
-  for(const a of [-1,1])for(const g of [-1,1])block(props,at(a*.120,.002,g*.160),[.028,.122,.028],'#4d5254',{yaw,r:.012,ease:.004});
+  block(kit,at(0,.004,0),[.26,.070,.34],'#777c7c',{...o,shift:.4});block(kit,at(0,.078,0),[.264,.044,.344],'#777c7c',{...o,shift:.9});
+  for(const h of [.066,.080])block(kit,at(0,h,0),[.270,.008,.350],iron,{yaw,r:.024,ease:.003,top:true});
+  for(const g of [-.11,.11]){block(kit,at(-.136,.052,g),[.012,.050,.034],'#6b7072',{yaw,r:.004,ease:.003});block(kit,at(-.142,.064,g),[.008,.024,.020],iron,{yaw,r:.003,ease:.002})}
+  pipe(kit,bend([at(-.132,.040,-.05),at(-.152,.034,-.05),at(-.152,.034,.05),at(-.132,.040,.05)],.010,4),.0052,iron,8);
+  for(const a of [-1,1])for(const g of [-1,1])block(kit,at(a*.120,.002,g*.160),[.028,.122,.028],'#4d5254',{yaw,r:.012,ease:.004});
  }
  turned(props,[-14.90,top,21.36],[[.040,0],[.043,.006],[.043,.150],[.040,.158],[.036,.160],[.036,.196],[.030,.204],[.001,.205]],'#8d9292',{sides:36,tile:canteenSteel});
  const mug=[-14.66,top,21.02];
@@ -281,6 +281,10 @@ function buildCopperCanteen(kit){
  block(receiver,[-.002,.022,.030],[.078,.0035,.104],'#0a0f12',{r:.006,ease:.0015});
  block(receiver,[.012,.022,-.040],[.026,.006,.020],'#a4551d',{r:.004,ease:.002});block(receiver,[-.020,.022,-.040],[.026,.006,.020],'#8f949a',{r:.004,ease:.002});
  for(let i=0;i<4;i++)turned(receiver,[-.024+.046*(i%2),.024,-.062-.016*Math.floor(i/2)],[[.0068,0],[.0066,.003],[.005,.0042],[.0001,.0042]],'#5a5f62',{sides:16});
+ // Strider's commissioning pin: a brass boss between two swept wings.
+ const pin=mesh();pin.uv=[];
+ turned(pin,[0,0,0],[[.0085,0],[.0095,.0012],[.0080,.0034],[.0040,.0046],[.0001,.0048]],'#c08f3c',{sides:28});
+ for(const s of [-1,1])for(const [i,[len,back]] of [[.030,-.004],[.024,.001],[.017,.005]].entries())block(pin,[s*(.007+len/2),0,back],[len,.0022,.0040],i===1?'#a87a2f':'#b98838',{r:.0018,ease:.0006,yaw:s*(.16+.10*i)});
  // A creased paper survey map, a little proud of the steel along each fold.
  const map=mesh();map.uv=[];map.surfaceAtlas='art/copper-canteen-map.webp';
  {
@@ -302,8 +306,8 @@ function buildCopperCanteen(kit){
  const view=mesh();view.uv=[];
  const far=20,W=54,H=W/3,zc=26.5,horizon=1.25;
  for(const [u,v] of [[0,1],[1,1],[1,0],[0,1],[1,0],[0,0]])put(view,[far,horizon+(.665-v)*H,zc+(.5-u)*W],[-1,0,0],[1,1,1],0,[u,v]);
- for(const m of [floor,shell,seats,chair,table,props,receiver,map,screen,face,view])seal(m);
- return {floor,shell,seats,chair,table,props,receiver,map,screen,face,view};
+ for(const m of [floor,shell,seats,chair,table,props,kit,receiver,pin,map,screen,face,view])seal(m);
+ return {floor,shell,seats,chair,table,props,kit,receiver,pin,map,screen,face,view};
 }
 
 const copperCanteen=(()=>{
@@ -324,24 +328,24 @@ const copperCanteen=(()=>{
  for(let z=15;z<30;z+=1.1)settled.push([canteenRoom.window,z,.8,1,.5]);
  for(let x=-20;x<-7;x+=1.1)settled.push([x,canteenRoom.right,1,.7,.5]);
  settled.push([-8.1,16.5,.9,1.8,.6],[-14.5,20.45,.95,1.5,.62]);
- function render(camera,clock,{dusk=false,seated=['rook','kade'],empty=[],tableSpots=[],bulletin=false,dress}){
+ function render(camera,clock,{dusk=false,seated=['rook','kade'],empty=[],tableSpots=[],bulletin=false,cleared=false,dress}){
   const r=renderer,set=Landmarks.copperCanteen(),flicker=1+.010*Math.sin(clock*7.3)+.007*Math.sin(clock*11.9);
   r.fog=null;r.spaceDust=null;camera.enclosedWorkroom=true;
   // A soft key from the open side of the room, daylight from the windows and
   // the caged lamps. The second lamp is always the cool one.
-  camera.workLamps=dusk?[[-16.0,2.35,20.9,4.6*flicker],[-11.6,2.6,22.6,2.2],[-13.5,2.55,17.0,4.2*flicker]]:
+  camera.workLamps=dusk?[[-16.2,2.5,21.5,2.3*flicker],[-11.7,2.6,21.8,3.0],[-13.5,2.55,17.0,2.5*flicker]]:
    [[-16.3,2.6,21.8,1.75],[-11.9,2.9,21.4,3.6],[-13.5,2.55,17.0,2.1*flicker]];
   r.begin(camera,'art/sky-liberty.webp',dusk?'#6d6580':'#a9b4bd',prefs.quality,null,{pos:[600,520,300],directional:true},1,null,clock);
   roomShader.enter(r);
   // People first, so the room behind them is not lit for nothing.
   dress?.();
   const light=shade('floor',{x0:-20.4,z0:15,w:212,h:250,density:16,planeY:0},[...settled,...[...seated,...empty].map(role=>{const {pos}=chairs[role];return [pos[0],pos[2],.42,.42,.55]})]);
-  const top=shade('table',{x0:-15.2,z0:19.2,w:132,h:248,density:100,planeY:canteenTable.top},[[kit[0],kit[2],.21,.25,.75],[-14.90,21.36,.085,.085,.8],[-14.66,21.02,.095,.095,.8],[receiver.at[0],receiver.at[2],.10,.14,.5],[paper.at[0],paper.at[2],.36,.48,.16],...tableSpots]);
+  const top=shade('table',{x0:-15.2,z0:19.2,w:132,h:248,density:100,planeY:canteenTable.top},[...(cleared?[]:[[kit[0],kit[2],.21,.25,.75],[receiver.at[0],receiver.at[2],.10,.14,.5]]),[-14.90,21.36,.085,.085,.8],[-14.66,21.02,.095,.095,.8],[paper.at[0],paper.at[2],.36,.48,.16],...tableSpots]);
   const mesh=(name,part,light=null,pos=[0,0,0],basis=null)=>r.mesh('copper canteen '+name,()=>set[part],pos,1,basis,27,'#ffffff',null,light);
   r.mesh('copper canteen view '+dusk,()=>({...set.view,surfaceAtlas:'art/copper-canteen-'+(dusk?'dusk':'day')+'.webp'}),[0,0,0],1,null,30);
-  mesh('shell','shell');mesh('floor','floor',light);mesh('seats','seats');mesh('table','table',top);mesh('props','props');mesh('screen','screen');
+  mesh('shell','shell');mesh('floor','floor',light);mesh('seats','seats');mesh('table','table',top);mesh('props','props');mesh('screen','screen');if(!cleared)mesh('kit','kit');
   for(const role of [...seated,...empty])mesh('chair','chair',null,chairs[role].pos,V.basis(chairs[role].yaw));
-  mesh('map','map',null,paper.at,V.basis(paper.yaw));mesh('receiver','receiver',null,receiver.at,V.basis(receiver.yaw));
+  mesh('map','map',null,paper.at,V.basis(paper.yaw));if(!cleared)mesh('receiver','receiver',null,receiver.at,V.basis(receiver.yaw));
   r.mesh('copper canteen broadcast '+bulletin,()=>({...set.face,surfaceAtlas:'copper-canteen/'+(bulletin?'wire':'feed')}),[0,0,0],1,null,30);
   roomShader.leave(r);
   for(const lamp of canteenLamps)r.glow(lamp,'#ffb458',.20*flicker);

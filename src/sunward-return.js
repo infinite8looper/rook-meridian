@@ -733,6 +733,7 @@ function captainArt(shot,portrait=false){
 }
 function showCaptainTable(){
  if(!atCaptainTable())return;
+ const conversation=copperStage?.scene===captainTalk?copperStage:null;
  const m=p.mission,keys=captainSequence(),i=m.captainLine||0,key=i<0?'arrival':keys[i];
  const part=key==='teeth'&&m.eyeletLine;
  const [speaker,line]=part?eyeletLines[part]:key==='brief'&&m.firstShot?defenseCalls.firstFire:captainLines[key];
@@ -744,7 +745,7 @@ function showCaptainTable(){
   setBackdrop('bar');storyBackdrop=art;
   Art.cache(captainArt(shot,portrait));
  }
- for(const next of keys.slice(i+1,i+3))Art.cache(captainArt(captainShots[next],portrait));
+ if(!conversation?.live)for(const next of keys.slice(i+1,i+3))Art.cache(captainArt(captainShots[next],portrait));
  ui.className='hearth-meeting captain-table dialogue-stage';
  const clock=part==='mark'?eyeletSketch():part==='proof'?eyeletDrawing():key==='correction'&&p.greyfinTrace?'<aside class="timing-strip" data-clock-card aria-live="polite">'+captainClockCard()+'</aside>':
   key==='brief'&&captainFreightRecord()?'<aside class="timing-strip" data-freight-card aria-live="polite">'+captainFreightCard()+'</aside>':'';
@@ -753,6 +754,8 @@ function showCaptainTable(){
  if(part==='mark')actions=button('Put the pencil down','captain:leave','act');
  if(part==='proof')actions=button('Send the sketch without a name','captain:send','act primary')+button('Keep it in my pocket','captain:pocket','act');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Copper Reach</span><h1>Terraforming canteen</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+frame+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p>'+clock+'<div class="actions">'+actions+'</div></section>';
+ copperStage=captainTalk.open(speaker,line,conversation);copperStage.card=!!clock;captainTalk.preload();
+ if(captainTalk.ready()){if(!conversation?.live)cutPicture();clearCopperPainting()}
  ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
 function captainAction(key){
@@ -777,6 +780,6 @@ function captainAction(key){
   if(!['freedom','duty'].includes(key))return;p.striderReply=key;
  }else if(key!=='next')return;
  if(i<sequence.length-1){m.captainLine=i+1;showCaptainTable();return}
- delete m.captainSeated;AudioDeck.stopVoice();log(p.striderReply==='duty'?'Copper Reach · I asked Strider who signs his orders. I agreed to fly beside him.':'Copper Reach · Strider agreed to keep me on a civilian frequency.');
+ delete m.captainSeated;copperStage=null;AudioDeck.stopVoice();log(p.striderReply==='duty'?'Copper Reach · I asked Strider who signs his orders. I agreed to fly beside him.':'Copper Reach · Strider agreed to keep me on a civilian frequency.');
  rememberReturnShips();beginStriderFlight();progressStage();stationPage('concourse');save();
 }

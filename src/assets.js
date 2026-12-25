@@ -29,6 +29,7 @@ globalThis.SIRIUS_ART={
   "art/seated-kade-1.webp": "assets/art/seated-kade-1.webp",
   "art/story-ward-1.webp": "assets/art/story-ward-1.webp",
   "art/story-witness-1.webp": "assets/art/story-witness-1.webp",
+  "art/story-strider-1.webp": "assets/art/story-strider-1.webp",
   "art/story-lonner-1.webp": "assets/art/story-lonner-1.webp",
   "art/story-kez-1.webp": "assets/art/story-kez-1.webp",
   "art/story-officer-1.webp": "assets/art/story-officer-1.webp",

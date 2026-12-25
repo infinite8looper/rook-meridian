@@ -148,7 +148,7 @@ def fly(page, base, args):
     assert not row.get("early") and "−11:00" in row["strip"]["readings"], row
     assert expected == row["strip"]["readings"]
     action(page, "captain:open")
-    page.wait_for_function("document.querySelector('.captain-frame')?.naturalWidth>0")
+    page.wait_for_function("copperStage?.live||document.querySelector('.captain-frame')?.naturalWidth>0")
     frame("strider")
 
     # Opening the invitation presents the arrival first. Let the captain

@@ -484,7 +484,7 @@ async function preparePreview(scene){
    captainAction(captainSequence()[p.mission.captainLine]==='offer'?'freedom':'next');
   }
   if(captainSequence()[p.mission.captainLine]!==cue)throw Error('Missing captain dialogue '+cue);
-  await ui.querySelector('.captain-frame').decode();paint=()=>{};
+  await previewRoom('Copper Reach canteen',captainTalk.preload,captainTalk.ready);paint=()=>{};
  }else if(scene.kind==='paleGuardDeck'){
   mission(2,'kind','cruiserRun');Object.assign(p,{port:'California Minor',copperSurvey:1,borderSurvey:1});
   p.mission.willardRevision=6;spawnLocal();finishLaunch();

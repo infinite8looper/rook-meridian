@@ -125,12 +125,13 @@ let copperStage=null;
 function clearCopperPainting(){
   setBackdrop('');overlay.style.display='none';copperStage.live=true;
   // The set on the canteen wall now carries the picture. Keep its description.
-  const drawn=ui.querySelector('.canteen-camera');
+  const drawn=ui.querySelector('.canteen-camera'),captain=ui.querySelector('.captain-frame');
+  if(captain){ui.querySelector('.hearth-dialogue').setAttribute('aria-description',captain.alt);captain.closest('picture').remove();ui.classList.remove('dialogue-stage');ui.classList.add('copper-meeting','captain-live')}
   if(drawn){ui.querySelector('.hearth-dialogue')?.setAttribute('aria-description',drawn.querySelector('.canteen-wire').getAttribute('aria-label'));drawn.remove()}
 }
 function renderCopperTable(dt){
-  if(!copperStage.live){if(!copperTalk.ready())return;clearCopperPainting()}
-  copperTalk.render(copperStage,dt);
+  if(!copperStage.live){if(!copperStage.scene.ready())return;clearCopperPainting()}
+  copperStage.scene.render(copperStage,dt);
 }
 function receiverShot(lines,i){
   // Optional Willow testimony changes the length of the exchange.

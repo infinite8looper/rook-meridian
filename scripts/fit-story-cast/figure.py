@@ -66,7 +66,7 @@ class Figure:
     def save(s,**meta):
         cv2.imwrite(s.who+'-tex.png',(np.clip(s.tex,0,1)[:,:,::-1]*255).astype(np.uint8));S=s.S
         pickle.dump(dict(p=S.p,f=S.f,lab=S.lab.astype(str),rgb=S.rgb,uv=S.uv,chart=S.chart,src=S.src,pose=s.p*0,pairs=S.pairs,J=s.W,fc=s.fc,C=s.C,lip=s.H['lip'],**{'meta':{'hands':{k:(v/1000).round(5).tolist() for k,v in s.fingers.items()}}},**meta),open(s.who+'-mesh.pkl','wb'));cz=s.w.cz
-        preview(S,s.tex,[s.fc[v] for v in(0,1,2,3)],s.who+'-face.jpg');h,w=s.w.TP[0].shape[:2];cv2.imwrite(s.who+'-dress.jpg',(np.concatenate([np.concatenate([textured(S,s.tex,cz[f'torso{i}'],w,h) for i in range(4)],1),np.concatenate([x.astype(float)/255 for x in s.w.TP],1)],0)[:,:,::-1]*255).astype(np.uint8));print(len(S.p),len(S.f))
+        preview(S,s.tex,[s.fc[v] for v in(0,1,2,3)],s.who+'-face.jpg');h=len(s.w.TP[0]);cv2.imwrite(s.who+'-dress.jpg',(np.concatenate([np.concatenate([textured(S,s.tex,cz[f'torso{i}'],x.shape[1],h),x.astype(float)/255],0) for i,x in enumerate(s.w.TP)],1)[:,:,::-1]*255).astype(np.uint8));print(len(S.p),len(S.f))
 def surface(V,F,U,score,n,rng):
     ar=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1)*score;i=rng.choice(len(F),n,p=ar/ar.sum());ab=rng.random((n,2));o=ab.sum(1)>1;ab[o]=1-ab[o];a,b,c=[V[F[i,k]] for k in range(3)];ua,ub,uc=[U[F[i,k]] for k in range(3)]
     N=normals(V,F)[F[i]].mean(1);N/=np.linalg.norm(N,axis=1,keepdims=True);return a+(b-a)*ab[:,:1]+(c-a)*ab[:,1:],N,ua+(ub-ua)*ab[:,:1]+(uc-ua)*ab[:,1:]

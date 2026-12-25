@@ -63,7 +63,7 @@ const copperTalk=(()=>{
  };
  const facing=(role,name)=>{
   const {chest,head}=seats[role],partner=role==='rook'?'kade':'rook';
-  const ray=at=>{const d=V.sub(marks[at],marks[role]);return [Math.atan2(d[0],d[2]),Math.atan2(d[1],Math.hypot(d[0],d[2]))]};
+  const ray=at=>{const d=V.sub(marks[at]||at,marks[role]);return [Math.atan2(d[0],d[2]),Math.atan2(d[1],Math.hypot(d[0],d[2]))]};
   // Kade's high collar folds past about forty degrees, so her eyes do the rest.
   const home=ray(partner),next=ray(name),turn=a=>clamp(normAngle(a-chest[0]),-1.28,1.28)*(role==='kade'?.50:.62);
   return [head[0]+turn(next[0])-turn(home[0]),head[1]+clamp(.55*(next[1]-home[1]),-.21,.16),head[2]];
@@ -96,8 +96,8 @@ const copperTalk=(()=>{
     head:[yaw+.10*Math.sin(clock*.23+phase*11),-.34+.26*glancing+.02*Math.sin(clock*.8+phase*5),0]},look:spot([0,.8,.9]),brow:0,smile:0,jaw:0};
  }
  const shotFor=view=>{const {shot}=cues[view.line]||waiting;return typeof shot==='string'?shot:shot.findLast(([,at])=>view.lineAge>=at)[0]};
- function cameraFor(view,still){
-  const {eye,aim,fov}=shots[shotFor(view)],surface=renderer.canvas,aspect=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9;
+ function cameraFor(view,still,{eye,aim,fov}=shots[shotFor(view)]){
+  const surface=renderer.canvas,aspect=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9;
   const framing=Math.max(1,Math.min(1.46,1.6/aspect)),push=still?0:.045*(1-Math.exp(-view.lineAge/9));
   return Object.assign(lookAt(V.mix(eye,aim,push),aim,2*Math.atan(Math.tan(fov/2)*framing)),{closeupDetail:true});
  }
@@ -123,5 +123,5 @@ const copperTalk=(()=>{
  const crowd=company.map(({role})=>role);
  const preload=()=>{hearthSeated.preload();motorCast.preload(crowd);copperCanteen.preload()};
  const ready=()=>hearthSeated.ready()&&crowd.every(role=>motorCast.has(role))&&copperCanteen.ready();
- return {open,party,render,preload,ready,cues,marks,shots,company,diner,acted:line=>!!cues[line]};
+ return {open,party,render,preload,ready,cues,marks,shots,company,diner,facing,pilot,cameraFor,acted:line=>!!cues[line]};
 })();
