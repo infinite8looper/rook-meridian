@@ -10,7 +10,7 @@ function escort(){
  p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
  spawnLocal();stationPage('concourse');launch();
  const reload=()=>{save();startPilot('classic')};
- const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b};
+ const helm=()=>{refreshOrders();const b=offeredOrder();return b.hidden?null:b};
  const press=()=>doAction(helm().dataset.action),label=()=>helm()?.textContent;
  const lead=()=>passageShip('lead'),wing=()=>passageShip('wing');
  const depart=()=>{doAction('borderlaunch');finishApproach()};

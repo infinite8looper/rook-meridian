@@ -10,7 +10,7 @@ function hollow(slot='free',chapter=13){
  p.visited.push(p.system);spawnLocal();stationPage('bar');
  const act=k=>doAction('glass:'+k),desk=()=>{stationPage('bar');doAction('talkresident:'+quietResidents[0].id);act('ask')};
  const hull=i=>orderHull(orderTracks[i]);
- const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b.dataset.action};
+ const helm=()=>{refreshOrders();const b=offeredOrder();return b.hidden?null:b.dataset.action};
  const press=()=>{const a=helm();if(a)doAction(a)};
  const nearHull=(i,d)=>{const e=hull(i);focusId=e.id;flight.pos=V.add(e.pos,[d,0,0]);flight.vel=[0,0,0];flight.throttle=0};
  const bearing=i=>p.localDiscoveries[locationKey(hull(i))]?.bearingOnly;

@@ -40,6 +40,9 @@ for(const [route,leaf,line] of [['pocket','traced','bunk'],['desk','passed','cla
   assert.match(run("assignmentText()"),/Six places/);
   run("next();next();resume()");
   assert.match(run("assignmentText()"),/Lead Alpha/);
+  run("next()");
+  assert.equal(run("key()"),'purpose');
+  assert.match(run("ui.innerHTML"),/break the crystals/);
   run("next();next();next();resume()");
   assert.match(run("assignmentText()"),/Otto/);
   run("for(let i=0;i<55;i++)log('Fuel');p.pardonGranted=true");

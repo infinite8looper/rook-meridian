@@ -77,13 +77,17 @@ function manualPilot(seed,grade,hz){
  return {fly,stats};
 }
 // The planned outfit for a fight: its first socket carries the better gun.
+// It has the yard's own generator, like any ship bought today.
 function fitBenchmark(fit,bank='mixed'){
+ p.shipyardFittings=true;
  p.ship=U.ships.indexOf(fit.hull);
  p.mounts=Array.from({length:fit.hull.mounts},(_,slot)=>U.guns.indexOf(bank==='full'||bank==='mixed'&&!slot?fit.weapon:fit.standard));
  p.gun=p.mounts[0];p.gunOwned=[...new Set(p.mounts)];p.weaponStandby={};
  p.gunStock=Object.fromEntries(p.gunOwned.map(g=>[g,p.mounts.filter(m=>m===g).length]));
 }`;
 
+// A new pilot's own ship and guns, whatever the route expects.
+export const starterCode="fitBenchmark({hull:U.ships[newPilot('free').ship],weapon:U.guns[newPilot('free').gun],standard:U.guns[newPilot('free').gun]},'full');";
 export function manualGame(options){const g=game(options);g.run(manualPilotCode);return g}
 
 export const quantile=(values,q)=>{
@@ -93,12 +97,12 @@ export const quantile=(values,q)=>{
 };
 // One summary line per fight. Time to kill counts wins only. Shield and hull
 // include losses. cut% is the share of trigger time with a gun held for power.
-export const summaryHeader=['fight','n','win%','lost','timeout','ttk p10','ttk p50','ttk p90','shield low p10','p50','hull p10','p50','cut% p50','max','hit% p50','missed% p50'].join('\t');
+export const summaryHeader=['fight','n','win%','lost','timeout','ttk p10','ttk p50','ttk p90','shield low p10','p50','hull p10','p50','hull hit%','cut% p50','max','hit% p50','missed% p50'].join('\t');
 export function summarize(name,rows){
  const wins=rows.filter(r=>r.outcome==='won'),f=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'-';
  const q=(key,at,from=rows)=>quantile(from.map(r=>r[key]),at),n=rows.length;
  return [name,n,f(100*wins.length/n),rows.filter(r=>r.outcome==='lost').length,rows.filter(r=>r.outcome==='timeout').length,
   f(q('seconds',.1,wins),1),f(q('seconds',.5,wins),1),f(q('seconds',.9,wins),1),
-  f(q('shield',.1)),f(q('shield',.5)),f(q('hull',.1)),f(q('hull',.5)),
+  f(q('shield',.1)),f(q('shield',.5)),f(q('hull',.1)),f(q('hull',.5)),f(100*rows.filter(r=>r.hull<99.99).length/n),
   f(q('cut',.5),1),f(q('cut',1),1),f(q('hit',.5)),f(q('missed',.5))].join('\t');
 }

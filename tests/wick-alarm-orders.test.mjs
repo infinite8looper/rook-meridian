@@ -60,15 +60,15 @@ test('landscape Orders keep the relay and passage commands, then switch to the t
  p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(st=>st.expedition==='defectors'),
   n:0,system:p.system,quillRevision:1,wickPassage:true};
  spawnLocal();enterFlight();const s=expeditionState();s.wickReturn.route=true;selectExpedition();
- const helm=$('#pump-helm');`);
+ const helm=()=>offeredOrder();`);
  assert.match(run('orders()'),/compact-orders.*Lead Senet to the Amber Crossing relay.*Go To \(F2\)/);
- assert.ok(run("!helm.hidden&&helm.textContent==='Go To relay'&&helm.dataset.action.startsWith('quillhelm:F2/')"));
+ assert.ok(run("!helm().hidden&&helm().textContent==='Go To relay'&&helm().dataset.action.startsWith('quillhelm:F2/')"));
  run("s.margravineSurvey=true;expeditionPhase('guide');focusId=expeditionShip('kade').id");
  assert.match(run('orders()'),/compact-orders.*Follow Voll to the Greyhaven hole.*Go To \(F2\)/);
- assert.ok(run("!helm.hidden&&helm.textContent==='Select objective'&&helm.dataset.action.startsWith('quillhelm:KeyN/')"));
- run("quillHelm(helm.dataset.action.split(':')[1]);orders()");
- assert.ok(run("!helm.hidden&&helm.textContent==='Go To passage'&&helm.dataset.action.startsWith('quillhelm:F2/')"));
+ assert.ok(run("!helm().hidden&&helm().textContent==='Select objective'&&helm().dataset.action.startsWith('quillhelm:KeyN/')"));
+ run("quillHelm(helm().dataset.action.split(':')[1]);orders()");
+ assert.ok(run("!helm().hidden&&helm().textContent==='Go To passage'&&helm().dataset.action.startsWith('quillhelm:F2/')"));
  run("expeditionPhase('battle')");
  assert.match(run('orders()'),/compact-orders.*attackers.*Combat → Nearest hostile/);
- assert.ok(run('helm.hidden'));
+ assert.ok(run('helm().hidden'));
 });

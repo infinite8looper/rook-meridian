@@ -23,6 +23,9 @@ for(const line of ashbyLines)lab.add(line.join('\n'));
 const reunion=vm.runInNewContext(fs.readFileSync('src/sphere-assault.js','utf8').match(/const sphereTalk=\{[^]*?\n\};/)[0]+
  `;['change','window','neither','wardBar','medal','glance'].map(key=>sphereTalk[key])`);
 for(const line of reunion)lab.add(line.join('\n'));
+// Kade faces the patrol officer on the landing apron.
+const apron=vm.runInNewContext(fs.readFileSync('src/hearth-departure.js','utf8').match(/const departureTalk=\{[^]*?\n\};/)[0]+';[0,2,3].map(i=>departureTalk.officer[i])');
+for(const line of apron)lab.add(line.join('\n'));
 // Senet's trench and the loading cut. The evidence cue has two versions.
 const goldenRooms=vm.runInNewContext('('+fs.readFileSync('src/golden-anchor.js','utf8').match(/const goldenRooms=([\s\S]+?\n});/)[1]+')');
 for(const key of [...goldenRooms.trench.lines,...goldenRooms.pad.lines,'ticket','ladder'])if(quillLines[key])lab.add(quillLines[key].join('\n'));

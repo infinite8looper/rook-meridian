@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
-function landWithPlans(rank=17){
+function landWithPlans(rank=17,open=true){
  const {run}=game();
  run(`mountViewer=()=>{};renderer.card=()=>{};p=newPilot('classic');
  Object.assign(p,{rank:${rank},chapter:9,system:'Hamburg',port:null,kesselPlans:'Rook',credits:3400});
@@ -10,10 +10,14 @@ function landWithPlans(rank=17){
  save();startPilot('classic');const ferry=laneRoutePort(ferryName);
  flight.pos=berthFrame(ferry).exit.slice();flight.vel=[0,0,0];maneuver('dock',ferry);finishApproach();
  doAction('dock:kessel');while(p.mission)doAction('kessel:next');`);
+ // The carrier has crossed, but the briefing waits for the pilot.
+ assert.equal(run('lastPortTab'),'concourse');
+ assert.equal(run('__spoken.filter(note=>note.line===rescueTalk.bunk[1]).length'),0);
+ if(open)run("doAction('dock:president')");
  return run;
 }
 
-test('handing over the drawings autoplays the Texas carrier offer and keeps unaccepted lines on reload',()=>{
+test('the Texas carrier offer starts when the pilot speaks to Orrel and keeps unaccepted lines on reload',()=>{
  const run=landWithPlans();
  assert.equal(run('pilotRank()'),17);
  assert.ok(run("p.port===ferryName&&p.system==='Texas'&&lastPortTab==='president'&&rescueLine('brief')==='bunk'"));
@@ -66,4 +70,18 @@ test('an older Texas offer bookmark still opens the refit deck and can be accept
  assert.ok(run("lastPortTab==='concourse'&&!p.mission"));
  run("doAction('dock:president');doAction('president:sign');doAction('president:sign')");
  assert.ok(run("p.mission.index===10&&rescueLine('brief')==='lead'&&p.credits===13400"));
+});
+
+test('the briefing waits through a reload, a shop visit and a tour of the deck',()=>{
+ const run=landWithPlans(17,false);
+ run("startPilot('classic')");
+ assert.equal(run('lastPortTab'),'concourse');
+ assert.match(run("ui.innerHTML"),/dock:president[^>]*>Speak to Orrel/);
+ run("doAction('dock:outfit');doAction('dock:concourse')");
+ assert.equal(run('lastPortTab'),'concourse');
+ run("doAction('dock:president')");
+ assert.equal(run("rescueLine('brief')"),'bunk');
+ // A save from the version that opened the briefing by itself keeps its line.
+ run("p.rescueBookmark='terms';delete p.rescueOfferOpen;save();startPilot('classic')");
+ assert.ok(run("lastPortTab==='president'&&rescueLine('brief')==='terms'"));
 });

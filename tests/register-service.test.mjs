@@ -19,7 +19,7 @@ test('a low reserve offers both the onward crossing and a paid stop, even on a c
  const {run,updateFlightHud}=crossing();
  run("save();startPilot('register')");
  updateFlightHud();
- assert.equal(run("$('#pump-helm').textContent"),'Cross to Rift-5');
+ assert.equal(run("offeredOrder().textContent"),'Cross to Rift-5');
  assert.match(run("$('#objectivebox').innerHTML"),/0 batteries/);
  assert.equal(run("$('#vale-service').textContent"),'Dock · Cedar Gate Station');
  assert.equal(run("$('#vale-service').hidden"),false);

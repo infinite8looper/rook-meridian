@@ -1,0 +1,22 @@
+{
+  "source": "2bc6e93e",
+  "files": {
+    "assets/art/task-bezel-fighter.webp": {
+      "from": "assets/art/cockpit-fighter.webp",
+      "crop": "564x222+558+596"
+    },
+    "assets/art/task-bezel-courier.webp": {
+      "from": "assets/art/cockpit-courier.webp",
+      "crop": "612x234+530+628"
+    },
+    "assets/art/task-bezel-hauler.webp": {
+      "from": "assets/art/cockpit-hauler.webp",
+      "crop": "594x226+540+620"
+    },
+    "assets/art/task-bezel-scout.webp": {
+      "from": "assets/art/cockpit-scout.webp",
+      "crop": "587x251+542+594"
+    }
+  },
+  "note": "Pixel crops of the centre screen frame, flattened on #0a1214. No generated imagery."
+}

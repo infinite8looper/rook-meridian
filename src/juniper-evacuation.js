@@ -87,6 +87,7 @@ const evacuationTalk={
  received:['Nami Kade','The lighter’s down and they’re bringing the ramp across. Your clearance is next, Elias. See you on the deck.'],
  board:['Orrel','Quill and Senet are aboard. The flight line is short six places. Leave their names on the board until Ward calls them in.'],
  alpha:['Orrel','Rook leads Alpha through the home gate. I’ll take the second flight. Kade takes the third. The bombers hold outside the firing line until we open a way in.'],
+ purpose:['Orrel','Once we’re inside, we break the crystals that feed their city, then fit the Folio to the gate. When the old network wakes, the Choir lose the power they’ve been drawing from it.'],
  ask:['Elias Rook','Otto, you have people waiting in Amber Rest. You got them home once. Nobody would mind if you stayed with them.'],
  answer:['von Kessel','There is a boy at the scales who thinks every uniform means somebody is coming to take his mother. I would like him to grow out of that. Count me in.'],
  ready:['Nami Kade','Come find me on the flight line when you’re ready. Take the time to get that ship right. I want to see it come back.'],
@@ -240,7 +241,7 @@ function evacuationLines(room){
  if(room==='offer')return [...(p.evacDeferred?['secondLook']:['map',p.lairReading==='tape'?'benchTape':'benchPhoto','pin','bearing','walk','counter']),
   'glass','wing','hull','sign','docket','padWind','pump','alarm','leave','key','launch'];
  if(room==='pad')return [...(p.mission.evacRecalled||[]),'socket',p.lairReading==='tape'?'tape':'print','confirm','fasten','manifest','apronRamp','apronCase','apronSeat','count'];
- return [...(p.mission.evacRecalled||[]),'deckSeat',...schoolCallLines(),'board','deckRoll','alpha','deckWait','deckPromise','ask','answer','ready'];
+ return [...(p.mission.evacRecalled||[]),'deckSeat',...schoolCallLines(),'board','deckRoll','alpha','purpose','deckWait','deckPromise','ask','answer','ready'];
 }
 function evacuationLine(room){return p.mission?.evacLine||p.evacBookmark||evacuationLines(room)[0]}
 // Keep the same shot while Senet points. On a narrow screen separate
@@ -301,7 +302,7 @@ function folioReader(tape){
 // Slate's count is the watch BEFORE Quill lands. Don't add the lighter
 // to his four, or turn an empty place into a confirmed casualty.
 function ferryWatchBoard(key){
- const posted=['alpha','deckWait','deckPromise','ask','answer','ready'].includes(key);
+ const posted=['alpha','purpose','deckWait','deckPromise','ask','answer','ready'].includes(key);
  const assigned=['answer','ready'].includes(key);
  const roster=`<div class="ferry-roll">
    <div><b>04</b> Transports <b>24</b> Fighters</div>
@@ -350,7 +351,7 @@ function evacuationBrief(room){
  if(key==='deckSeat'&&schoolCallLines().length)return 'Join Ward and Kade at the mess phone.';
  if(key==='deckSeat')return 'Follow Kade from the mess to the flight briefing.';
  if(key==='board'||key==='deckRoll')return 'Check the deck count with Orrel. Six places are still open.';
- if(key==='alpha'||key==='deckWait'||key==='deckPromise')return 'Review the launch order. Lead Alpha through the gate. The bombers will wait for your signal.';
+ if(key==='alpha'||key==='purpose'||key==='deckWait'||key==='deckPromise')return 'Review the launch order. Lead Alpha through the gate. The bombers will wait for your signal.';
  if(key==='ask'||key==='answer')return 'Finish speaking with Otto before returning to the flight line.';
  if(room==='home'){
   if(key==='bulletin')return 'Hearth · Listen to the ceasefire bulletin on Meridian Wire.';
@@ -374,7 +375,7 @@ const evacDurations={
  apronRamp:5.04,apronCase:9.04,apronSeat:9.76,breakoff:6.96,ridgeReceipt:4.081,
  ridgePad:6.56,run:5.44,ridgeFirst:4.321,liftFinal:7.84,liftGate:5.44,received:5.44,
  deckSeat:5.12,schoolDesk:9.04,schoolPocket:6.08,schoolStairs:6.72,schoolTrace:7.6,schoolPage:7.68,
- schoolLine:7.12,schoolBunk:5.52,schoolClass:6.32,board:8.48,deckRoll:10.16,alpha:10.64,
+ schoolLine:7.12,schoolBunk:5.52,schoolClass:6.32,board:8.48,deckRoll:10.16,alpha:10.64,purpose:10.4,
  deckWait:8.56,deckPromise:7.76,ask:6,answer:8.72,ready:4.88
 };
 const evacHolds=new Set(['benchPhoto','benchTape','walk','secondLook','hull','docket','launch','confirm','apronCase','count',

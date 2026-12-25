@@ -1431,7 +1431,7 @@ async function preparePreview(scene){
   else {animation.pause();animation.currentTime=0}
  }
  await document.fonts.ready;
- await Promise.all([...Art.images.values()].map(im=>im.decode()));
+ await Promise.all([...Art.images.values()].map(im=>im.decode?.()));
  // Art.opacity fades freshly decoded maps in over 450 ms of wall time.
  await new Promise(resolve=>setTimeout(resolve,500));
  paint();if(dockVista)renderPortVista();await document.fonts.ready;

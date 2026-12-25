@@ -1,0 +1,11 @@
+{
+  "source": "2bc6e93e",
+  "pilot": "juniper260/menu-help.json",
+  "inputs": [
+    "before-gl/tracking-outside.png, 1440 x 900 WebGL, scripts/play/task-guidance.mjs"
+  ],
+  "tool": "codex exec, built-in image generation",
+  "prompt": "Use the built-in image generation tool to EDIT the attached in-game frame of the original spaceflight game Rook Meridian. It is the outside view from behind the player ship, seen on the ship's own exterior relay. Save one 16:10 PNG named outside.png in the current directory. Do not write code. Keep the ship, space, camera, sight and target brackets exactly. The floating translucent web-style cards are wrong. Replace them all with parts of the ship's own instrument hardware attached to the frame edges, in worn maroon-brown machined metal with hex screws and smoked glass: (1) at top centre, flush with the top edge, one slim overhead console holding a row of six small mode switches and directly under it an annunciator with a raised amber keycap reading F2, the text \"Track Choir interceptor\", and a smaller dim second line \"Clear the Choir fighters\" with \"7 left\"; a narrow radio glass with two short lines of speech is hinged under it; (2) a bezelled ship-status screen with four bars seated in the lower left corner, flush to both edges; (3) a matching bezelled target and weapons screen seated in the lower right corner. Leave the middle of the view, the ship and the sight completely clear. No logos, no floating cards, no other text.",
+  "used": "The same three-part console hung from the top edge and corner screens flush with the frame.",
+  "notUsed": "The invented schematic, weapon symbols and shortened radio line. In game the call is printed in full."
+}

@@ -10,7 +10,7 @@ function invited(){
   kadeCheckedIn:true,knownPassages:{},storyWork:{chapter:4,earned:true,target:72000},credits:76000,
   noonCopy:{post:'deep',stamp:'11:59:57',mail:{early:true}}});
  spawnLocal();enterFlight();radio=null;contactFromWayfarer();
- const buttonNow=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b.dataset.action};
+ const buttonNow=()=>{refreshOrders();const b=offeredOrder();return b.hidden?null:b.dataset.action};
  const listen=()=>{radio.time=0;contactFromWayfarer()};
  const destination=()=>flight.localCourse?.destination??flight.auto;`);
  return run;

@@ -405,7 +405,7 @@ async function capture(name,url,take){
     // recording the overlap, just as they get on the uninterrupted take.
     await evaluate(`(async()=>{
      for(let i=0;i<${slice.start};i++)updateHearthArrival(1/${hz},i===${slice.start-1});
-     await Promise.all([...Art.images.values()].map(im=>im.decode()));
+     await Promise.all([...Art.images.values()].map(im=>im.decode?.()));
     })()`);
     await delay(500);
    }

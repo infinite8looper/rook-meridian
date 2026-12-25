@@ -22120,7 +22120,7 @@
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
     "seed": 1016032751,
     "speaker": "Ira Voigt",
-    "text": "Ena, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable.",
+    "text": "Rika, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable.",
     "reference_sha256": "682cca3bda6c127ccdcd3ff61a2d1e5e3a609d0221c0570fba1b5dde1e24cb72",
     "reference_text": "Ena, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable."
   },
@@ -22130,7 +22130,7 @@
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
     "seed": 3312589535,
     "speaker": "Ira Voigt",
-    "text": "Three here. The canopy has gone opaque. I can hear the lamp on the dash clicking. Ena, am I clear of you?",
+    "text": "Three here. The canopy has gone opaque. I can hear the lamp on the dash clicking. Rika, am I clear of you?",
     "reference_sha256": "682cca3bda6c127ccdcd3ff61a2d1e5e3a609d0221c0570fba1b5dde1e24cb72",
     "reference_text": "Ena, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable."
   },
@@ -22180,7 +22180,7 @@
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
     "seed": 3867322143,
     "speaker": "Anja Reiss",
-    "text": "Jens? Ena? Riveter calling any of the press flight. Otto, that is all five.",
+    "text": "Jens? Rika? Riveter calling any of the press flight. Otto, that is all five.",
     "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
     "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
   },
@@ -36028,5 +36028,135 @@
     "text": "Your passenger left a coat on that chair. Been coming back for it every morning, then finding some excuse to leave it here.",
     "reference_sha256": "c3f92d68e04bb3fde7987a9dc83961e3b20e24c51338ded015c9d45da9ffdb82",
     "reference_text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three."
+  },
+  "ec60932b7228a3e3f3f0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3965752107,
+    "speaker": "Hasumi",
+    "text": "I lost touch with a man inside the Directorate. His name is von Kessel. He\u2019s alive, and he\u2019s asking to be taken out.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "761ee2acaf3e9fd7d357.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1981735596,
+    "speaker": "Hasumi",
+    "text": "There\u2019s someone in the Directorate who can tell us what happened to our ships. Come to the chart table when you\u2019re ready. Tonight you owe me nothing.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "a287ff8a6175199badaa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2726821770,
+    "speaker": "Hasumi",
+    "text": "I need someone he hasn\u2019t been seen with. I\u2019ll give you papers in another name for the border. Can I tell him to expect you?",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "16f91295154a987ebc6c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 385421973,
+    "speaker": "Hasumi",
+    "text": "This passport is Crown League, in another name. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "659c0d15c3b3c62820f7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1704725794,
+    "speaker": "Elias Rook",
+    "text": "Wait. The stone Mara shipped to the university. The one somebody switched for river gravel. She has it back.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "f9d3c06c02590820f0fe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4191404153,
+    "speaker": "Elias Rook",
+    "text": "The mechanic found my ship by a bent rung on the ladder. It\u2019s a long way from a field crate to his pocket.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "829eb9ff66beb8273c9e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2191440383,
+    "speaker": "Nami Kade",
+    "text": "I can see your weapons. There were people in those field buildings I never even learned the names of. Why come to us?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "47d3c263334a6a8bbf8e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1205060195,
+    "speaker": "Elias Rook",
+    "text": "You\u2019re Orrel? The news said you were killed at the border. The man they named was Silas Lonner. I\u2019d spoken to him that same day.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "a3aada82bb98962ed2b4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2745883266,
+    "speaker": "Orrel",
+    "text": "I read the notice. They needed Orrel to be dead, and your friend was in no state to argue. When somebody will hear us, I\u2019ll give him his own name back.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "5bb4b082635baadd1afa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1538568322,
+    "speaker": "Orrel",
+    "text": "Once we\u2019re inside, we break the crystals that feed their city, then fit the Folio to the gate. When the old network wakes, the Choir lose the power they\u2019ve been drawing from it.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "d793683aeeb7e069daeb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3616761914,
+    "speaker": "Nami Kade",
+    "text": "Directorate patrol, sitting right in front of the hole. They\u2019ve read the warrant. Stay close and we\u2019ll go through them together.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "b6ab5f7ccb894be67a4b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3064684412,
+    "speaker": "Nami Kade",
+    "text": "That\u2019s half of them. Watch the one coming round behind you.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "63212b7d9ab0c450be95.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1663118205,
+    "speaker": "Nami Kade",
+    "text": "That\u2019s the last one. Let\u2019s be through that hole before anybody asks why they\u2019ve stopped answering.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

@@ -301,6 +301,7 @@ function stationPage(tab,receipt){
   delete p.mission.warningOpen;copperInsert=null;AudioDeck.stopVoice();save();
  }
  if(tab!=='evac')reunionStage=null;
+ if(tab!=='departure')apronStage=null;
  if(tab!=='case'&&p.mission?.ashby?.open){
   ashbyInsert=ashbyStage=null;delete p.mission.ashby.open;AudioDeck.stopVoice();save();
  }
@@ -324,6 +325,7 @@ function stationPage(tab,receipt){
  if(tab==='krellVisit'&&krellVisit()){showKrellRoom(true);return}
  if(tab==='captain'&&atCaptainTable()){showCaptainTable();return}
  if(evacuationRoom()&&(['evac','bar'].includes(tab)||tab==='concourse'&&evacuationRoom()==='home'||tab==='market'&&evacuationRoom()==='offer'&&['counter','secondLook'].includes(evacuationLine('offer')))){showEvacuationRoom();return}
+ if(tab==='wardVisit'&&wardVisitAvailable()){startWardVisit();return}
  if(lairRoom()&&['lair','bar'].includes(tab)){showLairRoom();return}
  if(presidentialRoom()&&(['president','bar'].includes(tab)||tab==='concourse'&&(presidentialRoom()==='roster'||vigilOfferPlaying()))){showPresidentialRoom();return}
  if(kesselRoom()&&['kessel','bar'].includes(tab)){showKesselRoom();return}
@@ -383,7 +385,7 @@ function stationPage(tab,receipt){
   if(tab==='paleWatch')body=paleWatchDesk();
  }
  if(tab==='concourse'&&carrierBroker(p.port)&&lairRoom())body+=brokerBody();
- if(tab==='concourse'&&lairRoom()){const d=lairRooms[lairRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:lair','act primary')+'</article>'+body}
+ if(tab==='concourse'&&lairRoom()){const d=lairRooms[lairRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:lair','act primary')+'</article>'+(wardVisitAvailable()?'<article class="leftcard section"><span class="eyebrow">Optional visit</span><h2>'+lairRooms.visit.title+'</h2>'+button(lairRooms.visit.button,'dock:wardVisit')+'</article>':'')+body}
  if(tab==='concourse'&&presidentialRoom()){
   const room=presidentialRoom(),d=presidentialRooms[room];
   const boats=room==='report'&&downriverBoatLog()?button('Ward’s boat list','downriverCopy','act'):'';
@@ -893,8 +895,19 @@ function valeRoundLeg(){
  if(p.port||p.mission||!valeRoundAvailable()||valeRoundMemory())return;
  return tradeLeadDestination({system:'New York',port:'Manhattan'});
 }
+// The convoy came home, so Yarrow has to answer the claims she settled.
+function yarrowHearingCard(){
+ return '<article class="leftcard section"><span class="eyebrow">Frostline · Notice of hearing</span><h3>Twenty-eight claims reopened</h3>'+
+  '<p>Every claim Marta Yarrow settled on the Second Shift convoy is open again. The ships are home, so the auction cannot cover her bond. Twenty-eight claimants will sit across the table from her.</p>'+
+  '<p>Her husband came home with the convoy. He has a seat at the hearing, and he has given the name of the person who lent her the money. Ada wrote it in both books.</p></article>';
+}
 function valeRoundCard(tab){
  if(!valeRoundAvailable())return '';
+ if(tab==='log')return yarrowHearingCard()+valeRoundReceipt(tab);
+ if(tab==='concourse'&&p.port==='Juneau Shipyard')return yarrowHearingCard()+valeRoundReceipt(tab);
+ return valeRoundReceipt(tab);
+}
+function valeRoundReceipt(tab){
  const memory=valeRoundMemory(),here=valeRoundHome();
  if(memory){
   if(tab!=='log'&&!(tab==='bar'&&here))return '';
@@ -1053,6 +1066,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(mode==='approach'&&a!=='skipapproach'&&a!=='deckpage')return;
  if(a==='police'){respondPoliceOrder(k);return}
  if(a==='resumeflightview'){leaveFlightBroadcast();return}
+ if(a==='taskselect'||a==='taskwing'){markTaskContact(Number(k),a==='taskwing');return}
  if(a==='sync'){tunePatrolClock(k);return}
  if(a==='rell'){rellLinkAction(k);return}
  if(a==='weigh'){weighHouseAction(k);return}
@@ -1479,7 +1493,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  }
  if(a==='about'||a==='references'){referencePage();return}if(['saves','cargo','campaigns','manual','options','map','contacts','log','addresses','notebook','recorder','pause','references','about'].includes(a)){openPage(a);return}
  if(a==='voicehome'){prefs.voice=!prefs.voice;cfg();showHome();if(prefs.voice)AudioDeck.speak('Voice channel ready.','Ship computer');return}if(a==='testvoice'){if(!prefs.voice){prefs.voice=true;cfg();optionsPage()}const sample=Object.keys(VoiceBank.clips).find(key=>key.startsWith('Ward\n'))||Object.keys(VoiceBank.clips)[0];if(sample){const split=sample.indexOf('\n');AudioDeck.speak(sample.slice(split+1),sample.slice(0,split))}else notify('No recorded dialogue available.');return}if(a==='full'){fullscreen();return}if(a==='back'){back();return}if(a==='home'){save();p=null;showHome();return}if(a==='musichome'){prefs.music=!prefs.music;cfg();showHome();return}if(a==='option'){changeOption(k);return}
- if(a==='next'||a==='skip'){advanceScene(a==='skip');return}if(a==='service'){armTab='upgrades';stationPage('outfit');return}if(a==='dock'){if(lastPortTab!==k){counter.stock='dealer';counter.qty=1}stationPage(k);return}if(a==='launch'){launch();return}if(a==='export'){exportPilot();return}if(a==='restore'){restorePilot();return}
+ if(a==='next'||a==='skip'){advanceScene(a==='skip');return}if(a==='service'){armTab='upgrades';stationPage('outfit');return}if(a==='dock'){if(p.lairVisit==='visit'&&k!=='wardVisit'){delete p.lairVisit;AudioDeck.stopVoice()}if(lastPortTab!==k){counter.stock='dealer';counter.qty=1}stationPage(k);return}if(a==='launch'){launch();return}if(a==='export'){exportPilot();return}if(a==='restore'){restorePilot();return}
  if(a==='silverhull'){inspectSilverHull();return}
  if(a==='retryslatedock'){retrySlateApproach();return}
  if(terminalDeskAction(a,k))return;

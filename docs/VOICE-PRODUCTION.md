@@ -513,3 +513,11 @@ Two Qwen3 takes use the synthetic Voss reference in `docs/voice-auditions/suppor
 [Review Edda and Uli Sorn](voice-review.html?scene=through-the-floor) against the [two synthetic reference performances](voice-auditions/through-the-floor). Try the two adult siblings back to back. Edda should sound like she knows the answer already. Uli should have to think for a moment before the answer comes back. Listen for Aster, Cedar Anchor, Uli, the pause after the childhood memory and the delivery of the two short answers. Automated transcription initially confused the adjoining station and system names. Edda now mentions Aster first and the station later in the sentence. A muted check covers the sequence and interruptions. Acting still needs human review.
 
 Run scripts/voice-catalog.cjs and use scripts/record-qwen.py once per speaker with `--scene through-the-floor --references docs/voice-auditions/through-the-floor --limit 12`. Use scripts/play/tank-shift.mjs on a first visit to each room. The ten rotating guests currently have written dialogue.
+
+## Corrected story lines
+
+Seven corrected lines, three new story lines and three radio calls for the Azure Coast patrol were recorded with `scripts/record-qwen.py --line`. Hasumi and Orrel use `docs/voice-auditions/supporting-cast`, Rook uses `rook-natural` and Kade uses `kade-natural`. Rook's lines about the river gravel and the bent rung use `--seed-offset 13`, because the first takes blurred a few words. The rest use offset zero.
+
+Three calls from the print flight still said “Ena” after the script changed to “Rika”. They were recorded again from the same Ira Voigt and Anja Reiss references. `tests/voice-production.test.mjs` now fails when an installed recording no longer matches its line.
+
+Nobody has listened to these sixteen clips yet. They were checked by transcription, loudness and pace against other lines by the same speaker. Listen first to Hasumi's “This passport is Crown League”, which the transcriber hears as “crowned”.

@@ -155,3 +155,16 @@ test('a long Vale crossing resumes its requested gate and never redirects an unr
  run("manualFlight();const dest=obj();p.mission.source='job';p.mission.def=Story[8]");
  assert.ok(run("!canRouteToBerth(dest)&&!valeHelmControl()"));
 });
+
+test('Yarrow’s hearing notice waits for the final filing, then stays at Juneau and in the pilot log',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};renderPortVista=()=>{};p=newPilot('register');p.chapter=12;
+  p.system='Alaska';p.port='Juneau Shipyard';spawnLocal();stationPage('concourse')`);
+ assert.doesNotMatch(run('ui.innerHTML'),/Notice of hearing/);
+ run("p.chapter=13;save();startPilot('register');stationPage('concourse')");
+ assert.match(run('ui.innerHTML'),/Notice of hearing.*Twenty-eight claims reopened.*Her husband came home.*Ada wrote it in both books/s);
+ run("openPage('log')");
+ assert.match(run('ui.innerHTML'),/Notice of hearing/);
+ run("p=newPilot('classic');p.chapter=13;p.port='Juneau Shipyard'");
+ assert.equal(run("valeRoundCard('concourse')+valeRoundCard('log')"),'');
+});

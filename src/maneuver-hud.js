@@ -178,6 +178,9 @@ function pilotCommand(id){
  else if(id==='cruise')toggleCruise();
  else if(id==='manual'||state.selected&&(transit||selectedManeuverTarget(id,selection,hold)))manualFlight();
  else maneuver(id==='wing'?'formation':id==='goto'&&canTrackContact(selection)?'track':id,selection);
+ // Remember a refused berth so the plate stops asking for it.
+ if(id==='dock'&&mode==='flight'&&!state.selected&&selection&&flight.auto!==selection.id&&!flight.sequence&&!transit&&!flight.dockingWait&&!heldDockOrder())
+  flight.dockRefused={id:selection.id,at:simTime};
  if(mode==='flight')updateManeuverStrip();
 }
 function drawSteeringCue(g,w,h){

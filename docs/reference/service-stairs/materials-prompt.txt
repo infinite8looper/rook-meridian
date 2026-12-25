@@ -1,0 +1,6 @@
+A square material reference sheet for a 3D game set, matching the worn industrial spaceport staircase in the attached painting. Exactly four equal square swatches in a 2 by 2 grid that meet edge to edge, no borders, no gaps, no text, no labels. Each swatch is a flat, straight-on, evenly lit photographic surface scan that fills its quarter completely: no perspective, no shadows cast from outside, no highlights from a lamp, no objects.
+Top left: dark steel chequer plate stair tread, small raised diamond lugs in an alternating pattern, about 24 lugs across the swatch, lugs polished bright by boots, dark grime and damp between them, faint rust.
+Top right: safety yellow paint on steel, heavily worn, chipped and scratched, about half the paint gone to dark brown grey steel, scuffed patches, small rust stains.
+Bottom left: deep red enamel tool chest paint, scratched, oily, small chips to bare metal and dark grime.
+Bottom right: smooth power-floated dark grey concrete bay floor, damp, fine hairline cracks, tyre scuffs, faint oil stains, subtle mottling, low contrast.
+Realistic, detailed, natural colour, muted, consistent scale.

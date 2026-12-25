@@ -25,6 +25,23 @@ function deckStreak(path){
  }
  g.putImageData(image,0,0);slateStreaks.set(path,tile);return tile;
 }
+// The bench photograph was lit by an orange lamp. Out on the deck the same
+// case hangs under white work lights, so its metal returns to plain steel.
+let slateSteel=null;
+function slateCaseSteel(){
+ if(slateSteel)return slateSteel;
+ const photo=Art.image('art/slate-customs-case.webp');if(!photo)return null;
+ const sheet=document.createElement('canvas'),w=sheet.width=photo.width>>3,h=sheet.height=photo.height>>3,g=sheet.getContext('2d');
+ // The case is about a hundred pixels wide in the talk. The full print would
+ // break up into bright and dark grains at that size.
+ g.imageSmoothingQuality='high';g.drawImage(photo,0,0,w,h);
+ const pixels=g.getImageData(0,0,w,h),d=pixels.data;
+ for(let i=0;i<d.length;i+=4){
+  const v=.30*d[i]+.55*d[i+1]+.15*d[i+2],metal=smoothStep(clamp((v-34)/26,0,1)),lift=v+(88+v*.42-v)*metal;
+  d[i]=Math.min(255,lift*.94);d[i+1]=Math.min(255,lift*.99);d[i+2]=Math.min(255,lift*1.05);
+ }
+ g.putImageData(pixels,0,0);return slateSteel=sheet;
+}
 function slateOctagon(grow,z,lift=0){
  const {half,top,cut}=slateHatch,w=half+grow,h=top+grow,c=cut+grow*.41,y=lift-Math.min(grow,.0);
  return [[-w+c,y,z],[w-c,y,z],[w,y+c,z],[w,h-c,z],[w-c,h,z],[-w+c,h,z],[-w,h-c,z],[-w,y+c,z]];
@@ -381,10 +398,13 @@ const slateDeck=(()=>{
   r.mesh('slate deck gear '+hull.model,()=>Landmarks.parkedUndercarriage(hull.gear,hull.clearance),[hull.pos[0],0,hull.pos[2]],1,facing,27);
   // Hull plating responds to lamps far more strongly than the room around it.
   // Dim them for this one draw, so the paint and panel lines stay legible.
-  const dim=camera.workLamps.map(([x,y,z,w])=>[x,y,z,w*.045]),first=r.faces?.length;
   const lamps=list=>{if(r.gl)r.gl.uniform4fv(r.loc(r.geo,'workLamps[0]'),list.flatMap(([x,y,z,w])=>[x-camera.eye[0],y-camera.eye[1],z-camera.eye[2],w]))};
-  lamps(dim);drawShip(hull.model,hull.pos,pilotHullScale,facing,ship().livery||null,0,r);lamps(camera.workLamps);
-  if(!r.gl)for(let i=first;i<r.faces?.length;i++)r.faces[i].workLamps=dim;
+  const under=(gains,draw)=>{
+   const own=camera.workLamps.map(([x,y,z,w],i)=>[x,y,z,w*gains[i]]),first=r.faces?.length;
+   lamps(own);draw();lamps(camera.workLamps);
+   if(!r.gl)for(let i=first;i<r.faces?.length;i++)r.faces[i].workLamps=own;
+  };
+  under([.045,.045,.045],()=>drawShip(hull.model,hull.pos,pilotHullScale,facing,ship().livery||null,0,r));
   if(state.z<31){
    const cart=[0,0,state.z];
    r.mesh('custody-cart',Landmarks.custodyCart,cart,1,V.basis(),27);
@@ -393,7 +413,7 @@ const slateDeck=(()=>{
    r.mesh('rescue-pod',Landmarks.rescuePod,V.add(cart,[0,1.19,0]),.91,V.basis(),27);
   }
   const box=casePose(held,deckAge);
-  for(const part of ['shell','lining','key','lid'])r.mesh('slate deck case '+part,()=>SlateCase.mesh(part),box.pos,.0215,box.basis,27,part==='key'?'#ffffff':'#a9b4c0');
+  for(const part of ['shell','lining','key','lid'])r.mesh('slate deck case '+part,()=>part==='key'?SlateCase.mesh(part):{...SlateCase.mesh(part),surfaceAtlas:'slate-case/steel'},box.pos,.0215,box.basis,27);
   for(const actor of scene.people){
    const own=actor.role===scene.speaker,talking=own&&t<(hearthSpeech[VoiceBank.key(frame.line,frame.speaker)]?.seconds??frame.line.length*.065);
    actor.look=goldenHold('look '+actor.role,actor.look,actor.look,5.2);
@@ -401,7 +421,8 @@ const slateDeck=(()=>{
    const talk=goldenHold('talk '+actor.role,+talking,0,6);
    actor.nod=talk*(.016*Math.sin(deckAge*2.7)+.010*Math.sin(deckAge*4.3))+(1-talk)*.006*Math.sin(deckAge*.9+actor.phase*8);
    actor.eye=camera.eye;actor.fitted=motorCast.standing(actor.role);
-   motorCast.draw(actor,deckAge,r);
+   // Kade faces the warm lamp at close range. Rook stands with his back to it.
+   under(actor.role==='kade'&&setup!=='arrive'?[.40,.85,1]:[1,1,1],()=>motorCast.draw(actor,deckAge,r));
   }
   for(const [x,y,z] of slateSconces)r.glow([x,y,z],'#ffb85e',.26*flicker);
   for(const [x,y,z] of slateWorkLights)r.glow([x,y-.05,z],'#dfeaf0',.42);

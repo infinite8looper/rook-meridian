@@ -112,14 +112,38 @@ const lairTalk={
 const collapseWarnings=Array.from({length:9},(_,i)=>['Ship computer',(i+1===1?'One minute':(['','Two','Three','Four','Five','Six','Seven','Eight','Nine'][i]+' minutes'))+' to aperture collapse.']);
 collapseWarnings.forEach((line,i)=>lairTalk['minute'+(i+1)]=line);
 const lairRooms={
- offer:{title:'The old work order',place:'Night Ferry · watch mess',art:'night-ferry-mess',button:'Join Ward in the mess'},
+ offer:{title:'The recovery flight',place:'Night Ferry · watch mess',art:'night-ferry-mess',button:'Join Ward in the mess'},
+ visit:{title:'The old work order',place:'Night Ferry · watch mess',art:'night-ferry-mess',button:'Spend the evening watch with Ward'},
  pad:{title:'The dry strip',place:'Juniper Beacon · valley runway',art:'juniper-runway',button:'Oversee the unloading'},
  lab:{title:'The next day',place:'Juniper Beacon · artifact laboratory',art:'folio-bench',button:'Join Senet at the reader'}
 };
 function lairRoom(){
  if(p.slot!=='classic')return null;
+ if(p.lairVisit==='visit'&&wardVisitAvailable())return 'visit';
  if(!p.mission)return p.chapter===11&&p.port===ferryName&&p.system===lairCarrierSystem()?'offer':null;
  const st=step();return st?.lairRoom&&p.port===st.targetName&&p.system===st.system?st.lairRoom:null;
+}
+// The evening with Ward is an optional visit. It stays open until the pilot
+// has heard it or Night Ferry sails, before or after signing for the flight.
+function wardVisitAvailable(){
+ return p?.slot==='classic'&&p.chapter===11&&!p.wardHeard&&p.port===ferryName&&p.system===lairCarrierSystem()&&
+  (!p.mission||step()?.lairRoom==='offer');
+}
+const wardVisitKeys=['seal','glass','messSlip','messDebt','messSignature','bunk','pay','messSide','messMugs'];
+function startWardVisit(){
+ if(!wardVisitAvailable())return;
+ p.lairVisit='visit';showLairRoom();
+}
+// Older saves heard this story on the way to the briefing. Put a pilot who
+// stopped part way through back on the same line, and don't offer it twice.
+function migrateWardVisit(){
+ if(p.messRevision)return;
+ p.messRevision=1;
+ const key=p.lairBookmark;
+ if(wardVisitKeys.includes(key)||Object.hasOwn(cupIssuers,key)){
+  p.wardBookmark=key;delete p.lairBookmark;
+  if(p.lairVisit)p.lairVisit='visit';
+ }else if(key||p.lairDeferred||p.mission)p.wardHeard=true;
 }
 function lairCarrierSystem(){return p.campaignPorts?.find(q=>q.name===ferryName)?.system||'New York'}
 // Freeze the issuer when the ticket comes out. A report arriving later
@@ -145,10 +169,11 @@ function lairLines(room){
  if(room==='offer'){
   // Keep an answer already on screen, including saves from before we tracked payment.
   const reply=['messReturn','messUnpaid'].includes(p.lairBookmark)?p.lairBookmark:p.lairServicePaid?'messReturn':'messUnpaid';
-  const reunion=p.lairDeferred?['messRefit',reply]:['seal','glass','messSlip','messDebt','messSignature','bunk','pay','messSide','messMugs','messChair','messJob'];
+  return [...(p.lairDeferred?['messRefit',reply]:['messChair','messJob']),'messTerms','offer','signed','messList','messReceipt','messBench','need','messSize','source','messCradle','messRoute','aboard'];
+ }
+ if(room==='visit'){
   const cup=messCupSource();
-  if(!p.lairDeferred&&cup)reunion.splice(reunion.indexOf('messChair'),0,cup);
-  return [...reunion,'messTerms','offer','signed','messList','messReceipt','messBench','need','messSize','source','messCradle','messRoute','aboard'];
+  return cup?[...wardVisitKeys,cup]:wardVisitKeys;
  }
  if(room==='pad'){
   const cup=messCupReturn();
@@ -157,6 +182,7 @@ function lairLines(room){
  return ['record','who','care','gone','trace','choose',...(p.lairReading==='tape'?['tape','recorder','answer']:['print','negative','corner']),'sound','lit','net','gates','supply','risk','lock','there'];
 }
 function lairLine(room){
+ if(room==='visit')return p.wardBookmark||wardVisitKeys[0];
  const key=p.mission?.lairLine||p.lairBookmark;
  // Older offers played the scientists' messages before the player signed.
  if(!p.mission&&room==='offer'&&['need','source'].includes(key))return 'messTerms';
@@ -210,11 +236,15 @@ function restoreWardOrder(){
  // An old bookmark proves which side of the form Rook has seen. It
  // doesn't tell us what he bought. Never reconstruct prices from his kit.
  const m=p.mission,flight=m?.source==='story'&&m.index===11&&m.lairRevision;
- const keys=lairLines('offer'),key=flight?m.lairLine:p.lairBookmark;
+ const keys=[...wardVisitKeys,...Object.keys(cupIssuers),...lairLines('offer')],key=flight?m.lairLine:p.lairBookmark;
  const past=mark=>keys.indexOf(mark)>=0&&keys.indexOf(key)>=keys.indexOf(mark);
- if(!p.wardOrder&&p.chapter===11&&(p.lairDeferred||flight&&m.lairChart||past('messSignature'))){
+ const signed=flight&&(m.lairChart||past('messReceipt'));
+ // Since the visit became optional, only hearing it or Ward's note on the
+ // back shows him the name.
+ const seen=p.messRevision?p.wardHeard||signed:p.lairDeferred||signed||past('messSignature');
+ if(!p.wardOrder&&p.chapter===11&&seen){
   p.wardOrder={guarantee:true};
-  if(flight&&(m.lairChart||past('messReceipt')))p.wardOrder.condition=true;
+  if(signed)p.wardOrder.condition=true;
  }
 }
 function messCupTicket(cup){
@@ -268,11 +298,14 @@ function lairRoomBrief(room){
  if(lastPortTab!=='lair')return room==='offer'?'Night Ferry → Concourse → Join Ward in the mess. The scientists have found a socket in the Folio.':
   'Juniper Beacon → Concourse → '+lairRooms[room].button+'.';
  const key=lairLine(room);
- if(key===lairLines(room).at(-1))return 'Return to the concourse.';
- if(room==='offer'){
+ if(key===lairLines(room).at(-1)&&!Object.hasOwn(cupIssuers,key))return 'Return to the concourse.';
+ if(room==='visit'){
   if(key==='messDebt')return 'Turn the work order over to see who guaranteed the repairs.';
   if(key==='messSignature')return 'Put the signed order beside the cups.';
   if(Object.hasOwn(cupIssuers,key))return 'Send the spare cup to the phone desk or save it for Ward’s next landing.';
+  return 'Sit with Ward. The recovery briefing will wait until you join it from the concourse.';
+ }
+ if(room==='offer'){
   if(key==='offer')return 'Rig the tractor cradle to take the job, or visit the dealer first.';
   return p.mission?'Listen to the recovery plan before Night Ferry enters the plasma cloud.':'Stay with Ward in the mess to hear what the scientists need for the Folio.';
  }
@@ -329,14 +362,14 @@ function updateLairDialogue(dt){
  const {key}=cue,length=lairSpeechDuration(key);
  // Stop on props, branch points, the last line at each location, and the
  // two chances to replay the sounds. Never select a default answer on timeout.
- if(Object.hasOwn(cupIssuers,key)||['messDebt','messSignature','offer','aboard','hand','choose','sound','lit','answer','there'].includes(key)){
+ if(Object.hasOwn(cupIssuers,key)||lairRoom()==='visit'&&key===lairLines('visit').at(-1)||['messDebt','messSignature','offer','aboard','hand','choose','sound','lit','answer','there'].includes(key)){
   cue.age=Math.min(cue.age,length);return;
  }
  if(cue.age>=length+.45&&!AudioDeck.isSpeaking())lairAction('next');
 }
 function startLairSpeech(room,key){
  const mission=p.mission;
- if(room==='offer'){
+ if(room==='offer'||room==='visit'){
   if(p.messCue?.key!==key)p.messCue={key,age:0};
  }else{
   if(['negative','recorder','leaf'].includes(key)){delete mission.juniperCue;return null}
@@ -410,7 +443,7 @@ function juniperScene(room,key){
 }
 function showLairRoom(turnOrder=false){
  const room=lairRoom();if(!room)return;
- p.lairVisit=room;
+ p.lairVisit=room;p.messRevision=1;
  const key=lairLine(room),keys=lairLines(room),act=(label,id,primary=false)=>button(label,'lair:'+id,primary?'act primary':'act');
  const offset=startLairSpeech(room,key);
  if(room==='lab'&&['negative','recorder'].includes(key))return showFolioEvidence(key);
@@ -420,8 +453,8 @@ function showLairRoom(turnOrder=false){
  if(key==='choose')actions=act('Read the field print','print',true)+act('Play the ward tape','tape');
  if(key==='sound'){AudioDeck.prepareFolio?.();actions=act('Sound the glyphs','sound',true)}
  if(key==='lit')actions+=act('Sound them again','listen');
- let scene=room==='offer'?lairRooms[room]:juniperScene(room,key);
- if(room==='offer'&&Object.hasOwn(cupIssuers,key)){
+ let scene=room==='offer'||room==='visit'?lairRooms[room]:juniperScene(room,key);
+ if(room==='visit'&&Object.hasOwn(cupIssuers,key)){
   const order=p.wardOrder??={guarantee:true};
   order.cup??={source:key};
   scene={...scene,title:'The last cup',paper:messCupTicket(order.cup)};
@@ -443,17 +476,19 @@ function showLairRoom(turnOrder=false){
  if(room==='pad'&&p.mission.lairRecalled?.includes(key))
   return showApproachRecording('lair',scene,lairTalk[key],keys.indexOf(key),p.mission.lairRecalled.length,offset);
 
- if(room==='offer'&&['messSlip','messDebt','messSignature','messReceipt'].includes(key)){
+ if(['offer','visit'].includes(room)&&['messSlip','messDebt','messSignature','messReceipt'].includes(key)){
   const reverse=key==='messSignature'||key==='messReceipt';
   if(key==='messSignature')p.wardOrder??={guarantee:true};
-  if(key==='messReceipt'&&p.wardOrder?.guarantee)p.wardOrder.condition=true;
+  // Ward writes on the back, so this is where a pilot who skipped the
+  // visit first sees who guaranteed the repairs.
+  if(key==='messReceipt'){p.wardOrder??={guarantee:true};p.wardOrder.condition=true}
   scene={...scene,paper:hearthWorkOrder(reverse,key==='messReceipt',key==='messSignature'&&turnOrder===true)};
   if(key==='messDebt')actions=act('Turn the work order over','next',true);
   if(key==='messSignature')actions=act('Put it beside the cups','next',true);
  }
  if(key==='hand')actions=act('Release the sling','next',true);
  if(key==='there')actions=act('Leave the Folio with Senet','next',true);
- if(room==='offer'){
+ if(room==='offer'||room==='visit'){
   scene=watchMessScene(key,scene);
   if(key==='aboard')actions=act('Take the carrier into the cloud','next',true);
  }
@@ -462,7 +497,7 @@ function showLairRoom(turnOrder=false){
 function lairAction(action){
  const room=lairRoom();if(!room||mode!=='station'||lastPortTab!=='lair')return;
  const m=p.mission,key=lairLine(room);
- if(room==='offer'&&Object.hasOwn(cupIssuers,key)){
+ if(room==='visit'&&Object.hasOwn(cupIssuers,key)){
   const cup=p.wardOrder?.cup;
   if(!cup||cup.route||cup.source!==key||!['next','pocket'].includes(action))return;
   cup.route=action==='pocket'?'pocket':'desk';
@@ -489,13 +524,17 @@ function lairAction(action){
  else if(action!=='next')return;
  const keys=lairLines(room),next=keys[keys.indexOf(key)+1];
  if(next){
-  if(m)m.lairLine=next;else p.lairBookmark=next;
+  if(room==='visit')p.wardBookmark=next;else if(m)m.lairLine=next;else p.lairBookmark=next;
   showLairRoom(key==='messDebt');
   if(room==='lab'&&key==='recorder')playFolioIntervals(true);
   if(room==='lab'&&key==='sound')playFolioIntervals();
   return;
  }
- delete p.lairVisit;delete m.lairLine;delete m.juniperCue;AudioDeck.stopVoice();
+ if(room==='visit'){
+  p.wardHeard=true;delete p.wardBookmark;delete p.lairVisit;delete p.messCue;AudioDeck.stopVoice();
+  stationPage('concourse');save();return;
+ }
+ delete p.lairVisit;delete p.wardBookmark;delete m.lairLine;delete m.juniperCue;AudioDeck.stopVoice();
  if(room==='offer'){
   delete p.messCue;
   // The carrier carries the docked pilot to the isolated lair pocket.

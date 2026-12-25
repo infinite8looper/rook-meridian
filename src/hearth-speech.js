@@ -360,9 +360,9 @@ const hearthSpeech={
   "seconds": 5.68,
   "envelope": "##########DaZI'#4Y:#D##[E1J-#ELLF2\\VTNL@2#############UN>Q%b^0E`bb_Ob=Nb\\\\]ZY\\CZbR#?3#Ub^*@7,DBB;##?@::('KF>5+####"
  },
- "Elias Rook\nA child saw the handoff from a ladder on Haven. It’s a long way from a field crate to a mechanic’s pocket.": {
-  "seconds": 6.48,
-  "envelope": "#########;)#X^XTT>##VU=E>9ONG?GC5##BEFC@MOKHAAB;=:55IJ=.6,##############,#AMN_bbZVbbb\\#0RQJ2#FbbZ@##=D8)##/A@?E0#ONFC%##2GD7#0+###"
+ "Elias Rook\nThe mechanic found my ship by a bent rung on the ladder. It’s a long way from a field crate to his pocket.": {
+  "seconds": 6.56,
+  "envelope": "############M^`+B_\\ZJ##a^][bZT?#'bV#)QOLE0*XV@#3ORMGA?@=?>=?==481################5@4_WbbbZY^bbT:#AE9##PWM2#$=IB6#398##'CF<%*2(######"
  },
  "Mara Senet\nLook at the stripes in the photograph. Now look at the same edge in your hand. They’ve moved. I took that exposure myself.": {
   "seconds": 8.24,
@@ -463,6 +463,18 @@ const hearthSpeech={
  "Kade\nThat’s kind of you. Elias said the bed upstairs was his once. I can see why he wanted to come home.": {
   "seconds": 5.52,
   "envelope": "###7<#(F\\bbZUb^^K;'######%=BJMM<##TH)G9Y[SO###Vb`_;/Q1#TD:GTZP;%#############2'>P1#bbY`UN[YYYI#3-&PPGU^K;3#####"
+ },
+ "Shear One\nHands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.": {
+  "seconds": 7.04,
+  "envelope": "##########MbZV:I^\\bbB#FLN('KS:###############R\\U@Bba8PVO*<8(BXRD(FWD>%#WT'4:6###########GbN.>D'GDGE@)QbLG#7?/#########@bb[B.<#7YX>##B<#-,####"
+ },
+ "Kade\nOfficer, put him in my custody. I will take his statement and I will answer for it in court. Give me your name.": {
+  "seconds": 5.52,
+  "envelope": "##S_?C:#SN$(QV_bbbbVB,IO##D<A>6'#####AYU\\&?a1CP##b^9LPG9NONNOPIQL)9<#;GB;:?4)7:4+###############J8X\\^_bYSKC73##"
+ },
+ "Shear One\nMy orders include the pilot. Step clear, Commander.": {
+  "seconds": 3.200125,
+  "envelope": "+IY`TZbbbKVK&OT7+Pb-J*(?YM@2%##############bR##(FR\\>#)CEA<1.#####"
  },
  "Resolute bridge\nYou heard me on the bridge. This is Ada. I got out too. I still catch myself counting heads.": {
   "seconds": 5.76,
