@@ -959,6 +959,7 @@ function advanceScene(skip=false,age=0){if(mode!=='cine')return;AudioDeck.stopVo
  if(p.homewardDebrief&&cinema.chapter===ClassicStory[0]){
   Object.assign(p.homewardDebrief,{index:cinema.index,shotAge:cinema.shotAge});save()
  }
+ rememberRegisterScene();
  showCine();if(changed)cutPicture();if(p.mission?.transferDeck){saveCustodyDeck();save()}if(cinema.chapter?.haven||cinema.chapter?.hearthArrival)save();const f=cinema.frames[cinema.index];if(f.line)AudioDeck.speak(f.line,f.speaker,age)}
 function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.shotAge??ci.age,scene=(ci.shotIndex||0)*.7;const first=k=>world.find(e=>e.kind===k&&!e.dead&&!e.docked);
  if(p.slot==='register'&&ci.number===6&&ci.chapter===Story[5])return carbonCamera(ci,age);
