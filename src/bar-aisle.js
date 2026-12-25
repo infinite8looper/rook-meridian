@@ -42,52 +42,119 @@ const patrolBadge=(()=>{
  }
  const chest=[-.098,1.475];
  // It rides the same rib cage as the pin she wears at the reunion.
- function draw(actor,r=renderer){
-  const pin=windowBooth.pinned(actor,chest,'badge');
+ function draw(actor,r=renderer,spot=chest){
+  const pin=windowBooth.pinned(actor,spot,'badge');
   r.mesh('Hearth patrol badge',build,pin.pos,1,pin.axes,30);
   return pin;
  }
  return {atlas,build,paper,draw,chest};
 })();
+// One painting of the empty room is projected from a few steps past the end of
+// the counter. The close shot of her badge is taken in the modelled room.
 const barAisle=(()=>{
- const {smooth,swell}=windowBooth.acting,ankle=.115,speaker='The last table';
- const from=[-16.72,0,15.55],to=[-15.72,0,20.02],walk=5.0,cut=4.35;
- const patrons=[{role:'porter',at:[-14.35,14.53],yaw:.04,phase:.37},{role:'guard',at:[-14.72,16.04],yaw:-3.10,phase:.71},{role:'clerk',at:[-14.30,12.24],yaw:-3.02,phase:.19}];
- const crowd=patrons.map(({role})=>role);
+ const {smooth}=windowBooth.acting,{company}=stairsTalk,hall=arrivalHall,{root,blank,push,backdrop}=hall.kit,art='art/hearth-aisle.webp',ankle=.115,top=1.10,desk=.75,speaker='The last table';
+ hall.plates.aisle={art,eye:[0,1.50,0],pitch:-.1139,fov:.5126,lamps:[[1.02,1.12,-5.12,.55],[-1.05,2.20,-3.35,1.75],[.85,2.45,-4.55,1.30]]};
+ // Points on the painting are written in its own pixels.
+ const wide=1672,tall=941,at=(x,y,h)=>{const {eye}=hall.plates.aisle,d=hall.ray('aisle',x/wide,y/tall);return V.add(eye,V.mul(d,(h-eye[1])/d[1]))};
+ const upright=(x,y,z)=>{const {eye}=hall.plates.aisle,d=hall.ray('aisle',x/wide,y/tall);return V.add(eye,V.mul(d,(z-eye[2])/d[2]))};
+ const hand=(wrist,fingers,palm,elbow)=>({wrist,fingers,palm,elbow});
+ const back=at(1210,509,desk),front=at(1210,534,desk),sx=back[0]+.02,sz=back[2]-.17;
+ const oak=at(70,425.4,top),mx=oak[0]-.04,mz=oak[2]-.30;
+ const strap=[-.098,1.39];
+ const from=[-1.42,0,-1.75],to=[-.06,0,-4.62],walk=5.0,cut=4.35;
+ const blocking={aisle:{
+  kade:{belt:[sx,.60,sz],face:[-.16,1],turn:.50,chest:[-.12,.02],feet:[[sx-.13,ankle,sz+.31],[sx+.15,ankle,sz+.26]],phase:.42,
+   right:hand([sx-.05,desk+.045,sz+.35],[.93,-.04,.30],[0,-1,0],[sx-.27,.82,sz+.18]),
+   left:hand([sx+.10,desk+.050,sz+.30],[-.93,-.04,.24],[0,-1,0],[sx+.29,.82,sz+.13])},
+  marr:{belt:[mx,.915,mz],face:[.55,.84],turn:.60,chest:[-.14,.02],feet:[[mx-.10,ankle,mz],[mx+.12,ankle,mz-.04]],phase:.36,
+   right:hand([mx-.16,top+.045,mz+.33],[.25,-.06,.95],[0,-1,0],[mx-.33,1.24,mz+.10]),
+   left:hand([mx+.17,top+.045,mz+.33],[-.20,-.06,.95],[0,-1,0],[mx+.32,1.24,mz+.06])}
+ }};
+ const eyes={kade:[sx,1.20,sz+.06],marr:[mx,1.64,mz]},places={mug:V.add(back,[-.38,.05,.10]),rook:[-.70,1.60,-3.6],aisle:V.add(to,[0,1.62,0]),table:[sx-.1,desk,sz+.4]};
+ const cues={[speaker]:{look:{kade:[[0,'mug'],[2.0,'rook'],[2.9,'mug'],[4.0,'aisle']],marr:[[0,'rook'],[3.4,'table']]},nod:{},brow:{kade:[[2.0,2.4,3.0,3.4,.25]]},smile:{},lean:{}}};
+ const stageOf=()=>'aisle',present=()=>['kade','marr'];
+ const {model,reactions,actor}=company({blocking,eyes,places,names:{},cues,stageOf,present,shapeOf:role=>role});
  // Kade watches her cup until his steps reach the table.
  const waiting={shot:'kade',look:{kade:[[0,'mug'],[2.2,'door'],[3.0,'mug'],[4.4,'aisle']]},nod:{kade:[[5.4,5.8,6.0,6.6,-.05]]},brow:{kade:[[4.6,5.0,7,9,.35]]}};
- const shots={walk:{eye:[-16.95,1.52,12.75],aim:[-15.0,1.08,18.6],fov:.74},badge:{eye:[-15.10,1.20,20.0],aim:[-14.02,.975,19.72],fov:.53}};
+ const close={eye:[-15.22,1.225,20.05],aim:[-14.02,1.005,19.72],fov:.60};
+ // The pendants are amber. His jacket and hair take their colour from them.
+ let warmed=null;
+ function walker(){
+  const base=motorCast.standing('rook');
+  if(!base||warmed)return warmed;
+  const {mesh,xyz}=base,albedo=base.albedo.slice();
+  for(let i=0;i<albedo.length;i++)albedo[i]=Math.min(1,albedo[i]*(xyz[i-i%3+1]>.92?[1.22,.92,.66]:[.92,.76,.62])[i%3]);
+  return warmed={...base,albedo,device:undefined,actor:null,mesh:{...mesh,p:new Float32Array(mesh.p.length),n:new Float32Array(mesh.n.length),c:mesh.c.slice(),castRevision:0,study:mesh.study+' in the aisle'}};
+ }
  function rook(t){
-  const distance=dist(from,to),k=smoothStep(clamp(t/walk,0,1)),yaw=Math.atan2(to[0]-from[0],to[2]-from[2]);
-  return {role:'rook',phase:.83,fitted:motorCast.standing('rook'),pos:V.mix(from,to,k),yaw,along:distance*k,distance,strides:6,body:[0,-.035,0],look:windowBooth.marks.kade};
+  const distance=dist(from,to),k=smoothStep(clamp(t/walk,0,1)),dx=to[0]-from[0],dz=to[2]-from[2];
+  return {role:'rook',phase:.83,fitted:walker(),pos:hall.toWorld(V.mix(from,to,k)),yaw:hall.facing(dx,dz),along:distance*k,distance,strides:5,body:[0,-.035,0],look:hall.toWorld(eyes.kade)};
  }
- function patron({role,at:[x,z],yaw,phase},clock){
-  const basis=V.basis(yaw),spot=q=>mountToWorld(q,[x,0,z],basis,1),turn=q=>worldWeaponAxis(q,basis),lift=swell([[2,3.1,4.9,6.3,1]],(clock+phase*19)%13);
-  return {role,phase,fitted:motorCast.standing(role),pos:[x,0,z],yaw,press:0,feet:[spot([-.13,ankle,.34]),spot([.12,ankle,.40])],
-   hands:side=>({wrist:spot([side*.135,.812,.335]),fingers:turn([-side*.62,.02,.78]),palm:turn([-side*.12,-1,0]),weight:1}),
-   marks:{belt:spot([0,.60,.02]),chest:[yaw+.03*Math.sin(clock*.3+phase*9),-.20+.006*Math.sin(clock*1.4+phase*7),0],neck:[0,0,0],arms:[-1,1].map(side=>({elbow:spot([side*.245,.82,.13])})),
-    head:[yaw+.10*Math.sin(clock*.23+phase*11),-.26+.20*lift+.02*Math.sin(clock*.8+phase*5),0]},look:spot([0,1.15,1.4]),brow:0,smile:0,jaw:0};
+ // Under the table her legs are out of the lamplight.
+ function shadeLegs(fitted){
+  if(!fitted||fitted.underTable)return;
+  fitted.underTable=true;
+  const {albedo,xyz}=fitted;
+  for(let i=0;i<albedo.length;i++)albedo[i]*=.20+.80*smooth(xyz[i-i%3+1],.70,.98);
  }
- function party(t,clock,still=false){
-  const shot=still||t>=cut?'badge':'walk',{eye,fov}=shots[shot],surface=renderer.canvas;
+ // The table, her cup and the lamp on it, and Marr's counter stand in front of
+ // the people behind them. Each piece carries the paint that it covers.
+ const around=(x0,x1,y0,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+ function pieces(){
+  const m=blank(art);
+  const flat=(points,spot,normal,shade=()=>.30)=>{const q=points.map(([x,y])=>spot(x,y));for(let i=1;i+1<q.length;i++)for(const k of [0,i+1,i])push(m,q[k],normal,Array(3).fill(shade(q[k])),[points[k][0]/wide,points[k][1]/tall])};
+  const stand=z=>(x,y)=>upright(x,y,z),facing=[0,0,1];
+  // Her sleeves shade the varnish, so the top is cut into small squares.
+  const [a,b,c,d]=[[969,510],[1325,508],[1448,531],[1036,536]],n=24,rest=['left','right'].map(k=>blocking.aisle.kade[k]).flatMap(({wrist,elbow})=>[wrist,V.mix(wrist,elbow,.5)]);
+  const mixed=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k],cell=(i,j)=>mixed(mixed(a,b,i/n),mixed(d,c,i/n),j/8);
+  const shade=([x,,z])=>{let k=1;for(const w of rest)k*=1-.42*Math.exp(-1.6*((x-w[0])**2+(z-w[2])**2)/.075**2);return .30*k};
+  for(let i=0;i<n;i++)for(let j=0;j<8;j++)flat([cell(i,j),cell(i+1,j),cell(i+1,j+1),cell(i,j+1)],(x,y)=>at(x,y,desk),[0,1,0],shade);
+  flat([[969,510],[1036,536],[1448,531],[1448,548],[1036,552.5],[969.5,525]],stand(front[2]),facing);
+  const post=front[2]-.02;
+  flat(around(1164.8,1216,551,576),stand(post),facing);flat(around(1166.8,1215.2,576,754),stand(post),facing);flat(around(1158,1221,754,770),stand(post),facing);
+  flat([[1158,768],[1221,768],[1259,781],[1258,787],[1225,795],[1160,795],[1126,787],[1124,781]],stand(post),facing);
+  const cup=at(1070,516,desk)[2],lamp=at(1134,520,desk)[2];
+  flat([[1046,480],[1053,472.4],[1088,472.4],[1088,517],[1052,517],[1046,496]],stand(cup),facing);flat(around(1110.8,1158,468,521.5),stand(lamp),facing);
+  // The counter's far edge, then its rounded end.
+  flat([[0,425.2],[192,425.5],[246,432],[252,438],[252,462],[239,478],[239,941],[0,941]],stand(oak[2]),facing);
+  flat([[0,365],[12,365],[12,389],[50,389],[50,432],[0,432]],stand(oak[2]+.01),facing);
+  return m;
+ }
+ const meshes=new Map(),keep=(key,make)=>{if(!meshes.has(key))meshes.set(key,make());return meshes.get(key)};
+ function cameraFor(t,still){
+  const surface=renderer.canvas,aspect=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9,full=Math.tan(hall.plates.aisle.fov/2),shape=wide/tall;
+  // Stay inside the painting while leaning towards the last table.
+  const size=.93-(still?0:.04*smoothStep(clamp(t/cut,0,1))),tan=Math.min(full,full*shape/aspect)*size,side=Math.min(.24,1-tan*aspect/(full*shape));
+  return hall.camera('aisle',{at:[.5+side*(.76*smoothStep(clamp((t-1.4)/2.8,0,1))-.40),.5],fov:2*Math.atan(tan)});
+ }
+ function closeUp(t,clock,still){
+  const surface=renderer.canvas,{eye,fov}=close;
   // On a phone the captions fill the lower third and the task note runs past
   // the middle of the top edge. Her eyes fit in the gap beside the note.
-  const aim=V.add(shots[shot].aim,surface?.clientHeight<560?{walk:[0,-.16,0],badge:[0,-.01,.17]}[shot]:[0,0,0]);
-  windowBooth.cues[speaker]??=waiting;windowBooth.marks.aisle??=V.add(to,[0,1.24,-.10]);
+  const aim=V.add(close.aim,surface?.clientHeight<560?[0,-.01,.17]:[0,0,0]);
+  windowBooth.cues[speaker]??=waiting;windowBooth.marks.aisle??=[-15.72,1.24,19.92];
   const kade=windowBooth.party({line:speaker,speaker,lineAge:t,turnAge:t,clock},true).cast.find(a=>a.role==='kade');
-  const aspect=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9,framing=Math.max(1,Math.min(1.46,1.6/aspect));
-  const push=still?0:shot==='walk'?.10*smoothStep(clamp(t/cut,0,1)):.05*(1-Math.exp(-(t-cut)/4));
-  const camera=Object.assign(lookAt(V.mix(eye,aim,push),aim,2*Math.atan(Math.tan(fov/2)*framing)),{enclosedWorkroom:true,boothLight:1,closeupDetail:true});
-  return {shot,kade,cast:[kade,rook(still?walk:t),...patrons.map(who=>patron(who,clock)).slice(0,renderer.gl?3:2)],camera};
+  const aspect=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9,framing=Math.max(1,Math.min(1.46,1.6/aspect)),push=still?0:.05*(1-Math.exp(-(t-cut)/4));
+  return {shot:'badge',kade,cast:[kade],camera:Object.assign(lookAt(V.mix(eye,aim,push),aim,2*Math.atan(Math.tan(fov/2)*framing)),{enclosedWorkroom:true,boothLight:1,closeupDetail:true})};
  }
- function render(view){
-  const stage=party(view.age,view.clock,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-  renderHearthArrival(hearthArrivalEnd,{cast:[],place:'booth',age:view.clock,lamps:hearthBarLamps(true,false),camera:stage.camera,dress(){
-   for(const a of stage.cast)if(a.fitted){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,renderer)}
-   patrolBadge.draw(stage.kade);
-  }});
+ function party(t,clock,still=false){
+  if(still||t>=cut)return closeUp(t,clock,still);
+  const view={scene:barAisle,line:speaker,lineAge:t,turnAge:t,clock},play=reactions(view),cast=present().map(role=>actor(role,view,play[role]));
+  shadeLegs(cast[0].fitted);
+  return {shot:'walk',kade:cast[0],cast:[...cast,rook(t)],camera:cameraFor(t,still)};
  }
- function preload(){windowBooth.preload(false);motorCast.preload(['rook',...crowd])}
- const ready=()=>windowBooth.ready(false)&&['rook',...crowd].every(role=>motorCast.has(role));
- return {party,render,preload,ready,shots,patrons,cut,walk};
+ function render(moment){
+  const r=renderer,stage=party(moment.age,moment.clock,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const people=()=>{for(const a of stage.cast)if(a.fitted){a.eye=stage.camera.eye;motorCast.draw(a,moment.clock,r)}patrolBadge.draw(stage.kade,r,stage.shot==='walk'?strap:undefined)};
+  if(stage.shot==='badge')return renderHearthArrival(hearthArrivalEnd,{cast:[],place:'booth',age:moment.clock,lamps:hearthBarLamps(true,false),camera:stage.camera,dress:people});
+  r.fog=null;r.spaceDust=null;r.begin(stage.camera,art,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,moment.clock);
+  roomShader.around(r,'hearth',()=>{
+   for(const [key,make] of [['painting',()=>backdrop('aisle')],['table and counter',pieces]])r.mesh('bar aisle '+key,()=>keep(key,make),hall.toWorld([0,0,0]),1,root,30);
+   people();
+  });
+  r.finish(true);
+ }
+ function preload(){windowBooth.preload(false);motorCast.preload(['rook','kade']);storyCast.preload('marr');Art.cache(art)}
+ const ready=()=>windowBooth.ready(false)&&['rook','kade'].every(role=>motorCast.has(role))&&storyCast.ready('marr')&&!!Art.image(art);
+ return {art,party,render,preload,ready,blocking,cues,places,stageOf,present,model,cut,walk};
 })();
