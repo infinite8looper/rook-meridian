@@ -677,16 +677,16 @@ function drawContact(e,r,camera,t){
    const assault=e.expeditionRole==='flag'&&p.mission?.expeditionState;
    if(assault?.margravineRun?.fuseAt!=null){
     const age=assault.age-assault.margravineRun.fuseAt;
-    visitMargravineSections(e,age,(key,build,pos,scale,axes)=>r.mesh(key,build,pos,scale,axes));
-    if(age<3.2&&range<2300)drawDefenseBattery(e,r,t);break;
+    visitMargravineSections(e,age,(key,build,pos,scale,axes)=>drawMargravineHull(e,r,key,build,pos,scale,axes));
+    if(age<3.2&&range<2300){drawDefenseBattery(e,r,t);drawDeckWounds(e,r,rot,range,t)}break;
    }
    if(e.krellFlag)drawSundialHull(p.mission?.expeditionState,e,r,rot);
-   else r.mesh('ids-margravine',Landmarks.margravine,e.pos,e.scale,rot);
+   else drawMargravineHull(e,r,'ids-margravine',Landmarks.margravine,e.pos,e.scale,rot);
    if(e.krellFlag){
      drawSundialLights(p.mission?.expeditionState,e,r,rot,range);
      drawSundialScars(p.mission?.expeditionState,e,r,rot,range);
-     drawSundialWounds(e,r,rot,range,t);
-   }else for(const x of [-.69,.69])r.glow(mountToWorld([x,-.13,-3.57],e.pos,rot,e.scale),'#efac65',e.scale*.45);
+     drawDeckWounds(e,r,rot,range,t);
+   }else{drawDeckWounds(e,r,rot,range,t);for(const x of [-.69,.69])r.glow(mountToWorld([x,-.13,-3.57],e.pos,rot,e.scale),'#efac65',e.scale*.45)}
    if(range<2300)drawDefenseBattery(e,r,t);break;
  }if(e.gunboat){
    r.mesh('directorate-gunboat-'+e.name,()=>Landmarks.directorateGunboat(e.name),e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');
