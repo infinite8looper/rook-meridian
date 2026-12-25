@@ -1351,8 +1351,10 @@ function firePrimary(singleMount=null,settled=false,heldContact=null){if(flight.
  if(settled)trackingWait='ALIGNING GUNS';
  const delta=V.sub(solution.hit,origin),desired=V.unit(delta),axis=mountPose.axis;
  if(settled&&!consoleBearingReady(axis,desired,V.len(delta),heldContact))continue;
- if(!weaponArcAllows(desired,turret,i,mountPose.socketBasis)||!weaponArcAllows(axis,turret,i,mountPose.socketBasis))continue;
- if(turret&&(turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(axis,flight.direction))||turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(desired,flight.direction))))continue;
+ // Arc and hull blocking belong to the seat. A taller strut must not change them.
+ const {bearing,seatMuzzle}=mountPose,sought=V.unit(V.sub(solution.hit,seatMuzzle));
+ if(!weaponArcAllows(sought,turret,i,mountPose.socketBasis)||!weaponArcAllows(bearing,turret,i,mountPose.socketBasis))continue;
+ if(turret&&(turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(bearing,flight.direction))||turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(sought,flight.direction))))continue;
  markMountFired(flight,key);flight.gunShotAt=simTime;flight.energy-=draw;timers[key]=simTime+1/g.rate;const speed=g.projectileSpeed||600;
  if(g.beam)fireBeam(origin,axis,g,key,mountPose.basis[0],desired,mountPose.shoe);else launchBolt(origin,V.mul(axis,speed),{patrolCrossfire:aimingAtPatrolEnemy(origin,axis,g,null,desired),ttl:g.range/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,weaponKind:g.kind,radius:1.55,endpoint:V.add(origin,V.mul(axis,g.range))});firedSounds.add(weaponSound(g))}}
  if(firedSounds.size)flight.gunWait=null;

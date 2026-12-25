@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
-test('banked cockpit fire leaves the hull clear at centre, edges and corners',()=>{
+// A gun always fires at its aim point, even where its own hull is in the way.
+// Raising it on a strut may clear such a shot but must never block another.
+test('raised guns add no obstruction to banked cockpit fire at centre, edges and corners',()=>{
  const {run}=game();
  const checks=run(`(()=>{
   world=[];focusId=null;flight.view='cockpit';
   Object.assign(flight,{pos:[82,-102,63],yaw:.74,pitch:-.34,roll:.53,direction:V.basis(.74,-.34,.53)});
-  const bad=[],reports=[];
+  const bad=[],reports=[];let crossed=0,before=0;
   for(const [name,bank] of [['Lintel',[172,107,107,107]],['Waylark',[0]],['Waylark',[170]],['Goshawk',[107]]]){
    p.ship=U.ships.findIndex(h=>h.name===name);
    p.mounts=Array.from({length:ship().mounts},(_,i)=>bank[i%bank.length]);
@@ -28,16 +30,19 @@ test('banked cockpit fire leaves the hull clear at centre, edges and corners',()
      for(const {key,index} of weaponMounts()){
       const pose=playerMountPose(+key,false,U.guns[index]);
       const hit=orientedMeshContact(hull,flight.pos,flight.direction,pilotHullScale,pose.muzzle,pose.axis,50);
-      if(hit||!pose.muzzle.every(Number.isFinite))bad.push([name,key,x,y,age,hit?.distance]);
+      const seated=orientedMeshContact(hull,flight.pos,flight.direction,pilotHullScale,pose.seatMuzzle,pose.bearing,50);
+      if(hit&&!seated||!pose.muzzle.every(Number.isFinite))bad.push([name,key,x,y,age,hit?.distance]);
+      if(hit)crossed++;if(seated)before++;
       tested++;
      }
     }
    }
    reports.push({name,fired,tested,slots:p.mounts.length});
   }
-  return {bad,reports};
+  return {bad,reports,crossed,before};
  })()`);
  assert.equal(checks.bad.length,0,JSON.stringify(checks.bad));
+ assert.ok(checks.crossed<=.75*checks.before,checks.crossed+' of '+checks.before);
  for(const {name,fired,tested,slots} of checks.reports){
   assert.ok(slots>=3&&fired>=7*slots,name+' fired '+fired);
   assert.equal(tested,18*slots);
