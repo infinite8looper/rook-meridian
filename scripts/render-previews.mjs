@@ -48,7 +48,7 @@ async function launchCaptureBrowser(bin){
  let lastError;
  for(let attempt=1;attempt<=2;attempt++){
   const dir=await mkdtemp(path.join(profile,'browser-'));
-  const nativeStudy=process.platform==='darwin'&&!values.canvas&&(slice||names.some(name=>scenes[name]?.requireNativeWebGL||scenes[name]?.nativePixels));
+  const nativeStudy=process.platform==='darwin'&&!values.canvas&&!names.every(name=>scenes[name]?.canvas)&&(slice||names.some(name=>scenes[name]?.requireNativeWebGL||scenes[name]?.nativePixels));
   const gpu=nativeStudy?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']:['--use-angle=swiftshader','--enable-unsafe-swiftshader'];
   const child=spawn(bin,['--headless=new', '--mute-audio','--no-first-run','--disable-dev-shm-usage','--use-gl=angle',...gpu,'--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
   let tail='',launchError;
