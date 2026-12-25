@@ -1,25 +1,38 @@
-"""Align the English Hearth counter, booth and motor pool takes. Run from the repo root with
+"""Align the English Hearth counter, booth, motor pool, Ashby and reunion takes. Run from the repo root with
 PocketSphinx 5.0.4, Node and ffmpeg. No models or audio analysis ship to browsers.
+Name one or more tables (e.g. ashbyPhones) to leave the others as they are.
 """
 from hashlib import sha256
 from pathlib import Path
 import json
 import re
 import subprocess
+import sys
 from pocketsphinx import Decoder
 
 groups = json.loads(subprocess.check_output(["node", "-e", """
-const source=require('fs').readFileSync('src/hearth-recruitment.js','utf8');
+const source=['hearth-recruitment','foundry-patrol','ashby-briefing'].map(name=>
+ require('fs').readFileSync('src/'+name+'.js','utf8')).join('\\n')+
+ require('fs').readFileSync('src/sphere-assault.js','utf8').match(/const sphereTalk=\\{[^]*?\\n\\};/)[0];
 const groups=require('vm').runInNewContext(source + `
  ({hearthMotorPhones:[...hearthMeetings.outfit,hearthCounterLines.offer,
  ...Object.values(hearthConcerns).map(c=>['Kade',c.returnLine])],
+ ashbyPhones:[...Object.values(ashbyRooms).flat(),
+ ...Object.values(ashbyQuestions).flatMap(q=>[['Elias Rook',q.ask],['Silas Lonner',q.reply]]),
+ ...Object.values(hearthConcerns).map(c=>['Kade',c.callback]),
+ ...Object.values(wardReplies).map(w=>['Ward',w.callback])],
+ reunionPhones:['change','window','neither','wardBar','medal','glance'].map(key=>sphereTalk[key]),
  hearthBoothPhones:[...hearthMeetings.bar,hearthCounterLines.concern,
  ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])]})`);
 console.log(JSON.stringify(groups));
 """]))
 clips = Path("src/voice-clips.js").read_text()
 names = {"waylark": "W EY L AA R K", "lonner": "L AA N ER", "wristband": "R IH S T B AE N D",
-         "thumbprint": "TH AH M P R IH N T", "loaners": "L OW N ER Z"}
+         "thumbprint": "TH AH M P R IH N T", "loaners": "L OW N ER Z",
+         "lonner's": "L AA N ER Z", "ashby": "AE SH B IY", "silas": "S AY L AH S", "alder's": "AO L D ER Z",
+         "iona": "AY OW N AH", "waylark's": "W EY L AA R K S", "loaner": "L OW N ER", "deckhands": "D EH K HH AE N D Z",
+         "cribbage": "K R IH B IH JH", "freighters": "F R EY T ER Z", "morphine": "M AO R F IY N",
+         "washroom": "W AA SH R UH M", "manifest": "M AE N AH F EH S T", "manifests": "M AE N AH F EH S T S"}
 
 
 def align(lines, name, path):
@@ -55,5 +68,9 @@ def align(lines, name, path):
         out.append(" ]},")
     Path(path).write_text("\n".join(out + ["};", ""]))
 
-align(groups["hearthBoothPhones"], "hearthBoothPhones", "src/hearth-booth-phones.js")
-align(groups["hearthMotorPhones"], "hearthMotorPhones", "src/hearth-motor-phones.js")
+for table, path in (("hearthBoothPhones", "src/hearth-booth-phones.js"),
+                    ("hearthMotorPhones", "src/hearth-motor-phones.js"),
+                    ("ashbyPhones", "src/ashby-phones.js"),
+                    ("reunionPhones", "src/reunion-phones.js")):
+    if len(sys.argv) < 2 or table in sys.argv[1:]:
+        align(groups[table], table, path)

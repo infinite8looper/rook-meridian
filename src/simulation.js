@@ -723,10 +723,41 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
   notify('Waylark released · launch to meet Ellis Ward');
   return;
  }
+ if(source==='story'&&p.slot==='register'){
+  p.mission.opening={index:0};save();playRegisterOpening();return;
+ }
  save();
+ if(source==='story')playScene(d.scenes,d,departOnMission);else departOnMission();
+}
+function departOnMission(){
  const port=world.find(e=>e.name===p.port);
- const depart=()=>{if(port){stationTransition('launch',port,()=>finishLaunch(true))}else{enterFlight();buildStage(true);save()}};
- if(source==='story')playScene(d.scenes,d,depart);else depart();
+ if(port)stationTransition('launch',port,()=>finishLaunch(true));
+ else{enterFlight();buildStage(true);save()}
+}
+// The Second Register tells each turn of its story in the call before a
+// flight and the call after it. Keep the current sentence with the pilot,
+// so Continue resumes the call instead of dropping the rest of it.
+function resumeRegisterScene(frames,d,index,done){
+ playScene(frames,d,done,{index:Number.isInteger(index)&&index>0?index:0});
+ cinema.shotIndex=cinema.index;
+ while(cinema.shotIndex>0&&cinema.frames[cinema.shotIndex-1].shot===cinema.frames[cinema.index].shot)cinema.shotIndex--;
+}
+function playRegisterOpening(){
+ const d=currentDef();
+ resumeRegisterScene(d.scenes,d,p.mission.opening.index,()=>{delete p.mission.opening;departOnMission()});
+}
+function playRegisterDebrief(){
+ const {chapter,index,balance,previousRank,unheard=[]}=p.registerDebrief,d=Story[chapter];
+ resumeRegisterScene([...unheard,...d.outro],d,index,()=>{
+  delete p.registerDebrief;save();
+  missionReceipt(balance,previousRank);
+  if(p.port)stationPage('dispatch');else enterFlight();
+ });
+}
+function rememberRegisterScene(){
+ const place=p.registerDebrief||p.mission?.opening;
+ if(p.slot!=='register'||!place||!Story.includes(cinema?.chapter))return;
+ place.index=cinema.index;save();
 }
 function progressStage(arriving){const m=p.mission,st=step(),d=currentDef();if(!m||!st||m.terminalClosing||m.system!==p.system)return;if(st.convoy&&m.convoy?.breakups?.[0]!=null)return;m.n++;
  if(st.prison&&st.count===8&&m.intercept&&m.n===2){
@@ -836,9 +867,10 @@ function settleMission(m,st,d){
  // The outro takes over the radio. A restored pickup reminder must not
  // cover the next dispatch when the pilot returns to the cockpit.
  if(bearerLeg(m)||longWardLeg(m)||waterLeg(m)||underSealLeg(m)||auctionLeg(m)||carbonLeg(m))radio=null;
- p.mission=null;if(st.kind==='standDown'&&m.sunwardFlight?.squadron)reliefStanding();else if(st.krellRoom==='ferry'&&p.azureSurvey&&m.krellRevision>=3)settleAzureAccord();else if(folioDelivered)settleSpireStandings('Meridian Folio delivered at Brass Spire');else if(!tidalDelivery&&st.refugeRoom!=='tobin'&&!m.spireSettlement&&!m.arrivalsPardon){const employer=m.employer||d.employer||sys().house;changeReputation(employer,factionEvent(employer,1,7),'Contract completed')};if(wasStory){p.chapter++;if(tidalDelivery)transferNightFerry();beginStoryInterval()}else p.contracts++;log('Completed · '+d.title+' · '+(st.archRoom==='home'&&!reward?'Meridian Folio recovered':num(reward+bonus-deduction)+' cr'));world=world.filter(e=>!e.mission);objectiveId=null;if(!wasStory){if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting()}sound('reward');save();
+ p.mission=null;if(st.kind==='standDown'&&m.sunwardFlight?.squadron)reliefStanding();else if(st.krellRoom==='ferry'&&p.azureSurvey&&m.krellRevision>=3)settleAzureAccord();else if(folioDelivered)settleSpireStandings('Meridian Folio delivered at Brass Spire');else if(!tidalDelivery&&st.refugeRoom!=='tobin'&&!m.spireSettlement&&!m.arrivalsPardon){const employer=m.employer||d.employer||sys().house;changeReputation(employer,factionEvent(employer,1,7),'Contract completed')};if(wasStory){p.chapter++;if(tidalDelivery)transferNightFerry();beginStoryInterval()}else p.contracts++;if(wasStory&&p.slot==='register'&&d.outro?.length)p.registerDebrief={chapter:m.index,index:0,balance,previousRank,...(unheard.length?{unheard}:{})};log('Completed · '+d.title+' · '+(st.archRoom==='home'&&!reward?'Meridian Folio recovered':num(reward+bonus-deduction)+' cr'));world=world.filter(e=>!e.mission);objectiveId=null;if(!wasStory){if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting()}sound('reward');save();
  if(m.terminalClosing)return;
  if(st.homeward){playHomewardDebrief();return}
+ if(p.registerDebrief){playRegisterDebrief();return}
  const end=()=>{
   missionReceipt(balance,wasStory&&previousRank,st.archRoom==='home');
   if(tidalDelivery)showPresidentialRoom();else if(p.port)stationPage(d.fennFlight?'bar':st.evacRoom==='home'?'concourse':'dispatch');else if(st.kind==='boardDisposal')enterFlight(true,true,true);else if(st.kind==='standDown')enterFlight(true,true);else enterFlight()};
@@ -976,6 +1008,8 @@ function startPilot(slot){
  if(p.shieldCases)restoreShieldCases();
  routeEnd=p.route;spawnLocal(!!stored);if(stored&&p.port)terminalPrisonerDock(true);
  if(slot==='classic'&&p.homewardDebrief&&p.chapter===1&&p.port==='Pittsburgh'&&!p.mission){playHomewardDebrief();return}
+ if(slot==='register'&&p.registerDebrief&&!p.mission&&p.chapter===p.registerDebrief.chapter+1){playRegisterDebrief();return}
+ if(slot==='register'&&p.mission?.source==='story'&&p.mission.opening&&p.mission.step===0){playRegisterOpening();return}
  if(p.mission?.terminalClosing?.recording)playTerminalClosing(p.mission,p.mission.terminalClosing.recording);if(slot==='classic'&&p.hearthArrival){beginHearthArrival();return}if(slot==='classic'&&(!stored||p.havenOpening)){beginHavenOpening();return}if(!stored&&slot!=='free'){startMission('story',0);return}
  if(stored&&p.chapter===2&&p.willardInvited&&!p.willardCourse&&!p.willardBookmark&&!p.mission&&!routeEnd){
   plotKadeMeeting();save();

@@ -1119,10 +1119,12 @@ function showHearthBar(place,speaker='',line=''){
  const age=prior?.place===place?prior.age:0;
  // The clock belongs to this pilot. Leaving for Equipment or restoring a
  // save mid-crossing preserves the people on both sides of the glass.
- hearthBarVisit={place,speaker,line,age,lineAge:0,clock:prior?.clock||0};
+ // Expressions carry over from the last line spoken at the same table.
+ const act=place==='booth'&&hearthBarVisit?.place===place?hearthBarVisit.act:null;
+ hearthBarVisit={place,speaker,line,age,lineAge:0,clock:prior?.clock||0,act};
  if(renderer.presentingStory){
    for(const art of ['bar','hearth-marr','hearth-bar','hearth-listen'])Art.cache('art/'+art+'.webp');
-   if(place==='booth')for(const art of ['horizon-capital','hearth-bar-materials','hearth-apron-materials'])Art.cache('art/'+art+'.webp');
+   windowBooth.preload(false);
  }else for(const name of ['kade-skin','bartender-skin','rook-skin','family-head-wrap','survivor-head-wrap','hearth-bar','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
    Art.cache('art/'+name+'.webp');
  setBackdrop('');overlay.style.display='none';
@@ -1342,7 +1344,15 @@ function renderHearthBar(dt){
  // one save position and may change speakers without a page transition.
  if(renderer.presentingStory&&!lookingOut){
    if(view.place==='counter')return renderer.storyFrame('art/hearth-marr.webp');
-   if(view.place==='booth')return renderer.storyFrame(view.speaker==='Kade'?'art/hearth-listen.webp':'art/hearth-bar.webp');
+   if(view.place==='booth'){
+     // The question and its answer share one page, so follow the caption.
+     if(view.act?.line!==view.line){
+       const act=view.act;
+       view.act=windowBooth.open(view.speaker,view.line,hearthMeetings.bar,act||{clock:view.clock});
+     }
+     Object.assign(view.act,{clock:view.clock-dt,lineAge:view.lineAge-dt});
+     return windowBooth.render(view.act,dt);
+   }
    return renderer.storyFrame('art/bar.webp');
  }
  const room=renderer.presentingStory?

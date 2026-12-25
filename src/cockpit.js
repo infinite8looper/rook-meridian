@@ -1300,7 +1300,7 @@ function projectorRaces(optics,aft,w,h){
    const t=(i-30)*.021,q=edge(sign,t,.012),r=edge(sign,t+.01,.012);
    if(q&&r)wave.push([...q,Math.atan2(r[1]-q[1],r[0]-q[0])]);
   }
-  if(wave.length)sparks.push(wave);
+  if(wave.length>1)sparks.push(wave);
  }
  const top=optics.field(projectorScalePoint(1,75,aft));
  if(top)points.push({q:top,diamond:true});

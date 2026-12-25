@@ -576,6 +576,8 @@ function renderHearthArrival(t,bar=null){
    if(live)camera.surfaceZoom=1;
  }
  camera.workLamps=bar?.lamps||[[-1.85,3.30,3.6,.68],[1.50,3.8,6.6,.52]];
+ // The bar's own lamps stay on its side of the glass.
+ if(live&&bar&&!bar.motorPool)camera.roomLamps=Landmarks.hearthArrivalHall();
  const horizon='art/horizon-capital.webp',image=Art.image(horizon);
  if(image){
    if(hearthHarbour?.base!==image)hearthHarbour=prepareAtmosphere(image,portAtmospheres.capital,'New York/Manhattan');
@@ -630,6 +632,7 @@ function renderHearthArrival(t,bar=null){
      r.mesh('Hearth counter cloth',Landmarks.hearthBarTowel,[bar.rag[0],1.081,bar.rag[2]],1,up,11,'#ffffff','art/deck-twill.webp');
      for(const actor of bar.cast)arrivalActor(actor,bar.age);
    }
+   bar?.dress?.();
  }
  r.finish(true);
 }

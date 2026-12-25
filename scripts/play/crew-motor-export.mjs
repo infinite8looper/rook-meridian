@@ -5,6 +5,7 @@ import {loadStanding as loadClerkStanding} from './clerk-standing-audit.mjs';
 import {clerkStandingFinish} from './clerk-standing.mjs';
 import {clerkEase} from './clerk-head.mjs';
 import {exportLookout} from './lookout-motor-export.mjs';
+import {exportField} from './field-motor-export.mjs';
 
 function group({kind,layer,control,name}){
  if(kind==='form')return null; // Blue construction surface under the clothes.
@@ -97,6 +98,7 @@ function legs(m){
 /** Native millimetres, +X anatomical right, +Y up, +Z forward. */
 export function exportCrew(site,emit,role){
  if(role==='lookout')return exportLookout(site,emit,sample,legs);
+ if(role==='senet'||role==='nell')return exportField(site,emit,role,sample,legs);
  if(role!=='fitter'&&role!=='clerk')throw Error('Unknown motor pool role '+role);
  const fitter=role==='fitter';
  const study=(fitter?loadFitterStanding:loadClerkStanding)(site);

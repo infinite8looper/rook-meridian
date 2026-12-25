@@ -1,0 +1,10 @@
+{
+  "tool": "codex exec built-in imagegen",
+  "source": [
+    "assets/art/senet-field.webp",
+    "assets/art/golden-anchor-lintel.webp"
+  ],
+  "prompt": "Cinematic photoreal 16:9 production study for a real-time game scene in the same place, palette and costume as the two reference paintings. A narrow excavated canyon trench on a rust-coloured moon at last light. A plate table with a glowing lamp box and two small glass exposures stands under a canvas fly. A brown-haired male pilot in a dark leather flight jacket and a blonde female pilot in light armour stand at the left of the table. A woman archaeologist with short dark curls, khaki field coat and satchel leans over the plates. On the right a dark carved basalt wall with a lintel of crescent signs, brass survey pegs and string, a tripod work lamp, steel grating walkway, crates. The cut narrows to a slit of sunset sky with a hoist in silhouette. Eye-level camera, three to five metres from the people, their feet visible, clear space across the lower quarter for captions. No text.",
+  "study": "golden-anchor-trench.webp",
+  "notes": "Staging, light and set dressing for the live western trench in src/golden-trench.js. Do not use as a gameplay frame."
+}

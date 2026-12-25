@@ -393,7 +393,18 @@ class SpaceRenderer{
    vec4 v=vec4(point,1.);
    point=vec3(dot(x,v),dot(y,v),dot(z,v));
    n=normalize(vec3(dot(x.xyz,n),dot(y.xyz,n),dot(z.xyz,n)));
-   vec3 wn=orient*n,view=normalize(-relativePos-orient*point);
+   vec3 wn=orient*n,view=-relativePos-orient*point;
+   // castControls.x is the width of a pixel one metre away. A lock thinner
+   // than the sample grid breaks into flecks. Give each fibre enough width
+   // to stay continuous and light the blurred lock from its visible side.
+   float footprint=min(.005,castControls.x*length(view));
+   view=normalize(view);
+   if(f==1.){
+    point+=n*.36*footprint;
+    float blur=smoothstep(.0005,.0024,footprint);
+    wn=normalize(wn*(dot(wn,view)<0.?1.-2.*blur:1.)+view*.85*blur);
+    n=wn*orient;
+   }
    float facing=min(1.,abs(dot(view,wn)));
    float day=max(0.,dot(wn,vec3(-.802,.54,-.257)));
    float edge=(1.-facing)*(1.-facing)*day*(f==1.?.34:f==2.?.33:.28);
