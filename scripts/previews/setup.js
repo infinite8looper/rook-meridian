@@ -597,6 +597,7 @@ async function preparePreview(scene){
      warningAction('accept');for(let i=0;i<12&&!p.lonnerBulletin;i++)warningAction('next');
      if(!p.lonnerBulletin)throw Error('Missing canteen bulletin');
     }
+    await previewRoom('Copper Reach canteen',copperTalk.preload,copperTalk.ready);
    }
    paint=()=>{};
   }

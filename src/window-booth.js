@@ -155,7 +155,7 @@ const windowBooth=(()=>{
  const mix=(a,b,f)=>typeof a==='number'?a+(b-a)*f:Array.isArray(a)?a.map((v,i)=>mix(v,b[i],f)):
   Object.fromEntries(Object.keys(a).map(key=>[key,mix(a[key],b[key],f)]));
  function speech(view){
-  const key=clip(view),recording=VoiceBank.clips[key],take=ashbyPhones[recording]||hearthBoothPhones[recording]||reunionPhones[recording]||apronPhones[recording],energy=recordedJaw(hearthSpeech[key],view.lineAge);
+  const key=clip(view),recording=VoiceBank.clips[key],take=ashbyPhones[recording]||hearthBoothPhones[recording]||reunionPhones[recording]||apronPhones[recording]||copperPhones[recording],energy=recordedJaw(hearthSpeech[key],view.lineAge);
   return take?boothArticulation(take,view.lineAge,energy):{jaw:energy};
  }
  function actor(role,view,play){
@@ -332,6 +332,6 @@ const windowBooth=(()=>{
  }
  const ready=(company=true)=>hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&art.every(name=>Art.image('art/'+name+'.webp'));
  // Other acted rooms share the clocks, the glances and the mouths.
- const acting={smooth,swell,glance,mix,speech,step,roles};
+ const acting={smooth,swell,glance,mix,speech,step,roles,model};
  return {open,party,render,preload,ready,cues,marks,seats,acting};
 })();

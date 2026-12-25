@@ -32,8 +32,9 @@ The pilot generator flies the witnessed branch through release, docks, then foll
 
 ## Check the shots
 
+- The witness account and the escort offer play live in `src/copper-talk.js`, in the room built by `src/copper-canteen.js`. The painted table shows only while the people and materials load. [The room study and its prompts](reference/copper-canteen/guide.json) sit with the hashes of the installed images.
 - [Reference prompts](reference/copper/) record the source images and the order of the two canteen shots. Compare Kade’s gaze and the receiver on the map before and after she directs Rook to the screen.
 - The [receiver](../src/copper-receiver.js) projects the painted atlas onto the housing, switches and glass. Its live screen follows the account. Check that a private permit never appears there, lost contact has a broken trace, and a withheld signature leaves no transfer. The sweep and switch motion respect reduced motion.
-- Check the four corners of the television on resize. The file photograph must stay in the bezel, including in short landscape views. On the captain’s offer, check the brass pin and Strider’s hand. During the drawing and clock choices, both the speaker and the controls should remain visible.
+- The broadcast plays on the set above the counter. Check that Lonner's file photograph and name stay readable on it, including in short landscape views. On the captain’s offer, check the brass pin and Strider’s hand. During the drawing and clock choices, both the speaker and the controls should remain visible.
 - Chapter revision 7 puts Rook’s crossing report before Kade explains the convoy clearance. Existing appointments keep their line numbers. Continue from a saved choice, then deliberately leave and verify that Continue respects the exit.
 - Each browser run writes frames and a cue list. Natural playback checks the end of each recording. Review acting, motion, voice delivery and physical touch comfort separately.
