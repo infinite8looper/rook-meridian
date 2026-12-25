@@ -25,10 +25,10 @@ test('a Directorate patrol holds the Azure Coast hole until the whole wing is do
  assert.equal(run('state().phase'),'start');
  run("range(3900);maneuver('dock',krellPortal());flight.cruise=true;tick();tick()");
  // The wing keeps its cloak and its place until the scientists’ call is over.
- assert.ok(run("state().phase==='patrol'&&!guide().patrol.sighted&&flight.auto==null&&!flight.cruise&&krellObjective()===krellPortal()"));
+ assert.ok(run("state().phase==='patrol'&&!guide().patrol.sighted&&flight.auto==null&&!flight.cruise&&krellObjective()===expeditionShip('kade')"));
  assert.ok(run("expeditionHostiles().every(e=>moveKrellShip(e,1)&&e.cloak===1)"));
  assert.match(run('krellFlightGuide().title'),/Contacts/);
- run("guide().heard.push('coastAnswer');tick()");
+ run("maneuver('formation',expeditionShip('kade'));guide().heard.push('coastAnswer');tick()");
  assert.ok(run("state().phase==='patrol'&&expeditionHostiles().length===6&&flight.auto==null&&guide().calls.includes('azurePatrol')"));
  assert.ok(run("!!expeditionShip('kade')&&!!expeditionShip('shear0')&&!expeditionCrossing(krellPortal())"));
  assert.match(run('krellFlightGuide().title'),/Directorate patrol/);

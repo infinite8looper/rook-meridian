@@ -130,7 +130,7 @@ function updateCoastPatrol(s,hole,gap){
   }
  }else if(!r.patrol.sighted){
   if(r.heard.includes('coastAnswer')){
-   r.patrol.sighted=true;selectExpedition();
+   r.patrol.sighted=true;if(flight.autoMode==='formation')manualFlight();selectExpedition();
    s.verdantCheckpoint=JSON.parse(JSON.stringify(p));save();
   }
  }else if(!expeditionHostiles().length){
