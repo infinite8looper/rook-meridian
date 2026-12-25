@@ -228,3 +228,12 @@ test('an open touch console never hides its tabs behind the order plate',()=>{
   run("flight.consolePage='Combat'");
  }
 });
+
+test('a marker that already reads as an order is not docked “at”',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+  const port=world.find(e=>e.kind==='station');port.pos=V.add(flight.pos,[900,0,0]);focusId=objectiveId=port.id;`);
+ assert.match(run("const plain=contactTask(port).action;plain.verb+'|'+plain.command"),/^Dock at\|dock$/);
+ run("port.name='Enter the airlock'");
+ assert.equal(run("const lock=contactTask(port).action;[lock.verb,lock.object,lock.command].join('|')"),'Enter|the airlock|dock');
+});
