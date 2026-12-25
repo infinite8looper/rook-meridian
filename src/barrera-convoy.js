@@ -64,6 +64,13 @@ const convoyBuoys=['Carrier rendezvous','Passage entrance','First buoy','Second 
 // Recorded line lengths also pace subtitles when voice playback is muted.
 const stationCallSeconds={landfall:3.68,challenge:4.08,identify:7.52,hold:5.36,farewell:8.24,open:4.8,repair:6.08,outfit:4.4,both:5.04,solo:3.68};
 const passageRaiderFixes=[[-30641,62148],[-30740,60896],[-31286,59958],[-32080,59749],[-32824,59593],[-31299,65165],[-31350,65165],[-31400,65165]];
+// Both freighters have to outlast eight raiders while a Waylark and four
+// escorts work through them, even if Rook chases the ones after him first.
+const passageHulls={lead:2000,wing:1200},formerPassageHulls={lead:460,wing:340};
+// Kade and the Linden patrol carry a heavier bank than the raiders do.
+const passageEscortBank=count=>Array(count).fill(U.guns.findIndex(g=>g.name==='Writ Mk III'));
+// Three raiders hang back at the strait while the first five attack.
+const passageReserveSlot=5,passageReserveDelay=90;
 const passageWingSlots={wing:[50,-50,0],kade:[-25,50,100],linden0:[75,50,100],linden1:[-75,50,75],linden2:[125,50,75]};
 function passagePoint(x,y,z){return V.add(copperSurveyPoint(x,z),[0,y,0])}
 function surveyedBorder(){return p?.borderSurvey&&step()?.barrera&&p.system==='California'}
@@ -204,6 +211,7 @@ function passageThreat(lead,local=false){
  let best=null,score=Infinity;
  for(const e of world){
   if(!e.passageFoe||e.dead)continue;
+  if(passageHeld(e)&&world.some(q=>q.passageFoe&&!q.dead&&!passageHeld(q)))continue;
   const victim=passageOpponent(e);
   if(local&&(victim!==lead||!sensorVisible(e)||!isHostile(e)))continue;
   const gap=dist(e.pos,(victim||lead).pos);
@@ -461,6 +469,12 @@ function passageActor(role,name,model,pos,hull,options={}){
  Object.assign(e,{passageRole:role,model,maxHealth:hull,health:hull,shield:carrier?120:45,passageFoe:foe,
   vesselClass:carrier?'Research transport':foe?'Passage raider':role.startsWith('station')?'Station patrol':role==='kade'?'Security escort':'Naval escort',
   faction:foe?'Liberty Rogues':carrier?'Universal Shipping':'Liberty Navy',yaw:1.4,...options,...s.poses[role]});
+ // Saves written before the freighters were strengthened keep the same share
+ // of their hull, so a retry from an old checkpoint gets the stronger ship.
+ if(carrier&&s.poses[role]){
+  const former=s.poses[role].hullRating??formerPassageHulls[role];
+  if(former!==hull)e.health*=hull/former;
+ }
  return e;
 }
 function buildPassage(){
@@ -469,11 +483,11 @@ function buildPassage(){
  const s=passageState(),start=V.add(passageMark(0).pos,[0,102,0]),moon=laneRoutePort('California Minor');
  if(!surveyedBorder()||!['border','clearance'].includes(s.phase)){
   const axis=V.sub(passageMark(1).pos,start),yaw=surveyedBorder()?Math.atan2(axis[0],axis[2]):1.4;
-  const lead=passageActor('lead','USV Alder · transport leader',33,start.slice(),460,{yardTug:true,cargo:{Artifacts:14,'Optical Chips':12},yaw});
+  const lead=passageActor('lead','USV Alder · transport leader',33,start.slice(),passageHulls.lead,{yardTug:true,cargo:{Artifacts:14,'Optical Chips':12},yaw});
   const wing=surveyedBorder()?mountToWorld(passageWingSlots.wing,start,V.basis(yaw,0),1):V.add(start,[55,20,-90]);
-  passageActor('wing',foundryLarchLoss()?'USV Larch · Iona · S42':'USV Larch · Iona',32,wing,340,{cargo:{Artifacts:9,'Optical Chips':18},yaw:lead?.yaw??yaw});
+  passageActor('wing',foundryLarchLoss()?'USV Larch · Iona · S42':'USV Larch · Iona',32,wing,passageHulls.wing,{cargo:{Artifacts:9,'Optical Chips':18},yaw:lead?.yaw??yaw});
  }
- const kade=passageActor('kade','Nami Kade · convoy escort',6,surveyedBorder()?copperSurveyPoint(2962,36910):V.add(moon.pos,[moon.r+110,40,0]),250,{gunIndex:4,passSlot:2});
+ const kade=passageActor('kade','Nami Kade · convoy escort',6,surveyedBorder()?copperSurveyPoint(2962,36910):V.add(moon.pos,[moon.r+110,40,0]),250,{gunIndex:4,gunLoadout:passageEscortBank(5),passSlot:2});
  if(kade&&s.kadeRide&&!kade.npcLane){
   const entry=gridRing(s.kadeRide.entry),exit=gridRing(s.kadeRide.exit);
   if(entry&&exit)kade.npcLane={...s.kadeRide,entry:entry.id,exit:exit.id};
@@ -491,7 +505,7 @@ function buildPassage(){
   if(s.relief){
    const origin=copperSurveyPoint(-33916,59801);
    for(const [i,offset] of [[0,[0,0,0]],[1,[-45,0,14]],[2,[45,0,14]]])
-    passageActor('linden'+i,'Linden '+['Lead','Two','Three'][i],5,V.add(origin,offset),200,{passSlot:i+3,gunIndex:4});
+    passageActor('linden'+i,'Linden '+['Lead','Two','Three'][i],5,V.add(origin,offset),200,{passSlot:i+3,gunIndex:4,gunLoadout:passageEscortBank(4)});
   }
  }else if(s.phase==='fight'){
   const center=passageMark(3).pos;
@@ -548,6 +562,7 @@ function savePassage(){
  for(const e of world)if(e.passageRole&&!e.dead){
   const {yaw,pitch,health,shield,aggressed,retaliating}=e;
   s.poses[e.passageRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw,pitch,health,shield,aggressed,retaliating};
+  if(passageFreight(e))s.poses[e.passageRole].hullRating=e.maxHealth;
  }
 }
 function restorePaleTraffic(s){
@@ -617,11 +632,26 @@ function passageScreen(e,s){
   // run to a third pursuit of the same raider on its way out.
   const taken=q.id===first||q.id===second;
   const offDuty=bridge&&passageVictimRole(q,wing)!==bridge;
-  const score=range+(offDuty?1100:0)+(taken?420:0)-(!offDuty&&q.id===e.screenTarget?270:0);
+  const score=range+(passageHeld(q)?20000:0)+(offDuty?1100:0)+(taken?420:0)-(!offDuty&&q.id===e.screenTarget?270:0);
   if(score<rank){best=q;rank=score}
  }
  e.screenTarget=best?.id;
  return best;
+}
+function passageHeld(e){
+ const s=p.mission?.passage;
+ return !!e.passageFoe&&!!s?.convoyOrders&&s.phase==='fight'&&!s.reserveIn&&e.passSlot>=passageReserveSlot&&
+  dist(e.pos,(passageShip('lead')||flight).pos)>2500;
+}
+// The rest come in when most of the first group is down, when Rook flies up to
+// them or hits one, or after a fixed wait.
+function updatePassageReserve(s){
+ if(s.reserveIn)return;
+ const raiders=world.filter(e=>e.passageFoe&&!e.dead),held=raiders.filter(passageHeld);
+ if(held.length&&s.age<passageReserveDelay&&raiders.length-held.length>2&&!held.some(e=>e.health<e.maxHealth||dist(e.pos,flight.pos)<1500))return;
+ s.reserveIn=true;
+ if(held.length)notify(held.length+' more raiders closing on the convoy',4500);
+ save();
 }
 function passageVictimRole(e,wing){
  if(e.passSlot===0||e.passSlot===2||e.passSlot===5)return null;
@@ -646,6 +676,7 @@ function passageOpponent(e){
 function passageWaitRange(s){return s.convoyOrders&&s.mark===1?800:980}
 function movePassageShip(e,dt){
  const s=passageState(),lead=passageShip('lead');
+ if(passageHeld(e)){e.vel=[0,0,0];return true}
  if(e.passageFoe||s.phase==='fight'&&passageOpponent(e))return false;
  if(e.passageRole==='kade'&&['border','clearance','meet'].includes(s.phase)){
   if(updateNpcLane(e,dt))return true;
@@ -869,6 +900,7 @@ function updatePassageConvoy(s,lead){
  }
  if(s.phase==='fight'){
   sampleDepot(s);
+  updatePassageReserve(s);
   // Update the marker, leaving the pilot's current selection alone.
   if((s.nextReport??0)<=s.age){
    objectiveId=passageThreat(lead).id;

@@ -1,0 +1,831 @@
+{
+  "actor": "Arrivals daughter",
+  "revision": 6,
+  "source": {
+    "body": "194bedc5a2c2baa44a36f460ec29a81a4aec45f8aa5a5fb724733f12ce4d2750",
+    "face": "73769a5dd16e86c7018ef10f03442d6332725e08bc7ff19b663191098a8e8f94",
+    "rear": "ade13cd1e899a9e46c892316365d2d9c32ac6899acf99a14b41f735a578d6d94"
+  },
+  "stance": "ad6643ab774935828fb89368fac4f6daea4e4405bce5391ae1c4b43c6e27cad0",
+  "shirt": "3d07a83e3285ae8fdebac049a3fd25557dfc76cc0d59e630e3851745e26555eb",
+  "shape": "3bf8166b96dbd3569b1a410de112441cfe97b840c0768814e2a669591fd115ea",
+  "upper": "2caa5b5ee4ac8f02ecdaa923c4ba04767dcf39b2471e30de472fd9ab6ef2e129",
+  "lower": "e57bb5015a6a2cc0339193cb640f972895208aaef9e6e766d4095c6ecbdc8472",
+  "structure": {
+    "counts": {
+      "denim": 1,
+      "leather": 2,
+      "tongue": 2,
+      "facing": 4,
+      "eyelet": 24,
+      "lace": 12,
+      "cross": 10,
+      "fly": 1,
+      "brass": 1,
+      "pocket": 2,
+      "scoop": 2,
+      "loop": 2
+    },
+    "pieces": 63,
+    "vertices": 134066,
+    "faces": 263612,
+    "shells": [
+      {
+        "part": "Straight jeans",
+        "vertices": 69346,
+        "faces": 137558,
+        "loops": [
+          290,
+          290,
+          556
+        ],
+        "euler": -1
+      },
+      {
+        "part": "Right boot",
+        "vertices": 20737,
+        "faces": 41328,
+        "loops": [
+          144
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Left boot",
+        "vertices": 20737,
+        "faces": 41328,
+        "loops": [
+          144
+        ],
+        "euler": 1
+      }
+    ],
+    "cuts": {
+      "form": 0,
+      "hands": 0,
+      "upper": 0,
+      "self": 0,
+      "jeans": 0,
+      "boots": 0,
+      "ankle": 0
+    }
+  },
+  "spacingMm": {
+    "waistForm": 1.06,
+    "waistKnit": 0.531,
+    "heel": 8.546,
+    "ankle": 9.114,
+    "bootCuff": 5.609,
+    "knee": 8.118,
+    "rightHand": 13.049,
+    "leftHand": 7.397,
+    "footAboveWelt": 6.201,
+    "ground": 0
+  },
+  "swatches": {
+    "denim": {
+      "rect": [
+        "body",
+        193,
+        443,
+        33,
+        54
+      ],
+      "samples": 1782,
+      "rgb": [
+        72.143,
+        80.778,
+        102.487
+      ]
+    },
+    "rear": {
+      "rect": [
+        "rear",
+        298,
+        827,
+        63,
+        84
+      ],
+      "samples": 5292,
+      "rgb": [
+        59.118,
+        71.905,
+        102.46
+      ]
+    },
+    "shin": {
+      "rect": [
+        "rear",
+        304,
+        1104,
+        46,
+        106
+      ],
+      "samples": 4876,
+      "rgb": [
+        51.283,
+        62.55,
+        91.118
+      ]
+    },
+    "pocket": {
+      "rect": [
+        "rear",
+        283,
+        741,
+        40,
+        5
+      ],
+      "samples": 141,
+      "rgb": [
+        45.709,
+        47.582,
+        57.787
+      ]
+    },
+    "hem": {
+      "rect": [
+        "rear",
+        302,
+        1252,
+        62,
+        10
+      ],
+      "samples": 539,
+      "rgb": [
+        63.252,
+        69.952,
+        90.321
+      ]
+    },
+    "seam": {
+      "rect": [
+        "body",
+        891,
+        582,
+        7,
+        43
+      ],
+      "samples": 301,
+      "rgb": [
+        56.203,
+        68.299,
+        97.279
+      ]
+    },
+    "leather": {
+      "rect": [
+        "rear",
+        357,
+        1290,
+        23,
+        26
+      ],
+      "samples": 598,
+      "rgb": [
+        89.365,
+        69.124,
+        61.968
+      ]
+    },
+    "toe": {
+      "rect": [
+        "body",
+        939,
+        683,
+        23,
+        7
+      ],
+      "samples": 161,
+      "rgb": [
+        113.46,
+        88.118,
+        79.112
+      ]
+    },
+    "counter": {
+      "rect": [
+        "rear",
+        314,
+        1298,
+        25,
+        22
+      ],
+      "samples": 550,
+      "rgb": [
+        79.624,
+        66.258,
+        64.755
+      ]
+    },
+    "welt": {
+      "rect": [
+        "rear",
+        356,
+        1334,
+        24,
+        2
+      ],
+      "samples": 48,
+      "rgb": [
+        107.417,
+        91.083,
+        85.146
+      ]
+    },
+    "sole": {
+      "rect": [
+        "rear",
+        314,
+        1340,
+        41,
+        10
+      ],
+      "samples": 410,
+      "rgb": [
+        71.278,
+        64.746,
+        66.405
+      ]
+    },
+    "lace": {
+      "rect": [
+        "body",
+        192,
+        664,
+        17,
+        11
+      ],
+      "samples": 187,
+      "rgb": [
+        57.909,
+        47.353,
+        43.834
+      ]
+    },
+    "bronze": {
+      "rect": [
+        "body",
+        914,
+        663,
+        12,
+        9
+      ],
+      "samples": 3,
+      "rgb": [
+        165,
+        150,
+        142
+      ]
+    }
+  },
+  "views": {
+    "body-1": {
+      "camera": [
+        0,
+        254.4,
+        0.8708734723220705,
+        1.8144241552839686
+      ],
+      "blue": 0,
+      "lining": 1446,
+      "hand": 37467,
+      "cloth": 516854,
+      "leather": 75319,
+      "jeans": {
+        "rows": [
+          456,
+          643
+        ],
+        "samples": 376,
+        "meanPx": 1.619,
+        "maxPx": 5.694,
+        "centreShiftPx": 1.444,
+        "widthErrorPx": 2.255
+      },
+      "boots": {
+        "rows": [
+          664,
+          700
+        ],
+        "samples": 74,
+        "meanPx": 1.788,
+        "maxPx": 4.5,
+        "centreShiftPx": 1.543,
+        "widthErrorPx": 2.967
+      }
+    },
+    "body-2": {
+      "camera": [
+        37.5,
+        179.582,
+        0.8727539568345325,
+        1.8157294964028776
+      ],
+      "blue": 0,
+      "lining": 1328,
+      "hand": 41650,
+      "cloth": 507067,
+      "leather": 121420,
+      "jeans": {
+        "rows": [
+          456,
+          644
+        ],
+        "samples": 378,
+        "meanPx": 3.615,
+        "maxPx": 9,
+        "centreShiftPx": 2.462,
+        "widthErrorPx": 6.373
+      },
+      "boots": {
+        "rows": [
+          664,
+          701
+        ],
+        "samples": 76,
+        "meanPx": 7.141,
+        "maxPx": 16,
+        "centreShiftPx": 5.813,
+        "widthErrorPx": 14.257
+      }
+    },
+    "body-3": {
+      "camera": [
+        90,
+        185,
+        0.8727539568345325,
+        1.8157294964028776
+      ],
+      "blue": 0,
+      "lining": 854,
+      "hand": 23556,
+      "cloth": 283392,
+      "leather": 91880,
+      "jeans": {
+        "rows": [
+          456,
+          644
+        ],
+        "samples": 378,
+        "meanPx": 2.367,
+        "maxPx": 8.5,
+        "centreShiftPx": 2.04,
+        "widthErrorPx": 3.27
+      },
+      "boots": {
+        "rows": [
+          664,
+          701
+        ],
+        "samples": 76,
+        "meanPx": 3.285,
+        "maxPx": 14.2,
+        "centreShiftPx": 3.176,
+        "widthErrorPx": 4.549
+      }
+    },
+    "body-4": {
+      "camera": [
+        180,
+        181.5,
+        0.8708734723220705,
+        1.8144241552839686
+      ],
+      "blue": 0,
+      "lining": 0,
+      "hand": 30962,
+      "cloth": 501485,
+      "leather": 68929,
+      "jeans": {
+        "rows": [
+          456,
+          643
+        ],
+        "samples": 376,
+        "meanPx": 2.367,
+        "maxPx": 5.5,
+        "centreShiftPx": 2.343,
+        "widthErrorPx": 1.18
+      },
+      "boots": {
+        "rows": [
+          664,
+          700
+        ],
+        "samples": 74,
+        "meanPx": 3.001,
+        "maxPx": 6.1,
+        "centreShiftPx": 2.995,
+        "widthErrorPx": 1.953
+      }
+    },
+    "body-5": {
+      "camera": [
+        -90,
+        126,
+        0.8727539568345325,
+        1.8157294964028776
+      ],
+      "blue": 0,
+      "lining": 195,
+      "hand": 23825,
+      "cloth": 282566,
+      "leather": 91757,
+      "jeans": {
+        "rows": [
+          456,
+          644
+        ],
+        "samples": 378,
+        "meanPx": 1.621,
+        "maxPx": 5.462,
+        "centreShiftPx": 1.005,
+        "widthErrorPx": 2.068
+      },
+      "boots": {
+        "rows": [
+          664,
+          701
+        ],
+        "samples": 76,
+        "meanPx": 3.28,
+        "maxPx": 9.625,
+        "centreShiftPx": 1.115,
+        "widthErrorPx": 4.625
+      }
+    },
+    "body-6": {
+      "camera": [
+        -22,
+        137.07,
+        0.8715,
+        1.8131206896551726
+      ],
+      "blue": 0,
+      "lining": 1502,
+      "hand": 39276,
+      "cloth": 518842,
+      "leather": 98161,
+      "jeans": {
+        "rows": [
+          456,
+          644
+        ],
+        "samples": 378,
+        "meanPx": 4.081,
+        "maxPx": 9,
+        "centreShiftPx": 4.081,
+        "widthErrorPx": 1.56
+      },
+      "boots": {
+        "rows": [
+          664,
+          701
+        ],
+        "samples": 76,
+        "meanPx": 5.329,
+        "maxPx": 7.5,
+        "centreShiftPx": 0.539,
+        "widthErrorPx": 10.658
+      }
+    },
+    "rear-1": {
+      "camera": [
+        144,
+        257.971,
+        0.8455347593582887,
+        1.928085561497326
+      ],
+      "blue": 0,
+      "lining": 0,
+      "hand": 14739,
+      "cloth": 462933,
+      "leather": 103509,
+      "jeans": {
+        "rows": [
+          881,
+          1234
+        ],
+        "samples": 708,
+        "meanPx": 10.998,
+        "maxPx": 21.206,
+        "centreShiftPx": -10.025,
+        "widthErrorPx": 10.792
+      },
+      "boots": {
+        "rows": [
+          1273,
+          1342
+        ],
+        "samples": 140,
+        "meanPx": 9.025,
+        "maxPx": 20.5,
+        "centreShiftPx": -8.635,
+        "widthErrorPx": 6.36
+      }
+    },
+    "rear-2": {
+      "camera": [
+        -151,
+        284.481,
+        0.8455347593582887,
+        1.928085561497326
+      ],
+      "blue": 0,
+      "lining": 23,
+      "hand": 15110,
+      "cloth": 460293,
+      "leather": 93123,
+      "jeans": {
+        "rows": [
+          881,
+          1234
+        ],
+        "samples": 708,
+        "meanPx": 15.54,
+        "maxPx": 27.211,
+        "centreShiftPx": 15.54,
+        "widthErrorPx": 10.514
+      },
+      "boots": {
+        "rows": [
+          1273,
+          1342
+        ],
+        "samples": 140,
+        "meanPx": 12.404,
+        "maxPx": 21.5,
+        "centreShiftPx": 12.354,
+        "widthErrorPx": 4.695
+      }
+    }
+  },
+  "turns": [
+    {
+      "yaw": 0,
+      "blue": 0,
+      "lining": 1803,
+      "hand": 36287,
+      "cloth": 499081,
+      "leather": 70192
+    },
+    {
+      "yaw": 15,
+      "blue": 0,
+      "lining": 1801,
+      "hand": 36684,
+      "cloth": 497047,
+      "leather": 80410
+    },
+    {
+      "yaw": 30,
+      "blue": 0,
+      "lining": 2048,
+      "hand": 38823,
+      "cloth": 495191,
+      "leather": 103040
+    },
+    {
+      "yaw": 45,
+      "blue": 0,
+      "lining": 1681,
+      "hand": 41391,
+      "cloth": 481939,
+      "leather": 122775
+    },
+    {
+      "yaw": 60,
+      "blue": 0,
+      "lining": 13749,
+      "hand": 36609,
+      "cloth": 431657,
+      "leather": 121126
+    },
+    {
+      "yaw": 75,
+      "blue": 0,
+      "lining": 9219,
+      "hand": 28048,
+      "cloth": 353978,
+      "leather": 103339
+    },
+    {
+      "yaw": 90,
+      "blue": 0,
+      "lining": 2987,
+      "hand": 23039,
+      "cloth": 271031,
+      "leather": 82700
+    },
+    {
+      "yaw": 105,
+      "blue": 0,
+      "lining": 209,
+      "hand": 20813,
+      "cloth": 365485,
+      "leather": 100819
+    },
+    {
+      "yaw": 120,
+      "blue": 0,
+      "lining": 37,
+      "hand": 17706,
+      "cloth": 452676,
+      "leather": 118270
+    },
+    {
+      "yaw": 135,
+      "blue": 0,
+      "lining": 34,
+      "hand": 13938,
+      "cloth": 497838,
+      "leather": 122292
+    },
+    {
+      "yaw": 150,
+      "blue": 0,
+      "lining": 105,
+      "hand": 19401,
+      "cloth": 498864,
+      "leather": 101841
+    },
+    {
+      "yaw": 165,
+      "blue": 0,
+      "lining": 46,
+      "hand": 26824,
+      "cloth": 486478,
+      "leather": 78221
+    },
+    {
+      "yaw": 180,
+      "blue": 0,
+      "lining": 43,
+      "hand": 29911,
+      "cloth": 481291,
+      "leather": 65928
+    },
+    {
+      "yaw": 195,
+      "blue": 0,
+      "lining": 155,
+      "hand": 24290,
+      "cloth": 486916,
+      "leather": 78221
+    },
+    {
+      "yaw": 210,
+      "blue": 0,
+      "lining": 140,
+      "hand": 16501,
+      "cloth": 499407,
+      "leather": 101841
+    },
+    {
+      "yaw": 225,
+      "blue": 0,
+      "lining": 68,
+      "hand": 14317,
+      "cloth": 497553,
+      "leather": 122293
+    },
+    {
+      "yaw": 240,
+      "blue": 0,
+      "lining": 13,
+      "hand": 18007,
+      "cloth": 449176,
+      "leather": 118270
+    },
+    {
+      "yaw": 255,
+      "blue": 0,
+      "lining": 745,
+      "hand": 21119,
+      "cloth": 360990,
+      "leather": 100818
+    },
+    {
+      "yaw": 270,
+      "blue": 0,
+      "lining": 2931,
+      "hand": 23728,
+      "cloth": 270065,
+      "leather": 82700
+    },
+    {
+      "yaw": 285,
+      "blue": 0,
+      "lining": 6836,
+      "hand": 32335,
+      "cloth": 355097,
+      "leather": 103339
+    },
+    {
+      "yaw": 300,
+      "blue": 0,
+      "lining": 11425,
+      "hand": 39848,
+      "cloth": 433249,
+      "leather": 121125
+    },
+    {
+      "yaw": 315,
+      "blue": 0,
+      "lining": 1899,
+      "hand": 41580,
+      "cloth": 483242,
+      "leather": 122775
+    },
+    {
+      "yaw": 330,
+      "blue": 0,
+      "lining": 2058,
+      "hand": 38896,
+      "cloth": 498669,
+      "leather": 103040
+    },
+    {
+      "yaw": 345,
+      "blue": 0,
+      "lining": 1885,
+      "hand": 36713,
+      "cloth": 499522,
+      "leather": 80410
+    }
+  ],
+  "details": {
+    "Front fastening": {
+      "blue": 0,
+      "lining": 5297,
+      "hand": 67322,
+      "cloth": 273742,
+      "leather": 0
+    },
+    "Rear pockets": {
+      "blue": 0,
+      "lining": 0,
+      "hand": 112338,
+      "cloth": 449672,
+      "leather": 0
+    },
+    "Knees and seams": {
+      "blue": 0,
+      "lining": 0,
+      "hand": 0,
+      "cloth": 864843,
+      "leather": 0
+    },
+    "Back of knees": {
+      "blue": 0,
+      "lining": 0,
+      "hand": 0,
+      "cloth": 882369,
+      "leather": 0
+    },
+    "Laces and cuffs": {
+      "blue": 0,
+      "lining": 0,
+      "hand": 0,
+      "cloth": 347743,
+      "leather": 395814
+    },
+    "Heel counters": {
+      "blue": 0,
+      "lining": 1708,
+      "hand": 0,
+      "cloth": 335728,
+      "leather": 380956
+    },
+    "Right facing": {
+      "blue": 0,
+      "lining": 166,
+      "hand": 0,
+      "cloth": 264675,
+      "leather": 475349
+    },
+    "Left facing": {
+      "blue": 0,
+      "lining": 166,
+      "hand": 0,
+      "cloth": 267030,
+      "leather": 475347
+    },
+    "Toe wraps": {
+      "blue": 0,
+      "lining": 535,
+      "hand": 0,
+      "cloth": 321296,
+      "leather": 488970
+    },
+    "Treads": {
+      "blue": 0,
+      "lining": 0,
+      "hand": 0,
+      "cloth": 0,
+      "leather": 714530
+    }
+  },
+  "page": "d5e4b623fd4dd4df45396dae62c4abfb2936fd793fbd3b1d07e0a0abca23e315"
+}

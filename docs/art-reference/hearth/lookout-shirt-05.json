@@ -1,0 +1,2424 @@
+{
+  "actor": "Lantern lookout",
+  "revision": 5,
+  "base": {
+    "geometry": "d839226ff896518b0b92b53de7f65c5546f44b0f46e4912f0d9eb8c8780f5e32",
+    "head": "8312cc4562b3d6f5abbff2026d5be3c2f1f4499ca8126ee337aca92510a8611b",
+    "stance": "b5e2064bf5d751b113569fe9aced1572ac1bb0447a5938429c22f3e3ec965d40",
+    "cameras": {
+      "body-1": [
+        0,
+        239.6,
+        0.3997056,
+        863.135
+      ],
+      "body-2": [
+        31,
+        226.781,
+        0.3997056,
+        863.135
+      ],
+      "body-3": [
+        90,
+        184.1,
+        0.3997056,
+        863.135
+      ],
+      "body-4": [
+        180,
+        165.6,
+        0.3991296,
+        861.875
+      ],
+      "body-5": [
+        -90,
+        146.6,
+        0.3997056,
+        863.135
+      ],
+      "body-6": [
+        -25.5,
+        121.334,
+        0.3997056,
+        863.135
+      ],
+      "rear-1": [
+        143,
+        250.191,
+        0.7688861,
+        825.87
+      ],
+      "rear-2": [
+        -144,
+        287.355,
+        0.770038,
+        825.933
+      ]
+    }
+  },
+  "lining": 27,
+  "joined": {
+    "vertices": 44102,
+    "triangles": 87153,
+    "euler": -2,
+    "loops": [
+      504,
+      286,
+      131,
+      134
+    ]
+  },
+  "topology": {
+    "Flight jacket": {
+      "vertices": 40158,
+      "triangles": 79184,
+      "euler": -2,
+      "loops": [
+        504,
+        341,
+        147,
+        144
+      ]
+    },
+    "Rib neck": {
+      "vertices": 2406,
+      "triangles": 4185,
+      "euler": 0,
+      "loops": [
+        341,
+        286
+      ]
+    },
+    "Rib cuff -1": {
+      "vertices": 1085,
+      "triangles": 1892,
+      "euler": 0,
+      "loops": [
+        147,
+        131
+      ]
+    },
+    "Rib cuff 1": {
+      "vertices": 1085,
+      "triangles": 1892,
+      "euler": 0,
+      "loops": [
+        144,
+        134
+      ]
+    },
+    "Left chest pocket": {
+      "vertices": 525,
+      "triangles": 960,
+      "euler": 1,
+      "loops": [
+        88
+      ]
+    },
+    "Pocket side 0": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Pocket thread 0": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Pocket side 1": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Pocket thread 1": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Pocket seam 0": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Pocket seam 1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Pocket seam 2": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Pocket opening": {
+      "vertices": 191,
+      "triangles": 378,
+      "euler": 2,
+      "loops": []
+    },
+    "Pen 0": {
+      "vertices": 121,
+      "triangles": 238,
+      "euler": 2,
+      "loops": []
+    },
+    "Nib clip 0": {
+      "vertices": 93,
+      "triangles": 182,
+      "euler": 2,
+      "loops": []
+    },
+    "Pen 1": {
+      "vertices": 121,
+      "triangles": 238,
+      "euler": 2,
+      "loops": []
+    },
+    "Nib clip 1": {
+      "vertices": 93,
+      "triangles": 182,
+      "euler": 2,
+      "loops": []
+    },
+    "Hand pocket -1": {
+      "vertices": 333,
+      "triangles": 576,
+      "euler": 1,
+      "loops": [
+        88
+      ]
+    },
+    "Hand pocket -1 binding 0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Hand pocket -1 binding 1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Hand pocket -1 topstitch 0": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Hand pocket -1 topstitch 1": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Hand pocket opening -1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Hand pocket lip -1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Chest reflector -1": {
+      "vertices": 195,
+      "triangles": 304,
+      "euler": 1,
+      "loops": [
+        84
+      ]
+    },
+    "Reflector edge -1 0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Reflector edge -1 1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow shield -1": {
+      "vertices": 1184,
+      "triangles": 2232,
+      "euler": 1,
+      "loops": [
+        134
+      ]
+    },
+    "Shield welt -1 0": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Shield thread -1 0": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Shield edge -1 0": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Shield welt -1 1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Shield thread -1 1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Shield edge -1 1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 0": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 1": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 2": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 3": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 4": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 5": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 6": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 7": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 8": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 9": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 10": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 11": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 12": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn -1 13": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve seam -1 0": {
+      "vertices": 296,
+      "triangles": 588,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve thread -1 0": {
+      "vertices": 296,
+      "triangles": 588,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve seam -1 1": {
+      "vertices": 296,
+      "triangles": 588,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve thread -1 1": {
+      "vertices": 296,
+      "triangles": 588,
+      "euler": 2,
+      "loops": []
+    },
+    "Front shoulder join -1": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Front shoulder stitch -1": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear shoulder join -1": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear shoulder stitch -1": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Back dart -1": {
+      "vertices": 562,
+      "triangles": 1120,
+      "euler": 2,
+      "loops": []
+    },
+    "Back dart thread -1": {
+      "vertices": 534,
+      "triangles": 1064,
+      "euler": 2,
+      "loops": []
+    },
+    "Waist adjuster -1": {
+      "vertices": 140,
+      "triangles": 228,
+      "euler": 1,
+      "loops": [
+        50
+      ]
+    },
+    "Waist adjuster -1 binding 0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Waist adjuster -1 binding 1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Waist adjuster -1 topstitch 0": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Waist adjuster -1 topstitch 1": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Tab end -1 0.01": {
+      "vertices": 86,
+      "triangles": 168,
+      "euler": 2,
+      "loops": []
+    },
+    "Tab end -1 0.98": {
+      "vertices": 86,
+      "triangles": 168,
+      "euler": 2,
+      "loops": []
+    },
+    "Waist snap -1": {
+      "vertices": 121,
+      "triangles": 220,
+      "euler": 1,
+      "loops": [
+        20
+      ]
+    },
+    "Strap keeper -1": {
+      "vertices": 55,
+      "triangles": 80,
+      "euler": 1,
+      "loops": [
+        28
+      ]
+    },
+    "Hand pocket 1": {
+      "vertices": 333,
+      "triangles": 576,
+      "euler": 1,
+      "loops": [
+        88
+      ]
+    },
+    "Hand pocket 1 binding 0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Hand pocket 1 binding 1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Hand pocket 1 topstitch 0": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Hand pocket 1 topstitch 1": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Hand pocket opening 1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Hand pocket lip 1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Chest reflector 1": {
+      "vertices": 195,
+      "triangles": 304,
+      "euler": 1,
+      "loops": [
+        84
+      ]
+    },
+    "Reflector edge 1 0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Reflector edge 1 1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow shield 1": {
+      "vertices": 1184,
+      "triangles": 2232,
+      "euler": 1,
+      "loops": [
+        134
+      ]
+    },
+    "Shield welt 1 0": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Shield thread 1 0": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Shield edge 1 0": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Shield welt 1 1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Shield thread 1 1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Shield edge 1 1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 0": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 1": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 2": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 3": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 4": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 5": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 6": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 7": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 8": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 9": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 10": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 11": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 12": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Elbow darn 1 13": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve seam 1 0": {
+      "vertices": 296,
+      "triangles": 588,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve thread 1 0": {
+      "vertices": 296,
+      "triangles": 588,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve seam 1 1": {
+      "vertices": 296,
+      "triangles": 588,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve thread 1 1": {
+      "vertices": 296,
+      "triangles": 588,
+      "euler": 2,
+      "loops": []
+    },
+    "Front shoulder join 1": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Front shoulder stitch 1": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear shoulder join 1": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear shoulder stitch 1": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Back dart 1": {
+      "vertices": 562,
+      "triangles": 1120,
+      "euler": 2,
+      "loops": []
+    },
+    "Back dart thread 1": {
+      "vertices": 534,
+      "triangles": 1064,
+      "euler": 2,
+      "loops": []
+    },
+    "Waist adjuster 1": {
+      "vertices": 140,
+      "triangles": 228,
+      "euler": 1,
+      "loops": [
+        50
+      ]
+    },
+    "Waist adjuster 1 binding 0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Waist adjuster 1 binding 1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Waist adjuster 1 topstitch 0": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Waist adjuster 1 topstitch 1": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Tab end 1 0.01": {
+      "vertices": 86,
+      "triangles": 168,
+      "euler": 2,
+      "loops": []
+    },
+    "Tab end 1 0.98": {
+      "vertices": 86,
+      "triangles": 168,
+      "euler": 2,
+      "loops": []
+    },
+    "Waist snap 1": {
+      "vertices": 121,
+      "triangles": 220,
+      "euler": 1,
+      "loops": [
+        20
+      ]
+    },
+    "Strap keeper 1": {
+      "vertices": 55,
+      "triangles": 80,
+      "euler": 1,
+      "loops": [
+        28
+      ]
+    },
+    "Rear reflector": {
+      "vertices": 450,
+      "triangles": 740,
+      "euler": 1,
+      "loops": [
+        158
+      ]
+    },
+    "Rear reflector edge 0": {
+      "vertices": 527,
+      "triangles": 1050,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear reflector edge 1": {
+      "vertices": 527,
+      "triangles": 1050,
+      "euler": 2,
+      "loops": []
+    },
+    "Back spine -4.5": {
+      "vertices": 884,
+      "triangles": 1764,
+      "euler": 2,
+      "loops": []
+    },
+    "Back spine 4.5": {
+      "vertices": 884,
+      "triangles": 1764,
+      "euler": 2,
+      "loops": []
+    },
+    "Front mend": {
+      "vertices": 156,
+      "triangles": 264,
+      "euler": 1,
+      "loops": [
+        46
+      ]
+    },
+    "Front darn 0 0": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Front darn 0 1": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Front darn 0 2": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Front darn 0 3": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Front darn 0 4": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Front darn 0 5": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Front darn 1 0": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Front darn 1 1": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Front darn 1 2": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Front darn 1 3": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Front darn 1 4": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Front darn 1 5": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear mend": {
+      "vertices": 156,
+      "triangles": 264,
+      "euler": 1,
+      "loops": [
+        46
+      ]
+    },
+    "Rear darn 0 0": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear darn 0 1": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear darn 0 2": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear darn 0 3": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear darn 0 4": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear darn 0 5": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear darn 1 0": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear darn 1 1": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear darn 1 2": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear darn 1 3": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear darn 1 4": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear darn 1 5": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Yoke -1": {
+      "vertices": 205,
+      "triangles": 406,
+      "euler": 2,
+      "loops": []
+    },
+    "Yoke thread -1": {
+      "vertices": 205,
+      "triangles": 406,
+      "euler": 2,
+      "loops": []
+    },
+    "Yoke 1": {
+      "vertices": 205,
+      "triangles": 406,
+      "euler": 2,
+      "loops": []
+    },
+    "Yoke thread 1": {
+      "vertices": 205,
+      "triangles": 406,
+      "euler": 2,
+      "loops": []
+    },
+    "Left shoulder tab": {
+      "vertices": 153,
+      "triangles": 256,
+      "euler": 1,
+      "loops": [
+        48
+      ]
+    },
+    "Shoulder tab binding 0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Shoulder tab binding 1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Shoulder tab topstitch 0": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Shoulder tab topstitch 1": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Shoulder snap": {
+      "vertices": 121,
+      "triangles": 220,
+      "euler": 1,
+      "loops": [
+        20
+      ]
+    },
+    "Zipper tape": {
+      "vertices": 889,
+      "triangles": 1512,
+      "euler": 1,
+      "loops": [
+        264
+      ]
+    },
+    "Zipper seam -1": {
+      "vertices": 996,
+      "triangles": 1988,
+      "euler": 2,
+      "loops": []
+    },
+    "Zipper thread -1": {
+      "vertices": 996,
+      "triangles": 1988,
+      "euler": 2,
+      "loops": []
+    },
+    "Zipper teeth -1": {
+      "vertices": 996,
+      "triangles": 1988,
+      "euler": 2,
+      "loops": []
+    },
+    "Zipper seam 1": {
+      "vertices": 996,
+      "triangles": 1988,
+      "euler": 2,
+      "loops": []
+    },
+    "Zipper thread 1": {
+      "vertices": 996,
+      "triangles": 1988,
+      "euler": 2,
+      "loops": []
+    },
+    "Zipper teeth 1": {
+      "vertices": 996,
+      "triangles": 1988,
+      "euler": 2,
+      "loops": []
+    },
+    "Slider loop": {
+      "vertices": 44,
+      "triangles": 84,
+      "euler": 2,
+      "loops": []
+    },
+    "Slider": {
+      "vertices": 49,
+      "triangles": 72,
+      "euler": 1,
+      "loops": [
+        24
+      ]
+    },
+    "Flight jacket edge 0 0": {
+      "vertices": 2280,
+      "triangles": 4560,
+      "euler": 0,
+      "loops": []
+    },
+    "Flight jacket edge 0 6": {
+      "vertices": 2288,
+      "triangles": 4576,
+      "euler": 0,
+      "loops": []
+    },
+    "Flight jacket edge 0 33": {
+      "vertices": 2264,
+      "triangles": 4528,
+      "euler": 0,
+      "loops": []
+    },
+    "Flight jacket edge 0 28": {
+      "vertices": 2264,
+      "triangles": 4528,
+      "euler": 0,
+      "loops": []
+    },
+    "Rib neck edge 0 0": {
+      "vertices": 1480,
+      "triangles": 2960,
+      "euler": 0,
+      "loops": []
+    },
+    "Rib neck edge 1 0": {
+      "vertices": 1216,
+      "triangles": 2432,
+      "euler": 0,
+      "loops": []
+    },
+    "Rib cuff -1 edge 0 0": {
+      "vertices": 600,
+      "triangles": 1200,
+      "euler": 0,
+      "loops": []
+    },
+    "Rib cuff -1 edge 1 0": {
+      "vertices": 560,
+      "triangles": 1120,
+      "euler": 0,
+      "loops": []
+    },
+    "Rib cuff 1 edge 0 0": {
+      "vertices": 600,
+      "triangles": 1200,
+      "euler": 0,
+      "loops": []
+    },
+    "Rib cuff 1 edge 1 0": {
+      "vertices": 560,
+      "triangles": 1120,
+      "euler": 0,
+      "loops": []
+    }
+  },
+  "contacts": {
+    "triangles": 206747,
+    "counts": {
+      "body": 0,
+      "self": 0,
+      "shell": 0,
+      "stitching": 46514,
+      "hardware": 3075,
+      "overlay": 774
+    },
+    "details": {
+      "Zipper tape / Zipper teeth -1": 1094,
+      "Zipper tape / Zipper teeth 1": 1114,
+      "Waist adjuster -1 / Waist snap -1": 70,
+      "Waist adjuster 1 / Waist snap 1": 70,
+      "Flight jacket edge 0 28 / Zipper teeth -1": 8,
+      "Flight jacket edge 0 28 / Zipper teeth 1": 8,
+      "Flight jacket edge 0 33 / Zipper teeth -1": 24,
+      "Flight jacket edge 0 33 / Zipper teeth 1": 26,
+      "Hand pocket -1 / Hand pocket opening -1": 293,
+      "Hand pocket 1 / Hand pocket opening 1": 294,
+      "Left chest pocket / Pocket opening": 187,
+      "Nib clip 1 / Pen 1": 103,
+      "Pen 1 / Pocket seam 2": 28,
+      "Pen 0 / Pocket seam 2": 27,
+      "Pen 0 / Pocket opening": 40,
+      "Nib clip 0 / Pen 0": 98,
+      "Pen 1 / Pocket opening": 36,
+      "Slider loop / Zipper teeth 1": 76,
+      "Slider loop / Zipper teeth -1": 74,
+      "Slider loop / Zipper seam -1": 12,
+      "Slider / Slider loop": 36,
+      "Slider / Zipper teeth -1": 40,
+      "Slider / Zipper teeth 1": 36,
+      "Left shoulder tab / Shoulder snap": 55
+    }
+  },
+  "clearance": {
+    "body": {
+      "waist": {
+        "mm": 6.138,
+        "name": "Flight jacket",
+        "triangle": [
+          20194,
+          20743,
+          20751
+        ]
+      },
+      "chestAndSleeves": {
+        "mm": 3.065,
+        "name": "Flight jacket",
+        "triangle": [
+          18599,
+          19175,
+          19183
+        ]
+      },
+      "collarAndYoke": {
+        "mm": 7.019,
+        "name": "Rib neck edge 0 0",
+        "triangle": [
+          1102,
+          1103,
+          1111
+        ]
+      },
+      "leftCuff": {
+        "mm": 6.258,
+        "name": "Rib cuff -1 edge 1 0",
+        "triangle": [
+          326,
+          327,
+          335
+        ]
+      },
+      "rightCuff": {
+        "mm": 6.831,
+        "name": "Rib cuff 1 edge 1 0",
+        "triangle": [
+          214,
+          215,
+          223
+        ]
+      }
+    },
+    "attachments": {
+      "Left chest pocket": [
+        0.745,
+        4.724
+      ],
+      "Pocket side 0": [
+        0.3,
+        2.8
+      ],
+      "Pocket thread 0": [
+        1.121,
+        3.021
+      ],
+      "Pocket side 1": [
+        0.762,
+        3.642
+      ],
+      "Pocket thread 1": [
+        1.543,
+        4.089
+      ],
+      "Pocket seam 0": [
+        0.341,
+        3.574
+      ],
+      "Pocket seam 1": [
+        0.341,
+        4.971
+      ],
+      "Pocket seam 2": [
+        0.344,
+        3.389
+      ],
+      "Pocket opening": [
+        0.469,
+        4.13
+      ],
+      "Pen 0": [
+        1.58,
+        8.278
+      ],
+      "Nib clip 0": [
+        5.831,
+        9.748
+      ],
+      "Pen 1": [
+        2.033,
+        8.811
+      ],
+      "Nib clip 1": [
+        6.394,
+        10.302
+      ],
+      "Hand pocket -1": [
+        1.286,
+        4.047
+      ],
+      "Hand pocket -1 binding 0": [
+        0.786,
+        3.382
+      ],
+      "Hand pocket -1 binding 1": [
+        0.699,
+        3.562
+      ],
+      "Hand pocket -1 topstitch 0": [
+        2.086,
+        3.838
+      ],
+      "Hand pocket -1 topstitch 1": [
+        2.034,
+        4.045
+      ],
+      "Hand pocket opening -1": [
+        0.583,
+        6.459
+      ],
+      "Hand pocket lip -1": [
+        2.506,
+        6.064
+      ],
+      "Chest reflector -1": [
+        1.272,
+        1.591
+      ],
+      "Reflector edge -1 0": [
+        0.332,
+        2.505
+      ],
+      "Reflector edge -1 1": [
+        0.478,
+        2.504
+      ],
+      "Elbow shield -1": [
+        1.143,
+        2.999
+      ],
+      "Shield welt -1 0": [
+        0.083,
+        4.257
+      ],
+      "Shield thread -1 0": [
+        1.021,
+        3.978
+      ],
+      "Shield edge -1 0": [
+        0.059,
+        4.777
+      ],
+      "Shield welt -1 1": [
+        0.453,
+        4.263
+      ],
+      "Shield thread -1 1": [
+        1.548,
+        3.746
+      ],
+      "Shield edge -1 1": [
+        0.253,
+        4.113
+      ],
+      "Elbow darn -1 0": [
+        0.839,
+        2.938
+      ],
+      "Elbow darn -1 1": [
+        1.531,
+        3.993
+      ],
+      "Elbow darn -1 2": [
+        2.001,
+        4.017
+      ],
+      "Elbow darn -1 3": [
+        1.534,
+        3.85
+      ],
+      "Elbow darn -1 4": [
+        2.216,
+        4.254
+      ],
+      "Elbow darn -1 5": [
+        1.77,
+        4.548
+      ],
+      "Elbow darn -1 6": [
+        1.501,
+        3.695
+      ],
+      "Elbow darn -1 7": [
+        1.578,
+        3.495
+      ],
+      "Elbow darn -1 8": [
+        1.777,
+        3.849
+      ],
+      "Elbow darn -1 9": [
+        1.948,
+        3.969
+      ],
+      "Elbow darn -1 10": [
+        1.933,
+        3.997
+      ],
+      "Elbow darn -1 11": [
+        1.865,
+        3.857
+      ],
+      "Elbow darn -1 12": [
+        1.883,
+        4.036
+      ],
+      "Elbow darn -1 13": [
+        1.87,
+        3.863
+      ],
+      "Sleeve seam -1 0": [
+        0.003,
+        3.243
+      ],
+      "Sleeve thread -1 0": [
+        0.035,
+        2.963
+      ],
+      "Sleeve seam -1 1": [
+        0.244,
+        2.394
+      ],
+      "Sleeve thread -1 1": [
+        0.406,
+        2.334
+      ],
+      "Front shoulder join -1": [
+        0,
+        2.566
+      ],
+      "Front shoulder stitch -1": [
+        0.002,
+        1.59
+      ],
+      "Rear shoulder join -1": [
+        0.003,
+        2.751
+      ],
+      "Rear shoulder stitch -1": [
+        0.005,
+        1.724
+      ],
+      "Back dart -1": [
+        0.032,
+        1.846
+      ],
+      "Back dart thread -1": [
+        0.068,
+        1.674
+      ],
+      "Waist adjuster -1": [
+        0.777,
+        3.005
+      ],
+      "Waist adjuster -1 binding 0": [
+        0.182,
+        4.251
+      ],
+      "Waist adjuster -1 binding 1": [
+        0.022,
+        4.222
+      ],
+      "Waist adjuster -1 topstitch 0": [
+        0.801,
+        4.157
+      ],
+      "Waist adjuster -1 topstitch 1": [
+        0.371,
+        4.08
+      ],
+      "Tab end -1 0.01": [
+        2.378,
+        5.084
+      ],
+      "Tab end -1 0.98": [
+        0.006,
+        3.057
+      ],
+      "Waist snap -1": [
+        2.371,
+        4.935
+      ],
+      "Strap keeper -1": [
+        2.538,
+        3.939
+      ],
+      "Hand pocket 1": [
+        1.021,
+        4.046
+      ],
+      "Hand pocket 1 binding 0": [
+        0.76,
+        3.336
+      ],
+      "Hand pocket 1 binding 1": [
+        0.382,
+        3.595
+      ],
+      "Hand pocket 1 topstitch 0": [
+        1.949,
+        3.833
+      ],
+      "Hand pocket 1 topstitch 1": [
+        1.529,
+        4.044
+      ],
+      "Hand pocket opening 1": [
+        0.22,
+        6.487
+      ],
+      "Hand pocket lip 1": [
+        2.007,
+        6.064
+      ],
+      "Chest reflector 1": [
+        1.222,
+        1.586
+      ],
+      "Reflector edge 1 0": [
+        0.273,
+        2.502
+      ],
+      "Reflector edge 1 1": [
+        0.323,
+        2.512
+      ],
+      "Elbow shield 1": [
+        0.969,
+        3.281
+      ],
+      "Shield welt 1 0": [
+        0.024,
+        4.765
+      ],
+      "Shield thread 1 0": [
+        0.701,
+        4.177
+      ],
+      "Shield edge 1 0": [
+        0.564,
+        4.237
+      ],
+      "Shield welt 1 1": [
+        0.404,
+        4.348
+      ],
+      "Shield thread 1 1": [
+        1.557,
+        3.758
+      ],
+      "Shield edge 1 1": [
+        0.367,
+        4.416
+      ],
+      "Elbow darn 1 0": [
+        2.249,
+        4.539
+      ],
+      "Elbow darn 1 1": [
+        1.889,
+        3.87
+      ],
+      "Elbow darn 1 2": [
+        1.828,
+        3.768
+      ],
+      "Elbow darn 1 3": [
+        1.621,
+        3.616
+      ],
+      "Elbow darn 1 4": [
+        1.598,
+        3.84
+      ],
+      "Elbow darn 1 5": [
+        2.048,
+        4.118
+      ],
+      "Elbow darn 1 6": [
+        1.923,
+        3.921
+      ],
+      "Elbow darn 1 7": [
+        1.533,
+        3.565
+      ],
+      "Elbow darn 1 8": [
+        1.656,
+        3.645
+      ],
+      "Elbow darn 1 9": [
+        1.833,
+        3.724
+      ],
+      "Elbow darn 1 10": [
+        1.789,
+        3.703
+      ],
+      "Elbow darn 1 11": [
+        1.805,
+        3.78
+      ],
+      "Elbow darn 1 12": [
+        1.865,
+        4.022
+      ],
+      "Elbow darn 1 13": [
+        1.674,
+        4.018
+      ],
+      "Sleeve seam 1 0": [
+        0.005,
+        2.827
+      ],
+      "Sleeve thread 1 0": [
+        0.014,
+        2.901
+      ],
+      "Sleeve seam 1 1": [
+        0.103,
+        2.365
+      ],
+      "Sleeve thread 1 1": [
+        0.385,
+        2.265
+      ],
+      "Front shoulder join 1": [
+        0.005,
+        2.668
+      ],
+      "Front shoulder stitch 1": [
+        0.002,
+        1.659
+      ],
+      "Rear shoulder join 1": [
+        0.003,
+        2.751
+      ],
+      "Rear shoulder stitch 1": [
+        0.007,
+        1.716
+      ],
+      "Back dart 1": [
+        0.035,
+        1.846
+      ],
+      "Back dart thread 1": [
+        0.132,
+        1.679
+      ],
+      "Waist adjuster 1": [
+        0.779,
+        2.997
+      ],
+      "Waist adjuster 1 binding 0": [
+        0.177,
+        4.245
+      ],
+      "Waist adjuster 1 binding 1": [
+        0.026,
+        4.186
+      ],
+      "Waist adjuster 1 topstitch 0": [
+        0.805,
+        4.149
+      ],
+      "Waist adjuster 1 topstitch 1": [
+        0.39,
+        4.088
+      ],
+      "Tab end 1 0.01": [
+        2.416,
+        5.076
+      ],
+      "Tab end 1 0.98": [
+        0.005,
+        3.065
+      ],
+      "Waist snap 1": [
+        2.384,
+        4.93
+      ],
+      "Strap keeper 1": [
+        2.537,
+        3.942
+      ],
+      "Rear reflector": [
+        1.526,
+        1.695
+      ],
+      "Rear reflector edge 0": [
+        0.529,
+        2.641
+      ],
+      "Rear reflector edge 1": [
+        0.578,
+        2.644
+      ],
+      "Back spine -4.5": [
+        0.001,
+        2.282
+      ],
+      "Back spine 4.5": [
+        0,
+        2.291
+      ],
+      "Front mend": [
+        1.314,
+        1.578
+      ],
+      "Front darn 0 0": [
+        1.634,
+        3.406
+      ],
+      "Front darn 0 1": [
+        1.646,
+        3.405
+      ],
+      "Front darn 0 2": [
+        1.562,
+        3.307
+      ],
+      "Front darn 0 3": [
+        1.589,
+        3.331
+      ],
+      "Front darn 0 4": [
+        1.665,
+        3.4
+      ],
+      "Front darn 0 5": [
+        1.582,
+        3.36
+      ],
+      "Front darn 1 0": [
+        1.311,
+        3.12
+      ],
+      "Front darn 1 1": [
+        1.489,
+        3.286
+      ],
+      "Front darn 1 2": [
+        1.463,
+        3.211
+      ],
+      "Front darn 1 3": [
+        1.361,
+        3.179
+      ],
+      "Front darn 1 4": [
+        1.504,
+        3.283
+      ],
+      "Front darn 1 5": [
+        1.532,
+        3.308
+      ],
+      "Rear mend": [
+        0.963,
+        1.578
+      ],
+      "Rear darn 0 0": [
+        1.556,
+        3.274
+      ],
+      "Rear darn 0 1": [
+        1.558,
+        3.282
+      ],
+      "Rear darn 0 2": [
+        1.562,
+        3.287
+      ],
+      "Rear darn 0 3": [
+        1.561,
+        3.292
+      ],
+      "Rear darn 0 4": [
+        1.551,
+        3.3
+      ],
+      "Rear darn 0 5": [
+        1.544,
+        3.314
+      ],
+      "Rear darn 1 0": [
+        0.601,
+        2.903
+      ],
+      "Rear darn 1 1": [
+        0.559,
+        2.769
+      ],
+      "Rear darn 1 2": [
+        0.628,
+        2.807
+      ],
+      "Rear darn 1 3": [
+        0.922,
+        2.953
+      ],
+      "Rear darn 1 4": [
+        1.254,
+        3.109
+      ],
+      "Rear darn 1 5": [
+        1.425,
+        3.28
+      ],
+      "Yoke -1": [
+        0.016,
+        2.445
+      ],
+      "Yoke thread -1": [
+        0.268,
+        2.067
+      ],
+      "Yoke 1": [
+        0.002,
+        2.429
+      ],
+      "Yoke thread 1": [
+        0.002,
+        2.058
+      ],
+      "Left shoulder tab": [
+        0.73,
+        2.818
+      ],
+      "Shoulder tab binding 0": [
+        0.456,
+        4.096
+      ],
+      "Shoulder tab binding 1": [
+        0.001,
+        3.412
+      ],
+      "Shoulder tab topstitch 0": [
+        1.158,
+        3.927
+      ],
+      "Shoulder tab topstitch 1": [
+        0.477,
+        3.358
+      ],
+      "Shoulder snap": [
+        1.895,
+        4.563
+      ],
+      "Zipper tape": [
+        1.382,
+        1.52
+      ],
+      "Zipper seam -1": [
+        0.001,
+        4.32
+      ],
+      "Zipper thread -1": [
+        0.989,
+        2.82
+      ],
+      "Zipper teeth -1": [
+        1.231,
+        4.194
+      ],
+      "Zipper seam 1": [
+        0.001,
+        4.316
+      ],
+      "Zipper thread 1": [
+        0.929,
+        2.819
+      ],
+      "Zipper teeth 1": [
+        1.222,
+        4.194
+      ],
+      "Slider loop": [
+        2.315,
+        5.716
+      ],
+      "Slider": [
+        3.894,
+        3.931
+      ],
+      "Flight jacket edge 0 0": [
+        0.001,
+        1.961
+      ],
+      "Flight jacket edge 0 6": [
+        0,
+        1.514
+      ],
+      "Flight jacket edge 0 33": [
+        0.173,
+        2.391
+      ],
+      "Flight jacket edge 0 28": [
+        0,
+        1.617
+      ],
+      "Rib neck edge 0 0": [
+        0.001,
+        0.77
+      ],
+      "Rib neck edge 1 0": [
+        0.002,
+        0.771
+      ],
+      "Rib cuff -1 edge 0 0": [
+        0.236,
+        1.946
+      ],
+      "Rib cuff -1 edge 1 0": [
+        0.011,
+        1.96
+      ],
+      "Rib cuff 1 edge 0 0": [
+        0.218,
+        1.953
+      ],
+      "Rib cuff 1 edge 1 0": [
+        0.001,
+        1.961
+      ]
+    }
+  },
+  "hardware": [
+    {
+      "id": "body-1",
+      "name": "Slider",
+      "observed": [
+        241,
+        154
+      ],
+      "point": [
+        241.955,
+        151.65
+      ],
+      "error": 2.537
+    },
+    {
+      "id": "body-1",
+      "name": "Shoulder snap",
+      "observed": [
+        297,
+        142
+      ],
+      "point": [
+        296.178,
+        135.92
+      ],
+      "error": 6.135
+    },
+    {
+      "id": "body-1",
+      "name": "Pen 0",
+      "observed": [
+        277,
+        195
+      ],
+      "point": [
+        277.093,
+        193.345
+      ],
+      "error": 1.658
+    },
+    {
+      "id": "body-1",
+      "name": "Pen 1",
+      "observed": [
+        271,
+        194
+      ],
+      "point": [
+        271.049,
+        192.445
+      ],
+      "error": 1.556
+    },
+    {
+      "id": "body-4",
+      "name": "Waist snap -1",
+      "observed": [
+        111,
+        330
+      ],
+      "point": [
+        111.573,
+        330.389
+      ],
+      "error": 0.692
+    },
+    {
+      "id": "body-4",
+      "name": "Waist snap 1",
+      "observed": [
+        218,
+        330
+      ],
+      "point": [
+        219.203,
+        330.389
+      ],
+      "error": 1.264
+    },
+    {
+      "id": "rear-1",
+      "name": "Waist snap 1",
+      "observed": [
+        300,
+        616
+      ],
+      "point": [
+        281.799,
+        634.378
+      ],
+      "error": 25.866
+    },
+    {
+      "id": "rear-2",
+      "name": "Waist snap -1",
+      "observed": [
+        237,
+        620
+      ],
+      "point": [
+        253.293,
+        634.302
+      ],
+      "error": 21.68
+    }
+  ],
+  "sources": {
+    "body": "607bdb10b34926ea8d79d8ac6fedaf4db761b72edb459ab80cbada8424bb4eca",
+    "rear": "8530d2e3bdcf86a13df11596fe165678563c7665878c17b532ce04878e54afd3"
+  },
+  "swatches": {
+    "front": 14776,
+    "back": 18676,
+    "grain": 29053,
+    "yoke": 6768,
+    "sleeve": 12854,
+    "elbow": 5226,
+    "belt": 2088,
+    "mend": 285,
+    "pouch": 651,
+    "knit": 2390,
+    "tape": 1870,
+    "tab": 88,
+    "stud": 88,
+    "pen": 87
+  },
+  "role": "lookout",
+  "parts": 177,
+  "triangles": 191597,
+  "mesh": "2da849f915068ffd4acabd62c56950d0f6b7efce037c9d5e2f5466e688501d1b",
+  "results": {
+    "body-1": {
+      "rows": [
+        163,
+        322
+      ],
+      "samples": 320,
+      "meanPx": 1.089,
+      "p95Px": 3,
+      "maxPx": 4,
+      "meanCentreShiftPx": 0.69,
+      "meanAbsoluteWidthErrorPx": 1.466,
+      "render": "ba86c820ba1d913d1284ee1893a71f21cdbc078d2cdbdb65af11dd7eecffd702"
+    },
+    "body-4": {
+      "rows": [
+        162,
+        322
+      ],
+      "samples": 322,
+      "meanPx": 1.413,
+      "p95Px": 4,
+      "maxPx": 5.75,
+      "meanCentreShiftPx": 1.133,
+      "meanAbsoluteWidthErrorPx": 2.092,
+      "render": "e77e418a59d8956f2c51253a45e8df1f98399d63534dbec4fb29985a10c6160e"
+    },
+    "body-3": {
+      "rows": [
+        163,
+        322
+      ],
+      "samples": 320,
+      "meanPx": 1.783,
+      "p95Px": 4.929,
+      "maxPx": 7.643,
+      "meanCentreShiftPx": 1.007,
+      "meanAbsoluteWidthErrorPx": 2.973,
+      "render": "3e7e4a656e17507f344d08c2ca2c3657085b0a64fd65a6b47afca7f4de966b68"
+    },
+    "body-5": {
+      "rows": [
+        163,
+        322
+      ],
+      "samples": 320,
+      "meanPx": 3.775,
+      "p95Px": 9,
+      "maxPx": 12,
+      "meanCentreShiftPx": -3.633,
+      "meanAbsoluteWidthErrorPx": 3.308,
+      "render": "ac11c45c5308fa04f25119fb876d728ba5f3de007fd75b9e73350a379c230842"
+    },
+    "body-2": {
+      "rows": [
+        163,
+        322
+      ],
+      "samples": 320,
+      "meanPx": 3.411,
+      "p95Px": 9.5,
+      "maxPx": 11,
+      "meanCentreShiftPx": 2.661,
+      "meanAbsoluteWidthErrorPx": 5.218,
+      "render": "cc37e5d7f3ffd7185ce8d750f3f9b3b00cd1b1c884a0a09978833fcd10243824"
+    },
+    "body-6": {
+      "rows": [
+        163,
+        322
+      ],
+      "samples": 320,
+      "meanPx": 2.932,
+      "p95Px": 7,
+      "maxPx": 8,
+      "meanCentreShiftPx": 1.092,
+      "meanAbsoluteWidthErrorPx": 5.462,
+      "render": "0c08744cc2955cf1676e24df69b62aa928437401d6fdd5a88c2ad4d9e9c2ab5d"
+    },
+    "rear-1": {
+      "rows": [
+        312,
+        619
+      ],
+      "samples": 616,
+      "meanPx": 14.542,
+      "p95Px": 24,
+      "maxPx": 26.5,
+      "meanCentreShiftPx": -2.196,
+      "meanAbsoluteWidthErrorPx": 29.083,
+      "render": "cde4daedff83abd6090d872871d197f63a3d66d324a716466a8faa6c47901743"
+    },
+    "rear-2": {
+      "rows": [
+        311,
+        619
+      ],
+      "samples": 618,
+      "meanPx": 15.131,
+      "p95Px": 24,
+      "maxPx": 27,
+      "meanCentreShiftPx": 0.335,
+      "meanAbsoluteWidthErrorPx": 30.262,
+      "render": "c642e40ce17634170d77e4aabec579fd0b8802ec3c02dde3c834d4bc9e944375"
+    }
+  },
+  "turns": [
+    {
+      "angle": 0,
+      "fabric": 179353,
+      "lining": 106,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "52ccbf104c6f6c2eede5be82f29feadeb95323bc9317e8f3f827babc66799e6b"
+    },
+    {
+      "angle": 15,
+      "fabric": 178323,
+      "lining": 152,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "b2a8bada9d852b89a0d19af0e10f305dae18fc16f78c1af0d9f0794dd6fe6bb0"
+    },
+    {
+      "angle": 30,
+      "fabric": 167896,
+      "lining": 309,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "398c16b9a2e69e6045dbbc5438ab844fc5d550167ba3c71132e773329360fc99"
+    },
+    {
+      "angle": 45,
+      "fabric": 149107,
+      "lining": 702,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "ad911c48ff801dc12dc7eeb276a8fa06ca05ea412a97963cdba1a6b49c532173"
+    },
+    {
+      "angle": 60,
+      "fabric": 127649,
+      "lining": 875,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "37e95ee72308996734f4b8cf1a51fc53633952b867fdfed8aac71b4fefd0b8af"
+    },
+    {
+      "angle": 75,
+      "fabric": 108105,
+      "lining": 421,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "d7c9f640459cc6fdd27a85fe3cfc8f47811df67a3d8e7a527323b4d2bbe4d270"
+    },
+    {
+      "angle": 90,
+      "fabric": 100003,
+      "lining": 38,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "78d6c3994bf631bae2ef9a56d930da8ca60d148c1d1373afaa0da65f2deb9054"
+    },
+    {
+      "angle": 105,
+      "fabric": 107332,
+      "lining": 71,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "ecdc1d79a662a2ec22f1c4049064fe60b0051f4410aa13ccdc30019b81c47ac3"
+    },
+    {
+      "angle": 120,
+      "fabric": 126146,
+      "lining": 61,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "036b566d6c88ef312d12c0f35f97eba0e577b04d81be421f9f5877b117762f4d"
+    },
+    {
+      "angle": 135,
+      "fabric": 148887,
+      "lining": 8,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "ae0c89f408a9406c6a5cf72db23538ed7280e8a78200413a48d7130142f867f2"
+    },
+    {
+      "angle": 150,
+      "fabric": 169638,
+      "lining": 0,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "8e4d7eacbc77deaac4eb4ced0e45237aa20b03253a45f2c7822486acdd13e530"
+    },
+    {
+      "angle": 165,
+      "fabric": 181100,
+      "lining": 0,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "fdd087f58a9f7c4284e59e197a3390ca003fc296565d5e3b339a19c1f68c8c78"
+    },
+    {
+      "angle": 180,
+      "fabric": 182062,
+      "lining": 1,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "7d4334bfd3a553f863a0cdf9a99ccdce05addfe387a11bfec75ce61a6677fd38"
+    },
+    {
+      "angle": 195,
+      "fabric": 180856,
+      "lining": 51,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "a1ff734b48c6497fcd4f105df2d2a548822fff0974e7ea79bcb903c256504cb6"
+    },
+    {
+      "angle": 210,
+      "fabric": 169556,
+      "lining": 36,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "d4cd69386375ca4d5ecb8984a24e2300226a90f0a99776a78c90b1ae6596c987"
+    },
+    {
+      "angle": 225,
+      "fabric": 148936,
+      "lining": 11,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "06c868ec1c6b80e78775f92b06708a3865000850dc6acec9ae0cacb32311de49"
+    },
+    {
+      "angle": 240,
+      "fabric": 126326,
+      "lining": 80,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "a96848fe63c6aa83f743dda9c15c9c5e6726ecc0e1ade53269e1dd10c87f8ad5"
+    },
+    {
+      "angle": 255,
+      "fabric": 107618,
+      "lining": 20,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "9b109a391bec50ae266e9e2867b4975c5968f5cf161c9ad8f78214771d20d8de"
+    },
+    {
+      "angle": 270,
+      "fabric": 99916,
+      "lining": 9,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "a7499d8a5223cea06407308f3933f66759620d161b46ffaffeb22c8a43b9a0e3"
+    },
+    {
+      "angle": 285,
+      "fabric": 107827,
+      "lining": 414,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "0b57fb8067873e50eb5cbf266ae00bc0b32ceb7dca0f9478d9c9312b5128eb8f"
+    },
+    {
+      "angle": 300,
+      "fabric": 127485,
+      "lining": 846,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "77399b2f7d01eb23894ef2e50a519ae4398532e012a9ef26ed8a1aefdd08dd09"
+    },
+    {
+      "angle": 315,
+      "fabric": 148784,
+      "lining": 504,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "fc4e0984db11d9cb7fc0cf60d4ed977205b268ddb53a0ae8110dd06589f6bd11"
+    },
+    {
+      "angle": 330,
+      "fabric": 167717,
+      "lining": 203,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "a1362ed5420e95f5c20ae5803d1b1185ec9342459474bacfa17a348dbff86334"
+    },
+    {
+      "angle": 345,
+      "fabric": 178467,
+      "lining": 138,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "719aaf83c601375cf4686470496ebe443431e35dcfaada7af2d98fbe1e8cc343"
+    }
+  ],
+  "page": "67b96abc1f1febad785ea19df6b2a43ec7cc4a67f51f54565cfc474a21598532"
+}

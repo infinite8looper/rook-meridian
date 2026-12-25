@@ -1,0 +1,713 @@
+{
+  "actor": "Kez",
+  "revision": 7,
+  "stance": "061eb8324d7606531de06b609aa8b7c4f9f62c80fb922a33dea2eb3d9820af50",
+  "body": "dde780f0cb785a5c3c6534a37b59689243dbdc1335b1a98111ab60a49da9ada7",
+  "jacket": "1ddbf4ffe46c51898fbefdf117eba7dfb264e39198bae8a80e8b16d8b5152279",
+  "shirt": "648e603569e7260fa047a600908db659ef418c9db8615281ae68c5f8adb7a0da",
+  "mesh": "efa01e276226ef979507342e056655d9ca919f33a07381a00fcbeda6c4ca039b",
+  "pigment": {
+    "body": "2906957251b459f9d9c534dd92513425c4e29ea6e2147e5455af968f544a8a27",
+    "rear": "7e186fa855838c0b78383fb65f6c4cc89baabb48b0253eeda42a1381e2f6fde5",
+    "samples": {
+      "front": 34703,
+      "back": 33916,
+      "right": 15282,
+      "left": 16466,
+      "toe": 1668,
+      "heel": 1042,
+      "bootR": 1853,
+      "bootL": 1975
+    }
+  },
+  "geometry": {
+    "pieces": 155,
+    "triangles": 201922,
+    "tested": 265610,
+    "shells": [
+      {
+        "name": "Kez · Trousers",
+        "loops": [
+          216,
+          220,
+          418
+        ],
+        "euler": -1,
+        "split": 0,
+        "connected": true
+      },
+      {
+        "name": "Work boot 1",
+        "loops": [
+          96
+        ],
+        "euler": 1,
+        "split": 0,
+        "connected": true
+      },
+      {
+        "name": "Welt sole 1",
+        "loops": [],
+        "euler": 2,
+        "split": 0,
+        "connected": true
+      },
+      {
+        "name": "Heel 1",
+        "loops": [],
+        "euler": 2,
+        "split": 0,
+        "connected": true
+      },
+      {
+        "name": "Forefoot 1",
+        "loops": [],
+        "euler": 2,
+        "split": 0,
+        "connected": true
+      },
+      {
+        "name": "Work boot -1",
+        "loops": [
+          96
+        ],
+        "euler": 1,
+        "split": 0,
+        "connected": true
+      },
+      {
+        "name": "Welt sole -1",
+        "loops": [],
+        "euler": 2,
+        "split": 0,
+        "connected": true
+      },
+      {
+        "name": "Heel -1",
+        "loops": [],
+        "euler": 2,
+        "split": 0,
+        "connected": true
+      },
+      {
+        "name": "Forefoot -1",
+        "loops": [],
+        "euler": 2,
+        "split": 0,
+        "connected": true
+      }
+    ],
+    "counts": {
+      "skin": 0,
+      "hands": 0,
+      "jacket": 0,
+      "ankle": 0,
+      "self": 0,
+      "trouserJoins": 34102,
+      "bootJoins": 28026
+    },
+    "free": [],
+    "floor": {
+      "heelLeft": {
+        "y": 0,
+        "vertices": 72
+      },
+      "forefootLeft": {
+        "y": 0,
+        "vertices": 108
+      },
+      "heelRight": {
+        "y": 0,
+        "vertices": 72
+      },
+      "forefootRight": {
+        "y": 0,
+        "vertices": 108
+      }
+    },
+    "clearance": {
+      "hemToBootLeft": {
+        "id": 10,
+        "name": "Ankle band -1",
+        "point": [
+          -90.909,
+          89.997,
+          -105.933
+        ],
+        "mm": 5.351,
+        "capped": false
+      },
+      "hemToBootRight": {
+        "id": 9,
+        "name": "Inside trouser hems",
+        "point": [
+          152.985,
+          80.691,
+          -127.855
+        ],
+        "mm": 4.498,
+        "capped": false
+      },
+      "ankleLeft": {
+        "mm": 7,
+        "capped": true
+      },
+      "ankleRight": {
+        "mm": 7,
+        "capped": true
+      },
+      "calf": {
+        "mm": 7,
+        "capped": true
+      },
+      "knee": {
+        "mm": 7,
+        "capped": true
+      },
+      "waistToJacket": {
+        "id": 0,
+        "name": "Kez · Trousers",
+        "point": [
+          112.863,
+          889.75,
+          114.124
+        ],
+        "mm": 3.412,
+        "capped": false
+      },
+      "waist": {
+        "id": 0,
+        "name": "Kez · Trousers",
+        "point": [
+          152.886,
+          829.25,
+          81.452
+        ],
+        "mm": 4.511,
+        "capped": false
+      },
+      "seatAndThigh": {
+        "id": 0,
+        "name": "Kez · Trousers",
+        "point": [
+          156.026,
+          804.649,
+          78.626
+        ],
+        "mm": 3.306,
+        "capped": false
+      },
+      "handRight": {
+        "mm": 7,
+        "capped": true
+      },
+      "handLeft": {
+        "mm": 7,
+        "capped": true
+      },
+      "toeRight": {
+        "id": 1,
+        "name": "Work boot 1",
+        "point": [
+          107.126,
+          29,
+          103.295
+        ],
+        "mm": 3.411,
+        "capped": false
+      },
+      "instepRight": {
+        "id": 2,
+        "name": "Welt sole 1",
+        "point": [
+          144.832,
+          16.581,
+          10.5
+        ],
+        "mm": 3.583,
+        "capped": false
+      },
+      "heelRight": {
+        "id": 54,
+        "name": "Heel counter",
+        "point": [
+          131.434,
+          65.8,
+          -125.792
+        ],
+        "mm": 5.899,
+        "capped": false
+      },
+      "toeLeft": {
+        "id": 5,
+        "name": "Work boot -1",
+        "point": [
+          -108.879,
+          33,
+          108.177
+        ],
+        "mm": 3.411,
+        "capped": false
+      },
+      "instepLeft": {
+        "id": 6,
+        "name": "Welt sole -1",
+        "point": [
+          -205.153,
+          16,
+          36.236
+        ],
+        "mm": 3.611,
+        "capped": false
+      },
+      "heelLeft": {
+        "id": 6,
+        "name": "Welt sole -1",
+        "point": [
+          -119.238,
+          16,
+          -130.456
+        ],
+        "mm": 4.973,
+        "capped": false
+      }
+    }
+  },
+  "views": {
+    "body-1": {
+      "camera": [
+        0,
+        247.5,
+        0.8727467811158798,
+        1.8053390557939912
+      ],
+      "leg": {
+        "rows": [
+          447,
+          610
+        ],
+        "samples": 326,
+        "mean": 1.142,
+        "max": 3.011,
+        "centre": 0.441
+      },
+      "ankle": {
+        "rows": [
+          610,
+          672
+        ],
+        "samples": 124,
+        "mean": 1.616,
+        "max": 4.75,
+        "centre": 0.374
+      },
+      "boot": {
+        "rows": [
+          672,
+          703
+        ],
+        "samples": 62,
+        "mean": 1.853,
+        "max": 6,
+        "centre": -0.504
+      },
+      "exposed": 0
+    },
+    "body-2": {
+      "camera": [
+        41.5,
+        193.01935357636074,
+        0.87399,
+        1.80276
+      ],
+      "leg": {
+        "rows": [
+          447,
+          610
+        ],
+        "samples": 326,
+        "mean": 5.294,
+        "max": 12.647,
+        "centre": 2.902
+      },
+      "ankle": {
+        "rows": [
+          610,
+          672
+        ],
+        "samples": 124,
+        "mean": 7.077,
+        "max": 13.143,
+        "centre": 1.238
+      },
+      "boot": {
+        "rows": [
+          672,
+          703
+        ],
+        "samples": 62,
+        "mean": 4.298,
+        "max": 9.5,
+        "centre": -1.653
+      },
+      "exposed": 0
+    },
+    "body-3": {
+      "camera": [
+        90,
+        159.5,
+        0.8702567760342369,
+        1.8001883024251069
+      ],
+      "leg": {
+        "rows": [
+          447,
+          610
+        ],
+        "samples": 326,
+        "mean": 2.468,
+        "max": 5.286,
+        "centre": 0.06
+      },
+      "ankle": {
+        "rows": [
+          610,
+          672
+        ],
+        "samples": 124,
+        "mean": 3.622,
+        "max": 7.5,
+        "centre": -0.048
+      },
+      "boot": {
+        "rows": [
+          672,
+          703
+        ],
+        "samples": 62,
+        "mean": 5.815,
+        "max": 17,
+        "centre": 1.831
+      },
+      "exposed": 0
+    },
+    "body-4": {
+      "camera": [
+        180,
+        149.5,
+        0.8727467811158798,
+        1.8053390557939912
+      ],
+      "leg": {
+        "rows": [
+          447,
+          610
+        ],
+        "samples": 326,
+        "mean": 2.121,
+        "max": 7.5,
+        "centre": 0.118
+      },
+      "ankle": {
+        "rows": [
+          610,
+          672
+        ],
+        "samples": 124,
+        "mean": 2.166,
+        "max": 7.5,
+        "centre": 1.108
+      },
+      "boot": {
+        "rows": [
+          672,
+          703
+        ],
+        "samples": 62,
+        "mean": 3.438,
+        "max": 7,
+        "centre": 2.147
+      },
+      "exposed": 0
+    },
+    "body-5": {
+      "camera": [
+        -90,
+        130.5,
+        0.8727432239657633,
+        1.8001883024251069
+      ],
+      "leg": {
+        "rows": [
+          447,
+          610
+        ],
+        "samples": 326,
+        "mean": 1.352,
+        "max": 9,
+        "centre": 0.086
+      },
+      "ankle": {
+        "rows": [
+          610,
+          672
+        ],
+        "samples": 124,
+        "mean": 2.713,
+        "max": 8.5,
+        "centre": 0.729
+      },
+      "boot": {
+        "rows": [
+          672,
+          703
+        ],
+        "samples": 62,
+        "mean": 4.341,
+        "max": 12.5,
+        "centre": 4.244
+      },
+      "exposed": 0
+    },
+    "body-6": {
+      "camera": [
+        -27.5,
+        135.8656739771234,
+        0.87399,
+        1.80276
+      ],
+      "leg": {
+        "rows": [
+          447,
+          610
+        ],
+        "samples": 326,
+        "mean": 2.825,
+        "max": 7.5,
+        "centre": -1.893
+      },
+      "ankle": {
+        "rows": [
+          610,
+          672
+        ],
+        "samples": 124,
+        "mean": 4.403,
+        "max": 9.75,
+        "centre": -1.274
+      },
+      "boot": {
+        "rows": [
+          672,
+          703
+        ],
+        "samples": 62,
+        "mean": 4.102,
+        "max": 11,
+        "centre": 3.78
+      },
+      "exposed": 0
+    },
+    "rear-1": {
+      "camera": [
+        135.5,
+        275.16553944724075,
+        0.8351875,
+        1.877875
+      ],
+      "leg": {
+        "rows": [
+          849,
+          1190
+        ],
+        "samples": 682,
+        "mean": 12.371,
+        "max": 23,
+        "centre": 1.216
+      },
+      "ankle": {
+        "rows": [
+          1190,
+          1260
+        ],
+        "samples": 140,
+        "mean": 9.525,
+        "max": 20.75,
+        "centre": -5.875
+      },
+      "boot": {
+        "rows": [
+          1260,
+          1351
+        ],
+        "samples": 182,
+        "mean": 18.898,
+        "max": 59.222,
+        "centre": -18.821
+      },
+      "exposed": 0
+    },
+    "rear-2": {
+      "camera": [
+        -134.5,
+        268.3649827955652,
+        0.8358624535315985,
+        1.8764788104089218
+      ],
+      "leg": {
+        "rows": [
+          849,
+          1190
+        ],
+        "samples": 682,
+        "mean": 10.671,
+        "max": 24.75,
+        "centre": 6.94
+      },
+      "ankle": {
+        "rows": [
+          1190,
+          1260
+        ],
+        "samples": 140,
+        "mean": 14.946,
+        "max": 26,
+        "centre": 14.946
+      },
+      "boot": {
+        "rows": [
+          1260,
+          1351
+        ],
+        "samples": 182,
+        "mean": 25.768,
+        "max": 69.5,
+        "centre": 25.768
+      },
+      "exposed": 0
+    }
+  },
+  "turns": [
+    {
+      "yaw": 0,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 15,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 30,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 45,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 60,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 75,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 90,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 105,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 120,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 135,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 150,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 165,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 180,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 195,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 210,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 225,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 240,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 255,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 270,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 285,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 300,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 315,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 330,
+      "exposed": 0,
+      "backFaceOnly": 0
+    },
+    {
+      "yaw": 345,
+      "exposed": 0,
+      "backFaceOnly": 0
+    }
+  ],
+  "page": "36a8b44b27c94033e59b7e6ea2452a0aadd1675cb051f62855ee0fdbf19a119d"
+}

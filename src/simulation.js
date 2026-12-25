@@ -21,12 +21,13 @@ const normAngle=a=>Math.atan2(Math.sin(a),Math.cos(a)),dist=(a,b)=>V.len(V.sub(a
 const systemByName=n=>systems.find(s=>s.name===n),sys=()=>systemByName(p?.system)||systems[0],ship=()=>U.ships[p?.ship||0],gun=()=>U.guns[p?.gun||0];
 const maxHull=()=>ship().hull*(1+.22*p.up.armor),maxShield=()=>{const spec=hardwareSpec('shield');return shieldCaseOffline(spec)?0:shieldStrength(spec)},holdSize=()=>ship().cargo+6*p.up.hold,load=()=>Object.values(p.cargo).reduce((a,b)=>a+b,0)+(p.mission?.border?.aboard?1:0)+(p.mission?.fieldSurvey?.recorder?1:0)+recoveryLoad()+courierLoad()+(p.mission?.strike?.book?1:0)+(p.mission?.warrant?.aboard?1:0);
 const getE=id=>world.find(e=>e.id===id&&!e.dead&&!e.docked),target=()=>getE(focusId),obj=()=>getE(objectiveId),nearest=(arr,from=flight.pos)=>arr.slice().sort((a,b)=>dist(a.pos,from)-dist(b.pos,from))[0];
-function notify(text,time=2600){if(flight?.view==='cockpit')flight.deckNotice={text:DisplayNames.text(text),until:Date.now()+time};let e=$('#toast');e.textContent=DisplayNames.text(text);e.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>e.classList.remove('show'),time)}
+function notify(text,time=2600){if(flight?.view==='cockpit'||flight&&ui.orderPlate)flight.deckNotice={text:DisplayNames.text(text),until:Date.now()+time};let e=$('#toast');e.textContent=DisplayNames.text(text);e.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>e.classList.remove('show'),time)}
 function updateRadio(dt){
  updateMorningChannel(dt);
  updateTerminalClosing(dt);
+ if(radio)radio.time=Math.max(AudioDeck.isSpeaking()?.25:0,radio.time-dt);
+ updateMissileCall();
  if(radio){
-  radio.time=Math.max(AudioDeck.isSpeaking()?.25:0,radio.time-dt);
   // Record the last syllable before an environmental advisory can take
   // the empty channel on this same flight tick.
   if(radio.patrolReturn!=null)finishPatrolReturn();
@@ -349,6 +350,8 @@ function step(){
   const text=isarOrders[p.mission.isar?.phase];
   if(text)return {...stage,text,radio:null};
  }
+ // In port the step is whoever is waiting there, not the landing.
+ if(stage?.willardMeeting&&p.port===stage.targetName&&p.system===stage.system)return {...stage,text:warningErrand(stage)+'.'};
  if(stage?.arrestReceipt&&p.mission.def?.terminal)return {...stage,text:'Dock at '+stage.targetName+' to deliver the prisoner.'};
  if(stage?.prison&&p.mission.foundryRevision>=5){
   return {...stage,health:cinderBurningHull,maxHealth:cinderMaxHull,
@@ -723,10 +726,41 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
   notify('Waylark released · launch to meet Ellis Ward');
   return;
  }
+ if(source==='story'&&p.slot==='register'){
+  p.mission.opening={index:0};save();playRegisterOpening();return;
+ }
  save();
+ if(source==='story')playScene(d.scenes,d,departOnMission);else departOnMission();
+}
+function departOnMission(){
  const port=world.find(e=>e.name===p.port);
- const depart=()=>{if(port){stationTransition('launch',port,()=>finishLaunch(true))}else{enterFlight();buildStage(true);save()}};
- if(source==='story')playScene(d.scenes,d,depart);else depart();
+ if(port)stationTransition('launch',port,()=>finishLaunch(true));
+ else{enterFlight();buildStage(true);save()}
+}
+// The Second Register tells each turn of its story in the call before a
+// flight and the call after it. Keep the current sentence with the pilot,
+// so Continue resumes the call instead of dropping the rest of it.
+function resumeRegisterScene(frames,d,index,done){
+ playScene(frames,d,done,{index:Number.isInteger(index)&&index>0?index:0});
+ cinema.shotIndex=cinema.index;
+ while(cinema.shotIndex>0&&cinema.frames[cinema.shotIndex-1].shot===cinema.frames[cinema.index].shot)cinema.shotIndex--;
+}
+function playRegisterOpening(){
+ const d=currentDef();
+ resumeRegisterScene(d.scenes,d,p.mission.opening.index,()=>{delete p.mission.opening;departOnMission()});
+}
+function playRegisterDebrief(){
+ const {chapter,index,balance,previousRank,unheard=[]}=p.registerDebrief,d=Story[chapter];
+ resumeRegisterScene([...unheard,...d.outro],d,index,()=>{
+  delete p.registerDebrief;save();
+  missionReceipt(balance,previousRank);
+  if(p.port)stationPage('dispatch');else enterFlight();
+ });
+}
+function rememberRegisterScene(){
+ const place=p.registerDebrief||p.mission?.opening;
+ if(p.slot!=='register'||!place||!Story.includes(cinema?.chapter))return;
+ place.index=cinema.index;save();
 }
 function progressStage(arriving){const m=p.mission,st=step(),d=currentDef();if(!m||!st||m.terminalClosing||m.system!==p.system)return;if(st.convoy&&m.convoy?.breakups?.[0]!=null)return;m.n++;
  if(st.prison&&st.count===8&&m.intercept&&m.n===2){
@@ -836,12 +870,13 @@ function settleMission(m,st,d){
  // The outro takes over the radio. A restored pickup reminder must not
  // cover the next dispatch when the pilot returns to the cockpit.
  if(bearerLeg(m)||longWardLeg(m)||waterLeg(m)||underSealLeg(m)||auctionLeg(m)||carbonLeg(m))radio=null;
- p.mission=null;if(st.kind==='standDown'&&m.sunwardFlight?.squadron)reliefStanding();else if(st.krellRoom==='ferry'&&p.azureSurvey&&m.krellRevision>=3)settleAzureAccord();else if(folioDelivered)settleSpireStandings('Meridian Folio delivered at Brass Spire');else if(!tidalDelivery&&st.refugeRoom!=='tobin'&&!m.spireSettlement&&!m.arrivalsPardon){const employer=m.employer||d.employer||sys().house;changeReputation(employer,factionEvent(employer,1,7),'Contract completed')};if(wasStory){p.chapter++;if(tidalDelivery)transferNightFerry();beginStoryInterval()}else p.contracts++;log('Completed · '+d.title+' · '+(st.archRoom==='home'&&!reward?'Meridian Folio recovered':num(reward+bonus-deduction)+' cr'));world=world.filter(e=>!e.mission);objectiveId=null;if(!wasStory){if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting()}sound('reward');save();
+ p.mission=null;if(st.kind==='standDown'&&m.sunwardFlight?.squadron)reliefStanding();else if(st.krellRoom==='ferry'&&p.azureSurvey&&m.krellRevision>=3)settleAzureAccord();else if(folioDelivered)settleSpireStandings('Meridian Folio delivered at Brass Spire');else if(!tidalDelivery&&st.refugeRoom!=='tobin'&&!m.spireSettlement&&!m.arrivalsPardon){const employer=m.employer||d.employer||sys().house;changeReputation(employer,factionEvent(employer,1,7),'Contract completed')};if(wasStory){p.chapter++;if(tidalDelivery)transferNightFerry();beginStoryInterval()}else p.contracts++;if(wasStory&&p.slot==='register'&&d.outro?.length)p.registerDebrief={chapter:m.index,index:0,balance,previousRank,...(unheard.length?{unheard}:{})};log('Completed · '+d.title+' · '+(st.archRoom==='home'&&!reward?'Meridian Folio recovered':num(reward+bonus-deduction)+' cr'));world=world.filter(e=>!e.mission);objectiveId=null;if(!wasStory){if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting()}sound('reward');save();
  if(m.terminalClosing)return;
  if(st.homeward){playHomewardDebrief();return}
+ if(p.registerDebrief){playRegisterDebrief();return}
  const end=()=>{
   missionReceipt(balance,wasStory&&previousRank,st.archRoom==='home');
-  if(tidalDelivery)showPresidentialRoom();else if(p.port)stationPage(d.fennFlight?'bar':st.evacRoom==='home'?'concourse':'dispatch');else if(st.kind==='boardDisposal')enterFlight(true,true,true);else if(st.kind==='standDown')enterFlight(true,true);else enterFlight()};
+  if(tidalDelivery)stationPage('concourse');else if(p.port)stationPage(d.fennFlight?'bar':st.evacRoom==='home'?'concourse':'dispatch');else if(st.kind==='boardDisposal')enterFlight(true,true,true);else if(st.kind==='standDown')enterFlight(true,true);else enterFlight()};
  if(wasStory&&d.outro?.length&&!st.ashbyHandoff&&st.kind!=='standDown')playScene([...unheard,...d.outro],d,end);else end()
 }
 function enterFlight(keepCamera=false,preserveManeuver=false,continuousInput=false){
@@ -969,13 +1004,15 @@ function startPilot(slot){
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===12&&!p.mission.evacRevision)migrateEvacuation();
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===12&&p.mission.evacRevision===1)p.mission.legacyReward??=30000;
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===12&&!p.mission.sphereRevision)migrateSphere();
- if(stored&&slot==='classic'&&p.chapter===11)restoreWardOrder();
+ if(stored&&slot==='classic'&&p.chapter===11){restoreWardOrder();migrateWardVisit()}
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===11&&!p.mission.lairRevision)migrateLairContract();
  if(p.secondary===undefined)p.secondary=0;
  p.launcherOwned??=p.secondary===null?[]:[p.secondary];
  if(p.shieldCases)restoreShieldCases();
  routeEnd=p.route;spawnLocal(!!stored);if(stored&&p.port)terminalPrisonerDock(true);
  if(slot==='classic'&&p.homewardDebrief&&p.chapter===1&&p.port==='Pittsburgh'&&!p.mission){playHomewardDebrief();return}
+ if(slot==='register'&&p.registerDebrief&&!p.mission&&p.chapter===p.registerDebrief.chapter+1){playRegisterDebrief();return}
+ if(slot==='register'&&p.mission?.source==='story'&&p.mission.opening&&p.mission.step===0){playRegisterOpening();return}
  if(p.mission?.terminalClosing?.recording)playTerminalClosing(p.mission,p.mission.terminalClosing.recording);if(slot==='classic'&&p.hearthArrival){beginHearthArrival();return}if(slot==='classic'&&(!stored||p.havenOpening)){beginHavenOpening();return}if(!stored&&slot!=='free'){startMission('story',0);return}
  if(stored&&p.chapter===2&&p.willardInvited&&!p.willardCourse&&!p.willardBookmark&&!p.mission&&!routeEnd){
   plotKadeMeeting();save();
@@ -1317,10 +1354,12 @@ function firePrimary(singleMount=null,settled=false,heldContact=null){if(flight.
  if(settled)trackingWait='ALIGNING GUNS';
  const delta=V.sub(solution.hit,origin),desired=V.unit(delta),axis=mountPose.axis;
  if(settled&&!consoleBearingReady(axis,desired,V.len(delta),heldContact))continue;
- if(!weaponArcAllows(desired,turret,i,mountPose.socketBasis)||!weaponArcAllows(axis,turret,i,mountPose.socketBasis))continue;
- if(turret&&(turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(axis,flight.direction))||turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(desired,flight.direction))))continue;
+ // Arc and hull blocking belong to the seat. A taller strut must not change them.
+ const {bearing,seatMuzzle}=mountPose,sought=V.unit(V.sub(solution.hit,seatMuzzle));
+ if(!weaponArcAllows(sought,turret,i,mountPose.socketBasis)||!weaponArcAllows(bearing,turret,i,mountPose.socketBasis))continue;
+ if(turret&&(turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(bearing,flight.direction))||turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(sought,flight.direction))))continue;
  markMountFired(flight,key);flight.gunShotAt=simTime;flight.energy-=draw;timers[key]=simTime+1/g.rate;const speed=g.projectileSpeed||600;
- if(g.beam)fireBeam(origin,axis,g,key,mountPose.basis[0],desired);else launchBolt(origin,V.mul(axis,speed),{patrolCrossfire:aimingAtPatrolEnemy(origin,axis,g,null,desired),ttl:g.range/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,weaponKind:g.kind,radius:1.55,endpoint:V.add(origin,V.mul(axis,g.range))});firedSounds.add(weaponSound(g))}}
+ if(g.beam)fireBeam(origin,axis,g,key,mountPose.basis[0],desired,mountPose.shoe);else launchBolt(origin,V.mul(axis,speed),{patrolCrossfire:aimingAtPatrolEnemy(origin,axis,g,null,desired),ttl:g.range/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,weaponKind:g.kind,radius:1.55,endpoint:V.add(origin,V.mul(axis,g.range))});firedSounds.add(weaponSound(g))}}
  if(firedSounds.size)flight.gunWait=null;
  else if(heldContact&&trackingWait)flight.gunWait={at:simTime,id:heldContact.id,text:trackingWait};
  if(firedSounds.size){for(const kind of firedSounds)sound(kind==='plasma'?'plasma':'laser',{kind,voices:firedSounds.size});wagerWeaponDischarge()}return firedSounds.size>0}
@@ -1328,9 +1367,9 @@ function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.ch
  const launchPosition=missileLaunchPosition(),slot=(flight.rackNext||0)%missileRackCapacity(),reload=secondaryRefire(spec);
  flight.rackShot={slot,time:simTime,secondary:p.secondary,reload};flight.rackNext=(slot+1)%missileRackCapacity();
  p.missiles--;wagerWeaponDischarge();flight.missileCD=reload;
- const {vel,...flown}=missileFlight(spec,missileRackFrame().basis[2],flight.vel);
+ const railBasis=missileRackFrame().basis,{vel,...flown}=missileFlight(spec,railBasis[2],flight.vel);
  launchBolt(launchPosition,vel,{
-  missileModel:true,missileIndex:p.secondary,missileKind:spec.kind,
+  missileModel:true,railBasis,missileIndex:p.secondary,missileKind:spec.kind,
   col:spec.kind==='emp'?'#9aedff':'#ffa664',radius:3.6,damage:spec.damage,shieldDamage:spec.shieldDamage,
   weaponKind:spec.kind==='emp'?'emp':'explosive',track:spec.tracking,lock:t.id,...(sphereInterceptor(t)?{sphereLockRole:t.expeditionRole}:{}),...(t.lanternHeavy?{lanternHeavyLock:t.outlawRole}:{}),patrolCrossfire:aimingAtPatrolEnemy(launchPosition,null,spec,t),
   disrupt:spec.kind==='disruptor',...flown

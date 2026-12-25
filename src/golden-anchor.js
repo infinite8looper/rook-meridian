@@ -61,12 +61,15 @@ function beginGoldenVisit(){
  if(!p.riftSurvey||!m.universityOffer||m.quillLine>0)return false;
  m.goldenVisit={room:'canyon',time:0,shotTime:0};m.quillLine=0;
  for(const art of ['sky-golden-canyon','material-canyon','golden-field-materials','deck-bay-materials','senet-field','golden-anchor-lintel','golden-anchor-loading-cut'])Art.cache('art/'+art+'.webp');
+ goldenGroundPreload();
  return true;
 }
 function goldenLines(){
  return goldenRooms[p.mission.goldenVisit.room].lines.map(key=>key==='evidence'?(p.havenStone?.evidence==='ticket'?'ticket':'ladder'):key);
 }
 function goldenCue(){return goldenLines()[p.mission.quillLine||0]}
+// The painted study for each setup. It holds the frame only until the live
+// people and materials have loaded.
 function goldenBackdrop(room,key){
  if(room==='pad')return 'golden-anchor-loading-cut';
  if(room==='canyon')return null;
@@ -76,18 +79,14 @@ function broughtBlueCopy(){return !!p.notebook?.[JSON.stringify([blueDocket.type
 function showGoldenScene(reframe=false){
  const m=p.mission,s=m.goldenVisit;
  if(s.briefing){mode='station';page='station';lastPortTab='expedition';goldenEscapeBrief();return}
- const key=goldenCue(),art=goldenBackdrop(s.room,key),inspection=key==='panelCut';
+ const key=goldenCue(),inspection=key==='panelCut';
  const present=key==='dig'&&broughtBlueCopy(),tally=key==='rackRelease'&&p.docketCustody==='tally';
  if(!present&&!tally)releaseDocket();
  const [actor,line]=quillTalk[key==='beacon'&&s.ridge?'ridge':key],action=goldenStops[key]||['Continue','next'];
  mode='station';page='station';lastPortTab='expedition';clearTimeout(notify.timer);$('#toast').classList.remove('show');
- if(art){
-  setStoryBackdrop(art);backdrop.classList.add('golden-ground-art');
-  const camera=backdrop.querySelector('.story-camera'),subjects=art==='senet-field'?{'Elias Rook':22,Kade:37,'Mara Senet':60}:art==='golden-anchor-lintel'?{'Elias Rook':15,Kade:27,'Mara Senet':45}:{'Nell Ives':33,'Mara Senet':61};
-  camera?.style.setProperty('--subject',(subjects[actor]||50)+'%');camera?.style.setProperty('--framing',1.065);
- }else{setBackdrop('');overlay.style.display='none'}
+ setBackdrop('');overlay.style.display='none';
  const shortcut=(label,id)=>button(label,'expedition:'+id,'act');
- ui.className='hearth-meeting golden-visit'+(s.room==='trench'?' golden-trench':'')+(key==='beacon'?' golden-receiver':s.room==='canyon'?' golden-approach':'')+(inspection||present||tally?' golden-inspection':'');
+ ui.className='hearth-meeting golden-visit'+(s.room==='canyon'?'':' golden-ground')+(key==='beacon'?' golden-receiver':s.room==='canyon'?' golden-approach':'')+(inspection||present||tally?' golden-inspection':'')+(present||tally?' golden-ticket':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Golden Anchor</span><h1>'+goldenRooms[s.room].title+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
   (key==='beacon'?goldenReceiver(s):'')+
   (present?modelViewerControls(docketFace(false)[0]):tally?modelViewerControls('Nell’s count · six from the trench, two from the lamps'):inspection?modelViewerControls('Western trench · the third crescent'):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
@@ -100,7 +99,8 @@ function showGoldenScene(reframe=false){
   frameFieldObject(senetPanelEntry,.06,1.24);
   if(counter.view){counter.view.raking=!!s.rakingLight;viewerFrame(0)}
  }
- if(!art)renderGoldenCanyon(s);
+ if(s.room==='canyon')renderGoldenCanyon(s);
+ else{goldenGroundPreload();goldenGroundCurtain(s.room,key)} // The station loop draws the live room before the next paint.
  ensurePadFocus();if(!reframe)AudioDeck.speak(line,actor);save();
 }
 function goldenAction(action){
@@ -180,8 +180,11 @@ function advanceGoldenFlight(s,inbound,dt){
 }
 function updateGoldenScene(dt){
  const s=p.mission.goldenVisit,key=goldenCue();
- if(s.briefing)return;
  s.time+=dt;
+ if(s.room!=='canyon'){
+  s.groundTime=(s.groundTime||0)+dt;renderGoldenGround(s,key);
+ }
+ if(s.briefing)return;
  if(s.room==='canyon'){
   const landed=s.travel>=895;
   advanceGoldenFlight(s,p.mission.quillLine<4||(s.travel||0)<525,dt);
@@ -347,7 +350,8 @@ function goldenEscapeBrief(){
    '<circle cx="'+cx+'" cy="'+cy+'" r="'+(here?6:3)+'" fill="'+(here?'#ffc57c':'#a8cfd0')+'"/>'+
    (label?'<text x="'+(cx+19)+'" y="'+(cy+6)+'" fill="#f4e5cb" stroke="#091c26" stroke-width="5" paint-order="stroke" font-size="21">'+label+'</text>':'');
  }).join('');
- setStoryBackdrop('golden-anchor-loading-cut');ui.className='hearth-meeting golden-visit golden-briefing';
+ setBackdrop('');overlay.style.display='none';goldenGroundPreload();goldenGroundCurtain('pad',goldenCue());
+ ui.className='hearth-meeting golden-visit golden-briefing';
  ui.innerHTML='<article class="leftcard section border-brief"><span class="eyebrow">Rift-3 · Mission briefing</span><h2>Escape from Golden Anchor</h2>'+
   '<svg viewBox="30 25 440 265" role="img" aria-label="Golden Anchor and Glass Anchor on the Rift-3 trade-lane chart">'+lanes+ports+'</svg>'+
   '<p>Stay near Senet’s freighter and evade the Directorate patrol. When Senet calls the route, use Orders to reach the Quiet pocket.</p>'+

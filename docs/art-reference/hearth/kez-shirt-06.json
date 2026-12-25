@@ -1,0 +1,303 @@
+{
+  "actor": "Kez",
+  "revision": 6,
+  "stance": "061eb8324d7606531de06b609aa8b7c4f9f62c80fb922a33dea2eb3d9820af50",
+  "head": {
+    "page": "5357239c9e9edd0ae0c2ca9292e74983843daf3966703b3d2352f6c0f9cb0079",
+    "geometry": "7e308e60beb44a76e675ae79990fb8b3982db6d1fd1ceea993b3f7f9d2393d24",
+    "triangles": 909240,
+    "cutMm": 1464
+  },
+  "mesh": "1ddbf4ffe46c51898fbefdf117eba7dfb264e39198bae8a80e8b16d8b5152279",
+  "body": "dde780f0cb785a5c3c6534a37b59689243dbdc1335b1a98111ab60a49da9ada7",
+  "pigment": {
+    "body": "2906957251b459f9d9c534dd92513425c4e29ea6e2147e5455af968f544a8a27",
+    "rear": "7e186fa855838c0b78383fb65f6c4cc89baabb48b0253eeda42a1381e2f6fde5",
+    "samples": {
+      "front": 36651,
+      "rear": 45252,
+      "left": 9354,
+      "right": 9722,
+      "pocket": 1882
+    }
+  },
+  "geometry": {
+    "pieces": 98,
+    "triangles": 143275,
+    "testedTriangles": 153537,
+    "loops": [
+      {
+        "count": 457,
+        "low": 869.515,
+        "high": 889.912
+      },
+      {
+        "count": 360,
+        "low": 1327.653,
+        "high": 1465
+      },
+      {
+        "count": 137,
+        "low": 840.138,
+        "high": 854.18
+      },
+      {
+        "count": 143,
+        "low": 837.658,
+        "high": 851.584
+      }
+    ],
+    "collisions": {
+      "skin": 0,
+      "self": 0,
+      "betweenPieces": 28169
+    },
+    "joins": {
+      "stitchOrWelt": 23760,
+      "metal": 166,
+      "cloth": 4243
+    },
+    "clearance": {
+      "other": {
+        "part": 0,
+        "name": "Kez · Work jacket",
+        "triangle": [
+          16421,
+          17032,
+          17040
+        ],
+        "mm": 5.702,
+        "capped": false
+      },
+      "shoulders": {
+        "part": 62,
+        "name": "Neck turn 1",
+        "triangle": [
+          334,
+          335,
+          356
+        ],
+        "mm": 1.997,
+        "capped": false
+      },
+      "cuffs": {
+        "mm": 8,
+        "capped": true
+      }
+    }
+  },
+  "studs": [
+    {
+      "mark": [
+        251,
+        205
+      ],
+      "projected": [
+        251.038,
+        205.094
+      ],
+      "distance": 0.101
+    },
+    {
+      "mark": [
+        251,
+        241
+      ],
+      "projected": [
+        251.123,
+        241.02
+      ],
+      "distance": 0.125
+    },
+    {
+      "mark": [
+        250,
+        278
+      ],
+      "projected": [
+        250.053,
+        278.196
+      ],
+      "distance": 0.203
+    },
+    {
+      "mark": [
+        249,
+        315
+      ],
+      "projected": [
+        249.028,
+        314.908
+      ],
+      "distance": 0.096
+    },
+    {
+      "mark": [
+        249,
+        350
+      ],
+      "projected": [
+        249.121,
+        350.044
+      ],
+      "distance": 0.129
+    }
+  ],
+  "exposed": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "views": {
+    "body-1": {
+      "camera": [
+        0,
+        247.5,
+        0.8727467811158798,
+        1.8053390557939912
+      ],
+      "rows": [
+        162,
+        351
+      ],
+      "samples": 378,
+      "mean": 1.604,
+      "max": 5.5,
+      "centre": -0.043
+    },
+    "body-2": {
+      "camera": [
+        41.5,
+        193.01935357636074,
+        0.87399,
+        1.80276
+      ],
+      "rows": [
+        162,
+        351
+      ],
+      "samples": 378,
+      "mean": 3.825,
+      "max": 12.125,
+      "centre": 3.723
+    },
+    "body-3": {
+      "camera": [
+        90,
+        159.5,
+        0.8702567760342369,
+        1.8001883024251069
+      ],
+      "rows": [
+        162,
+        351
+      ],
+      "samples": 378,
+      "mean": 2.502,
+      "max": 10.25,
+      "centre": 1.603
+    },
+    "body-4": {
+      "camera": [
+        180,
+        149.5,
+        0.8727467811158798,
+        1.8053390557939912
+      ],
+      "rows": [
+        162,
+        351
+      ],
+      "samples": 378,
+      "mean": 1.756,
+      "max": 7,
+      "centre": 0.043
+    },
+    "body-5": {
+      "camera": [
+        -90,
+        130.5,
+        0.8727432239657633,
+        1.8001883024251069
+      ],
+      "rows": [
+        162,
+        351
+      ],
+      "samples": 378,
+      "mean": 2.84,
+      "max": 10.583,
+      "centre": -2.432
+    },
+    "body-6": {
+      "camera": [
+        -27.5,
+        135.8656739771234,
+        0.87399,
+        1.80276
+      ],
+      "rows": [
+        162,
+        351
+      ],
+      "samples": 378,
+      "mean": 4.052,
+      "max": 14,
+      "centre": -2.319
+    },
+    "rear-1": {
+      "camera": [
+        135.5,
+        275.16553944724075,
+        0.8351875,
+        1.877875
+      ],
+      "rows": [
+        310,
+        653
+      ],
+      "samples": 686,
+      "mean": 12.999,
+      "max": 36,
+      "centre": 7.754
+    },
+    "rear-2": {
+      "camera": [
+        -134.5,
+        268.3649827955652,
+        0.8358624535315985,
+        1.8764788104089218
+      ],
+      "rows": [
+        310,
+        653
+      ],
+      "samples": 686,
+      "mean": 10.53,
+      "max": 29.7,
+      "centre": -3.402
+    }
+  },
+  "page": "648e603569e7260fa047a600908db659ef418c9db8615281ae68c5f8adb7a0da"
+}

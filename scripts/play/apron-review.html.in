@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth · Eastern apron · Footboard</title>
+<style>
+*{box-sizing:border-box}
+body{background:#10171c;color:#eee8da;font:16px/1.5 system-ui;margin:2vh auto;width:min(96vw,1536px)}
+header,nav{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:1rem 0}
+h1{font:600 1.3rem system-ui;margin:0 auto 0 0}
+a,output{color:#9de5ec}
+button{font:inherit;color:inherit;background:#233640;padding:.33rem .8rem;border:1px solid #56747e;border-radius:.28rem}
+button[aria-pressed=true]{background:#1b5a71}
+section{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+figure{margin:0;min-width:0}
+figcaption{text-align:center;margin-bottom:.5rem;color:#ffcb94}
+figure+figure figcaption{color:#9de5ec}
+.viewport{overflow:hidden;position:relative}
+img{display:block;width:100%;height:auto}
+#overlay{opacity:0}
+#overlay,.pins{position:absolute;inset:0;pointer-events:none}
+.pins{width:100%;height:auto;aspect-ratio:1672/941}
+.pins circle{stroke-width:3;fill:none}
+.pins line{stroke:#ffe0ac;stroke-width:2;stroke-dasharray:5 4}
+.cropped{aspect-ratio:2.4}
+.cropped img,.cropped .pins{position:absolute;width:178%;left:-39%;top:-65%}
+#mix{flex:1;accent-color:#9de5ec}
+p{max-width:88ch}
+video{display:block;width:min(100%,1280px);aspect-ratio:16/9;background:#080e13}
+#motion{border-top:1px solid #50626d;padding:1.2rem 0}
+#motion input{flex:1;accent-color:#9de5ec}
+#time{font-variant-numeric:tabular-nums;min-width:7.3ch}
+[hidden]{display:none!important}
+@media(max-width:680px){section{grid-template-columns:1fr}}
+</style>
+<header><h1>Hearth · Eastern apron</h1>
+<a id="guideLink" href="guide.png">Painting</a><a id="earlyLink" href="earlier.png">Original frame</a><a id="fitLink" href="fitted.png">Fitted frame</a><a href="marks.json">Measurements</a>
+</header>
+<nav id="keyframes" hidden>
+<button id="strike" aria-pressed="true">First stride · 26.000 s</button>
+<button id="pass" aria-pressed="false">Weight transfer · 26.313 s</button>
+<a id="prior" href="../crew/index.html" hidden>Previous walking study</a>
+</nav>
+<section>
+<figure><figcaption>Painted guide</figcaption><div class="viewport"><img id="painting" src="guide.png" alt="Painted guide of the trolley crossing Hearth"><svg class="pins" id="refPins" viewBox="0 0 1672 941" hidden></svg></div></figure>
+<figure><figcaption id="label">Fitted study</figcaption><div class="viewport"><img id="shot" src="fitted.png" alt="Rendered frame"><img id="overlay" src="guide.png" alt=""><svg class="pins" id="fitPins" viewBox="0 0 1672 941" hidden></svg></div></figure>
+</section>
+<nav>
+<button id="original" aria-pressed="false">Original</button><button id="fitted" aria-pressed="true">Fitted</button>
+<button id="pinToggle" aria-pressed="false">Show positions</button>
+<button id="crop" aria-pressed="false">Inspect grips and pillow</button>
+<label for="mix">Painting over render</label><input id="mix" type="range" min="0" max="100" value="0"><output id="amount" for="mix">0%</output>
+</nav>
+<p id="stats"></p>
+<p id="legend" hidden>Amber rings mark the painting. Cyan rings mark the 3D fit. Dashed lines connect matching points.</p>
+<p>The woman pushes from the head of the trolley. The orderly steers the footboard as Kez warns him about Silas’s boot. Look at the pillow, the belt over the splint and both sets of hands. <span id="actors">This study keeps the original walking bodies.</span></p>
+<article id="motion" hidden>
+<h1>Walking study · 26–27.5 seconds</h1>
+<p>Silent capture from the fitted camera, sampled 60 times per second. Watch at normal speed to assess weight transfer. Step through the source frames to examine the hands and boots. The last frame cuts back to the first on replay.</p>
+<video id="film" muted controls playsinline loop preload="metadata" aria-label="Footboard walk"></video>
+<nav>
+<button id="slow" aria-pressed="false">Half speed</button>
+<button id="back">Previous frame</button><button id="next">Next frame</button>
+<input id="frame" type="range" min="0" max="89" value="0" aria-label="Walking frame"><output id="time" for="frame">26.000 s</output>
+<a href="walk.mp4">Open video</a>
+<a href="sweep.json">Motion checks</a>
+</nav>
+</article>
+<aside id="diagnostics" hidden>
+<h1>Clearance checks</h1>
+<p>These angles isolate the workers. The patient’s head and bystanders are hidden so the grips and blanket are visible.</p>
+<nav>
+<a href="profile.png">Profile · 26.00 s</a>
+<a href="reverse.png">Reverse · 26.23 s</a>
+<a href="plan.png">Overhead · 26.49 s</a>
+<a href="trailing.png">Low angle · 26.72 s</a>
+<a href="strides.json">Blanket clearance</a>
+</nav>
+</aside>
+<script>
+const el=id=>document.getElementById(id);
+const film=el('film'),frame=el('frame');
+el('slow').onclick=()=>{
+ const slow=film.playbackRate!==.5;
+ film.playbackRate=slow?.5:1;
+ el('slow').setAttribute('aria-pressed',String(slow));
+};
+function showFrame(i){
+ frame.value=i;
+ el('time').textContent=(26+i/60).toFixed(3)+' s';
+}
+function seek(i){
+ film.pause();
+ const index=(i+90)%90;
+ film.currentTime=(index+.35)/60;
+ showFrame(index);
+}
+frame.oninput=()=>seek(Number(frame.value));
+el('back').onclick=()=>seek(Number(frame.value)-1);
+el('next').onclick=()=>seek(Number(frame.value)+1);
+film.ontimeupdate=()=>showFrame(Math.min(89,Math.floor(60*film.currentTime)));
+let second=false,report;
+function pins(){
+ const data=second?report.transfer:(el('original').getAttribute('aria-pressed')==='true'?report.earlier:report.fitted);
+ const visible=el('pinToggle').getAttribute('aria-pressed')==='true';
+ for(const id of ['refPins','fitPins','legend'])el(id).toggleAttribute('hidden',!visible);
+ if(!visible)return;
+ const circle=([x,y],colour)=>'<circle cx="'+x+'" cy="'+y+'" r="9" stroke="'+colour+'"/>';
+ const rows=Object.values(data.rows);
+ el('refPins').innerHTML=rows.map(({goal})=>circle(goal,'#ffc77d')).join('');
+ el('fitPins').innerHTML=rows.map(({goal,seen})=>
+  '<line x1="'+goal[0]+'" y1="'+goal[1]+'" x2="'+seen[0]+'" y2="'+seen[1]+'"/>'+
+  circle(goal,'#ffc77d')+circle(seen,'#6affff')).join('');
+}
+el('pinToggle').onclick=()=>{
+ const visible=el('pinToggle').getAttribute('aria-pressed')==='true';
+ el('pinToggle').setAttribute('aria-pressed',String(!visible));
+ el('pinToggle').textContent=visible?'Show positions':'Hide positions';
+ pins();
+};
+function switchKey(value){
+ second=value;
+ el('pass').setAttribute('aria-pressed',String(second));
+ el('strike').setAttribute('aria-pressed',String(!second));
+ el('guideLink').href=el('painting').src=el('overlay').src=second?'transfer-guide.png':'guide.png';
+ el('earlyLink').hidden=el('original').hidden=second;
+ el('fitLink').href=second?'transfer-fit.png':'fitted.png';
+ el('stats').textContent=second?
+  'The second pose differs from the painting by '+report.transfer.rms.toFixed(1)+' pixels across 20 marked joints and head centres. The orderly’s legs overlap in the painting. The fitted stance follows the preceding step.':
+  'The root mean square error across 13 marked features changed from '+report.earlier.rms.toFixed(1)+' to '+report.fitted.rms.toFixed(1)+' pixels at 1672 × 941.';
+ choose(false);
+}
+el('strike').onclick=()=>switchKey(false);
+el('pass').onclick=()=>switchKey(true);
+async function studies(){
+ if(location.pathname.includes('/transfer/')&&(await fetch('../crew/marks.json',{method:'HEAD'})).ok)el('prior').hidden=false;
+ if((await fetch('walk.mp4',{method:'HEAD'})).ok){
+  film.src='walk.mp4';
+  el('motion').hidden=false;
+ }
+ if((await fetch('strides.json',{method:'HEAD'})).ok)el('diagnostics').hidden=false;
+}
+function choose(earlier){
+ el('shot').src=earlier?'earlier.png':second?'transfer-fit.png':'fitted.png';
+ el('label').textContent=earlier?'Original game geometry':'Fitted study';
+ el('original').setAttribute('aria-pressed',String(earlier));
+ el('fitted').setAttribute('aria-pressed',String(!earlier));
+ if(report)pins();
+}
+el('original').onclick=()=>choose(true);
+el('fitted').onclick=()=>choose(false);
+el('crop').onclick=()=>{
+ const enlarged=el('crop').getAttribute('aria-pressed')!=='true';
+ el('crop').setAttribute('aria-pressed',String(enlarged));
+ for(const panel of document.querySelectorAll('.viewport'))panel.classList.toggle('cropped',enlarged);
+ el('crop').textContent=enlarged?'Full frame':'Inspect grips and pillow';
+};
+el('mix').oninput=()=>{
+ el('overlay').style.opacity=el('mix').value/100;
+ el('amount').textContent=el('mix').value+'%';
+};
+fetch('marks.json').then(r=>r.json()).then(data=>{
+ report=data;
+ const {crew}=data;
+ if(data.transfer)el('keyframes').hidden=false;
+ if(crew)studies();
+ if(crew)el('actors').textContent='Both workers wear their fitted uniforms. Compare the shoulder seams and wrists, the grounded soles and the angle of each stride. The figure behind them still uses the original arrival rig.';
+ switchKey(false);
+});
+</script>
+</html>

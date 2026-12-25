@@ -789,8 +789,21 @@ function receivingWarmup(t,r){
  }else pass.until=performance.now()+3;
  return pass;
 }
+// Keep the vanes aligned to the actual feed rails until the casing is
+// clear. A bank or lateral carrier velocity must not roll the round in
+// its carriage. The motor and the body use the same blended heading.
+function flyingRoundBasis(b,axis){
+ const launch=b.railBasis;
+ if(!launch)return lookAt(b.pos,V.add(b.pos,axis)).basis;
+ if(b.age<=.028||V.len(axis)<1e-7)return launch;
+ const normal=V.cross(launch[2],axis),sin=V.len(normal);
+ const turn=Math.atan2(sin,clamp(V.dot(launch[2],axis),-1,1))*smoothStep(clamp((b.age-.028)/.115,0,1));
+ const k=sin<1e-7?launch[1]:V.mul(normal,1/sin),s=Math.sin(turn),c=Math.cos(turn);
+ return launch.map(v=>V.add(V.add(V.mul(v,c),V.mul(V.cross(k,v),s)),V.mul(k,(1-c)*V.dot(v,k))));
+}
 function drawFlyingRound(r,b,a=V.unit(b.vel)){
-  const spec=b.warhead||U.secondaries[b.missileIndex],body=spec?Items.projectile(spec):missileBody(b.missileKind),basis=lookAt(b.pos,V.add(b.pos,a)).basis;
+  const spec=b.warhead||U.secondaries[b.missileIndex],body=spec?Items.projectile(spec):missileBody(b.missileKind),basis=flyingRoundBasis(b,a);
+  a=basis[2];
   const size=b.roundScale??.22;
   r.mesh('flying-missile-'+(b.warhead?.name??b.missileIndex??b.missileKind),()=>body,b.pos,size,basis);
   // Leave the tube before lighting. A spent motor coasts after its
@@ -946,6 +959,7 @@ function advanceScene(skip=false,age=0){if(mode!=='cine')return;AudioDeck.stopVo
  if(p.homewardDebrief&&cinema.chapter===ClassicStory[0]){
   Object.assign(p.homewardDebrief,{index:cinema.index,shotAge:cinema.shotAge});save()
  }
+ rememberRegisterScene();
  showCine();if(changed)cutPicture();if(p.mission?.transferDeck){saveCustodyDeck();save()}if(cinema.chapter?.haven||cinema.chapter?.hearthArrival)save();const f=cinema.frames[cinema.index];if(f.line)AudioDeck.speak(f.line,f.speaker,age)}
 function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.shotAge??ci.age,scene=(ci.shotIndex||0)*.7;const first=k=>world.find(e=>e.kind===k&&!e.dead&&!e.docked);
  if(p.slot==='register'&&ci.number===6&&ci.chapter===Story[5])return carbonCamera(ci,age);
@@ -1065,7 +1079,7 @@ function resizeOverlay(cockpit=false){
  pen.clearRect(0,0,w,h);return [w,h];
 }
 function displayDistance(d){return d>=1000?(d/1000).toFixed(1)+' km':num(d)+' m'}
-function showHUD(){ui.dataset.sphereFilm=String(!!activeSphereFilm());setBackdrop('');ui.className='flight';ui.innerHTML=policeDemandPanel()+'<section id="rell-link" aria-label="Civilian receiver" hidden></section><div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+button('Pause','pause','smallBtn film-pause')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'||wagerIsRunning()?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip docking','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><button id="carrier-scan" class="smallBtn" data-action="carrierscan" hidden>Scan Iona’s cargo</button><button id="pump-helm" class="smallBtn" hidden></button><button id="vale-service" class="smallBtn" title="Optional stop for repairs and supplies" hidden></button><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button><div id="objectivebox"></div></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<button type="button" class="dosimeter" id="dosimeter" data-action="decklamp:caution" hidden></button><div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel"><span class="target-switch"></span><div class="compact-target-tools"></div><div id="sensortarget"></div></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="status-switch"></span><div class="compact-status-tools"></div><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
+function showHUD(){ui.dataset.sphereFilm=String(!!activeSphereFilm());setBackdrop('');ui.className='flight';ui.innerHTML=policeDemandPanel()+'<section id="rell-link" aria-label="Civilian receiver" hidden></section><div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+button('Pause','pause','smallBtn film-pause')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'||wagerIsRunning()?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip docking','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><button id="carrier-scan" class="smallBtn" data-action="carrierscan" hidden>Scan Iona’s cargo</button><button id="vale-service" class="smallBtn" title="Optional stop for repairs and supplies" hidden></button><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button><div id="objectivebox"></div></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<button type="button" class="dosimeter" id="dosimeter" data-action="decklamp:caution" hidden></button><div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel"><span class="target-switch"></span><div class="compact-target-tools"></div><div id="sensortarget"></div></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="status-switch"></span><div class="compact-status-tools"></div><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
 function valeBerth(){
  const berth=e=>e&&!e.dead&&!e.mission&&['station','planet'].includes(e.kind)&&!e.uninhabited&&!e.gasGiant&&chartContactVisible(e)&&dockingAllowed(e);
  return berth(target())?target():nearest(world.filter(berth));
@@ -1319,8 +1333,6 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  }
  const shift=!p.mission&&nightShiftApproach(),wagerLeg=!p.mission&&wagerCourseControl();
  const compactOrders=strike||st?.kind==='wagerRace'||(!p.mission&&p.wagerCourse)||custody||escort||shift||freight||quill&&(st.expedition==='breakout'||st.expedition==='defectors');
- $('#objectivebox').innerHTML='<span class="minilabel'+(compactOrders?' compact-orders':'')+'">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
- const helm=$('#pump-helm');
  const control=escort?.control||
   (convoyOrders&&text===convoyOrders[0]&&hint===convoyOrders[1]&&convoyOrders[2])||
   (letter&&text===letter.title&&hint===letter.hint&&letter.control)||
@@ -1364,13 +1376,14 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   (!off&&text===st?.text&&wardControl(st))||
   (quill&&text===quill.title&&quill.control)||
   (pump&&text===pump.title&&pumpControl(pump));
- if(helm){
-  helm.hidden=!control;
-  if(control){
-   if(helm.dataset.action!==control.action)helm.dataset.action=control.action;
-   if(helm.textContent!==control.label)helm.textContent=control.label;
-  }
- }
+ // The order plate offers this control. See task-sources.js.
+ flight.order={text,hint,control:control||null};
+ // The Orders page keeps the mission's own directions. They name keys, so a
+ // phone gets the plate's order there instead.
+ const task=currentTask();
+ if(task?.orders){text=task.goal;hint=taskLine(task)}
+ else if(task&&taskInput()==='touch')hint=taskLine(task);
+ $('#objectivebox').innerHTML='<span class="minilabel'+(compactOrders?' compact-orders':'')+'">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const scan=$('#carrier-scan'),carrier=st?.barrera&&!off&&passageScanCandidate();
  if(scan){
   scan.hidden=!carrier;
@@ -1401,7 +1414,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
    cm.scrollTop=0;
   }
  }else cm.classList.add('hidden');
- updateRadioThreat(ui.deck?.threat);
+ updateTaskGuidance();
  updateEvacuationKey(p.mission?.expeditionState);
 }
 function updateEvacuationKey(s){
@@ -1558,6 +1571,7 @@ function overlayFlight(){
    if(flight.consolePage)reserve(ui.querySelector('.deck-center .flight-console[data-open=true]'));
    const call=ui.deck?.receiver;
    if(call&&!call.hidden&&call.parentElement===ui)reserve(call);
+   reserve(ui.orderPlate);
    if(p.policeWatch?.order)reserve(ui.querySelector('.police-demand:not([hidden])'));
   }
   if(layout){
@@ -1567,6 +1581,7 @@ function overlayFlight(){
   }else drawFlightSymbology(w,h,frame,canopy,labelProgress);
  }
  paintPilot(w,h,frame);
+ seatOrderPlate(frame,w,h); // After the deck, whose open console can move it.
  drawFlightFlash(w,h);
 }
 // The emergency sight has a local gyro and can still read the selected
@@ -2164,7 +2179,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    continue;
   }
  }
- const pp=renderer.project(fix);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>40&&y<h-38;
+ const pp=renderer.project(fix);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>outsideViewTop(x,primary&&pp.z>0?clamp((e.landingRing?48:e.r)*h/(2*renderer.lens[1]*pp.z)+7,10,47):0)&&y<h-38;
  if(!onscreen){
   if(!primary&&!important&&!hostile)continue;
   const d=V.sub(fix,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);
@@ -2173,6 +2188,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   // along that edge, keeping its chevrons pointed at the true bearing.
   const cue=edgeBearing(w,h,dx,dy,visible,primary,instruments,edgeContacts);
   x=cue.x;y=cue.y;
+  if(ui.orderPlate&&flight.view!=='cockpit')y=Math.max(y,outsideViewTop(x)); // Below the overhead console.
   g.save();g.translate(x,y);g.rotate(a);g.fillStyle=g.strokeStyle=color;
   g.beginPath();g.moveTo(primary?10:8,0);g.lineTo(-4,primary?-7:-5);g.lineTo(-4,primary?7:5);g.closePath();
   if(primary){
@@ -2753,6 +2769,7 @@ function drawCourseGuide(w,h,g,guide,occupied,visible,printed){
   const dx=Math.cos(angle),dy=Math.sin(angle);
   const cue=edgeBearing(w,h,dx,dy,visible,true,occupied);
   x=cue.x;y=cue.y;
+  if(ui.orderPlate&&flight.view!=='cockpit')y=Math.max(y,outsideViewTop(x)); // Below the overhead console.
   g.save();g.translate(x,y);g.rotate(angle);g.beginPath();g.moveTo(16,0);g.lineTo(10,-5);g.lineTo(10,5);g.closePath();g.fill();g.restore();
  }
  if(guide.recovery)occupied.push({x,y,half:17,clearance:22});

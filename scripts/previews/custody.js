@@ -28,7 +28,7 @@ function custodyPreview(shot,mission,pointShip,startTime){
   if(!cinema||!p.mission.transferDeck)throw Error('Receiving deck unavailable');
   if(shot==='receipt'){
    while(!cinema.frames[cinema.index].signsCustody)advanceScene();
-   return ()=>{showCustodyReceipt();resizeOverlay()};
+   return ()=>{showCustodyReceipt();renderCustodyCase(custodyReceiptCue());resizeOverlay()};
   }
   // Films supply a starting clock and let the game advance each line.
   // For stills, catch Rook before the cut and Kade during the gauge

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slate · Receiving deck three</title>
+<style>
+*{box-sizing:border-box}
+body{background:#121922;color:#eee8da;font:16px/1.45 system-ui;margin:2vh auto;width:min(96vw,1730px)}
+header,nav{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1rem 0}
+h1{font:600 1.35rem system-ui;margin:0 auto 0 0}
+a,output{color:#91e4f8}
+button{font:inherit;color:inherit;background:#243441;padding:.36rem .82rem;border:1px solid #56747e;border-radius:.3rem}
+button[aria-pressed=true]{background:#175b71}
+main{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+figure{margin:0;min-width:0}
+figcaption{text-align:center;margin-bottom:.5rem;color:#ffca8a}
+figure+figure figcaption{color:#91e4f8}
+.window{overflow:hidden;position:relative}
+img,svg{display:block;width:100%;height:auto}
+#layer,svg{position:absolute;inset:0;pointer-events:none}
+#layer{opacity:0}
+svg circle{stroke-width:3;fill:none}
+svg line{stroke:#ffdaaa;stroke-width:2;stroke-dasharray:5 4}
+.cropped{aspect-ratio:1.52}
+.cropped img,.cropped svg{position:absolute;width:210%;left:-65%;top:-37%}
+#mix{flex:1;accent-color:#9de5ec}
+p{max-width:96ch}
+[hidden]{display:none}
+@media(max-width:680px){main{grid-template-columns:1fr}}
+</style>
+<header><h1>Slate · Receiving deck three · 6.000 s</h1>
+<a href="guide.png">Painting</a><a href="original.png">Original cast</a><a href="fitted.png">Fitted cast</a><a href="marks.json">Measurements</a>
+</header>
+<main>
+<figure><figcaption>Painted guide</figcaption><div class="window"><img src="guide.png" alt="Painted guide for the transfer"><svg id="ref" viewBox="0 0 1672 941" hidden></svg></div></figure>
+<figure><figcaption id="label">Fitted study</figcaption><div class="window"><img id="shot" src="fitted.png" alt="Rendered frame"><img id="layer" src="guide.png" alt=""><svg id="pins" viewBox="0 0 1672 941" hidden></svg></div></figure>
+</main>
+<nav>
+<button id="original" aria-pressed="false">Original</button><button id="fitted" aria-pressed="true">Fitted</button>
+<button id="zoom" aria-pressed="false">Inspect crew</button><button id="marks" aria-pressed="false">Show positions</button>
+<label for="mix">Painting over render</label><input id="mix" type="range" min="0" max="100" value="0"><output id="percent" for="mix">0%</output>
+</nav>
+<p id="stats"></p>
+<p id="legend" hidden>Amber rings mark painted positions. Cyan rings mark the model. Dashed lines show the separation in this view.</p>
+<p>The medic pushes Ashby’s sealed pod toward the receiving ward. The port watch officer walks on the left and the guard walks on the right. Check their glances across the pod, the medic’s shoulder and elbow positions, and each boot as it lands.</p>
+<nav id="views" hidden><a href="side.png">Side view</a><a href="grips.png">Handle contact</a><a href="escort.png">Escort uniforms</a><a href="sweep.json">Contact samples</a></nav>
+<script>
+const el=id=>document.getElementById(id);
+let mode='fitted',report;
+function draw(){
+ if(!report)return;
+ const {rows,rms}=report[mode];
+ const ring=([x,y],colour)=>'<circle cx="'+x+'" cy="'+y+'" r="9" stroke="'+colour+'"/>';
+ el('ref').innerHTML=Object.values(rows).map(r=>ring(r.goal,'#ffc77d')).join('');
+ el('pins').innerHTML=Object.values(rows).map(({goal,seen})=>
+  '<line x1="'+goal[0]+'" y1="'+goal[1]+'" x2="'+seen[0]+'" y2="'+seen[1]+'"/>'+
+  ring(goal,'#ffc77d')+ring(seen,'#6affff')).join('');
+ el('stats').textContent='Root mean square error across '+Object.keys(rows).length+' positions is '+rms.toFixed(1)+' pixels on the 1672 × 941 guide.';
+}
+function toggle(id){
+ const b=el(id),checked=b.getAttribute('aria-pressed')!=='true';
+ b.setAttribute('aria-pressed',String(checked));
+ return checked;
+}
+for(const name of ['original','fitted'])el(name).onclick=()=>{
+ mode=name;el('shot').src=name+'.png';
+ el('label').textContent=name==='fitted'?'Fitted study':'Original game geometry';
+ for(const id of ['original','fitted'])el(id).setAttribute('aria-pressed',String(mode===id));
+ draw();
+};
+el('marks').onclick=()=>{
+ const show=toggle('marks');
+ for(const id of ['ref','pins','legend'])el(id).toggleAttribute('hidden',!show);
+ el('marks').textContent=show?'Hide positions':'Show positions';
+};
+el('zoom').onclick=()=>{
+ const zoom=toggle('zoom');
+ for(const panel of document.querySelectorAll('.window'))panel.classList.toggle('cropped',zoom);
+ el('zoom').textContent=zoom?'Full frame':'Inspect crew';
+};
+el('mix').oninput=()=>{
+ el('layer').style.opacity=el('mix').value/100;
+ el('percent').textContent=el('mix').value+'%';
+};
+fetch('marks.json').then(r=>r.json()).then(data=>{report=data;draw()});
+Promise.all(['side.png','grips.png','escort.png','sweep.json'].map(file=>fetch(file,{method:'HEAD'}))).then(rs=>{
+ if(rs.every(r=>r.ok))el('views').hidden=false;
+});
+</script>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slate • Receiving deck stride</title>
+<style>
+:root{color-scheme:dark;font:16px/1.42 system-ui,sans-serif;background:#0d1218;color:#dce2e7}
+body{max-width:1280px;margin:1rem auto 4rem;padding:0 1rem}
+header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+a{color:#99dcec}
+button,select{font:inherit;padding:.27rem .58rem;background:#283443;color:#e1e8f1;border:1px solid #475b71;border-radius:.25rem;cursor:pointer}
+h1,h2{font-size:1.15rem;font-weight:600;margin:.6rem 0}
+video,img{display:block;width:100%;background:#131921;margin:.7rem 0}
+p{color:#b5c2cc;margin:.6rem 0}
+small,output{font-variant-numeric:tabular-nums;color:#ffd397}
+input{flex:1;min-width:140px}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+figure{margin:0}
+@media(max-width:730px){#pair{display:block}}
+</style>
+<header><a href="../">First pose &amp; grips</a> / <h1>Slate · Receiving deck three</h1> <small>Offline study · 60 fps · 0.9 seconds</small></header>
+<video src="walk.mp4" poster="0.png" controls playsinline loop muted preload="auto"></video>
+<nav>
+<button id="back">−1 frame</button><button id="forward">+1 frame</button>
+<input aria-label="Frame number" id="frame" type="range" min="0" max="53" value="0">
+<output id="position">00 / 53</output>
+<select id="rate" aria-label="Playback speed"><option value="1">Normal</option><option value=".5">½ speed</option><option value=".25">¼ speed</option></select>
+</nav>
+<p>The camera tracks the pod. Watch the medic transfer weight onto the right boot and then the left. Playback repeats at the end of the excerpt. The camera resets with each loop.</p>
+<h2>Two painted targets</h2>
+<nav><button data-key="0">First step · frame 0</button><button data-key="10">Passing · frame 10</button><a href="32.png">Opposite step · frame 32</a> <a href="stride.json">Measurements</a></nav>
+<div id="pair">
+<figure><img id="guide" alt="Reference painting" src="passing.png"><figcaption>Painted guide</figcaption></figure>
+<figure><img id="pose" alt="Rendered fitted cast" src="10.png"><figcaption>Rendered 3D frame</figcaption></figure>
+</div>
+<h2>Fixed deck camera</h2>
+<nav><button data-side="0">Heel and toe · 0</button><button data-side="12">Left passes · 12</button><button data-side="22">Transfer · 22</button><button data-side="33">Right passes · 33</button><button data-side="44">Transfer · 44</button></nav>
+<img id="side" src="side-12.png" alt="The medic’s boots, moving caster and floor shadow">
+<p>Click a pose or a side view to seek to the same point above. Use the arrow keys to step through the clip.</p>
+<script>
+const el=name=>document.querySelector(name),video=el('video'),range=el('#frame');
+const report=i=>{range.value=i;el('#position').textContent=String(i).padStart(2,'0')+' / 53'};
+const seek=i=>{video.pause();i=Math.max(0,Math.min(53,i));video.currentTime=(i+.3)/60;report(i)};
+el('#back').onclick=()=>seek(Number(range.value)-1);
+el('#forward').onclick=()=>seek(Number(range.value)+1);
+range.oninput=()=>seek(Number(range.value));
+el('#rate').onchange=e=>video.playbackRate=Number(e.target.value);
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select,video')||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();seek(Number(range.value)+(e.key==='ArrowLeft'?-1:1));
+});
+for(const button of document.querySelectorAll('[data-key]'))button.onclick=()=>{
+ const id=Number(button.dataset.key);seek(id);
+ el('#pose').src=id+'.png';el('#guide').src=id?'passing.png':'first.png';
+};
+for(const button of document.querySelectorAll('[data-side]'))button.onclick=()=>{
+ const id=Number(button.dataset.side);seek(id);el('#side').src='side-'+id+'.png';
+};
+function tick(){
+ if(!video.paused)report(Math.min(53,Math.floor(video.currentTime*60)));
+ requestAnimationFrame(tick);
+}
+tick();
+</script>
+</html>

@@ -1,0 +1,986 @@
+{
+  "actor": "Arrivals daughter",
+  "revision": 5,
+  "stance": "ad6643ab774935828fb89368fac4f6daea4e4405bce5391ae1c4b43c6e27cad0",
+  "geometry": "3bf8166b96dbd3569b1a410de112441cfe97b840c0768814e2a669591fd115ea",
+  "source": {
+    "body": "194bedc5a2c2baa44a36f460ec29a81a4aec45f8aa5a5fb724733f12ce4d2750",
+    "face": "73769a5dd16e86c7018ef10f03442d6332725e08bc7ff19b663191098a8e8f94",
+    "rear": "ade13cd1e899a9e46c892316365d2d9c32ac6899acf99a14b41f735a578d6d94"
+  },
+  "mesh": "2caa5b5ee4ac8f02ecdaa923c4ba04767dcf39b2471e30de472fd9ab6ef2e129",
+  "structure": {
+    "boundaries": [
+      {
+        "part": "knit",
+        "vertices": 56277,
+        "triangles": 111422,
+        "loops": [
+          592,
+          312,
+          116,
+          116
+        ],
+        "euler": -2
+      },
+      {
+        "part": "coat",
+        "vertices": 78437,
+        "triangles": 154790,
+        "loops": [
+          1736,
+          170,
+          180
+        ],
+        "euler": -1
+      },
+      {
+        "part": "Stowed hood",
+        "vertices": 16159,
+        "triangles": 31808,
+        "loops": [
+          508
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Pull ring",
+        "vertices": 216,
+        "triangles": 384,
+        "loops": [
+          24,
+          24
+        ],
+        "euler": 0
+      },
+      {
+        "part": "Zip slider",
+        "vertices": 390,
+        "triangles": 696,
+        "loops": [
+          82
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Slash welt 1",
+        "vertices": 880,
+        "triangles": 1620,
+        "loops": [
+          138
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Folded collar 1",
+        "vertices": 741,
+        "triangles": 1368,
+        "loops": [
+          112
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Right snap 1",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Right snap 2",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Right snap 3",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Right snap 4",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Right snap 5",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Right welt snap",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Right collar snap",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Slash welt -1",
+        "vertices": 880,
+        "triangles": 1620,
+        "loops": [
+          138
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Folded collar -1",
+        "vertices": 741,
+        "triangles": 1368,
+        "loops": [
+          112
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Left snap 1",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Left snap 2",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Left snap 3",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Left snap 4",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Left snap 5",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Left welt snap",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      },
+      {
+        "part": "Left collar snap",
+        "vertices": 133,
+        "triangles": 242,
+        "loops": [
+          22
+        ],
+        "euler": 1
+      }
+    ],
+    "cuts": {
+      "body": 0,
+      "knitSelf": 0,
+      "knitToCoat": 0,
+      "raincoat": 0
+    },
+    "trianglesTested": 319363,
+    "handVertexDistances": {
+      "right": {
+        "samples": 6526,
+        "knitMm": 13.864,
+        "coatMm": 5.142
+      },
+      "left": {
+        "samples": 6532,
+        "knitMm": 17.408,
+        "coatMm": 5.412
+      }
+    }
+  },
+  "snaps": {
+    "marks": [
+      {
+        "name": "Right snap 1",
+        "observed": [
+          235,
+          374
+        ],
+        "projected": [
+          235.438,
+          373.396
+        ],
+        "errorPx": 0.746
+      },
+      {
+        "name": "Right snap 2",
+        "observed": [
+          237,
+          323
+        ],
+        "projected": [
+          237.684,
+          323.571
+        ],
+        "errorPx": 0.891
+      },
+      {
+        "name": "Right snap 3",
+        "observed": [
+          239,
+          278
+        ],
+        "projected": [
+          240.202,
+          276.433
+        ],
+        "errorPx": 1.975
+      },
+      {
+        "name": "Right snap 4",
+        "observed": [
+          240.5,
+          245.5
+        ],
+        "projected": [
+          241.554,
+          245.687
+        ],
+        "errorPx": 1.071
+      },
+      {
+        "name": "Right snap 5",
+        "observed": [
+          242.5,
+          209
+        ],
+        "projected": [
+          241.254,
+          209.623
+        ],
+        "errorPx": 1.393
+      },
+      {
+        "name": "Right welt snap",
+        "observed": [
+          194,
+          317
+        ],
+        "projected": [
+          197.347,
+          317.366
+        ],
+        "errorPx": 3.367
+      },
+      {
+        "name": "Right collar snap",
+        "observed": [
+          205,
+          171
+        ],
+        "projected": [
+          203.224,
+          172.379
+        ],
+        "errorPx": 2.249
+      },
+      {
+        "name": "Left snap 1",
+        "observed": [
+          276,
+          373
+        ],
+        "projected": [
+          275.995,
+          373.395
+        ],
+        "errorPx": 0.395
+      },
+      {
+        "name": "Left snap 2",
+        "observed": [
+          273,
+          323
+        ],
+        "projected": [
+          272.853,
+          323.57
+        ],
+        "errorPx": 0.589
+      },
+      {
+        "name": "Left snap 3",
+        "observed": [
+          270,
+          275
+        ],
+        "projected": [
+          269.592,
+          276.48
+        ],
+        "errorPx": 1.536
+      },
+      {
+        "name": "Left snap 4",
+        "observed": [
+          267,
+          245
+        ],
+        "projected": [
+          267.687,
+          245.682
+        ],
+        "errorPx": 0.968
+      },
+      {
+        "name": "Left snap 5",
+        "observed": [
+          267,
+          209
+        ],
+        "projected": [
+          269.01,
+          209.615
+        ],
+        "errorPx": 2.102
+      },
+      {
+        "name": "Left welt snap",
+        "observed": [
+          317,
+          317
+        ],
+        "projected": [
+          312.835,
+          317.372
+        ],
+        "errorPx": 4.182
+      },
+      {
+        "name": "Left collar snap",
+        "observed": [
+          309,
+          171
+        ],
+        "projected": [
+          306.898,
+          172.421
+        ],
+        "errorPx": 2.537
+      }
+    ],
+    "meanPx": 1.714
+  },
+  "hairAboveCoatMm": 12.009,
+  "pigment": {
+    "knit": {
+      "samples": 480,
+      "sheetRect": [
+        "body",
+        248,
+        175,
+        15,
+        32
+      ],
+      "rgb": [
+        206.71,
+        159.596,
+        61.477
+      ]
+    },
+    "rib": {
+      "samples": 312,
+      "sheetRect": [
+        "body",
+        235,
+        159,
+        39,
+        8
+      ],
+      "rgb": [
+        201.17,
+        153.346,
+        58.744
+      ]
+    },
+    "waist": {
+      "samples": 252,
+      "sheetRect": [
+        "body",
+        250,
+        319,
+        12,
+        21
+      ],
+      "rgb": [
+        174.663,
+        128.528,
+        43.972
+      ]
+    },
+    "coat": {
+      "samples": 1450,
+      "sheetRect": [
+        "body",
+        198,
+        211,
+        25,
+        58
+      ],
+      "rgb": [
+        59.761,
+        77.772,
+        122.409
+      ]
+    },
+    "back": {
+      "samples": 6580,
+      "sheetRect": [
+        "rear",
+        204,
+        550,
+        70,
+        94
+      ],
+      "rgb": [
+        57.914,
+        76.285,
+        122.554
+      ]
+    },
+    "sleeve": {
+      "samples": 3888,
+      "sheetRect": [
+        "rear",
+        345,
+        384,
+        36,
+        108
+      ],
+      "rgb": [
+        58.049,
+        76.221,
+        122.348
+      ]
+    },
+    "cuff": {
+      "samples": 540,
+      "sheetRect": [
+        "rear",
+        401,
+        715,
+        30,
+        18
+      ],
+      "rgb": [
+        41.357,
+        53.467,
+        83.935
+      ]
+    },
+    "hood": {
+      "samples": 2052,
+      "sheetRect": [
+        "rear",
+        189,
+        324,
+        36,
+        57
+      ],
+      "rgb": [
+        59.57,
+        77.368,
+        121.244
+      ]
+    },
+    "hem": {
+      "samples": 1274,
+      "sheetRect": [
+        "rear",
+        192,
+        719,
+        98,
+        13
+      ],
+      "rgb": [
+        57.294,
+        74.068,
+        116.494
+      ]
+    },
+    "trim": {
+      "samples": 160,
+      "sheetRect": [
+        "body",
+        225,
+        251,
+        8,
+        20
+      ],
+      "rgb": [
+        58.412,
+        74.988,
+        117.425
+      ]
+    },
+    "stud": {
+      "samples": 12,
+      "sheetRect": [
+        "body",
+        233,
+        371,
+        4,
+        5
+      ],
+      "rgb": [
+        188.85,
+        179.3,
+        177.45
+      ]
+    }
+  },
+  "views": {
+    "body-1": {
+      "camera": [
+        0,
+        254.4,
+        0.8708734723220705,
+        1.8144241552839686
+      ],
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 11873,
+      "openKnit": 61981,
+      "edges": {
+        "rows": [
+          183,
+          368
+        ],
+        "samples": 372,
+        "meanPx": 1.213,
+        "p95Px": 3,
+        "maxPx": 3.974,
+        "meanCentreShiftPx": 0.41,
+        "meanAbsoluteWidthErrorPx": 1.716
+      }
+    },
+    "body-2": {
+      "camera": [
+        37.5,
+        179.582,
+        0.8727539568345325,
+        1.8157294964028776
+      ],
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 9306,
+      "openKnit": 47729,
+      "edges": {
+        "rows": [
+          184,
+          369
+        ],
+        "samples": 372,
+        "meanPx": 4.366,
+        "p95Px": 10,
+        "maxPx": 13.25,
+        "meanCentreShiftPx": 3.242,
+        "meanAbsoluteWidthErrorPx": 7.364
+      }
+    },
+    "body-3": {
+      "camera": [
+        90,
+        185,
+        0.8727539568345325,
+        1.8157294964028776
+      ],
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0,
+      "edges": {
+        "rows": [
+          184,
+          369
+        ],
+        "samples": 372,
+        "meanPx": 4.425,
+        "p95Px": 7.5,
+        "maxPx": 11.5,
+        "meanCentreShiftPx": -2.699,
+        "meanAbsoluteWidthErrorPx": 6.261
+      }
+    },
+    "body-4": {
+      "camera": [
+        180,
+        181.5,
+        0.8708734723220705,
+        1.8144241552839686
+      ],
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0,
+      "edges": {
+        "rows": [
+          183,
+          368
+        ],
+        "samples": 372,
+        "meanPx": 1.377,
+        "p95Px": 3.042,
+        "maxPx": 5,
+        "meanCentreShiftPx": -0.551,
+        "meanAbsoluteWidthErrorPx": 2.3
+      }
+    },
+    "body-5": {
+      "camera": [
+        -90,
+        126,
+        0.8727539568345325,
+        1.8157294964028776
+      ],
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0,
+      "edges": {
+        "rows": [
+          184,
+          369
+        ],
+        "samples": 372,
+        "meanPx": 3.729,
+        "p95Px": 6.278,
+        "maxPx": 10.974,
+        "meanCentreShiftPx": 1.43,
+        "meanAbsoluteWidthErrorPx": 5.54
+      }
+    },
+    "body-6": {
+      "camera": [
+        -22,
+        137.07,
+        0.8715,
+        1.8131206896551726
+      ],
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 10475,
+      "openKnit": 56937,
+      "edges": {
+        "rows": [
+          183,
+          368
+        ],
+        "samples": 372,
+        "meanPx": 1.968,
+        "p95Px": 4.5,
+        "maxPx": 6.031,
+        "meanCentreShiftPx": 0.353,
+        "meanAbsoluteWidthErrorPx": 3.756
+      }
+    },
+    "rear-1": {
+      "camera": [
+        144,
+        257.971,
+        0.8455347593582887,
+        1.928085561497326
+      ],
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0,
+      "edges": {
+        "rows": [
+          368,
+          716
+        ],
+        "samples": 698,
+        "meanPx": 17.016,
+        "p95Px": 29.885,
+        "maxPx": 42.75,
+        "meanCentreShiftPx": -7.086,
+        "meanAbsoluteWidthErrorPx": 34.031
+      }
+    },
+    "rear-2": {
+      "camera": [
+        -151,
+        284.481,
+        0.8455347593582887,
+        1.928085561497326
+      ],
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0,
+      "edges": {
+        "rows": [
+          368,
+          716
+        ],
+        "samples": 698,
+        "meanPx": 22.948,
+        "p95Px": 32.558,
+        "maxPx": 37,
+        "meanCentreShiftPx": 4.306,
+        "meanAbsoluteWidthErrorPx": 45.895
+      }
+    }
+  },
+  "turns": [
+    {
+      "yaw": 0,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 1587,
+      "openKnit": 8348
+    },
+    {
+      "yaw": 15,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 1541,
+      "openKnit": 8098
+    },
+    {
+      "yaw": 30,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 1373,
+      "openKnit": 7171
+    },
+    {
+      "yaw": 45,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 1091,
+      "openKnit": 5743
+    },
+    {
+      "yaw": 60,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 1642
+    },
+    {
+      "yaw": 75,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 90,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 105,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 120,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 135,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 150,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 165,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 180,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 195,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 210,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 225,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 240,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 255,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 270,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 285,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 0
+    },
+    {
+      "yaw": 300,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 0,
+      "openKnit": 1631
+    },
+    {
+      "yaw": 315,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 968,
+      "openKnit": 5792
+    },
+    {
+      "yaw": 330,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 1278,
+      "openKnit": 7199
+    },
+    {
+      "yaw": 345,
+      "bodyThroughKnit": 0,
+      "bodyThroughCoat": 0,
+      "knitOutsideOpening": 0,
+      "openWaist": 1489,
+      "openKnit": 8067
+    }
+  ],
+  "page": "3d07a83e3285ae8fdebac049a3fd25557dfc76cc0d59e630e3851745e26555eb"
+}

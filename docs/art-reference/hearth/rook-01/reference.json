@@ -1,0 +1,246 @@
+{
+  "role": "rook",
+  "revision": 1,
+  "stage": "approved design",
+  "source": [
+    "assets/art/arrival-faces.webp",
+    "assets/art/hearth-bar.webp"
+  ],
+  "hashes": {
+    "body": "3f912dd8febdb8d3b9796b80427281cff53fa80beed7bb722f23de97f3dd2bdf",
+    "face": "1f063afabfbc85658b309748e5980a28199117a9e5a7befece3f88f21a2c8703",
+    "rear": "12b9e4487236eeea4e07c77e9f62258d80c6678ad988a99da40a3bfc950d51bc"
+  },
+  "views": {
+    "body": [
+      0,
+      40,
+      90,
+      180,
+      -90,
+      -40
+    ],
+    "face": [
+      0,
+      40,
+      90,
+      180,
+      -90,
+      -40
+    ],
+    "rear": [
+      140,
+      -140
+    ]
+  },
+  "inputs": {
+    "body": [
+      "arrival-faces.webp",
+      "hearth-bar.webp"
+    ],
+    "face": [
+      "arrival-faces.webp",
+      "body.png",
+      "hearth-bar.webp"
+    ],
+    "rear": [
+      "body.png",
+      "face.png"
+    ]
+  },
+  "prompts": {
+    "body": "Create a precise six-view orthographic model turnaround sheet of Elias Rook, an original adult male space pilot, for 3D modeling. Use the man in the LEFT column in reference 1 as the exact face, head shape, age, hair and profile. Reference 2 is THE SAME man at left and shows his costume, leather wear, cheek scar, rolled right sleeve and band. Disregard the women and environment. \nONE wide landscape 3:1 sheet, six identical full height photographic views arranged in six equal width columns, no dividers or labels. Each individual centered at the midpoint of its cell. One line only. From left to right: exact FRONT, 40 degree three-quarter facing image right, exact right-facing PROFILE, exact BACK, exact left-facing PROFILE, 40 degree three-quarter facing image left. SAME PERSON SAME POSE, only the camera angle changes. Entire scalp to sole visible in every column with equal 5% top and bottom margins and bottoms on the same horizontal baseline, no overlap or cutting off. Orthographic very long lens camera at waist height. Flat uniform neutral medium grey studio background, no scenery, soft broad diffuse frontal fill and soft white overhead key. \nRelaxed standing straight, head level, neutral expression with closed lips, eyes open, feet parallel hip-width apart, both hands hanging naturally just off thighs, palms inwards. Natural lean adult proportions with sloping shoulders, real bony wrists, realistic human fingers. Tousled wavy dark blond hair, strong square jaw, blue-grey eyes. Short scuffed umber leather flight jacket, broad turned collar sewn to the back, detailed dull brass zipper closed from waist to sternum, flaps on paired chest pockets, snug tan shirt underneath. Anatomical RIGHT sleeve pushed up to just below the elbow exposing his lean forearm and a single thin cream admission wristband on that wrist. LEFT sleeve down to wrist. Straight dark slate charcoal twill work trousers draping over low brown leather lace-up boots. Photographic detail of a live actor in practical wardrobe, consistent texturing, realistic anatomy, no lettering or additional characters.",
+    "face": "Create one precise identity reference sheet for modeling an original video game character. Use the man in the LEFT half of the first image only, his exact face in front and profile with wavy dark-blond hair. Reference 2 is the same person's standing turnaround, preserve identity, wardrobe and the order of views. Reference 3 establishes his very subtle short healed scar on his right cheek and the material of his jacket. Exclude everyone else.\nA single wide 3:2 image arranged in EXACTLY THREE COLUMNS and TWO ROWS, six equally sized square portrait cells, NO borders, no type. Uncropped head and upper shoulders (ALL hair visible, tops of shoulders visible in each, full neck down to shirt collar). Orthographic long lens at eye level. In each cell center his skull horizontally, 6% space above head, chin at 75%, same scale and same eye height across cells. Identical calm neutral expression with relaxed open blue eyes, gaze straight along direction of his nose, lips closed, no smile. Same person, still in identical pose, only camera position changes.\nTop row left to right: exactly front facing, 40 degrees turned towards image RIGHT, exactly 90 degree profile looking to image RIGHT.\nBottom row left to right: straight BACK of head showing nape, exactly 90 degree profile looking to image LEFT, 40 degrees towards image LEFT.\nUniform smooth neutral medium grey backdrop. Soft diffuse overhead studio key and gentle frontal fill, realistic skin pores, fine stubble, sun-weathered skin, age about late thirties. Jaw defined and broad from the front, correct chin projection in profile as in first reference. Preserve the wavy sun-bleached blond locks with individual strands wrapping behind ears and soft natural unruly hairline at nape. Detailed worn dark brown leather collar over snug tan shirt collar. Photographic accuracy, no glamour retouching. No extra figures, lettering or borders.",
+    "rear": "Full-length rear costume turnaround photograph of Elias Rook for modeling an original game character. Use reference 1 as the exact same male character and wardrobe in all views, including asymmetrical sleeves and wristband. Match reference 2 for the hair, nape, jaw and face. Generate the two missing angles of the back as a two-column diptych. Only two figures, no text or separators. Tall portrait sheet, aspect ratio 4:5 or 3:4. Two equal-width columns of one character. Left half: rear three-quarter from his right, about 40 degrees off straight back. We see mostly his back and his bare RIGHT forearm and wristband on the near right side. Right half: rear three-quarter from his left, about 40 degrees off straight back, long-sleeved LEFT arm on the near left side. Keep his clothing asymmetrical across views, DO NOT mirror the outfit. His head and torso are still facing together, no look back to the camera, almost no face visible. \nSame evenly lit grey studio and neutral pose, both entire figures perfectly visible from top of head to soles of boots including heels with 4% grey space above and below. Neutral long lens camera at waist height, equal height and scale. Hands relaxed by thighs, feet slightly apart facing the same way as the shoulders. His LEATHER JACKET is short to waist, distressed dark umber with shoulder yoke and weathered broad folded leather collar, back exactly as seen in fourth view of reference 1. Rolled sleeve only on anatomical right just below elbow, one ivory thin hospital-style printed wristband on anatomical right, left wrist covered with full cuff, understated wears two charcoal work trouser back pockets, charcoal cotton twill naturally breaking at low brown lace-up work boots. Real live actor in detailed practical wardrobe, wavy dirty blond hair at nape as in reference 2, soft even light, no objects or logos."
+  },
+  "title": "Elias Rook",
+  "sheets": {
+    "body": "Full body",
+    "face": "Head & shoulders",
+    "rear": "Rear angles"
+  },
+  "rects": {
+    "body": [
+      [
+        0,
+        0,
+        389,
+        724
+      ],
+      [
+        389,
+        0,
+        342,
+        724
+      ],
+      [
+        731,
+        0,
+        336,
+        724
+      ],
+      [
+        1067,
+        0,
+        364,
+        724
+      ],
+      [
+        1431,
+        0,
+        351,
+        724
+      ],
+      [
+        1782,
+        0,
+        390,
+        724
+      ]
+    ],
+    "face": [
+      [
+        0,
+        0,
+        512,
+        512
+      ],
+      [
+        512,
+        0,
+        512,
+        512
+      ],
+      [
+        1024,
+        0,
+        512,
+        512
+      ],
+      [
+        0,
+        512,
+        512,
+        512
+      ],
+      [
+        512,
+        512,
+        512,
+        512
+      ],
+      [
+        1024,
+        512,
+        512,
+        512
+      ]
+    ],
+    "rear": [
+      [
+        0,
+        0,
+        543,
+        1448
+      ],
+      [
+        543,
+        0,
+        543,
+        1448
+      ]
+    ]
+  },
+  "camera": {
+    "body": [
+      [
+        0,
+        213,
+        0.864,
+        1.827
+      ],
+      [
+        53,
+        181,
+        0.862,
+        1.827
+      ],
+      [
+        90,
+        156,
+        0.861,
+        1.827
+      ],
+      [
+        180,
+        190,
+        0.865,
+        1.827
+      ],
+      [
+        -90,
+        182,
+        0.863,
+        1.827
+      ],
+      [
+        -37,
+        190,
+        0.864,
+        1.827
+      ]
+    ],
+    "face": [
+      [
+        0,
+        283,
+        1.551,
+        0.394
+      ],
+      [
+        35,
+        275,
+        1.551,
+        0.394
+      ],
+      [
+        90,
+        274,
+        1.551,
+        0.394
+      ],
+      [
+        180,
+        270,
+        1.551,
+        0.394
+      ],
+      [
+        -90,
+        255,
+        1.551,
+        0.394
+      ],
+      [
+        -35,
+        262,
+        1.551,
+        0.394
+      ]
+    ],
+    "rear": [
+      [
+        145,
+        287,
+        0.829,
+        1.9
+      ],
+      [
+        -142,
+        264,
+        0.829,
+        1.9
+      ]
+    ]
+  }
+}

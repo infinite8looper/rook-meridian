@@ -1,0 +1,388 @@
+{
+  "actor": "Patient",
+  "revision": 3,
+  "form": "c905d24ad55a4e83dee96db30e5d83716f8d161ff490e6bf1a1cb9a876b60716",
+  "study": "ff6597a651029b84553c47796b886083478913a5e9b119f0c74c3019e06bbe24",
+  "page": "f2a9242e567e8703cce06864a1701e36d1d3da1233eb20ff29278d82f7058dfa",
+  "previous": "3eb54f9cbbc9ec6a99d7935bad61e9d97a2f69f8221843aaa14d71b909f01940",
+  "rows": [
+    0,
+    359
+  ],
+  "samples": 4,
+  "fibres": 13987,
+  "triangles": 1528522,
+  "results": {
+    "face-1": {
+      "gallery": {
+        "shared": 77688,
+        "missing": 905,
+        "extra": 15888,
+        "iou": 0.8222605603242981,
+        "sharedRGB": 12.26318092884358
+      },
+      "portrait": {
+        "shared": 76929,
+        "missing": 1664,
+        "extra": 9233,
+        "iou": 0.8759251246783413,
+        "sharedRGB": 16.931204963884447
+      }
+    },
+    "face-2": {
+      "gallery": {
+        "shared": 82026,
+        "missing": 2187,
+        "extra": 18800,
+        "iou": 0.7962684321396328,
+        "sharedRGB": 25.71938572322597
+      },
+      "portrait": {
+        "shared": 82313,
+        "missing": 1900,
+        "extra": 9127,
+        "iou": 0.8818620098564388,
+        "sharedRGB": 21.454634545373555
+      }
+    },
+    "face-3": {
+      "gallery": {
+        "shared": 91427,
+        "missing": 7360,
+        "extra": 18176,
+        "iou": 0.7816745466515052,
+        "sharedRGB": 15.700409434120482
+      },
+      "portrait": {
+        "shared": 97299,
+        "missing": 1488,
+        "extra": 7043,
+        "iou": 0.9193895870736086,
+        "sharedRGB": 24.35645107692097
+      }
+    },
+    "face-4": {
+      "gallery": {
+        "shared": 69379,
+        "missing": 6945,
+        "extra": 12910,
+        "iou": 0.7774951251765022,
+        "sharedRGB": 15.779669160216589
+      },
+      "portrait": {
+        "shared": 75464,
+        "missing": 860,
+        "extra": 8944,
+        "iou": 0.8850213444668574,
+        "sharedRGB": 19.607543552775716
+      }
+    },
+    "face-5": {
+      "gallery": {
+        "shared": 89500,
+        "missing": 7863,
+        "extra": 20299,
+        "iou": 0.7606533970185786,
+        "sharedRGB": 14.824093109869645
+      },
+      "portrait": {
+        "shared": 95775,
+        "missing": 1588,
+        "extra": 9591,
+        "iou": 0.8954784299792434,
+        "sharedRGB": 24.14453667449752
+      }
+    },
+    "face-6": {
+      "gallery": {
+        "shared": 80782,
+        "missing": 570,
+        "extra": 26248,
+        "iou": 0.7507620817843866,
+        "sharedRGB": 27.007992704645424
+      },
+      "portrait": {
+        "shared": 80478,
+        "missing": 874,
+        "extra": 15625,
+        "iou": 0.8298668756509275,
+        "sharedRGB": 20.701835698368914
+      }
+    }
+  },
+  "comparison": "4734114fc383c2f34f518af0ce1a1d6a3ed0d3354e3b250d5887214c1d1d5122",
+  "roots": {
+    "Loose wave": {
+      "count": 5538,
+      "minimum": 0.826,
+      "maximum": 2.85,
+      "outside": 0
+    },
+    "Temple wisp": {
+      "count": 20,
+      "minimum": 0.999,
+      "maximum": 1,
+      "outside": 0
+    },
+    "Eyebrow": {
+      "count": 314,
+      "minimum": 0.739,
+      "maximum": 0.741,
+      "outside": 0
+    },
+    "Moustache": {
+      "count": 1216,
+      "minimum": 1.039,
+      "maximum": 1.101,
+      "outside": 0
+    },
+    "Chin whisker": {
+      "count": 1113,
+      "minimum": 1.078,
+      "maximum": 1.081,
+      "outside": 0
+    },
+    "Cheek stubble": {
+      "count": 1300,
+      "minimum": 0.999,
+      "maximum": 1.001,
+      "outside": 0
+    },
+    "Parting": {
+      "count": 960,
+      "minimum": 1.326,
+      "maximum": 1.467,
+      "outside": 0
+    },
+    "Lip tuft": {
+      "count": 476,
+      "minimum": 0.909,
+      "maximum": 0.911,
+      "outside": 0
+    },
+    "Hairline": {
+      "count": 1508,
+      "minimum": 0.921,
+      "maximum": 1.508,
+      "outside": 0
+    },
+    "Lash": {
+      "count": 100,
+      "minimum": 0.42,
+      "maximum": 0.42,
+      "outside": 0
+    },
+    "Swept fringe": {
+      "count": 940,
+      "minimum": 1.185,
+      "maximum": 1.835,
+      "outside": 0
+    },
+    "Nape curl": {
+      "count": 266,
+      "minimum": 1.205,
+      "maximum": 1.396,
+      "outside": 0
+    },
+    "Above ear": {
+      "count": 236,
+      "minimum": 1.104,
+      "maximum": 1.161,
+      "outside": 0
+    }
+  },
+  "turns": [
+    {
+      "yaw": 0,
+      "skin": 29939,
+      "eyes": 369,
+      "beard": 4895,
+      "hair": 16298,
+      "boundary": 0
+    },
+    {
+      "yaw": 15,
+      "skin": 30050,
+      "eyes": 350,
+      "beard": 4507,
+      "hair": 16933,
+      "boundary": 0
+    },
+    {
+      "yaw": 30,
+      "skin": 30575,
+      "eyes": 299,
+      "beard": 4070,
+      "hair": 18742,
+      "boundary": 0
+    },
+    {
+      "yaw": 45,
+      "skin": 30305,
+      "eyes": 209,
+      "beard": 3804,
+      "hair": 21106,
+      "boundary": 0
+    },
+    {
+      "yaw": 60,
+      "skin": 29679,
+      "eyes": 116,
+      "beard": 3507,
+      "hair": 23641,
+      "boundary": 0
+    },
+    {
+      "yaw": 75,
+      "skin": 28116,
+      "eyes": 82,
+      "beard": 3127,
+      "hair": 26165,
+      "boundary": 0
+    },
+    {
+      "yaw": 90,
+      "skin": 25442,
+      "eyes": 45,
+      "beard": 2640,
+      "hair": 28883,
+      "boundary": 0
+    },
+    {
+      "yaw": 105,
+      "skin": 22729,
+      "eyes": 13,
+      "beard": 2296,
+      "hair": 32308,
+      "boundary": 0
+    },
+    {
+      "yaw": 120,
+      "skin": 19284,
+      "eyes": 0,
+      "beard": 1854,
+      "hair": 35162,
+      "boundary": 0
+    },
+    {
+      "yaw": 135,
+      "skin": 15795,
+      "eyes": 0,
+      "beard": 1386,
+      "hair": 37562,
+      "boundary": 0
+    },
+    {
+      "yaw": 150,
+      "skin": 13399,
+      "eyes": 0,
+      "beard": 874,
+      "hair": 38770,
+      "boundary": 0
+    },
+    {
+      "yaw": 165,
+      "skin": 12172,
+      "eyes": 0,
+      "beard": 105,
+      "hair": 39062,
+      "boundary": 0
+    },
+    {
+      "yaw": 180,
+      "skin": 12255,
+      "eyes": 0,
+      "beard": 0,
+      "hair": 38995,
+      "boundary": 0
+    },
+    {
+      "yaw": 195,
+      "skin": 12510,
+      "eyes": 0,
+      "beard": 184,
+      "hair": 38763,
+      "boundary": 0
+    },
+    {
+      "yaw": 210,
+      "skin": 14170,
+      "eyes": 0,
+      "beard": 780,
+      "hair": 38293,
+      "boundary": 0
+    },
+    {
+      "yaw": 225,
+      "skin": 16894,
+      "eyes": 0,
+      "beard": 1320,
+      "hair": 36817,
+      "boundary": 0
+    },
+    {
+      "yaw": 240,
+      "skin": 20464,
+      "eyes": 0,
+      "beard": 1716,
+      "hair": 34481,
+      "boundary": 0
+    },
+    {
+      "yaw": 255,
+      "skin": 23783,
+      "eyes": 8,
+      "beard": 2195,
+      "hair": 31297,
+      "boundary": 0
+    },
+    {
+      "yaw": 270,
+      "skin": 26453,
+      "eyes": 41,
+      "beard": 2633,
+      "hair": 27811,
+      "boundary": 0
+    },
+    {
+      "yaw": 285,
+      "skin": 28885,
+      "eyes": 78,
+      "beard": 3138,
+      "hair": 25441,
+      "boundary": 0
+    },
+    {
+      "yaw": 300,
+      "skin": 30108,
+      "eyes": 117,
+      "beard": 3542,
+      "hair": 22909,
+      "boundary": 0
+    },
+    {
+      "yaw": 315,
+      "skin": 30514,
+      "eyes": 231,
+      "beard": 3851,
+      "hair": 20543,
+      "boundary": 0
+    },
+    {
+      "yaw": 330,
+      "skin": 30673,
+      "eyes": 312,
+      "beard": 4152,
+      "hair": 18388,
+      "boundary": 0
+    },
+    {
+      "yaw": 345,
+      "skin": 30081,
+      "eyes": 356,
+      "beard": 4587,
+      "hair": 16748,
+      "boundary": 0
+    }
+  ]
+}

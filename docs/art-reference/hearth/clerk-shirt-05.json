@@ -1,0 +1,759 @@
+{
+  "actor": "Motor pool clerk",
+  "revision": 5,
+  "inputs": {
+    "geometry": "11c7da33b2129c63028169f3986acf004c27391dc3a7287a68ab3051792ea1f3",
+    "portrait": "58f3536fbc4edc42fd1384872451e7485afdbd45e93c80d2bab41160e2518a36",
+    "stance": "16034ab4946a2e6b278fcd84e03d7b1f3b2ba05c56e5f8011dedb647e37f68cc"
+  },
+  "pigment": {
+    "quilt": {
+      "id": "body-1",
+      "cell": [
+        218,
+        228,
+        27,
+        42
+      ],
+      "count": 1134,
+      "mean": [
+        47,
+        46,
+        51
+      ]
+    },
+    "rear": {
+      "id": "body-4",
+      "cell": [
+        120,
+        160,
+        60,
+        127
+      ],
+      "count": 7604,
+      "mean": [
+        48,
+        47,
+        52
+      ]
+    },
+    "sleeve": {
+      "id": "body-1",
+      "cell": [
+        161,
+        221,
+        15,
+        83
+      ],
+      "count": 1237,
+      "mean": [
+        43,
+        42,
+        47
+      ]
+    },
+    "collar": {
+      "id": "body-4",
+      "cell": [
+        136,
+        91,
+        37,
+        7
+      ],
+      "count": 258,
+      "mean": [
+        57,
+        56,
+        60
+      ]
+    },
+    "stripe": {
+      "id": "body-4",
+      "cell": [
+        136,
+        84,
+        39,
+        7
+      ],
+      "count": 147,
+      "mean": [
+        199,
+        183,
+        168
+      ]
+    },
+    "pocket": {
+      "id": "body-1",
+      "cell": [
+        211,
+        191,
+        29,
+        26
+      ],
+      "count": 720,
+      "mean": [
+        48,
+        47,
+        51
+      ]
+    },
+    "flap": {
+      "id": "body-1",
+      "cell": [
+        211,
+        164,
+        27,
+        9
+      ],
+      "count": 222,
+      "mean": [
+        62,
+        61,
+        66
+      ]
+    },
+    "snap": {
+      "id": "body-1",
+      "cell": [
+        216,
+        172,
+        6,
+        6
+      ],
+      "count": 32,
+      "mean": [
+        120,
+        109,
+        102
+      ]
+    },
+    "metal": {
+      "id": "rear-1",
+      "cell": [
+        315,
+        588,
+        20,
+        16
+      ],
+      "count": 104,
+      "mean": [
+        105,
+        85,
+        71
+      ]
+    },
+    "alloy": {
+      "id": "body-1",
+      "cell": [
+        257,
+        179,
+        4,
+        42
+      ],
+      "count": 119,
+      "mean": [
+        102,
+        94,
+        91
+      ]
+    },
+    "yoke": {
+      "id": "body-4",
+      "cell": [
+        136,
+        105,
+        45,
+        30
+      ],
+      "count": 1346,
+      "mean": [
+        59,
+        58,
+        64
+      ]
+    },
+    "guard": {
+      "id": "body-3",
+      "cell": [
+        165,
+        235,
+        12,
+        35
+      ],
+      "count": 420,
+      "mean": [
+        48,
+        47,
+        52
+      ]
+    },
+    "cuff": {
+      "id": "body-3",
+      "cell": [
+        194,
+        344,
+        20,
+        11
+      ],
+      "count": 195,
+      "mean": [
+        43,
+        42,
+        46
+      ]
+    },
+    "band": {
+      "id": "body-4",
+      "cell": [
+        111,
+        301,
+        74,
+        14
+      ],
+      "count": 1036,
+      "mean": [
+        48,
+        47,
+        52
+      ]
+    },
+    "binding": {
+      "id": "body-1",
+      "cell": [
+        195,
+        237,
+        9,
+        37
+      ],
+      "count": 331,
+      "mean": [
+        43,
+        42,
+        45
+      ]
+    },
+    "tab": {
+      "id": "body-4",
+      "cell": [
+        89,
+        302,
+        15,
+        11
+      ],
+      "count": 107,
+      "mean": [
+        41,
+        40,
+        42
+      ]
+    },
+    "tape": {
+      "id": "body-1",
+      "cell": [
+        252,
+        197,
+        4,
+        72
+      ],
+      "count": 288,
+      "mean": [
+        48,
+        47,
+        51
+      ]
+    },
+    "welt": {
+      "id": "body-1",
+      "cell": [
+        204,
+        217,
+        38,
+        6
+      ],
+      "count": 220,
+      "mean": [
+        46,
+        45,
+        49
+      ]
+    },
+    "seam": {
+      "id": "body-1",
+      "cell": [
+        192,
+        169,
+        7,
+        46
+      ],
+      "count": 14,
+      "mean": [
+        71,
+        68,
+        70
+      ]
+    }
+  },
+  "clearance": {
+    "shape": {
+      "name": "Quilted deck jacket",
+      "rings": [
+        618,
+        352,
+        166,
+        170
+      ],
+      "euler": -2,
+      "pinches": 0,
+      "connected": true
+    },
+    "panels": [
+      {
+        "name": "Standing collar",
+        "rings": [
+          827
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Cream collar stripe",
+        "rings": [
+          702
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Hem facing",
+        "rings": [
+          618,
+          594
+        ],
+        "euler": 0,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right button cuff",
+        "rings": [
+          168,
+          170
+        ],
+        "euler": 0,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right elbow shield",
+        "rings": [
+          300
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right front waist tab",
+        "rings": [
+          160
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right back waist tab",
+        "rings": [
+          160
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right shoulder inset",
+        "rings": [
+          290
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left button cuff",
+        "rings": [
+          174,
+          166
+        ],
+        "euler": 0,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left elbow shield",
+        "rings": [
+          300
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left front waist tab",
+        "rings": [
+          162
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left back waist tab",
+        "rings": [
+          160
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left shoulder inset",
+        "rings": [
+          310
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      }
+    ],
+    "openings": [
+      {
+        "name": "hem",
+        "height": [
+          965.65,
+          970.249
+        ],
+        "vertexGapMm": 17.847
+      },
+      {
+        "name": "neck",
+        "height": [
+          1460.4,
+          1555.961
+        ],
+        "vertexGapMm": 7.318
+      },
+      {
+        "name": "left cuff",
+        "height": [
+          851.003,
+          872.514
+        ],
+        "vertexGapMm": 6.571
+      },
+      {
+        "name": "right cuff",
+        "height": [
+          849.587,
+          871.733
+        ],
+        "vertexGapMm": 7.462
+      }
+    ],
+    "handHem": {
+      "right": 105.345,
+      "left": 102.262
+    },
+    "triangles": 299701,
+    "crossings": {
+      "body": 0,
+      "shell": 0,
+      "self": {},
+      "joined": 10730,
+      "attachments": 26735
+    }
+  },
+  "role": "clerk",
+  "parts": 645,
+  "triangles": 472766,
+  "mesh": "e1dd1aa4650cc460cb6ae7d56573006c4de72149d63e7e907dda0e5ee55ded92",
+  "results": {
+    "body-1": {
+      "rows": [
+        137,
+        346
+      ],
+      "samples": 420,
+      "meanPx": 1.539,
+      "p95Px": 5.5,
+      "maxPx": 7,
+      "meanCentreShiftPx": -1.028,
+      "meanAbsoluteWidthErrorPx": 2.633,
+      "render": "22d6ff79a0ccd7134c22f162ebbd74041b5f5385b104d4454bed7ad16580f3c1"
+    },
+    "body-4": {
+      "rows": [
+        137,
+        346
+      ],
+      "samples": 420,
+      "meanPx": 1.944,
+      "p95Px": 5,
+      "maxPx": 6,
+      "meanCentreShiftPx": 0.692,
+      "meanAbsoluteWidthErrorPx": 3.737,
+      "render": "d372cf96c239054c49cba6defa2c6c72e1513a01fd132e1ff2d84ba5f3e7918c"
+    },
+    "body-3": {
+      "rows": [
+        137,
+        346
+      ],
+      "samples": 420,
+      "meanPx": 2.868,
+      "p95Px": 19,
+      "maxPx": 22.5,
+      "meanCentreShiftPx": 2.595,
+      "meanAbsoluteWidthErrorPx": 4.452,
+      "render": "28d5793ff14b59f82e160e0a01f8aad615be127b00bf9bf994246fcdc51a1b9d"
+    },
+    "body-5": {
+      "rows": [
+        137,
+        346
+      ],
+      "samples": 420,
+      "meanPx": 2.61,
+      "p95Px": 17,
+      "maxPx": 20,
+      "meanCentreShiftPx": -0.082,
+      "meanAbsoluteWidthErrorPx": 4.137,
+      "render": "702e0c2f776190de0ed8bbcdc1b39c2ce03ddeb602023aa12b9acbaca0433343"
+    },
+    "body-2": {
+      "rows": [
+        137,
+        346
+      ],
+      "samples": 420,
+      "meanPx": 3.534,
+      "p95Px": 6.25,
+      "maxPx": 8.5,
+      "meanCentreShiftPx": 3.534,
+      "meanAbsoluteWidthErrorPx": 2.255,
+      "render": "1c5da8f735d023f852f2c9fc7454cfe79418fb1e1ac684433f2639bd31e77af6"
+    },
+    "body-6": {
+      "rows": [
+        137,
+        346
+      ],
+      "samples": 420,
+      "meanPx": 1.685,
+      "p95Px": 5,
+      "maxPx": 6,
+      "meanCentreShiftPx": 0.93,
+      "meanAbsoluteWidthErrorPx": 3.26,
+      "render": "3110b3599fba0c7c853ab40ec7b0bb76f7b9e0b507c263cbf77246fa527083fa"
+    },
+    "rear-1": {
+      "rows": [
+        275,
+        680
+      ],
+      "samples": 812,
+      "meanPx": 7.899,
+      "p95Px": 18,
+      "maxPx": 22,
+      "meanCentreShiftPx": 6.135,
+      "meanAbsoluteWidthErrorPx": 5.07,
+      "render": "487835e090c03093f2ff6793053c35a098e857aeba1ebaece261e204c4b42e3a"
+    },
+    "rear-2": {
+      "rows": [
+        276,
+        680
+      ],
+      "samples": 810,
+      "meanPx": 17.535,
+      "p95Px": 25,
+      "maxPx": 27.167,
+      "meanCentreShiftPx": -0.936,
+      "meanAbsoluteWidthErrorPx": 35.07,
+      "render": "90917fdbf0e5be5409b8be80ec97788ad81e7f478da3804955970d0f7b090a24"
+    }
+  },
+  "turns": [
+    {
+      "yaw": 0,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "3463cec99b10f28891a6950bab9daabfff0bfb4e685efa8aa17e8ebc740ac7fe"
+    },
+    {
+      "yaw": 15,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "ed6348de02d37ff41471756aa7a140969017cad2fb534bb695418ffcf49714db"
+    },
+    {
+      "yaw": 30,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "0b1bb6e1208056e23b0b53ca137cfcc4faefbaa6ea729c8c2feb25ce6827e502"
+    },
+    {
+      "yaw": 45,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "96eb25d423ce225fb94293730b8675117e8116d16ae7f8416bcf765eba8d8f66"
+    },
+    {
+      "yaw": 60,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "f9f9ffef616f50d7c90288eec05e3a7d447dd86b5aaa4d6fac67acc16631c9ab"
+    },
+    {
+      "yaw": 75,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "6774b428eecd2cd06f114e4f2c1aeab81dc34a90c694d83091ac69f11ff50756"
+    },
+    {
+      "yaw": 90,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "76881d164c3b2db3d9126d0088336a52d716a40774cab238ca4be57d93dbe009"
+    },
+    {
+      "yaw": 105,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "97645b73557df22821ddc0bb9dd138f43644b8d0ee53ff4986aecf0469f601a2"
+    },
+    {
+      "yaw": 120,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "8450bdd727769f70bfd5bf098edba4fe6f987ef2b8ab66741776e9237b3df9f0"
+    },
+    {
+      "yaw": 135,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "222416ac514b3f5786724bec96bb6f98783c117f1d05028febb26f85804fa8ac"
+    },
+    {
+      "yaw": 150,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "5858b271698bbe4ff67d85bb3d14708a6ac97994543040939bd49bd0d63d09ee"
+    },
+    {
+      "yaw": 165,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "c9169c26fe5506237b53c80a169077f55ae88db1fdc74c121b8a336f76af36c3"
+    },
+    {
+      "yaw": 180,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "0902e47cf583f9677561fe2b343763cad17fea3cc2dd8b23a5ddc6750a445e3f"
+    },
+    {
+      "yaw": 195,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "c9e3d569c8223687583c2dfcfa88b8502a1bc542b34e0df3b9f33b776a774fab"
+    },
+    {
+      "yaw": 210,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "03ad91de219c28315a2cafa02601f15413bfad276ddd6efc6a8d7a3674145414"
+    },
+    {
+      "yaw": 225,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "839549049e3ef02f551c7f83b87a31c47e988173535916fa2abf09d0d3143c7c"
+    },
+    {
+      "yaw": 240,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "dbe5e54799f5faba0a24cb2cbc0c8114e2213f9b31d4cc827c2984cad54201ae"
+    },
+    {
+      "yaw": 255,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "ac886c09954d4c71ff710bba50562d9bed625f4084e0e8ef1b80aac8847e880a"
+    },
+    {
+      "yaw": 270,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "3257694c54719de98387094ec308c0288220c4a6afc7791a55155e07423951bd"
+    },
+    {
+      "yaw": 285,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "bd5c55bd24cd068cebcae88d2e426282d56fd54c88f73d9295fc09fade399e21"
+    },
+    {
+      "yaw": 300,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "01281555ea30ddcb9b2d4c30f058a4c8cc519545d81bb93fe2fe8708d8899b96"
+    },
+    {
+      "yaw": 315,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "e21c3f60f436675ebc051788e2cb6c0bbe4ea3ae36a4dfe298ef0f36f8a58ff4"
+    },
+    {
+      "yaw": 330,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "a940a3c640d6b081fbc8658323b50288aa7b9aa0f3a5751f7406475a56d40d5b"
+    },
+    {
+      "yaw": 345,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "be18357349e32ade7df4fad172ab6a4c2efab30cd88e2b9276f74807c3dfd052"
+    }
+  ],
+  "page": "13d974d0387f10e61ba71ea0620275d60771942d919efe5efb0bd3834dfa4b41"
+}

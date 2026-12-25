@@ -1,0 +1,69 @@
+{
+  "title": "Equipment clerk witness, service stairs",
+  "stage": "fitted as the story cast model witness-1",
+  "generator": "Built-in imagegen through codex exec",
+  "sheets": {
+    "body": {
+      "file": "body.png",
+      "sha256": "f6a62876b1572f5306b1abff2180709373c5b912126b29b13481756988c434eb",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Hearth equipment clerk: the woman at the RIGHT of the attached scene, same face, about sixty, warm brown complexion, short curly gray and black hair, strong cheekbones. Faded navy work coverall with a pointed shirt collar open at the throat over a cream undershirt, button front, two chest pockets with pens in her left chest pocket, sleeves rolled to mid forearm, black wristwatch on the left wrist, scuffed brown lace-up work boots. Bare hands, no rag, no tools held.\nNo labels or text. Generate a WIDE PANORAMIC full-body 3D modeling turnaround sheet in one horizontal row of six equal spaces. Left to right EXACTLY these six views: straight front facing viewer, front 3/4 facing screen right, true side profile facing screen right, straight rear back to viewer, true side profile facing screen left, front 3/4 facing screen left. Lens effectively orthographic, waist-height, level. Heads aligned to the very top with small margin, entire soles resting at same ground line near bottom. Same relaxed neutral stance in each, both arms hanging straight at sides, slight gap from torso, wrists relaxed fingers gently curved visible, feet shoulder width apart. No gesture. Do not crop any feet or hair. Head and body rotate together. Neutral closed-mouth expression. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+      "references": [
+        {
+          "file": "assets/art/hearth-witness.webp",
+          "sha256": "666d0b375b6c6a1d1f9a6855bceeb57f040a8ee3a43721d211d93c9839eebb2c"
+        }
+      ]
+    },
+    "face": {
+      "file": "face.png",
+      "sha256": "4076aaa2e3d83e930fde242d2796ae11e5d230c4c5a017f0637b607742810ac1",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Hearth equipment clerk: the woman at the RIGHT of the attached scene, same face, about sixty, warm brown complexion, short curly gray and black hair, strong cheekbones. Faded navy work coverall with a pointed shirt collar open at the throat over a cream undershirt, button front, two chest pockets with pens in her left chest pocket, sleeves rolled to mid forearm, black wristwatch on the left wrist, scuffed brown lace-up work boots. Bare hands, no rag, no tools held.\nThe attached turnaround sheet is this same person: match it exactly. A reference sheet in precisely TWO rows of THREE equally sized square head closeups (3:2 wide sheet). Every panel holds the same person's entire head, with a small margin over hair, neck, and top of shoulders, at identical scale. Very sharp detailed skin, eye anatomy, hair, natural expression with lips together, eyes looking forward in direction of nose. Orthographic eye level lens. Row 1 left to right: straight front facing viewer; 3/4 view facing screen right; strict profile facing screen right. Row 2 left to right: straight back looking away showing back of head and neck; strict profile facing screen left; 3/4 view facing screen left. No smile. Strict photo realism. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill, no harsh shadows. No lettering, labels, dividers or marks. Absolutely crisp in focus.",
+      "references": [
+        {
+          "file": "assets/art/hearth-witness.webp",
+          "sha256": "666d0b375b6c6a1d1f9a6855bceeb57f040a8ee3a43721d211d93c9839eebb2c"
+        },
+        {
+          "file": "body.png",
+          "sha256": "f6a62876b1572f5306b1abff2180709373c5b912126b29b13481756988c434eb"
+        }
+      ]
+    },
+    "torso": {
+      "file": "torso.png",
+      "sha256": "677eda9d03afa8a7a456ae067af8d7410feb12c063f03a146b2f743699fd2134",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Hearth equipment clerk: the woman at the RIGHT of the attached scene, same face, about sixty, warm brown complexion, short curly gray and black hair, strong cheekbones. Faded navy work coverall with a pointed shirt collar open at the throat over a cream undershirt, button front, two chest pockets with pens in her left chest pocket, sleeves rolled to mid forearm, black wristwatch on the left wrist, scuffed brown lace-up work boots. Bare hands, no rag, no tools held.\nThe attached turnaround sheet is this same person and outfit: match it exactly. A wide landscape sheet of FOUR equal tall panels in one horizontal row, each an enlarged upper-body crop of the same person from just above the chin down to just below the fingertips, all at identical scale and height, filling the panel from top to bottom. Left to right: straight front facing viewer; true side profile facing screen right; straight back; true side profile facing screen left. Same relaxed neutral stance as the turnaround, arms hanging straight at the sides with a visible gap from the torso, hands relaxed and completely visible, fingers gently curved. Orthographic level camera. Photographic material detail: weave, stitching, zips, wear, creases, skin and nails all crisp. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even frontal fill in every pose, no harsh shadows. No lettering, labels, dividers or marks. No overlap or cropped hands.",
+      "references": [
+        {
+          "file": "body.png",
+          "sha256": "f6a62876b1572f5306b1abff2180709373c5b912126b29b13481756988c434eb"
+        },
+        {
+          "file": "face.png",
+          "sha256": "4076aaa2e3d83e930fde242d2796ae11e5d230c4c5a017f0637b607742810ac1"
+        }
+      ]
+    }
+  },
+  "shot": {
+    "file": "shot.webp",
+    "sha256": "0f7266e9bfbef239ef8956d1809afd09935b363091c1528423b8779b803d2a0b",
+    "source_png_sha256": "136b807bf33a00dd73428d4af1a9c49b13234b011396af4e454a873500270494",
+    "prompt": "Original Rook Meridian game: performance and lighting study for a live 3D scene. Keep the camera, the steel service stair, the rails, both seated positions and the wide 16:9 framing of the first attached image exactly. The other images show how the two people look. Left: Elias Rook, tousled blond, brown leather jacket, dazed after a blow to the head. Right: the equipment clerk, a woman around sixty with short gray and black curls and rolled navy coveralls. She leans toward him and holds out a folded, water-stained paper in her right hand with a small wry, kind smile, brows lifted. He reaches for it with his near hand, looking at the paper, brows drawn together. Warm caged lamp light from the right, cool dusk from the open bay on the left, wet steel. Photoreal, natural hands with five fingers, both people's eyes readable. No lettering, captions, borders or watermarks.",
+    "references": [
+      {
+        "file": "blocking.webp",
+        "sha256": "9364b723758630d277f1cbef343ecff8d5e260a945c864b89bf482309c64ba76",
+        "note": "early game frame, camera and positions only; the original sent was a PNG"
+      },
+      {
+        "file": "docs/reference/hearth-witness/face.png",
+        "sha256": "4076aaa2e3d83e930fde242d2796ae11e5d230c4c5a017f0637b607742810ac1"
+      },
+      {
+        "file": "docs/reference/motor-pool/attention.png",
+        "sha256": "12a871f9d715935a1fb1062e3b8a943d47439780a1b01952951ecbc7005848a3"
+      }
+    ]
+  }
+}

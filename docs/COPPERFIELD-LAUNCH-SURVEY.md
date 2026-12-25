@@ -1,6 +1,6 @@
 # Copperfield’s warehouse launch
 
-The small black cabin boat below the tobacco-coloured warehouses is visible from the ordinary apron on both desktop and portrait. At its painted position, its hull occupies about 88 × 35 screen pixels on desktop and 92 × 37 on a phone, including the wheelhouse. A replacement should first register to the source at rest. The actual painting is 2172 × 724. Coordinates below use the renderer’s 1040 × 347 design frame, origin at top left. Multiply each axis by 2172/1040 or 724/347 to sample the original without rescaling it. [Original painting](../assets/art/horizon-industrial.webp) · [Published quay film](https://infinite8looper.github.io/rook-meridian/previews/copperfield-harbor-watch.mp4?capture=fb3cd40c7591753a)
+The small black cabin boat below the tobacco-coloured warehouses is visible from the ordinary apron on both desktop and portrait. At its painted position, its hull occupies about 88 × 35 screen pixels on desktop and 92 × 37 on a phone, including the wheelhouse. A replacement should first register to the source at rest. The actual painting is 2172 × 724. Coordinates below use the renderer’s 1040 × 347 design frame, origin at top left. Multiply each axis by 2172/1040 or 724/347 to sample the original without rescaling it. [Original painting](../assets/art/horizon-industrial.webp) · [Published quay film](https://infinite8looper.github.io/rook-meridian/previews/copperfield-harbor-watch.mp4)
 
 ## What the painting establishes
 

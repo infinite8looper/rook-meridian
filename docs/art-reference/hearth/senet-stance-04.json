@@ -1,0 +1,737 @@
+{
+  "actor": "Mara Senet",
+  "units": "native sheet pixels",
+  "source": {
+    "body": "887dd1807560534d0bc8a89c0aad2d751a27e735028b522bf42f7ccc97e2baa7",
+    "face": "5d193263a056b7f8ce2a0d09eb12eb50acbd36c723931a55a1042f5d3753b067",
+    "rear": "83464d514c73084f7b636d66d71f887cdf54e022e681df85a34a794d6ba758ce"
+  },
+  "before": {
+    "triangles": 53202,
+    "strictCrossings": 422,
+    "ranges": {
+      "toes": 16,
+      "hands": 326,
+      "underarms": 80,
+      "other": 0
+    }
+  },
+  "after": {
+    "triangles": 106208,
+    "strictCrossings": 0,
+    "ranges": {
+      "toes": 0,
+      "hands": 0,
+      "underarms": 0,
+      "other": 0
+    }
+  },
+  "raw": {
+    "body": {
+      "points": {
+        "count": 60,
+        "mean": 5.815,
+        "max": 15.321,
+        "worst": "body-6 left ankle"
+      },
+      "fingers": {
+        "count": 200,
+        "mean": 7.759,
+        "max": 18.037,
+        "worst": "body-2 left thumb 2"
+      },
+      "tips": {
+        "count": 50,
+        "mean": 6.977,
+        "max": 15.712,
+        "worst": "body-1 left thumb 4"
+      }
+    },
+    "rear": {
+      "points": {
+        "count": 23,
+        "mean": 20.42,
+        "max": 66.587,
+        "worst": "rear-2 left ankle"
+      },
+      "fingers": {
+        "count": 80,
+        "mean": 25.217,
+        "max": 53.791,
+        "worst": "rear-1 left index 2"
+      },
+      "tips": {
+        "count": 20,
+        "mean": 24.716,
+        "max": 49.322,
+        "worst": "rear-1 left index 4"
+      }
+    },
+    "turns": {
+      "body-1": {
+        "camera": [
+          0,
+          176
+        ],
+        "points": {
+          "count": 12,
+          "mean": 3.101,
+          "max": 4.718,
+          "worst": "left elbow"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 6.13,
+          "max": 15.712,
+          "worst": "left thumb 4"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 6.367,
+          "max": 15.712,
+          "worst": "left thumb 4"
+        }
+      },
+      "body-2": {
+        "camera": [
+          36,
+          138
+        ],
+        "points": {
+          "count": 12,
+          "mean": 5.533,
+          "max": 8.367,
+          "worst": "right elbow"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 10.419,
+          "max": 18.037,
+          "worst": "left thumb 2"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 9.159,
+          "max": 15.663,
+          "worst": "left thumb 4"
+        }
+      },
+      "body-3": {
+        "camera": [
+          90,
+          110
+        ],
+        "points": {
+          "count": 6,
+          "mean": 6.23,
+          "max": 8.574,
+          "worst": "right knee"
+        },
+        "fingers": {
+          "count": 20,
+          "mean": 4.617,
+          "max": 7.551,
+          "worst": "right thumb 1"
+        },
+        "tips": {
+          "count": 5,
+          "mean": 3.153,
+          "max": 4.171,
+          "worst": "right pinky 4"
+        }
+      },
+      "body-4": {
+        "camera": [
+          180,
+          146
+        ],
+        "points": {
+          "count": 12,
+          "mean": 6.575,
+          "max": 10.575,
+          "worst": "left ankle"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 6.903,
+          "max": 15.634,
+          "worst": "right thumb 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 6.133,
+          "max": 14.743,
+          "worst": "right thumb 4"
+        }
+      },
+      "body-5": {
+        "camera": [
+          -90,
+          144
+        ],
+        "points": {
+          "count": 6,
+          "mean": 7.846,
+          "max": 13.415,
+          "worst": "left hip"
+        },
+        "fingers": {
+          "count": 20,
+          "mean": 10.119,
+          "max": 14.369,
+          "worst": "left pinky 1"
+        },
+        "tips": {
+          "count": 5,
+          "mean": 8.612,
+          "max": 10.717,
+          "worst": "left pinky 4"
+        }
+      },
+      "body-6": {
+        "camera": [
+          -32,
+          162
+        ],
+        "points": {
+          "count": 12,
+          "mean": 6.827,
+          "max": 15.321,
+          "worst": "left ankle"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 7.975,
+          "max": 17.079,
+          "worst": "left index 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 7.34,
+          "max": 11.675,
+          "worst": "left index 4"
+        }
+      },
+      "rear-1": {
+        "camera": [
+          137,
+          274
+        ],
+        "points": {
+          "count": 11,
+          "mean": 16.905,
+          "max": 29.57,
+          "worst": "right knee"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 23.274,
+          "max": 53.791,
+          "worst": "left index 2"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 21.716,
+          "max": 49.322,
+          "worst": "left index 4"
+        }
+      },
+      "rear-2": {
+        "camera": [
+          -137,
+          272
+        ],
+        "points": {
+          "count": 12,
+          "mean": 23.643,
+          "max": 66.587,
+          "worst": "left ankle"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 27.16,
+          "max": 42.507,
+          "worst": "right index 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 27.716,
+          "max": 39.676,
+          "worst": "right index 4"
+        }
+      }
+    }
+  },
+  "fitted": {
+    "body": {
+      "points": {
+        "count": 60,
+        "mean": 6.758,
+        "max": 19.283,
+        "worst": "body-6 left wrist"
+      },
+      "fingers": {
+        "count": 200,
+        "mean": 7.128,
+        "max": 20.407,
+        "worst": "body-6 left index 1"
+      },
+      "tips": {
+        "count": 50,
+        "mean": 6.21,
+        "max": 16.644,
+        "worst": "body-6 left thumb 4"
+      }
+    },
+    "rear": {
+      "points": {
+        "count": 23,
+        "mean": 22.619,
+        "max": 72.753,
+        "worst": "rear-2 left ankle"
+      },
+      "fingers": {
+        "count": 80,
+        "mean": 28.011,
+        "max": 61.654,
+        "worst": "rear-1 left thumb 3"
+      },
+      "tips": {
+        "count": 20,
+        "mean": 27.105,
+        "max": 58.46,
+        "worst": "rear-1 left thumb 4"
+      }
+    },
+    "turns": {
+      "body-1": {
+        "camera": [
+          0,
+          176
+        ],
+        "points": {
+          "count": 12,
+          "mean": 3.714,
+          "max": 5.003,
+          "worst": "right hip"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 4.106,
+          "max": 8.604,
+          "worst": "left thumb 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 4.017,
+          "max": 6.046,
+          "worst": "left pinky 4"
+        }
+      },
+      "body-2": {
+        "camera": [
+          36,
+          138
+        ],
+        "points": {
+          "count": 12,
+          "mean": 7.156,
+          "max": 14.561,
+          "worst": "right elbow"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 12.154,
+          "max": 17.159,
+          "worst": "left thumb 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 10.821,
+          "max": 14.423,
+          "worst": "right thumb 4"
+        }
+      },
+      "body-3": {
+        "camera": [
+          90,
+          110
+        ],
+        "points": {
+          "count": 6,
+          "mean": 6.021,
+          "max": 8.335,
+          "worst": "right knee"
+        },
+        "fingers": {
+          "count": 20,
+          "mean": 3.677,
+          "max": 5.306,
+          "worst": "right thumb 1"
+        },
+        "tips": {
+          "count": 5,
+          "mean": 2.858,
+          "max": 4.457,
+          "worst": "right pinky 4"
+        }
+      },
+      "body-4": {
+        "camera": [
+          180,
+          146
+        ],
+        "points": {
+          "count": 12,
+          "mean": 6.291,
+          "max": 10.342,
+          "worst": "right ankle"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 4.944,
+          "max": 11.161,
+          "worst": "right middle 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 4.038,
+          "max": 7.297,
+          "worst": "right pinky 4"
+        }
+      },
+      "body-5": {
+        "camera": [
+          -90,
+          144
+        ],
+        "points": {
+          "count": 6,
+          "mean": 8.341,
+          "max": 13.316,
+          "worst": "left hip"
+        },
+        "fingers": {
+          "count": 20,
+          "mean": 5.763,
+          "max": 11.526,
+          "worst": "left pinky 1"
+        },
+        "tips": {
+          "count": 5,
+          "mean": 3.96,
+          "max": 8.363,
+          "worst": "left pinky 4"
+        }
+      },
+      "body-6": {
+        "camera": [
+          -32,
+          162
+        ],
+        "points": {
+          "count": 12,
+          "mean": 9.448,
+          "max": 19.283,
+          "worst": "left wrist"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 9.715,
+          "max": 20.407,
+          "worst": "left index 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 8.766,
+          "max": 16.644,
+          "worst": "left thumb 4"
+        }
+      },
+      "rear-1": {
+        "camera": [
+          137,
+          274
+        ],
+        "points": {
+          "count": 11,
+          "mean": 17.828,
+          "max": 29.702,
+          "worst": "right knee"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 27.058,
+          "max": 61.654,
+          "worst": "left thumb 3"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 25.229,
+          "max": 58.46,
+          "worst": "left thumb 4"
+        }
+      },
+      "rear-2": {
+        "camera": [
+          -137,
+          272
+        ],
+        "points": {
+          "count": 12,
+          "mean": 27.011,
+          "max": 72.753,
+          "worst": "left ankle"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 28.964,
+          "max": 49.937,
+          "worst": "right thumb 4"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 28.982,
+          "max": 49.937,
+          "worst": "right thumb 4"
+        }
+      }
+    }
+  },
+  "registered": {
+    "body": {
+      "points": {
+        "count": 60,
+        "mean": 6.621,
+        "max": 17.441,
+        "worst": "body-2 left hip"
+      },
+      "fingers": {
+        "count": 200,
+        "mean": 4.759,
+        "max": 13.482,
+        "worst": "body-6 left index 1"
+      },
+      "tips": {
+        "count": 50,
+        "mean": 3.935,
+        "max": 9.878,
+        "worst": "body-6 left thumb 4"
+      }
+    },
+    "rear": {
+      "points": {
+        "count": 23,
+        "mean": 20.548,
+        "max": 56.487,
+        "worst": "rear-2 left ankle"
+      },
+      "fingers": {
+        "count": 80,
+        "mean": 20.133,
+        "max": 48.533,
+        "worst": "rear-1 left thumb 3"
+      },
+      "tips": {
+        "count": 20,
+        "mean": 19.377,
+        "max": 45.375,
+        "worst": "rear-1 left thumb 4"
+      }
+    },
+    "turns": {
+      "body-1": {
+        "camera": [
+          0,
+          174
+        ],
+        "points": {
+          "count": 12,
+          "mean": 3.695,
+          "max": 6.392,
+          "worst": "left shoulder"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 3.633,
+          "max": 7.096,
+          "worst": "right thumb 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 3.505,
+          "max": 5.128,
+          "worst": "right index 4"
+        }
+      },
+      "body-2": {
+        "camera": [
+          36,
+          131
+        ],
+        "points": {
+          "count": 12,
+          "mean": 8.411,
+          "max": 17.441,
+          "worst": "left hip"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 5.905,
+          "max": 10.555,
+          "worst": "left thumb 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 4.497,
+          "max": 7.254,
+          "worst": "right thumb 4"
+        }
+      },
+      "body-3": {
+        "camera": [
+          90,
+          110
+        ],
+        "points": {
+          "count": 6,
+          "mean": 6.021,
+          "max": 8.335,
+          "worst": "right knee"
+        },
+        "fingers": {
+          "count": 20,
+          "mean": 3.677,
+          "max": 5.306,
+          "worst": "right thumb 1"
+        },
+        "tips": {
+          "count": 5,
+          "mean": 2.858,
+          "max": 4.457,
+          "worst": "right pinky 4"
+        }
+      },
+      "body-4": {
+        "camera": [
+          180,
+          144
+        ],
+        "points": {
+          "count": 12,
+          "mean": 6.346,
+          "max": 9.006,
+          "worst": "right ankle"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 3.876,
+          "max": 9.291,
+          "worst": "right middle 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 2.436,
+          "max": 5.414,
+          "worst": "right pinky 4"
+        }
+      },
+      "body-5": {
+        "camera": [
+          -92,
+          140
+        ],
+        "points": {
+          "count": 6,
+          "mean": 6.731,
+          "max": 14.391,
+          "worst": "left hip"
+        },
+        "fingers": {
+          "count": 20,
+          "mean": 4.133,
+          "max": 7.3,
+          "worst": "left pinky 1"
+        },
+        "tips": {
+          "count": 5,
+          "mean": 4.195,
+          "max": 6.86,
+          "worst": "left thumb 4"
+        }
+      },
+      "body-6": {
+        "camera": [
+          -29,
+          164
+        ],
+        "points": {
+          "count": 12,
+          "mean": 8.278,
+          "max": 16.839,
+          "worst": "left ankle"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 6.475,
+          "max": 13.482,
+          "worst": "left index 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 5.711,
+          "max": 9.878,
+          "worst": "left thumb 4"
+        }
+      },
+      "rear-1": {
+        "camera": [
+          140,
+          269
+        ],
+        "points": {
+          "count": 11,
+          "mean": 19.132,
+          "max": 30.988,
+          "worst": "right knee"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 20.393,
+          "max": 48.533,
+          "worst": "left thumb 3"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 18.656,
+          "max": 45.375,
+          "worst": "left thumb 4"
+        }
+      },
+      "rear-2": {
+        "camera": [
+          -142,
+          264
+        ],
+        "points": {
+          "count": 12,
+          "mean": 21.845,
+          "max": 56.487,
+          "worst": "left ankle"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 19.872,
+          "max": 44.312,
+          "worst": "right thumb 4"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 20.097,
+          "max": 44.312,
+          "worst": "right thumb 4"
+        }
+      }
+    }
+  }
+}

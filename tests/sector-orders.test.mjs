@@ -7,7 +7,7 @@ function chartPilot(){
  context.refreshOrders=updateFlightHud;
  run(`const plot=name=>{openPage('map');doAction('navlevel:sector');doAction('system:'+name);doAction('route')};
  const orders=()=>{refreshOrders();return $('#objectivebox').innerHTML};
- const legAction=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b.dataset.action};
+ const legAction=()=>{refreshOrders();const b=offeredOrder();return b.hidden?null:b.dataset.action};
  const sailing=()=>getE(flight.localCourse?.destination||flight.auto);
  p.knownSystems=['New York','Texas','Bering','Colorado'];learnPassagePath(['New York','Texas','Bering']);
  plot('Bering')`);

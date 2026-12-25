@@ -231,3 +231,52 @@ test('the three exploration bands quote entire banks a returning pilot can buy a
  assert.ok(run('route.every(r=>r.eligible&&r.stocked&&r.quoted&&r.cost<=160000)'));
  assert.ok(run('route.every(({fit},i)=>fit.tier===8+i&&fit.armorDps>progressionFits[6+i].armorDps)'));
 });
+
+test('a raider sent in alone is armed for its region without changing wings, contracts or the pilot\'s own purchases',()=>{
+ const {run}=game();
+ run(`
+  p=newPilot('free');world=[];Math.random=seeded('lone raider');
+  // Seconds of uninterrupted neutral fire to strip the shield, then the hull,
+  // of the region's planned ship.
+  const seconds=e=>{
+   const mounts=npcWeaponMounts(e),fit=expectedCombatFit(e),gain=pilotDamageGain()*pilotIncomingFireScale({who:'enemy'});
+   const drain=field=>mounts.reduce((sum,m)=>{const g=U.guns[m.index];
+    return sum+gain*g.rate*npcSalvoDamage(e,g,mounts.length)*(field?(g.shieldDamage||g.damage)/g.damage:1)},0);
+   return fit.shield/drain(true)+fit.hull.hull/drain(false);
+  };
+  const report=U.systems.map(system=>{
+   p.system=system.name;localProfile=Regions.profile(p.system);
+   const e=makeEnemy([0,0,430]),wing=seconds(e);
+   e.ambientRaider=true;const alone=seconds(e);
+   p.credits+=1e6;p.ship=U.ships.length-1;p.gun=U.guns.length-1;p.rank=40;
+   const rich=seconds(e);
+   p.ship=0;p.gun=0;p.credits=0;p.rank=1;
+   e.mission=true;const contract=seconds(e);e.mission=false;
+   prefs.difficulty='Cadet';const cadet=seconds(e);
+   e.ambientRaider=false;const cadetWing=seconds(e);prefs.difficulty='Pilot';
+   return {name:p.system,wing,alone,rich,contract,cadet,cadetWing};
+  });
+ `);
+ for(const r of run('report')){
+  assert.ok(r.alone<=r.wing&&r.alone<24&&r.alone>=Math.min(r.wing,7.99),r.name+' '+r.alone.toFixed(2)+' of '+r.wing.toFixed(2)+' s');
+  assert.equal(r.rich,r.alone,r.name);
+  assert.equal(r.cadet,r.cadetWing,r.name);
+ }
+ assert.ok(run('report.some(r=>r.alone<r.wing*.8)'));
+ assert.ok(run(`(()=>{
+  p.system='New York';localProfile=Regions.profile(p.system);world=[];flight.pos=[0,0,0];flight.raiderSeed=1;
+  introduceRaider();return world.some(e=>e.kind==='enemy'&&loneRaider(e))})()`));
+});
+
+test('shields recharge under fire by default and wait only when a recharge pause is set',()=>{
+ const {run}=game();
+ run(`p.ship=U.ships.findIndex(h=>h.name==='Lintel');delete p.hardware.shield;world=[];
+  const after=(pause,seconds)=>{shieldHitPause=pause;p.shield=100;simTime=50;flight.lastHit=50;
+   for(let i=0;i<seconds*30;i++){simTime+=1/30;updateShieldRecovery(1/30)}return p.shield};
+  const standard=shieldHitPause;`);
+ assert.equal(run('standard'),0);
+ assert.ok(run('after(0,1)>100'));
+ assert.ok(run('after(3,2.9)===100&&after(3,4)>100&&after(3,4)<after(0,4)'));
+ // A collapsed field keeps its own timer.
+ assert.ok(run('shieldHitPause=3;p.shield=0;p.shieldRecovery=1;flight.lastHit=simTime;updateShieldRecovery(1.5);p.shield>0'));
+});

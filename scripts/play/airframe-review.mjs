@@ -54,10 +54,11 @@ export function pack(m){
 function png(pixels,w,h){
  return execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',w+'x'+h,'-i','pipe:0','-frames:v','1','-c:v','png','-f','image2pipe','pipe:1'],{input:pixels,maxBuffer:12e6});
 }
-export function benchRenderer(run,decode,w,h){
- const cast=run('motorCast');
- for(const role of Object.keys(cast.revisions))cast.install(role,readFileSync(source('../../'+cast.path(role))));
- return run(`(texture,width,height)=>{
+export function benchRenderer(run,decode,w,h,{adjust,wardrobe,illuminate,optics}={}){
+ const cast=run('motorCast'),actors={};
+ for(const role of Object.keys(cast.revisions))actors[role]=cast.install(role,
+  readFileSync(wardrobe?.[role]||source('../../'+cast.path(role))));
+ return run(`(texture,width,height,adjust,illuminate,optics)=>{
   p=newPilot('classic');spawnLocal();p.hearthConcern='yes';
   p.recruitment={room:'outfit',outfit:hearthMeetings.outfit.length,bayView:'bench'};
   Object.assign(renderer,{canvas:{width,height},mesh:SpaceRenderer.prototype.mesh,
@@ -67,13 +68,17 @@ export function benchRenderer(run,decode,w,h){
   return (name,age,clock=6)=>{
    p.hearthConcern=name==='clerk'?null:'yes';
    p.recruitment.bayView=name==='clerk'?'bench':name;
-   const room=motorPoolParty(p.recruitment,{clock,age});
+   // Reproduce the same spoken line as the preview. Even a silent
+   // film needs the voice cues to move the lips on the right frames.
+   const room=motorPoolParty(p.recruitment,{clock,age,speaker:'Kade',line:hearthConcerns.lonner.returnLine});
    // The fitter has an extra inspection angle on the motion desk.
    if(name==='fitter')room.camera=lookAt(V.add(room.battery,[-1.04,1.71,1.73]),V.add(room.battery,[.96,1.08,0]),.767);
+   if(adjust)adjust(room);
    room.camera.closeupDetail=true;
    for(const actor of room.cast)actor.eye=room.camera.eye;
    Art.image=()=>null;
    renderHearthArrival(hearthArrivalEnd,room);
+   if(illuminate)illuminate(room,renderer.faces);
    Art.image=x=>x;
    const f=height/(2*renderer.lens[1]);
    const r=Object.assign(Object.create(DeckRaster.prototype),{width,height,sx:f,sy:f,
@@ -93,9 +98,10 @@ export function benchRenderer(run,decode,w,h){
     for(let x=0;x<width;x++)dest[y*width+x]=plate[row+Math.floor((left+(x+.5)*u/width)*sky.w)];
    }
    for(const draw of renderer.faces.sort((a,b)=>a.proj.z-b.proj.z))if(draw.obj)r.mesh(draw,renderer.cam);
+   if(optics)optics(room,r);
    return r.frame.data;
   }
- }`)(file=>file?.startsWith('art/')?decode(file):null,w,h);
+ }`)(file=>file?.startsWith('art/')?decode(file):null,w,h,adjust?room=>adjust(room,actors):null,illuminate?(room,faces)=>illuminate(room,actors,faces):null,optics);
 }
 function bench(run,decode){
  const w=1672,h=941,get=benchRenderer(run,decode,w,h);

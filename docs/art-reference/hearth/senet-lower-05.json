@@ -1,0 +1,112 @@
+{
+  "role": "senet",
+  "parts": 271,
+  "triangles": 282121,
+  "mesh": "9741872fd0ede47591af564c7987c02381e15b7d68a82c773e4d8b52b3a575d2",
+  "results": {
+    "body-1": {
+      "rows": [
+        522,
+        845
+      ],
+      "samples": 648,
+      "meanPx": 2.605,
+      "p95Px": 6.75,
+      "maxPx": 9,
+      "meanCentreShiftPx": 1.567,
+      "meanAbsoluteWidthErrorPx": 3.935,
+      "render": "10497d63e39433dfb278ce589eb94f474119e3f609446c9c34080a62ee2da46a"
+    },
+    "body-4": {
+      "rows": [
+        521,
+        844
+      ],
+      "samples": 648,
+      "meanPx": 2.244,
+      "p95Px": 5.667,
+      "maxPx": 7.8,
+      "meanCentreShiftPx": 0.424,
+      "meanAbsoluteWidthErrorPx": 3.926,
+      "render": "81947debbb54d12dedfc550162f63433f9047806fbaaee4717f9af781ba40dd1"
+    },
+    "body-3": {
+      "rows": [
+        521,
+        844
+      ],
+      "samples": 648,
+      "meanPx": 2.994,
+      "p95Px": 7,
+      "maxPx": 17.625,
+      "meanCentreShiftPx": 1.343,
+      "meanAbsoluteWidthErrorPx": 5.122,
+      "render": "350d78da76f8bb9b3db901deeae37d2b5277b57b94d4e87441b54f5e7e71bc0c"
+    },
+    "body-5": {
+      "rows": [
+        521,
+        844
+      ],
+      "samples": 648,
+      "meanPx": 2.841,
+      "p95Px": 6.143,
+      "maxPx": 12.5,
+      "meanCentreShiftPx": -1.156,
+      "meanAbsoluteWidthErrorPx": 4.387,
+      "render": "a57391292fbaaec2c4fe20504cc193ab3b434cc39b694e4d722edfe2a1a3aec3"
+    },
+    "body-2": {
+      "rows": [
+        523,
+        846
+      ],
+      "samples": 648,
+      "meanPx": 5.516,
+      "p95Px": 11,
+      "maxPx": 15.556,
+      "meanCentreShiftPx": -0.103,
+      "meanAbsoluteWidthErrorPx": 10.812,
+      "render": "2d5cdc4883261c71c013b874a20df291fa4b8a8950185454cf76d5fc9673f02d"
+    },
+    "body-6": {
+      "rows": [
+        522,
+        845
+      ],
+      "samples": 648,
+      "meanPx": 5.048,
+      "p95Px": 12,
+      "maxPx": 14.5,
+      "meanCentreShiftPx": 4.806,
+      "meanAbsoluteWidthErrorPx": 2.554,
+      "render": "f942536fe9210a0ad0309ed99f819c224390edb919d70e24985a07be8f7b62ea"
+    },
+    "rear-1": {
+      "rows": [
+        846,
+        1375
+      ],
+      "samples": 1060,
+      "meanPx": 16.648,
+      "p95Px": 27.5,
+      "maxPx": 33,
+      "meanCentreShiftPx": -16.604,
+      "meanAbsoluteWidthErrorPx": 7.426,
+      "render": "f94da879a20f7022186a21cce5bf0a9ba49953a1369a2b33aa3452f667dc7065"
+    },
+    "rear-2": {
+      "rows": [
+        847,
+        1375
+      ],
+      "samples": 1058,
+      "meanPx": 21.696,
+      "p95Px": 39.227,
+      "maxPx": 49,
+      "meanCentreShiftPx": 21.696,
+      "meanAbsoluteWidthErrorPx": 10.703,
+      "render": "2b4af3010b27948bc83d4c522539f8778bbc10bcb6db3befdac3e56b5f0e308d"
+    }
+  }
+}

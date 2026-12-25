@@ -5,9 +5,9 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export function studyAssets(site,{fromSource=false}={}){
+export function studyAssets(site,{fromSource=false,overrides={}}={}){
  const source=path=>fileURLToPath(new URL('../../'+path,import.meta.url));
- const asset=path=>source('assets/'+path);
+ const asset=path=>fromSource&&overrides[path]||source('assets/'+path);
  const output=name=>resolve(site,name);
  const reference='art/hearth-bar.webp';
  if(!fromSource&&!readFileSync(asset(reference)).equals(readFileSync(output('assets/'+reference))))throw Error('Rebuild this review with the current painting.');

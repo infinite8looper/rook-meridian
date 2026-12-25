@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opening shot · Hearth motor pool</title>
+<style>
+*{box-sizing:border-box}
+body{color:#eee9de;background:#10161a;font:15px/1.5 system-ui;margin:0 auto;width:min(97vw,1672px)}
+header,nav,footer{display:flex;gap:.55em 1em;align-items:center;flex-wrap:wrap;padding:12px 0}
+header{justify-content:space-between}h1{font-weight:500;font-size:clamp(1.1em,2.1vw,1.5em);margin:0}
+small{font:12px ui-monospace,monospace;letter-spacing:.12em;color:#b4c3cc}button,input{accent-color:#eab563}
+button{border:1px solid #59656b;color:inherit;background:#222d34;border-radius:5px;font:inherit;padding:5px 12px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#3f515b;border-color:#94ccda}
+#compare{position:relative;aspect-ratio:1672/941;touch-action:none;cursor:ew-resize;border-radius:4px;overflow:hidden}
+video,img,svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ref{clip-path:inset(0 calc(100% - var(--at)) 0 0)}#seam{position:absolute;left:var(--at);top:0;height:100%;border-left:2px solid #ffeac5}
+svg{filter:drop-shadow(0 1px 2px #091014)}nav{padding:0}
+#cut{flex:1;min-width:120px}p{color:#c2cdd0;margin:.6em 0}a{color:#9fdde8}
+#key{color:#eab563}b{color:#92f2ff}output{font:14px ui-monospace,monospace}
+#scene{position:absolute;inset:0;transform-origin:0 0}
+#scene video{height:100.1063%;object-fit:fill}
+#player{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;padding:.5em 0}
+#player[hidden]{display:none}
+#frame{flex:1;min-width:110px}select{font:inherit;background:#222d34;color:inherit;border:1px solid #59656b;padding:6px}
+</style>
+<header><div><small>ROOK MERIDIAN &nbsp; / &nbsp; HEARTH MOTOR POOL</small><h1 id="title">Opening shot · Before the handover</h1></div>
+<nav><button id="art">Reference</button><button id="split" aria-pressed="true">Compare</button><button id="game">3D render</button><label><input type="checkbox" id="marks"> Landmarks</label></nav></header>
+<div id="player" hidden>
+<button id="play">Play</button>
+<button id="prev" aria-label="Previous frame">−1</button><button id="next" aria-label="Next frame">+1</button>
+<input type="range" min="0" step="1" id="frame" aria-label="Video frame">
+<output id="clock"></output>
+<select id="rate" aria-label="Speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
+<button id="sound" aria-pressed="false">Sound off</button><button id="still">Back to still</button>
+</div>
+<div id="compare" style="--at:50%"><div id="scene">
+<img src="render.png" alt="3D study of the key exchange" draggable="false">
+<video id="clip" playsinline muted preload="none" hidden></video>
+<img id="ref" src="reference.png" alt="Keyframe reference artwork" draggable="false">
+<div id="seam"></div><svg id="dots" viewBox="0 0 1672 941"></svg></div></div>
+<footer><select id="region" aria-label="View"><option value="wide">Full shot</option><option value="kade">Kade</option><option value="rook">Rook</option><option value="hands">Hands</option></select><span>Reference</span><input type="range" value="50" id="cut" aria-label="Reference coverage" min="0" max="100" step=".1"><span>3D render</span></footer>
+<output id="status">Drag across the frame to compare. Use the left and right arrows to move the divider.</output>
+<p id="legend" hidden><span id="key">Gold rings mark the reference</span> and <b>blue dots mark the rig</b>. Hover or tap near a point for its distance in pixels. Eye points follow the visible lids. Covered joints are estimates.</p>
+<p><span id="keys"></span><span id="gripLink" hidden> &nbsp; / &nbsp; <a id="grip" href="grip/index.html">Kade’s grip</a></span><span id="rookLink" hidden> &nbsp; / &nbsp; <a id="fist" href="rook/index.html">Rook’s hands</a></span><span id="film" hidden> &nbsp; / &nbsp; <a id="movie" href="turn.mp4">Silent · 60 fps</a></span><span id="spoken" hidden> &nbsp; / &nbsp; <a id="voice" href="voice.mp4">With dialogue · excerpt</a></span></p>
+<details><summary>Largest remaining differences at this key</summary>
+<p id="gaps"></p><p id="edges"></p><p>Distances are in pixels at full resolution. Wrist, shoulder and elbow centres are estimated under the clothes. The hand and hair measurements use the edges of the mesh.</p></details>
+<p>Pose study · The artwork is a guide. The scene on the right is rendered from the game models. <a href="render.png">Open full resolution</a> · <a href="reference.png">View reference</a></p>
+<script>
+const $=id=>document.getElementById(id),panel=$('compare'),cut=$('cut'),message=$('status'),hint=message.textContent;
+const scene=$('scene'),clip=$('clip'),slider=$('frame');
+const regions={wide:[1,0,0],kade:[2.25,.53,0],rook:[2.25,.03,0],hands:[1.65,.11,.38]};
+function show(value){
+ cut.value=value;
+ const [scale,x]=regions[$('region').value];
+ scene.style.setProperty('--at',(x*100+cut.value/scale)+'%');
+ $('seam').hidden=+cut.value===0||+cut.value===100;
+ for(const [id,active] of [['art',+cut.value===100],['game',+cut.value===0],['split',!$('seam').hidden]])$(id).setAttribute('aria-pressed',active);
+}
+$('region').onchange=()=>{
+ const [scale,x,y]=regions[$('region').value];
+ scene.style.transform='scale('+scale+') translate('+(-100*x)+'%,'+(-100*y)+'%)';
+ show(cut.value);
+};
+cut.oninput=()=>show(cut.value);
+$('art').onclick=()=>show(100);$('split').onclick=()=>show(50);$('game').onclick=()=>show(0);
+document.addEventListener('keydown',e=>{
+ if(e.target===cut||e.target===slider||e.target.tagName==='SELECT'||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();show(+cut.value+(e.key==='ArrowLeft'?-2:2));
+});
+let marks=[];
+function inspect(e){
+ const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ if(panel.hasPointerCapture(e.pointerId)){
+  const view=panel.getBoundingClientRect();
+  show(100*(e.clientX-view.left)/view.width);
+ }
+ if(!$('marks').checked)return;
+ let score=85,info='Choose a landmark to compare positions.';
+ for(const [name,{actual,target,error}] of marks){
+  const distance=Math.min(...[actual,target].map(([u,v])=>Math.hypot(u-x*1672,v-y*941)));
+  if(distance<score){score=distance;info=name+' · target ('+target.join(', ')+') · render ('+actual.join(', ')+') · '+error+' px'}
+ }
+ message.textContent=info;
+}
+panel.onpointerdown=e=>{panel.setPointerCapture(e.pointerId);inspect(e)};
+panel.onpointermove=inspect;
+$('marks').onchange=()=>{
+ $('legend').hidden=!$('marks').checked;
+ $('dots').style.display=$('marks').checked?'block':'none';
+ message.textContent=$('marks').checked?'Choose a landmark to compare positions.':hint;
+};
+function playback(time,last){
+ const fps=60;
+ slider.max=Math.round(last*fps);
+ const frame=()=>Math.min(+slider.max,Math.floor(clip.currentTime*fps+.0001));
+ function readout(i){
+  slider.value=i;
+  $('clock').textContent='Frame '+i+' · '+(i/fps).toFixed(3)+' s';
+ }
+ function video(){
+  if(!clip.hidden)return;
+  clip.hidden=false;
+  $('marks').checked=false;$('marks').onchange();$('marks').disabled=true;
+  message.textContent='The reference stays at '+time.toFixed(2)+' s while the 3D shot moves. Drag to compare.';
+  show(0);
+ }
+ function seek(i){
+  video();clip.pause();
+  const n=Math.max(0,Math.min(i,+slider.max));
+  // Seek inside the frame, away from a rounded presentation boundary.
+  clip.currentTime=(n+.25)/fps;
+  readout(n);
+ }
+ $('prev').onclick=()=>seek(+slider.value-1);
+ $('next').onclick=()=>seek(+slider.value+1);
+ slider.oninput=()=>seek(+slider.value);
+ $('rate').onchange=()=>clip.playbackRate=+$('rate').value;
+ $('sound').onclick=()=>{
+  clip.muted=!clip.muted;
+  $('sound').textContent=clip.muted?'Sound off':'Sound on';
+  $('sound').setAttribute('aria-pressed',!clip.muted);
+ };
+ $('play').onclick=async()=>{
+  if(!clip.paused){clip.pause();return}
+  if(clip.hidden)seek(+slider.value);
+  if(+slider.value===+slider.max)seek(0);
+  clip.playbackRate=+$('rate').value;
+  try{await clip.play()}catch{message.textContent='Playback failed. Use the direct video link below.'}
+ };
+ clip.onpause=()=>{
+  $('play').textContent='Play';
+  if(!clip.hidden&&!clip.seeking)readout(frame());
+ };
+ clip.onplay=()=>{
+  $('play').textContent='Pause';
+  function tick(){if(!clip.paused){readout(frame());requestAnimationFrame(tick)}}
+  tick();
+ };
+ clip.onended=()=>readout(+slider.max);
+ function still(){
+  clip.pause();clip.hidden=true;
+  $('marks').disabled=false;message.textContent=hint;
+  readout(Math.round(time*fps));show(50);
+ }
+ $('still').onclick=still;
+ $('player').hidden=false;
+ still();
+}
+fetch('marks.json').then(r=>r.json()).then(({measured,time,keys,surfaces})=>{
+ const root=time?'../':'';
+ for(const [folder,label,seconds] of keys){
+  const text=label+' · '+seconds.toFixed(2)+' s';
+  const current=seconds===time;
+  const link=document.createElement(current?'strong':'a');
+  if(current)$('title').textContent=text;
+  else link.href=root+folder+'index.html';
+  link.textContent=text;
+  if($('keys').childNodes.length)$('keys').append('  /  ');
+  $('keys').append(link);
+ }
+ for(const [id,folder] of [['grip','grip'],['fist','rook']]){
+  $(id).href=root+folder+'/index.html';
+  fetch($(id).href,{method:'HEAD'}).then(r=>$(folder+'Link').hidden=!r.ok).catch(()=>{});
+ }
+ $('movie').href=root+'turn.mp4';
+ $('voice').href=root+'voice.mp4';
+ Promise.all([$('voice'),$('movie')].map(link=>fetch(link.href,{method:'HEAD'}))).then(([voice,silent])=>{
+  $('spoken').hidden=!voice.ok;$('film').hidden=!silent.ok;
+  if(!voice.ok&&!silent.ok)return;
+  clip.src=$(voice.ok?'voice':'movie').href;
+  $('sound').hidden=!voice.ok;
+  playback(time,keys.at(-1)[2]);
+ });
+ // The eye guides refer to the visible lids. Retain the globe
+ // centres in the exported measurements for checking the skeleton.
+ marks=Object.entries(measured).map(([id,mark])=>{
+  const lids=surfaces[id.replace(/eye([RL])$/,'Lids$1')];
+  if(!lids)return [id,mark];
+  return [id,{...lids,error:Math.round(Math.hypot(...lids.delta))}];
+ });
+ const human=name=>name.replace(/^(rook|kade)(L|R)([a-z]+)/,(_,actor,side,joint)=>actor+' '+(side==='L'?'left':'right')+' '+joint)
+  .replace(/^(rook|kade)([a-zA-Z])/,(_,actor,feature)=>actor+' '+feature.toLowerCase()).replace(/^./,s=>s.toUpperCase());
+ $('gaps').textContent=marks.slice().sort((a,b)=>b[1].error-a[1].error).slice(0,5)
+  .map(([id,mark])=>human(id)+' '+mark.error+' px').join(' · ');
+ $('edges').textContent=Object.entries(surfaces).filter(([id])=>id.endsWith('Hand')||id.endsWith('Crown'))
+  .map(([id,{delta}])=>human(id)+' top edge '+Math.abs(delta[1])+' px '+(delta[1]>0?'low':'high')).join(' · ');
+ for(const [, {actual:[x,y],target:[u,v]}] of marks){
+  $('dots').insertAdjacentHTML('beforeend','<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="white" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="#92f2ff"/><circle cx="'+u+'" cy="'+v+'" r="9" stroke="#ffc673" stroke-width="3" fill="none"/>');
+ }
+ $('marks').onchange();
+});
+</script>
+</html>

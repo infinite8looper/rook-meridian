@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {game} from '../scripts/game-vm.mjs';
 import {scenes} from '../scripts/previews/scenes.mjs';
+import {prepareScene} from '../scripts/previews/preflight.mjs';
 import {CaptureCommandTimeout,captureDeadline,captureStill} from '../scripts/previews/browser-retry.mjs';
 
 test('Hearth stills reach the booth through the real choices before drawing the final camera',()=>{
@@ -236,15 +237,8 @@ for(const name of ['cedar-folio-launch','serpent-night-wing','serpent-gate-line'
 
 test('the Bellwether battle and Ward’s work order reach the moments their stills record',async()=>{
  for(const name of ['bellwether-under-fire','night-ferry-mess']){
-  const run=game();
-  run('{let seed=2026;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}');
-  run(readFileSync('scripts/previews/setup.js','utf8'));
-  // Only the browser's own fonts, images and drawing are absent here.
-  run(`Art.images.clear();loadFlightArt=()=>{};document.fonts={ready:Promise.resolve()};document.getAnimations=()=>[];
-   Image.prototype.decode=async()=>{};setTimeout=callback=>callback();mountViewer=()=>{};
-   backdrop.style.backgroundImage='';renderWorld=renderFlightFrame=()=>{};`);
-  await run(`preparePreview(${JSON.stringify(scenes[name])})`);
-  if(name==='night-ferry-mess')assert.equal(run("lairLine('offer')"),'messSignature');
+  const run=await prepareScene(scenes[name]);
+  if(name==='night-ferry-mess')assert.equal(run("lairRoom()+'/'+lairLine('visit')"),'visit/messSignature');
   else assert.ok(run("mode==='flight'&&bellState().phase==='battle'&&bellState().weaponsFree&&focusId===bellShip('battle-gun').id"));
  }
 });

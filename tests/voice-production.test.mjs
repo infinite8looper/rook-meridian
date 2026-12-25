@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {game} from '../scripts/play/seed-chapter.mjs';
 test('Breeze recording transport preserves text and reference bytes and validates PCM',()=>{
  const check=spawnSync('python3',['-c',`
 import importlib.util,pathlib,tempfile,wave
@@ -104,4 +107,20 @@ test('the installed Isar audition can voice another Isar line but cannot stand i
  const port=plan('Waystation Nine');
  assert.notEqual(port.status,0);
  assert.match(port.stderr,/Reference identity mismatch/);
+});
+
+test('every installed recording says the line the game shows, and the new story lines all have one',()=>{
+ const read=name=>JSON.parse(readFileSync(new URL('../assets/'+name,import.meta.url),'utf8'));
+ const takes=read('voice-takes.json'),catalog=read('voice-catalog.json');
+ // Place names are swapped after the script is written, which can leave "a" before a vowel.
+ const plain=text=>text.replace(/\ban\b/g,'a');
+ const file=row=>createHash('sha256').update(row.key).digest('hex').slice(0,20)+'.mp3';
+ const stale=catalog.filter(row=>takes[file(row)]?.text&&plain(takes[file(row)].text)!==plain(row.text)).map(row=>row.key);
+ assert.deepEqual(stale,[]);
+ const {run}=game();
+ const missing=run(`[...['notice','namesake','invitation'].map(k=>kesselDeckTalk[k]),evacuationTalk.purpose,
+  ...['azurePatrol','azurePatrolHalf','azurePatrolClear'].map(k=>krellTalk[k])].filter(Boolean)
+  .filter(([who,line])=>!VoiceBank.clips[VoiceBank.key(line,who)]).map(row=>row[1])`);
+ assert.equal(missing.length,0);
+ assert.ok(run("['notice','namesake'].every(k=>kesselDeckTalk[k])&&evacuationTalk.purpose&&krellTalk.azurePatrolClear"));
 });

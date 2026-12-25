@@ -90,7 +90,7 @@ test('ambient D10 wingmen wait for their lead and use its 2500 m assault-job rad
  assert.ok(run('waited&&acquired&&within&&beyond&&ordered'));
 });
 
-for(const interior of [false,true])test((interior?'City':'Wall')+' · R agrees with the threat strip while N keeps the power supply',()=>{
+for(const interior of [false,true])test((interior?'City':'Wall')+' · R agrees with the order plate while N keeps the power supply',()=>{
  const run=flightTest(interior);
  run(`
   const pilot=hostiles()[0],supply=world.find(e=>e.${interior?'innerCrystal':'feedIndex'}!=null);
@@ -116,19 +116,19 @@ for(const interior of [false,true])test((interior?'City':'Wall')+' · R agrees w
  assert.ok(run('target()===supply'));
 });
 
-test('the live threat key differentiates selection, steering and release during a call',()=>{
+test('the order plate differentiates selection, steering, firing and release during a call',()=>{
  const run=flightTest(false);
  run(`const pilot=hostiles()[0];
   mode='flight';flight.view='cockpit';flight.auto=null;flight.autoMode=null;
   flight.pos=[0,500,1000];pilot.pos=[0,500,650];pilot.cloak=0;
-  focusId=null;radio={time:5};const key={dataset:{}};
-  ui.deck={threat:key};updateRadioThreat(key);
-  const tap=()=>operateDeckInstrument('threat')`);
- assert.ok(run("key.contact===pilot&&key.dataset.compact.endsWith('TARGET')"));
+  focusId=null;radio={time:5};
+  const says=()=>{const t=currentTask();return t.contact===pilot.id?t.action.verb:null},tap=()=>doAction(taskControl(currentTask().action).press)`);
+ assert.equal(run('says()'),'Target');
  run('tap()');
- assert.ok(run("target()===pilot&&flight.auto==null&&key.dataset.compact.endsWith('TRACK')"));
+ assert.ok(run("target()===pilot&&flight.auto==null&&says()==='Track'"));
  run('tap()');
- assert.ok(run("flight.auto===pilot.id&&flight.autoMode==='track'&&key.dataset.compact.endsWith('RELEASE')"));
- run('tap()');
- assert.ok(run("flight.auto==null&&target()===pilot&&key.dataset.compact.endsWith('TRACK')"));
+ assert.ok(run("flight.auto===pilot.id&&flight.autoMode==='track'&&says()==='Fire on'"));
+ // Esc releases the helm and keeps the target.
+ run("pilotCommand('manual')");
+ assert.ok(run("flight.auto==null&&target()===pilot&&says()==='Track'"));
 });

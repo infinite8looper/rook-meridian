@@ -1,0 +1,765 @@
+{
+  "actor": "Arrivals father",
+  "revision": 4,
+  "head": {
+    "page": "e7747c04de0c45a20275c0ea1d8d8c79a48309a7e939fad37731201ede122f88",
+    "geometry": "92d97f0f797eb7fd2a81b6a8ec2881451632c1a39763971166ad5dcc874b7bba",
+    "portraitCut": "5446bcd449f5f7e9403acf533b5ee15c98028fa893556628f3e2673f4ae2d46a",
+    "shoulderPoints": 610,
+    "cutMm": 1495,
+    "crownMm": 1733.745,
+    "nominalMm": 1743,
+    "triangles": 134354
+  },
+  "units": "native cell pixels unless noted",
+  "surface": {
+    "initial": {
+      "triangles": 21746,
+      "crossings": 430,
+      "bands": {
+        "rightHand": 197,
+        "leftHand": 215,
+        "rightUpper": 7,
+        "leftUpper": 11
+      },
+      "handThighVertexGapMm": {
+        "l": 20.066,
+        "r": 26.732
+      }
+    },
+    "current": {
+      "triangles": 75018,
+      "crossings": 0,
+      "bands": {},
+      "handThighVertexGapMm": {
+        "l": 15.375,
+        "r": 23.791
+      }
+    }
+  },
+  "sheets": {
+    "body": {
+      "initial": {
+        "pose": {
+          "n": 60,
+          "mean": 6.966,
+          "max": 16.97
+        },
+        "fingers": {
+          "n": 200,
+          "mean": 5.536,
+          "max": 13.683
+        },
+        "tips": {
+          "n": 50,
+          "mean": 4.905,
+          "max": 12.896
+        },
+        "shoulders": {
+          "n": 10,
+          "mean": 8.747,
+          "max": 16.97
+        },
+        "wrists": {
+          "n": 10,
+          "mean": 6.54,
+          "max": 11.385
+        },
+        "thumbs": {
+          "n": 40,
+          "mean": 7.183,
+          "max": 13.683
+        }
+      },
+      "camerasOnly": {
+        "pose": {
+          "n": 60,
+          "mean": 6.366,
+          "max": 16.202
+        },
+        "fingers": {
+          "n": 200,
+          "mean": 4.953,
+          "max": 14.3
+        },
+        "tips": {
+          "n": 50,
+          "mean": 4.596,
+          "max": 12.896
+        },
+        "shoulders": {
+          "n": 10,
+          "mean": 7.909,
+          "max": 15.458
+        },
+        "wrists": {
+          "n": 10,
+          "mean": 5.751,
+          "max": 9.596
+        },
+        "thumbs": {
+          "n": 40,
+          "mean": 7.895,
+          "max": 14.3
+        }
+      },
+      "stanceOnly": {
+        "pose": {
+          "n": 60,
+          "mean": 7.175,
+          "max": 22.151
+        },
+        "fingers": {
+          "n": 200,
+          "mean": 5.386,
+          "max": 12.352
+        },
+        "tips": {
+          "n": 50,
+          "mean": 4.819,
+          "max": 10.771
+        },
+        "shoulders": {
+          "n": 10,
+          "mean": 8.814,
+          "max": 22.151
+        },
+        "wrists": {
+          "n": 10,
+          "mean": 6.833,
+          "max": 14.264
+        },
+        "thumbs": {
+          "n": 40,
+          "mean": 7.351,
+          "max": 12.291
+        }
+      },
+      "current": {
+        "pose": {
+          "n": 60,
+          "mean": 6.278,
+          "max": 15.82
+        },
+        "fingers": {
+          "n": 200,
+          "mean": 4.231,
+          "max": 11.883
+        },
+        "tips": {
+          "n": 50,
+          "mean": 3.658,
+          "max": 9.757
+        },
+        "shoulders": {
+          "n": 10,
+          "mean": 7.847,
+          "max": 14.744
+        },
+        "wrists": {
+          "n": 10,
+          "mean": 5.552,
+          "max": 10.176
+        },
+        "thumbs": {
+          "n": 40,
+          "mean": 6.979,
+          "max": 11.883
+        }
+      }
+    },
+    "rear": {
+      "initial": {
+        "pose": {
+          "n": 20,
+          "mean": 29.897,
+          "max": 50.861
+        },
+        "fingers": {
+          "n": 60,
+          "mean": 49.454,
+          "max": 103.494
+        },
+        "tips": {
+          "n": 15,
+          "mean": 48.755,
+          "max": 95.954
+        },
+        "shoulders": {
+          "n": 4,
+          "mean": 26.848,
+          "max": 40.854
+        },
+        "wrists": {
+          "n": 2,
+          "mean": 32.381,
+          "max": 36.178
+        },
+        "thumbs": {
+          "n": 12,
+          "mean": 47.193,
+          "max": 94.054
+        }
+      },
+      "camerasOnly": {
+        "pose": {
+          "n": 20,
+          "mean": 19.007,
+          "max": 40.689
+        },
+        "fingers": {
+          "n": 60,
+          "mean": 23.927,
+          "max": 51.393
+        },
+        "tips": {
+          "n": 15,
+          "mean": 24.036,
+          "max": 49.486
+        },
+        "shoulders": {
+          "n": 4,
+          "mean": 23.937,
+          "max": 31.348
+        },
+        "wrists": {
+          "n": 2,
+          "mean": 22.043,
+          "max": 27.897
+        },
+        "thumbs": {
+          "n": 12,
+          "mean": 19.861,
+          "max": 47.524
+        }
+      },
+      "stanceOnly": {
+        "pose": {
+          "n": 20,
+          "mean": 28.023,
+          "max": 41.913
+        },
+        "fingers": {
+          "n": 60,
+          "mean": 43.192,
+          "max": 99.446
+        },
+        "tips": {
+          "n": 15,
+          "mean": 41.891,
+          "max": 99.446
+        },
+        "shoulders": {
+          "n": 4,
+          "mean": 27.16,
+          "max": 39.314
+        },
+        "wrists": {
+          "n": 2,
+          "mean": 25.398,
+          "max": 29.077
+        },
+        "thumbs": {
+          "n": 12,
+          "mean": 39.235,
+          "max": 99.446
+        }
+      },
+      "current": {
+        "pose": {
+          "n": 20,
+          "mean": 17.561,
+          "max": 41.011
+        },
+        "fingers": {
+          "n": 60,
+          "mean": 20.11,
+          "max": 52.511
+        },
+        "tips": {
+          "n": 15,
+          "mean": 19.25,
+          "max": 52.511
+        },
+        "shoulders": {
+          "n": 4,
+          "mean": 25.167,
+          "max": 35.194
+        },
+        "wrists": {
+          "n": 2,
+          "mean": 16.656,
+          "max": 21.563
+        },
+        "thumbs": {
+          "n": 12,
+          "mean": 21.221,
+          "max": 52.511
+        }
+      }
+    }
+  },
+  "views": {
+    "body-1": {
+      "prior": [
+        0,
+        214,
+        0.394148,
+        865.157
+      ],
+      "current": [
+        0,
+        214,
+        0.394148,
+        865.157
+      ],
+      "pose": [
+        5.35,
+        5.35,
+        3.931,
+        3.931
+      ],
+      "fingers": [
+        4.723,
+        4.723,
+        3.885,
+        3.885
+      ],
+      "crownY": 19.648,
+      "iris": [
+        [
+          202.12,
+          62.169
+        ],
+        [
+          227.222,
+          62.331
+        ]
+      ],
+      "floorY": 703,
+      "spill": {
+        "initial": {
+          "shoulders": 771,
+          "wrists": 362,
+          "feet": 27
+        },
+        "current": {
+          "shoulders": 18,
+          "wrists": 157,
+          "feet": 78
+        }
+      }
+    },
+    "body-2": {
+      "prior": [
+        38,
+        204,
+        0.3935743,
+        868.959
+      ],
+      "current": [
+        36,
+        204,
+        0.3935743,
+        868.959
+      ],
+      "pose": [
+        7.352,
+        7.796,
+        8.175,
+        8.408
+      ],
+      "fingers": [
+        5.662,
+        6.983,
+        4.114,
+        5.633
+      ],
+      "crownY": 21.643,
+      "iris": [
+        [
+          217.811,
+          64.159
+        ],
+        [
+          237.508,
+          65.697
+        ]
+      ],
+      "floorY": 704,
+      "spill": {
+        "initial": {
+          "shoulders": 145,
+          "wrists": 899,
+          "feet": 148
+        },
+        "current": {
+          "shoulders": 0,
+          "wrists": 886,
+          "feet": 46
+        }
+      }
+    },
+    "body-3": {
+      "prior": [
+        90,
+        152,
+        0.3935743,
+        866.418
+      ],
+      "current": [
+        90,
+        150,
+        0.3935743,
+        866.418
+      ],
+      "pose": [
+        11.034,
+        9.588,
+        9.493,
+        8.103
+      ],
+      "fingers": [
+        6.726,
+        4.863,
+        3.819,
+        2.477
+      ],
+      "crownY": 20.643,
+      "iris": [
+        [
+          189.443,
+          65.708
+        ],
+        [
+          188.854,
+          68.138
+        ]
+      ],
+      "floorY": 703,
+      "spill": {
+        "initial": {
+          "shoulders": 0,
+          "wrists": 201,
+          "feet": 3
+        },
+        "current": {
+          "shoulders": 0,
+          "wrists": 11,
+          "feet": 0
+        }
+      }
+    },
+    "body-4": {
+      "prior": [
+        180,
+        158,
+        0.3952955,
+        860.116
+      ],
+      "current": [
+        180,
+        157.5,
+        0.3952955,
+        860.116
+      ],
+      "pose": [
+        5.584,
+        5.55,
+        6.164,
+        6.196
+      ],
+      "fingers": [
+        4.631,
+        4.457,
+        5.323,
+        5.06
+      ],
+      "crownY": 16.658,
+      "iris": [
+        [
+          169.819,
+          66.763
+        ],
+        [
+          145.254,
+          66.823
+        ]
+      ],
+      "floorY": 702,
+      "spill": {
+        "initial": {
+          "shoulders": 671,
+          "wrists": 462,
+          "feet": 0
+        },
+        "current": {
+          "shoulders": 0,
+          "wrists": 458,
+          "feet": 17
+        }
+      }
+    },
+    "body-5": {
+      "prior": [
+        -90,
+        172,
+        0.3924269,
+        866.404
+      ],
+      "current": [
+        -90,
+        166,
+        0.3924269,
+        866.404
+      ],
+      "pose": [
+        7.379,
+        9.338,
+        7.884,
+        8.122
+      ],
+      "fingers": [
+        6.309,
+        2.781,
+        8.481,
+        3.175
+      ],
+      "crownY": 21.632,
+      "iris": [
+        [
+          126.913,
+          68.833
+        ],
+        [
+          127.011,
+          66.628
+        ]
+      ],
+      "floorY": 702,
+      "spill": {
+        "initial": {
+          "shoulders": 0,
+          "wrists": 3,
+          "feet": 131
+        },
+        "current": {
+          "shoulders": 0,
+          "wrists": 0,
+          "feet": 0
+        }
+      }
+    },
+    "body-6": {
+      "prior": [
+        -37,
+        165,
+        0.3935743,
+        866.418
+      ],
+      "current": [
+        -30,
+        159,
+        0.3935743,
+        866.418
+      ],
+      "pose": [
+        7.334,
+        3.668,
+        8.914,
+        4.743
+      ],
+      "fingers": [
+        6.147,
+        4.779,
+        7.457,
+        3.75
+      ],
+      "crownY": 20.643,
+      "iris": [
+        [
+          128.323,
+          64.194
+        ],
+        [
+          150.105,
+          63.163
+        ]
+      ],
+      "floorY": 703,
+      "spill": {
+        "initial": {
+          "shoulders": 360,
+          "wrists": 105,
+          "feet": 293
+        },
+        "current": {
+          "shoulders": 0,
+          "wrists": 184,
+          "feet": 10
+        }
+      }
+    },
+    "rear-1": {
+      "prior": [
+        132,
+        258,
+        0.7785427,
+        847.738
+      ],
+      "current": [
+        140,
+        225,
+        0.7768216,
+        844.467
+      ],
+      "pose": [
+        32.662,
+        17.502,
+        30.408,
+        16.68
+      ],
+      "fingers": [
+        45.05,
+        20.922,
+        37.12,
+        16.044
+      ],
+      "nearHand": {
+        "initial": {
+          "paintedBottom": 833,
+          "projectedBottom": 842.84,
+          "bottomError": 9.84
+        },
+        "current": {
+          "paintedBottom": 833,
+          "projectedBottom": 836.443,
+          "bottomError": 3.443
+        }
+      },
+      "signedY": {
+        "shoulder": 18.271,
+        "elbow": 6.669,
+        "wrist": -9.613,
+        "hip": 1.34,
+        "knee": 1.486,
+        "ankle": -16.026,
+        "fingers": 6.429
+      },
+      "crownY": 33.189,
+      "iris": [
+        [
+          293.181,
+          128.625
+        ],
+        [
+          255.428,
+          131.737
+        ]
+      ],
+      "floorY": 1380,
+      "spill": {
+        "initial": {
+          "shoulders": 4656,
+          "wrists": 6099,
+          "feet": 2085
+        },
+        "current": {
+          "shoulders": 3203,
+          "wrists": 3058,
+          "feet": 774
+        }
+      }
+    },
+    "rear-2": {
+      "prior": [
+        -132,
+        290,
+        0.7773953,
+        850.275
+      ],
+      "current": [
+        -143,
+        307,
+        0.7751004,
+        846.342
+      ],
+      "pose": [
+        27.131,
+        20.512,
+        25.639,
+        18.442
+      ],
+      "fingers": [
+        51.657,
+        25.429,
+        46.228,
+        22.144
+      ],
+      "nearHand": {
+        "initial": {
+          "paintedBottom": 833,
+          "projectedBottom": 845.451,
+          "bottomError": 12.451
+        },
+        "current": {
+          "paintedBottom": 833,
+          "projectedBottom": 838.263,
+          "bottomError": 5.263
+        }
+      },
+      "signedY": {
+        "shoulder": 17.11,
+        "elbow": -14.174,
+        "wrist": -11.427,
+        "hip": 0.815,
+        "knee": -2.843,
+        "ankle": -15.487,
+        "fingers": 9.384
+      },
+      "crownY": 36.174,
+      "iris": [
+        [
+          279.267,
+          134.432
+        ],
+        [
+          241.269,
+          131.799
+        ]
+      ],
+      "floorY": 1380,
+      "spill": {
+        "initial": {
+          "shoulders": 2360,
+          "wrists": 3416,
+          "feet": 2000
+        },
+        "current": {
+          "shoulders": 2049,
+          "wrists": 1189,
+          "feet": 618
+        }
+      }
+    }
+  },
+  "order": [
+    "initial",
+    "camerasOnly",
+    "stanceOnly",
+    "current"
+  ],
+  "feet": {
+    "l": {
+      "floorMm": 30.481,
+      "heelMm": 31.481,
+      "ballMm": 30.671
+    },
+    "r": {
+      "floorMm": 30.481,
+      "heelMm": 31.481,
+      "ballMm": 30.671
+    }
+  },
+  "page": "8462ee87337dcc0dca70e8081a004763e4800de28fca23f16fb03204fb1bc08e"
+}

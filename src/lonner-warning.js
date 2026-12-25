@@ -88,17 +88,22 @@ function canDiscussBench(row){
   return p.weighHouse?.sent==='fare'&&!p.weighHouse.disclosure&&!p.rellStatement&&
     row===crossingAccount();
 }
+// The card, the current step and the station header all read this one line.
+function warningErrand(stage=step()){
+  return stage.willardMeeting==='moon'?'Meet Kade at the terraforming station':
+    p.mission.warningRoom==='bar'?'Ask the bartender about Kade':'Speak to Lonner on the apron';
+}
 function warningInvitation(tab){
   if(!p.mission&&p.willardBookmark&&p.system==='California'&&p.port==='California Minor'&&tab==='bar')
     return '<article class="leftcard section"><h2>Nami Kade</h2>'+button('Return to Kade’s table','acceptstory','act primary')+'</article>';
   if(!atWillardMeeting())return '';
   const moon=step().willardMeeting==='moon',bar=p.mission.warningRoom==='bar';
-  const label=moon?'Meet Kade at the terraforming station':bar?'Ask the bartender about Kade':'Speak to Lonner on the apron';
+  const label=warningErrand();
   if(p.mission.willardRevision>=4&&(bar||moon)){
     if(tab!=='bar')return button(moon?'Visit the terraformers’ canteen':'Visit the arrivals bar','dock:bar','act');
     return '<article class="leftcard section"><h2>'+esc(moon?'Nami Kade':'Olin Marr · Bartender')+'</h2>'+button(label,'warning:open','act primary')+'</article>';
   }
-  return '<article class="leftcard section"><span class="eyebrow">Kade’s rendezvous</span><h2>'+label+'</h2>'+button('Continue','warning:open','act primary')+'</article>';
+  return '<article class="leftcard section"><span class="eyebrow">Kade’s rendezvous</span><h2>'+label+'</h2>'+button(moon?'Meet Kade':bar?'Ask the bartender':'Speak to Lonner','warning:open','act primary')+'</article>';
 }
 function canteenNewsScreen(){
   return '<div class="canteen-camera"><div class="canteen-set" style="background-image:url('+Art.url('art/copper-wire.webp')+')">'+
@@ -265,7 +270,7 @@ function independentBrief(){
  }
  if(p&&presidentialRoom()==='brief')return flightLineBrief();
  if(p&&!p.mission&&evacuationRoom()==='offer')return evacuationBrief('offer');
- if(p&&!p.mission&&lairRoom()==='offer')return lairRoomBrief('offer');
+ if(p&&!p.mission&&['offer','visit'].includes(lairRoom()))return lairRoomBrief(lairRoom());
  const orders=kadeIntervalOrders()||departureIntervalOrders()||quillIntervalOrders()||wagerIntervalOrders()||krellIntervalOrders()||hasumiIntervalOrders()||ondaIntervalOrders()||kesselIntervalOrders();
  if(!orders)return ashbyIntervalBrief();
  const work=currentStoryWork();

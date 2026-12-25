@@ -1,0 +1,62 @@
+{
+  "role": "rook",
+  "title": "Elias Rook",
+  "stage": "independent check",
+  "geometry": "8810d697fa96a1702e3264780ba2691a62b9fd924d1a0be218691b93131dbc45",
+  "inputs": {
+    "oblique": [
+      "../rook-01/face.png",
+      "../rook-01/body.png",
+      "../rook-01/rear.png"
+    ]
+  },
+  "prompts": {
+    "oblique": "Use the attached design sheets for the same original adult fictional space pilot Elias Rook. Generate ONE additional, strictly TWO-PANEL photographic turnaround, a wide 2:1 diptych of two equal square head-and-shoulder portraits side by side, same scale, same gray studio backdrop. Absolutely no text or borders. Match his exact facial identity in sheet 1, unshaven skin texture, faint healed linear right cheek scar, short wavy dark-blond hair, worn brown leather aviator jacket, identical tan cotton collared shirt and jacket collar. Neutral fully relaxed expression with mouth closed. No facial performance or head tilt. His entire upper torso and head move together, his chin level, eyes looking ahead of his own body. Both cameras long lens. Left half: near frontal face, looking slightly toward screen right, yaw 24 degrees from straight-on, his right cheek closer to the camera, slightly low viewpoint looking up from eight degrees below eye level. Right half: SHOW THE BACK and LEFT SIDE of his head, mostly a left-facing profile rotated an additional 25 degrees AWAY from the camera, from a camera 115 degrees from the front, behind his LEFT shoulder, elevated 14 degrees looking slightly down onto the crown. Show left ear, hair falling over nape, left cheek just visible and back of the collar. No direct eye contact with the camera. In each half center the head with a little space above ALL hair, eye line around 40 percent of the picture, chin about 70 percent down, include shoulder tops. Consistent soft diffuse lighting with warm gray background, realistic human anatomy, photorealistic lifelike natural colors."
+  },
+  "sheets": {
+    "oblique": "New angle"
+  },
+  "hashes": {
+    "oblique": "a6c782d519fb7e5c36f6504d772bcd1530ea58d2b10650aac9d55ba5ea318b6e"
+  },
+  "views": {
+    "oblique": [
+      "Low front",
+      "Elevated rear"
+    ]
+  },
+  "rects": {
+    "oblique": [
+      [
+        0,
+        0,
+        887,
+        887
+      ],
+      [
+        887,
+        0,
+        887,
+        887
+      ]
+    ]
+  },
+  "camera": {
+    "oblique": [
+      [
+        30,
+        466,
+        1.568,
+        0.419,
+        -8
+      ],
+      [
+        -115,
+        439,
+        1.56,
+        0.427,
+        12
+      ]
+    ]
+  }
+}

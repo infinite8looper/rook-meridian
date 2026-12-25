@@ -393,7 +393,18 @@ class SpaceRenderer{
    vec4 v=vec4(point,1.);
    point=vec3(dot(x,v),dot(y,v),dot(z,v));
    n=normalize(vec3(dot(x.xyz,n),dot(y.xyz,n),dot(z.xyz,n)));
-   vec3 wn=orient*n,view=normalize(-relativePos-orient*point);
+   vec3 wn=orient*n,view=-relativePos-orient*point;
+   // castControls.x is the width of a pixel one metre away. A lock thinner
+   // than the sample grid breaks into flecks. Give each fibre enough width
+   // to stay continuous and light the blurred lock from its visible side.
+   float footprint=min(.005,castControls.x*length(view));
+   view=normalize(view);
+   if(f==1.){
+    point+=n*.36*footprint;
+    float blur=smoothstep(.0005,.0024,footprint);
+    wn=normalize(wn*(dot(wn,view)<0.?1.-2.*blur:1.)+view*.85*blur);
+    n=wn*orient;
+   }
    float facing=min(1.,abs(dot(view,wn)));
    float day=max(0.,dot(wn,vec3(-.802,.54,-.257)));
    float edge=(1.-facing)*(1.-facing)*day*(f==1.?.34:f==2.?.33:.28);
@@ -3100,7 +3111,19 @@ class SpaceRenderer{
       linear=linear*.49+albedo*(vec3(.15,.19,.28)+vec3(3.9,2.63,1.54)*pow(slope,3.5));
      }
      linear*=mix(.52,1.,stone);
-     if(mode==0&&(surveySurface==3.||surveySurface==18.||surveySurface==19.)){
+     if(mode==0&&surveySurface==21.){
+      // The polished edges of the gun catch narrow bands of sky.
+      // Use the perturbed normal to break the reflection up with wear.
+      vec3 reflected=reflect(-view,n2);
+      float roll=dot(reflected,normalize(vec3(-.43,.73,.22)));
+      float soft=pow(max(0.,roll),7.);
+      float line=exp(-46.*abs(roll-.59));
+      float metal=smoothstep(.09,.36,max(col.r,col.b));
+      vec3 copper=vec3(1.,.696,.374);
+      linear+=copper*metal*(.19*soft+.23*line+.13*horizon);
+      linear+=albedo*ao*vec3(.21,.124,.06);
+     }
+     if(mode==0&&(surveySurface==3.||surveySurface==18.||surveySurface==19.||surveySurface==20.)){
       // Broad copper reflection from the underside of the city. A cooler
       // return below the wing keeps the silhouette legible in eclipse.
       vec3 dome=normalize(vec3(-.46,.75,-.48));
@@ -3210,6 +3233,19 @@ class SpaceRenderer{
       float keys=smoothstep(.19,.24,fract(deck.z*28.))*step(.33,fract(deck.x*57.));
       float clear=smoothstep(.265,.318,rail.y);
       linear=linear*vec3(.86,.92,.96)+vec3(.98,.48,.135)*clear*console*(.08+.87*keys);
+     }
+     if(mode==0&&surveySurface==20.){
+      // Smoked pressure glass. The two overhead frames and inner sill
+      // stay fixed to the Lintel while the reflected sky moves past.
+      vec3 probe=loc-.09*(view*orient)/max(.26,nv);
+      float arch=1.-smoothstep(.005,.014,abs(abs(probe.z-.25)-.133));
+      float bank=dot(refl,normalize(vec3(-.48,.74,.33)));
+      float shine=exp(-abs(bank-.47)*55.);
+      float sill=exp(-abs(probe.y-.40)*65.)*smoothstep(.07,.15,abs(probe.x));
+      float amber=sill*step(.48,fract(probe.z*31.));
+      linear=vec3(.004,.009,.014)+min(linear,vec3(.94))*(.055+.20*fresnel)
+       +vec3(.92,.65,.32)*(.034*arch+.21*amber+.19*shine)
+       +vec3(.29,.48,.7)*(.006+.13*pow(1.-nv,3.));
      }
      if(mode==0&&(surveySurface==18.||surveySurface==19.||surveySurface==3.)){
       // Two depths of detail below the reflected canopy. Keep the
@@ -4463,7 +4499,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.choirCrystal?17:obj.m.choirMantle?16:obj.m.badlandsWorks?15:obj.m.badlandsStone?14:obj.m.amberWorks?13:obj.m.amberStone?12:obj.m.spireStone?11:obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.escortDrive?(obj.m.exhaust.length===3?18:19):obj.m.hollisHull?4:0;
+  const surveySurface=obj.m.fittedMetal?21:obj.m.lintelHull?20:obj.m.choirCrystal?17:obj.m.choirMantle?16:obj.m.badlandsWorks?15:obj.m.badlandsStone?14:obj.m.amberWorks?13:obj.m.amberStone?12:obj.m.spireStone?11:obj.m.azureQuay?10:obj.m.chartDesk?9:obj.m.verdantStone?7:obj.m.verdantWorks?8:obj.m.sundialHull?6:obj.m.fieldTable?5:obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:obj.m.escortDrive?(obj.m.exhaust.length===3?18:19):obj.m.hollisHull?4:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }
@@ -4686,10 +4722,17 @@ class SpaceRenderer{
   if(exteriorGlobe){gl.frontFace(gl.CCW);gl.disable(gl.CULL_FACE)}
  }
  glow(p,color,size){this.particles.push(...p,...(typeof color==='string'?rgb(color):color),size)}
- beam(from,to,color,width=.3,tractor=false){
+ beam(from,to,color,width=.3,tractor=false,emitter=false){
   this.rays??=[];
   if(tractor?.loot){queueTractorStrand(this,from,to,color,tractor.owner,tractor.loot);return}
   const pulse=!!tractor?.pulse;
+  // Expand from the aperture over the first half metre, avoiding a
+  // rectangular cut at the muzzle in nearby exterior views.
+  if(emitter&&dist(from,this.cam.eye)<12&&dist(from,to)>.6){
+   const flare=V.mix(from,to,.54/dist(from,to));
+   this.rays.push({from,to:flare,color,width,waist:Math.min(.038,width)});
+   from=flare;
+  }
   this.rays.push({from,to,color,width,tractor:pulse?false:tractor,pulse});
  }
  clipBeam(b){const near=.21,depth=q=>V.dot(V.sub(q,this.cam.eye),this.cam.basis[2]),a=depth(b.from),z=depth(b.to);if(a<near&&z<near)return null;
@@ -4760,10 +4803,13 @@ class SpaceRenderer{
     const height=Math.max(.1,this.project(ends[i]).z)*this.lens[1]*2;
     // A passing pulse near the eye must not grow into a solid slab.
     const px=height/this.canvas.height;
-    const width=b.pulse?clamp(b.width,3.6*px,Math.max(5*px,height*.013)):Math.max(b.width,2*px);
-    for(const sign of [-1,1])vertices.push([...V.add(ends[i],V.mul(side,width*sign)),...colors,b.pulse?-2-vertices.length:sign]);
+    const width=b.pulse?clamp(b.width,3.6*px,Math.max(5*px,height*.013)):Math.max(i===0&&b.waist?b.waist:b.width,2*px);
+    // A tapered quad interpolates across its diagonal and pulls the
+    // brightest pixels off-axis. Pin the centre of the beam at both ends.
+    for(const sign of b.waist?[-1,0,1]:[-1,1])vertices.push([...V.add(ends[i],V.mul(side,width*sign)),...colors,b.pulse?-2-vertices.length:sign]);
    }
-   for(const i of [0,1,2,2,1,3])data.push(...vertices[i]);
+   const indices=b.waist?[0,1,3,3,1,4,1,2,4,4,2,5]:[0,1,2,2,1,3];
+   for(const i of indices)data.push(...vertices[i]);
   }
   this.use(this.ray);gl.bindBuffer(gl.ARRAY_BUFFER,this.rayBuf);gl.bufferData(gl.ARRAY_BUFFER,relativeVertexBuffer(data,7,this.cam.eye),gl.DYNAMIC_DRAW);this.attr(this.ray,'aP',3,28,0);this.attr(this.ray,'aC',3,28,12);this.attr(this.ray,'aE',1,28,24);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,data.length/7);gl.depthMask(true);gl.disable(gl.BLEND);
  }

@@ -157,7 +157,7 @@ function outerWreckManifest(wreck,gunLot){
   }
   if(wreck.sableWatch||wreck.sternReckoning||nativeWreckCharts[wreck.system||p.system]?.individualFittings){
    return lots.flatMap(lot=>Number.isInteger(lot.index)
-    ?Array.from({length:lot.count},(_,mountSlot)=>({...lot,count:1,mountSlot})):lot);
+    ?Array.from({length:lot.count},(_,i)=>({...lot,count:1,mountSlot:!U.guns[lot.index].turret&&site.gunMounts?.[i]||i})):lot);
   }
   return lots;
  }
@@ -179,6 +179,7 @@ function placeOuterWreckFields(){
    const {pos,r,loss,edge}=site.interference;
    hazardZones.push({name:'Local signal loss',kind:'sensor interference',hiddenChart:true,pos:nativeWreckPoint(p.system,pos),r,loss,edge});
   }
+  if(site.radiation)hazardZones.push({name:'Radioactive scrap',kind:'radiation',pos:nativeWreckPoint(p.system,site.radiation.pos),r:site.radiation.r,dose:site.radiation.dose});
   if(!site.field)continue;
   const angle=(site.angle||0)*Math.PI/180;
   const bounds={name:site.field,pos:site.center,axes:site.axes,r:Math.max(...site.axes),cos:Math.cos(angle),sin:Math.sin(angle)};

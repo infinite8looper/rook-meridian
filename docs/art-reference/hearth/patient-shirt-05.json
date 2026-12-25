@@ -1,0 +1,1360 @@
+{
+  "actor": "patient",
+  "revision": 5,
+  "base": {
+    "geometry": "0fa23a89477faa416db8e0494ce7ee70405f4297b0463a41d70b02aa11a16061",
+    "head": "f2a9242e567e8703cce06864a1701e36d1d3da1233eb20ff29278d82f7058dfa",
+    "stance": "271830a1548e3bb0f4559badf8ebe81b4cda2d87790230073569b8e01b90c2a4",
+    "cameras": {
+      "body-1": [
+        0,
+        174,
+        0.486483,
+        860.256
+      ],
+      "body-2": [
+        44,
+        134.128,
+        0.4870622,
+        859.233
+      ],
+      "body-3": [
+        90,
+        127,
+        0.4870622,
+        859.233
+      ],
+      "body-4": [
+        180,
+        151,
+        0.486483,
+        858.201
+      ],
+      "body-5": [
+        -90,
+        155,
+        0.4870622,
+        859.233
+      ],
+      "body-6": [
+        -30.25,
+        136.471,
+        0.4876413,
+        860.263
+      ],
+      "rear-1": [
+        138.25,
+        272.311,
+        0.7847434,
+        838.491
+      ],
+      "rear-2": [
+        -137.5,
+        266.419,
+        0.7841643,
+        839.11
+      ]
+    }
+  },
+  "contacts": {
+    "tested": 173820,
+    "counts": {
+      "body": 0,
+      "self": 0,
+      "fastening": 867,
+      "stitch": 27267,
+      "cloth": 2513
+    },
+    "clothPairs": {
+      "Cuff inside 1 / Worn coat": 274,
+      "Cuff inside -1 / Worn coat": 265,
+      "Cuff facing -1 / Cuff inside -1": 13,
+      "Hip pocket -1 turn 1 / Worn coat": 129,
+      "Hip pocket 1 turn 1 / Worn coat": 147,
+      "Hip pocket 1 turn 0 / Worn coat": 132,
+      "Hip pocket -1 turn 0 / Worn coat": 123,
+      "Hip pocket 1 / Hip pocket 1 turn 1": 5,
+      "Hip pocket -1 / Hip pocket -1 turn 1": 2,
+      "Breast pocket turn 1 / Worn coat": 122,
+      "Breast pocket turn 0 / Worn coat": 119,
+      "Lapel return -1 / Worn coat": 206,
+      "Lapel return 1 / Worn coat": 185,
+      "Lapel return 1 / Notched lapel 1": 5,
+      "Shirt neck fold -1 / Shirt placket": 3,
+      "Shirt neck fold 1 / Shirt placket": 2,
+      "Collar end -1 / Worn coat": 11,
+      "Collar underside / Worn coat": 394,
+      "Collar end 1 / Worn coat": 8,
+      "Collar underside / Turned collar": 8,
+      "Collar end 1 / Turned collar": 1,
+      "Collar end -1 / Notched lapel -1": 36,
+      "Collar end -1 / Lapel return -1": 6,
+      "Collar end 1 / Notched lapel 1": 26,
+      "Collar end 1 / Lapel return 1": 4,
+      "Turned collar / Worn coat": 287
+    },
+    "buttons": {
+      "Sleeve snap 1": 84,
+      "Sleeve snap -1": 90,
+      "Coat fastener 5": 58,
+      "Coat fastener 4": 60,
+      "Coat fastener 3": 60,
+      "Shirt button 1109": 58,
+      "Coat fastener 2": 56,
+      "Shirt button 1177": 93,
+      "Coat fastener 1": 150,
+      "Shirt button 1260": 60,
+      "Shirt button 1344": 98
+    }
+  },
+  "clearance": {
+    "torsoAndArms": {
+      "mm": 4.295,
+      "part": "Worn coat",
+      "triangle": [
+        16602,
+        16613,
+        16612
+      ],
+      "capped": false
+    },
+    "neckAndShoulders": {
+      "mm": 2.918,
+      "part": "Collar underside",
+      "triangle": [
+        464,
+        594,
+        593
+      ],
+      "capped": false
+    },
+    "rightCuff": {
+      "mm": 10,
+      "capped": true
+    },
+    "leftCuff": {
+      "mm": 10,
+      "capped": true
+    },
+    "shirt": {
+      "mm": 6.078,
+      "part": "Patterned shirt",
+      "triangle": [
+        76,
+        78,
+        79
+      ],
+      "capped": false
+    }
+  },
+  "buttons": [
+    {
+      "observed": [
+        157,
+        252
+      ],
+      "point": [
+        156.995,
+        251.934
+      ],
+      "error": 0.066
+    },
+    {
+      "observed": [
+        154,
+        286
+      ],
+      "point": [
+        153.995,
+        285.95
+      ],
+      "error": 0.051
+    },
+    {
+      "observed": [
+        154,
+        320
+      ],
+      "point": [
+        153.994,
+        319.957
+      ],
+      "error": 0.043
+    },
+    {
+      "observed": [
+        152,
+        369
+      ],
+      "point": [
+        151.994,
+        368.974
+      ],
+      "error": 0.027
+    },
+    {
+      "observed": [
+        150,
+        414
+      ],
+      "point": [
+        149.993,
+        413.99
+      ],
+      "error": 0.012
+    }
+  ],
+  "lining": 29,
+  "topology": {
+    "Worn coat": {
+      "vertices": 35637,
+      "triangles": 69855,
+      "euler": -1,
+      "loops": [
+        1134,
+        146,
+        141
+      ]
+    },
+    "Patterned shirt": {
+      "vertices": 5155,
+      "triangles": 9904,
+      "euler": 1,
+      "loops": [
+        404
+      ]
+    },
+    "Shirt placket": {
+      "vertices": 567,
+      "triangles": 960,
+      "euler": 1,
+      "loops": [
+        172
+      ]
+    },
+    "Shirt button 1344": {
+      "vertices": 120,
+      "triangles": 236,
+      "euler": 2,
+      "loops": []
+    },
+    "Shirt button 1260": {
+      "vertices": 120,
+      "triangles": 236,
+      "euler": 2,
+      "loops": []
+    },
+    "Shirt button 1177": {
+      "vertices": 120,
+      "triangles": 236,
+      "euler": 2,
+      "loops": []
+    },
+    "Shirt button 1109": {
+      "vertices": 120,
+      "triangles": 236,
+      "euler": 2,
+      "loops": []
+    },
+    "Shirt neck fold 1": {
+      "vertices": 290,
+      "triangles": 504,
+      "euler": 1,
+      "loops": [
+        74
+      ]
+    },
+    "Shirt neck fold -1": {
+      "vertices": 290,
+      "triangles": 504,
+      "euler": 1,
+      "loops": [
+        74
+      ]
+    },
+    "Turned collar": {
+      "vertices": 2064,
+      "triangles": 3840,
+      "euler": 1,
+      "loops": [
+        286
+      ]
+    },
+    "Collar underside": {
+      "vertices": 645,
+      "triangles": 1024,
+      "euler": 1,
+      "loops": [
+        264
+      ]
+    },
+    "Collar end -1": {
+      "vertices": 80,
+      "triangles": 120,
+      "euler": 1,
+      "loops": [
+        38
+      ]
+    },
+    "Collar end 1": {
+      "vertices": 80,
+      "triangles": 120,
+      "euler": 1,
+      "loops": [
+        38
+      ]
+    },
+    "Collar rim": {
+      "vertices": 1057,
+      "triangles": 2100,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Collar topstitch": {
+      "vertices": 1057,
+      "triangles": 2100,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Notched lapel -1": {
+      "vertices": 935,
+      "triangles": 1728,
+      "euler": 1,
+      "loops": [
+        140
+      ]
+    },
+    "Lapel return -1": {
+      "vertices": 275,
+      "triangles": 432,
+      "euler": 1,
+      "loops": [
+        116
+      ]
+    },
+    "Lapel edge -1": {
+      "vertices": 434,
+      "triangles": 854,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Lapel thread -1": {
+      "vertices": 434,
+      "triangles": 854,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Notched lapel 1": {
+      "vertices": 935,
+      "triangles": 1728,
+      "euler": 1,
+      "loops": [
+        140
+      ]
+    },
+    "Lapel return 1": {
+      "vertices": 275,
+      "triangles": 432,
+      "euler": 1,
+      "loops": [
+        116
+      ]
+    },
+    "Lapel edge 1": {
+      "vertices": 434,
+      "triangles": 854,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Lapel thread 1": {
+      "vertices": 434,
+      "triangles": 854,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket -1": {
+      "vertices": 999,
+      "triangles": 1872,
+      "euler": 1,
+      "loops": [
+        124
+      ]
+    },
+    "Hip pocket -1 binding": {
+      "vertices": 243,
+      "triangles": 416,
+      "euler": 1,
+      "loops": [
+        68
+      ]
+    },
+    "Hip pocket -1 turn 0": {
+      "vertices": 111,
+      "triangles": 144,
+      "euler": 1,
+      "loops": [
+        76
+      ]
+    },
+    "Hip pocket -1 edge 0": {
+      "vertices": 273,
+      "triangles": 532,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket -1 sewing 0": {
+      "vertices": 273,
+      "triangles": 532,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket -1 turn 1": {
+      "vertices": 111,
+      "triangles": 144,
+      "euler": 1,
+      "loops": [
+        76
+      ]
+    },
+    "Hip pocket -1 edge 1": {
+      "vertices": 273,
+      "triangles": 532,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket -1 sewing 1": {
+      "vertices": 273,
+      "triangles": 532,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket -1 return 0": {
+      "vertices": 224,
+      "triangles": 434,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket -1 return 0.775": {
+      "vertices": 224,
+      "triangles": 434,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket -1 return 1": {
+      "vertices": 224,
+      "triangles": 434,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket 1": {
+      "vertices": 999,
+      "triangles": 1872,
+      "euler": 1,
+      "loops": [
+        124
+      ]
+    },
+    "Hip pocket 1 binding": {
+      "vertices": 243,
+      "triangles": 416,
+      "euler": 1,
+      "loops": [
+        68
+      ]
+    },
+    "Hip pocket 1 turn 0": {
+      "vertices": 111,
+      "triangles": 144,
+      "euler": 1,
+      "loops": [
+        76
+      ]
+    },
+    "Hip pocket 1 edge 0": {
+      "vertices": 273,
+      "triangles": 532,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket 1 sewing 0": {
+      "vertices": 273,
+      "triangles": 532,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket 1 turn 1": {
+      "vertices": 111,
+      "triangles": 144,
+      "euler": 1,
+      "loops": [
+        76
+      ]
+    },
+    "Hip pocket 1 edge 1": {
+      "vertices": 273,
+      "triangles": 532,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket 1 sewing 1": {
+      "vertices": 273,
+      "triangles": 532,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket 1 return 0": {
+      "vertices": 224,
+      "triangles": 434,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket 1 return 0.775": {
+      "vertices": 224,
+      "triangles": 434,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hip pocket 1 return 1": {
+      "vertices": 224,
+      "triangles": 434,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Breast pocket": {
+      "vertices": 999,
+      "triangles": 1872,
+      "euler": 1,
+      "loops": [
+        124
+      ]
+    },
+    "Breast pocket binding": {
+      "vertices": 243,
+      "triangles": 416,
+      "euler": 1,
+      "loops": [
+        68
+      ]
+    },
+    "Breast pocket turn 0": {
+      "vertices": 111,
+      "triangles": 144,
+      "euler": 1,
+      "loops": [
+        76
+      ]
+    },
+    "Breast pocket edge 0": {
+      "vertices": 273,
+      "triangles": 532,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Breast pocket sewing 0": {
+      "vertices": 273,
+      "triangles": 532,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Breast pocket turn 1": {
+      "vertices": 111,
+      "triangles": 144,
+      "euler": 1,
+      "loops": [
+        76
+      ]
+    },
+    "Breast pocket edge 1": {
+      "vertices": 273,
+      "triangles": 532,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Breast pocket sewing 1": {
+      "vertices": 273,
+      "triangles": 532,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Breast pocket return 0": {
+      "vertices": 224,
+      "triangles": 434,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Breast pocket return 0.775": {
+      "vertices": 224,
+      "triangles": 434,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Breast pocket return 1": {
+      "vertices": 224,
+      "triangles": 434,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Coat fastener 1": {
+      "vertices": 120,
+      "triangles": 236,
+      "euler": 2,
+      "loops": []
+    },
+    "Buttonhole 1": {
+      "vertices": 63,
+      "triangles": 112,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Coat fastener 2": {
+      "vertices": 120,
+      "triangles": 236,
+      "euler": 2,
+      "loops": []
+    },
+    "Buttonhole 2": {
+      "vertices": 63,
+      "triangles": 112,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Coat fastener 3": {
+      "vertices": 120,
+      "triangles": 236,
+      "euler": 2,
+      "loops": []
+    },
+    "Buttonhole 3": {
+      "vertices": 63,
+      "triangles": 112,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Coat fastener 4": {
+      "vertices": 120,
+      "triangles": 236,
+      "euler": 2,
+      "loops": []
+    },
+    "Buttonhole 4": {
+      "vertices": 63,
+      "triangles": 112,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Coat fastener 5": {
+      "vertices": 120,
+      "triangles": 236,
+      "euler": 2,
+      "loops": []
+    },
+    "Buttonhole 5": {
+      "vertices": 63,
+      "triangles": 112,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Back seam": {
+      "vertices": 1001,
+      "triangles": 1988,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Back seam sewing": {
+      "vertices": 1001,
+      "triangles": 1988,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Yoke 0": {
+      "vertices": 847,
+      "triangles": 1680,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Yoke 4": {
+      "vertices": 847,
+      "triangles": 1680,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hem line -1 0": {
+      "vertices": 392,
+      "triangles": 770,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hem line -1 4": {
+      "vertices": 392,
+      "triangles": 770,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Front seam -1": {
+      "vertices": 896,
+      "triangles": 1778,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hem line 1 0": {
+      "vertices": 392,
+      "triangles": 770,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Hem line 1 4": {
+      "vertices": 392,
+      "triangles": 770,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Front seam 1": {
+      "vertices": 896,
+      "triangles": 1778,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Rear hem 0": {
+      "vertices": 987,
+      "triangles": 1960,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Rear hem 4": {
+      "vertices": 987,
+      "triangles": 1960,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Open front -1": {
+      "vertices": 672,
+      "triangles": 1330,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Open front 1": {
+      "vertices": 672,
+      "triangles": 1330,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Cuff facing -1": {
+      "vertices": 828,
+      "triangles": 1472,
+      "euler": 0,
+      "loops": [
+        92,
+        92
+      ]
+    },
+    "Cuff inside -1": {
+      "vertices": 276,
+      "triangles": 368,
+      "euler": 0,
+      "loops": [
+        92,
+        92
+      ]
+    },
+    "Cuff stitching -1 0": {
+      "vertices": 679,
+      "triangles": 1344,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Cuff stitching -1 0.87": {
+      "vertices": 679,
+      "triangles": 1344,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Sleeve snap -1": {
+      "vertices": 120,
+      "triangles": 236,
+      "euler": 2,
+      "loops": []
+    },
+    "Shoulder -1 0": {
+      "vertices": 805,
+      "triangles": 1596,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Shoulder -1 5": {
+      "vertices": 805,
+      "triangles": 1596,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Arm piping -1": {
+      "vertices": 791,
+      "triangles": 1568,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Arm sewing -1": {
+      "vertices": 791,
+      "triangles": 1568,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Cuff facing 1": {
+      "vertices": 828,
+      "triangles": 1472,
+      "euler": 0,
+      "loops": [
+        92,
+        92
+      ]
+    },
+    "Cuff inside 1": {
+      "vertices": 276,
+      "triangles": 368,
+      "euler": 0,
+      "loops": [
+        92,
+        92
+      ]
+    },
+    "Cuff stitching 1 0": {
+      "vertices": 679,
+      "triangles": 1344,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Cuff stitching 1 0.87": {
+      "vertices": 679,
+      "triangles": 1344,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Sleeve snap 1": {
+      "vertices": 120,
+      "triangles": 236,
+      "euler": 2,
+      "loops": []
+    },
+    "Shoulder 1 0": {
+      "vertices": 805,
+      "triangles": 1596,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Shoulder 1 5": {
+      "vertices": 805,
+      "triangles": 1596,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Arm piping 1": {
+      "vertices": 791,
+      "triangles": 1568,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    },
+    "Arm sewing 1": {
+      "vertices": 791,
+      "triangles": 1568,
+      "euler": 0,
+      "loops": [
+        7,
+        7
+      ]
+    }
+  },
+  "sources": {
+    "body": "67a38da212df5a92528215c2867c2b30a25ca58b190c5f0584c3e96d788fff46",
+    "rear": "6bfd11d6ecba4dff84e20df7632bcb08584f8f12f531dbc8ba48614db7d2bd2a"
+  },
+  "swatches": {
+    "chest": 12703,
+    "frontSleeve": 11094,
+    "rear": 44600,
+    "rearOblique": 70786,
+    "side": 12161,
+    "arm": 30895,
+    "pocket": 3245,
+    "edge": 5353,
+    "collar": 1832,
+    "linen": 1719,
+    "grain": 34517,
+    "yoke": 9544,
+    "metal": 75
+  },
+  "role": "patient",
+  "parts": 98,
+  "triangles": 162205,
+  "mesh": "3b9f2b2fcf0fc88a35bf2033fd1e1ad8ecbe78ef6e6e453c66fe185c9e7fa479",
+  "results": {
+    "body-1": {
+      "rows": [
+        220,
+        426
+      ],
+      "samples": 414,
+      "meanPx": 2.074,
+      "p95Px": 4,
+      "maxPx": 5,
+      "meanCentreShiftPx": 1.531,
+      "meanAbsoluteWidthErrorPx": 2.07,
+      "render": "e2fe9335881acd3f48b7bd325bc1baaa2bd2c3985d1e41452877bc35326c8b28"
+    },
+    "body-4": {
+      "rows": [
+        219,
+        425
+      ],
+      "samples": 414,
+      "meanPx": 2.689,
+      "p95Px": 6,
+      "maxPx": 8.167,
+      "meanCentreShiftPx": 0.695,
+      "meanAbsoluteWidthErrorPx": 5.327,
+      "render": "075cde23c4fe4766372ff3a767c23c3f9d555c070c52cead77a31c8dd7ac2e36"
+    },
+    "body-3": {
+      "rows": [
+        219,
+        425
+      ],
+      "samples": 414,
+      "meanPx": 2.964,
+      "p95Px": 11,
+      "maxPx": 13.1,
+      "meanCentreShiftPx": 2.427,
+      "meanAbsoluteWidthErrorPx": 3.397,
+      "render": "63bb527394837ff70209e26bdf15ead4e06625e7bad32cf7531000ef15f4f37e"
+    },
+    "body-5": {
+      "rows": [
+        219,
+        425
+      ],
+      "samples": 414,
+      "meanPx": 3.326,
+      "p95Px": 12,
+      "maxPx": 14.25,
+      "meanCentreShiftPx": -1.526,
+      "meanAbsoluteWidthErrorPx": 3.872,
+      "render": "c1bd590183d07cf6b763ce25253d5889556f499d3b29457ec8edd29a2f02e58d"
+    },
+    "body-2": {
+      "rows": [
+        219,
+        425
+      ],
+      "samples": 414,
+      "meanPx": 7.25,
+      "p95Px": 17,
+      "maxPx": 21.69,
+      "meanCentreShiftPx": 7.25,
+      "meanAbsoluteWidthErrorPx": 4.629,
+      "render": "b1419a2f0b9c689b7578acd6bdebfd2765b2908c59f95fd3dc4fe06e971ac7b8"
+    },
+    "body-6": {
+      "rows": [
+        219,
+        426
+      ],
+      "samples": 416,
+      "meanPx": 4.5,
+      "p95Px": 11,
+      "maxPx": 16.688,
+      "meanCentreShiftPx": -3.598,
+      "meanAbsoluteWidthErrorPx": 6.979,
+      "render": "68941a2a9c14d2825e6f920d76e3ac7a4981f341505abced7c5b04c13970b8fd"
+    },
+    "rear-1": {
+      "rows": [
+        346,
+        678
+      ],
+      "samples": 666,
+      "meanPx": 12.877,
+      "p95Px": 25,
+      "maxPx": 35.912,
+      "meanCentreShiftPx": 8.38,
+      "meanAbsoluteWidthErrorPx": 16.888,
+      "render": "b94119519e3c05ca593df630072c60db7fea5a06eec62456947b3545d498f80e"
+    },
+    "rear-2": {
+      "rows": [
+        347,
+        679
+      ],
+      "samples": 666,
+      "meanPx": 9.013,
+      "p95Px": 22.5,
+      "maxPx": 28,
+      "meanCentreShiftPx": -5.938,
+      "meanAbsoluteWidthErrorPx": 11.338,
+      "render": "3c09764c1f467babbaf859fe993c7c7816763e32f32b02a3497ee8328be2f8ce"
+    }
+  },
+  "turns": [
+    {
+      "angle": 0,
+      "fabric": 157778,
+      "lining": 718,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "bc5e799b14699aeac40c7209c6680207385941658187cf13b70e1384ec28c03a"
+    },
+    {
+      "angle": 15,
+      "fabric": 156435,
+      "lining": 805,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "a78f1e9be100b4f5cfb0d2b5a6cea6bafc88c637ee480d4184b9e0878333ba6f"
+    },
+    {
+      "angle": 30,
+      "fabric": 147819,
+      "lining": 876,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "994e4f133f6be212285b283e0108ee47cf3ef54bdafc10e2b0540a27e5859fc3"
+    },
+    {
+      "angle": 45,
+      "fabric": 132062,
+      "lining": 928,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "ceb1ace7918e9d5bd882138b3697c83f26f01ee466df82d94680ade7e628accb"
+    },
+    {
+      "angle": 60,
+      "fabric": 114495,
+      "lining": 1887,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "2707fea13600719c4c2a55825df71cacc1783b1a9127ec207ae15ead75ab343d"
+    },
+    {
+      "angle": 75,
+      "fabric": 102408,
+      "lining": 2697,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "48c1eaa119bc1e1ab3d84eac8995ba01b9f220e5ef2e8bc19ec5b0c084a2960d"
+    },
+    {
+      "angle": 90,
+      "fabric": 95753,
+      "lining": 106,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "ba1f7eb99a539750ee1c6f617891b83f304ee44db867c25eb26c1e0ced4c6744"
+    },
+    {
+      "angle": 105,
+      "fabric": 101921,
+      "lining": 77,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "0c2b40738542e595948bf254120c40f6f6ae173e6c5e2b3482b4e635606dde6e"
+    },
+    {
+      "angle": 120,
+      "fabric": 116300,
+      "lining": 96,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "dc52841fdcf29e83bc6f9b13a3bc36d482c69350df37aeb6ff62e069483bdb16"
+    },
+    {
+      "angle": 135,
+      "fabric": 136855,
+      "lining": 125,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "a63d742fe466cba3b040aa8a424c6c1992968eb2984896b4940d8de55cc505e3"
+    },
+    {
+      "angle": 150,
+      "fabric": 154560,
+      "lining": 116,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "d8cb8e18dd946884617dd2c718675e47fb15355523b883d8fa00fdf7a98cd389"
+    },
+    {
+      "angle": 165,
+      "fabric": 164833,
+      "lining": 128,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "7aa3974d1c4dcf202ddee972441867b53e96bae6c8f3b99335bf64561e125c67"
+    },
+    {
+      "angle": 180,
+      "fabric": 166264,
+      "lining": 104,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "9fc11f53885492c7e6873d97297e7aab267bec3632c0c421b6de3a96240b0fbb"
+    },
+    {
+      "angle": 195,
+      "fabric": 164508,
+      "lining": 157,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "5133d5a91bb3f334c5cb6cab37b9752ce6e6bf9188baf6ad03bc1a5f2a77bd98"
+    },
+    {
+      "angle": 210,
+      "fabric": 154912,
+      "lining": 219,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "3847defce04d548e9ef3b03dee0556df32d16ef1a29439dbff2c7a17d058874b"
+    },
+    {
+      "angle": 225,
+      "fabric": 137341,
+      "lining": 152,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "e4d8e3e3411e12fd606aba06ce7ccbaf61d33f478617c15552e16580163f76a6"
+    },
+    {
+      "angle": 240,
+      "fabric": 116453,
+      "lining": 124,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "322848423b185bd1ff335280a156d8eeb20aefdb9fa06e43b691a74102e4ed9a"
+    },
+    {
+      "angle": 255,
+      "fabric": 102053,
+      "lining": 118,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "29dbe05646cfc5553ec1ee7b07653e8e4d44668a403d41d947a9268c1bba5ec9"
+    },
+    {
+      "angle": 270,
+      "fabric": 95575,
+      "lining": 154,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "ad7f5d5b3a2286fe74cf5dd2ac31386b1d35d534f8d5e62b641deb5aca118435"
+    },
+    {
+      "angle": 285,
+      "fabric": 101898,
+      "lining": 2501,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "4493916e67a923c28cee4a76820f3f9046189b73e51d3d793d63f297843f47a8"
+    },
+    {
+      "angle": 300,
+      "fabric": 113789,
+      "lining": 1662,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "f7cf7913a50d8e22a470ac00799d71f2b0ec75905000407bf1c11d961f178b32"
+    },
+    {
+      "angle": 315,
+      "fabric": 131214,
+      "lining": 874,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "d296c93768a2b052440d4e887aaedbe1d6eba56a8b8c963ef85212066a5cd782"
+    },
+    {
+      "angle": 330,
+      "fabric": 147254,
+      "lining": 801,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "e25c1215d43876271e8de47c3b163ef6427a7f61dcf1fa9073d786ef8afa0c84"
+    },
+    {
+      "angle": 345,
+      "fabric": 156592,
+      "lining": 751,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "f2052a20076a41f875fe9a37f2d8ad21290f651fa8eda21ed5f10bc9be9a75e0"
+    }
+  ],
+  "page": "1d665dbaa75b6466911a4319c24ea85e9c0af63e0aece78e6b6df3f8fe7798ba"
+}

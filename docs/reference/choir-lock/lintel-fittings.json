@@ -1,0 +1,12 @@
+{
+  "source": "cbff811c",
+  "pilot": "wing306/choir-start.json, 4 rounds loaded for inspection",
+  "inputs": [
+    "mount307/first/gun.jpg",
+    "mount307/first/other.jpg",
+    "mount307/first/rack.jpg",
+    "mount307/first/aft.jpg"
+  ],
+  "prompt": "Create a single production art sheet with four realistic spacecraft equipment close-ups in a 2x2 grid. Landscape 16:9. Use my four images of original Rook Meridian assets as strict camera/layout references in reading order. Preserve their angles, size, hull geometry and colors. Upgrade the materials and industrial design as if these are real photographs of rugged built spacecraft in high-end science fiction. Upper left: the first picture's violet emitter with four glowing lavender coil rings on the near end, each suspended from a pair of narrow dark bronze rails with machined clamps and struts. Anodized segmented gunmetal, polished silver edges on octagonal panels, amber latches, ceramic vents, thin cable runs. Bronze concentric gimbal joint in a bolted swivel base. Upper right: the second picture's large armored pale mint emitter, same pivot, radiator fins and brass-edged segmented nozzle. Bottom left: the third image’s grey and ochre compact torpedo secured to a dark sliding carriage on the underside of the ship, with real rugged bracing, slim tracks, fluted side guards, protective chamfers, orange work lights and hazard stripes. Bottom right: show the whole original twin-boomed Lintel craft from the rear like photo four, with intricately layered orange and white armored hull, a glossy dark canopy, tiny precise lettering, panel seams, radiator, 2 icy blue engine glows and a dark booster below. Raking warm sun and cool fill, crisp reflections, micro wear, no overblown highlights. Keep everything functional, believable and beautifully lit. No humans, captions, labels, borders or UI.",
+  "usage": "In-game camera studies for model fitting. Preserve flight envelope, hardpoints and projectile paths."
+}

@@ -14,7 +14,7 @@ function convoy(){
  startMission('job',0,offer);finishApproach();
  const state=()=>p.mission?.escortRun,lead=escortHauler,tail=escortTender;
  const card=()=>{refreshOrders();return $('#objectivebox').innerHTML};
- const action=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b.dataset.action};
+ const action=()=>{refreshOrders();const b=offeredOrder();return b.hidden?null:b.dataset.action};
  const press=()=>{const a=action();if(a)doAction(a)};
  const resume=()=>{save();startPilot('classic')};
  const frames=(until,n)=>{for(let i=0;i<n&&!until();i++)updateFlight(1/30)};

@@ -1,3 +1,22 @@
+// Slide the free points of a relief grid onto the outlines of its cuts.
+// field(x,y) is a signed distance, negative inside a cut. A carved curve then
+// follows the drawn arc instead of stepping from cell to cell.
+function settleRelief(x,y,field,levels,cell){
+ for(let pass=0;pass<2;pass++){
+  const d=field(x,y);let gap=Infinity;
+  for(const level of levels)if(Math.abs(d-level)<Math.abs(gap))gap=d-level;
+  if(Math.abs(gap)>.52*cell)break;
+  const e=cell*.12,gx=(field(x+e,y)-field(x-e,y))/(2*e),gy=(field(x,y+e)-field(x,y-e))/(2*e),g=gx*gx+gy*gy;
+  if(g<.2)break;
+  const move=clamp(gap/g,-.5*cell,.5*cell);x-=move*gx;y-=move*gy;
+ }
+ return [x,y];
+}
+// Split each cell along the carving, so its edge is never crossed by a crease.
+function reliefQuad(quad,m,[a,b,c,d],field,...rest){
+ const [e,f,g,h]=[a,b,c,d].map(field);
+ if(Math.abs(e-g)>Math.abs(f-h))quad(m,b,c,d,a,...rest);else quad(m,a,b,c,d,...rest);
+}
 // The removed Golden Anchor panels travel with the player. Build the cuts in
 // the stone itself so they can be inspected under a different light at home.
 function buildSenetPanels({mesh,box,tube,tri,quad,join,shade}){
@@ -19,25 +38,32 @@ function buildSenetPanels({mesh,box,tube,tri,quad,join,shade}){
  }
  for(const sign of [-1,1]){
    const cx=.69*sign,grid=[];
+   // Each crescent lies between two arcs, so its tips taper into the parent
+   // rock. The chisel left the outer edge slightly uneven.
+   function crescent(x,y){
+     let near=1;
+     for(const [row,h] of [.58,.045,-.475].entries()){
+       const xx=x+.025*Math.sin(row+sign),yy=(y-h)*1.22+.03*Math.sin(5*x+row);
+       const outer=Math.hypot(xx,yy)-.322-.002*Math.sin(Math.atan2(yy,xx)*7+sign);
+       near=Math.min(near,Math.max(outer,.330-Math.hypot(xx,yy-.112)));
+     }
+     return near;
+   }
    function sample(x,y){
      const phase=sign*2.1+y*1.9+x*.39;
      const bedding=y*42+x*(sign>0?3.1:-3.7)+.9*Math.sin(x*6.5+phase);
      const chip=.0019*Math.sin(77*x+31*y)*Math.cos(47*y-15*x);
-     let depth=1,repair=1;
+     let repair=1;const moon=crescent(x,y);
      for(const [row,h] of [.58,.045,-.475].entries()){
-       // Each crescent was cut in a succession of chisel blows. The tips
-       // taper into the parent rock. The last two right cuts were corrected.
-       const xx=x+.025*Math.sin(row+sign),yy=(y-h)*1.34+.038*Math.sin(5*x+row);
-       const angle=Math.atan2(yy,xx),radius=.322+.010*Math.sin(angle*13+phase);
-       if(yy<.015&&Math.abs(xx)<.35)depth=Math.min(depth,Math.abs(Math.hypot(xx,yy)-radius)+Math.max(0,yy)*1.6);
+       // The last two right cuts were corrected.
        if(sign>0&&row===1)repair=score(x,y,-.30,h-.126,-.17,h+.008);
        if(sign>0&&row===2)repair=Math.min(repair,score(x,y,-.17,h-.225,.19,h-.047));
      }
      // The second hand stopped at half depth. Leave a narrow ridge of
      // intact stone between the new cut and the tip of the crescent.
-     const groove=Math.max(0,1-depth/.051),lip=Math.max(0,1-Math.abs(depth-.054)/.019);
+     const groove=smoothStep(clamp(-moon/.042,0,1));
      const cut=Math.max(.062*groove,.031*Math.max(0,1-repair/.034));
-     return [.112+.012*Math.sin(7*y+3*x+phase)+.0018*Math.sin(bedding)+chip*.44-cut+.005*lip,cut/.062];
+     return [.112+.012*Math.sin(7*y+3*x+phase)+.0018*Math.sin(bedding)+chip*.44-cut,cut/.062];
    }
    for(let j=0;j<=rows;j++){
      const v=j/rows,edge=.61+.017*Math.sin(35*v+sign)+.01*Math.sin(71*v);
@@ -48,10 +74,10 @@ function buildSenetPanels({mesh,box,tube,tri,quad,join,shade}){
        const u=i/cols,x=left+(right-left)*u;
        const lower=-.946+.05*u+.027*Math.sin(u*16+sign)+.01*Math.cos(u*47);
        const upper=.981-.041*sign*u+.031*Math.sin(12*u+sign)+.014*Math.sin(37*u);
-       const y=lower+(upper-lower)*v;
-       const [height,wear]=sample(x,y);
-       const vertex=[cx+x,y,height];
-       vertex.wear=wear;
+       let y=lower+(upper-lower)*v,px=x;
+       if(i&&j&&i<cols&&j<rows)[px,y]=settleRelief(x,y,crescent,[0,-.021,-.042],.021);
+       const [height]=sample(px,y);
+       const vertex=[cx+px,y,height];
        row.push(vertex);
      }
      grid.push(row);
@@ -59,10 +85,14 @@ function buildSenetPanels({mesh,box,tube,tri,quad,join,shade}){
    const start=m.p.length;
    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
      const a=grid[j][i],b=grid[j][i+1],c=grid[j+1][i+1],d=grid[j+1][i];
-     quad(m,a,b,c,d,'#7d6856');
-     // Negative emission is the proportion of light blocked in the cut.
-     let k=m.e.length-6;
-     for(const vertex of [a,b,c,a,c,d])m.e[k++]=-vertex.wear;
+     reliefQuad(quad,m,[a,b,c,d],q=>crescent(q[0]-cx,q[1]),'#7d6856');
+   }
+   // Take the normal from the carved surface, not from the flat facet.
+   // Negative emission is the proportion of light blocked in the cut.
+   for(let k=start;k<m.p.length;k+=3){
+     const e=.006,x=m.p[k]-cx,y=m.p[k+1],n=V.unit([sample(x-e,y)[0]-sample(x+e,y)[0],sample(x,y-e)[0]-sample(x,y+e)[0],2*e]);
+     for(let q=0;q<3;q++)m.n[k+q]=n[q];
+     m.e[k/3]=-sample(x,y)[1];
    }
    mapSurfaceTriangles(m,start,m.p.length,(x,y)=>[.5+(x-cx)*.59+sign*.099,.52-y*.43+sign*.028]);
    const rim=[...grid[0],...grid.slice(1).map(r=>r[cols]),...grid[rows].slice(0,-1).reverse(),...grid.slice(1,-1).reverse().map(r=>r[0])];

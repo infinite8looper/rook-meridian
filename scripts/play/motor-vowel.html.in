@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hearth · The open vowel</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1480px;margin:auto;background:#10171c;color:#ede9de;padding:1.3rem;font:16px/1.5 system-ui}
+header,nav{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+h1{font-size:1.35rem;margin:0 auto 0 0}
+a,strong{color:#99e3ea}
+p{max-width:96ch;color:#c5d3d9}
+select{font:inherit;color:inherit;background:#25343e;padding:.4rem;border:1px solid #587685;border-radius:.35rem}
+main{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:.4rem;margin-top:1rem}
+figure{margin:0}
+figcaption{color:#ffc275}
+svg{width:100%;display:block;margin:.4rem auto}
+output{font-size:.92rem;color:#c5d3d9;font-variant-numeric:tabular-nums}
+@media(max-width:750px){main{grid-template-columns:1fr}}
+</style>
+<header><h1>Hearth · The open vowel</h1><a href="timing.html">Motion comparison ↗</a><a href="voice.mp4">Hear Kade ↗</a></header>
+<p>This painting guided Kade’s mouth shape and dental fit. Compare the frame nearest the painted key with the frame where Kade opens her mouth widest during that syllable. All three views use the original framing.</p>
+<nav>
+<label>Inspect <select id="view"><option value="face">Kade’s expression</option><option value="lips">Inside the mouth</option><option value="hand">Fingers and key</option><option value="rook">Rook listening</option><option value="full">Whole shot</option></select></label>
+</nav>
+<main>
+<figure><figcaption>Open vowel guide</figcaption><svg id="art" aria-label="Painted guide"><image width="1672" height="941" preserveAspectRatio="none" href="vowel.png"/></svg><output>Key centre · 807, 801 px</output></figure>
+<figure><strong id="tagLabel"></strong><svg id="tag" aria-label="Key position match"><image id="tagImage" width="1672" height="941"/></svg><output id="tagValue"></output></figure>
+<figure><strong id="apexLabel"></strong><svg id="apex" aria-label="Widest mouth"><image id="apexImage" width="1672" height="941"/></svg><output id="apexValue"></output></figure>
+</main>
+<p>The distances measure the key’s position in image pixels. Lip clearance is measured on the moving model in millimetres. The painting has no recorded audio or exact timestamp. Use the recording to judge speech timing.</p>
+<script>
+const data=__CAPTURES__,el=id=>document.getElementById(id);
+const views={face:'1080 76 390 384',lips:'1176 325 155 114',hand:'640 570 452 306',rook:'235 0 420 410',full:'0 0 1672 941'};
+for(const [key,q] of Object.entries(data)){
+ el(key+'Image').setAttribute('href',q.src);
+ el(key+'Label').textContent=(key==='tag'?'Nearest key':'Widest mouth')+' · frame '+q.frame;
+ el(key+'Value').textContent='Key offset '+q.distance.toFixed(1)+' px · Lip clearance '+q.gap.toFixed(1)+' mm';
+}
+function change(){
+ for(const key of ['art','tag','apex'])el(key).setAttribute('viewBox',views[el('view').value]);
+}
+el('view').onchange=change;
+change();
+</script>
+</html>

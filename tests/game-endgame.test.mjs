@@ -6,8 +6,8 @@ const enterLair=`p=newPilot('classic');Object.assign(p,{chapter:11,system:'Omicr
 test('Night Ferry remembers the repair-counter story, a dealer visit and the accepted flight briefing',()=>{
  const run=game(true);run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
  p=newPilot('classic');Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('bar');
- const until=key=>{for(let i=0;i<30&&lairLine('offer')!==key;i++)lairAction('next');return lairLine('offer')};
- const reopen=()=>{startPilot('classic');stationPage('bar')};`);
+ const until=key=>{for(let i=0;i<30&&lairLine(lairRoom())!==key;i++)lairAction('next');return lairLine(lairRoom())};
+ const reopen=()=>{startPilot('classic');stationPage('bar')};stationPage('wardVisit')`);
  assert.equal(run("until('messSlip')"),'messSlip');
  assert.match(run("ui.innerHTML"),/ward-print/);
  assert.doesNotMatch(run("ui.innerHTML+wardOrderLog()"),/Guarantee|E\. Ward|Stay by the door/);
@@ -16,10 +16,10 @@ test('Night Ferry remembers the repair-counter story, a dealer visit and the acc
  assert.equal(run("until('messSignature')"),'messSignature');assert.equal(run('storyBackdrop'),'night-ferry-guarantee');
  assert.match(run("ui.innerHTML"),/ward-turn.*Guarantee/s);
  assert.doesNotMatch(run('wardOrderLog()'),/One of us/);
- run('reopen()');assert.equal(run("lairLine('offer')"),'messSignature');
+ run('reopen()');assert.equal(run("lairLine('visit')"),'messSignature');
  assert.doesNotMatch(run("ui.innerHTML"),/ward-turn/);
  assert.match(run("ui.innerHTML"),/Ellis Ward’s signature/);
- run("until('offer');lairAction('later')");assert.equal(run('lastPortTab'),'outfit');assert.ok(run("!p.mission&&p.port===ferryName"));
+ run("while(lairRoom()==='visit')lairAction('next');stationPage('lair');until('offer');lairAction('later')");assert.equal(run('lastPortTab'),'outfit');assert.ok(run("!p.mission&&p.port===ferryName"));
  run("reopen()");assert.equal(run("lairLine('offer')"),'messRefit');
  run("lairAction('next');reopen()");
  assert.equal(run("lairLine('offer')"),'messUnpaid');
@@ -64,7 +64,7 @@ test('the old slip survives another dealer visit without charging twice or inven
  p=newPilot('classic');Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName,lairBookmark:'messDebt',credits:5000});
  stationFerry(p.system);spawnLocal();const resume=()=>{save();startPilot('classic');stationPage('bar')};resume()`);
  assert.equal(run('wardOrderLog()'),'');
- run("p.lairDeferred=true;p.lairBookmark='messRefit';resume()");
+ run("delete p.messRevision;p.lairDeferred=true;p.lairBookmark='messRefit';resume()");
  assert.match(run('wardOrderLog()'),/E\. Ward/);
  assert.doesNotMatch(run('wardOrderLog()'),/Paid to the clerk|One of us/);
  run(`stationPage('outfit');equipAction('upgrade','armor');resume();

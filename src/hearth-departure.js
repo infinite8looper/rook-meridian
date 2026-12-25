@@ -258,7 +258,23 @@ function oltMessage(){
   '<svg class="suit-trace" viewBox="0 0 320 32" role="img" aria-label="Three pressure drops, a pause, then three more"><path d="M0 9h320M0 24h320" opacity=".25" stroke="currentColor"/>'+strip+'</svg>'+
   'Fit this pattern to locate the nearest drifting lifeboat with Shift + N or Controls → Nav.</aside>';
 }
+// Kez's account and the officer's arrival are acted beside the stairs.
+let apronStage=null;
+function clearApronPainting(){
+ setBackdrop('');overlay.style.display='none';ui.className='hearth-meeting ashby-meeting';ui.querySelector('.dialogue-frame')?.remove();apronStage.live=true;
+ // The same folding menu as the other live rooms leaves a phone's sky clear.
+ const nav=ui.querySelector('.hearth-top>nav');
+ if(nav){
+  const open=globalThis.matchMedia?.('(max-height:560px), (max-width:870px)').matches?'':' open';
+  nav.outerHTML='<details'+open+'><summary class="smallBtn">Menu</summary>'+nav.outerHTML+'</details>';
+ }
+}
+function renderApron(dt){
+ if(!apronStage.live){if(!stairsTalk.ready(apronStage.room))return;clearApronPainting()}
+ stairsTalk.render(apronStage,dt);
+}
 function showDeparturePad(){
+ const conversation=apronStage;apronStage=null;
  if(!atDeparturePad())return;
  clearTimeout(notify.timer);$('#toast').classList.remove('show');
  const s=p.mission.departure,lines=departureDialogue(s),[speaker,line]=lines[s.line]||[],last=s.line===lines.length-1;
@@ -270,6 +286,7 @@ function showDeparturePad(){
   const upcoming=departureShot(s.room,s.line+1);
   if(upcoming!==shot)Art.cache('art/hearth-'+upcoming+'.webp');
   if(witness&&s.question)Art.cache('art/hearth-officer-entrance.webp');
+  stairsTalk.preload('officer');
  }
  let actions=button('Continue','departure:next','act primary');
  if((s.room==='ledger'||s.room==='reoffer')&&last)actions=button('Read Kade’s flight plan','departure:review','act primary');
@@ -299,6 +316,11 @@ function showDeparturePad(){
    '<aside class="timing-strip">The stitches are as long as the ones in Jori’s cuff. Somebody had to do this in a hurry.</aside>':'';
  const details=offer?'<span class="eyebrow">Private flight plan · Nami Kade</span><h2>Trace the Greyfin</h2><dl><dt>Objective</dt><dd>Fly with Kade to Sunward. Trace the cruiser from its last recorded berth near Copper Reach.</dd><dt>Flight intelligence</dt><dd>Threat level unknown. Concord Security has issued no briefing for this flight.</dd><dt>Proposed fee</dt><dd>7,000 credits</dd></dl>':'<span class="eyebrow">'+esc(name)+'</span><p>'+esc(line)+'</p>';
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth spaceport</span><h1>Landing apron</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+frame+'<section class="hearth-dialogue">'+(mail&&s.message?oltMessage():details)+slip+'<div class="actions">'+actions+'</div></section>';
+ if((officer||witness)&&stairsTalk.acted(line)){
+  apronStage=stairsTalk.open(officer?'officer':'kez',speaker,line,conversation);
+  // Keep the painting up until everybody can be drawn.
+  if(stairsTalk.ready(apronStage.room)){if(!conversation?.live)cutPicture();clearApronPainting()}
+ }
  ensurePadFocus();
  if(offer){
   AudioDeck.stopVoice();

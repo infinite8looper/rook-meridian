@@ -89,7 +89,9 @@ test('patrol and contract equipment follow the regional market and survive playe
 test('a live raider fires its fitted bolts at rated speed and can break shields and damage the pilot',()=>{
  const run=game();run(`p.system='Dublin';spawnLocal();enterFlight();world=[];bolts=[];
   Math.random=seeded('patrol-check');flight.pos=[0,0,0];flight.vel=[0,0,0];flight.throttle=0;
-  spawnClock=1e6;let en=makeEnemy([0,0,450]);en.retaliating=true;
+  // A hull and its fittings are drawn from the entity number. Keep raider 653, a
+  // Dagger, whatever else the Greenwater chart holds.
+  spawnClock=1e6;entityId=652;let en=makeEnemy([0,0,450]);en.retaliating=true;
   const initial=p.hull;let fired=false,collapsed=false;
   for(let tick=0;tick<1200&&p.hull===initial;tick++){
    updateFlight(1/40);collapsed||=p.shield===0;

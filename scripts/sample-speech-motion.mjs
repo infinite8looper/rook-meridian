@@ -14,6 +14,26 @@ const expedition=fs.readFileSync('src/quill-expedition.js','utf8').match(/const 
 const quillLines=vm.runInNewContext('('+expedition+')');
 const shopLines=vm.runInNewContext(fs.readFileSync('src/greyhaven.js','utf8').match(/const tobinHomeLines=(\[[^;]+\]);/)[1]);
 for(const key of shopLines)lab.add(quillLines[key].join('\n'));
+// The Ashby meetings include either pilot's earlier answers to Kade and Ward.
+const ashbyLines=vm.runInNewContext(['hearth-recruitment','foundry-patrol','ashby-briefing'].map(name=>fs.readFileSync('src/'+name+'.js','utf8')).join('\n')+
+ `;[...Object.values(ashbyRooms).flat(),...Object.values(ashbyQuestions).flatMap(q=>[['Elias Rook',q.ask],['Silas Lonner',q.reply]]),
+  ...Object.values(hearthConcerns).map(c=>['Kade',c.callback]),...Object.values(wardReplies).map(w=>['Ward',w.callback])]`);
+for(const line of ashbyLines)lab.add(line.join('\n'));
+// Rook, Kade and Ward share the same booth again after the last flight.
+const reunion=vm.runInNewContext(fs.readFileSync('src/sphere-assault.js','utf8').match(/const sphereTalk=\{[^]*?\n\};/)[0]+
+ `;['change','window','neither','wardBar','medal','glance'].map(key=>sphereTalk[key])`);
+for(const line of reunion)lab.add(line.join('\n'));
+// Kez, Rook, Kade and the patrol officer on the landing apron.
+const apron=vm.runInNewContext(fs.readFileSync('src/hearth-departure.js','utf8').match(/const departureTalk=\{[^]*?\n\};/)[0]+';[...departureTalk.officer,...departureTalk.witness,...["ledgerQuestion","ledgerAnswer","buyerQuestion","buyerAnswer","milo"].map(key=>departureTalk[key])]');
+for(const line of apron)lab.add(line.join('\n'));
+// Senet's trench and the loading cut. The evidence cue has two versions.
+const goldenRooms=vm.runInNewContext('('+fs.readFileSync('src/golden-anchor.js','utf8').match(/const goldenRooms=([\s\S]+?\n});/)[1]+')');
+for(const key of [...goldenRooms.trench.lines,...goldenRooms.pad.lines,'ticket','ladder'])if(quillLines[key])lab.add(quillLines[key].join('\n'));
+// The receiving deck at Slate, with either answer Rook gave about Ashby.
+const slate=vm.runInNewContext(['juniper-escort','ashby-briefing'].map(name=>fs.readFileSync('src/'+name+'.js','utf8')).join('\n')+';[...Object.values(slateHandoffTalk),...Object.values(ashbyHandoff)]');
+for(const line of slate)lab.add(line.join('\n'));
+const campaign={};vm.runInNewContext(fs.readFileSync('src/classic-campaign.js','utf8')+';globalThis.story=ClassicStory',campaign);
+for(const {speaker,line} of campaign.story[1].outro)lab.add(speaker+'\n'+line);
 const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival'||r.scene==='hearth'||r.scene==='night-launch'||lab.has(r.key));
 const voices={};
 for(const {key} of records){

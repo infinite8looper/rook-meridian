@@ -270,7 +270,7 @@ function nullLetterRack(wreck,basis){
 function wreckOrdnanceFrame(wreck,basis,lot){
  const item=cartridges.get(lot.cartridge),body=wreckContactMesh(wreck);
  if(item.type==='launcher'){
-  const size=.36,rack=portableRackFrame(wreck.model,wreck.pos,basis,wreck.scale,lot.socket==='starboard'?'starboard':true,size,item.spec,.22,false,body);
+  const size=.36,rack=portableRackFrame(wreck.model,wreck.pos,basis,wreck.scale,lot.socket==='starboard'?'starboard':lot.socket==='keel'?'tractor':true,size,item.spec,.22,false,body);
   return {key:rack.key,model:rack.model,pos:rack.pos,size,axes:rack.basis,normal:rack.basis[1]};
  }
  const rack=ordnanceRack(item.type,{pos:wreck.pos,direction:basis},item.spec,wreck.model,wreck.scale,body);
@@ -328,6 +328,13 @@ function drawWreckFittings(wreck,r,basis,includePods=true){
  if(dist(wreck.pos,r.cam.eye)>400)return;
  const lots=wreck.sealedRack??=dawnManifest(wreck);
  if(wreck.fixedTurrets||wreck.walkerWreck)drawFixedWreckTurrets(wreck,r,basis);
+ // The original loot fuse never reaches the sixth weapon hardpoint.
+ const held=wreck.outerWreck&&wreckSurveySite(wreck);
+ if(held?.fixedGun!==undefined){
+  const index=U.guns.findIndex(g=>g.registry===held.gun);
+  const {socket,direction}=wreckGunSeat(wreck,basis,{index,count:1,mountSlot:held.fixedGun},0);
+  renderArticulatedWeapon(index,socket.anchor,direction,socket.anchor,socket.basis,false,r,socket.shoe);
+ }
  // The fixed experimental rack stays on its wing when the warhead lot releases.
  if(hasNullLetterRack(wreck)){
   const seat=nullLetterRack(wreck,basis);

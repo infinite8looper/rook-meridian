@@ -13,7 +13,7 @@ function atQuay(){
  const act=doAction,lead='wrecklead:Walking%20Wages';
  const mark=()=>world.find(e=>e.wreckLead==='Walking Wages');
  const wreck=()=>world.find(e=>e.name==='Walking Wages');
- const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b.dataset.action};
+ const helm=()=>{refreshOrders();const b=offeredOrder();return b.hidden?null:b.dataset.action};
  const reload=()=>{save();startPilot('classic')};
  const press=()=>{const button=helm();if(button)act(button)};
  const leave=()=>{act(lead);act('chartgoto:'+chart.selected);reload();act('launch');finishApproach()};

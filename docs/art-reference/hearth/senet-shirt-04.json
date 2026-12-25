@@ -1,0 +1,96 @@
+{
+  "role": "senet",
+  "parts": 99,
+  "triangles": 285580,
+  "mesh": "21a284bb41cd989fadc0e8006feedf99003b0b2d9042e166c954b7dde82841c8",
+  "results": {
+    "body-1": {
+      "rows": [
+        206,
+        418
+      ],
+      "samples": 426,
+      "meanPx": 1.228,
+      "p95Px": 3,
+      "maxPx": 5,
+      "render": "99ba3158016db1bf86808f1381582ebc9671b05a82facf179e2c495013d1f178"
+    },
+    "body-4": {
+      "rows": [
+        206,
+        418
+      ],
+      "samples": 426,
+      "meanPx": 1.344,
+      "p95Px": 3.75,
+      "maxPx": 5,
+      "render": "23f948e43950d393469bc2e14014dc34fba47d21a7bbfa1a5fc3aa65abba9278"
+    },
+    "body-3": {
+      "rows": [
+        205,
+        417
+      ],
+      "samples": 426,
+      "meanPx": 3.502,
+      "p95Px": 14.25,
+      "maxPx": 17,
+      "render": "3c3e1816b8df40c47d326dd391c0139fceeebdcd41734a6c74ccccb86df2bc7b"
+    },
+    "body-5": {
+      "rows": [
+        206,
+        418
+      ],
+      "samples": 426,
+      "meanPx": 2.894,
+      "p95Px": 6.917,
+      "maxPx": 8,
+      "render": "5cf6cc2a217530e6f82faec7cbb53a54f54390343113f9dd38c92d3912da24fd"
+    },
+    "body-2": {
+      "rows": [
+        208,
+        420
+      ],
+      "samples": 426,
+      "meanPx": 4.312,
+      "p95Px": 8.958,
+      "maxPx": 11.5,
+      "render": "d1dbf8795b067f254d2547528967611b8c56482d2f10abfc6ed7d373bd2c10a9"
+    },
+    "body-6": {
+      "rows": [
+        206,
+        419
+      ],
+      "samples": 428,
+      "meanPx": 2.029,
+      "p95Px": 6.708,
+      "maxPx": 9.773,
+      "render": "ee0113eed9dfb56cba46f0a20e5f013b8e850412ce7e48e17857e479e2c49026"
+    },
+    "rear-1": {
+      "rows": [
+        329,
+        677
+      ],
+      "samples": 698,
+      "meanPx": 12.465,
+      "p95Px": 28,
+      "maxPx": 36.667,
+      "render": "5bf6ce54dae4410749f556b5b417fe1a630cf514b961396a97b738a5e22cd561"
+    },
+    "rear-2": {
+      "rows": [
+        331,
+        678
+      ],
+      "samples": 696,
+      "meanPx": 9.152,
+      "p95Px": 17.357,
+      "maxPx": 23,
+      "render": "47fd3c0b3cbe58d49f202c5fe702eb2e9732d735da444a8df01311ba0e326876"
+    }
+  }
+}

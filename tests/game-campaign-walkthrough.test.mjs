@@ -448,7 +448,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
      const ship=expeditionShip(role);if(ship)ship.pos=s.phase==='rearguard'?s.exitFix.slice():V.add(flight.pos,[75,0,0]);
     }
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
-    if(['agents','pit','blockade','fleet','rearguard'].includes(s.phase)){
+    if(['agents','pit','blockade','fleet','rearguard','patrol'].includes(s.phase)){
      const foes=expeditionHostiles().filter(e=>s.phase!=='rearguard'||e.expeditionRole.startsWith('rearGun'));
      if(foes.length>(s.phase==='agents'?1:s.phase==='pit'?2:0))hurt(foes[0],1e5);
      if(s.withdraw)for(const foe of expeditionHostiles())moveKrellShip(foe,1);

@@ -1,0 +1,499 @@
+{
+  "study": "doctor-shirt-06",
+  "sheets": {
+    "body": "a344677a69d5a473b42897ced733714733b91aed63aa5a85b9cc4bc0fbc1678f",
+    "face": "f7e2e2e81e93977c6e6ea09e42e5a868cd26fdf3d969d010f944f99a9cfdb5bf",
+    "rear": "ccb54c88ea14004a24d84f72a5c68dbd4a5d18d35bf7e3e45b541cbd67df7d15"
+  },
+  "stance": "a3a4374451ee1e9db7eb904b3d97e055fbdb1938c82b9cbb6f8ba04302ac38e9",
+  "shirt": "0a8d5b3eed3f2991dbd728e05cc824b159dd9f1b7265ffdc11c812a3089f467e",
+  "structure": {
+    "parts": 101,
+    "studs": 13,
+    "vertices": 103076,
+    "triangles": 191376,
+    "shellTriangles": 132324,
+    "openings": [
+      {
+        "count": 614,
+        "low": 917.005,
+        "high": 923.894
+      },
+      {
+        "count": 258,
+        "low": 1471.467,
+        "high": 1496
+      },
+      {
+        "count": 134,
+        "low": 845.202,
+        "high": 852.062
+      },
+      {
+        "count": 134,
+        "low": 849.916,
+        "high": 856.706
+      }
+    ],
+    "euler": -2,
+    "cuts": {
+      "skin": 0,
+      "shellSelf": 0,
+      "trimToShell": 0,
+      "trim": 0,
+      "hardware": 0
+    }
+  },
+  "fasteners": {
+    "mean": 0.863,
+    "marks": [
+      {
+        "name": "Main stud 1",
+        "sheet": "body-1",
+        "mark": [
+          168,
+          180
+        ],
+        "point": [
+          169.026,
+          180.396
+        ],
+        "error": 1.1
+      },
+      {
+        "name": "Main stud 2",
+        "sheet": "body-1",
+        "mark": [
+          170.55,
+          214.12
+        ],
+        "point": [
+          170.987,
+          213.97
+        ],
+        "error": 0.462
+      },
+      {
+        "name": "Main stud 3",
+        "sheet": "body-1",
+        "mark": [
+          171.08,
+          253.18
+        ],
+        "point": [
+          170.977,
+          253.155
+        ],
+        "error": 0.106
+      },
+      {
+        "name": "Main stud 4",
+        "sheet": "body-1",
+        "mark": [
+          171.36,
+          297.57
+        ],
+        "point": [
+          170.977,
+          297.413
+        ],
+        "error": 0.414
+      },
+      {
+        "name": "Main stud 5",
+        "sheet": "body-1",
+        "mark": [
+          171.19,
+          340.5
+        ],
+        "point": [
+          170.976,
+          340.674
+        ],
+        "error": 0.276
+      },
+      {
+        "name": "Main stud 6",
+        "sheet": "body-1",
+        "mark": [
+          170.63,
+          385.43
+        ],
+        "point": [
+          170.976,
+          385.458
+        ],
+        "error": 0.347
+      },
+      {
+        "name": "Main stud 7",
+        "sheet": "body-1",
+        "mark": [
+          170.83,
+          405.23
+        ],
+        "point": [
+          170.976,
+          405.367
+        ],
+        "error": 0.2
+      },
+      {
+        "name": "Right flap stud",
+        "sheet": "body-1",
+        "mark": [
+          126.5,
+          228.5
+        ],
+        "point": [
+          127.226,
+          227.423
+        ],
+        "error": 1.299
+      },
+      {
+        "name": "Left flap stud",
+        "sheet": "body-1",
+        "mark": [
+          217.12,
+          227.55
+        ],
+        "point": [
+          214.729,
+          227.441
+        ],
+        "error": 2.393
+      },
+      {
+        "name": "Right cuff stud 0.18",
+        "sheet": "body-3",
+        "mark": [
+          742.85,
+          445.5
+        ],
+        "point": [
+          742.886,
+          443.685
+        ],
+        "error": 1.815
+      },
+      {
+        "name": "Right cuff stud 0.55",
+        "sheet": "body-3",
+        "mark": [
+          740.75,
+          434.62
+        ],
+        "point": [
+          740.787,
+          433.6
+        ],
+        "error": 1.021
+      },
+      {
+        "name": "Left cuff stud 0.18",
+        "sheet": "body-5",
+        "mark": [
+          1334.11,
+          444.17
+        ],
+        "point": [
+          1333.77,
+          445.271
+        ],
+        "error": 1.152
+      },
+      {
+        "name": "Left cuff stud 0.55",
+        "sheet": "body-5",
+        "mark": [
+          1336.5,
+          435.12
+        ],
+        "point": [
+          1335.879,
+          435.221
+        ],
+        "error": 0.629
+      }
+    ]
+  },
+  "coverage": [
+    {
+      "yaw": 0,
+      "cloth": 244973,
+      "visible": 0
+    },
+    {
+      "yaw": 15,
+      "cloth": 242375,
+      "visible": 0
+    },
+    {
+      "yaw": 30,
+      "cloth": 227905,
+      "visible": 0
+    },
+    {
+      "yaw": 45,
+      "cloth": 199987,
+      "visible": 0
+    },
+    {
+      "yaw": 60,
+      "cloth": 165691,
+      "visible": 0
+    },
+    {
+      "yaw": 75,
+      "cloth": 137635,
+      "visible": 0
+    },
+    {
+      "yaw": 90,
+      "cloth": 123363,
+      "visible": 0
+    },
+    {
+      "yaw": 105,
+      "cloth": 141359,
+      "visible": 0
+    },
+    {
+      "yaw": 120,
+      "cloth": 171486,
+      "visible": 0
+    },
+    {
+      "yaw": 135,
+      "cloth": 206640,
+      "visible": 0
+    },
+    {
+      "yaw": 150,
+      "cloth": 233634,
+      "visible": 0
+    },
+    {
+      "yaw": 165,
+      "cloth": 245905,
+      "visible": 0
+    },
+    {
+      "yaw": 180,
+      "cloth": 247110,
+      "visible": 0
+    },
+    {
+      "yaw": 195,
+      "cloth": 244351,
+      "visible": 0
+    },
+    {
+      "yaw": 210,
+      "cloth": 229440,
+      "visible": 0
+    },
+    {
+      "yaw": 225,
+      "cloth": 200997,
+      "visible": 0
+    },
+    {
+      "yaw": 240,
+      "cloth": 166214,
+      "visible": 0
+    },
+    {
+      "yaw": 255,
+      "cloth": 138455,
+      "visible": 0
+    },
+    {
+      "yaw": 270,
+      "cloth": 123722,
+      "visible": 0
+    },
+    {
+      "yaw": 285,
+      "cloth": 141255,
+      "visible": 0
+    },
+    {
+      "yaw": 300,
+      "cloth": 171962,
+      "visible": 0
+    },
+    {
+      "yaw": 315,
+      "cloth": 205983,
+      "visible": 0
+    },
+    {
+      "yaw": 330,
+      "cloth": 232208,
+      "visible": 0
+    },
+    {
+      "yaw": 345,
+      "cloth": 243895,
+      "visible": 0
+    }
+  ],
+  "pigment": {
+    "cloth": {
+      "samples": 2150,
+      "mean": [
+        65.844,
+        67.2,
+        59.28
+      ]
+    },
+    "back": {
+      "samples": 6930,
+      "mean": [
+        72.291,
+        71.553,
+        61.222
+      ]
+    },
+    "arm": {
+      "samples": 3402,
+      "mean": [
+        72.121,
+        71.344,
+        61.178
+      ]
+    },
+    "facing": {
+      "samples": 108,
+      "mean": [
+        80.426,
+        80.63,
+        71.148
+      ]
+    },
+    "flap": {
+      "samples": 108,
+      "mean": [
+        82.185,
+        84.065,
+        75.861
+      ]
+    },
+    "pocket": {
+      "samples": 253,
+      "mean": [
+        75.399,
+        76.719,
+        67.988
+      ]
+    },
+    "thread": {
+      "samples": 114,
+      "mean": [
+        65.921,
+        67.649,
+        60.053
+      ]
+    },
+    "cuff": {
+      "samples": 208,
+      "mean": [
+        77.548,
+        78.428,
+        69.788
+      ]
+    },
+    "bronze": {
+      "samples": 16,
+      "mean": [
+        191.125,
+        179.5,
+        172.813
+      ]
+    },
+    "cross": {
+      "samples": 36,
+      "mean": [
+        177.028,
+        166.222,
+        155.583
+      ]
+    },
+    "tape": {
+      "samples": 256,
+      "mean": [
+        143.961,
+        131.098,
+        119.609
+      ]
+    },
+    "lightThread": {
+      "samples": 74,
+      "mean": [
+        137.243,
+        125.446,
+        114.176
+      ]
+    }
+  },
+  "views": {
+    "body-1": {
+      "rows": 234,
+      "mean": 1.666,
+      "max": 7,
+      "worstRow": 352,
+      "centerHem": 417
+    },
+    "body-2": {
+      "rows": 233,
+      "mean": 4.585,
+      "max": 12,
+      "worstRow": 235,
+      "centerHem": 416
+    },
+    "body-3": {
+      "rows": 233,
+      "mean": 2.142,
+      "max": 12.5,
+      "worstRow": 178,
+      "centerHem": null
+    },
+    "body-4": {
+      "rows": 233,
+      "mean": 3.108,
+      "max": 8.5,
+      "worstRow": 177,
+      "centerHem": 415
+    },
+    "body-5": {
+      "rows": 233,
+      "mean": 4.788,
+      "max": 15,
+      "worstRow": 181,
+      "centerHem": null
+    },
+    "body-6": {
+      "rows": 233,
+      "mean": 2.644,
+      "max": 7.05,
+      "worstRow": 280,
+      "centerHem": 416
+    },
+    "rear-1": {
+      "rows": 375,
+      "mean": 14.539,
+      "max": 28,
+      "worstRow": 277,
+      "centerHem": 658
+    },
+    "rear-2": {
+      "rows": 375,
+      "mean": 18.181,
+      "max": 35,
+      "worstRow": 276,
+      "centerHem": 657
+    }
+  }
+}

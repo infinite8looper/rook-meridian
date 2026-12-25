@@ -216,3 +216,18 @@ test('starter patrol guns sustain a shield rebuild and leave reactor upgrades us
  assert.ok(run('shots>=3*45*.95*U.guns[lance].rate&&flight.energy>50&&flight.gunLimitedAt==null'));
  assert.ok(run("prefs.difficulty='Ace';flow()>2*pilotReactorRate()"));
 });
+
+test('a frontier hull budgets guns below its own class for a longer fight on Pilot only',()=>{
+ const {run}=game();
+ run(`p.up.reactor=0;const mixed=(name,...guns)=>{
+  const hull=U.ships.find(h=>h.name===name);p.ship=U.ships.indexOf(hull);
+  return guns.reduce((sum,n)=>{const g=U.guns.find(q=>q.name===n);return sum+pilotGunPowerPercent(g,hull)*g.rate},0)-pilotReactorRate();
+ };
+ const first=()=>mixed('Kestrel Vanguard','Violet Lance VII','Daybreak 6','Daybreak 6','Daybreak 6');`);
+ // The first frontier outfit used to drain almost eight percent a second.
+ assert.ok(run('first()>4&&first()<6'));
+ assert.ok(run("Math.abs(first()-(prefs.difficulty='Cadet',first()))<1e-9"));
+ assert.ok(run("prefs.difficulty='Ace';first()>8"));
+ // Guns of the hull's own class keep the ordinary Pilot budget.
+ assert.ok(run("prefs.difficulty='Pilot';mixed('Morrowglass','Glutrot Mk I','Glutrot Mk I','Glutrot Mk I','Glutrot Mk I')>6"));
+});

@@ -1,0 +1,77 @@
+{
+  "title": "Silas Lonner, Hearth service stairs",
+  "stage": "fitted as the story cast model lonner-1",
+  "generator": "Built-in imagegen through codex exec",
+  "sheets": {
+    "body": {
+      "file": "body.png",
+      "sha256": "a358909dad4377bf3334ceb56dd266b7581b3cdcbc1566b688218783f6037774",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Silas Lonner, a freight broker who has slipped out of a hospital ward: the man at the RIGHT of the first attached image, same face as the man in the second attached image. Mid fifties, gaunt, deep eye bags, collapsed cheeks, gray stubble beard and moustache, thinning dark brown wavy hair to the ears, small healing scrapes on forehead and cheek. Long worn charcoal-gray work coat, open at the front, wide collar, one chest pocket, frayed cuffs, hem at mid thigh, over a pale blue-gray patterned cotton hospital gown that ends at the knee, loose pale gray hospital pajama trousers to the ankle, bare feet. Pale blue plastic hospital band and a small smear of dried blood on his left wrist. Nothing held.\nNo labels or text. Generate a WIDE PANORAMIC full-body 3D modeling turnaround sheet in one horizontal row of six equal spaces. Left to right EXACTLY these six views: straight front facing viewer, front 3/4 facing screen right, true side profile facing screen right, straight rear back to viewer, true side profile facing screen left, front 3/4 facing screen left. Lens effectively orthographic, waist-height, level. Heads aligned to the very top with small margin, entire soles resting at same ground line near bottom. Same relaxed neutral stance in each, both arms hanging straight at sides, slight gap from torso, wrists relaxed fingers gently curved visible, feet shoulder width apart. No gesture. Do not crop any feet or hair. Head and body rotate together. Neutral closed-mouth expression. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+      "references": [
+        {
+          "file": "assets/art/hearth-service-stairs.webp",
+          "sha256": "77f35cd6df6e59cf0ee6bc0d3879a64c4f88a087715c57d8223ee15800ca7c06"
+        },
+        {
+          "file": "docs/art-reference/hearth/patient-01/face.png",
+          "sha256": "bf1f32c726d6e4ce0733c6335dfe9af667121171ba26e541b9211a703ef60969"
+        }
+      ]
+    },
+    "face": {
+      "file": "face.png",
+      "sha256": "115ef917cb517d462cf2d7d9f54e0eaead8f0f855e0f1b9a4ca204166cc7dcff",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Silas Lonner, a freight broker who has slipped out of a hospital ward: the man at the RIGHT of the first attached image, same face as the man in the second attached image. Mid fifties, gaunt, deep eye bags, collapsed cheeks, gray stubble beard and moustache, thinning dark brown wavy hair to the ears, small healing scrapes on forehead and cheek. Long worn charcoal-gray work coat, open at the front, wide collar, one chest pocket, frayed cuffs, hem at mid thigh, over a pale blue-gray patterned cotton hospital gown that ends at the knee, loose pale gray hospital pajama trousers to the ankle, bare feet. Pale blue plastic hospital band and a small smear of dried blood on his left wrist. Nothing held.\nThe attached turnaround sheet is this same person: match it exactly. A reference sheet in precisely TWO rows of THREE equally sized square head closeups (3:2 wide sheet). Every panel holds the same person's entire head, with a small margin over hair, neck, and top of shoulders, at identical scale. Very sharp detailed skin, eye anatomy, hair, natural expression with lips together, eyes looking forward in direction of nose. Orthographic eye level lens. Row 1 left to right: straight front facing viewer; 3/4 view facing screen right; strict profile facing screen right. Row 2 left to right: straight back looking away showing back of head and neck; strict profile facing screen left; 3/4 view facing screen left. No smile. Strict photo realism. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill, no harsh shadows. No lettering, labels, dividers or marks. Absolutely crisp in focus.",
+      "references": [
+        {
+          "file": "docs/reference/hearth-lonner/body.png",
+          "sha256": "a358909dad4377bf3334ceb56dd266b7581b3cdcbc1566b688218783f6037774"
+        },
+        {
+          "file": "assets/art/hearth-service-stairs.webp",
+          "sha256": "77f35cd6df6e59cf0ee6bc0d3879a64c4f88a087715c57d8223ee15800ca7c06"
+        }
+      ]
+    },
+    "torso": {
+      "file": "torso.png",
+      "sha256": "c7a2240a87044176d2ee5a04342d44ae488e7b7ce27245fefd3cb91f3e419ba9",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Silas Lonner, a freight broker who has slipped out of a hospital ward: the man at the RIGHT of the first attached image, same face as the man in the second attached image. Mid fifties, gaunt, deep eye bags, collapsed cheeks, gray stubble beard and moustache, thinning dark brown wavy hair to the ears, small healing scrapes on forehead and cheek. Long worn charcoal-gray work coat, open at the front, wide collar, one chest pocket, frayed cuffs, hem at mid thigh, over a pale blue-gray patterned cotton hospital gown that ends at the knee, loose pale gray hospital pajama trousers to the ankle, bare feet. Pale blue plastic hospital band and a small smear of dried blood on his left wrist. Nothing held.\nThe attached turnaround sheet is this same person and outfit: match it exactly. A wide landscape sheet of FOUR equal tall panels in one horizontal row, each an enlarged upper-body crop of the same person from just above the chin down to just below the fingertips, all at identical scale and height, filling the panel from top to bottom. Left to right: straight front facing viewer; true side profile facing screen right; straight back; true side profile facing screen left. Same relaxed neutral stance as the turnaround, arms hanging straight at the sides with a visible gap from the torso, hands relaxed and completely visible, fingers gently curved. Orthographic level camera. Photographic material detail: weave, stitching, zips, wear, creases, skin and nails all crisp. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even frontal fill in every pose, no harsh shadows. No lettering, labels, dividers or marks. No overlap or cropped hands.",
+      "references": [
+        {
+          "file": "docs/reference/hearth-lonner/body.png",
+          "sha256": "a358909dad4377bf3334ceb56dd266b7581b3cdcbc1566b688218783f6037774"
+        },
+        {
+          "file": "docs/reference/hearth-lonner/face.png",
+          "sha256": "115ef917cb517d462cf2d7d9f54e0eaead8f0f855e0f1b9a4ca204166cc7dcff"
+        }
+      ]
+    }
+  },
+  "shot": {
+    "file": "shot.webp",
+    "sha256": "bbe2ac28225b93d58212526ca512eb7eef1f75bb45f7c9a1051d73e720b0e314",
+    "source_png_sha256": "68754fd922797384f9b53042c0eca0d6747532f7a0687b6eb0b1f43eac3f75ae",
+    "prompt": "Original Rook Meridian game: performance and lighting study for a live 3D scene. Keep the camera, stair, rail, wall lamps, apron and wide 16:9 framing of the first attached image exactly, with both standing positions; the right-hand man in it is only a stand-in for position. The other images show how the two men look. Left, on the bottom step and leaning over the rail with one hand on it: Elias Rook, tousled blond, brown leather jacket, reaching out and worried. Right, on the deck: Silas Lonner, thin, around sixty, wild dark graying hair and gray beard, bruised forehead, long dark gray work coat over a patterned hospital gown, blue hospital band on his left wrist. Lonner glances past Rook, frightened but dryly amused, as he hands over a folded paper. Waist-up on both. Warm caged lamps on the wall, blue dusk behind. Photoreal, natural hands with five fingers. No lettering, captions, borders or watermarks.",
+    "references": [
+      {
+        "file": "blocking.webp",
+        "sha256": "1d70c04368ceff13877a10a5aad6a0f235c06f49b9e700ad1e74464efdad0f45",
+        "note": "early game frame, camera and positions only; the original sent was a PNG"
+      },
+      {
+        "file": "docs/reference/hearth-lonner/face.png",
+        "sha256": "115ef917cb517d462cf2d7d9f54e0eaead8f0f855e0f1b9a4ca204166cc7dcff"
+      },
+      {
+        "file": "docs/reference/hearth-lonner/torso.png",
+        "sha256": "c7a2240a87044176d2ee5a04342d44ae488e7b7ce27245fefd3cb91f3e419ba9"
+      },
+      {
+        "file": "docs/reference/motor-pool/attention.png",
+        "sha256": "12a871f9d715935a1fb1062e3b8a943d47439780a1b01952951ecbc7005848a3"
+      }
+    ]
+  }
+}

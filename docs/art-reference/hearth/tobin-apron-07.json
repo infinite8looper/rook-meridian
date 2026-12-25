@@ -1,0 +1,545 @@
+{
+  "role": "tobin",
+  "parts": 181,
+  "triangles": 340540,
+  "mesh": "df6d479ccf71844a4c9c20533c0c7bf78b7bd5115c6c6b364eae0eb9439e6475",
+  "results": {
+    "body-1": {
+      "rows": [
+        192,
+        502
+      ],
+      "samples": 622,
+      "meanPx": 1.743,
+      "p95Px": 5,
+      "maxPx": 11.5,
+      "meanCentreShiftPx": 0.069,
+      "meanAbsoluteWidthErrorPx": 3.095,
+      "render": "e7fee9ad055015abdfcc586584a85b866a6322fa26e218de78171885b8c4bc7c",
+      "before": {
+        "rows": [
+          192,
+          502
+        ],
+        "samples": 622,
+        "meanPx": 1.975,
+        "p95Px": 5.333,
+        "maxPx": 11.5,
+        "meanCentreShiftPx": 1.065,
+        "meanAbsoluteWidthErrorPx": 3.092,
+        "render": "aba7bfc309c3c4b33880d4d46b549fac5d1cdb66ba09cf5dbb7c891402cbe3d7"
+      }
+    },
+    "body-4": {
+      "rows": [
+        192,
+        502
+      ],
+      "samples": 622,
+      "meanPx": 2.803,
+      "p95Px": 6.875,
+      "maxPx": 12.5,
+      "meanCentreShiftPx": 1.673,
+      "meanAbsoluteWidthErrorPx": 4.5,
+      "render": "fdf5c5bff4ae33272193f674c07ec8ba7ba8f0ea86c4bb7cb1bc18604ad861d6",
+      "before": {
+        "rows": [
+          192,
+          502
+        ],
+        "samples": 622,
+        "meanPx": 2.412,
+        "p95Px": 6,
+        "maxPx": 11.5,
+        "meanCentreShiftPx": 0.675,
+        "meanAbsoluteWidthErrorPx": 4.504,
+        "render": "00b2554bf00a6fdf9dc33d480d61349be0205676c4f6abd9687e14e296cda12c"
+      }
+    },
+    "body-3": {
+      "rows": [
+        191,
+        502
+      ],
+      "samples": 624,
+      "meanPx": 4.099,
+      "p95Px": 12.889,
+      "maxPx": 20,
+      "meanCentreShiftPx": -1.748,
+      "meanAbsoluteWidthErrorPx": 6.647,
+      "render": "6e747d9fbbde1e8a97179aa0330aa17a059798d48f8c050197f18106ea9b66ec",
+      "before": {
+        "rows": [
+          191,
+          502
+        ],
+        "samples": 624,
+        "meanPx": 5.248,
+        "p95Px": 12.063,
+        "maxPx": 20.5,
+        "meanCentreShiftPx": 3.244,
+        "meanAbsoluteWidthErrorPx": 6.647,
+        "render": "98c5a124c935ea0e17021635670e167f428ca350b8489f3919020ffb07347811"
+      }
+    },
+    "body-5": {
+      "rows": [
+        191,
+        502
+      ],
+      "samples": 624,
+      "meanPx": 5.496,
+      "p95Px": 12.5,
+      "maxPx": 20,
+      "meanCentreShiftPx": -2.49,
+      "meanAbsoluteWidthErrorPx": 8.25,
+      "render": "922c62042a81e3a53710cbdc702188753a7730ee7c81a3cbda540c98ca48c16a",
+      "before": {
+        "rows": [
+          191,
+          502
+        ],
+        "samples": 624,
+        "meanPx": 7.9,
+        "p95Px": 16,
+        "maxPx": 24,
+        "meanCentreShiftPx": -6.519,
+        "meanAbsoluteWidthErrorPx": 8.294,
+        "render": "b4554cc12bf05f71c68f334de4da73f72fda24ef4942fd05db50b78b1004b776"
+      }
+    },
+    "body-2": {
+      "rows": [
+        191,
+        502
+      ],
+      "samples": 624,
+      "meanPx": 6.571,
+      "p95Px": 18,
+      "maxPx": 19,
+      "meanCentreShiftPx": 5.694,
+      "meanAbsoluteWidthErrorPx": 7.944,
+      "render": "8c4ca6337e1010d82e31d4b773ca2403cf7169266ae8194f89fde2d452bd1a97",
+      "before": {
+        "rows": [
+          191,
+          502
+        ],
+        "samples": 624,
+        "meanPx": 4.861,
+        "p95Px": 11,
+        "maxPx": 11.75,
+        "meanCentreShiftPx": -0.513,
+        "meanAbsoluteWidthErrorPx": 8.067,
+        "render": "d4d13c79f3d07d662efafd246c089567f90a87fe469d6c3a4fd4ccbcb1129a87"
+      }
+    },
+    "body-6": {
+      "rows": [
+        192,
+        502
+      ],
+      "samples": 622,
+      "meanPx": 4.889,
+      "p95Px": 16,
+      "maxPx": 18,
+      "meanCentreShiftPx": -4.48,
+      "meanAbsoluteWidthErrorPx": 5.245,
+      "render": "08dfbca2798573169e047c2f03f541ff9ccf57f9d959aaa87b13ddb3fcbddd16",
+      "before": {
+        "rows": [
+          192,
+          502
+        ],
+        "samples": 622,
+        "meanPx": 5.516,
+        "p95Px": 12.5,
+        "maxPx": 14.5,
+        "meanCentreShiftPx": -1.246,
+        "meanAbsoluteWidthErrorPx": 9.572,
+        "render": "4aa039f94dec233aa34d2d7bc0e138682b2863617d60b62fd871d5921e299fab"
+      }
+    },
+    "rear-1": {
+      "rows": [
+        354,
+        943
+      ],
+      "samples": 1180,
+      "meanPx": 11.557,
+      "p95Px": 29,
+      "maxPx": 52.123,
+      "meanCentreShiftPx": 1.175,
+      "meanAbsoluteWidthErrorPx": 21.802,
+      "render": "1ad591955a5a399094d05f0962f9a45dd69a1a9785f876e174234731d4a6fdae",
+      "before": {
+        "rows": [
+          369,
+          953
+        ],
+        "samples": 1170,
+        "meanPx": 13,
+        "p95Px": 35,
+        "maxPx": 44.253,
+        "meanCentreShiftPx": -5.684,
+        "meanAbsoluteWidthErrorPx": 23.088,
+        "render": "0e4c4a4295f2b8bdc76130e1ca4697d488c33d86961d0007b1b758a2b96b940b"
+      }
+    },
+    "rear-2": {
+      "rows": [
+        354,
+        943
+      ],
+      "samples": 1180,
+      "meanPx": 14.368,
+      "p95Px": 31,
+      "maxPx": 51,
+      "meanCentreShiftPx": -2.849,
+      "meanAbsoluteWidthErrorPx": 27.584,
+      "render": "6f2f9fe307c132935dd011c29875b2dd9ea75c43a1214366a9240723ac5b2236",
+      "before": {
+        "rows": [
+          369,
+          953
+        ],
+        "samples": 1170,
+        "meanPx": 13.173,
+        "p95Px": 36,
+        "maxPx": 39,
+        "meanCentreShiftPx": 7.606,
+        "meanAbsoluteWidthErrorPx": 23.617,
+        "render": "9f2b82a3089eecddba93bb99c1f076d5ff9532fddceb8aafedd47fb0c9778478"
+      }
+    }
+  },
+  "turns": [
+    {
+      "yaw": 0,
+      "covered": 169879,
+      "missing": 0,
+      "render": "1f604caae47ceac0b7b2088b206eca58894f830627d7645dc0d51d26e318c72e"
+    },
+    {
+      "yaw": 15,
+      "covered": 168423,
+      "missing": 0,
+      "render": "58a408bf9039e540dd6f7c79ab52e2ba363c5b807093ecd09791687802bc8eea"
+    },
+    {
+      "yaw": 30,
+      "covered": 162278,
+      "missing": 0,
+      "render": "2fb364c6ca65a6cc41c047592368acf307dc0d87a08d6af68172da910fb625dc"
+    },
+    {
+      "yaw": 45,
+      "covered": 146190,
+      "missing": 0,
+      "render": "98d87a9447b0428a26b0535ed14786f3438e75c12990d6e18b4d2907c11b50c0"
+    },
+    {
+      "yaw": 60,
+      "covered": 126597,
+      "missing": 0,
+      "render": "03261ac189284216f127d3c0ae42aa735c7cb6af4b0f534002ed65e66dc9e18d"
+    },
+    {
+      "yaw": 75,
+      "covered": 104467,
+      "missing": 0,
+      "render": "ed82d2dbb4a4c4b617c3cffb991ae2d7d0ff57b846721f5d192826067946eef9"
+    },
+    {
+      "yaw": 90,
+      "covered": 81667,
+      "missing": 0,
+      "render": "e8efbc2f18b14bc49cdecf5b60250803c439c5e57309f4bbb9fd2f10750f40ca"
+    },
+    {
+      "yaw": 105,
+      "covered": 73941,
+      "missing": 0,
+      "render": "f39de3a78ea00db599b994cb9a62282fe67e4b1aeab40e158af298a03eedf7a3"
+    },
+    {
+      "yaw": 120,
+      "covered": 69111,
+      "missing": 8,
+      "render": "711fa1dba9abf479ea89ca4aadb760601abb8110a8e31932869d8ec180840263"
+    },
+    {
+      "yaw": 135,
+      "covered": 67088,
+      "missing": 0,
+      "render": "7d10e1e58860c37d1fb809b9cd379421c07a9d7af3dd781c92601f7585a6de37"
+    },
+    {
+      "yaw": 150,
+      "covered": 64692,
+      "missing": 0,
+      "render": "687a6bc51faa9ec03ae056ee1f5d8b9299c5e4937e6038633152dfc3e14b955c"
+    },
+    {
+      "yaw": 165,
+      "covered": 58060,
+      "missing": 0,
+      "render": "db960e38496a08d0019bc71dd0fe4b96ac27d38a2fdb33e655e8fd470a1fad57"
+    },
+    {
+      "yaw": 180,
+      "covered": 53038,
+      "missing": 0,
+      "render": "56149b4dc5660a18a88be3fa1f70eea9f5e349a40813e85ca0ec99f675e6889a"
+    },
+    {
+      "yaw": 195,
+      "covered": 57090,
+      "missing": 0,
+      "render": "4d17bf245a4238dbc4dc23fec8f2a2fc10caaf8b9942a36aee43333b1a542e6d"
+    },
+    {
+      "yaw": 210,
+      "covered": 65041,
+      "missing": 0,
+      "render": "78f086eef0c4023834b457b1143b64683f48689c9dd04fcc1ce1df98265ec390"
+    },
+    {
+      "yaw": 225,
+      "covered": 67653,
+      "missing": 0,
+      "render": "2749523459c1255953e2b087f87a0a666f1c34f8f1e2f788617e982a9d9c58fa"
+    },
+    {
+      "yaw": 240,
+      "covered": 69701,
+      "missing": 6,
+      "render": "4023dd3359cc9e00a4a4232ce1bd3c32a3c0f7df312e90bfa789fff811737dfd"
+    },
+    {
+      "yaw": 255,
+      "covered": 74442,
+      "missing": 0,
+      "render": "e23387622ed1dbe9b08c2915003698fa6cebcb5d12b319b0e012c0885a48d6bb"
+    },
+    {
+      "yaw": 270,
+      "covered": 81646,
+      "missing": 0,
+      "render": "cd631055e78e4def93c91571ecc5d3a83bf15c67e7d3e8103108db291e2e016f"
+    },
+    {
+      "yaw": 285,
+      "covered": 103345,
+      "missing": 0,
+      "render": "de49a019c08e320410ebbbe8eb3bdecd1d68a4815b5ddd44e026e37e04239581"
+    },
+    {
+      "yaw": 300,
+      "covered": 125295,
+      "missing": 0,
+      "render": "e8277d0a12329dd84404a407a58c6f6bdc2da6ac88e301a368a44a917213d140"
+    },
+    {
+      "yaw": 315,
+      "covered": 145811,
+      "missing": 0,
+      "render": "85dbf9caeaec0c0c23f169c4a973c9a5c04c68f72e8e07f0746da7ba29e913ab"
+    },
+    {
+      "yaw": 330,
+      "covered": 162755,
+      "missing": 0,
+      "render": "c8a13a3c5d67f8176850b24633bffefa60f4187b48ba843000c17be8362c6882"
+    },
+    {
+      "yaw": 345,
+      "covered": 168940,
+      "missing": 0,
+      "render": "be7cf656da19b9b853605da23f667e77cdfa098f18a6b241918fd3641c75b4a2"
+    }
+  ],
+  "page": "9936a0012bd28073481dc2c3899ab0556b1e5eefe1a033310dd0d41d3a211743",
+  "marks": [
+    {
+      "id": "body-1",
+      "name": "Right buckle",
+      "observed": [
+        193,
+        173
+      ],
+      "point": [
+        96.987,
+        1316.967,
+        118.382
+      ],
+      "projected": [
+        193.174,
+        178.628
+      ],
+      "error": 5.631
+    },
+    {
+      "id": "body-1",
+      "name": "Left buckle",
+      "observed": [
+        273,
+        173
+      ],
+      "point": [
+        -96.987,
+        1316.967,
+        118.382
+      ],
+      "projected": [
+        272.358,
+        178.628
+      ],
+      "error": 5.665
+    },
+    {
+      "id": "body-1",
+      "name": "Calipers • spring bow",
+      "observed": [
+        261,
+        212
+      ],
+      "point": [
+        -67.002,
+        1228.238,
+        133.996
+      ],
+      "projected": [
+        260.274,
+        214.557
+      ],
+      "error": 2.658
+    },
+    {
+      "id": "body-1",
+      "name": "Central rivet",
+      "observed": [
+        232,
+        317
+      ],
+      "point": [
+        0,
+        964.2,
+        152.09
+      ],
+      "projected": [
+        232.988,
+        322.466
+      ],
+      "error": 5.555
+    },
+    {
+      "id": "body-4",
+      "name": "Cross keeper",
+      "observed": [
+        169,
+        202
+      ],
+      "point": [
+        0,
+        1258,
+        -163.399
+      ],
+      "projected": [
+        169.771,
+        201.785
+      ],
+      "error": 0.8
+    },
+    {
+      "id": "body-4",
+      "name": "Bow knot wrap",
+      "observed": [
+        169,
+        300
+      ],
+      "point": [
+        0,
+        1011.275,
+        -143
+      ],
+      "projected": [
+        169.8,
+        303.235
+      ],
+      "error": 3.332
+    },
+    {
+      "id": "rear-1",
+      "name": "Cross keeper",
+      "observed": [
+        214,
+        374
+      ],
+      "point": [
+        0,
+        1258,
+        -163.399
+      ],
+      "projected": [
+        181.035,
+        373.156
+      ],
+      "error": 32.976
+    },
+    {
+      "id": "rear-1",
+      "name": "Bow knot wrap",
+      "observed": [
+        220,
+        551
+      ],
+      "point": [
+        0,
+        1011.275,
+        -143
+      ],
+      "projected": [
+        192.285,
+        565.056
+      ],
+      "error": 31.076
+    },
+    {
+      "id": "rear-1",
+      "name": "Right waist rivet",
+      "observed": [
+        285,
+        540
+      ],
+      "point": [
+        82,
+        1021,
+        -119.37
+      ],
+      "projected": [
+        250.352,
+        556.657
+      ],
+      "error": 38.444
+    },
+    {
+      "id": "rear-1",
+      "name": "Left waist rivet",
+      "observed": [
+        175,
+        540
+      ],
+      "point": [
+        -82,
+        1021,
+        -119.37
+      ],
+      "projected": [
+        160.828,
+        559.07
+      ],
+      "error": 23.759
+    }
+  ]
+}

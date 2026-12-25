@@ -1170,7 +1170,7 @@ test('Sable roster follows the three working ships and keeps the inspected bridg
  assert.ok(run('lead().aggressed&&lead().retaliating&&convoyFormation(wing())'));
  assert.ok(run("!convoyFormation(lead())&&passageOrders()[1].includes('Iona → Form up')"));
  run("delete lead().retaliating;delete lead().aggressed");
- run(`flight.pos=V.add(lead().pos,[0,0,250]);wing().health=170;focusId=lead().id;
+ run(`flight.pos=V.add(lead().pos,[0,0,250]);wing().health=wing().maxHealth/2;focusId=lead().id;
   maneuver('formation',lead());focusId=wing().id;scanPassageCargo();reload()`);
  assert.ok(run("p.passageScanned&&target()===wing()&&flight.autoMode==='formation'&&flight.auto===lead().id"));
  assert.ok(run("passageOrders()[1].includes('In formation')&&!passageOrders()[1].includes('Form up')"));
@@ -1183,6 +1183,39 @@ test('Sable roster follows the three working ships and keeps the inspected bridg
  assert.ok(run("!convoyFormation(passageShip('raider1'))&&!convoyFormation(passageShip('linden0'))&&reliefTelemetry().includes('Iona lost')"));
  run("p.mission.step=4");
  assert.ok(run("!convoyWatch()&&!roster()&&!receiverBands().includes('Convoy')"));
+});
+
+test('three raiders hang back from the depot fight and the marker leaves them until they come in',()=>{
+ const fight=`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+ spawnLocal();enterFlight();
+ const s=passageState();Object.assign(s,{convoyOrders:true,phase:'fight',mark:4,age:1});buildStage(false);
+ const lead=passageShip('lead'),raiders=world.filter(e=>e.passageFoe),held=raiders.filter(passageHeld),first=raiders.filter(e=>!passageHeld(e));`;
+ for(const [cause,early] of [['s.age=passageReserveDelay',''],['first.slice(2).forEach(e=>e.dead=true)','first.slice(3).forEach(e=>e.dead=true)'],['held[1].health--',''],['flight.pos=V.add(held[2].pos,[900,0,0])','']]){
+  const run=game(true);run(fight);
+  assert.equal(run('raiders.length+"/"+held.length'),'8/3');
+  run('flight.pos=lead.pos.slice();const at=held[0].pos.slice();movePassageShip(held[0],1)');
+  assert.ok(run('dist(at,held[0].pos)===0&&!passageHeld(passageThreat(lead))'));
+  run(early+';updatePassageReserve(s)');assert.ok(run('!s.reserveIn'),cause);
+  run(cause+';updatePassageReserve(s)');
+  assert.ok(run('s.reserveIn&&!held.some(passageHeld)&&!movePassageShip(held[0],.05)'),cause);
+  run('held[1].pos=V.add(lead.pos,[300,0,0]);objectiveId=null');
+  assert.ok(run('passageThreat(lead)===held[1]'),cause);
+ }
+});
+
+test('a convoy checkpoint from before the freighters were strengthened keeps its share of hull',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+ spawnLocal();enterFlight();
+ const s=passageState();Object.assign(s,{convoyOrders:true,phase:'fight',mark:4,age:1});buildStage(false);savePassage();
+ const reload=()=>{world=world.filter(e=>!e.passageRole);buildPassage();return ['lead','wing'].map(k=>passageShip(k).health/passageShip(k).maxHealth).join()};
+ s.poses.lead.health=460;s.poses.wing.health=170;delete s.poses.lead.hullRating;delete s.poses.wing.hullRating;`);
+ assert.equal(run('reload()'),'1,0.5');
+ // The strengthened ships save their own rating, so nothing scales twice.
+ run("passageShip('lead').health/=4;savePassage()");
+ assert.equal(run('reload()'),'0.25,0.5');
 });
 
 test('the bridges can redirect cover under attack without diverting Rook or drawing every escort after the same decoy',()=>{

@@ -1,0 +1,56 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth · A moment of silence</title>
+<style>
+*{box-sizing:border-box}body{background:#0d151b;color:#e7e2d8;font:16px/1.5 system-ui;margin:2vh auto;width:min(96vw,1500px)}
+header,nav,section{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}header{justify-content:space-between}
+h1{font-size:1.5rem;margin:.35em 0}h2{font-size:1.18rem;margin-bottom:.4rem}
+a,output{color:#9ddfe8}video{width:100%;max-height:65vh;background:#000}
+button{font:inherit;color:inherit;background:#263942;padding:.35rem .8rem;border:1px solid #4e6979;border-radius:.3rem}
+button[aria-pressed=true]{border-color:#ffba68;background:#614221}button:focus-visible{outline:2px solid white}
+section{display:grid;grid-template-columns:repeat(2,1fr);margin:1em auto}
+figure{margin:0;min-width:0}figcaption{display:flex;justify-content:space-between;gap:.4em;flex-wrap:wrap;font-size:.93em}
+canvas{width:100%;display:block;margin:.42em 0}input{flex:1;accent-color:#ffba68}p{max-width:95ch}
+@media(max-width:800px){section{display:block}figure{margin-bottom:1em}}
+</style>
+<header><h1>Hearth · A moment of silence</h1><a href="../">First booth study</a></header>
+<p>Rook looks down at his cup. Kade lifts her eyes to him. Both stay braced against the table.</p>
+<video controls muted loop playsinline preload="auto" poster="frame-00.png" src="listen.mp4"></video>
+<nav><button id="slow">Half speed</button>25 rendered frames · 24 fps · Silent
+<a href="listen.mp4">Video</a><a href="frame-12.png">Middle frame</a></nav>
+<h2>Compare the two poses</h2>
+<nav id="keys"><button>Opening</button><button>Closing</button></nav>
+<section>
+<figure><figcaption>Reference<a id="guide" href="opening.webp">Original</a></figcaption><canvas></canvas></figure>
+<figure><figcaption>Fitted models<a id="fit" href="frame-00.png">Full frame</a></figcaption><canvas></canvas></figure>
+</section>
+<nav id="views"></nav>
+<nav><label for="fade">Reference over render</label><input id="fade" type="range" min="0" max="100" value="0"><output id="amount">0%</output></nav>
+<p id="stats"></p><a href="check.json">All measurements</a>
+<script>
+const data=__RESULTS__;
+const el=id=>document.getElementById(id),video=document.querySelector('video');
+el('slow').onclick=()=>{video.playbackRate=video.playbackRate===1?.5:1;el('slow').textContent=video.playbackRate===1?'Half speed':'Normal speed'};
+const crops={'Whole frame':[0,0,1672,941],'Rook':[280,70,408,438],'Kade':[1010,83,439,427],'Rolled cuff':[33,484,382,324],'Grip':[328,558,440,288]};
+const images=['opening.webp','frame-00.png','closing.png','frame-24.png'].map(path=>{const i=new Image();i.src=path;return i});
+let key=0,crop='Whole frame';
+function draw(){
+ const [x,y,w,h]=crops[crop],reference=images[key*2],render=images[key*2+1];
+ el('guide').href=reference.src;el('fit').href=render.src;
+ for(const [i,c]of [...document.querySelectorAll('canvas')].entries()){
+  c.width=w;c.height=h;
+  const ctx=c.getContext('2d');ctx.drawImage(i?render:reference,x,y,w,h,0,0,w,h);
+  if(i){ctx.globalAlpha=el('fade').value/100;ctx.drawImage(reference,x,y,w,h,0,0,w,h)}
+ }
+ el('amount').value=el('fade').value+'%';
+ for(const [i,b] of [...el('keys').children].entries())b.setAttribute('aria-pressed',String(i===key));
+ for(const b of el('views').children)b.setAttribute('aria-pressed',String(b.textContent===crop));
+ const err=role=>data.keys[role][key*24].remainingMeanPx;
+ el('stats').textContent='Mean distance from 470 face landmarks outside the fit on this frame was '+err('rook')+' px for Rook and '+err('kade')+' px for Kade. The comparison uses the same image as the fit. All frames cleared the tested mug and crossed-arm surfaces.';
+}
+Promise.all(images.map(i=>i.decode())).then(()=>{
+ for(const [i,b] of [...el('keys').children].entries())b.onclick=()=>{key=i;draw()};
+ for(const k in crops){const b=document.createElement('button');b.textContent=k;b.onclick=()=>{crop=k;draw()};el('views').append(b)}
+ el('fade').oninput=draw;draw();
+}).catch(()=>{el('stats').textContent='Could not load all four images. Check the review directory.'});
+</script></html>

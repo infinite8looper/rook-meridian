@@ -103,3 +103,37 @@ test('the salvage rig and racer use mirrored pads at both pilot and patrol scale
   gunShoeError(mesh31,top,3)<.002&&top.surface[1]>.3&&
   dist(emitter.surface,[0,-.28,1.12])<1e-6&&emitter.normal[1]<-.99`));
 });
+
+test('every gun and turret on the seven Crownwell, Greenwater and Four Winds wrecks touches the drawn hull',()=>{
+ const {run}=game();
+ const rows=[];
+ for(const system of ['New London','Dublin','Shikoku']){
+  run(`arrive('${system}')`);
+  rows.push(...JSON.parse(run(`JSON.stringify(world.filter(w=>w.outerWreck&&w.kind==='wreck').flatMap(w=>{
+   const mesh=dawnWreckHull(w),site=wreckSurveySite(w),base=Items.mountBase();
+   const lots=dawnManifest(w).filter(l=>Number.isInteger(l.index));
+   if(site.fixedGun!==undefined)lots.push({...lots[0],mountSlot:site.fixedGun});
+   return lots.map(lot=>{
+    const turret=!!U.guns[lot.index].turret,ventral=turret&&lot.mountSlot%2===1;
+    const frame=wreckGunSeat({...w,pos:[0,0,0]},V.basis(),lot,0).socket;
+    const [right,normal,forward]=[V.mul(frame.basis[0],ventral?-1:1),V.mul(frame.basis[1],ventral?-1:1),frame.basis[2]];
+    const feet=[];
+    if(frame.shoe){
+     const added=frame.shoe.model().p.slice(base.p.length);
+     for(let i=0;i<added.length;i+=3)if(added[i+1]<-.54)feet.push(added.slice(i,i+3));
+    }else for(let x=0;x<5;x++)for(let z=0;z<5;z++)feet.push([.625*(x/2-1),-.59,.525*(z/2-1)]);
+    let gap=feet.length?0:null;
+    for(const foot of feet){
+     const point=V.mul(mountToWorld(foot,frame.anchor,[right,normal,forward],.36),1/w.scale);
+     const hit=meshContact(mesh,V.add(point,V.mul(normal,.2/w.scale)),V.mul(normal,-1),3/w.scale);
+     if(!hit){gap=null;break}
+     gap=Math.max(gap,hit.distance*w.scale-.2);
+    }
+    return [w.name,turret?'turret':'gun',lot.mountSlot,gap];
+   });
+  }))`)));
+ }
+ // Fifteen recoverable guns, three turrets and the Crusader's fixed sixth gun.
+ assert.equal(rows.length,19);
+ for(const [name,kind,slot,gap] of rows)assert.ok(gap!==null&&gap<.002,name+' '+kind+' '+slot+' · '+gap+' m');
+});

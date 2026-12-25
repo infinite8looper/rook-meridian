@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hearth · Kade in profile</title>
+<style>
+*{box-sizing:border-box}
+body{background:#10171c;color:#f0ece4;margin:0 auto;padding:1rem;font:16px/1.45 system-ui;max-width:1200px}
+header,nav,h2{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+h1{font-size:1.4rem;margin:0 auto 0 0}
+h2{font-size:1.1rem;margin:.5rem 0}
+span{margin-left:auto;color:#a9bfca;font-variant-numeric:tabular-nums;font-size:.95rem;font-weight:400}
+a{color:#99e3ea}
+nav{margin-bottom:1.5rem}
+nav a{border:1px solid #47636c;text-decoration:none;padding:.45rem .6rem;border-radius:.3rem}
+nav a:hover,nav a:focus-visible{background:#28404b}
+p{max-width:90ch;color:#b6c9d1}
+section{margin:1.5rem 0;border-top:1px solid #38515d;scroll-margin-top:.75rem}
+section:target h2{color:#ffc275}
+div{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+img{display:block;width:100%;height:auto}
+@media(max-width:680px){div{grid-template-columns:1fr}span{margin-left:0}}
+</style>
+<header><h1>Hearth · Kade in profile</h1><a href="../timing.html">Motion comparison</a><a href="../voice.mp4">Dialogue</a></header>
+<p>These cameras follow Kade’s skull during the handover. Compare the front and side views of each syllable. Watch how far each lip comes forward and whether the teeth stay behind the lips as they close. The clearance measures the centre of the lip seam. A small negative value means compression.</p>
+<nav aria-label="Speech samples">__NAV__</nav>
+<main>__ROWS__</main>
+</html>

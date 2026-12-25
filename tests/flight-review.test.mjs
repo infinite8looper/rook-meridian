@@ -273,6 +273,93 @@ test('mount diagnostics separate the first draw from pending layout, once per re
  assert.equal(report(),complete);
 });
 
+test('the booth detail wipe registers both crops against one fresh game frame',async t=>{
+ const {reviewHearth}=await import('../scripts/play/review-hearth.mjs');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rook-wipe-test-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ fs.mkdirSync(path.join(dir,'assets/art'),{recursive:true});
+ fs.writeFileSync(path.join(dir,'assets/art/hearth-bar.webp'),'art');
+ fs.writeFileSync(path.join(dir,'review-starts.html'),'pilots');
+ await reviewHearth(dir);
+ const html=fs.readFileSync(path.join(dir,'review-hearth.html'),'utf8');
+ const choices=[...html.matchAll(/data-pair="([^"]*)"/g)].map(([,pair])=>({dataset:{pair},setAttribute(){}}));
+ const draws=[],copies=[];
+ function canvas(){
+   const ctx={drawImage(...args){draws.push(args)},putImageData(...args){copies.push(args)},fillRect(){},
+     getImageData(){
+       const data=new Uint8ClampedArray(1672*941*4);
+       if(ctx.canvas===live)for(let y=366;y<420;y++){
+         data.fill(captures===1?104:17,4*(y*1672+1304),4*(y*1672+1333));
+       }
+       return {data};
+     }};
+   return ctx.canvas={getContext:()=>ctx};
+ }
+ const live=canvas(),proof=canvas(),split={value:50},wipe={},delta={};
+ const controls={capture:true},comparison={scrollIntoView(){},querySelectorAll:()=>choices};
+ const elements={proof,split,wipe,delta,comparison,error:{},caption:{},back:{},sample:{}};
+ const document={getElementById:id=>elements[id],querySelectorAll:()=>choices,createElement:()=>live};
+ const space={width:1672,height:941,clientWidth:1672,style:{}};
+ let captures=0;
+ const game={renderHearthArrival(){captures++},document:{getElementById:()=>space}};
+ class Image{naturalWidth=1672}
+ const compare=html.match(/function compareFrame\(game,controls,source\)[^]*?\n\}/)[0];
+ vm.runInNewContext(compare+'\ncompareFrame(game,controls,"art")',{document,Image,game,controls});
+ const draw=()=>game.renderHearthArrival(4,{place:'booth',cast:[{role:'rook'}]});
+ draw();
+ assert.equal(controls.capture,false);
+ const select=key=>choices.find(c=>c.dataset.pair===key).onclick();
+ select('smile');
+ assert.equal(proof.width,366);
+ assert.ok(split.disabled);
+ wipe.checked=true;wipe.onchange();
+ assert.equal(proof.width,182);
+ assert.equal(proof.height,123);
+ assert.equal(draws.at(-2)[0],live);
+ assert.deepEqual(draws.at(-2).slice(1),[465,302,91,123,0,0,91,123]);
+ assert.deepEqual(draws.at(-1).slice(1),[556,302,91,123,91,0,91,123]);
+ for(const value of [0,100]){
+   split.value=value;split.oninput();
+   assert.deepEqual(draws.at(-1).slice(1),[465,302,182,123,0,0,182,123]);
+   assert.equal(draws.at(-1)[0]===live,value===100);
+ }
+ delta.checked=true;delta.onchange();
+ assert.deepEqual(copies.at(-1).slice(1),[-465,-302]);
+ select('fist');
+ assert.deepEqual(copies.at(-1).slice(1),[-377,-611]);
+ assert.equal(proof.width,198);
+ select('fingers');
+ assert.deepEqual(copies.at(-1).slice(1),[-1235,-582]);
+ assert.equal(proof.height,175);
+ select('lips');
+ assert.deepEqual(copies.at(-1).slice(1),[-554,-356]);
+ assert.equal(proof.width,54);
+ assert.equal(proof.height,19);
+ select('armor');
+ assert.deepEqual(copies.at(-1).slice(1),[-1377,-360]);
+ select('stripes');
+ assert.deepEqual(copies.at(-1).slice(1),[-966,-360]);
+ select('jaw');
+ assert.deepEqual(copies.at(-1).slice(1),[-436,-392]);
+ assert.match(elements.error.textContent,/Selected area 0\.0/);
+ select('seam');
+ assert.deepEqual(copies.at(-1).slice(1),[-1224,-417]);
+ select('ear');
+ assert.deepEqual(copies.at(-1).slice(1),[-1304,-366]);
+ assert.match(elements.error.textContent,/Selected area 104\.0 .*29 × 54 pixels/);
+ delta.checked=false;delta.onchange();
+ assert.equal(split.disabled,false);
+ select('');
+ assert.ok(wipe.disabled&&proof.width===1672&&proof.height===941);
+ assert.equal(captures,1);
+ controls.capture=true;draw();
+ assert.equal(captures,2);
+ assert.match(elements.error.textContent,/Full frame/);
+ select('ear');
+ assert.match(elements.error.textContent,/Selected area 17\.0/);
+ assert.equal(draws.filter(args=>args[0]===space).length,2);
+});
+
 test('Hearth detail controls zoom the reference without restarting the live pilot',async t=>{
  const {reviewHearth}=await import('../scripts/play/review-hearth.mjs');
  const site=fs.mkdtempSync(path.join(os.tmpdir(),'rook-hearth-compare-'));
@@ -282,6 +369,8 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
  fs.writeFileSync(path.join(site,'review-starts.html'),'pilots');
  await reviewHearth(site);
  const html=fs.readFileSync(path.join(site,'review-hearth.html'),'utf8');
+ assert.match(html,/data-pair="jacket"[^>]*>Rook’s jacket/);
+ assert.match(html,/data-pair="patrol"[^>]*>Kade’s harness/);
  const buttons=[...html.matchAll(/data-view="([^"]+)">([^<]+)/g)].map(([,view,textContent])=>({
   dataset:{view},textContent,click(){this.onclick()},setAttribute(k,v){this[k]=v}
  }));
@@ -289,13 +378,34 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   const loads=[],rect={},reference={querySelector:()=>rect,setAttribute(k,v){this[k]=v}};
   rect.setAttribute=reference.setAttribute;
   const match={setAttribute:reference.setAttribute},slide={},shift={},ui={style:{}},hud={};
-  const slow={},live={},scrub={},instant={},reach={};
+  const marrRef={},boothRef={},slow={},live={},scrub={max:"240"},instant={},reach={},take={},listen={},transcript={};
+  let audio;
+  class Audio{
+   constructor(clip){audio=this;this.clip=clip;this.currentTime=0}
+   async play(){this.paused=false}
+   pause(){this.paused=true}
+  }
   let clock=100;
-  const game={lookAt:(eye,at,fov)=>({eye,at,fov}),hearthBarParty:(place,t,...line)=>({place,t,line,camera:{fov:.43,boothLight:1}})};
+  const game={lookAt:(eye,at,fov,up)=>({eye,at,fov,up}),
+   arrivalActor:({role},age,query)=>{
+    assert.equal(query.measureHead,true);
+    return {origin:[role==='kade'?3:7,age,0],basis:[[1,0,0],[0,1,0],[0,0,1]],scale:1};
+   },
+   hearthBarParty:(place,t,...line)=>({place,t,age:t,line,cast:[{role:'rook'},{role:'kade'},{role:'bartender'}],camera:{fov:.43,boothLight:1}})};
   const frame={set src(v){loads.push(v)},contentWindow:game,contentDocument:{getElementById:key=>key==='ui'?ui:null}};
-  const document={querySelector:k=>k==='iframe'?frame:reference,getElementById:k=>({hud,match,slide,shift,slow,live,scrub,instant,reach}[k]||{}),querySelectorAll:()=>buttons};
-  const lens=vm.runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1]+'\nlens',{URLSearchParams,location:{search:'?start='+start},document,performance:{now:()=>clock}});
-  frame.onload();hud.onclick();
+  const document={querySelector:k=>k==='iframe'?frame:reference,getElementById:k=>({marrRef,boothRef,hud,match,slide,shift,slow,live,scrub,instant,reach,take,listen,transcript}[k]||{}),querySelectorAll:()=>buttons};
+  const lens=vm.runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1]+'\nlens',{Audio,URLSearchParams,location:{search:'?start='+start+(start==='askkade'?'&perform=marr':'')},document,performance:{now:()=>clock}});
+  frame.onload();
+  if(start==='askkade'){
+   const preview=game.hearthBarParty('booth',4);
+   assert.equal(preview.place,'counter');
+   assert.equal(preview.line[0],'Olin Marr');
+   assert.equal(instant.textContent,'0.00 s');
+   assert.equal(audio,undefined);
+   live.onclick();
+   assert.equal(game.hearthBarParty('booth',4).place,'booth');
+  }
+  hud.onclick();
   assert.equal(ui.style.visibility,'hidden');
   assert.equal(reference.viewBox,'0 0 1672 941');
   const mug=buttons.find(b=>b.textContent==='Mug and hand');
@@ -327,13 +437,66 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   assert.equal(shot().camera.fov,.135);
   lens.capture=true;assert.equal(shot().t,4);lens.capture=false;
   assert.equal(shot().t,121/60);
+  scrub.value=240;scrub.oninput();
+  assert.equal(shot().t,4);
+  assert.equal(instant.textContent,'4.00 s');
   live.onclick();
   assert.equal(shot().t,2.63);
+  buttons.find(b=>b.textContent==='Crossed hands').onclick();
+  assert.equal(reference.viewBox,'1086 527 514 242');
+  assert.equal(shot().camera.fov,.137);
   slow.onclick();clock+=13000;
-  assert.equal(shot().t,3);
+  assert.equal(shot().t,3.25);
+  clock+=4000;
+  assert.equal(shot().t,4);
+  assert.equal(instant.textContent,'4.00 s');
   assert.equal(shot('counter').t,2.63);
   assert.equal(shot().t,2.63);
   assert.equal(instant.textContent,'Live');
+  take.value='1';take.onchange();
+  assert.equal(lens.label,'Kade');
+  assert.match(transcript.textContent,/missing freight/);
+  listen.onclick();
+  audio.currentTime=.77;clock+=3000;
+  assert.equal(shot().line[2],.77);
+  assert.equal(shot().line[0],'Kade');
+  assert.equal(shot().camera.fov,.225);
+  for(const [label,x,h,fov] of [['Kade head-on',3,.105,.405],['Rook head-on',7,.105,.405],
+    ['Kade eye detail',3,.154,.176],['Rook eye detail',7,.1454,.176]]){
+   buttons.find(b=>b.textContent===label).onclick();
+   const camera=shot().camera;
+   assert.equal(camera.at[0],x);
+   assert.equal(camera.eye[1],4+.77+h);
+   assert.equal(camera.fov,fov);
+   assert.equal(camera.eye[0],x);
+   assert.equal(camera.up[1],1);
+   shift.value='36';shift.oninput();
+   assert.ok(shot().camera.eye[0]>x);
+   assert.equal(shot().line[2],.77);
+  }
+  lens.capture=true;assert.equal(shot().line[0],'');assert.equal(shot().camera.fov,.43);lens.capture=false;
+  scrub.value=93;scrub.oninput();
+  assert.ok(audio.paused);
+  assert.equal(shot().line[2],1.55);
+  take.value='4';take.onchange();listen.onclick();
+  assert.equal(shot().line[0],'Elias Rook');
+  assert.equal(lens.label,'Rook');
+  const boothAudio=audio;
+  take.value='10';take.onchange();
+  assert.ok(boothAudio.paused&&boothRef.hidden&&!marrRef.hidden);
+  assert.equal(shot().place,'counter');
+  assert.equal(shot().line[0],'Olin Marr');
+  assert.equal(shot().camera.fov,.45);
+  listen.onclick();audio.currentTime=6.74;
+  assert.equal(shot().line[2],6.74);
+  lens.capture=true;assert.equal(shot().place,'booth');lens.capture=false;
+  live.onclick();assert.ok(audio.paused);
+  assert.ok(!boothRef.hidden&&marrRef.hidden);
+  assert.equal(shot().place,'booth');
+  assert.equal(shot().t,2.63);
+  assert.equal(lens.enabled,false);
+  buttons.find(b=>b.textContent==='Crossed hands').onclick();
+  match.onclick();
   const initial=shot().camera.eye[2];
   shift.value='26';shift.oninput();
   assert.equal(shot().camera.eye[2],initial+.26);

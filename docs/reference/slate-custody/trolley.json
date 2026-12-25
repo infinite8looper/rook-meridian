@@ -1,0 +1,21 @@
+{
+  "at": 6,
+  "width": 1672,
+  "height": 941,
+  "marks": {
+    "medicHead": [858,433],
+    "medicShoulderLeft": [810,487], "medicShoulderRight": [895,488],
+    "medicElbowLeft": [792,541], "medicElbowRight": [921,543],
+    "medicKneeLeft": [830,721], "medicKneeRight": [877,696],
+    "medicAnkleLeft": [834,815], "medicAnkleRight": [876,751],
+    "watchHead": [717,360],
+    "watchShoulderLeft": [689,399], "watchShoulderRight": [742,399],
+    "watchElbowLeft": [675,445], "watchElbowRight": [752,439],
+    "guardHead": [1194,365],
+    "guardShoulderLeft": [1161,407], "guardShoulderRight": [1231,407],
+    "guardElbowLeft": [1159,451], "guardElbowRight": [1241,451],
+    "guardAnkleLeft": [1188,600], "guardAnkleRight": [1207,588],
+    "valve": [905,479], "lamp": [880,298], "wheelLeft": [694,678], "wheelRight": [1055,694],
+    "barLeft": [686,512], "barRight": [1062,524]
+  }
+}

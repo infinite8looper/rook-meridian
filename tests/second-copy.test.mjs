@@ -215,7 +215,7 @@ test('the plotted letter guides both helm inputs through the gate and on to the 
  assert.ok(run("ui.innerHTML.includes('paid work at Dispatch')"));
  run(`p.visited=['New York','California'];readMail();send('civil');doAction('copycourse');
   const orders=()=>{refreshOrders();return $('#objectivebox').innerHTML};
-  const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b.dataset.action};
+  const helm=()=>{refreshOrders();const b=offeredOrder();return b.hidden?null:b.dataset.action};
   launch();finishApproach();save();startPilot('classic');focusId=null`);
  assert.match(run('orders()'),/Waystation Nine.*Ask at the bar/);
  assert.match(run('helm()'),/^copyhelm:relay.*KeyN$/);

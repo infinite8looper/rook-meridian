@@ -1,0 +1,149 @@
+{
+  "study": "0d8a0139fd956e4d220955eff84dec96f8baafdc91a64c07147dba96b896c05a",
+  "page": "f1e5f2646321702a80bf72050a8266bb53c588739e825d467d7ace457517939d",
+  "baseline": "c05cbf89bd9ffa19cd37159b464338d579a725520c22b0f45db3873f44e093de",
+  "rows": [
+    0,
+    335
+  ],
+  "triangles": 760694,
+  "roots": {
+    "fibres": 6285,
+    "failures": [],
+    "longestEdgeMm": 10.085
+  },
+  "views": {
+    "face-1": {
+      "gallery": {
+        "shared": 79605,
+        "missing": 38,
+        "extra": 21036,
+        "absolute": 2911813,
+        "overlap": 0.79068,
+        "rgb": 12.193
+      },
+      "portrait": {
+        "shared": 78420,
+        "missing": 1223,
+        "extra": 7423,
+        "absolute": 3895852,
+        "overlap": 0.9007,
+        "rgb": 16.56
+      }
+    },
+    "face-2": {
+      "gallery": {
+        "shared": 83452,
+        "missing": 678,
+        "extra": 24436,
+        "absolute": 6083578,
+        "overlap": 0.76868,
+        "rgb": 24.3
+      },
+      "portrait": {
+        "shared": 82905,
+        "missing": 1225,
+        "extra": 8511,
+        "absolute": 4772500,
+        "overlap": 0.89491,
+        "rgb": 19.189
+      }
+    },
+    "face-3": {
+      "gallery": {
+        "shared": 93415,
+        "missing": 5467,
+        "extra": 6308,
+        "absolute": 3790376,
+        "overlap": 0.88806,
+        "rgb": 13.525
+      },
+      "portrait": {
+        "shared": 96927,
+        "missing": 1955,
+        "extra": 5795,
+        "absolute": 5106651,
+        "overlap": 0.92596,
+        "rgb": 17.562
+      }
+    },
+    "face-4": {
+      "gallery": {
+        "shared": 73499,
+        "missing": 4626,
+        "extra": 16306,
+        "absolute": 3226333,
+        "overlap": 0.77834,
+        "rgb": 14.632
+      },
+      "portrait": {
+        "shared": 76784,
+        "missing": 1341,
+        "extra": 9153,
+        "absolute": 2883288,
+        "overlap": 0.87976,
+        "rgb": 12.517
+      }
+    },
+    "face-5": {
+      "gallery": {
+        "shared": 93881,
+        "missing": 4447,
+        "extra": 17346,
+        "absolute": 3741834,
+        "overlap": 0.8116,
+        "rgb": 13.286
+      },
+      "portrait": {
+        "shared": 95580,
+        "missing": 2748,
+        "extra": 5407,
+        "absolute": 4615791,
+        "overlap": 0.92139,
+        "rgb": 16.097
+      }
+    },
+    "face-6": {
+      "gallery": {
+        "shared": 80363,
+        "missing": 1,
+        "extra": 29118,
+        "absolute": 5968283,
+        "overlap": 0.73403,
+        "rgb": 24.756
+      },
+      "portrait": {
+        "shared": 79366,
+        "missing": 998,
+        "extra": 12102,
+        "absolute": 4785100,
+        "overlap": 0.85833,
+        "rgb": 20.097
+      }
+    }
+  },
+  "pooled": {
+    "gallery": {
+      "shared": 504215,
+      "missing": 15257,
+      "extra": 114550,
+      "absolute": 25722217,
+      "overlap": 0.79526,
+      "rgb": 17.005
+    },
+    "portrait": {
+      "shared": 509982,
+      "missing": 9490,
+      "extra": 48391,
+      "absolute": 26059182,
+      "overlap": 0.89807,
+      "rgb": 17.033
+    }
+  },
+  "forehead": {
+    "one": 0.04481786380453135,
+    "four": 0.017186384977491326,
+    "reduction": 0.6165282430138117
+  },
+  "comparison": "fbcf3cd28ec0f94ea2d6203e01adc42a0c344a11b96a81984577b1d16fb19e6c"
+}

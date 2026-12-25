@@ -1,0 +1,229 @@
+{
+  "page": "bf92aac155702e9d4fd6fbbf500b4ae7cdd10a975bbab8f79d4d8ad2da33b92b",
+  "sources": {
+    "body": "ae72656d519eece65a39b60d37a63c871cb54265c4dd15565883347679be6f72",
+    "face": "0a2ff34fc35ed501c7939c0fe0b50917e42c54eb9419e9e14fd3f82a6fca560a",
+    "rear": "4982f54caa2a6ee5f0213a09305537e51b0a6b522835cb5e93264be90055ffe1"
+  },
+  "results": {
+    "body-1": {
+      "shared": 85295,
+      "missing": 2472,
+      "extra": 2150,
+      "exact": 32,
+      "iou": 0.9485970394919759,
+      "meanAbsoluteRGB": 19.24902202161127
+    },
+    "body-2": {
+      "shared": 81134,
+      "missing": 2188,
+      "extra": 4143,
+      "exact": 35,
+      "iou": 0.9276167609901104,
+      "meanAbsoluteRGB": 20.04597743650422
+    },
+    "body-3": {
+      "shared": 49095,
+      "missing": 1014,
+      "extra": 1563,
+      "exact": 21,
+      "iou": 0.9501277287505806,
+      "meanAbsoluteRGB": 21.597358862070138
+    },
+    "body-4": {
+      "shared": 85159,
+      "missing": 2284,
+      "extra": 2791,
+      "exact": 51,
+      "iou": 0.9437573420218542,
+      "meanAbsoluteRGB": 18.08315817079424
+    },
+    "body-5": {
+      "shared": 49815,
+      "missing": 1816,
+      "extra": 989,
+      "exact": 21,
+      "iou": 0.9466932725199544,
+      "meanAbsoluteRGB": 21.62437016962762
+    },
+    "body-6": {
+      "shared": 82821,
+      "missing": 1851,
+      "extra": 4221,
+      "exact": 57,
+      "iou": 0.9316931591913874,
+      "meanAbsoluteRGB": 19.228573268454458
+    },
+    "face-1": {
+      "shared": 134319,
+      "missing": 4136,
+      "extra": 1126,
+      "exact": 53,
+      "iou": 0.962301459367679,
+      "meanAbsoluteRGB": 29.12040738838139,
+      "originalMask": {
+        "shared": 122446,
+        "missing": 3300,
+        "extra": 12999,
+        "exact": 53,
+        "iou": 0.8825254964142852,
+        "meanAbsoluteRGB": 26.841391307188474
+      }
+    },
+    "face-2": {
+      "shared": 133659,
+      "missing": 2313,
+      "extra": 4217,
+      "exact": 13,
+      "iou": 0.9534200258222828,
+      "meanAbsoluteRGB": 30.104891302992442,
+      "originalMask": {
+        "shared": 132396,
+        "missing": 2307,
+        "extra": 5480,
+        "exact": 13,
+        "iou": 0.9444511816696747,
+        "meanAbsoluteRGB": 29.856420637078664
+      }
+    },
+    "face-3": {
+      "shared": 123848,
+      "missing": 2932,
+      "extra": 1948,
+      "exact": 18,
+      "iou": 0.9620906096575725,
+      "meanAbsoluteRGB": 29.977811510884308,
+      "originalMask": {
+        "shared": 123479,
+        "missing": 2906,
+        "extra": 2317,
+        "exact": 18,
+        "iou": 0.9594178800640238,
+        "meanAbsoluteRGB": 29.88894197933792
+      }
+    },
+    "face-4": {
+      "shared": 126464,
+      "missing": 730,
+      "extra": 7495,
+      "exact": 73,
+      "iou": 0.9389333947092933,
+      "meanAbsoluteRGB": 25.458209450910932,
+      "originalMask": {
+        "shared": 124432,
+        "missing": 686,
+        "extra": 9527,
+        "exact": 73,
+        "iou": 0.9241486872887965,
+        "meanAbsoluteRGB": 24.926364064977925
+      }
+    },
+    "face-5": {
+      "shared": 122203,
+      "missing": 3198,
+      "extra": 2161,
+      "exact": 35,
+      "iou": 0.9579890563020336,
+      "meanAbsoluteRGB": 28.775141908682002,
+      "originalMask": {
+        "shared": 121947,
+        "missing": 3198,
+        "extra": 2417,
+        "exact": 35,
+        "iou": 0.9559821890531663,
+        "meanAbsoluteRGB": 28.704377038112185
+      }
+    },
+    "face-6": {
+      "shared": 132199,
+      "missing": 2258,
+      "extra": 5737,
+      "exact": 22,
+      "iou": 0.9429718818209053,
+      "meanAbsoluteRGB": 29.272266305594847,
+      "originalMask": {
+        "shared": 130461,
+        "missing": 2258,
+        "extra": 7475,
+        "exact": 22,
+        "iou": 0.9305747749547056,
+        "meanAbsoluteRGB": 28.930490082604507
+      }
+    },
+    "rear-1": {
+      "shared": 287691,
+      "missing": 5892,
+      "extra": 36267,
+      "exact": 155,
+      "iou": 0.8721873578899499,
+      "meanAbsoluteRGB": 19.337466239819808,
+      "originalMask": {
+        "shared": 266386,
+        "missing": 4536,
+        "extra": 57572,
+        "exact": 148,
+        "iou": 0.8109310976760611,
+        "meanAbsoluteRGB": 19.09381749291129
+      }
+    },
+    "rear-2": {
+      "shared": 285121,
+      "missing": 8356,
+      "extra": 40451,
+      "exact": 138,
+      "iou": 0.853839749886203,
+      "meanAbsoluteRGB": 19.380569419065356
+    }
+  },
+  "exposure": {
+    "body-1": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "body-2": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "body-3": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "body-4": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "body-5": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "body-6": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "rear-1": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "rear-2": {
+      "dressed": 0,
+      "unequipped": 0
+    }
+  },
+  "silhouetteTarget": 0.97,
+  "underTarget": [
+    "body-1",
+    "body-2",
+    "body-3",
+    "body-4",
+    "body-5",
+    "body-6",
+    "face-1",
+    "face-2",
+    "face-3",
+    "face-4",
+    "face-5",
+    "face-6",
+    "rear-1",
+    "rear-2"
+  ]
+}

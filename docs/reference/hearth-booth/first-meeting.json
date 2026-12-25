@@ -1,0 +1,19 @@
+{
+  "purpose": "Rook and Kade's first conversation, played live at the window booth",
+  "scene": "src/window-booth.js",
+  "references": [
+    {
+      "file": "docs/reference/hearth-booth/listen.png",
+      "sha256": "a0bfe158a69ed58fed71111545133633c407a2bca913b59505f192993c589562"
+    },
+    {
+      "file": "assets/art/hearth-bar.webp",
+      "sha256": "6fbc332ecbaa273e1595acde964d55ffd959ff88183dabac0ca6bc933855abcc"
+    },
+    {
+      "file": "assets/art/hearth-listen.webp",
+      "sha256": "8217d95eaed2ec4ed9f81caec135eaffcbbff8d4a3ee858fd8ad85b6d1af4556"
+    }
+  ],
+  "timing": "src/hearth-booth-phones.js"
+}

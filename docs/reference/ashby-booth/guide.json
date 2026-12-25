@@ -1,0 +1,22 @@
+{
+  "purpose": "Shot guide for Ward joining Rook and Kade with the customs key. The game draws the live scene.",
+  "file": "three.png",
+  "sha256": "9007feaa1b780cc424d9e8120c45500577a6eb6c61742a492a8bc1efa61e9eb4",
+  "source": "Built-in imagegen through codex exec",
+  "prompt": "Paint a finished shot guide for a live 3D scene in a science-fiction film. The first attached image is a blocking render of the exact set, camera, seating and light: keep its camera, table, window, booth, stool and the position and size of all three people. The second image is the earlier approved painting of this moment: match its mood, warmth and grade. The third image is the turnaround sheet for the man on the right (Ward, dark navy bomber jacket with steel harness plates over both shoulders, short dark cropped hair): keep his face and clothes exactly. The man on the left (Rook, brown jacket, tousled light brown hair, paper wristband, steel mug) and the woman in the middle (Kade, dark bob, ceramic shoulder guards) keep the look in the first image.\nThe moment: Ward has just sat down on the stool at the open end of the table and slid a small open steel key case across the oak. He is half apologetic, half amused. His right index fingertip touches the near corner of the case; his left palm rests flat on the table beside it. Kade and Rook have both turned to look at him. Show natural weight on the forearms, believable shoulder and wrist angles, eyes on their targets, lit warm from the caged lamps with cool blue dusk and rain behind the window. Photoreal cinematic still, landscape, no text, no captions, no interface.",
+  "references": [
+    {
+      "file": "Live frame of the pair before Ward arrives",
+      "sha256": "6434a659af5819dcf3c1678992d9a309e3003fcb12c2b740deb87e95d6795230"
+    },
+    {
+      "file": "assets/art/hearth-customs-key.webp",
+      "sha256": "63a3455809efcd4c4dd7e3e8bb37095ded1bfadb971490b0c584d3afd5796814"
+    },
+    {
+      "file": "docs/art-reference/hearth/ward-01/body.png",
+      "sha256": "a2b5684628eac3051184a1a430aae025eaaa153d420de70d132fe80a3b32b3d6"
+    }
+  ],
+  "scene": "src/window-booth.js"
+}

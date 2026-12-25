@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greyhaven · Senet hears Rook</title>
+<style>
+*{box-sizing:border-box}
+body{background:#10161a;color:#e8eeef;margin:2.5vh auto 5vh;width:min(96vw,1680px);font:16px/1.45 system-ui}
+a{color:#98dbe8}h1{font-size:1.35rem;margin:0 auto 0 0}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
+button{cursor:pointer;padding:.35em .8em;border:1px solid #526970;border-radius:5px;font:inherit;background:#20323c;color:#eaf4f5}
+button[aria-pressed=true]{background:#abdaa9;color:#112120}
+button:disabled{opacity:.4}p{max-width:98ch;color:#bbced3}
+main,#strip{display:grid;gap:.5em;grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{margin:0}figcaption{margin:.25em 0;color:#f7c391}
+figure+figure figcaption{color:#a6def5}
+svg{width:100%;display:block;max-height:57vh;background:#0c1013}
+#strip{grid-template-columns:repeat(5,minmax(0,1fr));margin:1em 0}
+#strip button{padding:.2em;font-size:.9rem}
+#strip svg{max-height:14vh;margin-bottom:.2em}
+label{display:flex;gap:.5em}input{accent-color:#9bdaae}
+small{color:#b3ced4}footer{margin:1em 0}
+#stats{font-variant-numeric:tabular-nums;max-width:none}
+</style>
+<header><h1>Senet hears Rook</h1>
+<a href="../index.html">First pose</a><a href="track.json">Measurements</a><a id="full" href="listen-75.png">Native frame</a></header>
+<p>Her eyes find Rook before her head catches up. Compare the two painted endpoints with five 3D samples spanning one third of a second. There are no painted in-betweens.</p>
+<nav>
+<button id="play" disabled>Replay slowly</button>
+<button id="view" aria-pressed="true">Face</button>
+<label><input id="measure" type="checkbox">Facial landmarks</label>
+<small id="stamp"></small>
+</nav>
+<main>
+<figure><figcaption id="guideTitle">Reaction guide</figcaption><svg id="guide" viewBox="465 0 614 544"><image width="1672" height="941" href="listen.webp"/><g/></svg></figure>
+<figure><figcaption id="title">Standing 07</figcaption><svg id="study" viewBox="465 0 614 544"><image width="1672" height="941" href="listen-75.png"/><g/></svg></figure>
+</main>
+<div id="strip"></div>
+<p id="stats" role="status">Loading the motion measurements…</p>
+<small>Gold marks on the painting and blue marks on the model come from the same face detector run separately on each image. Camera depth at the chin is a five-point check against the uniform. This is a silent expression study. Dialogue, cloth dynamics and full-speed playback remain open.</small>
+<script type="module">
+const el=id=>document.getElementById(id);
+let index=4, timer, crop=true;
+const data=await fetch('track.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+const precision=n=>n.toFixed(1);
+const imageName=f=>'listen-'+f+'.png';
+const buttons=data.map((d,i)=>{
+ const b=document.createElement('button');
+ b.innerHTML='<svg viewBox="575 36 414 418"><image width="1672" height="941" href="'+imageName(d.frame)+'"/></svg>Frame '+d.frame;
+ b.onclick=()=>{clearTimeout(timer);show(i)};
+ el('strip').append(b);return b;
+});
+function show(i){
+ index=i;
+ const d=data[i],first=i===0,endpoint=d.mean!==undefined,name=imageName(d.frame);
+ el('guideTitle').textContent=first?'Opening painting':endpoint?'Reaction guide':'Reaction guide · held at frame 75';
+ el('title').textContent='Standing 07 · '+d.frame;
+ el('full').href=name;
+ el('stamp').textContent='+'+Math.round((d.frame-67)*1000/24)+' ms · neck turn '+precision(d.twist)+'°';
+ for(const [side,src,marks,key,color] of [
+  ['guide',first?'reference.webp':'listen.webp',first?data[0]:data[4],'goal','#fbc570'],
+  ['study',name,d,'xy','#9ceeff']
+ ]){
+  const pane=el(side);
+  pane.setAttribute('viewBox',crop?'465 0 614 544':'0 0 1672 941');
+  pane.querySelector('image').setAttribute('href',src);
+  const group=pane.querySelector('g');
+  group.replaceChildren();
+  if(el('measure').checked)for(const p of marks.marks){
+   const [x,y]=p[key],circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+   for(const [k,v] of Object.entries({cx:x,cy:y,r:4,fill:'none',stroke:color,'stroke-width':1.5}))circle.setAttribute(k,v);
+   const title=document.createElementNS(circle.namespaceURI,'title');
+   title.textContent=p.feature+' '+p.index+' · '+precision(x)+', '+precision(y);
+   circle.append(title);group.append(circle);
+  }
+ }
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ const iris=d.marks.filter(m=>m.feature==='iris');
+ el('stats').textContent=(endpoint?'468 facial landmarks · '+precision(d.mean)+' px mean offset · '+precision(d.p95)+' px at 95th percentile · iris offsets '+iris.map(m=>precision(m.error)).join(' and ')+' px':'Intermediate eye positions · '+iris.map(m=>m.xy.map(precision).join(', ')).join(' and '))+
+ (d.chin.samples?' · chin ahead of uniform by '+precision(d.chin.minAxisGap)+' mm':'');
+}
+el('play').disabled=false;
+el('play').onclick=()=>{
+ clearTimeout(timer);
+ function advance(i){show(i);if(i<4)timer=setTimeout(()=>advance(i+1),450)}
+ advance(0);
+};
+el('view').onclick=()=>{crop=!crop;el('view').setAttribute('aria-pressed',String(crop));show(index)};
+el('measure').onchange=()=>show(index);
+show(index);
+</script></html>

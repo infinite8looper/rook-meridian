@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rook Meridian · Pattern room</title>
+<style>
+*{box-sizing:border-box}body{background:#0c1015;color:#e9e5de;font:14px/1.45 system-ui,sans-serif;margin:0}
+main{max-width:1640px;margin:auto;padding:20px 3vw}header,.bar,.links,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}h1{font-weight:550;font-size:25px;letter-spacing:-.75px;margin:4px 0 0}
+h2,.stamp{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.4px;color:#b6c3d2;margin:0}
+.stamp,a{color:#ecc398}a{text-underline-offset:4px;text-decoration-color:#9a7154}
+p{color:#a9b6c6;margin:8px 0 15px}select,button{font:inherit;color:#f1eee8;background:#202932;border:1px solid #3b4957;border-radius:6px;padding:6px 10px}
+button,select,label{cursor:pointer}button:hover{background:#35414b}input{accent-color:#80dfd9;vertical-align:middle}
+.grid{display:grid;grid-template-columns:1fr 1fr minmax(260px,21%);gap:14px}
+article,aside{background:#141a22;border:1px solid #2c3743;border-radius:10px;overflow:hidden}
+.bar{padding:10px 13px;min-height:56px}.stage{height:clamp(480px,68vh,980px);background-color:#0d131b;background-image:linear-gradient(#50657c16 1px,transparent 1px),linear-gradient(90deg,#50657c16 1px,transparent 1px);background-size:36px 36px}
+canvas{display:block;width:100%;height:100%;touch-action:none}#orbit{cursor:grab}#orbit:active{cursor:grabbing}
+.tools{padding:12px;gap:10px;font-size:13px}aside{padding:15px;overflow:auto;max-height:calc(clamp(480px,68vh,980px) + 110px)}
+aside h2{margin:4px 0 10px}aside select{width:100%;margin-bottom:5px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{text-align:right;border-bottom:1px solid #2e3943;padding:6px 3px}th{font-weight:500;color:#b9c7d6}th:first-child,td:first-child{text-align:left}
+details{margin-top:14px}summary{color:#ecc398;cursor:pointer}.gold{color:#fbd0a0}.blue{color:#87e8de}.pink{color:#f89c9c}
+.dim{color:#a9b6c6;font-size:12px}#info{min-height:40px}tr.pick{cursor:pointer}tr.pick:hover,tr.selected{background:#284043}
+@media(max-width:1060px){.grid{grid-template-columns:1fr 1fr}aside{grid-column:1/-1;max-height:unset}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.stage{height:66vh}.links{font-size:13px}}
+</style>
+<main>
+<header><div><div class="stamp">Rook Meridian &nbsp; / &nbsp; Character study 04</div><h1>Elias Rook &nbsp;·&nbsp; Measuring the neutral pose</h1></div>
+<div class="links"><a download href="measurements.json">Measurements</a><a download href="traced.obj">Measured OBJ</a><a download href="construction.obj">Fitted OBJ</a></div></header>
+<p>Choose a piece to see its cross-sections. Use Close-up to inspect it from the same distance on both sides. The 3D study uses the marked sheets alone. Its simple shapes show how the measurements fit together.</p>
+<div class="grid">
+<article><div class="bar"><h2>Reference</h2><select aria-label="Reference view" id="view"></select></div>
+<div class="stage"><canvas id="art"></canvas></div>
+<div class="tools"><label><input id="marks" type="checkbox" checked>Landmarks</label><label><input id="lines" type="checkbox">Sections</label><label><input id="outline" type="checkbox">3D overlay</label><label><input id="zoom" type="checkbox">Close-up</label></div></article>
+<article><div class="bar"><h2>Construction</h2><select id="shape" aria-label="Construction stage"><option value="traced">Measured</option><option value="fitted" selected>Fitted</option></select><button id="reset">Match camera</button></div>
+<div class="stage"><canvas id="orbit"></canvas></div>
+<div class="tools"><label><input type="checkbox" id="wardrobe" checked>Clothes</label><label><input type="checkbox" id="proxy" checked>Body estimate</label><label><input type="checkbox" id="locks" checked>Hair guides</label><label><input type="checkbox" id="grid">Mesh</label><span class="dim">Drag to turn</span></div></article>
+<aside><h2>Silhouette overlap</h2><p class="dim" id="score"></p>
+<h2>Scale in millimeters</h2><table id="dimensions"></table><p class="dim">Scale assumes a 1,827 mm field for the full-height sheet. Values are estimates.</p>
+<h2>Sections</h2><select aria-label="Measured piece" id="piece"></select>
+<div id="fingers" hidden><label>Finger measurements<select id="digit">
+<option value="">None</option><option>Index</option><option>Middle</option><option>Ring</option><option>Little</option><option>Thumb</option>
+</select></label><div class="dim" id="distance"></div></div><p id="info" class="dim"></p>
+<table id="sections"></table></aside></div>
+<div class="tools"><span class="gold">● Image mark</span><span class="blue">+ Reprojected point</span><span class="pink">Dashed estimate</span><span class="dim">Choose a landmark below to highlight it. Click its largest error to inspect that angle.</span></div>
+<details open><summary>Landmarks and projection error</summary>
+<p class="dim">Coordinates are in mm. RMS covers every marked view. Face 6 and rear 2 are excluded from both fitting steps. Errors there test how well a measurement carries over.</p>
+<div style="overflow:auto"><table id="points"></table></div></details>
+<p class="dim">The estimated body uses the displayed radial allowance beneath each garment. Fingers use measured joint paths and inferred pad shapes. The face and shoes are envelopes. The simulated resting cloth and hair guides have local constraints only. This study is separate from the playable character.</p>
+</main>
+<script>
+'use strict';
+/*SHADER*/
+const data=/*MEASUREMENTS*/,models=/*MODEL*/;
+const id=s=>document.getElementById(s);
+const colors={nail:'#b6cdd1',welt:'#bc946a',sole:'#302b30',pocket:'#8f634e',flap:'#735041',hardware:'#edd19a',coat:'#a37c60',cloth:'#636879',skin:'#709dae',hand:'#709dae',band:'#fff3df',edging:'#b6b1a4',trim:'#b48b66',lining:'#ceb493',hair:'#77553c',proxy:'#488596',boot:'#885b47'};
+const views=Object.keys(data.views),items=data.pieces;
+for(const key of views){
+ const v=data.views[key];id('view').add(new Option(key.replace('-',' ')+'   ·   '+v.camera[0]+'°',key));
+}
+for(const p of items)id('piece').add(new Option(p.name,p.name));
+id('piece').value='Jacket';
+const table=(cells,tag='td')=>'<tr>'+cells.map(x=>'<'+tag+'>'+x+'</'+tag+'>').join('')+'</tr>';
+id('dimensions').innerHTML=Object.entries(data.dimensions).map(([k,v])=>table([k,Math.round(v)])).join('');
+let selected=-1,landmark=-1,yaw=0,drag,images={};
+const v=()=>data.views[id('view').value],item=()=>items.find(p=>p.name===id('piece').value);
+const finger=()=>models[id('shape').value].meshes.find(m=>m.name===item().name)?.digits?.find(d=>d.name.endsWith(' '+id('digit').value));
+function showFinger(){
+ id('fingers').hidden=!item().digits;
+ const d=finger();
+ if(!d){id('distance').textContent='Choose a finger to check its three measured points.';return}
+ const errors=d.path.map(m=>m.used.map(k=>m.residual[k])).flat();
+ const rms=Math.sqrt(errors.reduce((s,x)=>s+x*x,0)/errors.length);
+ const label=d.path.map(m=>{
+  const k=v().name;
+  return !m.marks[k]?'—':!m.used.includes(k)?'est.':m.residual[k].toFixed(1);
+ }).join(' / ');
+ id('distance').textContent=(id('shape').value==='fitted'?'Fitted':'Measured')+' centreline. Source diameter '+(2*d.radius).toFixed(1)+' mm. RMS '+rms.toFixed(1)+' px across '+errors.length+' visible marks. Base / bend / pad error here in px · '+label+'.';
+}
+function score(){
+ const result=data.validation[v().name];
+ const stage=id('shape').value;
+ id('score').innerHTML=['traced','fitted'].map((key,i)=>{
+  const value=i?result.overlap:result.traced;
+  return '<span class="'+(key===stage?'blue':'')+'">'+(i?'Fitted ':'Measured ')+(100*value).toFixed(2)+'%</span>';
+ }).join(' · ')+'<br>Complete model at the reference angle. '+(result.fit?'Included in contour fit.':'Excluded from contour fit.');
+}
+function sync(){showFinger();score();yaw=v().camera[0];render()}
+function list(){
+ showFinger();
+ const p=item();
+ const hint=p.last?'Profile rows from '+p.rings[0].profile+'. Toe and heel centres differ by '+Math.round(Math.abs(p.last.toe.x-p.last.heel.x))+' mm across the foot. ':p.rings.some(r=>r.observations)?'Oblique views constrain the depth of this piece. ':'';
+ id('info').textContent=hint+(p.ease?'Assumed body inset '+p.ease+' mm. ':'')+'Choose a row to isolate it. W and D are outer width and depth.';
+ id('sections').innerHTML=table(['Row','W','D','Source'],'th')+p.rings.map(r=>{
+  const basis=[...(r.front?.basis||[]),...r.side.basis];
+  return table([r.row,Math.round(r.width),Math.round(r.depth),r.observations?'Multi-view':basis.includes('estimated')?'Estimate':basis.includes('picked')?'Marked':'Contour']);
+ }).join('');
+ id('points').innerHTML=table(['Mark','Used / total','X','Y','Z','RMS px','Largest error'],'th')+
+ data.marks.map(m=>{
+  const worst=Object.keys(m.residual).find(k=>m.residual[k]===m.max);
+  const choice='<button data-camera="'+worst+'">'+worst+' · '+m.max.toFixed(1)+' px</button>';
+  return table([m.name,m.used.length+' / '+Object.keys(m.marks).length,...m.xyz.map(Math.round),m.rms.toFixed(1),choice]);
+ }).join('');
+ for(const key of ['sections','points']){
+  const rows=Array.from(id(key).rows).slice(1);
+  rows.forEach((tr,i)=>{
+   tr.className='pick'+((key==='sections'?selected:landmark)===i?' selected':'');
+   tr.onclick=e=>{
+    if(key==='sections'){selected=i===selected?-1:i;landmark=-1;id('lines').checked=true}
+    else{
+     const requested=e?.target?.dataset?.camera;
+     id('zoom').checked=false;
+     if(requested)id('view').value=requested;
+     landmark=i===landmark&&!requested?-1:i;selected=-1;id('marks').checked=true;
+     if(landmark>=0&&!data.marks[i].marks[v().name])id('view').value=Object.keys(data.marks[i].marks)[0];
+     sync();
+     if(requested)id('art').scrollIntoView({block:'center'});
+    }
+    list();render();
+   };
+  });
+ }
+}
+function draw(canvas,reference){
+ const model=models[id('shape').value];
+ const c=canvas.getContext('2d'),camera=v(),angle=yaw*Math.PI/180;
+ const W=camera.width,H=camera.height;
+ const S=reference?camera.sin:Math.sin(angle),C=reference?camera.cos:Math.cos(angle);
+ const ca=camera.rollCos,sa=camera.rollSin;
+ const initial=Math.min(canvas.width/W,canvas.height/H)*.97;
+ c.resetTransform();c.clearRect(0,0,canvas.width,canvas.height);
+ const show=([x,y,z])=>{
+  const depth=x*S+z*C,k=8000/(8000-depth);
+  const a=(camera.center-W/2+camera.scale*(z*S-x*C))*k,b=(camera.level-y)*camera.scale*k;
+  return [W/2+ca*a-sa*b,H/2+sa*a+ca*b,depth];
+ };
+ // Scale from the same measured dimensions for both canvases.
+ // Turning changes the projected centre, never the magnification.
+ let scale=initial,focusX=W/2,focusY=H/2;
+ if(id('zoom').checked){
+  const rows=item().rings.slice();
+  for(const d of item().digits??[])for(const p of d.path)rows.push({center:p.xyz,width:d.radius*2,depth:d.radius*2});
+  const limits=[0,1,2].map(k=>{
+   const radius=r=>k===0?r.width/2:k===1?0:r.depth/2;
+   const lo=Math.min(...rows.map(r=>r.center[k]-radius(r)));
+   const hi=Math.max(...rows.map(r=>r.center[k]+radius(r)));
+   return [(lo+hi)*.5,hi-lo];
+  });
+  const [x,y]=show(limits.map(a=>a[0]));
+  const margin=Math.max(80,...limits.map(a=>a[1]))*1.44*camera.scale;
+  scale=Math.max(initial,Math.min(canvas.width,canvas.height)/margin);
+  focusX=x;focusY=y;
+ }
+ const tx=canvas.width/2-focusX*scale,ty=canvas.height/2-focusY*scale;
+ c.setTransform(scale,0,0,scale,tx,ty);
+ c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
+ const unit=H/730*initial/scale;
+ const stroke=(pts,color,width=1,dash=false)=>{
+  c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);
+  c.lineWidth=width*unit;c.strokeStyle=color;c.setLineDash(dash?[3*unit,3*unit]:[]);c.stroke();c.setLineDash([]);
+ };
+ if(reference){
+  const im=images[camera.name.split('-')[0]];
+  if(im?.naturalWidth)c.drawImage(im,...camera.cell,0,0,W,H);
+ }
+ const showMesh=m=>m.kind==='proxy'||m.kind==='skin'||m.kind==='hand'||m.kind==='nail'?id('proxy').checked:m.kind==='hair'?id('locks').checked:id('wardrobe').checked;
+ if(!reference||id('outline').checked){
+  const w=canvas.width,h=canvas.height;
+  if(!w||!h){c.restore();return}
+  const layer=document.createElement('canvas');
+  layer.width=w;layer.height=h;
+  const screen=p=>{
+   const [x,y,z]=show(p);
+   return [x*scale+tx,y*scale+ty,z];
+  };
+  const rgba=shadeConstruction(model.meshes.filter(showMesh),screen,colors,w,h,S,C);
+  layer.getContext('2d').putImageData(new ImageData(rgba,w,h),0,0);
+  c.save();c.resetTransform();c.globalAlpha=reference ? .28 : 1;
+  c.drawImage(layer,0,0);c.restore();
+  for(const m of model.meshes){
+   if(!showMesh(m)||!m.segments||(reference?m.name!==item().name:!id('grid').checked))continue;
+   const n=m.segments,l=m.vertices.length/n;
+   const color=reference?'#9cfbead0':'#1019285c';
+   for(let i=0;i<l;i+=n>40?6:2){
+    const p=m.vertices.slice(n*i,n*(i+1)).map(show);
+    stroke([...p,p[0]],color,.72);
+   }
+   for(let j=0;j<n;j+=4)stroke(Array.from({length:l},(_,i)=>show(m.vertices[n*i+j])),color,.65);
+  }
+  if(id('locks').checked&&!reference)for(const path of model.guides)stroke(path.map(show),'#f3bc7d99',.8);
+ }
+ if(id('lines').checked)for(const [i,r] of item().rings.entries()){
+  if(selected!==-1&&i!==selected)continue;
+  const measured=camera.name==='body-1'?r.front:camera.name===r.profile?r.side:null;
+  const [x,y,z]=r.center;
+  const ring=r.outline?[...r.outline,r.outline[0]].map(show):Array.from({length:65},(_,i)=>{
+   const a=i*Math.PI/32,s=r.shear||0;
+   const u=.5*r.width*Math.cos(a),w=.5*r.depth*(s*Math.cos(a)+Math.sqrt(1-s*s)*Math.sin(a));
+   const [dx,dz]=item().tilt??[0,0];
+   return show([x+u,y+dx*u+dz*w,z+w]);
+  });
+  stroke(ring,'#80fff0',selected<0?1.15:2,[...(r.front?.basis||[]),...r.side.basis].includes('estimated'));
+  if(reference&&measured){
+   const [a,b]=measured.edges;
+   stroke([[a,r.row],[b,r.row]],measured.basis.includes('estimated')?'#ff9c98':'#ffcd8b',1.35,measured.basis.includes('estimated'));
+   for(const j of [a,b])stroke([[j,r.row-3],[j,r.row+3]],'#ffe2b0',1.4);
+  }
+ }
+ const digit=finger();
+ if(digit&&id('marks').checked){
+  const path=digit.path.map(m=>show(m.xyz));
+  stroke(path,'#091f28',3.5);stroke(path,'#80fff0',1.2);
+  for(const [i,m] of digit.path.entries()){
+   const [x,y]=path[i],pt=m.marks[camera.name],r=unit*5;
+   if(pt&&reference){
+    const hidden=!m.used.includes(camera.name),color=hidden?'#ff9c98':'#ffcd8b';
+    stroke([pt,[x,y]],color,1.25,hidden);
+    c.beginPath();c.arc(...pt,r*.65,0,Math.PI*2);c.fillStyle=color;c.fill();
+   }
+   for(const [color,width] of [['#091f28',4],['#80fff0',2]]){
+    stroke([[x-r,y],[x+r,y]],color,width);
+    stroke([[x,y-r],[x,y+r]],color,width);
+   }
+  }
+ }
+ if(id('marks').checked)for(const [i,m] of data.marks.entries()){
+  if(landmark!==-1&&landmark!==i)continue;
+  const pt=m.marks[camera.name];
+  if(!pt&&reference)continue;
+  const [x,y]=show(m.xyz),r=unit*5;
+  if(reference){
+   stroke([pt,[x,y]],'#ffb269',1.25);
+   c.beginPath();c.arc(...pt,r*.58,0,Math.PI*2);c.fillStyle='#ffd393';c.fill();
+  }
+  stroke([[x-r,y],[x+r,y]],'#7efff2',1.8);stroke([[x,y-r],[x,y+r]],'#7efff2',1.8);
+  if(i===landmark){
+   const label=m.name+(reference?' · '+m.residual[camera.name].toFixed(1)+' px':'');
+   c.font='bold '+H/39+'px system-ui';c.fillStyle='#fff';c.fillText(label,8,H-12);
+  }
+ }
+ c.restore();
+}
+let next=0;
+function render(){
+ if(next)return;
+ next=requestAnimationFrame(()=>{
+  next=0;
+  for(const name of ['art','orbit']){
+   const node=id(name);node.width=node.clientWidth*devicePixelRatio;node.height=node.clientHeight*devicePixelRatio;
+   draw(node,name==='art');
+  }
+  document.body.dataset.ready='yes';
+ });
+}
+for(const name of Object.keys(data.sources)){const im=images[name]=new Image();im.onload=render;im.src=name+'.png'}
+function checkFocus(){
+ if(id('zoom').checked&&v().name.startsWith('face-')&&item().rings[0].center[1]<1400){
+  id('view').value='body-1';sync();
+ }
+}
+id('view').onchange=()=>{
+ if(id('view').value.startsWith('face-')&&item().rings[0].center[1]<1400)id('zoom').checked=false;
+ sync();
+};
+id('reset').onclick=sync;
+id('shape').onchange=()=>{showFinger();score();render()};
+id('digit').onchange=()=>{id('marks').checked=true;showFinger();render()};
+id('piece').onchange=()=>{selected=-1;landmark=-1;checkFocus();id('lines').checked=true;list();render()};
+for(const box of document.querySelectorAll('input'))box.onchange=render;
+id('zoom').onchange=()=>{checkFocus();render()};
+if(typeof location!=='undefined'){
+ const args=new URLSearchParams(location.search);
+ if(views.includes(args.get('view')))id('view').value=args.get('view');
+ if(items.some(p=>p.name===args.get('piece'))){
+  id('piece').value=args.get('piece');id('zoom').checked=true;checkFocus();
+  if(item().digits?.some(d=>d.name.endsWith(' '+args.get('digit'))))id('digit').value=args.get('digit');
+ }
+}
+const canvas=id('orbit');
+canvas.onpointerdown=e=>{drag=[e.clientX,yaw];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(drag){yaw=drag[1]+(e.clientX-drag[0])*.6;render()}};
+canvas.onlostpointercapture=()=>{drag=null};
+window.onresize=render;list();sync();
+</script>
+</html>

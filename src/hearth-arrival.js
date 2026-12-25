@@ -576,6 +576,8 @@ function renderHearthArrival(t,bar=null){
    if(live)camera.surfaceZoom=1;
  }
  camera.workLamps=bar?.lamps||[[-1.85,3.30,3.6,.68],[1.50,3.8,6.6,.52]];
+ // The bar's own lamps stay on its side of the glass.
+ if(live&&bar&&!bar.motorPool)camera.roomLamps=Landmarks.hearthArrivalHall();
  const horizon='art/horizon-capital.webp',image=Art.image(horizon);
  if(image){
    if(hearthHarbour?.base!==image)hearthHarbour=prepareAtmosphere(image,portAtmospheres.capital,'New York/Manhattan');
@@ -598,7 +600,8 @@ function renderHearthArrival(t,bar=null){
  r.mesh('Hearth reader '+reader,()=>Landmarks.admissionReader(reader),[0,0,0],1,up,24);
  if(reader==='reading')r.glow([-2.56,1.088,4.87+.059*Math.sin((t-84.7)*8)],'#efc581',.021);
  const landing=hearthBoatLanding();
- r.mesh('Hearth relief boat',landing.boat,landing.pos,1,landing.axes,17);
+ const lit=bar?.place==='stairs'&&!r.gl;
+ r.mesh('Hearth relief boat'+(lit?' lit':''),lit?serviceStairs.mooredBoat(landing.boat):landing.boat,landing.pos,1,landing.axes,17);
  r.mesh('Hearth rescue boarding stair',landing.steps,landing.stair,1,landing.axes,17);
  const shuttle=bar?hearthApronTraffic(clock):havenTrack([64,16,68],[120,23,-80],2.7,t);
  drawShip(5,shuttle.pos,1.65,shuttle.basis,'#948f79',.28,r);
@@ -630,6 +633,7 @@ function renderHearthArrival(t,bar=null){
      r.mesh('Hearth counter cloth',Landmarks.hearthBarTowel,[bar.rag[0],1.081,bar.rag[2]],1,up,11,'#ffffff','art/deck-twill.webp');
      for(const actor of bar.cast)arrivalActor(actor,bar.age);
    }
+   bar?.dress?.();
  }
  r.finish(true);
 }

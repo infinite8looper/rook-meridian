@@ -156,7 +156,7 @@ test('the standby dial uses the rolled ship axes and separates a rear return fro
  assert.ok(run('Object.values(bearing([0,0,0])).every(v=>v===false||Number.isFinite(v))'));
 });
 
-test('calls leave a live tracking key for local hostiles, even with a failed projector',()=>{
+test('calls leave local hostiles on the order plate, even with a failed projector',()=>{
  const run=game(true);
  run(`mode='flight';flight.view='cockpit';flight.direction=V.basis(.7,-.33,.89);
   prefs.difficulty='Ace';p.shield=0;takeHit(maxHull()*.60,'laser');
@@ -166,17 +166,28 @@ test('calls leave a live tracking key for local hostiles, even with a failed pro
   world=[far,close,makeReturn('veil',10,{cloak:1}),makeReturn('base',40,{structure:true}),
    makeReturn('dead',50,{dead:true}),makeReturn('gone',60,{docked:true}),
    makeReturn('neutral',70,{kind:'traffic',mission:false}),makeReturn('lost',3000)];
-  focusId='far';radio={time:5};const key={};ui.deck={threat:key};updateRadioThreat(key);`);
- assert.ok(run("!projectorOnline()&&!key.hidden&&key.contact===close&&focusId==='far'"));
- assert.match(run('key.textContent'),/2 HOSTILES · LEFT · 310 m/);
- run("close.cloak=1;operateDeckInstrument('threat')");
+  // Keep the ship's own damage off the plate. It has tests of its own.
+  p.hull=maxHull()*.5;p.bats=0;focusId=null;radio={time:5};AudioDeck.unlock=()=>{};const plate=()=>currentTask(),press=()=>doAction(taskControl(plate().action).press)`);
+ assert.ok(run("!projectorOnline()&&plate().contact==='close'&&plate().action.verb==='Target'&&focusId===null"));
+ assert.match(run('plate().progress'),/^310 m to port · 2 hostiles$/);
+ // Asking for the nearest hostile cannot lock a return that has vanished.
+ run("close.cloak=1;focusId='far';doAction('taskselect:close')");
  assert.equal(run('focusId'),'far','a stale press cannot lock a vanished return');
- run("close.cloak=0;operateDeckInstrument('threat')");
+ run('focusId=null;press()');
+ assert.equal(run('focusId'),'far','the next return on the sensors is marked instead');
+ run('close.cloak=0;focusId=null;press()');
  assert.equal(run('focusId'),'close');
- run("flight.consolePage='Nav';updateRadioThreat(key)");
- assert.ok(run('key.hidden&&!key.contact'));
- run("flight.consolePage=null;radio.time=0;updateRadioThreat(key)");
- assert.ok(run('key.hidden&&!key.contact'));
+ // A target the pilot chose is not swapped for a nearer one.
+ run("focusId='far'");
+ assert.equal(run('plate().contact'),'far');
+ // The plate stands apart from the calls and the console pages.
+ run("focusId='close';flight.consolePage='Nav'");
+ assert.equal(run('plate().contact'),'close');
+ run('flight.consolePage=null;radio.time=0');
+ assert.equal(run('plate().contact'),'close');
+ // With no hostile left on the sensors it stops reporting one.
+ run('world=world.filter(e=>e!==close&&e!==far)');
+ assert.equal(run('plate()?.contact'),undefined);
 });
 
 test('the cabin projector starts online, survives shield hits and needs service after penetrating damage',()=>{

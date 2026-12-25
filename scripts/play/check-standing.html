@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rook · Independent angles</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10191e;color:#e6edeb;font:16px/1.4 system-ui}
+main{margin:auto;max-width:1540px;padding:16px 3vw}h1{font-size:clamp(19px,2vw,28px);margin:0}
+header,nav{display:flex;flex-wrap:wrap;align-items:center;gap:1em;justify-content:space-between}
+p{color:#bac7ca;margin:.6em 0}small{color:#e8bb7d;letter-spacing:.12em;text-transform:uppercase}
+a{color:#99dede}input{width:12em;vertical-align:middle;accent-color:#88d7d1}
+#pair{display:flex;gap:12px;max-width:156vh;margin:14px auto}
+figure{margin:0;flex:1;min-width:0}figcaption{padding:6px 0;color:#f3daba}
+img{display:block;width:100%;height:auto}.scene{display:flex;background:#736f70}.scene img{width:50%}
+.mix{position:relative;max-width:76vh!important}.mix figure:last-child{position:absolute;inset:0}
+.mix figcaption{display:none}.mix .scene{opacity:var(--mix);background:transparent}
+@media(max-width:680px){#pair:not(.mix){flex-direction:column}}
+</style>
+<main>
+<header><div><small>Rook Meridian · REVISION</small><h1>Rook at two new angles</h1></div><a href="./?view=rear-1&outfit=all&skin">Return to the pin board</a></header>
+<p>Left of each pair is the right rear view. Right is the left rear profile. The painted head turns farther than the body. The model holds its original stance.</p>
+<nav><label><input type="checkbox" style="width:auto" id="overlay"> Superimpose model</label>
+<label>Model opacity <input type="range" id="opacity" min="0" max="100" value="55"><output id="value">55%</output></label></nav>
+<div id="pair">
+<figure><figcaption>Independent artwork</figcaption><img alt="Two new full-length reference paintings of Rook" src="data:image/png;base64,ART_PNG"></figure>
+<figure><figcaption>Frozen 3D model</figcaption><div class="scene"><img alt="Right rear" src="data:image/png;base64,FIRST_PNG"><img alt="Left rear" src="data:image/png;base64,SECOND_PNG"></div></figure>
+</div>
+<p>Estimated silhouette overlap is SCORES. The cameras follow the requested angles. Differences in stance, camera placement and background separation all affect these estimates.</p>
+</main>
+<script>
+const id=k=>document.getElementById(k);
+function draw(){
+ id('pair').classList.toggle('mix',id('overlay').checked);
+ id('pair').style.setProperty('--mix',id('opacity').value/100);
+ id('value').textContent=id('opacity').value+'%';
+}
+id('overlay').onchange=draw;
+id('opacity').oninput=()=>{id('overlay').checked=true;draw()};
+draw();
+</script>
+</html>

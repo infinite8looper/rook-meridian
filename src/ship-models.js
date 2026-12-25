@@ -1136,6 +1136,13 @@
         fin(m,[[s*.22,.10,-.10],[s*.49,.91,-.67],[s*.55,.86,-1.26],[s*.32,.12,-1.33]],.09,mix(hull,'gun',.26),accent);
       }
     }
+    if(family==='bird'&&level===1&&!damage){
+      // Goshawk. Stagger the two wing pairs clear of each other's recoil
+      // and the cockpit. The fifth shoe belongs on the nose, ahead of the glass.
+      m.hardpoints=[[-1.52,.291,-1.075],[-1,.189,-.6],[1.52,.291,-1.075],[1,.189,-.6],[0,.120,1.52]];
+      // Its shoe is a wedge, so the slope of the nose does not dip the arc.
+      m.levelHardpoints=[4];
+    }
     if(kade){
       gun(m,0,.109,1.359);
       // Aft pressure hatch between the nozzles. Keep the plane of the
@@ -1618,16 +1625,228 @@
     }
     return m;
   }
+  // A Lintel panel follows the same triangle diagonal as the underlying
+  // loft. Fold its perimeter back into the hull, including on the raked fins.
+  function lintelSkin(m,[a,b,c,d],normal){
+    function at(u,v,h){
+      return add(add(mul(a,1-Math.max(u,v)),mul(c,Math.min(u,v))),
+        add(mul(u>v?b:d,Math.abs(u-v)),mul(normal,h)));
+    }
+    function patch(u,v,w,h,lift){
+      return [at(u,v,lift),at(u+w,v,lift),at(u+w,v+h,lift),at(u,v+h,lift)];
+    }
+    function plate(u,v,w,h,paint,lift=.006,wear=true){
+      const top=patch(u,v,w,h,lift),foot=patch(u,v,w,h,-.004),inside=mean(foot);
+      if(wear)wearQuad(m,...top,paint,inside);
+      else quad(m,...top,paint,0,inside);
+      for(let j=0;j<4;j++){
+        const k=(j+1)%4;
+        quad(m,foot[j],foot[k],top[k],top[j],j===1?'#847561':'#383537',0,inside);
+      }
+    }
+    function mark(u,v,w,h,paint,lift=.0075,em=0){
+      quad(m,...patch(u,v,w,h,lift),paint,em,at(u,v,-.01));
+    }
+    return {plate,mark};
+  }
+  function lintelPlating(m,x,stations,tone){
+    const rows=stations.map(([z,w,h,y])=>section.map(([sx,sy])=>[x+sx*w,y+sy*h,z]));
+    for(let i=1;i<rows.length;i++){
+      const a=rows[i-1],b=rows[i],span=stations[i][0]-stations[i-1][0];
+      const bays=Math.ceil(span/.33);
+      // Leave the upper and lower flats untouched. The guns, tractor,
+      // launcher and defensive equipment fit against those exact planes.
+      for(const j of [1,7,2,6,3,5]){
+        const outer=x>0?2:6;
+        if((j===2||j===6)&&(!x||j!==outer))continue;
+        if((j===3||j===5)&&(x?j!==(x>0?3:5):i<4))continue;
+        const k=(j+1)%8;
+        const axis=unit(cross(sub(b[j],a[j]),sub(a[k],a[j])));
+        const {plate,mark}=lintelSkin(m,[a[j],b[j],b[k],a[k]],axis);
+        const lower=j===3||j===5,belt=j===2||j===6;
+        const paint=lower?'#5c5956':belt?'#706d69':tone;
+        for(let n=0;n<bays;n++){
+          const u=(n+.023)/bays,w=.954/bays;
+          plate(u,.023,w,.954,tint(paint,.9+.04*((i+n+j)%4)));
+          mark(u+w*.079,.115,w*.053,.069,'#2e2824');
+          mark(u+w*.86,.818,w*.053,.069,'#353334');
+          if(!lower&&(i+n)%3===1){
+            mark(u+w*.34,.615,w*.39,.215,'#382f27');
+            mark(u+w*.407,.674,w*.25,.09,'#cca264',.009);
+          }
+        }
+      }
+    }
+  }
+  function lintelStern(m){
+    // The centre lock has two pressure leaves above a sliding safety bar.
+    // Keep the recessed backing visible through each gap.
+    const recess='#232328',leaf='#5c5b59',gold='#db9d50';
+    const panel=(x,y,w,h,z,col,emit=0)=>box(m,[x,y,-1.778-z/2],[w,h,z],col,emit);
+    panel(0,.007,.394,.55,.009,recess);
+    for(const s of [-1,1]){
+      panel(s*.1,.177,.192,.204,.018,leaf);
+      panel(s*.1,-.175,.192,.192,.015,'#4d4c4b');
+      for(const y of [-.247,.255])panel(s*.171,y,.021,.022,.021,'#898276');
+      panel(s*.256,.008,.18,.123,.017,'gun');
+      panel(s*.263,.014,.108,.046,.021,recess);
+      panel(s*.263,.014,.066,.013,.025,'#8b7966');
+    }
+    panel(0,.003,.389,.129,.02,'#696462');
+    for(const x of [-.117,.021]){
+      panel(x,.009,.099,.052,.025,recess);
+      panel(x,.009,.076,.026,.029,'gun');
+    }
+    for(let n=0;n<3;n++){
+      const x=.082+n*.035;
+      quad(m,[x,-.022,-1.8],[x+.022,-.022,-1.8],[x+.061,.033,-1.8],[x+.039,.033,-1.8],n===0?'edge':gold,.1,[0,0,-1.76]);
+    }
+    // Small dark louvres below the dorsal cooling fins.
+    panel(0,.288,.177,.036,.012,recess);
+    for(let n=-3;n<=3;n++)panel(n*.021,.288,.009,.024,.016,'#988977');
+    // Factory stencil on the upper lock leaf. Each stroke lies just
+    // above the enamel so the code remains legible in oblique views.
+    const letters={
+      L:[[0,2,0,0],[0,0,2,0]],T:[[0,2,2,2],[1,2,1,0]],'-':[[0,1,2,1]],
+      4:[[0,2,0,1],[0,1,2,1],[2,2,2,0]],1:[[1,2,1,0]],
+      2:[[0,2,2,2],[2,2,2,1],[2,1,0,1],[0,1,0,0],[0,0,2,0]],7:[[0,2,2,2],[2,2,2,0]]
+    };
+    [...'LT-4127'].forEach((letter,i)=>{
+      const p=(a,b)=>[.021+i*.023+a*.007,.173+b*.014,-1.7975];
+      for(const [x,y,u,v] of letters[letter]){
+        const a=p(x,y),b=p(u,v),n=x===u?[.0014,0,0]:[0,.0014,0];
+        quad(m,sub(a,n),add(a,n),add(b,n),sub(b,n),'#d0c8ad',.11,[0,0,-1.78]);
+      }
+    });
+    const row=(x,t)=>[x,.39+.12*t,-1.69+.37*t];
+    const deck=lintelSkin(m,[row(-.135,.08),row(.135,.08),row(.135,.865),row(-.135,.865)],[0,1,0]);
+    deck.plate(0,0,1,1,recess,.013);
+    for(const x of [.038,.527]){
+      deck.mark(x,.073,.431,.83,'#514f4c',.015);
+      for(let i=0;i<7;i++)deck.mark(x+.037,.13+i*.105,.354,.061,'#1c2024',.017);
+    }
+  }
+  function lintelRudder(m,side,points,stripe,hull){
+    for(const face of [-1,1]){
+      const corners=[points[0],points[3],points[2],points[1]].map(q=>add(q,[face*.0325,0,0]));
+      const {plate,mark}=lintelSkin(m,corners,[face,0,0]);
+      for(let i=0;i<3;i++){
+        const u=.025+i*.321;
+        for(const [v,h] of [[.132,.331],[.47,.166],[.648,.321]]){
+          const band=v===.47;
+          plate(u,v,.306,h,band?stripe:tint(hull,.86+.055*i),.006,!band);
+          mark(u+.031,v+.031,.028,.016,'#444143');
+        }
+        if(i===1){
+          mark(u+.075,.76,.156,.069,'gun');
+          mark(u+.1,.775,.1,.03,'#a59880',.009);
+        }
+      }
+    }
+    // Split clamps seat each root in the nacelle. The piston runs beside
+    // them rather than disappearing into the outer face of the fin.
+    for(const [z,y] of [[-1.371,.361],[-1.13,.399],[-.93,.36]]){
+      const x=side*.934;
+      box(m,[x,y,z],[.14,.074,.103],'#49443f');
+      box(m,[x+side*.053,y+.04,z],[.041,.019,.072],'#a59883');
+      box(m,[x+side*.053,y+.051,z],[.019,.009,.028],'#554737');
+    }
+  }
+  function lintelJacket(m,side,stripe){
+    const x=.85*side,lead='#393637',trim='#837870',gold='#db9950';
+    // Amber drive-status windows follow the slope of each aft cowling.
+    const corner=(dx,t)=>[x+dx,.28+.08*t,-1.75+.32*t];
+    const brow=lintelSkin(m,[corner(-.093,.021),corner(.093,.021),corner(.093,.28),corner(-.093,.28)],[0,1,0]);
+    brow.plate(0,0,1,1,lead,.013);
+    brow.mark(.101,.16,.798,.69,gold,.014,.32);
+    brow.mark(.17,.241,.62,.49,'#ffb755',.016,1.05);
+    brow.mark(.48,.145,.045,.725,trim,.018);
+    // Slatted heat exchanger; its hinges overlap the ceramic shoulder
+    // while leaving the central equipment bay and feed pipes accessible.
+    for(const s of [-1,1]){
+      const p=x+s*.129;
+      tube(m,[p,.45,-1.14],[p,.401,-.72],.015,.014,lead,6);
+      for(const [z,y] of [[-1.12,.451],[-.765,.414]])
+        box(m,[p,y,z],[.042,.033,.028],trim);
+    }
+    for(const z of [-.43,.03,.50]){
+      const y=.335-(z+.43)*.04;
+      // The nose falls away beneath the foremost service lid.
+      box(m,[x,y-.022,z],[.292,.026,.311],lead);
+      box(m,[x,y+.018,z-.137],[.216,.015,.026],lead);
+      box(m,[x,y+.026,z-.137],[.121,.009,.015],trim);
+      box(m,[x-side*.094,y+.019,z],[.037,.013,.126],lead);
+      for(const dz of [-.042,0,.042])
+        box(m,[x-side*.094,y+.026,z+dz],[.022,.006,.023],trim);
+      box(m,[x+side*.115,y+.029,z],[.038,.009,.054],lead);
+      box(m,[x+side*.115,y+.034,z],[.021,.005,.029],gold);
+    }
+    // The wing-tip beacon and live weapon own their original seats.
+    // Frame the aperture at the back of the wing, clear of the gun shoe.
+    const edge=(u,v)=>[side*(.34+1.41*u),.035+.15*u-.12+.12*v,-1.30-.02*u];
+    const grille=lintelSkin(m,[edge(.821,.12),edge(.992,.12),edge(.992,.88),edge(.821,.88)],[0,0,-1]);
+    grille.plate(.01,.02,.98,.96,lead);
+    for(let i=0;i<8;i++)grille.mark(.055+i*.114,.15,.053,.7,'#948274');
+    const lamp=[side*1.6936,.193,-1.18528];
+    box(m,lamp,[.078,.026,.103],'gun');
+    for(const z of [-.044,.044])box(m,add(lamp,[0,.015,z]),[.069,.016,.013],trim);
+    // Two retractable shoes are already in the keel. Add the tread,
+    // hinge blocks, and a visible actuator running into the skid beam.
+    const k=side*.41;
+    box(m,[k,-.401,-.80],[.129,.011,.255],lead);
+    for(let i=0;i<5;i++)box(m,[k,-.407,-.897+i*.049],[.113,.006,.029],trim);
+    for(const z of [-.904,-.7]){
+      box(m,[k,-.355,z],[.193,.067,.049],trim);
+      tube(m,[k+side*.082,-.352,z],[k+side*.105,-.352,z],.024,.021,'gun',8);
+    }
+    tube(m,[k+side*.073,-.344,-.698],[k+side*.087,-.279,-.42],.018,.024,'edge',7);
+    tube(m,[k+side*.083,-.299,-.512],[k+side*.089,-.258,-.297],.026,.032,stripe,7);
+  }
+  function lintelScanner(m,x){
+    // The port and starboard booms each have a recessed acquisition lens.
+    // The lip retains the former 2.13 m front datum in model coordinates.
+    const y=.08,z=2.13;
+    const ring=(k,r,d)=>[x+r*Math.cos(k*TAU/16),y+r*Math.sin(k*TAU/16),z+d];
+    for(let k=0;k<16;k++){
+      const side=[x,y,z-.034];
+      for(const [r,t,a,b,c] of [[.083,.078,-.025,-.005,'gun'],[.078,.065,-.005,0,k%4?'steel':'#bf8652'],
+        [.065,.054,0,-.003,'edge'],[.054,.049,-.003,-.013,'dark']]){
+        quad(m,ring(k,r,a),ring(k+1,r,a),ring(k+1,t,b),ring(k,t,b),c,0,side);
+      }
+      tri(m,ring(k,.049,-.013),ring(k+1,.049,-.013),[x,y,z-.009],'#14222b',-.87,side);
+    }
+    cylinderZ(m,x,y,z-.014,z-.008,.019,.014,'#e8c17c',14,.65);
+    for(const s of [-1,1])box(m,[x+s*.084,y,.5*(z+2.108)],[.012,.036,.016],'#584838');
+  }
+  function lintelRadome(m){
+    // Horizontal shutter strips behind the central bumper. Each strip
+    // returns into the end plate, so it stays seated in an oblique view.
+    body(m,0,[[1.222,.178,.13,-.03],[1.249,.162,.112,-.03],[1.255,.155,.106,-.03]],'steel','gun');
+    box(m,[0,-.034,1.255],[.235,.104,.009],'seam');
+    for(let i=0;i<5;i++)box(m,[0,-.074+i*.020,1.261],[.21,.009,.01],i===2?'#b48853':'steel');
+    for(const s of [-1,1]){
+      for(const j of [-1,1])cylinderZ(m,s*.097,j*.08-.03,1.25,1.26,.008,.007,'edge',6);
+      box(m,[s*.13,-.034,1.257],[.012,.041,.009],'#ffbd76',.86);
+    }
+  }
   function lintel(stripe='#ac623e'){
     const m=mesh(),hull='#c3c4b4',ceramic='#6b625a',copper='#ae7357';
-    body(m,0,[[-1.78,.37,.30,.01],[-1.49,.49,.37,.04],[-1.1,.52,.42,.05],[-.53,.48,.40,.05],[.27,.48,.34,.02],[.70,.40,.26,0],[1.23,.19,.14,-.03]],hull,'steel','dark');
+    m.lintelHull=m.canvasDepth=m.canvasAssembly=m.canvasLitHull=true;
+    lintelRadome(m);
+    const stations=[[-1.78,.37,.30,.01],[-1.49,.49,.37,.04],[-1.1,.52,.42,.05],[-.53,.48,.40,.05],[.27,.48,.34,.02],[.70,.40,.26,0],[1.23,.19,.14,-.03]];
+    body(m,0,stations,hull,'steel','dark');
+    lintelPlating(m,0,stations,'#adaea7');
+    lintelStern(m);
     body(m,0,[[-1.69,.23,.07,.32],[-1.32,.32,.13,.38],[-.72,.31,.12,.41],[-.29,.20,.06,.40]],'#aca797','gun','dark');
-    cockpit(m,0,.35,.27,.83);box(m,[0,.53,-.95],[.28,.032,.42],'gun');
+    cockpit(m,0,.35,.27,.83,'#14222b');box(m,[0,.53,-.95],[.28,.032,.42],'gun');
     for(let n=0;n<6;n++)box(m,[0,.552,-1.11+n*.058],[.25,.027,.018],n%3?'edge':ceramic);
     for(const side of [-1,1]){
       const x=side*.85,accent=mix(copper,stripe,.33);
       wing(m,side,1.75,-.94,.15,1,hull,stripe,-.15);
-      body(m,x,[[-1.75,.30,.31,-.03],[-1.43,.35,.38,-.02],[-1.12,.34,.40,-.02],[-.42,.31,.31,.015],[.53,.27,.26,.03],[1.08,.21,.18,.055],[1.83,.13,.11,.075],[2.13,.10,.095,.08]],accent,mix(hull,'steel',.53),'gun');
+      const jacket=[[-1.75,.30,.31,-.03],[-1.43,.35,.38,-.02],[-1.12,.34,.40,-.02],[-.42,.31,.31,.015],[.53,.27,.26,.03],[1.08,.21,.18,.055],[1.83,.13,.11,.075],[2.108,.10,.095,.08]];
+      lintelScanner(m,x);
+      body(m,x,jacket,accent,mix(hull,'steel',.53),'gun');
+      lintelPlating(m,x,jacket,accent);
       engine(m,x,-.02,-1.78,.285,'gun','ice');
       m.exhaust.at(-1).cuff=.285;
       // Feed pipes run from the pump housing to the back of the engine jacket.
@@ -1648,12 +1867,15 @@
       }
       // A structural foot holds the outer gun over the swept wing spar.
       body(m,side*1.40,[[-1.20,.08,.06,.135],[-1.02,.15,.095,.143],[-.84,.14,.088,.14],[-.60,.07,.055,.13]],'steel',hull);
-      fin(m,[[x,.2,-1.50],[x+side*.28,.88,-1.69],[x+side*.26,.83,-1.40],[x,.2,-.64]],.065,hull,stripe);
+      const rudder=[[x,.2,-1.50],[x+side*.28,.88,-1.69],[x+side*.26,.83,-1.40],[x,.2,-.64]];
+      fin(m,rudder,.065,hull,stripe);
+      lintelRudder(m,side,rudder,stripe,hull);
       tube(m,[x-side*.23,.32,-1.21],[x+side*.121,.56,-1.45],.035,.029,'gun',10);
       tube(m,[x+side*.12,.56,-1.45],[x+side*.184,.68,-1.48],.019,.017,'edge',10);
       // The lower keel and docking shoe remain visible when the fighter banks.
       body(m,side*.41,[[-1.27,.11,.10,-.24],[-.99,.14,.13,-.27],[.40,.105,.12,-.23],[.90,.07,.08,-.16]],'gun',ceramic);
       box(m,[side*.41,-.382,-.80],[.14,.043,.29],'steel');
+      lintelJacket(m,side,stripe);
       gun(m,x,.20,1.40);gun(m,side*1.40,.20,-.89);
     }
     return m;

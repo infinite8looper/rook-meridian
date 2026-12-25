@@ -1,0 +1,1133 @@
+{
+  "actor": "Medical porter",
+  "revision": 7,
+  "inputs": {
+    "body": "27f3b71733e82f25c95b63797fe5ea9fb7f3bfa944030f551989b3c5cff4c420",
+    "shirt": "d796d2a8c7ab26ca27743e385fc12b97536c9c80f5996331f7b5ed15aab4c694",
+    "coat": "34253f32a7f9bc9482e9b7f2bee28f2cada2a9caeb871d4cab950170d9b6d357",
+    "stance": "118d3739d8ff71963894ba8080dfe7baec33cc0809a592a3f46dc9f885fdd887",
+    "portrait": "33f6793a94ed99144a76548a3fab5f5f03c3f99fe157418b7c8cf20ce7fb942b",
+    "lower": "225cb04c6cc62f21fddaefba885aa63732f1cacb830f76abb5e3f6e81b0ecd74"
+  },
+  "geometry": {
+    "geometry": "48b61d27390e32e2b553fce001c065c9b0f1a9e5995019a2bdce941c990bd5a2",
+    "portraitCut": "0b49d5752e8cf54a9ee062840071d64020da3989c90775c79a239cdf1e36403b",
+    "nails": "f4b0a2cef4a960de74663acf3e6f0833e8b6787b5fc6d5be9b04930b7fda62a1",
+    "changedVertices": 12663,
+    "addedVertices": 39606,
+    "maxChangeMm": 0.791,
+    "beds": {
+      "right-thumb": {
+        "width": 8.774,
+        "length": 9.227,
+        "centre": [
+          194.904,
+          818.917,
+          90.067
+        ],
+        "edge": 52,
+        "rise": [
+          0.105,
+          0.391
+        ]
+      },
+      "right-index": {
+        "width": 6.902,
+        "length": 9.641,
+        "centre": [
+          203.319,
+          783.069,
+          76.359
+        ],
+        "edge": 52,
+        "rise": [
+          0.105,
+          0.391
+        ]
+      },
+      "right-middle": {
+        "width": 6.696,
+        "length": 9.289,
+        "centre": [
+          207.056,
+          770.119,
+          57.162
+        ],
+        "edge": 52,
+        "rise": [
+          0.105,
+          0.391
+        ]
+      },
+      "right-ring": {
+        "width": 7.037,
+        "length": 8.949,
+        "centre": [
+          214.636,
+          776.826,
+          42.375
+        ],
+        "edge": 52,
+        "rise": [
+          0.105,
+          0.391
+        ]
+      },
+      "right-pinky": {
+        "width": 5.457,
+        "length": 6.146,
+        "centre": [
+          224.049,
+          793.612,
+          26.833
+        ],
+        "edge": 52,
+        "rise": [
+          0.105,
+          0.391
+        ]
+      },
+      "left-thumb": {
+        "width": 8.37,
+        "length": 9.609,
+        "centre": [
+          -195.79,
+          820.021,
+          77.149
+        ],
+        "edge": 52,
+        "rise": [
+          0.105,
+          0.391
+        ]
+      },
+      "left-index": {
+        "width": 6.898,
+        "length": 9.65,
+        "centre": [
+          -207.212,
+          784.69,
+          67.986
+        ],
+        "edge": 52,
+        "rise": [
+          0.105,
+          0.391
+        ]
+      },
+      "left-middle": {
+        "width": 6.769,
+        "length": 9.237,
+        "centre": [
+          -209.888,
+          771.432,
+          53.08
+        ],
+        "edge": 52,
+        "rise": [
+          0.105,
+          0.391
+        ]
+      },
+      "left-ring": {
+        "width": 6.994,
+        "length": 8.974,
+        "centre": [
+          -217.258,
+          777.221,
+          34.411
+        ],
+        "edge": 52,
+        "rise": [
+          0.105,
+          0.391
+        ]
+      },
+      "left-pinky": {
+        "width": 5.458,
+        "length": 6.146,
+        "centre": [
+          -226.356,
+          791.997,
+          17.337
+        ],
+        "edge": 52,
+        "rise": [
+          0.105,
+          0.391
+        ]
+      }
+    },
+    "trianglesChecked": 198836,
+    "cuts": {
+      "handSelf": 0,
+      "nails": 0,
+      "coat": 0,
+      "trousers": 0,
+      "body": 0
+    },
+    "clearance": {
+      "right": {
+        "wristCuff": 7.221,
+        "handSkirt": 69.227,
+        "handTrousers": 13.276
+      },
+      "left": {
+        "wristCuff": 7.253,
+        "handSkirt": 70.334,
+        "handTrousers": 14.24
+      }
+    }
+  },
+  "pigment": {
+    "backR": {
+      "id": "body-3",
+      "outline": [
+        [
+          200,
+          354
+        ],
+        [
+          222,
+          349
+        ],
+        [
+          229,
+          361
+        ],
+        [
+          233,
+          375
+        ],
+        [
+          204,
+          375
+        ]
+      ],
+      "taps": 643,
+      "mean": [
+        163,
+        112,
+        94
+      ]
+    },
+    "backL": {
+      "id": "body-5",
+      "outline": [
+        [
+          108,
+          349
+        ],
+        [
+          130,
+          354
+        ],
+        [
+          128,
+          375
+        ],
+        [
+          96,
+          375
+        ],
+        [
+          100,
+          361
+        ]
+      ],
+      "taps": 684,
+      "mean": [
+        163,
+        112,
+        93
+      ]
+    },
+    "wristR": {
+      "id": "rear-1",
+      "outline": [
+        [
+          393,
+          671
+        ],
+        [
+          424,
+          663
+        ],
+        [
+          440,
+          706
+        ],
+        [
+          400,
+          706
+        ]
+      ],
+      "taps": 1434,
+      "mean": [
+        165,
+        116,
+        97
+      ]
+    },
+    "wristL": {
+      "id": "rear-2",
+      "outline": [
+        [
+          118,
+          663
+        ],
+        [
+          148,
+          673
+        ],
+        [
+          142,
+          701
+        ],
+        [
+          137,
+          711
+        ],
+        [
+          101,
+          704
+        ]
+      ],
+      "taps": 1458,
+      "mean": [
+        169,
+        119,
+        99
+      ]
+    },
+    "palmR": {
+      "id": "rear-2",
+      "outline": [
+        [
+          398,
+          667
+        ],
+        [
+          429,
+          665
+        ],
+        [
+          436,
+          703
+        ],
+        [
+          429,
+          725
+        ],
+        [
+          402,
+          728
+        ],
+        [
+          397,
+          703
+        ]
+      ],
+      "taps": 1881,
+      "mean": [
+        123,
+        82,
+        68
+      ]
+    },
+    "palmL": {
+      "id": "rear-1",
+      "outline": [
+        [
+          114,
+          667
+        ],
+        [
+          144,
+          665
+        ],
+        [
+          144,
+          704
+        ],
+        [
+          141,
+          719
+        ],
+        [
+          119,
+          725
+        ],
+        [
+          107,
+          709
+        ]
+      ],
+      "taps": 1658,
+      "mean": [
+        120,
+        80,
+        66
+      ]
+    },
+    "digitR": {
+      "id": "body-2",
+      "outline": [
+        [
+          177,
+          382
+        ],
+        [
+          190,
+          380
+        ],
+        [
+          196,
+          403
+        ],
+        [
+          192,
+          405
+        ],
+        [
+          182,
+          399
+        ]
+      ],
+      "taps": 254,
+      "mean": [
+        127,
+        83,
+        66
+      ]
+    },
+    "digitL": {
+      "id": "body-6",
+      "outline": [
+        [
+          198,
+          379
+        ],
+        [
+          209,
+          380
+        ],
+        [
+          207,
+          394
+        ],
+        [
+          194,
+          405
+        ],
+        [
+          192,
+          401
+        ]
+      ],
+      "taps": 239,
+      "mean": [
+        125,
+        83,
+        67
+      ]
+    },
+    "nailR": {
+      "id": "body-6",
+      "outline": [
+        [
+          48,
+          385
+        ],
+        [
+          53,
+          384
+        ],
+        [
+          53,
+          389
+        ],
+        [
+          50,
+          390
+        ],
+        [
+          48,
+          388
+        ]
+      ],
+      "taps": 24,
+      "mean": [
+        177,
+        141,
+        131
+      ]
+    },
+    "nailL": {
+      "id": "body-2",
+      "outline": [
+        [
+          303,
+          385
+        ],
+        [
+          308,
+          385
+        ],
+        [
+          308,
+          389
+        ],
+        [
+          305,
+          391
+        ],
+        [
+          304,
+          390
+        ]
+      ],
+      "taps": 24,
+      "mean": [
+        185,
+        141,
+        126
+      ]
+    }
+  },
+  "views": [
+    {
+      "group": "pairs",
+      "view": "body-1",
+      "side": "right",
+      "x": 128,
+      "ss": 1,
+      "counts": {
+        "hand": 42265,
+        "underCuff": 8291,
+        "nails": {
+          "right-thumb": 313,
+          "right-index": 288,
+          "right-middle": 216
+        },
+        "neck": 0
+      },
+      "render": "6b4598c404040c91974e0f1bfd81ff05a0ceb49f276c0ee61140560c65a7e246"
+    },
+    {
+      "group": "pairs",
+      "view": "body-1",
+      "side": "left",
+      "x": 310,
+      "ss": 1,
+      "counts": {
+        "hand": 40131,
+        "underCuff": 7963,
+        "nails": {
+          "left-thumb": 291,
+          "left-index": 288,
+          "left-middle": 222
+        },
+        "neck": 0
+      },
+      "render": "4c7e3709e1984d99ce4af7ecf46590145ffff3fb50fffcba7dfd668afe226b66"
+    },
+    {
+      "group": "pairs",
+      "view": "body-2",
+      "side": "right",
+      "x": 145,
+      "ss": 1,
+      "counts": {
+        "hand": 60556,
+        "underCuff": 10628,
+        "nails": {
+          "right-thumb": 59,
+          "right-index": 240,
+          "right-ring": 179,
+          "right-middle": 237
+        },
+        "neck": 0
+      },
+      "render": "231936259b565de6f2dfe71fe175e4571a5c7018a1151b59922f961faf384dab"
+    },
+    {
+      "group": "pairs",
+      "view": "body-2",
+      "side": "left",
+      "x": 268,
+      "ss": 1,
+      "counts": {
+        "hand": 32763,
+        "underCuff": 6994,
+        "nails": {
+          "left-thumb": 397,
+          "left-pinky": 10,
+          "left-index": 168,
+          "left-ring": 36,
+          "left-middle": 78
+        },
+        "neck": 0
+      },
+      "render": "dc043415a759456ac8757b5b92f056c677664ce9d05a239158baa2a66bd6ce0d"
+    },
+    {
+      "group": "pairs",
+      "view": "body-3",
+      "side": "right",
+      "x": 180,
+      "ss": 1,
+      "counts": {
+        "hand": 55481,
+        "underCuff": 8679,
+        "nails": {
+          "right-pinky": 64,
+          "right-index": 37,
+          "right-ring": 122,
+          "right-middle": 93
+        },
+        "neck": 0
+      },
+      "render": "b88e2d332103fe1e5cbdf08a7bd2c02115a25294eaea4fdb8e4afdce40981907"
+    },
+    {
+      "group": "pairs",
+      "view": "body-4",
+      "side": "right",
+      "x": 220,
+      "ss": 1,
+      "counts": {
+        "hand": 39766,
+        "underCuff": 5334,
+        "nails": {},
+        "neck": 0
+      },
+      "render": "8a92d3b1265a2a8b30437250f93e3bf587a9de742e88c5498a14b7e5a50fc9a3"
+    },
+    {
+      "group": "pairs",
+      "view": "body-4",
+      "side": "left",
+      "x": 40,
+      "ss": 1,
+      "counts": {
+        "hand": 39525,
+        "underCuff": 5273,
+        "nails": {},
+        "neck": 0
+      },
+      "render": "555fe7acdda2ff2c70613c40d886bd9ae7c359832164418cf3e76c93dbee0fe4"
+    },
+    {
+      "group": "pairs",
+      "view": "body-5",
+      "side": "left",
+      "x": 80,
+      "ss": 1,
+      "counts": {
+        "hand": 54729,
+        "underCuff": 8909,
+        "nails": {
+          "left-pinky": 60,
+          "left-index": 49,
+          "left-ring": 118,
+          "left-middle": 104
+        },
+        "neck": 0
+      },
+      "render": "b0ebf4014e837a7bae1234d631d3804941528387e5302c7d625a5858ff90de78"
+    },
+    {
+      "group": "pairs",
+      "view": "body-6",
+      "side": "right",
+      "x": 8,
+      "ss": 1,
+      "counts": {
+        "hand": 30039,
+        "underCuff": 6622,
+        "nails": {
+          "right-thumb": 401,
+          "right-pinky": 32,
+          "right-index": 217,
+          "right-middle": 119
+        },
+        "neck": 0
+      },
+      "render": "807e6c4a8f0ff26027d9d9f034a75b174400f2f6f779922412a163527d000c49"
+    },
+    {
+      "group": "pairs",
+      "view": "body-6",
+      "side": "left",
+      "x": 167,
+      "ss": 1,
+      "counts": {
+        "hand": 57415,
+        "underCuff": 10272,
+        "nails": {
+          "left-thumb": 73,
+          "left-index": 276,
+          "left-ring": 164,
+          "left-middle": 262
+        },
+        "neck": 0
+      },
+      "render": "a614a3a61ef61661c8c5fe8cd28ae277c9c447462a5fed4c3d1018c0fbb44177"
+    },
+    {
+      "group": "pairs",
+      "view": "rear-1",
+      "side": "right",
+      "x": 350,
+      "ss": 1,
+      "counts": {
+        "hand": 27159,
+        "underCuff": 3961,
+        "nails": {
+          "right-pinky": 2
+        },
+        "neck": 0
+      },
+      "render": "8d8428b25e557d35a2218b9ccaa7d032f769ea31696a5d4c07c8c2b3c1727703"
+    },
+    {
+      "group": "pairs",
+      "view": "rear-1",
+      "side": "left",
+      "x": 66,
+      "ss": 1,
+      "counts": {
+        "hand": 16387,
+        "underCuff": 3384,
+        "nails": {},
+        "neck": 0
+      },
+      "render": "0dc85b80510f4eab22985cce1a36250a9489d1945be9ee4d182ab3c555fc86de"
+    },
+    {
+      "group": "pairs",
+      "view": "rear-2",
+      "side": "right",
+      "x": 330,
+      "ss": 1,
+      "counts": {
+        "hand": 14146,
+        "underCuff": 2903,
+        "nails": {},
+        "neck": 0
+      },
+      "render": "22a12b2c785bf3b8632741c0ee071094665be9b2c03369d77a07da9bf9cabccb"
+    },
+    {
+      "group": "pairs",
+      "view": "rear-2",
+      "side": "left",
+      "x": 60,
+      "ss": 1,
+      "counts": {
+        "hand": 27754,
+        "underCuff": 3954,
+        "nails": {
+          "left-pinky": 5
+        },
+        "neck": 0
+      },
+      "render": "e2583d3108a6fa783751d439146ca303eb79839de5d2c5979f98ad5e7398a3bd"
+    },
+    {
+      "group": "detail",
+      "side": "right",
+      "yaw": 0,
+      "ss": 2,
+      "counts": {
+        "hand": 272157,
+        "underCuff": 52893,
+        "nails": {
+          "right-thumb": 1983,
+          "right-index": 1823,
+          "right-middle": 1395
+        },
+        "neck": 0
+      },
+      "render": "079072ff8ef0a1765e314a30712931acf4707bd0d38f66e9d338b256bbf1a50d"
+    },
+    {
+      "group": "detail",
+      "side": "right",
+      "yaw": 38,
+      "ss": 2,
+      "counts": {
+        "hand": 371507,
+        "underCuff": 65946,
+        "nails": {
+          "right-thumb": 475,
+          "right-index": 1541,
+          "right-ring": 1021,
+          "right-middle": 1494
+        },
+        "neck": 0
+      },
+      "render": "ff110b5ecc84c7ac49680e5211dcf9211c7281fa92f6f23c9085c55139c6c324"
+    },
+    {
+      "group": "detail",
+      "side": "right",
+      "yaw": 68,
+      "ss": 2,
+      "counts": {
+        "hand": 381471,
+        "underCuff": 63418,
+        "nails": {
+          "right-pinky": 553,
+          "right-index": 776,
+          "right-ring": 1160,
+          "right-middle": 1102
+        },
+        "neck": 0
+      },
+      "render": "2eda9a4def750c9569952a1179d38c1f112e1f3bae17a2960aab349087ed11d8"
+    },
+    {
+      "group": "detail",
+      "side": "right",
+      "yaw": 90,
+      "ss": 2,
+      "counts": {
+        "hand": 342406,
+        "underCuff": 53800,
+        "nails": {
+          "right-pinky": 393,
+          "right-index": 248,
+          "right-ring": 769,
+          "right-middle": 583
+        },
+        "neck": 0
+      },
+      "render": "b0fcd19ef4f970624bc472335ddad7b9b344a88d07df3c731d0afb8f43d849e7"
+    },
+    {
+      "group": "detail",
+      "side": "right",
+      "yaw": 113,
+      "ss": 2,
+      "counts": {
+        "hand": 278440,
+        "underCuff": 40787,
+        "nails": {
+          "right-pinky": 149,
+          "right-ring": 267,
+          "right-middle": 119
+        },
+        "neck": 0
+      },
+      "render": "7e1919c64da3ee9a268d7c390bdf6acca001d2e0dab9a608fc89e8924c4573d1"
+    },
+    {
+      "group": "detail",
+      "side": "right",
+      "yaw": 141,
+      "ss": 2,
+      "counts": {
+        "hand": 192199,
+        "underCuff": 28202,
+        "nails": {
+          "right-pinky": 22,
+          "right-ring": 8
+        },
+        "neck": 0
+      },
+      "render": "60b2c1b590fcef6a4013ba8855b0bced172128feed631408ee042e61acbab0c1"
+    },
+    {
+      "group": "detail",
+      "side": "right",
+      "yaw": 178,
+      "ss": 2,
+      "counts": {
+        "hand": 252434,
+        "underCuff": 34048,
+        "nails": {},
+        "neck": 0
+      },
+      "render": "31fd748ccc11318ee77e034c3fae470a5973f78264a78f1e41ec63496f5b21b9"
+    },
+    {
+      "group": "detail",
+      "side": "right",
+      "yaw": 22,
+      "pitch": -50,
+      "ss": 2,
+      "counts": {
+        "hand": 360617,
+        "underCuff": 5375,
+        "nails": {
+          "right-thumb": 1926,
+          "right-index": 3287,
+          "right-middle": 3217,
+          "right-pinky": 809,
+          "right-ring": 3250
+        },
+        "neck": 0
+      },
+      "render": "c0454bf5ac642535d24ddb37c66ffd142b9fe9bfd6ae199004a8d1864e6eecac"
+    },
+    {
+      "group": "detail",
+      "side": "right",
+      "yaw": 64,
+      "pitch": -50,
+      "ss": 2,
+      "counts": {
+        "hand": 386093,
+        "underCuff": 0,
+        "nails": {
+          "right-thumb": 390,
+          "right-pinky": 1669,
+          "right-index": 2484,
+          "right-ring": 3073,
+          "right-middle": 2872
+        },
+        "neck": 0
+      },
+      "render": "7d381dd14ad0705f71c49de52180ffaa1376b0468c8a0a35c891ff4b72dadecc"
+    },
+    {
+      "group": "detail",
+      "side": "left",
+      "yaw": 0,
+      "ss": 2,
+      "counts": {
+        "hand": 265744,
+        "underCuff": 51739,
+        "nails": {
+          "left-thumb": 1746,
+          "left-index": 1865,
+          "left-middle": 1476
+        },
+        "neck": 0
+      },
+      "render": "a1c9cd1a903538218e55bf9c9e21dc3362037ec2144c8abb59233f2ddfba1c9e"
+    },
+    {
+      "group": "detail",
+      "side": "left",
+      "yaw": -38,
+      "ss": 2,
+      "counts": {
+        "hand": 368263,
+        "underCuff": 66100,
+        "nails": {
+          "left-thumb": 265,
+          "left-index": 1644,
+          "left-ring": 1307,
+          "left-middle": 1611
+        },
+        "neck": 0
+      },
+      "render": "11aaf2ead985eb43486677277568971afdfec98e521f94c24b6cdab72d945e91"
+    },
+    {
+      "group": "detail",
+      "side": "left",
+      "yaw": -68,
+      "ss": 2,
+      "counts": {
+        "hand": 381021,
+        "underCuff": 65006,
+        "nails": {
+          "left-pinky": 522,
+          "left-index": 924,
+          "left-ring": 1177,
+          "left-middle": 1237
+        },
+        "neck": 0
+      },
+      "render": "3db67a6dbb226d7b8e97d5cb3270d68bb85da4956633685740d39f91afdf2942"
+    },
+    {
+      "group": "detail",
+      "side": "left",
+      "yaw": -90,
+      "ss": 2,
+      "counts": {
+        "hand": 340816,
+        "underCuff": 55856,
+        "nails": {
+          "left-pinky": 389,
+          "left-index": 328,
+          "left-ring": 765,
+          "left-middle": 699
+        },
+        "neck": 0
+      },
+      "render": "824133cc252a0085b896d0b46e520643d5d9310f297c46b340f3fbf77998eac6"
+    },
+    {
+      "group": "detail",
+      "side": "left",
+      "yaw": -113,
+      "ss": 2,
+      "counts": {
+        "hand": 280795,
+        "underCuff": 42817,
+        "nails": {
+          "left-pinky": 189,
+          "left-index": 13,
+          "left-ring": 250,
+          "left-middle": 137
+        },
+        "neck": 0
+      },
+      "render": "552ff03eaf1b67f74a25c415d0b5ef39a05745bc15e0f47ec9ba16d401788180"
+    },
+    {
+      "group": "detail",
+      "side": "left",
+      "yaw": -141,
+      "ss": 2,
+      "counts": {
+        "hand": 198445,
+        "underCuff": 28892,
+        "nails": {
+          "left-pinky": 42,
+          "left-ring": 3
+        },
+        "neck": 0
+      },
+      "render": "613df63f758aa3c6f17d23e4666b7d794d0fcc1fffe89c400e5aa72d29d7c326"
+    },
+    {
+      "group": "detail",
+      "side": "left",
+      "yaw": -178,
+      "ss": 2,
+      "counts": {
+        "hand": 247038,
+        "underCuff": 33369,
+        "nails": {},
+        "neck": 0
+      },
+      "render": "63044de3b760ed8bccdeca0c1c35b8c92c5efc6a92a1b31fa3b2a5d2db0162ab"
+    },
+    {
+      "group": "detail",
+      "side": "left",
+      "yaw": -22,
+      "pitch": -50,
+      "ss": 2,
+      "counts": {
+        "hand": 346966,
+        "underCuff": 7461,
+        "nails": {
+          "left-thumb": 1620,
+          "left-index": 3279,
+          "left-middle": 3191,
+          "left-ring": 3234,
+          "left-pinky": 1426
+        },
+        "neck": 0
+      },
+      "render": "935a3854dc3233e6ebcff9780827aadcf82d86757835d882bc3bed2127f0be97"
+    },
+    {
+      "group": "detail",
+      "side": "left",
+      "yaw": -64,
+      "pitch": -50,
+      "ss": 2,
+      "counts": {
+        "hand": 371504,
+        "underCuff": 63,
+        "nails": {
+          "left-thumb": 232,
+          "left-index": 2532,
+          "left-pinky": 1676,
+          "left-ring": 3033,
+          "left-middle": 2853
+        },
+        "neck": 0
+      },
+      "render": "4aac651e73f9ae59d504fbdf2a8cc4db2015bc8b3df53efa205c0d1e2c53bfe9"
+    },
+    {
+      "group": "collar",
+      "view": "body-1",
+      "neck": true,
+      "ss": 1,
+      "counts": {
+        "hand": 0,
+        "underCuff": 0,
+        "nails": {},
+        "neck": 26019
+      },
+      "render": "bd736b0f1d2e53f522f973838203d0ccbf47e7d5ddaf7a640cda62e77ce7fd3b"
+    },
+    {
+      "group": "collar",
+      "view": "body-2",
+      "neck": true,
+      "ss": 1,
+      "counts": {
+        "hand": 0,
+        "underCuff": 0,
+        "nails": {},
+        "neck": 24210
+      },
+      "render": "1d35184ed8e9174ad7c29c7d7048e38c4ed56c78945c29aabdb677863d9660bf"
+    },
+    {
+      "group": "collar",
+      "view": "body-3",
+      "neck": true,
+      "ss": 1,
+      "counts": {
+        "hand": 0,
+        "underCuff": 0,
+        "nails": {},
+        "neck": 17267
+      },
+      "render": "2d53bbe297b7b342049d7a9c88b2b98f97a613ee1958698c31712f7adcde470a"
+    },
+    {
+      "group": "collar",
+      "view": "body-4",
+      "neck": true,
+      "ss": 1,
+      "counts": {
+        "hand": 0,
+        "underCuff": 0,
+        "nails": {},
+        "neck": 1793
+      },
+      "render": "04cd34079826705bbf001a9019a94a5e9abd4e33d0abe8f7b04e6445598e6e51"
+    },
+    {
+      "group": "collar",
+      "view": "body-5",
+      "neck": true,
+      "ss": 1,
+      "counts": {
+        "hand": 0,
+        "underCuff": 0,
+        "nails": {},
+        "neck": 18057
+      },
+      "render": "6ece11ac13299820eb1cb2736e68b00161967258d94eea610eed305199be8929"
+    },
+    {
+      "group": "collar",
+      "view": "body-6",
+      "neck": true,
+      "ss": 1,
+      "counts": {
+        "hand": 0,
+        "underCuff": 0,
+        "nails": {},
+        "neck": 26199
+      },
+      "render": "f8503be38268456f4ce5874451948a7de72ef1b8fc9794fe773208dd3aec2a00"
+    }
+  ],
+  "page": "24c9e138fab4a2db6420c3828aa10b279133def0aa5d151d7c64683506d24791"
+}

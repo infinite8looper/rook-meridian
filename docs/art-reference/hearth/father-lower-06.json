@@ -1,0 +1,536 @@
+{
+  "actor": "father",
+  "revision": 6,
+  "prior": "f42ea66228428df9ebcf2c72d6896b89fab628524dca29e39520b54058f98156",
+  "base": {
+    "geometry": "ce7fefb5fb08b011d30de90887d53b310cb5db8022fc790baca30a4e8af1a1c9",
+    "head": "e7747c04de0c45a20275c0ea1d8d8c79a48309a7e939fad37731201ede122f88",
+    "stance": "8462ee87337dcc0dca70e8081a004763e4800de28fca23f16fb03204fb1bc08e",
+    "cameras": {
+      "body-1": [
+        0,
+        214,
+        0.394148,
+        865.157
+      ],
+      "body-2": [
+        36,
+        204,
+        0.3935743,
+        868.959
+      ],
+      "body-3": [
+        90,
+        150,
+        0.3935743,
+        866.418
+      ],
+      "body-4": [
+        180,
+        157.5,
+        0.3952955,
+        860.116
+      ],
+      "body-5": [
+        -90,
+        166,
+        0.3924269,
+        866.404
+      ],
+      "body-6": [
+        -30,
+        159,
+        0.3935743,
+        866.418
+      ],
+      "rear-1": [
+        140,
+        225,
+        0.7768216,
+        844.467
+      ],
+      "rear-2": [
+        -143,
+        307,
+        0.7751004,
+        846.342
+      ]
+    }
+  },
+  "jeans": {
+    "body": 0,
+    "upper": 0,
+    "self": 0,
+    "trim": 12740,
+    "issues": {},
+    "triangles": 331629
+  },
+  "shoes": {
+    "body": 0,
+    "self": 0,
+    "trousers": 0,
+    "attachment": 44877,
+    "issues": {},
+    "triangles": 174545,
+    "floorMm": 0,
+    "topMm": 146,
+    "skinVertexGapMm": 3.481,
+    "cuffVertexGapMm": 7.949
+  },
+  "topology": {
+    "name": "Black straight jeans",
+    "vertices": 71943,
+    "triangles": 142708,
+    "loops": [
+      570,
+      306,
+      304
+    ],
+    "euler": -1
+  },
+  "floor": {
+    "contact": [
+      {
+        "heel": 43,
+        "forefoot": 178
+      },
+      {
+        "heel": 43,
+        "forefoot": 178
+      }
+    ],
+    "rows": {
+      "body-1": {
+        "painted": 703,
+        "soles": [
+          708.75,
+          708.75
+        ],
+        "lowBy": 5.75
+      },
+      "body-2": {
+        "painted": 704,
+        "soles": [
+          714.216,
+          705.832
+        ],
+        "lowBy": 10.216
+      },
+      "body-3": {
+        "painted": 703,
+        "soles": [
+          712.543,
+          699.081
+        ],
+        "lowBy": 9.543
+      },
+      "body-4": {
+        "painted": 702,
+        "soles": [
+          704.994,
+          704.994
+        ],
+        "lowBy": 2.994
+      },
+      "body-5": {
+        "painted": 702,
+        "soles": [
+          698.175,
+          711.605
+        ],
+        "lowBy": 9.605
+      },
+      "body-6": {
+        "painted": 703,
+        "soles": [
+          705.611,
+          712.729
+        ],
+        "lowBy": 9.729
+      },
+      "rear-1": {
+        "painted": 1384,
+        "soles": [
+          1392.439,
+          1379.106
+        ],
+        "lowBy": 8.439
+      },
+      "rear-2": {
+        "painted": 1385,
+        "soles": [
+          1379.729,
+          1392.213
+        ],
+        "lowBy": 7.213
+      }
+    }
+  },
+  "details": [
+    {
+      "label": "Tongue and lacing",
+      "yaw": 35,
+      "pitch": 28,
+      "shoe": 130157,
+      "clipped": 0,
+      "lace": 8644,
+      "tread": 5804,
+      "png": "235de51bb79ed02c48d7110f2d94e176267d8765969af4b9f649b01e84fd4faa"
+    },
+    {
+      "label": "Outer panel and welt",
+      "yaw": 90,
+      "pitch": 0,
+      "shoe": 178315,
+      "clipped": 0,
+      "lace": 3412,
+      "tread": 13350,
+      "png": "f49be4d2a1ec73118c21aabafe9eda4a659434b5a41a27b618e2fb8cb4549452"
+    },
+    {
+      "label": "Heel and cuff",
+      "yaw": 141,
+      "pitch": 0,
+      "shoe": 142083,
+      "clipped": 0,
+      "lace": 565,
+      "tread": 15581,
+      "png": "7d57e5658be6500b1b42a08926e726e6fe01850f5f663a9ab0a1bea668bcae39"
+    },
+    {
+      "label": "Tread and arch",
+      "yaw": 90,
+      "pitch": -76,
+      "shoe": 210685,
+      "clipped": 0,
+      "lace": 0,
+      "tread": 124533,
+      "png": "8a1b09be93a2e9d6d8bcdb00180a0c6af9002d40d412b0e5bc996d2784467b1a"
+    }
+  ],
+  "dyed": {
+    "denim": {
+      "calf": 7605,
+      "seat": 6450,
+      "thigh": 5467,
+      "welt": 924
+    },
+    "boots": {
+      "nubuck": 190,
+      "mesh": 333,
+      "guard": 312,
+      "strap": 111,
+      "foam": 208,
+      "welt": 222,
+      "rubber": 284,
+      "tread": 73,
+      "lace": 13,
+      "eyelet": 7
+    }
+  },
+  "role": "father",
+  "parts": 262,
+  "triangles": 348814,
+  "mesh": "ce1052451effc033957c2799a45022c14a815214ad6da4dde571160998e36e09",
+  "results": {
+    "body-1": {
+      "rows": [
+        439,
+        679
+      ],
+      "samples": 482,
+      "meanPx": 3.096,
+      "p95Px": 7,
+      "maxPx": 9,
+      "meanCentreShiftPx": 1.521,
+      "meanAbsoluteWidthErrorPx": 6.138,
+      "render": "132829069f9ef62f9d6e5e48d614fd72fd537793f0449449f4a863c8c19f1977"
+    },
+    "body-4": {
+      "rows": [
+        437,
+        678
+      ],
+      "samples": 484,
+      "meanPx": 1.929,
+      "p95Px": 5,
+      "maxPx": 8.583,
+      "meanCentreShiftPx": 1.283,
+      "meanAbsoluteWidthErrorPx": 3.225,
+      "render": "cb1f69aba027b3434917720bd3fbe3b4181224b282e9ab2590254829b26f69a5"
+    },
+    "body-3": {
+      "rows": [
+        439,
+        679
+      ],
+      "samples": 482,
+      "meanPx": 2.847,
+      "p95Px": 8,
+      "maxPx": 16.5,
+      "meanCentreShiftPx": 0.911,
+      "meanAbsoluteWidthErrorPx": 5.531,
+      "render": "feccdc677580f6978d1e9e76b05f0d1279536d6e94d84294668186294d0e3bd0"
+    },
+    "body-5": {
+      "rows": [
+        439,
+        678
+      ],
+      "samples": 480,
+      "meanPx": 4.876,
+      "p95Px": 10,
+      "maxPx": 13.5,
+      "meanCentreShiftPx": 2.644,
+      "meanAbsoluteWidthErrorPx": 8.073,
+      "render": "404915ef3252569aff7892dff677136daef9bbd5e415a8abcd6afe42230ff96e"
+    },
+    "body-2": {
+      "rows": [
+        440,
+        680
+      ],
+      "samples": 482,
+      "meanPx": 7.461,
+      "p95Px": 18.7,
+      "maxPx": 22.1,
+      "meanCentreShiftPx": 6.778,
+      "meanAbsoluteWidthErrorPx": 12.763,
+      "render": "80c749178779702ebebf2a65fde5835ca96c070890eefc0c6ff50fc3ea014b48"
+    },
+    "body-6": {
+      "rows": [
+        439,
+        679
+      ],
+      "samples": 482,
+      "meanPx": 3.089,
+      "p95Px": 7,
+      "maxPx": 9,
+      "meanCentreShiftPx": -0.275,
+      "meanAbsoluteWidthErrorPx": 5.781,
+      "render": "2de2a1870e879dfe32fab06c8ae80edb8392d5746039fd02fe23a4dd54f9d86e"
+    },
+    "rear-1": {
+      "rows": [
+        860,
+        1333
+      ],
+      "samples": 948,
+      "meanPx": 16.271,
+      "p95Px": 33,
+      "maxPx": 35,
+      "meanCentreShiftPx": -15.717,
+      "meanAbsoluteWidthErrorPx": 21.456,
+      "render": "0131b9c9f8a5006ae481035c4d4638f7a6bb9eebee7fead12405f639645ca1c0"
+    },
+    "rear-2": {
+      "rows": [
+        861,
+        1333
+      ],
+      "samples": 946,
+      "meanPx": 11.155,
+      "p95Px": 20.25,
+      "maxPx": 33.3,
+      "meanCentreShiftPx": 10.593,
+      "meanAbsoluteWidthErrorPx": 11.828,
+      "render": "579e69fc3a505d2604b4d60bddde531ed4a2dd26c1664ee932d3ddde32bb3718"
+    }
+  },
+  "turns": [
+    {
+      "angle": 0,
+      "exposed": 0,
+      "denim": 110647,
+      "boots": 14059,
+      "clipped": 0,
+      "png": "17179b6ac66e90a4f1960249ad0b2a193703c34b3d65d7aa1ad74e9b4b285556"
+    },
+    {
+      "angle": 15,
+      "exposed": 0,
+      "denim": 112234,
+      "boots": 15309,
+      "clipped": 0,
+      "png": "c7e9a42d382c52f6659ab33129e9ca8d514d6762c09da33748c6948e4b21c0f5"
+    },
+    {
+      "angle": 30,
+      "exposed": 0,
+      "denim": 114035,
+      "boots": 18321,
+      "clipped": 0,
+      "png": "d0c537ad3a76152768e62722f73bf2257499595984df3405ed77b793d1c388e6"
+    },
+    {
+      "angle": 45,
+      "exposed": 0,
+      "denim": 113038,
+      "boots": 21049,
+      "clipped": 0,
+      "png": "f6b825e44780c7605a1bd0663576c094d92008c11b0ab86993d946cf08904f54"
+    },
+    {
+      "angle": 60,
+      "exposed": 0,
+      "denim": 103197,
+      "boots": 19852,
+      "clipped": 0,
+      "png": "65cceef51621a97d6f350c895ccd2570da6eb4f47dcebab9be824919a44cface"
+    },
+    {
+      "angle": 75,
+      "exposed": 0,
+      "denim": 83635,
+      "boots": 16821,
+      "clipped": 0,
+      "png": "2714f755551bf3943ea653d8b2c9ee9281788cc74b681293c0c3d4cff989bedb"
+    },
+    {
+      "angle": 90,
+      "exposed": 0,
+      "denim": 62967,
+      "boots": 12170,
+      "clipped": 0,
+      "png": "a856d9a90abcce3ba77c5dbf7590ed50421d024b138b91f5dfe02ea21ddcdc23"
+    },
+    {
+      "angle": 105,
+      "exposed": 0,
+      "denim": 88162,
+      "boots": 15038,
+      "clipped": 0,
+      "png": "83661b8011bc6ec491bd5277c3d0dff3e0128cf4bd23bfbcab6532dc7edd59af"
+    },
+    {
+      "angle": 120,
+      "exposed": 0,
+      "denim": 111085,
+      "boots": 17170,
+      "clipped": 0,
+      "png": "2913e60bb7a9200fd8b6744bb3489af71cee3f64d66c5c4596e9f62f8cabc8b7"
+    },
+    {
+      "angle": 135,
+      "exposed": 0,
+      "denim": 121328,
+      "boots": 17900,
+      "clipped": 0,
+      "png": "15bfcaa88b4d06b9a84656b93f3701cdf15d351078cf112fc413ae1574948d29"
+    },
+    {
+      "angle": 150,
+      "exposed": 0,
+      "denim": 121514,
+      "boots": 14481,
+      "clipped": 0,
+      "png": "f52e5e661b1110674aa8e677ef642fafad918dcf5194d96bae87a28d8ade1ce3"
+    },
+    {
+      "angle": 165,
+      "exposed": 0,
+      "denim": 117904,
+      "boots": 11089,
+      "clipped": 0,
+      "png": "b62c4e7c36f206565b8a445304db6819adc80f3581db2d8dffe6fc7f8858cba4"
+    },
+    {
+      "angle": 180,
+      "exposed": 0,
+      "denim": 115342,
+      "boots": 9635,
+      "clipped": 0,
+      "png": "61f47227333b3d573168abfca439d76860c3f52576fb836004dfc637547ce194"
+    },
+    {
+      "angle": 195,
+      "exposed": 0,
+      "denim": 118009,
+      "boots": 11164,
+      "clipped": 0,
+      "png": "70dfa5c80e65c20e7d8f7166b8fd31a4cc3607ad61c3415af4b0c70d1506e622"
+    },
+    {
+      "angle": 210,
+      "exposed": 0,
+      "denim": 121680,
+      "boots": 14586,
+      "clipped": 0,
+      "png": "9b30869076e47930f6a605f1a75d808ffe07ca591e9a491929454a4288eaaf7b"
+    },
+    {
+      "angle": 225,
+      "exposed": 0,
+      "denim": 121462,
+      "boots": 17982,
+      "clipped": 0,
+      "png": "b9becfbac0d14e048bc9671aeb662eb1c432b7a75a1de7026f5b898b329bfce9"
+    },
+    {
+      "angle": 240,
+      "exposed": 0,
+      "denim": 110594,
+      "boots": 17251,
+      "clipped": 0,
+      "png": "5c8fc08bfa69429a026b302e12da6a67bc85c3a339f048686a87e668f843dc9c"
+    },
+    {
+      "angle": 255,
+      "exposed": 0,
+      "denim": 87757,
+      "boots": 15127,
+      "clipped": 0,
+      "png": "9d3c10b8052c16a46754d2d5f724bc99fb662fe22514f09bcc990474f1adf0f4"
+    },
+    {
+      "angle": 270,
+      "exposed": 0,
+      "denim": 63215,
+      "boots": 12192,
+      "clipped": 0,
+      "png": "ee535f967f46bd395fe42352fd478403aabbb55d0a1310da9ee0b08a4c037647"
+    },
+    {
+      "angle": 285,
+      "exposed": 0,
+      "denim": 83952,
+      "boots": 16850,
+      "clipped": 0,
+      "png": "6adbd6330b3bf47fdded54dc003e846c598f22136256870399fc1866d8d4f321"
+    },
+    {
+      "angle": 300,
+      "exposed": 0,
+      "denim": 103333,
+      "boots": 19889,
+      "clipped": 0,
+      "png": "8c577d1152584a9744a774ce923b113b3d22faf3eb704077fa4c79f47b220973"
+    },
+    {
+      "angle": 315,
+      "exposed": 0,
+      "denim": 113164,
+      "boots": 21125,
+      "clipped": 0,
+      "png": "4f17a6499d90c5640513853f6dc3d34f3f09d6e980bac49ca7611818caa0aeb8"
+    },
+    {
+      "angle": 330,
+      "exposed": 0,
+      "denim": 114102,
+      "boots": 18406,
+      "clipped": 0,
+      "png": "3cb0482e170e52225d2538e81d02bdc3089e7647ff0043683eea5968f2502730"
+    },
+    {
+      "angle": 345,
+      "exposed": 0,
+      "denim": 112024,
+      "boots": 15409,
+      "clipped": 0,
+      "png": "fa15b594cb2f84ed9f50b386602bd529b9e93ab56a0ad9217beb086188c806ea"
+    }
+  ],
+  "page": "92c0a67ae98b0b3b433a0b5ec10912731826e55ad3a06f74501e80d713de6015"
+}

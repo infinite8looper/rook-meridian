@@ -4,7 +4,8 @@
 const motorCast=(()=>{
  const pointing={pitch:[-.24,-.41],roll:-.56};
  const revisions={rook:17,kade:19,clerk:8,fitter:8},models=new Map(),pending=new Map();
- const revision=role=>role==='lookout'?8:revisions[role];
+ const field={senet:8,nell:2,medic:8,guard:8,'port-watch':8};
+ const revision=role=>role==='lookout'?8:field[role]??revisions[role];
  const path=role=>'assets/cast/'+role+'-'+revision(role)+'.bin';
  const ease=(n,a,b)=>smoothStep(clamp((n-a)/(b-a),0,1));
  // Unwrap the fitted mesh before articulation. A sheet is a multiplier on
@@ -404,6 +405,7 @@ const motorCast=(()=>{
    data.support={rest,pitch:support.pitch,roll:support.roll};
   }
   if(role==='lookout')bindLanternLookout(data,materials);
+  if(field[role])bindFieldCast(data,materials);
   models.set(role,data);return data;
  }
  function preload(roles=Object.keys(revisions)){
@@ -433,6 +435,16 @@ const motorCast=(()=>{
  }
  function segment(a,b,c,d,rest=V.basis()){
   return transform(a,c,boneRotation(a,b,c,d,rest));
+ }
+ // Turn a shell about its mount, across the actor's shoulders.
+ function tilted(m,[angle,mount,shift]){
+  const c=Math.cos(angle),s=Math.sin(angle),[,y,z]=mount,out=m.slice();
+  for(let k=0;k<4;k++){
+   const a=m[4+k]-(k===3?y:0),b=m[8+k]-(k===3?z:0);
+   out[4+k]=c*a-s*b+(k===3?y+shift[1]:0);
+   out[8+k]=s*a+c*b+(k===3?z+shift[2]:0);
+  }
+  return out;
  }
  // Orient both halves of an arm from the bend plane, not from
  // independent shortest arcs. In the hanging study the crease faces
@@ -620,28 +632,33 @@ const motorCast=(()=>{
   const {mesh,bones,meta}=data;
   const xyz=data.support?.rest||data.xyz;
   const {role,phase=0,along=0,distance=1,yaw,pos,grips,restHands}=actor;
-  const root=V.basis(yaw),local=q=>root.map(axis=>V.dot(axis,V.sub(q,pos)));
+  // Somebody lying down carries a whole frame instead of a heading.
+  const root=actor.frame||V.basis(yaw),local=q=>root.map(axis=>V.dot(axis,V.sub(q,pos)));
   const gait=ease(Math.min(along,distance-along),0,.38);
-  const stride=along*12*Math.PI/distance,swing=gait*Math.sin(stride);
+  const stride=along*2*(actor.strides||6)*Math.PI/distance,swing=gait*Math.sin(stride);
   const breath=.0024*Math.sin(time*1.56+phase*4);
-  const rook=role==='rook',lead=actor.load||0,focus=actor.focus||0;
+  const rook=role==='rook'||data.face==='rook',lead=actor.load||0,focus=actor.focus||0;
   const fold=actor.fold||0,settle=actor.settle||0;
   // Transfer the weight before the look up. Once supported, the
   // forearms stay put as the head turns toward the other pilot.
   const marks=actor.marks;
   const lean=focus*(1-settle);
-  const tilt=marks?marks.chest[1]:restHands?(rook?-.462+.007*lead:-.562-.077*lead-.098*settle-.016*lean):actor.seatLean||-.02;
-  const turn=marks?marks.chest[0]-yaw:restHands?(rook?.016-.038*lead:-.124-.127*lead+.022*settle-.019*lean):.03*swing;
-  const roll=marks?marks.chest[2]:restHands?(rook?-.165+.058*lead:.03-.076*lead-.116*settle):.015*swing;
+  const body=actor.body;
+  const tilt=marks?marks.chest[1]:body?body[1]:restHands?(rook?-.462+.007*lead:-.562-.077*lead-.098*settle-.016*lean):actor.seatLean||-.02;
+  const turn=marks?marks.chest[0]-yaw:body?body[0]+.03*swing:restHands?(rook?.016-.038*lead:-.124-.127*lead+.022*settle-.019*lean):.03*swing;
+  const roll=marks?marks.chest[2]:body?body[2]:restHands?(rook?-.165+.058*lead:.03-.076*lead-.116*settle):.015*swing;
   const torso=V.basis(turn,tilt,roll);
   const pivot=[0,.93,0],belt=marks?local(marks.belt):restHands?
    (rook?[.007,.861+.019*lead+breath,-.025+.011*lead]:[-.014+.035*lead+.010*settle,.899+breath+.009*lead-.02*settle,-.052+.02*lead+.067*settle]):
-   [.028*swing,.918+breath-gait*(.037+.019*Math.cos(2*stride)),0];
+   // A crouch lowers the hips and sets them back over the planted feet.
+   [.028*swing,.918+breath-gait*(.037+.019*Math.cos(2*stride))-(body?.[3]||0),-(body?.[4]||0)];
   const chest=p=>mountToWorld(V.sub(p,pivot),belt,torso,1);
   const pelvis=V.basis(turn*.22,tilt*.25,roll*.28);
   const hipAt=p=>mountToWorld(V.sub(p,pivot),belt,pelvis,1);
   const steps=bones.map(({side,h,k,a})=>{
-   const foot=motorPoolStep(actor,side),ankle=V.add(a,[0,foot.lift,foot.reach]);
+   // A seated pilot plants each ankle at its own mark on the floor.
+   const mark=actor.feet?.[+(side>0)],foot=mark||motorPoolStep(actor,side);
+   const ankle=mark?local(mark):V.add(a,[0,foot.lift+(actor.slope||0)*foot.reach,foot.reach]);
    // Lower the pelvis before solving either leg, so both reach their
    // floor contacts without disconnecting the shin from the ankle.
    const [dx,dy,dz]=V.sub(hipAt(h),ankle),span=dist(h,k)+dist(k,a)-.006;
@@ -793,6 +810,24 @@ const motorCast=(()=>{
     }
    }
    let pole=[side*.42,-.65,-.77];
+   // A free hand supplies its wrist, finger direction and palm normal in
+   // the room. The elbow is still solved from the two measured bones.
+   const free=actor.hands?.(side);
+   if(free){
+    const y=V.mul(V.unit(root.map(axis=>V.dot(axis,free.fingers))),-1);
+    const palm=root.map(axis=>V.dot(axis,free.palm));
+    const x=V.mul(V.unit(V.sub(palm,V.mul(y,V.dot(palm,y)))),-side);
+    const aim=[x,y,V.cross(x,y)],t=free.weight??1;
+    // Pass through a partial gesture by blending both ends of the reach.
+    // Re-square the axes, or the interpolated palm would shrink.
+    if(t<1){
+     const down=V.unit(V.mix(torso[1],y,t)),across=V.mix(torso[0],x,t);
+     const lateral=V.unit(V.sub(across,V.mul(down,V.dot(across,down))));
+     hand=[lateral,down,V.cross(lateral,down)];
+    }else hand=aim;
+    wrist=V.mix(wrist,local(free.wrist),t);
+    if(free.pole)pole=V.mix(pole,free.pole,t);
+   }
    // Let the planted forearm take weight near the edge of the bench.
    // The free elbow has to swing wider to clear the ribs during the pass.
    // Rook's elbow marks use his measured humerus and forearm lengths
@@ -810,7 +845,7 @@ const motorCast=(()=>{
     pole=V.sub(local(target.elbow),shoulder);
     if(target.wrist){
      const mark=local(target.wrist);
-     wrist=[mark[0],wrist[1],mark[2]];
+     wrist=[mark[0],wrist[1]+(target.lift||0),mark[2]];
     }
    }
    if(target?.swivel){
@@ -823,7 +858,7 @@ const motorCast=(()=>{
    const hip=hipAt(h),ankle=steps[+(side>0)];
    const [knee,end]=bend(hip,ankle,dist(h,k),dist(k,a),[side*.08,0,1]);
    const j=side<0?2:8;
-   if(press)hingedArm(matrices,j,s,e,w,shoulder,elbow,reach,hand);
+   if(press||data.twist)hingedArm(matrices,j,s,e,w,shoulder,elbow,reach,hand);
    else{
     matrices[j]=segment(s,e,shoulder,elbow);
     matrices[j+1]=segment(e,w,elbow,reach,hand);
@@ -831,17 +866,18 @@ const motorCast=(()=>{
    matrices[j+2]=transform(w,reach,hand);
    matrices[j+3]=segment(h,k,hip,knee);
    matrices[j+4]=segment(k,a,knee,end);
-   matrices[j+5]=transform(a,ankle,V.basis());
+   matrices[j+5]=transform(a,ankle,actor.ankles?.[+(side>0)]||V.basis());
    // In the cloth study the two former forearm slots carry the
    // shoulder yokes. Forearm vertices already use the twist sections.
    if(target?.clavicle||(!marks&&press))matrices[j+1]=transform(s,shoulder,socket);
    // One rigid frame for the ceramic shell and all its attachments.
    if(role==='kade'){
     const relaxed=target?.clavicle||(!marks&&press)?mountToWorld(V.sub(e,s),shoulder,socket,1):chest(e);
-    matrices[side<0?14:15]=segment(s,e,shoulder,V.mix(relaxed,elbow,.34),socket);
+    const guard=segment(s,e,shoulder,V.mix(relaxed,elbow,.34),socket);
+    matrices[side<0?14:15]=target?.guard?tilted(guard,target.guard):guard;
    }
   }
-  if(data.press){
+  if(data.press||data.throat){
    // Interpolate rotations down the throat. Blending positions directly
    // pinches the neck when looking across the bench.
    for(let i=0;i<=32;i++){
@@ -856,10 +892,10 @@ const motorCast=(()=>{
   const blinkPhase=(time+phase*7+(role==='kade'?.56:0))%4.8;
   // The upper lid closes briskly and takes longer to reopen. A blink
   // completes the remaining travel even if the pilot is looking down.
-  const shut=ease(blinkPhase,.524,.61)*(1-ease(blinkPhase,.638,.79));
+  const shut=Math.max(actor.closed||0,ease(blinkPhase,.524,.61)*(1-ease(blinkPhase,.638,.79)));
   const orbit=marks?.neck&&data.orbits?.[0];
   const drape=orbit?(rook?.04:.14)+.64*lowerLids:.61*lowerLids;
-  const close=data.orbits?(rook?.0078:.0097)*(drape+(1-drape)*shut):.011*shut;
+  const close=data.press||data.twist?(rook?.0078:.0097)*(drape+(1-drape)*shut):.011*shut;
   const {p,n}=mesh,{sqrt,abs}=Math;
   const speech=actor.speech,smile=actor.smile||0;
   // Let a lip seal override the smile at the centre of the mouth.
@@ -910,7 +946,7 @@ const motorCast=(()=>{
    // The low bench lamps strike the bare hands directly. Balance
    // their exposure with the same skin in the shadow of the brow.
    const portrait=f===2&&xyz[j+1]>=1.32;
-   const light=(portrait?1.22:f===2?.765:.91)+.22*daylight;
+   const light=(portrait?1.22:f===2?actor.bareHands||.765:.91)+.22*daylight;
    const fill=portrait?.061*sqrt(facing):0;
    // The lower lid is under the lash line. Suppress the grazing
    // highlight inside the socket while leaving the iris reflective.
@@ -1016,9 +1052,26 @@ const motorCast=(()=>{
   const data=actor.fitted||models.get(actor.role);
   if(!data)return false;
   const mesh=prepared(data,actor,time,r);
-  r.mesh('cast '+actor.role+' '+mesh.study,()=>mesh,actor.pos,1,V.basis(actor.yaw),24);
+  // Width of one pixel at a metre, for the hair filter in the vertex shader.
+  if(data.onDevice)mesh.castRig.controls[0]=2*(r.lens?.[1]||.6)/(r.canvas?.height||900);
+  r.mesh('cast '+actor.role+' '+mesh.study,()=>mesh,actor.pos,1,actor.frame||V.basis(actor.yaw),24);
   if(actor.role==='lookout')drawLanternHands(r,data);
   return true;
  }
- return {draw,handLight,preload,install,path,revisions,has:role=>models.has(role),loading:()=>pending.size>0};
+ // The bench actors carry hands moulded to a worktop. A walking or
+ // standing scene uses the untouched neutral study with its own buffers,
+ // so neither rig can disturb the other's bind pose.
+ const upright=new Map();
+ function standing(role){
+  const data=models.get(role);
+  if(!data||role==='lookout')return null;
+  if(!data.support&&!data.press)return data;
+  if(!upright.has(role)){
+   const {mesh}=data;
+   upright.set(role,{...data,support:null,press:null,shadowPoints:null,device:undefined,actor:null,twist:true,throat:true,
+    mesh:{...mesh,p:new Float32Array(mesh.p.length),n:new Float32Array(mesh.n.length),c:mesh.c.slice(),castRevision:0,study:mesh.study+' standing'}});
+  }
+  return upright.get(role);
+ }
+ return {draw,standing,handLight,preload,install,path,revisions,has:role=>models.has(role),loading:()=>pending.size>0};
 })();

@@ -501,9 +501,9 @@ function motorPoolStep(actor,side){
  if(actor.along!=null){
    // Six strides over the measured trolley run. Each boot stays on a
    // fixed floor mark until the opposite boot has taken the weight.
-   const length=actor.distance/6,u=actor.along/length,offset=side<0?.5:0;
+   const count=actor.strides||6,length=actor.distance/count,u=actor.along/length,offset=side<0?.5:0;
    const index=Math.floor(u+offset),phase=u+offset-index;
-   const at=i=>length*clamp(i+.27-offset,0,6);
+   const at=i=>length*clamp(i+.27-offset,0,count);
    const a=at(index),b=at(index+1),s=clamp((phase-.54)/.46,0,1);
    const lift=.084*(b-a)/length*Math.sin(s*Math.PI)**2;
    return {reach:a+(b-a)*smoothStep(s)-actor.along+.043,lift};

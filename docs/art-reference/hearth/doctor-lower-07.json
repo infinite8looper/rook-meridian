@@ -1,0 +1,455 @@
+{
+  "study": "doctor-lower-07",
+  "sheets": {
+    "body": "a344677a69d5a473b42897ced733714733b91aed63aa5a85b9cc4bc0fbc1678f",
+    "face": "f7e2e2e81e93977c6e6ea09e42e5a868cd26fdf3d969d010f944f99a9cfdb5bf",
+    "rear": "ccb54c88ea14004a24d84f72a5c68dbd4a5d18d35bf7e3e45b541cbd67df7d15"
+  },
+  "standing": "a3a4374451ee1e9db7eb904b3d97e055fbdb1938c82b9cbb6f8ba04302ac38e9",
+  "jacket": "0a8d5b3eed3f2991dbd728e05cc824b159dd9f1b7265ffdc11c812a3089f467e",
+  "lower": "506359ac7745d16c657b0ded093701bb3626043831249ab2ec30f9656aa00e84",
+  "structure": {
+    "parts": 149,
+    "vertices": 132888,
+    "triangles": 251850,
+    "shells": [
+      {
+        "name": "Duty trousers",
+        "rings": [
+          596,
+          240,
+          224
+        ],
+        "euler": -1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right boot",
+        "rings": [
+          128,
+          128
+        ],
+        "euler": 0,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right sole",
+        "rings": [
+          128
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left boot",
+        "rings": [
+          128,
+          128
+        ],
+        "euler": 0,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left sole",
+        "rings": [
+          128
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      }
+    ],
+    "pinches": 0,
+    "disconnected": [],
+    "cuts": {
+      "skin": 0,
+      "hands": 0,
+      "jacket": 0,
+      "self": 0,
+      "trim": 0,
+      "ankle": 0,
+      "sole": 0
+    }
+  },
+  "clearance": {
+    "waistSkin": 1.905,
+    "waistJacket": 2.346,
+    "ankleCloth": 5.587,
+    "ankleSkin": 8.099,
+    "heelSkin": 4.428,
+    "kneeSkin": 1.699,
+    "heelAboveSole": 4.513,
+    "toesAboveSole": 4.285,
+    "ground": 0
+  },
+  "turn": [
+    {
+      "yaw": 0,
+      "visible": 0,
+      "missing": 0,
+      "underside": 388
+    },
+    {
+      "yaw": 15,
+      "visible": 0,
+      "missing": 0,
+      "underside": 422
+    },
+    {
+      "yaw": 30,
+      "visible": 0,
+      "missing": 0,
+      "underside": 184
+    },
+    {
+      "yaw": 45,
+      "visible": 0,
+      "missing": 0,
+      "underside": 177
+    },
+    {
+      "yaw": 60,
+      "visible": 0,
+      "missing": 0,
+      "underside": 104
+    },
+    {
+      "yaw": 75,
+      "visible": 0,
+      "missing": 0,
+      "underside": 129
+    },
+    {
+      "yaw": 90,
+      "visible": 0,
+      "missing": 0,
+      "underside": 29
+    },
+    {
+      "yaw": 105,
+      "visible": 0,
+      "missing": 0,
+      "underside": 68
+    },
+    {
+      "yaw": 120,
+      "visible": 0,
+      "missing": 0,
+      "underside": 42
+    },
+    {
+      "yaw": 135,
+      "visible": 0,
+      "missing": 0,
+      "underside": 235
+    },
+    {
+      "yaw": 150,
+      "visible": 0,
+      "missing": 0,
+      "underside": 37
+    },
+    {
+      "yaw": 165,
+      "visible": 0,
+      "missing": 0,
+      "underside": 105
+    },
+    {
+      "yaw": 180,
+      "visible": 0,
+      "missing": 0,
+      "underside": 269
+    },
+    {
+      "yaw": 195,
+      "visible": 0,
+      "missing": 0,
+      "underside": 98
+    },
+    {
+      "yaw": 210,
+      "visible": 0,
+      "missing": 0,
+      "underside": 59
+    },
+    {
+      "yaw": 225,
+      "visible": 0,
+      "missing": 0,
+      "underside": 205
+    },
+    {
+      "yaw": 240,
+      "visible": 0,
+      "missing": 0,
+      "underside": 44
+    },
+    {
+      "yaw": 255,
+      "visible": 0,
+      "missing": 0,
+      "underside": 44
+    },
+    {
+      "yaw": 270,
+      "visible": 0,
+      "missing": 0,
+      "underside": 18
+    },
+    {
+      "yaw": 285,
+      "visible": 0,
+      "missing": 0,
+      "underside": 121
+    },
+    {
+      "yaw": 300,
+      "visible": 0,
+      "missing": 0,
+      "underside": 94
+    },
+    {
+      "yaw": 315,
+      "visible": 0,
+      "missing": 0,
+      "underside": 172
+    },
+    {
+      "yaw": 330,
+      "visible": 0,
+      "missing": 0,
+      "underside": 205
+    },
+    {
+      "yaw": 345,
+      "visible": 0,
+      "missing": 0,
+      "underside": 392
+    }
+  ],
+  "pigment": {
+    "twill": {
+      "samples": 2800,
+      "mean": [
+        69.53,
+        69.668,
+        60.997
+      ]
+    },
+    "rearTwill": {
+      "samples": 5808,
+      "mean": [
+        70.201,
+        69.227,
+        58.963
+      ]
+    },
+    "cargo": {
+      "samples": 1224,
+      "mean": [
+        69.006,
+        67.801,
+        56.805
+      ]
+    },
+    "flap07": {
+      "samples": 588,
+      "mean": [
+        64.662,
+        63.151,
+        53.252
+      ]
+    },
+    "seam": {
+      "samples": 240,
+      "mean": [
+        58.604,
+        57.842,
+        49.017
+      ]
+    },
+    "facing07": {
+      "samples": 192,
+      "mean": [
+        73.667,
+        73.521,
+        64.516
+      ]
+    },
+    "hide": {
+      "samples": 528,
+      "mean": [
+        44.631,
+        42.979,
+        41.883
+      ]
+    },
+    "rubber": {
+      "samples": 539,
+      "mean": [
+        50.557,
+        47.182,
+        45.473
+      ]
+    },
+    "welt": {
+      "samples": 96,
+      "mean": [
+        51.854,
+        49.99,
+        48.948
+      ]
+    },
+    "cap": {
+      "samples": 1054,
+      "mean": [
+        58.592,
+        54.584,
+        53.658
+      ]
+    },
+    "wax": {
+      "samples": 30,
+      "mean": [
+        46.733,
+        42.9,
+        40.333
+      ]
+    },
+    "tongue": {
+      "samples": 36,
+      "mean": [
+        47.778,
+        44.5,
+        42.972
+      ]
+    },
+    "cord": {
+      "samples": 18,
+      "mean": [
+        56.111,
+        54,
+        53.278
+      ]
+    },
+    "stud07": {
+      "samples": 9,
+      "mean": [
+        57.333,
+        54.444,
+        52.111
+      ]
+    }
+  },
+  "views": {
+    "body-1": {
+      "rows": 448,
+      "mean": 3.595,
+      "max": 14.5,
+      "worst": 866,
+      "soleDelta": 5,
+      "overlap": {
+        "hips": 0.938,
+        "knees": 0.928,
+        "calves": 0.891,
+        "boots": 0.781
+      }
+    },
+    "body-2": {
+      "rows": 448,
+      "mean": 5.465,
+      "max": 103.5,
+      "worst": 865,
+      "soleDelta": 9,
+      "overlap": {
+        "hips": 0.967,
+        "knees": 0.908,
+        "calves": 0.851,
+        "boots": 0.77
+      }
+    },
+    "body-3": {
+      "rows": 448,
+      "mean": 3.321,
+      "max": 57.5,
+      "worst": 865,
+      "soleDelta": 9,
+      "overlap": {
+        "hips": 0.945,
+        "knees": 0.928,
+        "calves": 0.897,
+        "boots": 0.822
+      }
+    },
+    "body-4": {
+      "rows": 447,
+      "mean": 3.091,
+      "max": 13.5,
+      "worst": 864,
+      "soleDelta": 5,
+      "overlap": {
+        "hips": 0.947,
+        "knees": 0.937,
+        "calves": 0.914,
+        "boots": 0.811
+      }
+    },
+    "body-5": {
+      "rows": 447,
+      "mean": 5.116,
+      "max": 23.5,
+      "worst": 832,
+      "soleDelta": 8,
+      "overlap": {
+        "hips": 0.887,
+        "knees": 0.889,
+        "calves": 0.888,
+        "boots": 0.804
+      }
+    },
+    "body-6": {
+      "rows": 448,
+      "mean": 4.265,
+      "max": 113.5,
+      "worst": 864,
+      "soleDelta": 9,
+      "overlap": {
+        "hips": 0.953,
+        "knees": 0.89,
+        "calves": 0.875,
+        "boots": 0.775
+      }
+    },
+    "rear-1": {
+      "rows": 724,
+      "mean": 9.573,
+      "max": 133,
+      "worst": 1384,
+      "soleDelta": 9,
+      "overlap": {
+        "hips": 0.925,
+        "knees": 0.806,
+        "calves": 0.709,
+        "boots": 0.661
+      }
+    },
+    "rear-2": {
+      "rows": 725,
+      "mean": 10.186,
+      "max": 134,
+      "worst": 1383,
+      "soleDelta": 6,
+      "overlap": {
+        "hips": 0.96,
+        "knees": 0.828,
+        "calves": 0.747,
+        "boots": 0.669
+      }
+    }
+  }
+}

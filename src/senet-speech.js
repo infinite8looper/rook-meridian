@@ -14,12 +14,12 @@ const senetArticulation={
 };
 const senetPhoneFamily={
  SIL:'SIL',Y:'EE',UH:'AO',M:'MBP',B:'MBP',P:'MBP',F:'FV',V:'FV',DH:'TH',TH:'TH',
- S:'S',Z:'S',CH:'CH',JH:'CH',SH:'CH',T:'TD',D:'TD',N:'TD',L:'L',
+ S:'S',Z:'S',CH:'CH',JH:'CH',SH:'CH',ZH:'CH',T:'TD',D:'TD',N:'TD',L:'L',
  K:'KG',G:'KG',NG:'KG',HH:'AH',W:'W',UW:'W',R:'R',ER:'R',
  IH:'EE',IY:'EE',EH:'EH',AE:'AE',AA:'AA',AO:'AO',AH:'AH',
- AY:'AA',AW:'AA',EY:'EH',OW:'AO'
+ AY:'AA',AW:'AA',EY:'EH',OW:'AO',OY:'AO'
 };
-const senetDiphthongEnd={AY:'EE',AW:'W',EY:'EE',OW:'W'};
+const senetDiphthongEnd={AY:'EE',AW:'W',EY:'EE',OW:'W',OY:'EE'};
 function senetPhoneShape(index,time,phones=senetDoorPhones,seconds=senetDoorSeconds,jawDelay=0){
  const [at,phone]=phones[index],start=at*.01;
  const end=(phones[index+1]?.[0]??seconds*100)*.01;

@@ -1,0 +1,152 @@
+{
+  "role": "kade",
+  "title": "Nami Kade",
+  "revision": 1,
+  "stage": "design for review",
+  "sex": "female",
+  "height": 1715,
+  "inputs": {
+    "body": [
+      "assets/art/hearth-bar-cast.webp",
+      "assets/art/hearth-bar-workwear.webp"
+    ],
+    "face": [
+      "assets/art/hearth-bar-cast.webp",
+      "assets/art/hearth-bar-workwear.webp"
+    ],
+    "rear": [
+      "assets/art/hearth-bar-cast.webp",
+      "assets/art/hearth-bar-workwear.webp",
+      "body.png"
+    ]
+  },
+  "prompts": {
+    "body": "Original Rook Meridian game character model photography for 3D reference. Subject ONLY Nami Kade, the adult woman in the LEFT column of reference 1, both the front and profile photographs. Use the TOP garment of reference 2 front and back: tailored navy-black canvas flight jacket, worn ivory ceramic shoulder caps with navy stripe, leather webbing harness with short horizontal cross strap behind the shoulder blades and aged brass adjusters, waist belt, high open collar, zipper. Natural athletic proportions, short tousled asymmetrical warm dark brown hair with subtle copper streaks swept across forehead, small stud earrings, faint freckles and firm jaw. Matching dark navy work trousers, scuffed dark lace-up flight boots. Do not include the male subject. Generate a WIDE PANORAMIC full-body 3D modeling turnaround sheet in one horizontal row of six equal spaces. Left to right EXACTLY these six views: straight front facing viewer, front 3/4 facing screen right, true side profile facing screen right, straight rear back to viewer, true side profile facing screen left, front 3/4 facing screen left. Lens effectively orthographic, waist-height, level. Heads aligned to the very top with small margin, entire soles resting at same ground line near bottom. Same relaxed neutral stance in each, both arms hanging straight at sides, slight gap from torso, wrists relaxed fingers gently curved visible, feet shoulder width apart. No gesture. Do not crop any feet or hair. Hands bare. Head and body rotate together. Neutral closed-mouth expression. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+    "face": "Original Rook Meridian game character model photography for 3D reference. Subject ONLY Nami Kade, the adult woman in the LEFT column of reference 1, both the front and profile photographs. Use the TOP garment of reference 2 front and back: tailored navy-black canvas flight jacket, worn ivory ceramic shoulder caps with navy stripe, leather webbing harness with short horizontal cross strap behind the shoulder blades and aged brass adjusters, waist belt, high open collar, zipper. Natural athletic proportions, short tousled asymmetrical warm dark brown hair with subtle copper streaks swept across forehead, small stud earrings, faint freckles and firm jaw. Matching dark navy work trousers, scuffed dark lace-up flight boots. Do not include the male subject. A reference sheet in precisely TWO rows of THREE equally sized square head closeups (3:2 wide sheet). Every panel holds the same person's entire head, with a small margin over hair, neck, and top of shoulders, at identical scale. Very sharp detailed skin, eye anatomy, hair, and natural expression with lips together, eyes looking forward in direction of nose. Orthographic eye level lens. Row 1 left to right: straight front facing viewer; 3/4 view facing screen right; strict profile facing screen right. Row 2 left to right: straight back looking away showing back of head and neck; strict profile facing screen left; 3/4 view facing screen left. Hair part stays on the same anatomical side. No smile. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+    "rear": "Original Rook Meridian game character model photography for 3D reference. Subject ONLY Nami Kade, the adult woman in the LEFT column of reference 1, both the front and profile photographs. Use the TOP garment of reference 2 front and back: tailored navy-black canvas flight jacket, worn ivory ceramic shoulder caps with navy stripe, leather webbing harness with short horizontal cross strap behind the shoulder blades and aged brass adjusters, waist belt, high open collar, zipper. Natural athletic proportions, short tousled asymmetrical warm dark brown hair with subtle copper streaks swept across forehead, small stud earrings, faint freckles and firm jaw. Matching dark navy work trousers, scuffed dark lace-up flight boots. Do not include the male subject. Create a tall 3:4 sheet of TWO full length rear three-quarter views standing SIDE BY SIDE, both showing the back of the same person with same stance as in the last reference sheet. Left person turned 40 degrees from straight back toward screen right, RIGHT side visible. Right person turned 40 degrees from straight back toward screen left, LEFT side visible. Hands bare, visible beside thighs, arms hang down relaxed, arms slightly clear of torso, feet shoulder width apart. Entire head, boots and soles in frame, small margins above and below, identical heights and ground line, level orthographic camera at waist. Show the back of the head aligned with torso, not looking over shoulders. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus."
+  },
+  "hashes": {
+    "body": "ae72656d519eece65a39b60d37a63c871cb54265c4dd15565883347679be6f72",
+    "face": "0a2ff34fc35ed501c7939c0fe0b50917e42c54eb9419e9e14fd3f82a6fca560a",
+    "rear": "4982f54caa2a6ee5f0213a09305537e51b0a6b522835cb5e93264be90055ffe1"
+  },
+  "sheets": {
+    "body": "Standing",
+    "face": "Portrait",
+    "rear": "Rear angles"
+  },
+  "rects": {
+    "body": [
+      [
+        0,
+        0,
+        420,
+        724
+      ],
+      [
+        420,
+        0,
+        308,
+        724
+      ],
+      [
+        728,
+        0,
+        326,
+        724
+      ],
+      [
+        1054,
+        0,
+        362,
+        724
+      ],
+      [
+        1416,
+        0,
+        358,
+        724
+      ],
+      [
+        1774,
+        0,
+        398,
+        724
+      ]
+    ],
+    "face": [
+      [
+        0,
+        0,
+        512,
+        512
+      ],
+      [
+        512,
+        0,
+        512,
+        512
+      ],
+      [
+        1024,
+        0,
+        512,
+        512
+      ],
+      [
+        0,
+        512,
+        512,
+        512
+      ],
+      [
+        512,
+        512,
+        512,
+        512
+      ],
+      [
+        1024,
+        512,
+        512,
+        512
+      ]
+    ],
+    "rear": [
+      [
+        0,
+        0,
+        543,
+        1448
+      ],
+      [
+        543,
+        0,
+        543,
+        1448
+      ]
+    ]
+  },
+  "views": {
+    "body": [
+      0,
+      40,
+      90,
+      180,
+      -90,
+      -40
+    ],
+    "face": [
+      0,
+      40,
+      90,
+      180,
+      -90,
+      -40
+    ],
+    "rear": [
+      140,
+      -140
+    ]
+  }
+}

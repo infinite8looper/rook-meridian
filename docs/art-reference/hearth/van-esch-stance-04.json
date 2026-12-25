@@ -1,0 +1,974 @@
+{
+  "actor": "Van Esch",
+  "revision": 4,
+  "head": {
+    "page": "e9db5a1ffaa68cceeb6fd98587c2ed3b67be4ffac5b12095621a279ca230b18c",
+    "geometry": "60e08763359c688555d5461e16cc2ce6eb271f050e21c1effd3f824428485f4a",
+    "cutMm": 1475,
+    "vertices": 65018,
+    "triangles": 129932,
+    "fibres": 10279,
+    "crownMm": 1747.911,
+    "nominalMm": 1743
+  },
+  "units": "native cell pixels unless noted",
+  "surface": {
+    "initial": {
+      "triangles": 73064,
+      "crossings": 494,
+      "bands": {
+        "rightHand": 241,
+        "leftHand": 248,
+        "rightUpper": 4,
+        "leftUpper": 1
+      },
+      "handThighVertexGapMm": {
+        "l": 29.155,
+        "r": 38.411
+      }
+    },
+    "current": {
+      "triangles": 73064,
+      "crossings": 0,
+      "bands": {},
+      "handThighVertexGapMm": {
+        "l": 23.511,
+        "r": 32.02
+      },
+      "geometry": "a08945c7141d8f50cfbb5287012c24d57213536ce5ea62eee43a680432a87b4c"
+    }
+  },
+  "sheets": {
+    "body": {
+      "initial": {
+        "pose": {
+          "n": 60,
+          "mean": 7.151,
+          "max": 17.48
+        },
+        "fingers": {
+          "n": 200,
+          "mean": 6.014,
+          "max": 14.519
+        },
+        "tips": {
+          "n": 50,
+          "mean": 5.48,
+          "max": 14.451
+        },
+        "shoulders": {
+          "n": 10,
+          "mean": 5.938,
+          "max": 10.913
+        },
+        "wrists": {
+          "n": 10,
+          "mean": 4.422,
+          "max": 10.19
+        },
+        "thumbs": {
+          "n": 40,
+          "mean": 7.93,
+          "max": 14.519
+        }
+      },
+      "camerasOnly": {
+        "pose": {
+          "n": 60,
+          "mean": 7.452,
+          "max": 17.458
+        },
+        "fingers": {
+          "n": 200,
+          "mean": 5.937,
+          "max": 12.828
+        },
+        "tips": {
+          "n": 50,
+          "mean": 5.613,
+          "max": 11.59
+        },
+        "shoulders": {
+          "n": 10,
+          "mean": 5.634,
+          "max": 10.96
+        },
+        "wrists": {
+          "n": 10,
+          "mean": 5.781,
+          "max": 11.024
+        },
+        "thumbs": {
+          "n": 40,
+          "mean": 9.127,
+          "max": 12.828
+        }
+      },
+      "stanceOnly": {
+        "pose": {
+          "n": 60,
+          "mean": 7.588,
+          "max": 19.206
+        },
+        "fingers": {
+          "n": 200,
+          "mean": 5.525,
+          "max": 14.638
+        },
+        "tips": {
+          "n": 50,
+          "mean": 5.061,
+          "max": 10.734
+        },
+        "shoulders": {
+          "n": 10,
+          "mean": 5.918,
+          "max": 11.522
+        },
+        "wrists": {
+          "n": 10,
+          "mean": 5.411,
+          "max": 10.293
+        },
+        "thumbs": {
+          "n": 40,
+          "mean": 6.804,
+          "max": 13.496
+        }
+      },
+      "current": {
+        "pose": {
+          "n": 60,
+          "mean": 6.937,
+          "max": 18.193
+        },
+        "fingers": {
+          "n": 200,
+          "mean": 3.36,
+          "max": 11.439
+        },
+        "tips": {
+          "n": 50,
+          "mean": 2.846,
+          "max": 6.737
+        },
+        "shoulders": {
+          "n": 10,
+          "mean": 5.343,
+          "max": 11.564
+        },
+        "wrists": {
+          "n": 10,
+          "mean": 4.772,
+          "max": 11.132
+        },
+        "thumbs": {
+          "n": 40,
+          "mean": 4.977,
+          "max": 11.439
+        }
+      }
+    },
+    "rear": {
+      "initial": {
+        "pose": {
+          "n": 23,
+          "mean": 19.543,
+          "max": 57.43
+        },
+        "fingers": {
+          "n": 56,
+          "mean": 23.742,
+          "max": 35.989
+        },
+        "tips": {
+          "n": 14,
+          "mean": 23.125,
+          "max": 28.314
+        },
+        "shoulders": {
+          "n": 4,
+          "mean": 17.728,
+          "max": 27.675
+        },
+        "wrists": {
+          "n": 3,
+          "mean": 11.486,
+          "max": 17.055
+        },
+        "thumbs": {
+          "n": 8,
+          "mean": 25.949,
+          "max": 30.341
+        }
+      },
+      "camerasOnly": {
+        "pose": {
+          "n": 23,
+          "mean": 17.939,
+          "max": 39.616
+        },
+        "fingers": {
+          "n": 56,
+          "mean": 17.25,
+          "max": 27.033
+        },
+        "tips": {
+          "n": 14,
+          "mean": 17.207,
+          "max": 23.146
+        },
+        "shoulders": {
+          "n": 4,
+          "mean": 16.842,
+          "max": 29.508
+        },
+        "wrists": {
+          "n": 3,
+          "mean": 6.375,
+          "max": 8.387
+        },
+        "thumbs": {
+          "n": 8,
+          "mean": 14.453,
+          "max": 25.304
+        }
+      },
+      "stanceOnly": {
+        "pose": {
+          "n": 23,
+          "mean": 17.491,
+          "max": 50.344
+        },
+        "fingers": {
+          "n": 56,
+          "mean": 22.532,
+          "max": 46.011
+        },
+        "tips": {
+          "n": 14,
+          "mean": 21.637,
+          "max": 32.45
+        },
+        "shoulders": {
+          "n": 4,
+          "mean": 16.667,
+          "max": 24.306
+        },
+        "wrists": {
+          "n": 3,
+          "mean": 15.304,
+          "max": 16.29
+        },
+        "thumbs": {
+          "n": 8,
+          "mean": 35.133,
+          "max": 46.011
+        }
+      },
+      "current": {
+        "pose": {
+          "n": 23,
+          "mean": 16.433,
+          "max": 34.018
+        },
+        "fingers": {
+          "n": 56,
+          "mean": 15.745,
+          "max": 38.414
+        },
+        "tips": {
+          "n": 14,
+          "mean": 15.298,
+          "max": 23.868
+        },
+        "shoulders": {
+          "n": 4,
+          "mean": 14.758,
+          "max": 26.07
+        },
+        "wrists": {
+          "n": 3,
+          "mean": 6.839,
+          "max": 9.863
+        },
+        "thumbs": {
+          "n": 8,
+          "mean": 23.959,
+          "max": 38.414
+        }
+      }
+    }
+  },
+  "views": {
+    "body-1": {
+      "prior": [
+        0,
+        236.838,
+        0.3998853,
+        860.247
+      ],
+      "current": [
+        0,
+        234,
+        0.3998853,
+        860.247
+      ],
+      "pose": [
+        6.24,
+        6.737,
+        5.284,
+        6.085
+      ],
+      "fingers": [
+        5.739,
+        4.897,
+        4.502,
+        2.851
+      ],
+      "crownY": 7.036,
+      "floorY": 706,
+      "iris": [
+        [
+          222.162,
+          56.749
+        ],
+        [
+          247.713,
+          56.719
+        ]
+      ],
+      "legs": {
+        "r": {
+          "heelX": [
+            164.19,
+            197.024
+          ],
+          "maxOutsideX": {
+            "heel": 2.433,
+            "toe": 2.606,
+            "ankle": 0,
+            "calf": 0
+          }
+        },
+        "l": {
+          "heelX": [
+            269.935,
+            304.002
+          ],
+          "maxOutsideX": {
+            "heel": 0.098,
+            "toe": 0.093,
+            "ankle": 0,
+            "calf": 0
+          }
+        }
+      },
+      "spill": {
+        "initial": {
+          "shoulders": 695,
+          "wrists": 774,
+          "feet": 5
+        },
+        "current": {
+          "shoulders": 58,
+          "wrists": 264,
+          "feet": 20
+        }
+      }
+    },
+    "body-2": {
+      "prior": [
+        40,
+        243.649,
+        0.400459,
+        861.511
+      ],
+      "current": [
+        37.5,
+        239.5,
+        0.400459,
+        861.511
+      ],
+      "pose": [
+        6.863,
+        8.623,
+        7.803,
+        7.564
+      ],
+      "fingers": [
+        5.646,
+        4.515,
+        7.398,
+        2.897
+      ],
+      "crownY": 7.033,
+      "floorY": 707,
+      "iris": [
+        [
+          255.236,
+          56.904
+        ],
+        [
+          274.907,
+          58.344
+        ]
+      ],
+      "legs": {
+        "r": {
+          "heelX": [
+            174.354,
+            207.257
+          ],
+          "maxOutsideX": {
+            "heel": 0,
+            "toe": 11.397,
+            "ankle": 0,
+            "calf": 0
+          }
+        },
+        "l": {
+          "heelX": [
+            246.823,
+            293.578
+          ],
+          "maxOutsideX": {
+            "heel": 0,
+            "toe": 0,
+            "ankle": 0,
+            "calf": 1.888
+          }
+        }
+      },
+      "spill": {
+        "initial": {
+          "shoulders": 227,
+          "wrists": 643,
+          "feet": 268
+        },
+        "current": {
+          "shoulders": 35,
+          "wrists": 453,
+          "feet": 178
+        }
+      }
+    },
+    "body-3": {
+      "prior": [
+        90,
+        200.171,
+        0.3998853,
+        860.247
+      ],
+      "current": [
+        90,
+        196,
+        0.3998853,
+        860.247
+      ],
+      "pose": [
+        9.711,
+        8.121,
+        11.844,
+        9.181
+      ],
+      "fingers": [
+        2.651,
+        5.566,
+        3.923,
+        2.972
+      ],
+      "crownY": 7.036,
+      "floorY": 706,
+      "iris": [
+        [
+          236.627,
+          59.436
+        ],
+        [
+          235.922,
+          61.758
+        ]
+      ],
+      "legs": {
+        "r": {
+          "heelX": [
+            155.833,
+            196.276
+          ],
+          "maxOutsideX": {
+            "heel": 0,
+            "toe": 0,
+            "ankle": 0,
+            "calf": 0
+          }
+        },
+        "l": {
+          "heelX": [
+            156.59,
+            195.717
+          ],
+          "maxOutsideX": {
+            "heel": 0,
+            "toe": 0,
+            "ankle": 0,
+            "calf": 0
+          }
+        }
+      },
+      "spill": {
+        "initial": {
+          "shoulders": 63,
+          "wrists": 50,
+          "feet": 0
+        },
+        "current": {
+          "shoulders": 0,
+          "wrists": 16,
+          "feet": 0
+        }
+      }
+    },
+    "body-4": {
+      "prior": [
+        180,
+        173.208,
+        0.3975904,
+        862.697
+      ],
+      "current": [
+        180,
+        171,
+        0.3975904,
+        862.697
+      ],
+      "pose": [
+        6.497,
+        6.669,
+        5.965,
+        6.137
+      ],
+      "fingers": [
+        7.155,
+        6.699,
+        4.422,
+        3.92
+      ],
+      "crownY": 10.047,
+      "floorY": 705,
+      "iris": [
+        [
+          183.259,
+          67.035
+        ],
+        [
+          158.48,
+          66.956
+        ]
+      ],
+      "legs": {
+        "r": {
+          "heelX": [
+            207.865,
+            240.427
+          ],
+          "maxOutsideX": {
+            "heel": 0,
+            "toe": 0.924,
+            "ankle": 0,
+            "calf": 0
+          }
+        },
+        "l": {
+          "heelX": [
+            101.395,
+            134.026
+          ],
+          "maxOutsideX": {
+            "heel": 1.108,
+            "toe": 0,
+            "ankle": 0,
+            "calf": 0
+          }
+        }
+      },
+      "spill": {
+        "initial": {
+          "shoulders": 985,
+          "wrists": 989,
+          "feet": 62
+        },
+        "current": {
+          "shoulders": 145,
+          "wrists": 532,
+          "feet": 6
+        }
+      }
+    },
+    "body-5": {
+      "prior": [
+        -90,
+        153.318,
+        0.3987378,
+        860.214
+      ],
+      "current": [
+        -90,
+        156,
+        0.3987378,
+        860.214
+      ],
+      "pose": [
+        9.759,
+        9.289,
+        11.387,
+        9.84
+      ],
+      "fingers": [
+        5.219,
+        7.753,
+        2.601,
+        3.863
+      ],
+      "crownY": 8.042,
+      "floorY": 705,
+      "iris": [
+        [
+          115.956,
+          62.613
+        ],
+        [
+          115.71,
+          60.187
+        ]
+      ],
+      "legs": {
+        "r": {
+          "heelX": [
+            156.499,
+            195.49
+          ],
+          "maxOutsideX": {
+            "heel": 0,
+            "toe": 0,
+            "ankle": 0,
+            "calf": 0
+          }
+        },
+        "l": {
+          "heelX": [
+            155.48,
+            195.85
+          ],
+          "maxOutsideX": {
+            "heel": 0,
+            "toe": 0,
+            "ankle": 0,
+            "calf": 0
+          }
+        }
+      },
+      "spill": {
+        "initial": {
+          "shoulders": 74,
+          "wrists": 50,
+          "feet": 0
+        },
+        "current": {
+          "shoulders": 9,
+          "wrists": 65,
+          "feet": 0
+        }
+      }
+    },
+    "body-6": {
+      "prior": [
+        -40,
+        128.713,
+        0.400459,
+        864.009
+      ],
+      "current": [
+        -34.5,
+        132,
+        0.400459,
+        864.009
+      ],
+      "pose": [
+        6.422,
+        6.526,
+        7.273,
+        5.388
+      ],
+      "fingers": [
+        7.593,
+        6.913,
+        8.042,
+        3.718
+      ],
+      "crownY": 8.033,
+      "floorY": 708,
+      "iris": [
+        [
+          98.198,
+          59.189
+        ],
+        [
+          119.076,
+          57.784
+        ]
+      ],
+      "legs": {
+        "r": {
+          "heelX": [
+            76.131,
+            121.738
+          ],
+          "maxOutsideX": {
+            "heel": 0,
+            "toe": 0,
+            "ankle": 0,
+            "calf": 0
+          }
+        },
+        "l": {
+          "heelX": [
+            165.596,
+            197.823
+          ],
+          "maxOutsideX": {
+            "heel": 0.775,
+            "toe": 7.262,
+            "ankle": 0,
+            "calf": 0
+          }
+        }
+      },
+      "spill": {
+        "initial": {
+          "shoulders": 182,
+          "wrists": 326,
+          "feet": 240
+        },
+        "current": {
+          "shoulders": 31,
+          "wrists": 382,
+          "feet": 57
+        }
+      }
+    },
+    "rear-1": {
+      "prior": [
+        140,
+        253.386,
+        0.7791165,
+        848.397
+      ],
+      "current": [
+        145,
+        257,
+        0.7791165,
+        848.397
+      ],
+      "pose": [
+        17.079,
+        17.928,
+        15.421,
+        16.471
+      ],
+      "fingers": [
+        21.475,
+        19.279,
+        21.375,
+        18.735
+      ],
+      "nearHand": {
+        "initial": {
+          "paintedBottom": 826,
+          "projectedBottom": 844.26,
+          "bottomError": 18.26
+        },
+        "current": {
+          "paintedBottom": 826,
+          "projectedBottom": 836.763,
+          "bottomError": 10.763
+        }
+      },
+      "signedY": {
+        "shoulder": 6.122,
+        "elbow": 0.967,
+        "wrist": -3.005,
+        "hip": 19.696,
+        "knee": 17.108,
+        "ankle": -1.507,
+        "fingers": 6.35
+      },
+      "crownY": 23.174,
+      "floorY": 1385,
+      "iris": [
+        [
+          321.478,
+          132.356
+        ],
+        [
+          281.188,
+          134.852
+        ]
+      ],
+      "legs": {
+        "r": {
+          "heelX": [
+            278.079,
+            368.809
+          ],
+          "maxOutsideX": {
+            "heel": 0.921,
+            "toe": 4.69,
+            "ankle": 0,
+            "calf": 0
+          }
+        },
+        "l": {
+          "heelX": [
+            129.796,
+            192.368
+          ],
+          "maxOutsideX": {
+            "heel": 6.66,
+            "toe": 19.336,
+            "ankle": 4.39,
+            "calf": 3.45
+          }
+        }
+      },
+      "spill": {
+        "initial": {
+          "shoulders": 4960,
+          "wrists": 1635,
+          "feet": 1992
+        },
+        "current": {
+          "shoulders": 2308,
+          "wrists": 2762,
+          "feet": 492
+        }
+      }
+    },
+    "rear-2": {
+      "prior": [
+        -140,
+        292.958,
+        0.7785427,
+        850.307
+      ],
+      "current": [
+        -146,
+        283,
+        0.7785427,
+        850.307
+      ],
+      "pose": [
+        22.231,
+        17.951,
+        19.748,
+        16.39
+      ],
+      "fingers": [
+        27.822,
+        13.598,
+        24.615,
+        10.363
+      ],
+      "nearHand": {
+        "initial": {
+          "paintedBottom": 830,
+          "projectedBottom": 842.603,
+          "bottomError": 12.603
+        },
+        "current": {
+          "paintedBottom": 830,
+          "projectedBottom": 836.641,
+          "bottomError": 6.641
+        }
+      },
+      "signedY": {
+        "shoulder": 5.658,
+        "elbow": 7.412,
+        "wrist": 1.392,
+        "hip": 23.872,
+        "knee": 11.423,
+        "ankle": -17.372,
+        "fingers": 4.058
+      },
+      "crownY": 25.177,
+      "floorY": 1386,
+      "iris": [
+        [
+          259.107,
+          136.887
+        ],
+        [
+          218.942,
+          134.171
+        ]
+      ],
+      "legs": {
+        "r": {
+          "heelX": [
+            348.262,
+            410.668
+          ],
+          "maxOutsideX": {
+            "heel": 0,
+            "toe": 21.865,
+            "ankle": 0,
+            "calf": 0
+          }
+        },
+        "l": {
+          "heelX": [
+            168.818,
+            260.166
+          ],
+          "maxOutsideX": {
+            "heel": 3.682,
+            "toe": 0,
+            "ankle": 0,
+            "calf": 0
+          }
+        }
+      },
+      "spill": {
+        "initial": {
+          "shoulders": 4980,
+          "wrists": 3269,
+          "feet": 2678
+        },
+        "current": {
+          "shoulders": 1924,
+          "wrists": 1597,
+          "feet": 625
+        }
+      }
+    }
+  },
+  "order": [
+    "initial",
+    "camerasOnly",
+    "stanceOnly",
+    "current"
+  ],
+  "feet": {
+    "l": {
+      "floorMm": 36.528,
+      "heelMm": 37.519,
+      "ballMm": 37.433
+    },
+    "r": {
+      "floorMm": 36.528,
+      "heelMm": 37.519,
+      "ballMm": 37.433
+    }
+  },
+  "page": "a22a380b2115696890c0d84c5afac90864f2d778e23b0858583da3bd6b5c5d3e"
+}

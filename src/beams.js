@@ -161,9 +161,31 @@ function fractureRock(rock,good){
  }
  notify(rock.ore===0?'Rock fractured · no recoverable ore':'Ore released · B to tractor');
 }
-function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=null){let hit=null,fitting=null,range=spec.range;
+// Measure the two front rims after the mounted model has been normalized.
+// The inspection model has its own scale and includes the display shoe.
+const splitBeamRims=new WeakMap();
+function splitBeamProfile(spec,shoe){
+ const compact=shoe?.stop,mesh=compact?escortReceiver(spec):Items.mountedWeapon(spec);
+ if(splitBeamRims.has(mesh))return splitBeamRims.get(mesh);
+ const p=mesh.p,scale=compact?1:.36;
+ let front=-Infinity,left=Infinity,right=-Infinity,low=Infinity,high=-Infinity;
+ for(let i=2;i<p.length;i+=3)front=Math.max(front,p[i]);
+ for(let i=0;i<p.length;i+=3){
+  if(p[i+2]<front-1e-6||p[i]<0)continue;
+  left=Math.min(left,p[i]);right=Math.max(right,p[i]);
+  low=Math.min(low,p[i+1]);high=Math.max(high,p[i+1]);
+ }
+ const rims={offset:[0,(low+high)*.5*scale,front*scale+(compact?.27:0)],halfSpan:(left+right)*.5*scale};
+ splitBeamRims.set(mesh,rims);
+ return rims;
+}
+function splitBeamMuzzle(spec,shoe,center,axes){
+ return mountToWorld(splitBeamProfile(spec,shoe).offset,center,axes,1);
+}
+function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=null,shoe=null){let hit=null,fitting=null,range=spec.range;
  for(const e of world){if(e.dead||e.docked||(e.flareSpec&&!e.ownerEntity&&simTime<e.safeUntil)||(!e.flareSpec&&!e.strikeCore&&!e.veilPart&&!e.wardRig&&!e.crossingMarker&&!e.weatherRelay&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&e.coldStoreCase==null&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','cruiserDebris','beckfordDebris','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
- const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
+ const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,
+  pilotEmitter:!!commanded,split:spec.splitBeam?right.slice():null,halfSpan:spec.splitBeam?splitBeamProfile(spec,shoe).halfSpan:0,mount});
  if(hit?.collectorWing)collectorPlayerHit(hit);
  if(hit&&isWalkerRig(hit)){burst(end,spec.color,4,12);angerWalkerRig(hit);return}
  if(hit?.coldStoreCase!=null){hitColdStoreCase(hit,spec.munitionHull??spec.damage/.15);return}
@@ -207,7 +229,7 @@ function tractorEffect(e){const loose=ordinarySalvage(e);beamShots.push({loose,f
 // Exterior cameras are far enough away to show it all.
 const seatedBeamReach=9,seatedBeamLead=8,seatedBeamTaper=12,seatedBeamSteps=5;
 function seatedBeamStart(r,from,to){
- const eye=r?.cam?.eye;if(!eye||dist(eye,from)>=seatedBeamReach)return null;
+ const eye=r?.cam?.eye;if(!eye||r.cam.closeupDetail||dist(eye,from)>=seatedBeamReach)return null;
  const span=dist(from,to);if(span<1e-6)return null;
  return V.mix(from,to,Math.min(.6,seatedBeamLead/span));
 }
@@ -221,6 +243,14 @@ function drawRoundTip(r,b){
  const height=r.canvas.height,span=2*z*(r.gl?r.lens[1]:1);
  const px=clamp((b.gunSpec?.spear||trail?2.2:.95)*height/span,5,Math.max(7,height*.017));
  r.glow(b.pos,color,px*span/height);
+}
+// Damage and the distant contact stay at the trigger-time solution. During
+// the brief afterglow the near end follows the moving recoil slide.
+function beamEmitter(b){
+ if(!b.pilotEmitter||b.born===simTime)return null;
+ const key=String(b.mount),turret=key.startsWith('t'),slot=+(turret?key.slice(1):key);
+ const spec=U.guns[(turret?p.turretMounts:p.mounts)?.[slot]];
+ return spec?.beam?playerMountPose(slot,turret,spec):null;
 }
 function renderBeams(r){
  drawSalvageTractor(r);
@@ -248,17 +278,22 @@ function renderBeams(r){
   const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.065));
   if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.55:.37,{pulse:true});
  }
- for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const fade=Math.min(1,(b.life-age)*8),seat=b.tractor?null:seatedBeamStart(r,b.from,b.to),from=b.loose?tractorOrigin():b.tractor?forwardPoint(3):seat||b.from;if(b.split){
+ for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const fade=Math.min(1,(b.life-age)*8);
+  const pose=beamEmitter(b),origin=pose?.muzzle||b.from;
+  const seat=b.tractor?null:seatedBeamStart(r,origin,b.to);
+  const from=b.loose?tractorOrigin():b.tractor?forwardPoint(3):seat||origin;
+  if(b.split){
+   const split=pose?.basis[0]||b.split;
    const delta=V.sub(b.to,from),distance=V.len(delta),bend=V.add(from,V.mul(delta,Math.min(.36,34/Math.max(1,distance))));
    for(const side of [-1,1]){
-    const tip=V.add(from,V.mul(b.split,side*.162)),arc=V.add(bend,V.mul(b.split,side*Math.min(2.2,distance*.03)));
+    const tip=V.add(from,V.mul(split,side*(b.halfSpan??.162))),arc=V.add(bend,V.mul(split,side*Math.min(2.2,distance*.03)));
     r.beam(tip,arc,b.color,b.width*fade);r.beam(arc,b.to,b.color,b.width*fade);
    }
   }else if(seat){
    const span=dist(seat,b.to),grow=Math.min(seatedBeamTaper,span*.5)/span;
    for(let i=0;i<seatedBeamSteps;i++)r.beam(V.mix(seat,b.to,grow*i/seatedBeamSteps),V.mix(seat,b.to,grow*(i+1)/seatedBeamSteps),b.color,b.width*fade*(i+1)/(seatedBeamSteps+1));
    r.beam(V.mix(seat,b.to,grow),b.to,b.color,b.width*fade);
-  }else r.beam(from,b.to,b.color,b.width*fade,!!b.tractor);
-  if(b.tractor){for(let i=0;i<7;i++){const t=(age*1.7+i/7)%1;r.glow(V.mix(b.to,from,t),b.color,1.5+2*t)}r.glow(b.to,b.color,4*fade)}else{if(!seat)r.glow(from,b.color,2.5*fade);r.glow(b.to,b.color,2*fade)}
+  }else r.beam(from,b.to,b.color,b.width*fade,!!b.tractor,b.pilotEmitter);
+  if(b.tractor){for(let i=0;i<7;i++){const t=(age*1.7+i/7)%1;r.glow(V.mix(b.to,from,t),b.color,1.5+2*t)}r.glow(b.to,b.color,4*fade)}else{if(!seat)r.glow(from,b.color,(r.cam?.closeupDetail?.24:2.5)*fade);r.glow(b.to,b.color,2*fade)}
  }
 }

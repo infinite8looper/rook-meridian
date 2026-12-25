@@ -1,0 +1,146 @@
+{
+  "role": "ward",
+  "title": "Ellis Ward",
+  "revision": 1,
+  "stage": "fitted for seated scenes",
+  "sex": "male",
+  "inputs": {
+    "body": [
+      "assets/art/hearth-customs-key.webp"
+    ],
+    "face": [
+      "assets/art/hearth-customs-key.webp",
+      "body.png"
+    ],
+    "torso": [
+      "body.png",
+      "face.png"
+    ]
+  },
+  "generator": "Built-in imagegen through codex exec",
+  "prompts": {
+    "body": "Original Rook Meridian game character model photography for 3D reference. Ellis Ward, customs patrol pilot: the man at the RIGHT of the attached scene, same face, same short cropped dark brown hair, same tan weathered complexion with light stubble, mid forties, broad shoulders. Navy blue canvas flight jacket with zip front worn slightly open at the throat over a gray crew T-shirt, stand collar, blue and tan patch on his right shoulder, articulated steel harness plates over both shoulders running down the chest on dark webbing, zipped upper-sleeve pocket, black wristwatch on the left wrist, charcoal navy work trousers, dark lace-up boots. Bare hands.\nNo labels or text. Generate a WIDE PANORAMIC full-body 3D modeling turnaround sheet in one horizontal row of six equal spaces. Left to right EXACTLY these six views: straight front facing viewer, front 3/4 facing screen right, true side profile facing screen right, straight rear back to viewer, true side profile facing screen left, front 3/4 facing screen left. Lens effectively orthographic, waist-height, level. Heads aligned to the very top with small margin, entire soles resting at same ground line near bottom. Same relaxed neutral stance in each, both arms hanging straight at sides, slight gap from torso, wrists relaxed fingers gently curved visible, feet shoulder width apart. No gesture. Do not crop any feet or hair. Head and body rotate together. Neutral closed-mouth expression. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+    "face": "Original Rook Meridian game character model photography for 3D reference. Ellis Ward, customs patrol pilot: the man at the RIGHT of the attached scene, same face, same short cropped dark brown hair, same tan weathered complexion with light stubble, mid forties, broad shoulders. Navy blue canvas flight jacket with zip front worn slightly open at the throat over a gray crew T-shirt, stand collar, blue and tan patch on his right shoulder, articulated steel harness plates over both shoulders running down the chest on dark webbing, zipped upper-sleeve pocket, black wristwatch on the left wrist, charcoal navy work trousers, dark lace-up boots. Bare hands.\nThe attached turnaround sheet is this same person: match it exactly. A reference sheet in precisely TWO rows of THREE equally sized square head closeups (3:2 wide sheet). Every panel holds the same person's entire head, with a small margin over hair, neck, and top of shoulders, at identical scale. Very sharp detailed skin, eye anatomy, hair, natural expression with lips together, eyes looking forward in direction of nose. Orthographic eye level lens. Row 1 left to right: straight front facing viewer; 3/4 view facing screen right; strict profile facing screen right. Row 2 left to right: straight back looking away showing back of head and neck; strict profile facing screen left; 3/4 view facing screen left. No smile. Strict photo realism. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill, no harsh shadows. No lettering, labels, dividers or marks. Absolutely crisp in focus.",
+    "torso": "Original Rook Meridian game character model photography for 3D reference. Ellis Ward, customs patrol pilot: the man at the RIGHT of the attached scene, same face, same short cropped dark brown hair, same tan weathered complexion with light stubble, mid forties, broad shoulders. Navy blue canvas flight jacket with zip front worn slightly open at the throat over a gray crew T-shirt, stand collar, blue and tan patch on his right shoulder, articulated steel harness plates over both shoulders running down the chest on dark webbing, zipped upper-sleeve pocket, black wristwatch on the left wrist, charcoal navy work trousers, dark lace-up boots. Bare hands.\nThe attached turnaround sheet is this same person and outfit: match it exactly. A wide landscape sheet of FOUR equal tall panels in one horizontal row, each an enlarged upper-body crop of the same person from just above the chin down to just below the fingertips, all at identical scale and height, filling the panel from top to bottom. Left to right: straight front facing viewer; true side profile facing screen right; straight back; true side profile facing screen left. Same relaxed neutral stance as the turnaround, arms hanging straight at the sides with a visible gap from the torso, hands relaxed and completely visible, fingers gently curved. Orthographic level camera. Photographic material detail: weave, stitching, zips, wear, creases, skin and nails all crisp. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even frontal fill in every pose, no harsh shadows. No lettering, labels, dividers or marks. No overlap or cropped hands."
+  },
+  "hashes": {
+    "body": "a2b5684628eac3051184a1a430aae025eaaa153d420de70d132fe80a3b32b3d6",
+    "face": "456156c0e3d9a9d36ce513cfc8133deb029d0bd57a0832abc05dd9f4ce381098",
+    "torso": "d88bf23ff081913bb463e84b69b700e8d5b1edcd3da1dc686f50be9927eadbc1"
+  },
+  "rects": {
+    "body": [
+      [
+        0,
+        0,
+        362,
+        724
+      ],
+      [
+        362,
+        0,
+        362,
+        724
+      ],
+      [
+        724,
+        0,
+        362,
+        724
+      ],
+      [
+        1086,
+        0,
+        362,
+        724
+      ],
+      [
+        1448,
+        0,
+        362,
+        724
+      ],
+      [
+        1810,
+        0,
+        362,
+        724
+      ]
+    ],
+    "face": [
+      [
+        0,
+        0,
+        512,
+        512
+      ],
+      [
+        512,
+        0,
+        512,
+        512
+      ],
+      [
+        1024,
+        0,
+        512,
+        512
+      ],
+      [
+        0,
+        512,
+        512,
+        512
+      ],
+      [
+        512,
+        512,
+        512,
+        512
+      ],
+      [
+        1024,
+        512,
+        512,
+        512
+      ]
+    ],
+    "torso": [
+      [
+        0,
+        0,
+        543,
+        724
+      ],
+      [
+        543,
+        0,
+        543,
+        724
+      ],
+      [
+        1086,
+        0,
+        543,
+        724
+      ],
+      [
+        1629,
+        0,
+        543,
+        724
+      ]
+    ]
+  },
+  "fit": {
+    "script": "scripts/fit-story-ward/run.sh",
+    "topology": [
+      "assets/cast/rook-17.bin",
+      "assets/cast/kade-19.bin"
+    ],
+    "outputs": {
+      "assets/cast/ward-1.bin": "00f4dd8831905d3c9d53fc6fa219debb28721d5ba14dfa786fc3c034a0e59f52",
+      "assets/art/story-ward-1.webp": "0d13110906908930b2265789fb460d08280ba3464173e2d1f68b4549a2e84f41"
+    }
+  }
+}

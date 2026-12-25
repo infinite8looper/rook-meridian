@@ -1,0 +1,365 @@
+{
+  "actor": "Kez",
+  "baseline": "c05cbf89bd9ffa19cd37159b464338d579a725520c22b0f45db3873f44e093de",
+  "units": "native pixels",
+  "gallery": {
+    "views": {
+      "face-1": {
+        "globePixels": [
+          450,
+          453
+        ],
+        "ear": {
+          "n": 2,
+          "mean": 28.163,
+          "max": 28.745
+        },
+        "face": {
+          "n": 14,
+          "mean": 2.286,
+          "max": 4.382,
+          "worst": 152
+        },
+        "chin": {
+          "n": 3,
+          "mean": 3.501,
+          "max": 4.382
+        }
+      },
+      "face-3": {
+        "globePixels": [
+          94,
+          0
+        ],
+        "ear": {
+          "n": 3,
+          "mean": 32.97,
+          "max": 43.304
+        },
+        "profile": {
+          "n": 206,
+          "mean": 7.135,
+          "max": 44.5
+        },
+        "withoutMoustache": {
+          "n": 173,
+          "mean": 7.525,
+          "max": 44.5
+        },
+        "jaw": {
+          "n": 41,
+          "mean": 14.361,
+          "max": 44.5
+        }
+      },
+      "face-5": {
+        "globePixels": [
+          0,
+          110
+        ],
+        "ear": {
+          "n": 3,
+          "mean": 28.844,
+          "max": 32.126
+        },
+        "profile": {
+          "n": 206,
+          "mean": 6.914,
+          "max": 47
+        },
+        "withoutMoustache": {
+          "n": 173,
+          "mean": 7.707,
+          "max": 47
+        },
+        "jaw": {
+          "n": 41,
+          "mean": 15.715,
+          "max": 47
+        }
+      },
+      "face-2": {
+        "globePixels": [
+          378,
+          261
+        ],
+        "face": {
+          "n": 14,
+          "mean": 5.762,
+          "max": 18.324,
+          "worst": 468
+        },
+        "chin": {
+          "n": 3,
+          "mean": 3.528,
+          "max": 7.804
+        }
+      },
+      "face-6": {
+        "globePixels": [
+          267,
+          390
+        ],
+        "face": {
+          "n": 14,
+          "mean": 8.054,
+          "max": 20.788,
+          "worst": 473
+        },
+        "chin": {
+          "n": 3,
+          "mean": 3.749,
+          "max": 7.033
+        }
+      },
+      "face-4": {
+        "globePixels": [
+          0,
+          0
+        ]
+      }
+    },
+    "headTriangles": 8980,
+    "strictCrossings": 0
+  },
+  "registered": {
+    "views": {
+      "face-1": {
+        "globePixels": [
+          316,
+          315
+        ],
+        "ear": {
+          "n": 2,
+          "mean": 17.855,
+          "max": 18.473
+        },
+        "face": {
+          "n": 14,
+          "mean": 12.654,
+          "max": 27.806,
+          "worst": 175
+        },
+        "chin": {
+          "n": 3,
+          "mean": 25.684,
+          "max": 27.806
+        }
+      },
+      "face-3": {
+        "globePixels": [
+          88,
+          0
+        ],
+        "ear": {
+          "n": 3,
+          "mean": 28.809,
+          "max": 38.558
+        },
+        "profile": {
+          "n": 206,
+          "mean": 21.344,
+          "max": 72.5
+        },
+        "withoutMoustache": {
+          "n": 173,
+          "mean": 21.929,
+          "max": 72.5
+        },
+        "jaw": {
+          "n": 41,
+          "mean": 34.899,
+          "max": 72.5
+        }
+      },
+      "face-5": {
+        "globePixels": [
+          0,
+          84
+        ],
+        "ear": {
+          "n": 3,
+          "mean": 23.04,
+          "max": 29.152
+        },
+        "profile": {
+          "n": 206,
+          "mean": 22.387,
+          "max": 75.75
+        },
+        "withoutMoustache": {
+          "n": 173,
+          "mean": 22.513,
+          "max": 75.75
+        },
+        "jaw": {
+          "n": 41,
+          "mean": 37.384,
+          "max": 75.75
+        }
+      },
+      "face-2": {
+        "globePixels": [
+          291,
+          220
+        ],
+        "face": {
+          "n": 14,
+          "mean": 12.695,
+          "max": 26.302,
+          "worst": 175
+        },
+        "chin": {
+          "n": 3,
+          "mean": 24.734,
+          "max": 26.302
+        }
+      },
+      "face-6": {
+        "globePixels": [
+          232,
+          292
+        ],
+        "face": {
+          "n": 14,
+          "mean": 11.972,
+          "max": 26.953,
+          "worst": 175
+        },
+        "chin": {
+          "n": 3,
+          "mean": 25.232,
+          "max": 26.953
+        }
+      },
+      "face-4": {
+        "globePixels": [
+          0,
+          0
+        ]
+      }
+    },
+    "headTriangles": 8980,
+    "strictCrossings": 0
+  },
+  "measured": {
+    "views": {
+      "face-1": {
+        "globePixels": [
+          264,
+          261
+        ],
+        "ear": {
+          "n": 2,
+          "mean": 2.247,
+          "max": 4.084
+        },
+        "face": {
+          "n": 14,
+          "mean": 2.162,
+          "max": 4.55,
+          "worst": 5
+        },
+        "chin": {
+          "n": 3,
+          "mean": 2.275,
+          "max": 2.831
+        }
+      },
+      "face-3": {
+        "globePixels": [
+          55,
+          0
+        ],
+        "ear": {
+          "n": 3,
+          "mean": 2.637,
+          "max": 3.963
+        },
+        "profile": {
+          "n": 206,
+          "mean": 2.305,
+          "max": 12.333
+        },
+        "withoutMoustache": {
+          "n": 173,
+          "mean": 1.636,
+          "max": 12.333
+        },
+        "jaw": {
+          "n": 41,
+          "mean": 1.515,
+          "max": 4.5
+        }
+      },
+      "face-5": {
+        "globePixels": [
+          0,
+          55
+        ],
+        "ear": {
+          "n": 3,
+          "mean": 3.913,
+          "max": 5.706
+        },
+        "profile": {
+          "n": 206,
+          "mean": 3.583,
+          "max": 13
+        },
+        "withoutMoustache": {
+          "n": 173,
+          "mean": 2.746,
+          "max": 9.333
+        },
+        "jaw": {
+          "n": 41,
+          "mean": 3.457,
+          "max": 5
+        }
+      },
+      "face-2": {
+        "globePixels": [
+          244,
+          160
+        ],
+        "face": {
+          "n": 14,
+          "mean": 5.487,
+          "max": 10.943,
+          "worst": 6
+        },
+        "chin": {
+          "n": 3,
+          "mean": 4.631,
+          "max": 5.769
+        }
+      },
+      "face-6": {
+        "globePixels": [
+          182,
+          263
+        ],
+        "face": {
+          "n": 14,
+          "mean": 4.469,
+          "max": 9.776,
+          "worst": 6
+        },
+        "chin": {
+          "n": 3,
+          "mean": 4.008,
+          "max": 7.733
+        }
+      },
+      "face-4": {
+        "globePixels": [
+          0,
+          0
+        ]
+      }
+    },
+    "headTriangles": 35318,
+    "strictCrossings": 0
+  }
+}
