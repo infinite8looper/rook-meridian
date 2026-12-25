@@ -812,11 +812,11 @@ async function preparePreview(scene){
   const [lines,show,keyed]=rooms[field],index=lines(location).indexOf(cue);
   if(index<0)throw Error('Unknown dialogue '+location+' '+cue);
   const booth=field==='evac'&&location==='home';
-  if(booth)await previewRoom('Hearth window booth',windowBooth.preload,windowBooth.ready);
+  if(booth)await previewRoom('Hearth window booth',()=>{windowBooth.preload();lastBooth.preload()},()=>windowBooth.ready()&&lastBooth.ready());
   p.mission[field+'Line']=keyed?cue:index;show();
   const live=booth&&reunionStage;
   if(!live&&!backdrop.style.backgroundImage||!ui.querySelector('.hearth-dialogue p'))throw Error('Dialogue failed to open: '+location);
-  paint=live?talkPreview('Hearth window booth',()=>reunionStage,windowBooth,2.4):()=>{};
+  paint=live?talkPreview('Hearth window booth',()=>reunionStage,live.scene,scene.age??2.4):()=>{};
  }else if(scene.kind==='dealer'){
   Object.assign(p,{system:scene.system,port:scene.port});spawnLocal();
   const index=U.ships.findIndex(s=>s.name===scene.ship);

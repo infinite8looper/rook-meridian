@@ -10,6 +10,8 @@ const secondsPerFrame={
  // Now on Canvas with lighter people: 228 s on an M2 Max, times the 2.7 that
  // the hosted recorder is slower. Replace this estimate after the next run.
  'hearth-first-bar-visit':616/684,
+ // Estimated from the bar film, the nearest room with two people.
+ 'hearth-last-booth':616/684,
  'haven-seven-last-departure':8278/1233,
  'texas-hole-crossing':4311/420,
  'slate-receiving-walk':2442/342,
