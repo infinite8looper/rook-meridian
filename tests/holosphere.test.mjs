@@ -406,3 +406,20 @@ test('a range callout avoids instruments and stays inline on shallow glass',()=>
  assert.ok(run('!routeRangeSlot(()=>false,[],510,370,38,32,1440)'));
  assert.ok(run('!routeRangeSlot(clear,[],310,170,29,18,844)'));
 });
+
+// The glass only holds part of a scale while the pilot looks to the side. One
+// surviving point is not a curve, and drawing it stopped the whole game loop.
+test('a side scale slipping out of view never leaves the running light without a path',()=>{
+ const run=game();
+ run(`globalThis.Path2D??=class{moveTo(){}lineTo(){}closePath(){}};
+ const ink=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{}),set:()=>true});
+ const [w,h]=[1440,900];let partial=0,drawn=0;
+ for(const aft of [false,true])for(let turn=0;turn<Math.PI*2;turn+=.004){
+  renderer.cam.basis=V.basis(flight.yaw+turn,flight.pitch);
+  const races=projectorRaces(cockpitOptics(w,h,{aft}),aft,w,h);
+  if(races.sparks.every(wave=>wave.length===61))continue;
+  partial++;
+  for(const t of [0,2.6,5.1]){simTime=t;lightProjectorRaces(ink,races,w,h,1,null,true);drawn++}
+ }`);
+ assert.ok(run('partial>20&&drawn===partial*3'));
+});
