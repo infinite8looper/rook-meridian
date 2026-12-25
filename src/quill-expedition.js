@@ -665,6 +665,7 @@ function snapshotExpedition(){
   ...(e.plasmaEscort?npcDriveSnapshot(e):{}),
   ...(s.vigilAmbush&&e.pass?{pass:e.pass.slice()}:{}),
   ...(e.forgeScorch?{forgeScorch:e.forgeScorch}:{}),
+  ...(e.gunDeck?{hullRating:e.hullRating,batteries:e.batteries,batteryReload:e.batteryReload}:{}),
   ...(e.amberWing&&s.phase!=='berth'&&e.pass?{pass:e.pass.slice()}:{}),
   ...(e.digInterdictor||e.collarPursuit?{pass:e.pass,missileStock:e.missileStock,disruptorStock:e.disruptorStock}:{}),
   ...(e.escortFit?{escortFit:JSON.parse(JSON.stringify(e.escortFit)),mountAim:e.mountAim}:{}),
@@ -1409,9 +1410,9 @@ function vollCamera(chase){
 function drawPhasingShip(e,r,b){
  if(e.cloak>=1)return;
  const flag=e.expeditionRole==='flag',tint=skinFor(e);
- const key=isCedarDestroyer(e)?'crown-finch':e.krellFlag?'sundial-battleship':flag?'ids-margravine':e.gunboat?'directorate-gunboat':'h'+e.model+(tint||'');
+ const key=isCedarDestroyer(e)?'crown-finch':e.krellFlag?e.gunDeck?'sundial-deck':'sundial-battleship':flag?'ids-margravine':e.gunboat?'directorate-gunboat':'h'+e.model+(tint||'');
  let hull=r.cache.get(key)?.m;
- if(!hull)hull=isCedarDestroyer(e)?Landmarks.cedarDestroyer():e.krellFlag?Landmarks.sundial():flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat(e.name):imported?.meshes?.get(Models.names[e.model]?.toLowerCase())||Models.ship(e.model,tint||undefined);
+ if(!hull)hull=isCedarDestroyer(e)?Landmarks.cedarDestroyer():e.krellFlag?Landmarks.sundial(!!e.gunDeck):flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat(e.name):imported?.meshes?.get(Models.names[e.model]?.toLowerCase())||Models.ship(e.model,tint||undefined);
  const bounds=contactTree(hull),cut=bounds.lo[2]+(bounds.hi[2]-bounds.lo[2])*smoothStep(clamp(e.cloak,0,1));
  r.mesh(key,hull,e.pos,e.scale,b,0,'#ffffff',null,0,cut);
  if(e.hiddenDefector){drawCloakBand(e,r,b,hull,cut,e.cloak,'#63bbcc','#e3fbff');return}

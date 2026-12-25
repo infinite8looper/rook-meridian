@@ -22,7 +22,7 @@ function manualPilot(seed,grade,hz){
  const random=seeded('hand '+seed),dt=1/hz,history=[];
  const normal=()=>Math.sqrt(-2*Math.log(Math.max(1e-9,random())))*Math.cos(2*Math.PI*random());
  const drift=.45,keep=Math.exp(-dt/drift),kick=grade.error*Math.sqrt(1-keep*keep);
- let ex=grade.error*normal(),ey=grade.error*normal(),lostAt=0,askedAt=0,cutRun=0,spell=0,spellHits=0;
+ let ex=grade.error*normal(),ey=grade.error*normal(),lostAt=0,askedAt=0,extending=false,cutRun=0,spell=0,spellHits=0;
  const stats={decoys:0,shots:0,hits:0,cuts:0,firing:0,spells:0,dry:0,longestCut:0,lowShield:p.shield,lowEnergy:flight.energy,seconds:0};
  const fired=markMountFired;markMountFired=(actor,...args)=>{if(actor===flight)stats.shots++;return fired(actor,...args)};
  const landed=hurt;hurt=function(e,damage,shieldDamage,kind,credit=true){if(credit&&e.kind==='enemy')stats.hits++;return landed.apply(this,arguments)};
@@ -41,6 +41,22 @@ function manualPilot(seed,grade,hz){
   const frame=fireFrame(),v=frame.project(V.add(flight.pos,sight.offset));
   return {...sight,x:v.x*2-1,y:v.y*2-1,z:v.z,aspect:frame.lens[0]/frame.lens[1]};
  }
+ // A person makes passes at a large ship: once the mark slides off the nose
+ // up close, they fly clear over its deck and turn back. When the orders say
+ // the guns are out of sight, they climb first. Opt in with passes. Returns
+ // the point to steer for, or null to fight on.
+ function passPoint(seen){
+  const e=target();
+  if(!grade.passes||!seen||!e?.capital){extending=false;return null}
+  const ship=V.basis(e.yaw||0,e.pitch||0,e.roll||0),nose=V.basis(flight.yaw,flight.pitch,flight.roll)[2];
+  const range=V.len(seen.offset),off=V.dot(V.unit(seen.offset),nose);
+  extending=extending?range<grade.passes:range<150&&off<.5;
+  const out=V.sub(flight.pos,e.pos);
+  if(extending&&e.gunsInView!==false)return V.add(flight.pos,V.add(V.mul(nose,120),V.add(V.mul(ship[1],120),V.mul(V.unit(out),90))));
+  if(e.gunsInView!==false)return null;
+  const flat=V.sub(out,V.mul(ship[1],V.dot(out,ship[1])));
+  return V.add(e.pos,V.add(V.mul(ship[1],grade.passes),V.mul(V.unit(flat),range<120?300:120)));
+ }
  function fly(){
   const contact=target();
   if(!contact||contact.dead||!isHostile(contact)){
@@ -57,7 +73,12 @@ function manualPilot(seed,grade,hz){
   const seen=inView(history[0]);
   ex=ex*keep+kick*normal();ey=ey*keep+kick*normal();
   let x=0,y=0;mouse.fire=false;
-  if(seen){
+  const way=passPoint(seen);
+  if(way){
+   const v=fireFrame().project(way),n=Math.hypot(v.x*2-1,v.y*2-1)||1;
+   if(v.z>0){x=v.x*2-1;y=v.y*2-1}else{x=(v.x*2-1)/n;y=(v.y*2-1)/n}
+   held('KeyW');
+  }else if(seen){
    // Behind the canopy there is only an edge arrow to follow.
    if(seen.z>0){x=seen.x+ex/seen.aspect;y=seen.y+ey}
    else{const n=Math.hypot(seen.x,seen.y)||1;x=seen.x/n;y=seen.y/n}

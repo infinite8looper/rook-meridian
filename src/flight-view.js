@@ -685,6 +685,7 @@ function drawContact(e,r,camera,t){
    if(e.krellFlag){
      drawSundialLights(p.mission?.expeditionState,e,r,rot,range);
      drawSundialScars(p.mission?.expeditionState,e,r,rot,range);
+     drawSundialWounds(e,r,rot,range,t);
    }else for(const x of [-.69,.69])r.glow(mountToWorld([x,-.13,-3.57],e.pos,rot,e.scale),'#efac65',e.scale*.45);
    if(range<2300)drawDefenseBattery(e,r,t);break;
  }if(e.gunboat){
