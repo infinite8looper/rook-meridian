@@ -20,7 +20,7 @@ Regenerate the private gallery with `node scripts/play/room-review.mjs "$root" -
 | Tobin’s shop and return | Tobin, Rook, Senet, Kade | Workshop, service door and visitors shown in illustrations. Inspect the tin, panels and paper in 3D. No automatic cart crossing, walking or pen motion in the inspection shot. |
 | Lantern | Mair, lookout, Rook, Kade | Group painting, 3D runner dial and lookout 08 at the desk. Without the model the tally and lamps remain available without a pen or hands. |
 | Beckford | Van Esch, Rook, Kade | Laboratory painting. Live optical bench, lamp and stone during inspection. |
-| Slate | Medic, escort, port watch | Deck painting with a 3D return-pressure gauge insert during the check. |
+| Slate | Medic, escort, port watch | Live 3D scene in slate-deck.js with the 3D return-pressure gauge and customs-case inserts. Uses medic-standing-08, guard-standing-08 and port-watch-standing-08. The painting appears only while the people and materials load. |
 
 The game renderer routes these scenes through `presentingStory` in both WebGL and software mode. The two old figure builders also refuse to draw in a presented scene. Older geometry remains in offline tools to reproduce historical comparisons. Keep those comparisons labeled. Replacing an illustration requires a fitted cast, the scene's objects, camera and lighting matched to the guide, and review of the *rendered motion* including the transition into the next shot. A completed neutral study alone does not establish that movement works.
 
@@ -29,7 +29,7 @@ Run `node --test tests/{hearth-story-cast,story-workshops,lantern-lookout,slate-
 - In Arrivals, the doctor is Sima Ilyan. Silas Lonner is the patient. Check the blanket, splint and stretcher contact before his later recovery poses. Kez Marr and Olin Marr, the bartender, are different people.
 - The motor pool alternates between the clerk and Kade. Test both visits. At Tobin’s, check the earlier pair and the later group with Senet and Kade.
 - The Lantern lookout is the lost tow pilot’s daughter. She stayed with Mair Bell that winter. Keep her distinct from the arrivals child. The Beckford warrant screen depicts the two leads.
-- Slate needs the medic and two individually fitted escorts. The old game can select the same portrait panel for both helmeted staff. Ashby speaks from a sealed pod. Verify visibility before assigning him a body.
+- Slate uses the medic and two individually fitted escorts, packed by scripts/play/deck-motor-export.mjs. None of the three speaks. The medic and guard take the pod through the hatch, and the port watch stays on post beside it. Ashby speaks from a sealed pod. Verify visibility before assigning him a body.
 
 Sources include [Arrivals](../src/hearth-arrival.js), [bar](../src/hearth-bar-room.js), [motor pool](../src/hearth-motor-pool.js), [workshop](../src/tobin-workshop.js), [Lantern](../src/lantern-workshop.js), [lookout dialogue](../src/wayfarer.js#L42-L51), [lab](../src/beckford-lab.js) and [custody](../src/ashby-custody.js). The [gallery manifest](../scripts/play/cast-gallery.mjs) gives the room assignments.
 

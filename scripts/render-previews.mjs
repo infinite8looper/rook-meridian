@@ -237,7 +237,9 @@ async function valveFilm(evaluate,scene){
   if(!(time>previous))throw Error('Receiving deck clock stalled');
   previous=time;
   if(time<=11.1||time>=16.2){
-   if(file!=='art/slate-receiving-deck.webp'||parts.length)throw Error('Missing Slate receiving deck artwork at '+time);
+   // The live deck, its trolley and both speakers, with no painting behind them.
+   const needed=['slate deck floor','slate deck hull','custody-cart','rescue-pod','cast rook','cast kade','cast medic','cast guard','cast port-watch'];
+   if(file!=='art/sky-liberty.webp'||needed.some(name=>!parts.some(key=>key.startsWith(name))))throw Error('Missing live Slate receiving deck at '+time);
    if(time<=11.1)before++;else after++;
   }else{
    if(parts.join()!=='rescue-pod,custody-meter,custody-needle'||!Number.isFinite(next))

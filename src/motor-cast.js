@@ -4,7 +4,7 @@
 const motorCast=(()=>{
  const pointing={pitch:[-.24,-.41],roll:-.56};
  const revisions={rook:17,kade:19,clerk:8,fitter:8},models=new Map(),pending=new Map();
- const field={senet:8,nell:2};
+ const field={senet:8,nell:2,medic:8,guard:8,'port-watch':8};
  const revision=role=>role==='lookout'?8:field[role]??revisions[role];
  const path=role=>'assets/cast/'+role+'-'+revision(role)+'.bin';
  const ease=(n,a,b)=>smoothStep(clamp((n-a)/(b-a),0,1));
