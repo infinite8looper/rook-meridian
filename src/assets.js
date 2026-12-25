@@ -425,6 +425,7 @@ globalThis.SIRIUS_ART={
   "art/sky-rift.webp": "assets/art/sky-rift.webp",
   "art/sky-frostline.webp": "assets/art/sky-frostline.webp",
   "art/hearth-number-card.webp": "assets/art/hearth-number-card.webp",
+  "art/hearth-number-card-close.webp": "assets/art/hearth-number-card-close.webp",
   "art/hearth-private-number.webp": "assets/art/hearth-private-number.webp",
   "art/hole-tunnel-outer.webp": "assets/art/hole-tunnel-outer.webp",
   "art/hole-tunnel-inner.webp": "assets/art/hole-tunnel-inner.webp",

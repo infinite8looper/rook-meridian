@@ -140,7 +140,7 @@ For an interactive comparison, use [the quick bar rehearsal](../CONTRIBUTING.md#
 
 For review, capture `hearth-first-bar-visit` with the normal preview command. For the first 10 seconds Rook comes in from the rain and wipes his sleeve while Marr looks up. At 10 seconds Marr stops wiping the counter and looks across at Kade, and at 13 seconds he slides three coins to Rook. At 20 seconds follow Rook to the last table, and at 24 seconds read Kade's patrol badge. At 28 seconds Rook speaks at the table, and at 36 seconds watch Kade's reply. At 42 seconds Rook looks through the window and at 44 seconds returns to her. Keep this review open for Jeremy, including the hair silhouette, skin at the jaw hinge, sleeve bulk and contact with the tabletop.
 
-Capture `hearth-last-booth` the same way for Orrel’s talk with Rook. His smile starts on “nothing sewn on the shoulders” at 3.8 seconds. The card leaves his coat at about 17 seconds, reaches the table at 20 and goes into Rook’s jacket at about 34.
+Capture `hearth-last-booth` the same way for Orrel’s talk with Rook. The shot cuts to his face at 3.5 seconds, and his smile starts on “nothing sewn on the shoulders” at 3.8. It cuts to the card under his hand at 23, for “Would you mind keeping this number?”, and back to the wide shot on Rook’s answer. The card leaves his coat at about 17 seconds, reaches the table at 20 and goes into Rook’s jacket at about 34.
 
 ### Contact through a whole wipe
 
