@@ -34,7 +34,7 @@ function stage(){
 
 test('arrival cuts and voice use the same running and restored clock',()=>{
  const {run,shot}=stage();
- for(const [t,image] of [[0,'scene-manhattan'],[20.99,'scene-manhattan'],[21,'hearth-footboard'],
+ for(const [t,image] of [[0,'hearth-landing-rain'],[20.99,'hearth-landing-rain'],[21,'hearth-footboard'],
     [43,'hearth-admissions'],[95.99,'hearth-admissions'],[96,'hearth-footboard'],[106,'bar']])
    assert.deepEqual(shot('renderHearthArrival('+t+')',image),[]);
  shot('p.hearthArrival={at:80.8};beginHearthArrival();updateHearthArrival(.3)','hearth-admissions');
@@ -52,7 +52,7 @@ test('Marr at the counter, the booth, the ward window and a recorded question st
  shot("hearthAction('next')",'bar');
  shot("hearthAction('next')",'hearth-bar');
  shot("hearthAction('next')",'hearth-listen');
- const ward=shot("hearthAction('window')",'horizon-capital');
+ const ward=shot("hearthAction('window')",'horizon-capital-rain');
  assert.ok(ward.includes('Hearth ward door'));
  assert.ok(!ward.some(key=>key.startsWith('cast ')));
  shot("hearthAction('window')",'hearth-listen');
