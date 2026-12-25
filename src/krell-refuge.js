@@ -605,7 +605,10 @@ function buildKrellFlight(){
   }
   krellShear(V.add(at,[100,-80,-350]));
  }else if(s.verdantApproach)buildVerdantScreen(s,start);
- else if(leg==='refugeRun'||leg==='coastRun')krellActor('shear0','Shear One',22,start,[80,50,140],450);
+ else if(leg==='refugeRun'||leg==='coastRun'){
+  krellActor('shear0','Shear One',22,start,[80,50,140],450);
+  if(phase==='patrol')buildCoastPatrol(s);
+ }
  return krellObjective();
 }
 function krellObjective(){
@@ -642,7 +645,7 @@ function krellObjective(){
   if(phase==='fleet')return expeditionShip('sundial')||expeditionHostiles()[0]||expeditionShip('shear0');
   return expeditionMark('Shear survey fix',hollowRallyFix());
  }
- if(leg==='coastRun')return krellPortal();
+ if(leg==='coastRun')return phase==='patrol'&&(s.coastGuide?.patrol?.sighted?expeditionHostiles()[0]:expeditionShip('kade'))||krellPortal();
  if(leg==='coastLane')return krellLane()||krellPort();
  return krellPort();
 }
@@ -939,7 +942,7 @@ function krellCasualty(e){
   (m.krellLost??=[]).push(role);krellDepartShip(e);selectExpedition();save();return true;
  }
  if(s.fieldCheckpoint){retryExpeditionFlight('fieldCheckpoint');notify(e.name+' lost · Shear flight restored');return true}
- if(s.verdantCheckpoint){retryExpeditionFlight('verdantCheckpoint');notify(e.name+' lost · Verdant Gate approach restored');return true}
+ if(s.verdantCheckpoint){retryExpeditionFlight('verdantCheckpoint');notify(e.name+' lost · '+(s.coastGuide?'patrol fight':'Verdant Gate approach')+' restored');return true}
  if(s.hollowCheckpoint){retryExpeditionFlight('hollowCheckpoint');notify(e.name+' lost · Juniper Hollow approach restored');return true}
  if(s.cedarCheckpoint){retryExpeditionFlight('cedarCheckpoint');notify(e.name+' lost · construction approach restored');return true}
  if(s.driftBlockade&&s.driftCheckpoint){
@@ -994,7 +997,7 @@ function krellFlightGuide(){
  const order=(title,hint,key,label)=>{
   const guide={title,hint};
   const fighting=phase==='agents'&&!s.withdraw||phase==='pit'&&exchange?.engaged&&exchange.escapeAge==null||
-   phase==='blockade'&&watch?.engaging||phase==='rearguard'||phase==='fleet'&&field?.battle;
+   phase==='blockade'&&watch?.engaging||phase==='rearguard'||phase==='patrol'||phase==='fleet'&&field?.battle;
   if(!key&&fighting&&e?.expeditionFoe&&
      target()!==e&&!e.krellLeaving&&isHostile(e)&&sensorVisible(e))key='KeyN';
   if(!key||!e||e.dead||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait||obj()!==e)return guide;
@@ -1016,6 +1019,8 @@ function krellFlightGuide(){
   const r=s.coastGuide;
   if(transit)return order('Crossing to Azure Coast.','Kade is following you through.');
   if(!r.course)return order('Stay with Shear One.','Wait for his bearing to the Azure Coast hole.');
+  if(phase==='patrol'&&!r.patrol.sighted)return order('Contacts at the Azure Coast hole.','Form up with Kade (F4) and wait for the report.');
+  if(phase==='patrol')return order('Break the Directorate patrol.','Destroy the interceptors at the Azure Coast hole. Kade and Shear One are with you.');
   if(r.waiting)return order('Jump queued.',r.turning?'Shear is turning home. Hold for Kade’s clearance.':'Hold at the pilot light for Shear and Kade.');
   const clear=phase==='open';
   if(auto==='dock')return order('Approaching the Azure Coast hole.',clear?'You go first. Kade will follow.':r.turning?'Shear is heading home. Wait for Kade.':'Autopilot will hold for clearance.');
@@ -1112,6 +1117,6 @@ function krellOrders(){
  const orders={greyRun:{start:'Lead the scientists to the departure beacon.',challenge:'Listen to the examiners.',agents:'Engage the two examiners.',firstLane:'Take the lane to Cobalt Crossing.',pit:'Protect the transports at the ore exchange.',secondLane:'Take the Drift-31 gate lane.',blockade:'Break the cruiser blockade with Tobin.',open:'Take the Drift-31 gate.'},
  iceRun:{start:'Take the lane to Cedar Hollow.',approach:'Approach the Drift-29 gate lane.',divert:'Run for the construction lane.',rearguard:'Hold the gunboats while the scientists escape.',rally:'Rejoin the scientists in the ice.',open:'Take the Drift-29 hole.'},
  fleetRun:{start:'Lead the convoy into the Juniper methane field.',clearing:'Cross open space to Shear’s contact fix.',fleet:'Defeat the Directorate fleet with Shear wing.',rally:'Regroup at the survey fix.',open:'Jump to Drift-23.'},
- relayRun:{start:'Escort the transports to Juniper Hollow.'},refugeRun:{start:'Follow Shear to Verdant Gate.'},coastRun:{start:'Fly with Shear One.',open:'Take the Azure Coast hole.'},coastLane:{start:'Take the approach lane to Azure Coast.'}};
- return [orders[leg][s.phase],['pit','fleet','blockade','agents','rearguard'].includes(s.phase)?expeditionHostiles().filter(a=>a.cloak<.95).length+' hostile contacts · keep the transports safe':e?.name||'Stay in formation'];
+ relayRun:{start:'Escort the transports to Juniper Hollow.'},refugeRun:{start:'Follow Shear to Verdant Gate.'},coastRun:{start:'Fly with Shear One.',patrol:'Break the Directorate patrol at the Azure Coast hole.',open:'Take the Azure Coast hole.'},coastLane:{start:'Take the approach lane to Azure Coast.'}};
+ return [orders[leg][s.phase],['pit','fleet','blockade','agents','rearguard','patrol'].includes(s.phase)?expeditionHostiles().filter(a=>a.cloak<.95).length+' hostile contacts · keep the transports safe':e?.name||'Stay in formation'];
 }

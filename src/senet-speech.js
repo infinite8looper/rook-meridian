@@ -14,7 +14,7 @@ const senetArticulation={
 };
 const senetPhoneFamily={
  SIL:'SIL',Y:'EE',UH:'AO',M:'MBP',B:'MBP',P:'MBP',F:'FV',V:'FV',DH:'TH',TH:'TH',
- S:'S',Z:'S',CH:'CH',JH:'CH',SH:'CH',T:'TD',D:'TD',N:'TD',L:'L',
+ S:'S',Z:'S',CH:'CH',JH:'CH',SH:'CH',ZH:'CH',T:'TD',D:'TD',N:'TD',L:'L',
  K:'KG',G:'KG',NG:'KG',HH:'AH',W:'W',UW:'W',R:'R',ER:'R',
  IH:'EE',IY:'EE',EH:'EH',AE:'AE',AA:'AA',AO:'AO',AH:'AH',
  AY:'AA',AW:'AA',EY:'EH',OW:'AO',OY:'AO'

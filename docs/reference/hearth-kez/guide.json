@@ -1,0 +1,90 @@
+{
+  "title": "Kez Marr, landing apron",
+  "stage": "fitted as the story cast model kez-1",
+  "generator": "Built-in imagegen through codex exec",
+  "sheets": {
+    "body": {
+      "file": "body.png",
+      "sha256": "106c0607bb2fd2b3d3d1a80f5242735f1513c33757cf5dc45ef3a28c1705f082",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Kez Marr, a cargo lift worker and survivor: the man with dark curly hair in the olive coat in the first attached image and the man lying on the ground in the second attached image. Same face. Late forties, lean, olive skin, deep-set tired brown eyes, forehead lines, dark moustache with salt and pepper stubble, thick loose dark brown curls down to the ears, faint grime on one cheek. Long worn olive-green canvas work coat, open at the front, wide collar, one chest pocket on his left, frayed cuffs, hem at mid thigh, hand-stitched patches on his LEFT sleeve only (gray and dark red at the upper arm, ochre near the elbow), over dark charcoal work coveralls buttoned to the chest with two chest pockets and a small wrench in one, dark brown worn trousers with knee patches, scuffed dark lace-up work boots. A healing pink burn across his left palm. Nothing held.\nNo labels or text. Generate a WIDE PANORAMIC full-body 3D modeling turnaround sheet in one horizontal row of six equal spaces. Left to right EXACTLY these six views: straight front facing viewer, front 3/4 facing screen right, true side profile facing screen right, straight rear back to viewer, true side profile facing screen left, front 3/4 facing screen left. Lens effectively orthographic, waist-height, level. Heads aligned to the very top with small margin, entire soles resting at same ground line near bottom. Same relaxed neutral stance in each, both arms hanging straight at sides, slight gap from torso, wrists relaxed fingers gently curved visible, feet shoulder width apart. No gesture. Do not crop any feet or hair. Head and body rotate together. Neutral closed-mouth expression. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+      "references": [
+        {
+          "file": "assets/art/hearth-kez-arrival.webp",
+          "sha256": "2e87d9ec2c33464ea8d24d44dbb350ae0e8ae0828033425bc87a77a54ab643a1"
+        },
+        {
+          "file": "assets/art/hearth-pad-standoff.webp",
+          "sha256": "ff7612b2a6f30e97c0f67dae273498848f9fd32c088c988f34280c90cfef5840"
+        }
+      ]
+    },
+    "face": {
+      "file": "face.png",
+      "sha256": "0279d7d7fbc92d633bbbbe82970551bf0e1c61b68c183ad6b288d443d4d09059",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Kez Marr, a cargo lift worker and survivor: the man with dark curly hair in the olive coat in the first attached image and the man lying on the ground in the second attached image. Same face. Late forties, lean, olive skin, deep-set tired brown eyes, forehead lines, dark moustache with salt and pepper stubble, thick loose dark brown curls down to the ears, faint grime on one cheek. Long worn olive-green canvas work coat, open at the front, wide collar, one chest pocket on his left, frayed cuffs, hem at mid thigh, hand-stitched patches on his LEFT sleeve only (gray and dark red at the upper arm, ochre near the elbow), over dark charcoal work coveralls buttoned to the chest with two chest pockets and a small wrench in one, dark brown worn trousers with knee patches, scuffed dark lace-up work boots. A healing pink burn across his left palm. Nothing held.\nThe attached turnaround sheet is this same person: match it exactly. A reference sheet in precisely TWO rows of THREE equally sized square head closeups (3:2 wide sheet). Every panel holds the same person's entire head, with a small margin over hair, neck, and top of shoulders, at identical scale. Very sharp detailed skin, eye anatomy, hair, natural expression with lips together, eyes looking forward in direction of nose. Orthographic eye level lens. Row 1 left to right: straight front facing viewer; 3/4 view facing screen right; strict profile facing screen right. Row 2 left to right: straight back looking away showing back of head and neck; strict profile facing screen left; 3/4 view facing screen left. No smile. Strict photo realism. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill, no harsh shadows. No lettering, labels, dividers or marks. Absolutely crisp in focus.",
+      "references": [
+        {
+          "file": "docs/reference/hearth-kez/body.png",
+          "sha256": "106c0607bb2fd2b3d3d1a80f5242735f1513c33757cf5dc45ef3a28c1705f082"
+        },
+        {
+          "file": "assets/art/hearth-kez-arrival.webp",
+          "sha256": "2e87d9ec2c33464ea8d24d44dbb350ae0e8ae0828033425bc87a77a54ab643a1"
+        }
+      ]
+    },
+    "torso": {
+      "file": "torso.png",
+      "sha256": "02256291111a4167ba25f05322d4868ba213ce9306affbb1d9feccdf19cf37d0",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Kez Marr, a cargo lift worker and survivor: the man with dark curly hair in the olive coat in the first attached image and the man lying on the ground in the second attached image. Same face. Late forties, lean, olive skin, deep-set tired brown eyes, forehead lines, dark moustache with salt and pepper stubble, thick loose dark brown curls down to the ears, faint grime on one cheek. Long worn olive-green canvas work coat, open at the front, wide collar, one chest pocket on his left, frayed cuffs, hem at mid thigh, hand-stitched patches on his LEFT sleeve only (gray and dark red at the upper arm, ochre near the elbow), over dark charcoal work coveralls buttoned to the chest with two chest pockets and a small wrench in one, dark brown worn trousers with knee patches, scuffed dark lace-up work boots. A healing pink burn across his left palm. Nothing held.\nThe attached turnaround sheet is this same person and outfit: match it exactly. A wide landscape sheet of FOUR equal tall panels in one horizontal row, each an enlarged upper-body crop of the same person from just above the chin down to just below the fingertips, all at identical scale and height, filling the panel from top to bottom. Left to right: straight front facing viewer; true side profile facing screen right; straight back; true side profile facing screen left. Same relaxed neutral stance as the turnaround, arms hanging straight at the sides with a visible gap from the torso, hands relaxed and completely visible, fingers gently curved. Orthographic level camera. Photographic material detail: weave, stitching, zips, wear, creases, skin and nails all crisp. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even frontal fill in every pose, no harsh shadows. No lettering, labels, dividers or marks. No overlap or cropped hands.",
+      "references": [
+        {
+          "file": "docs/reference/hearth-kez/body.png",
+          "sha256": "106c0607bb2fd2b3d3d1a80f5242735f1513c33757cf5dc45ef3a28c1705f082"
+        },
+        {
+          "file": "assets/art/hearth-kez-arrival.webp",
+          "sha256": "2e87d9ec2c33464ea8d24d44dbb350ae0e8ae0828033425bc87a77a54ab643a1"
+        }
+      ]
+    }
+  },
+  "shot": {
+    "file": "shot.webp",
+    "sha256": "06155033c4afab21ba9c40b9277a399dffa4e3e5b2b4c48b4677fc62d97d94ea",
+    "source_png_sha256": "341167d618ceb07bc521b8d2a6d5c6641351e91f2b2aba4ea6641ce9bd5f60a1",
+    "prompt": "The first image is a blocking frame from a game scene. Repaint it as a finished film still with the same camera, the same two men in the same places and poses, and the same staircase and service wall. It is dusk on a wet landing apron. Kez Marr, on the right, an older dockworker with curly dark hair, a moustache and a long patched olive work coat, holds a small dark engraved stone in his right palm and offers half of a torn brown paper tailor's ticket with his burned left hand. Elias Rook, on the left in a brown leather flight jacket, holds out an open hand to take it and watches Kez's face. The mood is trust between two tired people. The deck is continuous dark steel plate, wet with rain, lying flat, with soft mirror reflections directly below the caged lamps, the yellow stair edges and the men's legs. Warm lamplight from the wall, cool dusk from the front. Use the other images for the men's faces and clothes. No text, no captions.",
+    "references": [
+      {
+        "file": "blocking.webp",
+        "sha256": "c89df07b7a06ea13c12751e50a67bafab4a2fd52a1f4cac6c818f45feb0cdc48",
+        "note": "early game frame, camera and positions only; the original sent was a JPEG"
+      },
+      {
+        "file": "docs/reference/hearth-kez/face.png",
+        "sha256": "0279d7d7fbc92d633bbbbe82970551bf0e1c61b68c183ad6b288d443d4d09059"
+      },
+      {
+        "file": "docs/reference/hearth-kez/torso.png",
+        "sha256": "02256291111a4167ba25f05322d4868ba213ce9306affbb1d9feccdf19cf37d0"
+      }
+    ]
+  },
+  "fall": {
+    "file": "fall-shot.webp",
+    "sha256": "8bd52d021e490d176067a102545e1b594b1df6d25713e3a5c92b994b3f72fc74",
+    "source_png_sha256": "687d4a6660f7b4750d5426a65a91becb68a731b65f549bb271138f7fc116b0b8",
+    "prompt": "The first image is a blocking frame from a game scene. Repaint it as a finished film still with the same camera, the same people in the same places and poses, and the same staircase, wall and ladder. It is dusk on a wet landing apron beside a service stair. Kez Marr, an older dockworker in a long olive work coat, has just been shot and lies on his back on the deck with a small dark engraved stone in his right hand. Elias Rook, in a brown leather flight jacket, kneels beside him with one hand on his shoulder and calls out to Commander Kade. Kade, with short dark hair and pale shoulder pads, stands between him and the patrol officer in the cap, looking down at Kez. No blood and no weapons raised. The deck is continuous dark steel plate, wet with rain, lying flat, with soft mirror reflections of the caged lamps, the yellow stair edges and the people's legs directly below them, and the evening sky further out. Warm lamplight from the wall, cool dusk from the front. Use the second image for the people's clothes and faces. No text, no captions.",
+    "references": [
+      {
+        "file": "fall-blocking.webp",
+        "sha256": "0476000520405d4e47f2be92ab73731a78dfb1c62a8ff2f727419ef4ae28bc57",
+        "note": "early game frame, camera and positions only; the original sent was a JPEG"
+      },
+      {
+        "file": "assets/art/hearth-pad-standoff.webp",
+        "sha256": "ff7612b2a6f30e97c0f67dae273498848f9fd32c088c988f34280c90cfef5840"
+      }
+    ]
+  }
+}

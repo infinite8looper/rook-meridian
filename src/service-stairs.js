@@ -4,7 +4,7 @@
 // y up, z out over the deck toward them. The engine's own axes run the other
 // way across the screen, so x is mirrored once, on the way into the world.
 const serviceStairs=(()=>{
- const origin=[54,0,44],yaw=1.05,art='art/service-stairs-materials.webp';
+ const origin=[54,0,44],yaw=1.05,art='art/service-stairs-materials.webp',apronArt='art/service-stairs-apron.webp';
  const root=V.basis(yaw),mirror=q=>[-q[0],q[1],q[2]];
  const toWorld=q=>mountToWorld(mirror(q),origin,root,1);
  // A figure facing the local direction [x,z].
@@ -21,7 +21,11 @@ const serviceStairs=(()=>{
  // The faces are keyed by the lamp over the deck at the +x side. Dusk from
  // the open bay fills the other cheek and the lamp on the chest rims both.
  const work=[[2.05,2.15,1.75,1.63],[-2.6,1.95,2.5,1.47],[.27,2.38,-2.95,.88]];
- const lamps=work.map(([x,y,z,power])=>[...toWorld([x,y,z]),power]);
+ // On the apron people turn their backs to that lamp, so another stands out
+ // past the officer and the dusk comes in lower from the open side.
+ const apronWork=[[2.05,2.15,1.75,1.05],[3.95,2.25,3.55,1.62],[-1.30,1.95,4.30,1.05]];
+ const hung=rows=>rows.map(([x,y,z,power])=>[...toWorld([x,y,z]),power]);
+ const lamps=hung(work),apronLamps=hung(apronWork);
 
  // Every surface owns a rectangle of the light sheet, measured in metres.
  function builder(){
@@ -267,9 +271,18 @@ const serviceStairs=(()=>{
  // The two scene views come first; two wider ones serve cameras that turn
  // along the stair toward the port and out toward the apron.
  const wetViews={...shots,west:{eye:[.66,1.25,1.55],aim:[-.74,1.11,.20],fov:1.05},east:{eye:[1.4,1.4,2.4],aim:[2.96,1.27,1.68],fov:.95}};
- const wet={tall:660,span:[1.86,1.08],reach:62,at:{witness:[0,0,1024,420],lonner:[1024,0,1024,420],west:[0,420,1024,240],east:[1024,420,1024,240]}};
+ // A caption covers the bottom fifth of a phone. The low framing keeps a man
+ // on the deck above it, and its picture of the deck serves both.
+ // The officer's scene turns through the whole apron, so each of its cameras
+ // has a picture of the deck, on a sheet that only loads for that scene.
+ const apronViews={entrance:{eye:[1.72,1.30,2.62],aim:[3.28,1.42,1.90],fov:.56},officer:{eye:[2.38,1.60,2.72],aim:[3.46,1.47,1.74],fov:.48},kade:{eye:[3.62,1.60,2.72],aim:[2.30,1.44,1.86],fov:.46},
+  standoff:{eye:[2.36,1.34,4.55],aim:[2.90,1.32,1.80],fov:.50},care:{eye:[1.60,1.38,6.20],aim:[1.94,.74,2.60],fov:.58,low:{aim:[1.94,.565,2.60],fov:.66}},kneel:{eye:[1.56,1.12,4.90],aim:[.98,.60,2.90],fov:.71,low:{aim:[.98,.48,2.90],fov:.735}},
+  turned:{eye:[1.36,1.36,3.62],aim:[2.18,1.49,2.06],fov:.44},across:{eye:[1.06,1.20,5.55],aim:[1.56,.64,2.60],fov:.69,low:{aim:[1.56,.525,2.60],fov:.79}},crouch:{eye:[1.42,1.06,5.00],aim:[1.40,.56,2.60],fov:.68,low:{aim:[1.40,.365,2.60],fov:.845}},stone:{eye:[1.40,1.24,3.94],aim:[1.88,1.06,2.48],fov:.42},
+  meeting:{eye:[1.55,1.44,5.05],aim:[1.50,1.20,2.60],fov:.50},kez:{eye:[.72,1.63,3.30],aim:[1.96,1.47,2.74],fov:.44},rook:{eye:[2.15,1.60,3.62],aim:[1.02,1.46,2.46],fov:.44},coat:{eye:[.94,1.54,3.74],aim:[1.86,1.36,2.76],fov:.55}};
+ const allViews={...wetViews,...apronViews},apronSheet=[2048,420*Math.ceil(Object.keys(apronViews).length/2)];
+ const wet={tall:660,span:[1.86,1.08],reach:62,at:{witness:[0,0,1024,420],lonner:[1024,0,1024,420],west:[0,420,1024,240],east:[1024,420,1024,240],...Object.fromEntries(Object.keys(apronViews).map((name,i)=>[name,[i%2*1024,(i>>1)*420,1024,420]]))}};
  function frame(name){
-  const {eye,aim,fov}=wetViews[name],f=V.unit(V.sub(aim,eye)),r=V.unit([-f[2],0,f[0]]),k=Math.tan(fov/2);
+  const {eye}=allViews[name],{aim,fov}=allViews[name].low||allViews[name],f=V.unit(V.sub(aim,eye)),r=V.unit([-f[2],0,f[0]]),k=Math.tan(fov/2);
   return {eye,f,r,u:V.cross(r,f),k};
  }
  // Columns span the picture; rows run from the horizon down to its lower edge.
@@ -301,6 +314,30 @@ const serviceStairs=(()=>{
  }
 
  // Shelves of charts below the two deck views. Shrink evenly if they overflow.
+ // The ladder to Rook's own hatch, which is above every one of these shots.
+ // A survivor told Kez to look for the bent rung.
+ let rungs;
+ function ladder(){
+  if(rungs)return rungs;
+  const {charts}=assemble(),of=kind=>charts.filter(c=>c.material===kind).reduce((a,b)=>b.pw*b.ph>a.pw*a.ph?b:a),b=builder();
+  const foot=[.12,0],top=[-.62,3.7],at=(t,z)=>[foot[0]+(top[0]-foot[0])*t,3.7*t,z],zs=[2.66,3.12];
+  for(const z of zs){b.pipe([at(0,z),at(1,z)],.024,'steel',{sides:12,ends:'a'});b.box([foot[0]-.05,0,z-.035],[foot[0]+.05,.022,z+.035],'rubber')}
+  for(let i=1;i<13;i++){
+   const t=i*.285/3.7,sag=i===3?.052:0,path=[];
+   for(let k=0;k<=12;k++){const u=k/12,q=at(t,zs[0]+(zs[1]-zs[0])*u);q[1]-=sag*Math.sin(Math.PI*u)**1.5;q[0]+=.5*sag*Math.sin(Math.PI*u);path.push(q)}
+   b.pipe(path,.016,'rail',{sides:10});
+  }
+  const m={p:[],n:[],c:[],e:[],uv:[],surfaceAtlas:art,closedSolids:true};
+  for(const {c,points,uv,normals} of b.faces){
+   const k=of(c.material),tone=c.material==='steel'?.62:c.material==='rubber'?.5:.3;
+   points.forEach((q,i)=>{
+    // Unroll along the metal's own grain at the scale it was lit.
+    let s=clamp(uv[i][0]*Math.min(1,c.w*150/k.pw),0,1)*.9+.05,t=.2+.6*uv[i][1];if(k.turn)[s,t]=[t,1-s];
+    m.p.push(...mirror(q));m.n.push(...mirror(normals[i]));m.c.push(tone,tone,tone);m.e.push(0);m.uv.push((k.px+.5+s*(k.pw-1))/sheet,(k.py+.5+(1-t)*(k.ph-1))/sheet);
+   });
+  }
+  return rungs=m;
+ }
  let model;
  function assemble(){
   if(model)return model;
@@ -329,10 +366,10 @@ const serviceStairs=(()=>{
    survey.push({part,material:c.material,chart:c.id,points,normals,uv:st.map(q=>uv(c,q)),at:st.map(([s,t])=>[c.at[0]+s*c.w,c.at[1]+t*c.h])});
   }
   for(const [name,[left,top,wide,tall]] of Object.entries(wet.at)){
-   const m=parts[name]=empty();
+   const m=parts[name]=empty(),own=!!apronViews[name],[across,down]=own?apronSheet:[sheet,sheet];if(own)m.surfaceAtlas=apronArt;
    for(const q of deckView(name).cells)for(const j of [0,2,1,0,3,2]){
     m.p.push(...mirror(q[j].p));m.n.push(0,1,0);m.c.push(.3,.3,.3);m.e.push(0);
-    m.uv.push((left+1.5+q[j].uv[0]*(wide-3))/sheet,(top+1.5+q[j].uv[1]*(tall-3))/sheet);
+    m.uv.push((left+1.5+q[j].uv[0]*(wide-3))/across,(top+1.5+q[j].uv[1]*(tall-3))/down);
    }
   }
   return model={parts,survey,scale,charts:b.charts};
@@ -349,29 +386,38 @@ const serviceStairs=(()=>{
   if(soft){out.n=m.n.map((_,i)=>i%3===1?-1:0);out.c=m.c.map(()=>0);out.e=m.e.map(()=>.926)}
   return out;
  }
- let contacts,berth;
+ let contacts,berth,moored;
+ // Software shading leaves an unplated hull flat and far below the harbour's
+ // light. Give the boat across the apron its plates and its painted white.
+ function mooredBoat(boat){
+  if(moored?.of!==boat)moored={of:boat,mesh:{...boat,c:boat.c.map(v=>v*1.75),surfaceAtlas:'art/material-hull.webp',canvasTileScale:.15}};
+  return moored.mesh;
+ }
  function shade(spots){
   contacts??={density:density/small,w:room.w,h:room.h,x0:0,z0:0,pixels:new Uint8Array(room.w*room.h),revision:0,layer:'service stairs'};
   const key=JSON.stringify(spots);if(contacts.key===key)return contacts;
   contacts.key=key;contacts.pixels.fill(255);contacts.revision++;
+  // The map covers five metres of deck; slide it out to people on the apron.
+  const z0=room.z0+Math.max(0,Math.max(0,...spots.map(s=>s[1]+s[3]))-(room.z0+room.h/density-.2));
   // Work in metres in the mirrored mesh frame, then hand over its small scale.
-  const map={w:room.w,h:room.h,density,x0:room.x0,z0:room.z0};
+  const map={w:room.w,h:room.h,density,x0:room.x0,z0};
   for(const [x,z,rx,rz,strength] of spots)shadeDeckFootprint(map,contacts.pixels,-x,z,rx,rz,strength);
-  contacts.x0=room.x0*small+sample[0];contacts.z0=room.z0*small+sample[2];
+  contacts.x0=room.x0*small+sample[0];contacts.z0=z0*small+sample[2];
   return contacts;
  }
  // The deck view taken nearest this camera, by heading and then by distance.
- const near=camera=>{
+ const near=(camera,views)=>{
   const miss=name=>{
    const {eye,f}=frame(name),ahead=V.sub(toWorld(f),toWorld([0,0,0]));
    return Math.acos(clamp(V.dot(camera.basis[2],ahead),-1,1))+.2*V.len(V.sub(camera.eye,toWorld(eye)));
   };
-  return Object.keys(wetViews).reduce((a,b)=>miss(b)<miss(a)?b:a);
+  return Object.keys(views).reduce((a,b)=>miss(b)<miss(a)?b:a);
  };
- function draw(r,clock=0,spots=[]){
-  const floor=near(r.cam),light=shade(spots),soft=!r.gl,at=V.sub(origin,mountToWorld(sample,[0,0,0],root,1/small));
+ function draw(r,clock=0,spots=[],place=''){
+  const floor=near(r.cam,place==='officer'?apronViews:wetViews),light=shade(spots),soft=!r.gl,at=V.sub(origin,mountToWorld(sample,[0,0,0],root,1/small));
   for(const part of [floor,'steps','deck'])r.mesh('service stairs '+part+(soft?' soft':''),()=>settled(part,soft),at,1/small,root,5,'#ffffff',null,light);
   r.mesh('service stairs set',()=>mesh('set'),origin,1,root,30);
+  if(place==='officer')r.mesh('Rook boarding ladder',ladder,origin,1,root,30);
   // A visiting hull stands out on the apron, beyond the end of the wall.
   const hull=shipMesh(9);
   if(hull){
@@ -388,12 +434,12 @@ const serviceStairs=(()=>{
   const {eye,aim,fov}=shots[name];
   return Object.assign(lookAt(toWorld(eye),toWorld(aim),fov),{enclosedWorkroom:true,closeupDetail:true});
  }
- const pictures=[art,'art/horizon-capital.webp','art/hearth-apron-materials.webp'];
- const preload=()=>{for(const path of pictures)Art.cache(path)};
- const ready=()=>pictures.every(path=>!!Art.image(path));
- function render(view,clock,dress,spots=[]){
-  renderHearthArrival(hearthArrivalEnd,{cast:[],place:'stairs',age:clock,lamps,camera:view,dress(){draw(renderer,clock,spots);dress?.()}});
+ const pictures=place=>[art,'art/horizon-capital.webp','art/hearth-apron-materials.webp',...place==='officer'?[apronArt]:[]];
+ const preload=place=>{for(const path of pictures(place))Art.cache(path)};
+ const ready=place=>pictures(place).every(path=>!!Art.image(path));
+ function render(view,clock,dress,spots=[],place=''){
+  renderHearthArrival(hearthArrivalEnd,{cast:[],place:'stairs',age:clock,lamps:place==='officer'?apronLamps:lamps,camera:view,dress(){draw(renderer,clock,spots,place);dress?.()}});
  }
- return {origin,yaw,toWorld,facing,preload,ready,draw,render,camera,lamps,shots,bulbs,mesh,assemble,frame,deckView,wetViews,handrail,railY,art,wet,
+ return {mooredBoat,origin,yaw,toWorld,facing,preload,ready,draw,render,camera,lamps,apronLamps,shots,bulbs,mesh,assemble,frame,deckView,wetViews,apronViews,apronArt,apronSheet,ladder,handrail,railY,art,wet,
   size:{steps,rise,going,half,railX,railR,railUp,railEnd,landing,backWall,sideWall,flank}};
 })();

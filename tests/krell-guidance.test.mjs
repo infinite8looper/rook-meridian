@@ -153,7 +153,7 @@ test('the outbound pilot can queue the crossing and change ferry lines from the 
  assert.equal(run("helmButton().textContent"),'Queue jump');
  run("const queueJump=helmButton().dataset.action;tapHelm()");
  assert.ok(run("flight.auto===krellPortal().id&&brief().includes('Approaching')"));
- run("flight.pos=krellPortal().pos.slice();holdExpedition(krellPortal());doAction(queueJump)");
+ run("escort.patrol.cleared=true;flight.pos=krellPortal().pos.slice();holdExpedition(krellPortal());doAction(queueJump)");
  assert.ok(run("helmButton().hidden&&brief().includes('Jump queued')"));
  run(`p=newPilot('classic');Object.assign(p,{system:'Kyushu',port:null,chapter:6,mission:{source:'story',step:10,index:6,n:0,system:'Kyushu',krellRevision:3}});
  spawnLocal(false,{e:{kind:'hole'},previous:'Tau-23',axis:[0,0,1]});enterFlight();

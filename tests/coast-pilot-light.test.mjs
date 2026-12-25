@@ -46,7 +46,7 @@ test('Shear One’s double flash marks the Azure Coast hole without entering the
  const unchanged=contacts===world.length&&JSON.stringify(s)===before;
  const others=world.filter(e=>e.kind==='hole'&&e!==hole);
  const localOnly=others.length>0&&others.every(e=>!draw(e,111,0).lights.length);
- s.coastGuide.heard.push('coastLead','coastAnswer','coastTurn','coastClear');updateCoastDeparture(s);
+ s.coastGuide.patrol.cleared=true;s.coastGuide.heard.push('coastLead','coastAnswer','coastTurn','coastClear');updateCoastDeparture(s);
  const cleared=expeditionCrossing(hole)&&draw(hole,111,1).lights.length>0;
  p.mission=null;
  const gone=!draw(hole,111,0).lights.length;

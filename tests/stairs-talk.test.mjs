@@ -9,7 +9,7 @@ import {anchoredCastTrace} from '../scripts/play/cast-bone-audit.mjs';
 function stairs(){
  const run=game();
  for(const role of ['rook','kade'])run('motorCast').install(role,new Uint8Array(readFileSync(run('motorCast').path(role))));
- for(const role of ['witness','lonner','officer'])run('storyCast').install(role,new Uint8Array(gunzipSync(readFileSync(run('storyCast').path(role)))));
+ for(const role of ['witness','lonner','officer','kez'])run('storyCast').install(role,new Uint8Array(gunzipSync(readFileSync(run('storyCast').path(role)))));
  return run;
 }
 const take=(run,speaker,line)=>{
@@ -22,7 +22,8 @@ const visits=run=>[
  ['pad',run('ashbyRooms.pad.slice(0,4)')],
  ...['faces','windows'].map(q=>['after',run(`p=newPilot('classic');p.ashbyQuestion='${q}';ashbyDialogue('after').filter(([,line])=>!ashbyProp('after',line))`)]),
  ['witness',run('ashbyRooms.witness.slice(0,3)')],
- ['officer',run('[0,2,3].map(i=>departureTalk.officer[i])')]
+ ['kez',run("[...departureTalk.witness,...['ledgerQuestion','ledgerAnswer','buyerQuestion','buyerAnswer','milo'].map(key=>departureTalk[key])]")],
+ ['officer',run('departureTalk.officer')]
 ];
 
 test('everyone at the stairs keeps fixed bones, planted feet and smooth hands through every recording',()=>{
@@ -39,9 +40,11 @@ test('everyone at the stairs keeps fixed bones, planted feet and smooth hands th
     for(const a of people){
      cast.draw(a,view.clock,device);
      const m=a.fitted,where=a.role+' in "'+line.slice(0,24)+'" at '+view.lineAge.toFixed(2);
-     if(!traces.has(a.role))traces.set(a.role,anchoredCastTrace(m,a.role,30));
-     traces.get(a.role).sample(frames);
-     const root=run('V').basis(a.yaw),local=q=>root.map(axis=>axis.reduce((sum,v,k)=>sum+v*(q[k]-a.pos[k]),0));
+     // Somebody who leaves and comes back is measured through each appearance.
+     const stints=traces.get(a.role)||[];traces.set(a.role,stints);
+     if(stints.at(-1)?.next!==frames)stints.push({trace:anchoredCastTrace(m,a.role,30),start:frames});
+     const stint=stints.at(-1);stint.trace.sample(frames-stint.start);stint.next=frames+1;
+     const root=a.frame||run('V').basis(a.yaw),local=q=>root.map(axis=>axis.reduce((sum,v,k)=>sum+v*(q[k]-a.pos[k]),0));
      for(const [k,{side,s,e,w,a:foot}] of m.bones.entries()){
       const b=k?8:2,wrist=at(m.frames[b+2],w);
       assert.ok(span(at(m.frames[b+5],foot),local(a.feet[k]))<1e-6,where+' lifted a foot');
@@ -58,10 +61,10 @@ test('everyone at the stairs keeps fixed bones, planted feet and smooth hands th
     frames++;view.clock+=1/30;view.lineAge+=1/30;view.turnAge+=1/30;
    }
   }
-  for(const [role,trace] of traces){
-   const report=trace.result();
-   assert.ok(report.maxGap<=1e-6&&report.maxSocketGap<=1e-6,role+' '+JSON.stringify(report));
-   assert.ok(report.maxHeadTurnDeg>4,role+' should respond to the conversation');
+  for(const [role,stints] of traces){
+   const reports=stints.map(({trace})=>trace.result());
+   for(const report of reports)assert.ok(report.maxGap<=1e-6&&report.maxSocketGap<=1e-6,role+' '+JSON.stringify(report));
+   assert.ok(Math.max(...reports.map(report=>report.maxHeadTurnDeg))>4,role+' should respond to the conversation');
   }
  }
 });
@@ -84,7 +87,7 @@ test('each acted line at the stairs has its recording, mouth timing and cues ins
 
 test('fingers close at their own joints without changing length',()=>{
  const run=stairs(),talk=run('stairsTalk'),hands=run('handPose');
- for(const [role,stage] of [['rook','talk'],['witness','witness'],['lonner','talk'],['officer','apron']]){
+ for(const [role,stage] of [['rook','talk'],['witness','witness'],['lonner','talk'],['officer','apron'],['kez','care'],['kez','kez'],['rook','care'],['rook','offered']]){
   const m=talk.model(role,stage);
   assert.ok(m.xyz.every(Number.isFinite),role);
  }
@@ -117,4 +120,32 @@ test('the stairs scenes give way to the paper and the lift, and stop at the conc
  assert.ok(run("!ashbyStage&&ashbyInsert.id==='mark'"));
  run("p.mission.ashby.line=1;showAshbyRoom();stationPage('concourse')");
  assert.ok(run('!ashbyStage'));
+});
+
+test('Kez goes down with the stone, and only Rook picks it up',()=>{
+ const run=stairs(),scene=run('stairsTalk'),lines=run('departureTalk.officer'),at=(i,t)=>{
+  const view=scene.open('officer',...lines[i],null);view.lineAge=t;return scene.party(view);
+ };
+ assert.deepEqual(Array.from(at(1,1).stone),['kez','right']);
+ assert.equal(at(5,1).stone,null);
+ assert.equal(at(6,1).stone,null);
+ assert.deepEqual(Array.from(at(6,5).stone),['rook','left']);
+ for(let i=4;i<9;i++){
+  const {cast}=at(i,2),kez=cast.find(a=>a.role==='kez');
+  assert.ok(!cast.some(a=>a.role==='officer'),'the officer has gone by line '+i);
+  assert.equal(kez.closed,1);
+  // Flat on the deck, with his chest to the sky and the frame still a rotation.
+  const [x,y,z]=kez.frame,V=run('V');
+  assert.ok(Math.abs(y[1])<1e-9&&z[1]>.999&&V.dot(V.cross(x,y),z)>.999);
+ }
+ assert.ok(at(1,.5).cast.find(a=>a.role==='kez').closed<.1,'he still sees Rook at first');
+});
+
+test('the apron plays from Kade leaving to the last line without a painting',()=>{
+ const run=stairs(),scene=run('stairsTalk'),set=run('serviceStairs');
+ for(const [room,lines] of visits(run).slice(-2))for(const [speaker,line] of lines){
+  assert.ok(scene.acted(line),line);
+  const {shot}=scene.cues[line];
+  for(const name of typeof shot==='string'?[shot]:shot.map(([key])=>key))assert.ok(set.apronViews[name],room+' '+name);
+ }
 });
