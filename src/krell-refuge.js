@@ -645,7 +645,7 @@ function krellObjective(){
   if(phase==='fleet')return expeditionShip('sundial')||expeditionHostiles()[0]||expeditionShip('shear0');
   return expeditionMark('Shear survey fix',hollowRallyFix());
  }
- if(leg==='coastRun')return phase==='patrol'&&expeditionHostiles()[0]||krellPortal();
+ if(leg==='coastRun')return phase==='patrol'&&s.coastGuide?.patrol?.sighted&&expeditionHostiles()[0]||krellPortal();
  if(leg==='coastLane')return krellLane()||krellPort();
  return krellPort();
 }
@@ -1019,6 +1019,7 @@ function krellFlightGuide(){
   const r=s.coastGuide;
   if(transit)return order('Crossing to Azure Coast.','Kade is following you through.');
   if(!r.course)return order('Stay with Shear One.','Wait for his bearing to the Azure Coast hole.');
+  if(phase==='patrol'&&!r.patrol.sighted)return order('Contacts at the Azure Coast hole.','Hold here with Kade and Shear One.');
   if(phase==='patrol')return order('Break the Directorate patrol.','Destroy the interceptors at the Azure Coast hole. Kade and Shear One are with you.');
   if(r.waiting)return order('Jump queued.',r.turning?'Shear is turning home. Hold for Kade’s clearance.':'Hold at the pilot light for Shear and Kade.');
   const clear=phase==='open';

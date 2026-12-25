@@ -211,7 +211,7 @@ Quill, Senet, Kade and Rook are at Tobin's shop on Greyhaven. There is no earnin
 |7.7 refugeRun|Arrival|Drift-23|Shear One, Kade, both transports|"Our transponders are still broadcasting the warrant"|Fly the approach, no fight|none|Dock|
 |7.8 talk, 6 lines|Dock|Verdant Gate Station|Krell, Shear One|Krell greets Quill|Listen|Refuge|7.9 at once|
 |7.9 talk, 11 lines|After 7.8|Chart room|Krell, Senet, Quill, Kade|Krell is Vigil. The missing instruction is the Meridian Folio. Hasumi sits on the museum board|Choose a question: missing names / rescue pilots|`krellQuestion`, shelter|7.10|
-|7.10 coastRun|Launch|Drift-23|Shear One, Kade|Krell has reached Hasumi|Follow the guide, no fight|none|Hole to Azure Coast|
+|7.10 coastRun|Launch|Drift-23|Shear One, Kade|Krell has reached Hasumi|Follow the guide, then clear six Directorate interceptors off the hole with Kade and Shear One|none|Hole to Azure Coast|
 |7.11 coastLane|Arrival|Azure Coast|Kade|Memories of her father|Two lanes, no fight|none|Dock|
 |7.12 talk, 5 lines|Dock|Ferry bar|Hasumi, Kade|Takase's seal took the museum case. "Give me time to reach my contact"|Listen|Directorate standing set to -80 (azure-coast.js:215), rank 13, paid|Gate|
 |Interlude|Net worth +36,000 cr since payment (progression.js:55)|Anywhere|none|Optional visits to Tobin, Anja, Verdant Gate|Earn|Rank 14|Kade radios the invitation|

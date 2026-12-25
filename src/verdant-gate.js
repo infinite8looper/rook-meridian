@@ -122,9 +122,15 @@ function buildCoastPatrol(s){
 function updateCoastPatrol(s,hole,gap){
  const r=s.coastGuide;
  if(s.phase!=='patrol'){
-  if(r.heard.includes('coastAnswer')&&gap<=4000){
+  // Cruise covers the last kilometres before the scientists finish their
+  // call. Stop short of the wing and let them, then Kade reports it.
+  if(r.called&&gap<=4000){
    delete r.waiting;manualFlight();flight.cruise=false;queueFlightOrders(r,'azurePatrol');
    krellPhase('patrol',coastPatrolStation(hole));
+  }
+ }else if(!r.patrol.sighted){
+  if(r.heard.includes('coastAnswer')){
+   r.patrol.sighted=true;selectExpedition();
    s.verdantCheckpoint=JSON.parse(JSON.stringify(p));save();
   }
  }else if(!expeditionHostiles().length){
@@ -147,6 +153,7 @@ function coastPatrolVictim(e){
 function moveCoastGuide(e,s,dt){
  const r=s.coastGuide;
  if(s.phase==='patrol'){
+  if(e.expeditionFoe&&!r.patrol.sighted){e.cloak=1;e.vel=[0,0,0];return true}
   const foe=!e.expeditionFoe&&coastPatrolVictim(e);
   if(!foe||dist(foe.pos,e.pos)<=650)return false;
   steerPatrol(e,foe.pos,390,dt);return true;
