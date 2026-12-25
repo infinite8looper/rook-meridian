@@ -188,7 +188,7 @@ function consoleMarkup(page,command=''){
  if(relay)controls=button(relay+' camera','flightcmd:launchFeed','receiver-open')+controls;
  if(page==='Combat')controls+=consoleControl('Track','track')+consoleControl('Objective','KeyN')+
   '<div class="track-scope"><span></span><strong></strong></div>';
- if(page==='Helm'&&navigator.maxTouchPoints>0)controls+=button('Tilt off','tilthelm')+button('Center tilt','tiltcenter');
+ if(page==='Helm'&&navigator.maxTouchPoints>0)controls+=button(tiltLabel(),'tilthelm')+button('Center tilt','tiltcenter');
  return '<nav aria-label="Flight control pages">'+tabs+button('Close','console:close','console-close','Close flight controls')+'</nav>'+
   (page==='Helm'?lateralHelm():'')+'<div class="console-grid">'+controls+'</div>';
 }
