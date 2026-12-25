@@ -11,7 +11,7 @@ function pilot(){
  Object.assign(p,{system:'Leeds',port:'Leeds',rank:10,chapter:5,senetSheltered:true,greyhavenSurvey:1,credits:65000});
  beginStoryInterval();spawnLocal();stationPage('concourse');
  const resumePilot=()=>{save();startPilot('classic')};
- const helmButton=()=>{refreshOrders();return $('#pump-helm')};
+ const helmButton=()=>{refreshOrders();return offeredOrder()};
  const tapOrders=()=>{const b=helmButton();if(b.hidden)throw Error(assignmentText());doAction(b.dataset.action)};
  const helmText=()=>helmButton().hidden?'':helmButton().textContent;
  const nearMark=(e=obj(),range=300)=>{manualFlight(false);focusId=e.id;flight.pos=V.add(e.pos,[0,0,-range])};

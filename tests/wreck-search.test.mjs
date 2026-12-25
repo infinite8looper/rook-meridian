@@ -11,7 +11,7 @@ function pilot(veil=false){
  const mark=()=>world.find(e=>e.wreckLead);
  const wreck=name=>world.find(e=>e.outerWreck&&e.name===name);
  const notes=()=>Object.values(p.notebook||{}).filter(e=>e.type==='wreck');
- const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b.dataset.action};
+ const helm=()=>{refreshOrders();const b=offeredOrder();return b.hidden?null:b.dataset.action};
  const press=()=>{const a=helm();if(a)doAction(a)};
  const reload=()=>{save();startPilot('free')};
  const embark=()=>{doAction('chartgoto:'+chart.selected);reload();doAction('launch');finishApproach()};

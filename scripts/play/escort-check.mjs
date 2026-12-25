@@ -56,7 +56,7 @@ export function flyEscort(record,{seconds=240,cover=true,trace}={}){
   }
   if(useOrders&&i%30===0){
    refreshOrders();
-   const button=$('#pump-helm'),action=button.dataset.action;
+   const button=offeredOrder(),action=button.dataset.action;
    if(!button.hidden&&/^(convoyhelm:cover|krellhelm:KeyN)\\//.test(action)){
     actions.push(action);doAction(action);coverOrders++;
    }

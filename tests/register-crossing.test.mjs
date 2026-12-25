@@ -90,14 +90,14 @@ test('flying abreast on restore never swings the column away from the pilot',()=
  snapshotRegisterCrossing();buildStage(false,true)`);
  assert.ok(r('dist(previous,at())<1e-8'));
 });
-test('radio tracking and R pick the same mission contact despite closer traffic',()=>{
+test('the order plate and R pick the same mission contact despite closer traffic',()=>{
  for(const chapter of [12,13]){
   const r=stage(chapter);
   r(chapter===12?'scan()':'enterLastEscort()');
   r(`const required=world.find(e=>e.registerRaider)||obj();
    const extra=add('enemy','Local raider',V.add(flight.pos,[0,0,22]),{r:3,health:30});
-   flight.view='cockpit';radio={time:2};const strip={};updateRadioThreat(strip)`);
-  assert.ok(r('strip.contact===required&&nearestCombatTarget()===required'));
-  if(chapter===12)assert.match(r('strip.textContent'),/^5 REQUIRED \+\d+/);
+   flight.view='cockpit';radio={time:2};focusId=null;const task=attackerTask(step())`);
+  assert.ok(r('task.contact===required.id&&nearestCombatTarget()===required'));
+  if(chapter===12)assert.match(r('task.progress'),/ · 5 of \d+ required$/);
  }
 });

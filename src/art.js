@@ -441,8 +441,9 @@ function drawFlightInstruments(w,h,g=pen,occupied){
  const compact=w<720;
  if(lookingBack()||compact&&(w<300||h<435))return;
  const f=flight,cx=w/2,lean=!compact&&f.view==='cockpit'?(f.consoleLean||0):0,tapeX=cx-w*.275*lean;
- const heading=((f.yaw*180/Math.PI)%360+360)%360,top=f.view==='cockpit'?Math.max(76,h*(compact?.205:.19)):76,span=compact?Math.min(w*.32,175):Math.min(w*(.22-.075*lean),260);
+ const heading=((f.yaw*180/Math.PI)%360+360)%360,top=f.view==='cockpit'?Math.max(76,h*(compact?.205:.19)):rearCompassTop(),span=compact?Math.min(w*.32,175):Math.min(w*(.22-.075*lean),260);
  const driveSpan=w*.24,driveY=h*(h<510?.447:.55);
+ if(occupied)reserveRearConsoles(occupied);
  // Reserve the same moving sight lines for bearing and formation captions.
  if(occupied){
   for(const y of [top-20,top,top+18])occupied.push({x:tapeX,y,half:y===top-20?54:span+12});
