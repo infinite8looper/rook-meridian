@@ -55,9 +55,9 @@ const barDelegation=(()=>{
  function cameraFor(view,quiet){
   const surface=renderer.canvas,phone=surface?.clientHeight<=560,aspect=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9,name=shotFor(view),[mid,fov]=shots[name];
   const full=Math.tan(hall.plates.delegation.fov/2),shape=wide/tall,framing=Math.max(1,Math.min(1.46,1.6/aspect));
-  const tan=Math.min(full*.985,full*.985*shape/aspect,Math.tan(fov/2)*framing*(phone&&wider[name]||1)*(quiet?1:1-.03*(1-Math.exp(-view.lineAge/9)))),v=tan/full/2,u=v*aspect/shape;
-  const room=boothPainting.turnRoom,keep=(x,k,edge)=>k>=.488?.5:clamp(x,.5-room(k*2*edge,edge),.5+room(k*2*edge,edge)),spot=hall.spot('delegation',V.sub(mid,[0,phone?low[name]:0,0]));
-  return hall.camera('delegation',{at:[keep(spot[0],u,full*shape),keep(spot[1],v,full)],fov:2*Math.atan(tan)});
+  const tan=Math.min(full*.985,full*.985*shape/aspect,Math.tan(fov/2)*framing*(phone&&wider[name]||1)*(quiet?1:1-.03*(1-Math.exp(-view.lineAge/9))));
+  const spot=hall.spot('delegation',V.sub(mid,[0,phone?low[name]:0,0]));
+  return hall.camera('delegation',{at:boothPainting.within(spot,hall.camera('delegation',{fov:1}).basis,full,tan,aspect),fov:2*Math.atan(tan)});
  }
  function party(view,quiet=false){
   let play=reactions(view);

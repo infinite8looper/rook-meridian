@@ -49,13 +49,20 @@ const boothPainting=(()=>{
  }
  // A shot is a point at the table and an angle, kept inside the painting.
  const lamps=[[-15.55,2.05,21.25,1.10],[-15.35,2.20,18.75,.72],[-13.25,1.42,20.25,.50]];
- // How far from the middle of a painting a view may turn before its side shows,
- // as a share of the painting. A turned view reaches further than a straight one.
- const turnRoom=(half,edge)=>Math.max(0,Math.tan(Math.atan(edge)-Math.atan(half))/edge/2-.022);
+ // Where in a painting a view may look before its side shows. The view that
+ // turns and tilts at once shows most in its corners, so all four must land on
+ // the painting. It gives up the turn first, and the tilt only if it must.
+ function within([u,v],axes,edge,half,wide){
+  const shows=(x,y)=>{
+   const [r,h,n]=axes,look=V.add(n,V.add(V.mul(r,(2*x-1)*edge*shape),V.mul(h,(1-2*y)*edge))),view=lookAt([0,0,0],look,1).basis;
+   return [[-1,-1],[1,-1],[-1,1],[1,1]].every(([a,b])=>{const d=V.add(view[2],V.add(V.mul(view[0],a*half*wide),V.mul(view[1],b*half))),z=V.dot(d,n);return Math.abs(V.dot(d,r)/z)<edge*shape*.994&&Math.abs(V.dot(d,h)/z)<edge*.994});
+  };
+  const most=(from,ok)=>{if(ok(from))return from;let a=.5,b=from;for(let i=0;i<14;i++){const m=(a+b)/2;if(ok(m))a=m;else b=m}return a};
+  const y=most(v,y=>shows(.5,y));return [most(u,x=>shows(x,y)),y];
+ }
  function camera(aim,angle){
   const surface=renderer.canvas,wide=surface?.clientWidth/Math.max(1,surface?.clientHeight)||shape,framing=Math.max(1,Math.min(1.46,1.6/wide));
-  const zoom=Math.min(.985,.985*shape/wide,Math.tan(angle/2)*framing/k),[u,v]=spot(aim),across=turnRoom(k*zoom*wide,k*shape),up=turnRoom(k*zoom,k);
-  const x=clamp(u,.5-across,.5+across),y=clamp(v,.5-up,.5+up);
+  const zoom=Math.min(.985,.985*shape/wide,Math.tan(angle/2)*framing/k),[x,y]=within(spot(aim),lens.basis,k,k*zoom,wide);
   return Object.assign(lookAt(eye,V.add(eye,ray(x*W,y*H)),2*Math.atan(k*zoom)),{enclosedWorkroom:true,closeupDetail:true,surfacePan:.5,surfaceTilt:.45,workLamps:lamps});
  }
  function render(camera,clock,dress){
@@ -69,5 +76,5 @@ const boothPainting=(()=>{
   r.finish(true);
  }
  const preload=()=>{Art.cache(art());roomShader.prepare(renderer,'hearth')},ready=()=>!!Art.image(art());
- return {eye,camera,turnRoom,render,preload,ready,art,spot,onTable};
+ return {eye,lens,camera,within,render,preload,ready,art,spot,onTable};
 })();

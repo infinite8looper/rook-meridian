@@ -39,11 +39,11 @@ const counterTalk=(()=>{
   const surface=renderer.canvas,phone=surface?.clientHeight<=560,name=shotFor(view,phone),[mid,fov]=shots[name],wide=surface?.clientWidth/Math.max(1,surface?.clientHeight)||16/9;
   const framing=Math.max(1,Math.min(1.46,1.6/wide)),full=Math.tan(hall.plates.counter.fov/2),shape=1672/941;
   const tan=Math.min(full*.985,full*.985*shape/wide,Math.tan(fov/2)*framing*(phone&&wider[name]||1)*(quiet?1:1-.035*(1-Math.exp(-view.lineAge/9)))),v=tan/full/2,u=v*wide/shape;
-  const keep=(x,k,edge)=>{const room=boothPainting.turnRoom(k*2*edge,edge);return clamp(x,.5-room,.5+room)},spot=hall.spot('counter',V.sub(mid,[0,phone?low[name]:0,0]));
+  const spot=hall.spot('counter',V.sub(mid,[0,phone?low[name]:0,0]));
   // The task card stays 390 pixels wide. The more of the window it fills,
   // the further Marr slides clear of it.
   if(!phone)spot[0]-=u*(aside[name]||0)*Math.max(0,1.78*(390/(surface?.clientWidth||1440)-.21));
-  return hall.camera('counter',{at:[keep(spot[0],u,full*shape),keep(spot[1],v,full)],fov:2*Math.atan(tan)});
+  return hall.camera('counter',{at:boothPainting.within(spot,hall.camera('counter',{fov:1}).basis,full,tan,wide),fov:2*Math.atan(tan)});
  }
  function party(view,quiet=false){
   let play=reactions(view);

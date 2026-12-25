@@ -102,25 +102,31 @@ test('Marr and Rook keep fixed bones through all six lines about Kade',()=>{
 });
 
 test('the view never turns past the edge of a painting',()=>{
- const run=bar(['petra','marr']),V=run('V'),hall=run('arrivalHall'),screen=run('renderer={canvas:{}}').canvas;
- const inside=(camera,lens,shape,w,h,where)=>{
+ const run=bar(['petra','marr','ward']),V=run('V'),hall=run('arrivalHall'),screen=run('renderer={canvas:{}}').canvas,seats=run('hearthSeated'),first=run('hearthMeetings.bar');
+ seats.install(gunzipSync(readFileSync(seats.path)),b=>new TextDecoder().decode(b));
+ let booth=0;const inside=(camera,lens,shape,w,h,where)=>{
   const k=Math.tan(camera.fov/2),full=Math.tan(lens.fov/2);
-  for(const [u,v] of [[-1,0],[1,0],[0,-1],[0,1]]){
+  for(const [u,v] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
    const ray=V.add(camera.basis[2],V.add(V.mul(camera.basis[0],u*k*w/h),V.mul(camera.basis[1],v*k))),[a,b,c]=lens.basis.map(axis=>V.dot(axis,ray));
    assert.ok(Math.abs(a/c)<=full*shape*1.001&&Math.abs(b/c)<=full*1.001,where+' at '+w+'x'+h);
   }
  };
- for(const [w,h] of [[1440,900],[1920,1080],[667,375],[844,390],[1024,768]]){
+ for(const [w,h] of [[1440,900],[1920,1080],[1080,676],[667,375],[844,390],[1024,768]]){
   Object.assign(screen,{clientWidth:w,clientHeight:h});
   const lens=name=>hall.camera(name,{fov:hall.plates[name].fov});
   for(const key of talk)for(const age of [0,3.2,4.8,6,8]){
    const [speaker,line]=run('sphereTalk.'+key),view={...run('barDelegation').open(speaker,line),lineAge:age};
    inside(run('barDelegation').party(view).camera,lens('delegation'),1672/941,w,h,key+' '+age);
   }
+  for(const [[speaker,line],late] of [...Array.from(first,row=>[row,false]),[run('sphereTalk.medal'),true]])for(const age of [0,4,9]){
+   const view={...run('windowBooth').open(speaker,line,late?[]:first,null,late),lineAge:age};if(!run('windowBooth.cues')?.[line])continue;
+   inside(run('windowBooth').party(view).camera,run('boothPainting').lens,1672/941,w,h,line.slice(0,20)+' '+age);booth++;
+  }
   for(const [speaker,line] of run('warningRooms.bar'))for(const age of [0,4.2,8]){
    inside(run('counterTalk').party({...run('barReturn').open(speaker,line),lineAge:age}).camera,lens('counter'),1672/941,w,h,line.slice(0,20)+' '+age);
   }
  }
+ assert.ok(booth>=36,'only '+booth+' booth views');
 });
 
 test('it rains on the first evening only, in every painting of the bar',()=>{

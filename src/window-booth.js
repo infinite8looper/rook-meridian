@@ -261,8 +261,8 @@ const windowBooth=(()=>{
   let {aim,fov}=shots[name];
   // The first meeting carries a task note and a second row of buttons.
   if(!view.company)aim=V.add(aim,[0,name==='kade'?-.09:-.05,{pair:.10,rook:.06,kade:-.10}[name]??0]);
-  // Keep the lit sign outside from standing behind the reunion's title.
-  else if(view.reunion&&name==='kade')aim=V.add(aim,[0,-.09,0]);
+  // Keep the lit sign outside from standing behind the title.
+  else if(name==='kade')aim=V.add(aim,[0,-.09,0]);
   // On a phone the task note runs right across the top of the picture.
   if(!view.company&&renderer.canvas?.clientHeight<560)aim=V.add(aim,[0,.06,.05]);
   return boothPainting.camera(aim,fov*(still?1:1-.035*(1-Math.exp(-view.lineAge/9))));
