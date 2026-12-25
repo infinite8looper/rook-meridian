@@ -4,7 +4,8 @@
 // A light figure is a shorter list of triangles over the vertices the full
 // figure already has, so its joints, seams, pigment and speech stay the same.
 // usage: node scripts/lighten-cast.mjs [NAME ...]   (all of them by default)
-// Needs meshoptimizer 1.3: npm install --no-save meshoptimizer@1.3.0
+// Needs the meshoptimizer version pinned in package.json: npm install --no-package-lock
+// The game itself never loads it.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {gunzipSync,gzipSync} from 'node:zlib';
 import {createRequire} from 'node:module';
