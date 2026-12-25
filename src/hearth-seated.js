@@ -6,6 +6,16 @@ const hearthSeated=(()=>{
  const path='assets/cast/handover-1.bin';
  const lightName=role=>'seated-'+role+'-1';
  let take,loading;
+ // The seated file leaves out the code that keeps lamplight off the teeth,
+ // the tongue and the lining. Without it the lining lit up as a pale chip at
+ // the corner of Kade's mouth. Only the mouth has no texture around here.
+ function shelterMouth({rest,uv,e,meta}){
+  const lip=meta.joints['face-13'];
+  for(let i=0;i<meta.vertices;i++){
+   const j=3*i,depth=lip[2]-rest[j+2];
+   if(uv[2*i]<0&&depth>0&&depth<.08&&Math.abs(rest[j]-lip[0])<.04&&Math.abs(rest[j+1]-lip[1])<.035)e[i]=-7.5;
+  }
+ }
  function install(bytes,decode){
   const length=new DataView(bytes.buffer,bytes.byteOffset,4).getUint32(0,true);
   let at=4+length;
@@ -15,6 +25,7 @@ const hearthSeated=(()=>{
    const model=shot.cast[role],{meta}=model;
    if(meta.revision!==motorCast.revisions[role]||meta.vertices>500000)throw Error('Invalid seated cast');
    at=storyCast.unpack(model,bytes,at);
+   shelterMouth(model);
    // Both hands have the same grip for the duration of this take.
    // The working hand lifts off the plate by moving at the wrist.
    storyCast.dress(model,role,'art/seated-'+role+'-1.webp');

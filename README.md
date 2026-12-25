@@ -1380,11 +1380,11 @@ The relief boat reaches Hearth’s eastern apron. Doctor Ilyan asks who can sign
 | --- | --- |
 | ![Rook and Doctor Ilyan at the admissions reader](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-admission.webp?capture=bd1f3b00848e0225) | ![Doctor Ilyan tells Rook how to ask after Silas Lonner](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-departure.webp?capture=191fa121b8f9b9e5) |
 
-Inside the arrivals bar, the bartender works the counter while Kade waits at the last booth. Advance the conversation to join her. The window overlooks the same ward doors the rescue team used.
+Inside the arrivals bar, Olin Marr points out Kade at the last booth and slides Rook’s change back across the counter. Advance the conversation to join her. The window overlooks the same ward doors the rescue team used.
 
-| Entering from the apron | At the brass taps |
+| Entering from the apron | Olin Marr’s counter |
 | --- | --- |
-| ![The Hearth bar from its street door](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-entrance.webp?capture=97d212082a812794) | ![Rook at the working bar counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-working-counter.webp?capture=478f4d34e2cdb9fb) |
+| ![The Hearth bar from its street door](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-entrance.webp?capture=97d212082a812794) | ![Olin Marr leaning on the bar beside Rook](https://infinite8looper.github.io/rook-meridian/previews/hearth-working-counter.webp?capture=478f4d34e2cdb9fb) |
 
 | Crossing to Kade | The window table |
 | --- | --- |

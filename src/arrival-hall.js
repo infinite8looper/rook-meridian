@@ -235,7 +235,7 @@ const arrivalHall=(()=>{
  function camera(name,{at=[.5,.5],fov}){
   const {eye}=lens(name),aim=V.add(eye,ray(name,...at));
   return Object.assign(lookAt(toWorld(eye),toWorld(aim),fov),{enclosedWorkroom:true,closeupDetail:true,surfacePan:.5,surfaceTilt:.45,
-   workLamps:lamps[name].map(([x,y,z,power])=>[...toWorld([x,y,z]),power])});
+   workLamps:(plates[name].lamps||lamps[name]).map(([x,y,z,power])=>[...toWorld([x,y,z]),power])});
  }
  function render(name,view,clock,things,dress){
   const r=renderer;r.fog=null;r.spaceDust=null;
@@ -246,5 +246,5 @@ const arrivalHall=(()=>{
  const pictures=name=>[plates[name].art,clothArt,woolArt];
  const preload=()=>{roomShader.prepare(renderer,'hearth');Object.keys(plates).forEach(name=>pictures(name).forEach(path=>Art.cache(path)))};
  const ready=name=>pictures(name).every(path=>!!Art.image(path));
- return {plates,toWorld,facing,camera,render,preload,ready,wheels,cart,bed,lay,reader,counterTop,ray,spot,ends,sill};
+ return {plates,toWorld,facing,camera,render,preload,ready,wheels,cart,bed,lay,reader,counterTop,ray,spot,ends,sill,kit:{root,blank,push,pipe,bend,backdrop,clothArt}};
 })();
