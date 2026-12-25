@@ -86,6 +86,21 @@ export function contractCensus(ticks=20){
   catch(e){rows.push({id:run(`contracts[${n}].def.title`),trail:[],problems:['staging failed: '+e.stack.split('\n').slice(0,6).join(' ')]})}
  return rows;
 }
+// The opening of 7.10 never reaches the patrol at the hole, so stage its three
+// orders: contacts ahead, the fight, and the crossing once the wing is gone.
+export function coastPatrolCensus(ticks=12){
+ const stage=(id,setup)=>{
+  const run=pilot();run("p=newPilot('classic');fly('classic',6,9,0)");
+  run(`{const s=expeditionState(),r=s.coastGuide,hole=krellPortal(),near=()=>{
+   flight.pos=V.add(hole.pos,V.mul(V.unit(V.sub(laneRoutePort('Cali Base').pos,hole.pos)),3900));flight.vel=[0,0,0];manualFlight();
+   for(const e of expeditionShips())if(!e.expeditionFoe)e.pos=V.add(flight.pos,[60,20,60])};
+   r.course=r.called=true;r.calls=[];r.heard=['guide','coastTable','coastLead'];near();updateCoastDeparture(s);${setup}}`);
+  return JSON.parse(run(`follow({id:'c7/10 ${id}',kind:'expedition'},${ticks})`));
+ };
+ const report="r.calls=[];r.heard.push('callBack','coastAnswer');updateCoastDeparture(s);";
+ return [stage('contacts',''),stage('fight',report+"for(const e of expeditionHostiles())e.cloak=0;"),
+  stage('clear',report+"for(const e of expeditionHostiles().slice())hurt(e,1e5);updateCoastDeparture(s);")];
+}
 export function census(slot,{from=0,to=99,ticks=12}={}){
  const run=pilot();
  const sizes=JSON.parse(run(`p=newPilot('${slot}');JSON.stringify(allStory().map(d=>d.steps.length))`)),rows=[];

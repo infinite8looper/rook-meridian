@@ -452,6 +452,7 @@ async function preparePilots(){
  await rehearseShear(wager,id=>capture(wager,id,...fieldStops[id]));
  const coastStops={
   pilotlight:['Verdant Gate · Shear One’s last job','Queue the jump. Who is staying behind?', "expeditionState().coastGuide.course&&assignmentText().includes('queue the jump')"],
+  coastpatrol:['Drift-23 · The Directorate patrol','Clear the hole with Kade and Shear One. Try losing the fight and reloading in it.', "expeditionState().phase==='patrol'&&expeditionHostiles().length>0"],
   shearhold:['Drift-23 · The pilot light','Wait for Shear to turn and Kade to clear you. Try cancelling and rejoining.', "expeditionState().coastGuide.waiting&&assignmentText().includes('Jump queued')"],
   tidehole:['Azure Coast · The tide hole','Resume mid-crossing and watch for the ferry frequency.', "transit?.hole&&assignmentText().includes('Azure Coast')"],
   factoryline:['Azure Coast · The factory line','Which relay has the next ferry connection?', "expeditionState().azureFlight.course&&assignmentText().includes('factory lane')"],

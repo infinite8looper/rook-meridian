@@ -267,7 +267,7 @@ function taskConfirmation(task){
  const last=flight.taskGoal;
  if(last?.mission!==task.mission){
   flight.taskGoal={mission:task.mission,goal:task.goal,done:task.mission.startsWith('free-')||last?.mission.startsWith('free-')?null:last?.goal,at:simTime};
- }
+ }else last.goal=task.goal; // a step can change its goal before it ends
  const {done,at}=flight.taskGoal;
  return done&&simTime-at<taskConfirmSeconds?done:null;
 }

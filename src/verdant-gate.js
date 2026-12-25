@@ -51,7 +51,7 @@ function placeVerdantSurvey(){
  }
 }
 const verdantClipSeconds={verdantBearing:7.2,verdantKade:4.4,verdantCodes:3.76,verdantWatch:5.6,hail:6.0,verdantPermit:5.92,verdantBerth:6.48,
- guide:7.9,coastTable:5.44,coastLead:6.48,callBack:9.28,coastAnswer:4.64,coastTurn:7.28,coastClear:4.8};
+ guide:7.9,coastTable:5.44,coastLead:6.48,callBack:9.28,coastAnswer:4.64,coastTurn:7.28,coastClear:4.8,azurePatrol:5.44,azurePatrolHalf:2.4,azurePatrolClear:4.56};
 function rememberShearCrossing(){
  const escort={};
  for(const e of expeditionShips())if(!e.expeditionFoe){
@@ -101,6 +101,7 @@ function updateCoastDeparture(s){
   r.course=true;selectExpedition();save();
  }
  if(r.course&&gap<=7000&&!r.called){r.called=true;queueFlightOrders(r,'callBack','coastAnswer');save()}
+ if(r.patrol&&!r.patrol.cleared){updateCoastPatrol(s,hole,gap);return}
  if(r.heard.includes('coastAnswer')&&gap<=1000&&!r.farewell){r.farewell=true;queueFlightOrders(r,'coastTurn','coastClear');save()}
  playFlightOrders(r,krellTalk,verdantClipSeconds);
  if(r.heard.includes('coastTurn')&&!r.turning){r.turning=true;save()}
@@ -108,8 +109,56 @@ function updateCoastDeparture(s){
   const waiting=r.waiting;delete r.waiting;krellPhase('open');if(waiting)maneuver('dock',hole);
  }
 }
+// A Directorate wing waits off the aperture. Kade and Shear One stay in the
+// fight, and the pilot takes the crossing once the wing is gone.
+const coastPatrolWing=8;
+function coastPatrolStation(hole){
+ return V.add(hole.pos,V.mul(V.unit(V.sub(laneRoutePort('Cali Base').pos,hole.pos)),1500));
+}
+function buildCoastPatrol(s){
+ const at=s.contact||coastPatrolStation(krellPortal());
+ for(let i=0;i<coastPatrolWing;i++)krellActor('coastWing'+i,'Directorate interceptor '+(i+1),15,at,[(i%2?1:-1)*(60+i*35),20+i*18,i*40],138,true,{cloak:1,passSlot:i,coastWing:true});
+}
+function updateCoastPatrol(s,hole,gap){
+ const r=s.coastGuide;
+ if(s.phase!=='patrol'){
+  // Cruise covers the last kilometres before the scientists finish their
+  // call. Stop short of the wing and let them, then Kade reports it.
+  if(r.called&&gap<=4000){
+   delete r.waiting;manualFlight();flight.cruise=false;queueFlightOrders(r,'azurePatrol');
+   krellPhase('patrol',coastPatrolStation(hole));
+  }
+ }else if(!r.patrol.sighted){
+  if(r.heard.includes('coastAnswer')){
+   r.patrol.sighted=true;if(flight.autoMode==='formation')manualFlight();selectExpedition();
+   s.verdantCheckpoint=JSON.parse(JSON.stringify(p));save();
+  }
+ }else if(!expeditionHostiles().length){
+  r.patrol.cleared=true;delete s.verdantCheckpoint;repairKrellConvoy();
+  // Finish a sentence under way, but drop a call the fight has overtaken.
+  r.calls=r.calls.filter(key=>!key.startsWith('azurePatrol')||radio?.orderBook===r&&radio.flightOrder===key);
+  queueFlightOrders(r,'azurePatrolClear');krellPhase('start');
+ }else if(expeditionHostiles().length<=coastPatrolWing/2&&!r.patrol.half){
+  r.patrol.half=true;queueFlightOrders(r,'azurePatrolHalf');save();
+ }
+ playFlightOrders(r,krellTalk,verdantClipSeconds);
+}
+function coastPatrolVictim(e){
+ if(!e.expeditionFoe){
+  return expeditionHostiles().filter(q=>q.cloak<.9).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0]||null;
+ }
+ // Half the wing hunts Kade and Shear One. The rest come for the pilot.
+ return e.passSlot%4===1&&expeditionShip('kade')||e.passSlot%4===3&&expeditionShip('shear0')||null;
+}
 function moveCoastGuide(e,s,dt){
- const r=s.coastGuide;if(e.expeditionRole!=='shear0')return false;
+ const r=s.coastGuide;
+ if(s.phase==='patrol'){
+  if(e.expeditionFoe&&!r.patrol.sighted){e.cloak=1;e.vel=[0,0,0];return true}
+  const foe=!e.expeditionFoe&&coastPatrolVictim(e);
+  if(!foe||dist(foe.pos,e.pos)<=650)return false;
+  steerPatrol(e,foe.pos,390,dt);return true;
+ }
+ if(e.expeditionRole!=='shear0')return false;
  if(r.turning){
   const port=laneRoutePort('Cali Base');
   if(!e.npcPort&&r.berth)e.npcPort={...r.berth,port:port.id,ticket:++portQueueTicket};
