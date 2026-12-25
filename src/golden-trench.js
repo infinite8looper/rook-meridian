@@ -110,21 +110,40 @@ const goldenBench=[.62,0,8.75];
 const goldenPanelWall={x:3.30,z0:3.5,z1:9.75,y0:.32,y1:3.18};
 // Third sign on the lintel. A second hand cut the missing stroke at half the
 // depth, which is the correction Senet reads in the dialogue.
-function goldenWallCut(z,y){
- let depth=0;
- const arc=(cz,cy,r,tilt,wide,strength)=>{
+function goldenWallSign(z,y){
+ let near=1;
+ const arc=(cz,cy,r,tilt)=>{
   const dz=z-cz,dy=y-cy,c=Math.cos(tilt),s=Math.sin(tilt),a=c*dz+s*dy,b=-s*dz+c*dy;
   const inner=Math.hypot(a,b+r*.52)-r*1.02,outer=Math.hypot(a,b)-r;
-  const d=Math.max(outer,-inner);
-  if(d<.015)depth=Math.max(depth,strength*smoothStep(clamp((.015-d)/wide,0,1)));
+  near=Math.min(near,Math.max(outer,-inner));
  };
  for(const [i,cz] of [4.55,6.35,8.2].entries())for(const [j,cy] of [2.62,2.02,1.42,.83].entries()){
   if(i===2&&j===3)continue;
-  arc(cz+.09*Math.sin(3*i+j),cy,.31-.018*i,Math.PI-.42-.1*Math.sin(i*2+j),.047,1);
+  arc(cz+.09*Math.sin(3*i+j),cy,.31-.018*i,Math.PI-.42-.1*Math.sin(i*2+j));
  }
+ return near;
+}
+function goldenWallCut(z,y){
+ let depth=smoothStep(clamp(-goldenWallSign(z,y)/.034,0,1));
  // Upright rules divide the columns of signs.
  for(const cz of [3.72,5.45,7.27,9.12])depth=Math.max(depth,.42*smoothStep(clamp((.022-Math.abs(z-cz-.012*Math.sin(5*y)))/.017,0,1)));
  return depth;
+}
+// Dress a wall face in squared stones. Each stone uses its own piece of the
+// print, projected straight at the face, so no cut or chamfer smears it.
+function goldenAshlar(m,start,{long,high,size=2.5,stagger=.5}){
+ for(let i=start;i<m.p.length;i+=9){
+  const z=(m.p[i+2]+m.p[i+5]+m.p[i+8])/3,y=(m.p[i+1]+m.p[i+4]+m.p[i+7])/3;
+  const row=Math.floor(y/high),shift=(row&1)*stagger*long,column=Math.floor((z+shift)/long);
+  const pick=n=>{const v=Math.sin(column*12.9898+row*78.233+n*37.719)*43758.5453;return v-Math.floor(v)};
+  const z0=column*long-shift,y0=row*high,room=[size-long,size-high],turn=pick(3)<.5;
+  for(let k=0;k<3;k++){
+   let u=(m.p[i+3*k+2]-z0+room[0]*pick(1))/size,v=(m.p[i+3*k+1]-y0+room[1]*pick(2))/size;
+   if(turn)u=1-u;
+   const uv=atlasQuarter(goldenBasalt,clamp(u,.004,.996),clamp(1-v,.004,.996));
+   m.uv[(i/3+k)*2]=uv[0];m.uv[(i/3+k)*2+1]=uv[1];
+  }
+ }
 }
 function buildGoldenTrench(kit){
  const {mesh,box,tube,quad,cap,join,grow}=kit,rand=grow(47161);
@@ -180,35 +199,41 @@ function buildGoldenTrench(kit){
  const wall=goldenPanelWall,nz=236,ny=106,surface=(z,y)=>{
   const cut=goldenWallCut(z,y),edge=Math.min(z-wall.z0,wall.z1-z,y-wall.y0+.1,wall.y1-y);
   const worn=.016*Math.sin(3.1*z+1.7*y)+.011*Math.sin(9.3*z-6*y)+.005*Math.sin(31*z+17*y);
-  const slab=.030*(Math.floor((z+.14*Math.sin(y*3))/1.83)%2)+.019*(Math.floor((y+.08*Math.sin(z*2.2))/1.07)%2);
+  // Fine joints between the squared stones of the panel.
+  const course=y/1.07,row=Math.floor(course),bond=(z+(row&1)*.5*1.83)/1.83;
+  const joint=Math.min(Math.abs(course-Math.round(course))*1.07,Math.abs(bond-Math.round(bond))*1.83);
+  const slab=.012*Math.max(0,1-joint/.018)+.010*Math.sin(9*Math.floor(bond)+5*row);
   return [wall.x+worn+slab+.074*cut+.04*Math.max(0,.09-edge)*8,cut];
  };
  const rows=Array.from({length:ny+1},(_,j)=>Array.from({length:nz+1},(_,i)=>{
-  const z=wall.z0+(wall.z1-wall.z0)*i/nz,y=wall.y0+(wall.y1-wall.y0)*j/ny,[x,cut]=surface(z,y);
+  let z=wall.z0+(wall.z1-wall.z0)*i/nz,y=wall.y0+(wall.y1-wall.y0)*j/ny;
+  if(i&&j&&i<nz&&j<ny)[z,y]=settleRelief(z,y,goldenWallSign,[0,-.034],.0268);
+  const [x,cut]=surface(z,y);
   return Object.assign([x,y,z],{cut});
  }));
  let start=m.p.length;
- for(let j=0;j<ny;j++)for(let i=0;i<nz;i++)quad(m,rows[j][i],rows[j][i+1],rows[j+1][i+1],rows[j+1][i],'#4b413b',0,[wall.x+4,rows[j][i][1],rows[j][i][2]]);
- goldenSkin(m,start,goldenBasalt,1.85,.12);
+ for(let j=0;j<ny;j++)for(let i=0;i<nz;i++)reliefQuad(quad,m,[rows[j][i],rows[j][i+1],rows[j+1][i+1],rows[j+1][i]],p=>goldenWallSign(p[2],p[1]),'#4b413b',0,[wall.x+4,rows[j][i][1],rows[j][i][2]]);
+ goldenAshlar(m,start,{long:1.83,high:1.07});
  // Smooth the facets of the worn field but keep the cut rims crisp.
- let q=start;
- for(let j=0;j<ny;j++)for(let i=0;i<nz;i++)for(const [a,b] of [[j,i],[j,i+1],[j+1,i+1],[j,i],[j+1,i+1],[j+1,i]]){
-  const p=rows[a][b],e=.021,dz=(surface(p[2]+e,p[1])[0]-surface(p[2]-e,p[1])[0])/(2*e),dy=(surface(p[2],p[1]+e)[0]-surface(p[2],p[1]-e)[0])/(2*e),l=Math.hypot(1,dy,dz);
-  m.n[q]=-1/l;m.n[q+1]=dy/l;m.n[q+2]=dz/l;
-  // Shade the floor of each cut with the dark pitted end of the print.
-  if(p.cut>.55){m.uv[q/3*2]=.690+.006*Math.sin(p[2]*9);m.uv[q/3*2+1]=.094+.006*Math.sin(p[1]*11)}
-  q+=3;
- }
+ // A deep cut sees less of the sky. Negative emission holds back the light.
+ const dress=(height,depth)=>{
+  for(let q=start;q<m.p.length;q+=3){
+   const y=m.p[q+1],z=m.p[q+2],e=.011,dz=(height(z+e,y)-height(z-e,y))/(2*e),dy=(height(z,y+e)-height(z,y-e))/(2*e),l=Math.hypot(1,dy,dz);
+   m.n[q]=-1/l;m.n[q+1]=dy/l;m.n[q+2]=dz/l;m.e[q/3]=-.62*depth(z,y);
+  }
+ };
+ dress((z,y)=>surface(z,y)[0],goldenWallCut);
  // Plinth, pilasters and the projecting lintel with its row of ten signs.
  const block=(x0,x1,y0,y1,z0,z1,parts=6)=>{
-  const first=m.p.length;
   for(let i=0;i<parts;i++){
+   const first=m.p.length;
    const long=z1-z0>y1-y0,a=i/parts,b=(i+1)/parts,g=.006;
    const lo=long?[z0+(z1-z0)*a+g,y0]:[z0,y0+(y1-y0)*a+g],hi=long?[z0+(z1-z0)*b-g,y1]:[z1,y0+(y1-y0)*b-g];
    const chip=.018*rand();
    box(m,[(x0+x1)/2+chip,(lo[1]+hi[1])/2,(lo[0]+hi[0])/2],[x1-x0,hi[1]-lo[1],hi[0]-lo[0]],'#5a4a40');
+   // Each stone takes one unbroken piece of the print.
+   goldenSkin(m,first,goldenBasalt,2.5,rand());
   }
-  goldenSkin(m,first,goldenBasalt,1.35,rand());
  };
  block(3.0,3.9,-.5,.34,2.7,10.7,5);block(2.93,3.6,.34,.52,2.7,10.6,7);
  for(const z of [3.05,10.2]){
@@ -217,13 +242,16 @@ function buildGoldenTrench(kit){
   for(const s of [-.2,.2])block(2.955,3.1,.70,2.80,z+s-.095,z+s+.095,1);
  }
  // Lintel. Build its carved face as a fitted relief above the panel.
- const lz0=2.35,lz1=10.95,ly0=3.18,ly1=4.08,LN=250,LM=30;
+ const lz0=2.35,lz1=10.95,ly0=3.18,ly1=4.08,LN=300,LM=32;
+ const signs=(z,y)=>{
+  let near=1;
+  for(let i=0;i<11;i++){const dz=z-3.0-.725*i,dy=y-3.63;near=Math.min(near,Math.max(Math.hypot(dz,dy)-.265,.268-Math.hypot(dz+.135,dy)))}
+  return near;
+ };
  const sign=(z,y)=>{
-  let depth=0;
+  let depth=smoothStep(clamp(-signs(z,y)/.034,0,1));
   for(let i=0;i<11;i++){
-   const cz=3.0+.725*i,cy=3.63,dz=z-cz,dy=y-cy,outer=Math.hypot(dz,dy)-.265,inner=.268-Math.hypot(dz+.135,dy);
-   const d=Math.max(outer,inner);
-   if(d<.012)depth=Math.max(depth,smoothStep(clamp((.012-d)/.045,0,1)));
+   const dz=z-3.0-.725*i,dy=y-3.63;
    if(i===8){
     // The dropped stroke. Shallow, narrow and a little too straight.
     const t=clamp((dy+.19)/.38,0,1),e=Math.abs(dz-.02+.05*t)+Math.max(0,Math.abs(dy)-.19);
@@ -232,18 +260,12 @@ function buildGoldenTrench(kit){
   }
   return depth;
  };
- const lintel=(z,y)=>2.80+.026*Math.sin(2.7*z)+.012*Math.sin(8*z+5*y)+.080*sign(z,y)+.16*Math.max(0,(.07-Math.min(y-ly0,ly1-y)))+.04*(Math.floor((z+9)/2.17)%2);
- const beam=Array.from({length:LM+1},(_,j)=>Array.from({length:LN+1},(_,i)=>{const z=lz0+(lz1-lz0)*i/LN,y=ly0+(ly1-ly0)*j/LM;return [lintel(z,y),y,z]}));
+ const lintel=(z,y)=>2.80+.026*Math.sin(2.7*z)+.012*Math.sin(8*z+5*y)+.080*sign(z,y)+.16*Math.max(0,(.07-Math.min(y-ly0,ly1-y)))+.012*Math.max(0,1-Math.abs((z/2.17)%1-.5)*2.17/.018);
+ const beam=Array.from({length:LM+1},(_,j)=>Array.from({length:LN+1},(_,i)=>{let z=lz0+(lz1-lz0)*i/LN,y=ly0+(ly1-ly0)*j/LM;if(i&&j&&i<LN&&j<LM)[z,y]=settleRelief(z,y,signs,[0,-.034],.0284);return [lintel(z,y),y,z]}));
  start=m.p.length;
- for(let j=0;j<LM;j++)for(let i=0;i<LN;i++)quad(m,beam[j][i],beam[j][i+1],beam[j+1][i+1],beam[j+1][i],'#66523f',0,[9,3.6,beam[j][i][2]]);
- goldenSkin(m,start,goldenBasalt,1.5,.4);
- q=start;
- for(let j=0;j<LM;j++)for(let i=0;i<LN;i++)for(const [a,b] of [[j,i],[j,i+1],[j+1,i+1],[j,i],[j+1,i+1],[j+1,i]]){
-  const [,y,z]=beam[a][b],e=.017,dz=(lintel(z+e,y)-lintel(z-e,y))/(2*e),dy=(lintel(z,y+e)-lintel(z,y-e))/(2*e),l=Math.hypot(1,dy,dz);
-  m.n[q]=-1/l;m.n[q+1]=dy/l;m.n[q+2]=dz/l;
-  if(sign(z,y)>.6){m.uv[q/3*2]=.690;m.uv[q/3*2+1]=.094}
-  q+=3;
- }
+ for(let j=0;j<LM;j++)for(let i=0;i<LN;i++)reliefQuad(quad,m,[beam[j][i],beam[j][i+1],beam[j+1][i+1],beam[j+1][i]],p=>signs(p[2],p[1]),'#66523f',0,[9,3.6,beam[j][i][2]]);
+ goldenAshlar(m,start,{long:2.17,high:1.36,stagger:0,size:2.9});
+ dress(lintel,sign);
  block(2.83,4.2,3.14,3.2,lz0,lz1,9);block(2.86,4.4,4.06,4.16,lz0,lz1,8);
  for(const z of [lz0-.01,lz1+.01]){start=m.p.length;box(m,[3.5,3.63,z],[1.36,.92,.05],'#5a4a40');goldenSkin(m,start,goldenBasalt,1.2,.3)}
  // Survey string on brass pegs, a graduated staff and the shovel left there.

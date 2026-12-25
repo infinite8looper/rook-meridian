@@ -21,8 +21,20 @@ function goldenGroundReady(room){
 // Keep the painted study up only while the first download is in progress, and
 // lift it on the frame the live room can be drawn.
 function goldenGroundCurtain(room,key){
+ const painting=storyBackdrop&&backdrop.style.backgroundImage;
  if(!goldenGroundReady(room)){setStoryBackdrop(goldenBackdrop(room,key));return true}
- if(storyBackdrop){setBackdrop('');overlay.style.display='none'}
+ if(painting){
+  setBackdrop('');overlay.style.display='none';
+  // Dissolve the study over the first live frames.
+  if(backdrop.animate&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+   const still=document.createElement('div');still.className='story-dissolve';still.style.backgroundImage=painting;
+   backdrop.style.display='block';backdrop.appendChild(still);
+   still.animate([{opacity:1},{opacity:0}],{duration:480,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{
+    if(still.parentNode!==backdrop)return;
+    still.remove();if(!backdrop.className)backdrop.style.display='none';
+   };
+  }
+ }
  return false;
 }
 // Time since the cue. Every moving mark below eases to rest, so a player may
@@ -122,22 +134,43 @@ function goldenPadParty(key,t,clock){
  const setup=goldenSetups[key],speech=goldenSpeech(key,t),people=[],at={};
  const add=(role,pos,yaw,extra={})=>{at[role]=V.add(pos,[0,goldenHeads[role]||1.58,0]);people.push({role,pos,yaw,phase:{senet:.21,kade:.58,nell:.37,fitter:.7,clerk:.12}[role],...extra})};
  const sway=phase=>[.020*Math.sin(clock*.43+phase),-.025+.008*Math.sin(clock*.61+phase*2),.011*Math.sin(clock*.37+phase)];
- const nell=[-1.16,0,3.26],senet=[1.74,0,3.50],brace=goldenHold('brace',key==='shock'?1-.45*goldenEase(t,2.1,3.7):0,0,9);
+ const nell=[-1.16,0,3.26],senet=[1.74,0,3.50];
+ // The blast reaches each person a moment apart. Everyone flinches, drops
+ // with bent knees over planted feet, looks for the hit, then gets moving.
+ const shock=key==='shock',hits={kade:.06,nell:.17,senet:.29,fitter:.22,clerk:.36};
+ const flinch=role=>{const q=t-hits[role];return goldenHold('flinch '+role,shock?goldenEase(q,0,.18)*(1-goldenEase(q,.55,1.2)):0,0,16)};
+ const crouch=role=>{const q=t-hits[role];return goldenHold('crouch '+role,shock?goldenEase(q,.04,.5)*(1-.84*goldenEase(q,2.5,3.9)):key==='away'?.32*(1-goldenEase(t,.4,2.1)):0,key==='away'?.32:0,12)};
+ const turned=role=>{const q=t-hits[role];return goldenHold('turned '+role,shock?goldenEase(q,.75,1.4)*(1-goldenEase(q,2.6,3.5)):0,0,7)};
+ const low={},wince={},twist={};
+ for(const role in hits){low[role]=crouch(role);wince[role]=flinch(role);twist[role]=turned(role)}
+ // One arm comes up to shield the face from grit thrown across the pad.
+ const shield=(pos,yaw,side,k,rest)=>{
+  const up=goldenReach(pos,yaw,[side*.15,1.17,.34],[-side*.42,.88,-.12],[0,.12,-1]),out={weight:1};
+  for(const part of ['wrist','fingers','palm'])out[part]=V.mix(rest[part],up[part],k);
+  return out;
+ };
  const ny=1.02,sy=setup==='count'?-1.5:-1.28;
  const rail=side=>side>0?[-.61,1.062,3.42]:[-.61,1.062,3.84];
  // Hands stay on the near push bar while the rack is moving to the ship.
  const count=setup==='count',tally=goldenHold('tally',+count,0,3.8);
- add('nell',nell,ny,{body:[0,-.10-.23*brace,.0],hands:side=>count?side<0?
+ add('nell',nell,ny,{body:[-.34*twist.nell+.10*wince.nell,-.10-.30*low.nell-.12*wince.nell,-.05*wince.nell,.34*low.nell,.13*low.nell],hands:side=>count?side<0?
    goldenReach(nell,ny,[-.11,1.10,.30],[.75,.18,.62],[.1,.95,-.25],tally):goldenReach(nell,ny,[.13,1.17,.30],[-.72,-.05,.65],[-.55,-.72,-.1],tally):
-   side>0?{wrist:[-.665,1.115,3.44],fingers:[.92,-.32,.20],palm:[-.25,-.95,0],weight:1}:goldenReach(nell,ny,[-.235,1.0,.05],[.55,-.45,.62],[1,.1,-.2])});
+   side>0?{wrist:[-.665,1.115,3.44],fingers:[.92,-.32,.20],palm:[-.25,-.95,0],weight:1}:shield(nell,ny,-1,low.nell*(1-.25*twist.nell),goldenReach(nell,ny,[-.235,1.0,.05],[.55,-.45,.62],[1,.1,-.2]))});
  const signal=goldenHold('signal',+(key==='away'&&t>.4&&t<4),0,4.2);
  // Her near hand lifts from the push bar to call the crew, then returns.
  const bar={wrist:[1.445,1.112,3.42],fingers:[-.94,-.30,.02],palm:[.25,-.95,0]},call=goldenReach(senet,sy,[-.30,1.30,.25],[-.62,.35,.7],[.2,-.7,.6]);
  const near={weight:1};for(const part of ['wrist','fingers','palm'])near[part]=V.mix(bar[part],call[part],signal);
- add('senet',senet,sy,{body:[0,-.06-.25*brace,.0],hands:side=>side<0&&!count?near:goldenReach(senet,sy,[side*.235,1.0,.05],[-side*.55,-.45,.62],[-side,.1,-.2])});
+ add('senet',senet,sy,{body:[.22*twist.senet-.10*wince.senet,-.06-.32*low.senet-.12*wince.senet,.05*wince.senet,.36*low.senet,.14*low.senet],hands:side=>{
+  if(side<0&&!count)return near;
+  const rest=goldenReach(senet,sy,[side*.235,1.0,.05],[-side*.55,-.45,.62],[-side,.1,-.2]);
+  return count?rest:shield(senet,sy,side,low.senet,rest);
+ }});
  if(setup==='blast'){
-  const kade=[-2.42,0,1.28],y=.62;
-  add('kade',kade,y,{body:[-.05,-.03-.36*brace,.02],hands:side=>goldenReach(kade,y,[side*.17,1.16-.17*brace,.40],[-side*.18,.55,.8],[0,-.42,-1],brace)});
+  // Kade drops first, then runs low past Nell toward the open hatch.
+  const from=[-2.42,0,1.28],to=[-2.12,0,3.62],distance=dist(from,to),run=goldenEase(t,2.7,4.7),kade=V.mix(from,to,run),y=Math.atan2(to[0]-from[0],to[2]-from[2]);
+  const rest=side=>goldenReach(kade,y,[side*.235,1.0,.07],[-side*.45,-.35,.8],[-side,.1,-.2]);
+  add('kade',kade,y,{along:distance*run,distance,strides:4,body:[-.10*twist.kade,-.03-.36*low.kade-.10*wince.kade,.05*wince.kade,.36*low.kade,.13*low.kade],
+   hands:side=>side<0?shield(kade,y,side,low.kade,rest(side)):rest(side)});
  }
  // The last two trench workers climb during the count. Their paths and
  // pace are continuous across the three camera setups.
@@ -146,16 +179,22 @@ function goldenPadParty(key,t,clock){
   const distance=12.4,k=clamp((boarding-start)/(distance/1.12),0,1),along=distance*k,z=4.9+along;
   const on=z>goldenRamp.z0&&z<goldenRamp.z1;
   add(role,[x+.35*(1-goldenEase(k,0,.35))*(x<3?1:-1),goldenRampHeight(z),z],0,{along,distance,strides:18,slope:on?goldenRampSlope:0,
-   body:[0,on?-.13:-.05,0],look:[2.75,2.9,16]});
+   body:[0,(on?-.13:-.05)-.20*low[role],0,.17*low[role],.05*low[role]],look:V.mix([2.75,2.9,16],[-9.5,2.4,30],twist[role])});
  }
  const speaker=at[speech.role]||[2.75,1.7,9];
  for(const actor of people){
   if(actor.look)continue;
-  const own=actor.role===speech.role,hot=key==='shock'?goldenEase(t,.25,.7):0;
+  const own=actor.role===speech.role,q=t-hits[actor.role];
   if(actor.role==='nell')actor.look=count&&own?V.mix([-.88,1.2,3.6],at.senet,goldenEase(Math.sin(clock*.55),.1,.8)):own?key==='rackCall'?V.mix([.35,1.2,3.7],[-1.4,1.75,-1.8],goldenEase(t,.3,1.1)):at.senet:speaker;
   else if(actor.role==='senet')actor.look=own?V.mix(at.nell,[-.8,1.64,-1.4],key==='rackRelease'?.72:.2+.2*Math.sin(clock*.4)):speaker;
   else actor.look=[-9.5,2.6,30];
-  if(hot)actor.look=V.mix(actor.look,[-9.5,2.4,30],hot);
+  if(shock){
+   // Heads duck away from the flash before anyone dares to look at it.
+   const away=goldenFrom(actor.pos,actor.yaw,[actor.role==='senet'?-.25:.25,.35,1.1]);
+   const next=actor.role==='kade'?[1.6,2.0,11]:actor.role==='nell'?at.senet:at.nell;
+   const mark=q<0?actor.look:q<.62?away:q<2.6?[-9.5,2.6,30]:next;
+   actor.look=mark;
+  }
  }
  return {people,props:{},speech,setup};
 }
@@ -178,7 +217,7 @@ function goldenGroundCamera(room,setup,t,phone,aspect){
  let [eye,at,fov]=views[setup];
  // A shallow screen gives more of its height to the caption. Tilt down to
  // lift the faces, without changing the lens or their floor contact.
- if(phone)at=V.add(at,[0,-({sample:.17,lintel:.86,blast:.84,trolley:.66,count:.62,rack:.40,report:.46}[setup]||.30)*dist(eye,at)/4,0]);
+ if(phone)at=V.add(at,[0,-({sample:.17,lintel:.86,blast:.84,trolley:.66,count:.62,rack:.40,report:.46}[setup]||.30)*.42*dist(eye,at)/4,0]);
  if(aspect<1.35)fov=Math.min(1.32,2*Math.atan(Math.tan(fov/2)*1.35/aspect));
  const camera=lookAt(V.add(eye,[.010*Math.sin(t*.71),.007*Math.sin(t*.53+1),0]),at,fov);
  camera.closeupDetail=true;return camera;
@@ -300,7 +339,7 @@ function renderGoldenGround(s,key){
   if(stone?.show>.02)mesh('stone',set.stone,stone.pos,1,V.basis(stone.yaw));
  }else{
   mesh('freighter',set.freighter);mesh('trolley',set.trolley,stage.trolley);
-  r.mesh('golden pad panels',Landmarks.senetPanels,V.add(stage.trolley,[0,goldenTrolleyRack.y,0]),goldenTrolleyRack.scale,V.basis(Math.PI),27);
+  r.mesh('golden pad panels',Landmarks.goldenPanels,V.add(stage.trolley,[0,goldenTrolleyRack.y,0]),goldenTrolleyRack.scale,V.basis(Math.PI),27);
  }
  for(const actor of stage.people){
   const own=actor.role===stage.speech.role;

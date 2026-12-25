@@ -167,6 +167,14 @@ function goldenHoldCase(kit,m,[x,y,z],h){
  const {box}=kit,start=m.p.length;box(m,[x,y+h/2,z],[.86,h,.96],'#6d5a43');goldenSkin(m,start,goldenQuilt,1.2,z);
  for(const dy of [.08,h-.08])box(m,[x,y+dy,z],[.89,.05,.99],'#4e4a3f');
 }
+// The research panels as they stand under the work lamps of the loading cut.
+// They wear the same basalt print as the doorway they came from.
+function buildGoldenPanels(kit){
+ const m=buildSenetPanels(kit);
+ m.surfaceAtlas='art/golden-trench-materials.webp';
+ for(let i=0;i<m.uv.length;i+=2)if(m.uv[i]>=0){const uv=atlasQuarter(goldenBasalt,.8*m.uv[i],.8*m.uv[i+1]);m.uv[i]=uv[0];m.uv[i+1]=uv[1]}
+ return m;
+}
 // Low recovery trolley. Its cradle holds the bench rack by the lower tray.
 function buildGoldenTrolley(kit){
  const {mesh,box,tube}=kit,m=mesh(),yellow='#c1953a',iron='#2f3535',steel='#707672';

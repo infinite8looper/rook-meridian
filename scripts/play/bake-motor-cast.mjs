@@ -157,10 +157,10 @@ const [root,output,...roles]=process.argv.slice(2);
 if(!root||!output)throw Error('Pass the Reviews root and destination directory');
 mkdirSync(output,{recursive:true});
 for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
- // Nell shares the fitted porter's body. Her dyed uniform has its own
- // revision, while the study hash still points at the reviewed source.
- const source08=roster().find(r=>r.id===(role==='nell'?'porter':role));
- const row=role==='nell'?{...source08,id:role,revision:1}:source08;
+ // Nell stands in the fitted porter's body. The two field actors carry their
+ // own file revision, while the study hash still names the reviewed source.
+ const source08=roster().find(r=>r.id===(role==='nell'?'porter':role)),packed={senet:8,nell:2}[role];
+ const row=packed?{...source08,id:role,revision:packed}:source08;
  const name=['rook','kade'].includes(role)?role:'crew';
  const mod=await import('./'+name+'-motor-export.mjs');
  const sample=mod.exportRook||mod.exportKade||mod.exportCrew;
@@ -198,7 +198,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    }
    if(label==='wisps'&&!strands.get(part)[face[0]]){source++;return}
   }
-  const exact=lookout?part.exact:label.startsWith('mouth')||label==='band'&&role==='rook'&&process.env.ROOK_LISTENING_FIST==='1'||!far&&((hair&&strands.get(part)[face[0]])||plate||/^(jacket|sleeve|equipment|shirt|hair|ear|eye|mouth|stud)$/.test(label));
+  const exact=lookout?part.exact:ground&&part?true:label.startsWith('mouth')||label==='band'&&role==='rook'&&process.env.ROOK_LISTENING_FIST==='1'||!far&&((hair&&strands.get(part)[face[0]])||plate||/^(jacket|sleeve|equipment|shirt|hair|ear|eye|mouth|stud)$/.test(label));
   if(exact&&!parts.has(part))parts.set(part,new Map());
   const map=exact?parts.get(part):maps[k],ids=[];
   source++;
@@ -212,7 +212,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
     // The trench cameras stand two to five metres away. Keep the collar
     // folds, webbing and individual curls that read at that distance.
     ground&&/hair|locks|wisps/.test(label)?.9:ground&&/brows|nail/.test(label)?.8:ground&&label==='hand'?1.9:
-    ground&&label==='cap'?4:ground&&/coat|sleeve|equipment/.test(label)?3.6:ground&&/boots|trousers|leg/.test(label)?6.2:
+    ground&&label==='cap'?4:ground&&/coat|collar|sleeve|equipment/.test(label)?3.6:ground&&/boots|trousers|leg/.test(label)?6.2:
     ground&&label==='skin'&&!(z>62&&y>1490)?2.4:
     far&&label==='skin'&&y>1490&&y<1670&&z>62&&Math.abs(x)<66?(Math.abs(x)<34&&z>83&&y>1530&&y<1615?.22:.62):
     !far&&label==='head'&&y>1500&&y<1650&&z>60&&Math.abs(x)<64?.25:
