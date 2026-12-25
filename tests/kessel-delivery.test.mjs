@@ -22,10 +22,12 @@ test('older approaches retain their assigned carrier through landing, then settl
   assert.ok(run("sequence==='dock'&&p.system===originalSystem&&p.port===ferryName&&p.mission.tidalBoarded&&p.kesselPlans==='Vigil'"));
   assert.ok(run("p.rep['The Order']===90&&p.rep.Nomads===2&&p.credits===originalCash"));
   run(`while(p.mission&&kesselCurrent('deck')!=='invitation')doAction('kessel:next')`);
-  assert.match(run('ui.innerHTML'),/Collect pay and join Ward/);
-  assert.match(run('assignmentText()'),/join Ward.*Stay aboard Night Ferry/);
+  assert.match(run('ui.innerHTML'),/Collect flight pay/);
+  assert.match(run('assignmentText()'),/Stay aboard Night Ferry.*join Ward/);
   assert.ok(run("[kesselDeckTalk.invitation,rescueTalk.bunk].every(([actor,line])=>VoiceBank.clips[VoiceBank.key(line,actor)])"));
   run(`doAction('kessel:next')`);
+  assert.ok(run("lastPortTab==='concourse'&&!vigilOfferPlaying()"));
+  run("doAction('dock:president')");
   assert.ok(run("lastPortTab==='president'&&rescueLine('brief')==='bunk'"));
   run(`doAction('kessel:next');save();startPilot('classic')`);
   assert.equal(run('p.credits-originalCash'),commission-advance-balance);
@@ -66,4 +68,22 @@ test('the plans stay with Hasumi for every outcome of the yard flight',()=>{
  assert.equal(art('chair'),'night-ferry-pressure');
  assert.equal(art('rest'),'night-ferry-colonel');
  assert.ok(run("Object.keys(kesselDeckTalk).slice(5).every(key=>ferryDeckShot(key).art!=='night-ferry-deck'&&ferryDeckShot(key).alt)"));
+});
+
+test('Rook asks Orrel about the notice of his death, and a save on either side of it keeps its line',()=>{
+ const {run}=game();run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=9;p.system='Hamburg';p.port=ferryName;
+ p.mission={source:'story',index:9,step:12,n:0,kesselRevision:2,tidalBoarded:true,system:p.system};
+ stationFerry(p.system);spawnLocal();stationPage('concourse');doAction('dock:kessel');`);
+ const lines=Array.from(run("kesselLines('deck')")),at=lines.indexOf('notice');
+ assert.deepEqual(lines.slice(at-1,at+2),['reunion','notice','namesake']);
+ for(const key of [lines[at-1],'notice','namesake',lines[at+2]]){
+  run(`p.mission.kesselLine='${key}';save();startPilot('classic');doAction('dock:kessel')`);
+  assert.equal(run("kesselCurrent('deck')"),key);
+ }
+ run("p.mission.kesselLine='reunion';doAction('kessel:next')");
+ assert.match(run('ui.innerHTML'),/The man they named was Silas Lonner/);
+ run("doAction('kessel:next')");
+ assert.match(run('ui.innerHTML'),/give him his own name back/);
+ run("doAction('kessel:next')");
+ assert.equal(run("kesselCurrent('deck')"),lines[at+2]);
 });

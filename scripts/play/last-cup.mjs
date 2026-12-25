@@ -31,13 +31,14 @@ export default async function lastCup(play){
  const room=await read('lairRoom()');
  assert.ok(['offer','pad'].includes(room));
  const offer=room==='offer',line=()=>read('lairLine(lairRoom())');
- await press('dock:lair');
+ const seat=offer?'dock:wardVisit':'dock:lair';
+ await press(seat);
  for(let i=0;i<18&&!/^cup/.test(await line());i++)await press('lair:next');
  const key=await line();assert.match(key,/^cup/);
  if(process.env.SOURCE)assert.equal(key,process.env.SOURCE);
  const pilot=await store('ticket');
  play.note(JSON.stringify({key,cup:pilot.wardOrder.cup}));
- await play.loadSave(pilot);await press('dock:lair');
+ await play.loadSave(pilot);await press(seat);
  assert.equal(await line(),key);
  await play.wait(650);
  await play.shot('ticket');
@@ -48,7 +49,7 @@ export default async function lastCup(play){
  if(offer){
   const pocket=!!process.env.POCKET;
   await press(pocket?'lair:pocket':'lair:next');
-  assert.equal(await line(),'messChair');
+  await press('dock:lair');assert.equal(await line(),'messChair');
   assert.equal((await store('chosen')).wardOrder.cup.route,pocket?'pocket':'desk');
   for(let i=0;i<24&&!await read('inLairPocket()');i++)await press(await line()==='offer'?'lair:sign':'lair:next');
   const start=await store('plasma-deck');

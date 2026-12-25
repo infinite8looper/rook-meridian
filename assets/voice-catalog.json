@@ -11911,6 +11911,22 @@
     }
   },
   {
+    "key": "Orrel\nOnce we’re inside, we break the crystals that feed their city, then fit the Folio to the gate. When the old network wakes, the Choir lose the power they’ve been drawing from it.",
+    "line": "Once we’re inside, we break the crystals that feed their city, then fit the Folio to the gate. When the old network wakes, the Choir lose the power they’ve been drawing from it.",
+    "speaker": "Orrel",
+    "text": "Once we’re inside, we break the crystals that feed their city, then fit the Folio to the gate. When the old network wakes, the Choir lose the power they’ve been drawing from it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
     "key": "Elias Rook\nOtto, you have people waiting in Amber Rest. You got them home once. Nobody would mind if you stayed with them.",
     "line": "Otto, you have people waiting in Amber Rest. You got them home once. Nobody would mind if you stayed with them.",
     "speaker": "Elias Rook",
@@ -17565,7 +17581,7 @@
     "key": "Ira Voigt\nRika, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable.",
     "line": "Rika, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable.",
     "speaker": "Ira Voigt",
-    "text": "Ena, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable.",
+    "text": "Rika, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable.",
     "profile": {
       "names": [
         "Rishi"
@@ -17814,10 +17830,10 @@
     }
   },
   {
-    "key": "Hasumi\nI need someone he hasn’t been seen with. You can get through the border on your own papers. Can I tell him to expect you?",
-    "line": "I need someone he hasn’t been seen with. You can get through the border on your own papers. Can I tell him to expect you?",
+    "key": "Hasumi\nI need someone he hasn’t been seen with. I’ll give you papers in another name for the border. Can I tell him to expect you?",
+    "line": "I need someone he hasn’t been seen with. I’ll give you papers in another name for the border. Can I tell him to expect you?",
     "speaker": "Hasumi",
-    "text": "I need someone he hasn’t been seen with. You can get through the border on your own papers. Can I tell him to expect you?",
+    "text": "I need someone he hasn’t been seen with. I’ll give you papers in another name for the border. Can I tell him to expect you?",
     "profile": {
       "names": [
         "Rishi"
@@ -17865,10 +17881,10 @@
     }
   },
   {
-    "key": "Hasumi\nYou have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
-    "line": "You have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
+    "key": "Hasumi\nThis passport is Crown League, in another name. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
+    "line": "This passport is Crown League, in another name. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
     "speaker": "Hasumi",
-    "text": "You have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
+    "text": "This passport is Crown League, in another name. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
     "profile": {
       "names": [
         "Rishi"
@@ -19559,7 +19575,7 @@
     "key": "Ira Voigt\nThree here. The canopy has gone opaque. I can hear the lamp on the dash clicking. Rika, am I clear of you?",
     "line": "Three here. The canopy has gone opaque. I can hear the lamp on the dash clicking. Rika, am I clear of you?",
     "speaker": "Ira Voigt",
-    "text": "Three here. The canopy has gone opaque. I can hear the lamp on the dash clicking. Ena, am I clear of you?",
+    "text": "Three here. The canopy has gone opaque. I can hear the lamp on the dash clicking. Rika, am I clear of you?",
     "profile": {
       "names": [
         "Rishi"
@@ -19639,7 +19655,7 @@
     "key": "Anja Reiss\nJens? Rika? Riveter calling any of the press flight. Otto, that is all five.",
     "line": "Jens? Rika? Riveter calling any of the press flight. Otto, that is all five.",
     "speaker": "Anja Reiss",
-    "text": "Jens? Ena? Riveter calling any of the press flight. Otto, that is all five.",
+    "text": "Jens? Rika? Riveter calling any of the press flight. Otto, that is all five.",
     "profile": {
       "names": [
         "Daniel"
@@ -20072,6 +20088,40 @@
       "id": "Ellis Ward",
       "slot": 2,
       "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nYou’re Orrel? The news said you were killed at the border. The man they named was Silas Lonner. I’d spoken to him that same day.",
+    "line": "You’re Orrel? The news said you were killed at the border. The man they named was Silas Lonner. I’d spoken to him that same day.",
+    "speaker": "Elias Rook",
+    "text": "You’re Orrel? The news said you were killed at the border. The man they named was Silas Lonner. I’d spoken to him that same day.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Orrel\nI read the notice. They needed Orrel to be dead, and your friend was in no state to argue. When somebody will hear us, I’ll give him his own name back.",
+    "line": "I read the notice. They needed Orrel to be dead, and your friend was in no state to argue. When somebody will hear us, I’ll give him his own name back.",
+    "speaker": "Orrel",
+    "text": "I read the notice. They needed Orrel to be dead, and your friend was in no state to argue. When somebody will hear us, I’ll give him his own name back.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
     }
   },
   {
@@ -22621,10 +22671,10 @@
     }
   },
   {
-    "key": "Hasumi\nAt the ferry I told you I’d lost a man inside the Directorate. His name is von Kessel. He’s alive, and he’s asking to be taken out.",
-    "line": "At the ferry I told you I’d lost a man inside the Directorate. His name is von Kessel. He’s alive, and he’s asking to be taken out.",
+    "key": "Hasumi\nI lost touch with a man inside the Directorate. His name is von Kessel. He’s alive, and he’s asking to be taken out.",
+    "line": "I lost touch with a man inside the Directorate. His name is von Kessel. He’s alive, and he’s asking to be taken out.",
     "speaker": "Hasumi",
-    "text": "At the ferry I told you I’d lost a man inside the Directorate. His name is von Kessel. He’s alive, and he’s asking to be taken out.",
+    "text": "I lost touch with a man inside the Directorate. His name is von Kessel. He’s alive, and he’s asking to be taken out.",
     "profile": {
       "names": [
         "Rishi"
@@ -22637,10 +22687,10 @@
     }
   },
   {
-    "key": "Hasumi\nThere’s someone in the Directorate who can tell us what happened to our ships. Bring the Folio to the chart table when you’re ready. Tonight you owe me nothing.",
-    "line": "There’s someone in the Directorate who can tell us what happened to our ships. Bring the Folio to the chart table when you’re ready. Tonight you owe me nothing.",
+    "key": "Hasumi\nThere’s someone in the Directorate who can tell us what happened to our ships. Come to the chart table when you’re ready. Tonight you owe me nothing.",
+    "line": "There’s someone in the Directorate who can tell us what happened to our ships. Come to the chart table when you’re ready. Tonight you owe me nothing.",
     "speaker": "Hasumi",
-    "text": "There’s someone in the Directorate who can tell us what happened to our ships. Bring the Folio to the chart table when you’re ready. Tonight you owe me nothing.",
+    "text": "There’s someone in the Directorate who can tell us what happened to our ships. Come to the chart table when you’re ready. Tonight you owe me nothing.",
     "profile": {
       "names": [
         "Rishi"
@@ -26890,10 +26940,10 @@
     }
   },
   {
-    "key": "Elias Rook\nA child saw the handoff from a ladder on Haven. It’s a long way from a field crate to a mechanic’s pocket.",
-    "line": "A child saw the handoff from a ladder on Haven. It’s a long way from a field crate to a mechanic’s pocket.",
+    "key": "Elias Rook\nThe mechanic found my ship by a bent rung on the ladder. It’s a long way from a field crate to his pocket.",
+    "line": "The mechanic found my ship by a bent rung on the ladder. It’s a long way from a field crate to his pocket.",
     "speaker": "Elias Rook",
-    "text": "A child saw the handoff from a ladder on Haven. It’s a long way from a field crate to a mechanic’s pocket.",
+    "text": "The mechanic found my ship by a bent rung on the ladder. It’s a long way from a field crate to his pocket.",
     "profile": {
       "names": [
         "Rishi",
@@ -27620,10 +27670,10 @@
     }
   },
   {
-    "key": "Kade\nI can see your weapons. A minute ago there were people in that station I never even learned the names of. Why come to us?",
-    "line": "I can see your weapons. A minute ago there were people in that station I never even learned the names of. Why come to us?",
+    "key": "Kade\nI can see your weapons. There were people in those field buildings I never even learned the names of. Why come to us?",
+    "line": "I can see your weapons. There were people in those field buildings I never even learned the names of. Why come to us?",
     "speaker": "Kade",
-    "text": "I can see your weapons. A minute ago there were people in that station I never even learned the names of. Why come to us?",
+    "text": "I can see your weapons. There were people in those field buildings I never even learned the names of. Why come to us?",
     "profile": {
       "names": [
         "Samantha",
@@ -30354,10 +30404,10 @@
     }
   },
   {
-    "key": "Elias Rook\nWait. The stone you shipped to the university. The one somebody switched for river gravel. Mara has it back.",
-    "line": "Wait. The stone you shipped to the university. The one somebody switched for river gravel. Mara has it back.",
+    "key": "Elias Rook\nWait. The stone Mara shipped to the university. The one somebody switched for river gravel. She has it back.",
+    "line": "Wait. The stone Mara shipped to the university. The one somebody switched for river gravel. She has it back.",
     "speaker": "Elias Rook",
-    "text": "Wait. The stone you shipped to the university. The one somebody switched for river gravel. Mara has it back.",
+    "text": "Wait. The stone Mara shipped to the university. The one somebody switched for river gravel. She has it back.",
     "profile": {
       "names": [
         "Rishi",
@@ -34539,6 +34589,57 @@
     "line": "Azure Coast. Switch to the ferry frequency. We can pick up the factory line halfway down and change at Willow Landing.",
     "speaker": "Kade",
     "text": "Azure Coast. Switch to the ferry frequency. We can pick up the factory line halfway down and change at Willow Landing.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nDirectorate patrol, sitting right in front of the hole. They’ve read the warrant. Stay close and we’ll go through them together.",
+    "line": "Directorate patrol, sitting right in front of the hole. They’ve read the warrant. Stay close and we’ll go through them together.",
+    "speaker": "Kade",
+    "text": "Directorate patrol, sitting right in front of the hole. They’ve read the warrant. Stay close and we’ll go through them together.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThat’s half of them. Watch the one coming round behind you.",
+    "line": "That’s half of them. Watch the one coming round behind you.",
+    "speaker": "Kade",
+    "text": "That’s half of them. Watch the one coming round behind you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThat’s the last one. Let’s be through that hole before anybody asks why they’ve stopped answering.",
+    "line": "That’s the last one. Let’s be through that hole before anybody asks why they’ve stopped answering.",
+    "speaker": "Kade",
+    "text": "That’s the last one. Let’s be through that hole before anybody asks why they’ve stopped answering.",
     "profile": {
       "names": [
         "Samantha",
@@ -59163,23 +59264,6 @@
     "scene": "lift-test"
   },
   {
-    "key": "Uli Sorn\nThat one came off at Silver Landing. I need the count we took off here. She’s been waiting quite long enough. Try again.",
-    "line": "That one came off at Silver Landing. I need the count we took off here. She’s been waiting quite long enough. Try again.",
-    "speaker": "Uli Sorn",
-    "text": "That one came off at Silver Landing. I need the count we took off here. She’s been waiting quite long enough. Try again.",
-    "profile": {
-      "names": [
-        "Samantha"
-      ],
-      "rate": 1.015,
-      "pitch": 0.96,
-      "id": "Uli Sorn",
-      "slot": 2214336646,
-      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
-    },
-    "scene": "lift-test"
-  },
-  {
     "key": "Uli Sorn\nThat’s my mark on the bottom. She’s passed. They’ll pay her fare to either post. You’ve seen both yards. Where would you send a good pair of hands?",
     "line": "That’s my mark on the bottom. She’s passed. They’ll pay her fare to either post. You’ve seen both yards. Where would you send a good pair of hands?",
     "speaker": "Uli Sorn",
@@ -62280,23 +62364,6 @@
     "line": "Have a go. She always liked the part where the late crew answers.",
     "speaker": "Evan Arlen",
     "text": "Have a go. She always liked the part where the late crew answers.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.03,
-      "pitch": 0.98,
-      "id": "Evan Arlen",
-      "slot": 2163908162,
-      "direction": "A British man of about forty, quiet and slightly hoarse, with a warm West Midlands lilt. He is confiding in a friend across a table at the end of a long shift. Wry, affectionate, natural English."
-    },
-    "scene": "yard-bells"
-  },
-  {
-    "key": "Evan Arlen\nThat got the baby upstairs going. Let’s try it in the order the crews went home.",
-    "line": "That got the baby upstairs going. Let’s try it in the order the crews went home.",
-    "speaker": "Evan Arlen",
-    "text": "That got the baby upstairs going. Let’s try it in the order the crews went home.",
     "profile": {
       "names": [
         "Moira"

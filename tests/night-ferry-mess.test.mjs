@@ -8,6 +8,7 @@ function briefing(){
  p=newPilot('classic');Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName,
   wardRecorder:'Vigil',downriverBoats:{escaped:[0,2,1],lost:[]},credits:45000});
  stationFerry(p.system);spawnLocal();stationPage('bar');
+ const visit=()=>stationPage('wardVisit');
  const to=key=>{for(let i=0;i<28&&lairLine('offer')!==key;i++)lairAction('next');return lairLine('offer')};
  const reopen=()=>{save();startPilot('classic')};
  let media=null,offset=null,playing=false;
@@ -18,13 +19,16 @@ function briefing(){
 }
 test('the watch mess resumes its recording and never chooses for the pilot',()=>{
  const r=briefing();
+ assert.equal(r("p.messCue.key"),'messChair');
+ r("stationPage('concourse');doAction('dock:wardVisit')");
  assert.equal(r("p.messCue.key"),'seal');
  assert.equal(r("media=4.21;reopen();offset"),4.21);
  assert.equal(r("playing=true;media=null;wait();p.messCue.key"),'seal');
  assert.equal(r("playing=false;wait();p.messCue.key"),'messDebt');
  assert.equal(r("offset=null;reopen();offset"),null);
  for(const key of ['messSignature','cupHome','offer']){
-  assert.equal(r("lairAction('next');wait();p.messCue.key"),key);
+  if(key==='offer')r("lairAction('next');doAction('dock:lair')");else r("lairAction('next')");
+  assert.equal(r("wait();p.messCue.key"),key);
   assert.equal(r("offset=null;reopen();wait();p.messCue.key"),key);
   assert.equal(r("offset"),null);
  }
@@ -55,4 +59,51 @@ test('a stowed launcher and a partial magazine reduce the estimate without spend
 test('a restricted warhead shows the actual dealer restriction instead of a quote',()=>{
  const r=briefing();
  assert.match(r("p.launcherOwned.push(9);p.ammo={9:49};p.credits=100;plasmaLoadout().note"),/Noonday Bell.*49\/50.*rank 30 required/);
+});
+
+const mess=run=>run("ui.innerHTML.replace(/<[^>]*>/g,' ')");
+test('chapter 12 opens with Kade taking her chair, and the evening with Ward stays an optional visit',()=>{
+ const r=briefing();
+ assert.equal(r("lairLine('offer')"),'messChair');
+ assert.match(mess(r),/That chair’s mine/);
+ r("stationPage('concourse')");
+ assert.match(mess(r),/Join Ward in the mess/);
+ assert.match(mess(r),/Optional visit\s+The old work order\s+Spend the evening watch with Ward/);
+ // Sign without the visit. Ward still writes the condition on the back.
+ r("doAction('dock:lair');to('offer');lairAction('sign');to('messList')");
+ assert.equal(r('wardOrderLog()'),'');
+ r("lairAction('next')");
+ assert.match(r('ui.innerHTML'),/Guarantee.*Stay by the door/s);
+ // The visit is still open until the carrier sails.
+ r("reopen();stationPage('concourse');doAction('dock:wardVisit')");
+ assert.equal(r("lairRoom()+'/'+lairLine('visit')+'/'+p.mission.lairLine"),'visit/seal/messReceipt');
+ r("while(lairRoom()==='visit')lairAction('next')");
+ assert.ok(r("p.wardHeard&&lastPortTab==='concourse'&&p.mission.lairLine==='messReceipt'"));
+ assert.doesNotMatch(mess(r),/Optional visit/);
+ r("doAction('dock:lair');to('aboard');lairAction('next')");
+ assert.ok(r("p.mission.step===1&&p.system==='Omicron Beta'&&!wardVisitAvailable()"));
+});
+test('every line of the optional visit survives a reload, and leaving it keeps the place',()=>{
+ const r=briefing();
+ r("stationPage('concourse');doAction('dock:wardVisit')");
+ for(const key of ['seal','glass','messSlip','messDebt','messSignature','bunk','pay','messSide','messMugs','cupHome']){
+  assert.equal(r("reopen();lairRoom()+'/'+lairLine('visit')"),'visit/'+key);
+  assert.equal(r("doAction('dock:concourse');doAction('dock:lair');lairLine(lairRoom())"),'messChair');
+  assert.equal(r("doAction('dock:concourse');doAction('dock:wardVisit');lairLine(lairRoom())"),key);
+  r("lairAction('next')");
+ }
+ assert.ok(r("p.wardHeard&&p.wardOrder.guarantee&&p.wardOrder.cup.route==='desk'"));
+});
+test('an older save resumes the evening on its line, or keeps it as already heard',()=>{
+ for(const key of ['seal','messDebt','messSignature','messMugs','cupHome']){
+  const r=briefing();
+  r(`delete p.messRevision;p.lairVisit='offer';p.lairBookmark='${key}';reopen()`);
+  assert.equal(r("lairRoom()+'/'+lairLine('visit')"),'visit/'+key);
+  assert.equal(r("while(lairRoom()==='visit')lairAction('next');doAction('dock:lair');lairLine('offer')"),'messChair');
+ }
+ for(const state of ["p.lairBookmark='messTerms'","p.lairDeferred=true;p.lairBookmark='messRefit'"]){
+  const r=briefing(),key=r(`delete p.messRevision;${state};p.lairBookmark`);
+  assert.equal(r("reopen();lairLine('offer')"),key);
+  assert.ok(r("p.wardHeard&&!wardVisitAvailable()"));
+ }
 });

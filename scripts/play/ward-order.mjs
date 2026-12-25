@@ -23,9 +23,9 @@ export default async function workOrder(play){
   await play.tap('Escape');
   await play.waitFor("mode==='station'&&lastPortTab==='concourse'");
  }else{
-  await click('dock:lair');
+  await click(await read('wardVisitAvailable()')?'dock:wardVisit':'dock:lair');
   await play.waitFor("lastPortTab==='lair'");
-  const line=()=>read("lairLine('offer')");
+  const line=()=>read("lairLine(lairRoom())");
   if(await line()==='messSlip'){
    assert.ok(await read("!!document.querySelector('.ward-print')&&!ui.querySelector('.ward-back')"));
    await play.wait(260);await play.shot('print');
