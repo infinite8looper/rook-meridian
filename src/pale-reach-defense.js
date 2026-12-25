@@ -492,6 +492,8 @@ function updateDefenseBattery(e,victim,dt){
 
  for(let i=0;i<defenseGunCount(e);i++){
   if(choirBatteryDark(e,i)||(e.rockPlatform||e.perimeterWatch||e.gunDeck)&&e.fittingHealth?.['t'+i]===0)continue;
+  // Only the Sundial's bow pair reaches for Rook's friends.
+  if(e.gunDeck&&victim!==flight&&i>1)continue;
   const weapon=industrial?walkerBattery(e,i,base):defaultWeapon,damage=e.stationGuns?(e.stationGuns[i]===2?15.8:26.35):industrial?weapon.damage:defaultDamage;
   const {b,anchor,pivot=anchor}=defenseMount(e,i),interceptPoint=intercept(victim,weapon.projectileSpeed,pivot)||victim.pos;
   const lead=e.ashenwaldRig?ashenwaldBatteryAim(e,i,victim,anchor,interceptPoint,dt):interceptPoint;

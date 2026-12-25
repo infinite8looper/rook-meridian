@@ -422,18 +422,19 @@ function advanceNpcWeapons(e,dt){
  bank.recharge=npcWeaponRecharge(e);
  bank.energy=Math.min(100,bank.energy+dt*bank.recharge);
 }
-// Pike's wing often converges on a single interceptor. Check the actual
+// Pike's wing and Shear often converge on a single target. Check the actual
 // muzzle line in each friend's moving frame, only as far as the target.
 // A ship turning into a round after launch still takes normal crossfire.
 function bellEscortBlocked(e,victim,origin,axis,speed,limit){
- if(!e.bellRole?.startsWith('pike')||!victim?.bellFoe)return false;
+ const shear=sundialDefender(e)&&victim?.expeditionFoe;
+ if(!shear&&(!e.bellRole?.startsWith('pike')||!victim?.bellFoe))return false;
  const mark=(speed&&intercept(victim,speed,origin))||victim.pos;
  const reach=Math.min(limit,dist(origin,mark)),time=speed?reach/speed:0;
  const travel=V.mul(axis,reach);
  const relative=ship=>time&&ship.vel?V.sub(travel,V.mul(ship.vel,time)):travel;
  if(pilotShotContact(origin,V.add(origin,relative(flight))))return true;
  for(const ally of world){
-  if(!ally.bellRole||ally.bellFoe||ally===e||ally.dead||ally.docked)continue;
+  if((shear?!sundialDefender(ally):!ally.bellRole||ally.bellFoe)||ally===e||ally.dead||ally.docked)continue;
   const path=relative(ally),length=V.len(path);
   if(length>1e-8&&weaponRayContact(origin,V.mul(path,1/length),ally,length))return true;
  }

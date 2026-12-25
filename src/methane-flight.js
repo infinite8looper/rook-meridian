@@ -364,9 +364,11 @@ function sundialInterceptor(e){
 }
 function fieldBattleTarget(e,s){
  if(!s.fieldDeparture.battle)return null;
- const friends=expeditionShips().filter(q=>!q.expeditionFoe&&(q.expeditionRole==='kade'||q.expeditionRole.startsWith('shear')));
+ const friends=expeditionShips().filter(sundialDefender);
  if(!e.expeditionFoe)return nearest(expeditionHostiles(),e.pos);
  if(sundialInterceptor(e))return null;
+ // Her fighters each take a different ship, so they never all fall on Kade.
+ if(e.sundialScreen&&!e.capital&&friends.length)return friends[expeditionShips().filter(q=>q.sundialScreen&&!q.capital).indexOf(e)%friends.length];
  return nearest(friends,e.pos)||null;
 }
 function moveFieldShip(e,s,dt){

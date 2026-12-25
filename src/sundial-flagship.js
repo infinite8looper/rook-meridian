@@ -3,13 +3,17 @@
 // The Sundial fights in three stages: six deck guns, the field they power,
 // then her hull. Every number here belongs to this chapter. None of them
 // looks at the pilot's ship, money or record.
-const sundialHull=3200,formerSundialHull=1600,sundialField=1000,sundialGunHull=400;
+const sundialHull=3200,formerSundialHull=1600,sundialField=1000,sundialGunHull=220;
 const sundialReach=1700,sundialFireLines=[.6,.3];
 const sundialSeats=[
  [[.883,.436,2.25],'Starboard bow gun'],[[-.883,.436,2.25],'Port bow gun'],
  [[.80,.575,1.30],'Starboard middle gun'],[[-.80,.575,1.30],'Port middle gun'],
  [[.85,.664,.307],'Starboard aft gun'],[[-.85,.664,.307],'Port aft gun']
 ];
+// Kade and Shear, who fight beside Rook here.
+function sundialDefender(e){
+ return !!p.mission?.expeditionState?.fieldDeparture?.battle&&!e.expeditionFoe&&(e.expeditionRole==='kade'||!!e.expeditionRole?.startsWith('shear'));
+}
 function sundialGunMounts(e,includeDestroyed=false){
  return sundialSeats.map(([,label],slot)=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,label,
   spec:U.guns[e.gunIndex],hitPoints:sundialGunHull/.15})).filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
@@ -26,7 +30,24 @@ function sundialGunOpen(e,mount){
  const point=npcMountPose(e,mount).targetPoint,delta=V.sub(point,flight.pos),range=V.len(delta);
  return !orientedMeshContact(vesselHullMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,flight.pos,V.mul(delta,1/range),range-3);
 }
-// Put the sight on a gun the pilot can see. A gun chosen by hand stays chosen.
+// A round that passes close by a live gun house still counts against it. The
+// guns are small marks on a ship this size.
+const sundialGunMargin=6;
+function sundialGunGraze(e,from,axis,limit){
+ let near=null;
+ for(const mount of sundialGunMounts(e)){
+  const line=V.sub(npcMountPose(e,mount).targetPoint,from),along=V.dot(line,axis);
+  if(along<=0||along>limit+sundialGunMargin||near&&along>near.distance)continue;
+  if(V.len(V.sub(line,V.mul(axis,along)))<sundialGunMargin)near={distance:Math.min(along,limit),mount};
+ }
+ return near;
+}
+// How far a gun lies off the pilot's nose, as a cosine.
+function sundialGunBearing(e,mount){
+ return V.dot(V.unit(V.sub(npcMountPose(e,mount).targetPoint,flight.pos)),V.basis(flight.yaw,flight.pitch,flight.roll)[2]);
+}
+// Put the sight on a gun the pilot can see. On a pass, move on to one still
+// ahead of him, so he doesn't circle the gun he has just flown over. A gun chosen by hand stays chosen.
 function sightSundialGun(e,guns,dt){
  if(focusId!==e.id)return;
  if(!guns.length){delete e.trackedGun;delete e.sightedGun;return}
@@ -35,10 +56,13 @@ function sightSundialGun(e,guns,dt){
  e.sightClock=(e.sightClock??1)+dt;
  if(held&&e.sightClock<.4)return;
  e.sightClock=0;
- if(held&&(e.gunsInView=sundialGunOpen(e,held)))return;
+ const clear=held&&sundialGunOpen(e,held);
+ if(clear&&sundialGunBearing(e,held)>.5){e.gunsInView=true;return}
  const range=m=>dist(npcMountPose(e,m).targetPoint,flight.pos),open=guns.filter(m=>sundialGunOpen(e,m));
  e.gunsInView=!!open.length;
- const next=(open.length?open:guns).sort((a,b)=>range(a)-range(b))[0];
+ const ahead=open.filter(m=>sundialGunBearing(e,m)>.7);
+ if(clear&&!ahead.length)return;
+ const next=(ahead.length?ahead:open.length?open:guns).sort((a,b)=>range(a)-range(b))[0];
  e.trackedGun=e.sightedGun=next.key;
 }
 function updateSundial(e,s,dt){
@@ -118,7 +142,7 @@ function sundialFireCount(e){
 }
 function sundialSoot(e){
  return [...sundialSeats.flatMap(([at],i)=>e.fittingHealth?.['t'+i]===0?[{key:'g'+i,at,size:.42}]:[]),
-  ...sundialFireSeats().slice(0,sundialFireCount(e)).map(({at,slot})=>({key:'f'+slot,at,size:.55}))];
+  ...sundialFireSeats().slice(0,sundialFireCount(e)).map(({at,slot})=>({key:'f'+slot,at,size:.85}))];
 }
 function drawSundialWounds(e,r,b,range,time){
  if(!e.gunDeck||range>3200)return;
