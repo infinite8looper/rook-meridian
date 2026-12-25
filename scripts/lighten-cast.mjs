@@ -18,15 +18,20 @@ const open=bytes=>bytes[0]===0x1f&&bytes[1]===0x8b?gunzipSync(bytes):bytes;
 
 // Triangles for each part of the body. The face, hands and outline get most of them.
 // Collars are thin layers one over another, and come through each other first.
-const budget={face:13000,eyes:3000,hands:7000,hair:26000,collar:20000,cloth:20000,leather:10000,metal:900};
+const usual={face:13000,eyes:3000,hands:7000,hair:26000,collar:20000,cloth:20000,leather:10000,metal:900};
+// Rook's sideburns, when he stands, are a few fine strands over bare skin. They
+// disappear among the rest of his hair unless they are counted apart.
+const own={'rook-17':{hair:28000,temples:12000}};
 const part=(finish,y)=>finish===1?'hair':finish===2?(y>1.32?'face':'hands'):finish===3?(y>1.32?'eyes':'metal'):
  y>1.34?'collar':finish===4?'leather':'cloth';
 
 // One draw can reach 65,535 points, so a figure of many small pieces gets less.
-export function lighten(data,share=1){
+export function lighten(data,name,share=1){
  // The simplifier wants arrays made here, not in the game's own realm.
  const {finish,mesh:{uv}}=data,size=finish.length,xyz=new Float32Array(data.xyz),castIndex=new Uint32Array(data.mesh.castIndex);
- const parts=Array.from({length:size},(_,i)=>part(finish[i],xyz[3*i+1]));
+ const budget={...usual,...own[name]};
+ const temple=i=>budget.temples&&finish[i]===1&&Math.abs(xyz[3*i])>.05&&xyz[3*i+1]>1.56&&xyz[3*i+1]<1.69&&xyz[3*i+2]>-.01&&xyz[3*i+2]<.07;
+ const parts=Array.from({length:size},(_,i)=>temple(i)?'temples':part(finish[i],xyz[3*i+1]));
  // Points shared by two parts stay, or the parts would come away from each other.
  const lock=new Uint8Array(size),places=new Map();
  const place=i=>xyz[3*i]+','+xyz[3*i+1]+','+xyz[3*i+2];
@@ -66,7 +71,7 @@ export function lighten(data,share=1){
    simplifier.simplifyWithAttributes(Uint32Array.from(list),xyz,3,attributes,stride,weights,lock,want,1,['Sparse'])[0];
   counts[name]=[list.length/3,kept.length/3];for(const v of kept)light.push(v);
  }
- if(new Set(light).size>65535)return lighten(data,share*.92);
+ if(new Set(light).size>65535)return lighten(data,name,share*.92);
  return {light,counts};
 }
 
@@ -100,7 +105,7 @@ if(process.argv[1]===new URL(import.meta.url).pathname){
  const folder=new URL('assets/cast/light/',root);mkdirSync(folder,{recursive:true});
  let total=0;
  for(const [name,data] of Object.entries(people(game(),process.argv.slice(2)))){
-  const {light,counts}=lighten(data),bytes=pack(data,light);
+  const {light,counts}=lighten(data,name),bytes=pack(data,light);
   writeFileSync(new URL(name+'.bin',folder),bytes);total+=bytes.length;
   console.log(name,data.mesh.castIndex.length/3,'to',light.length/3,'triangles',(bytes.length/1024).toFixed(0)+' KB',
    Object.entries(counts).map(([k,[a,b]])=>k+' '+a+'>'+b).join(', '));
