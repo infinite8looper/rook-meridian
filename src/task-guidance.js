@@ -307,7 +307,7 @@ function updateTaskGuidance(){
  const shown=sent&&Date.now()<sent.until&&(!forward||radio?.time>0)&&(sent.source==='refusal'||sent.source==='news'&&taskUrgency[task.state]<2);
  const notice=shown?sent.text:null;
  fitOrderPlate(plate,{cap:control?.cap||'',verb:task.action.verb,object:DisplayNames.text(task.action.object||''),short:task.action.short&&DisplayNames.text(task.action.short),
-  goal:DisplayNames.text(notice||(done?'Done: '+done:task.goal)),progress:notice?'':DisplayNames.text(task.progress||'')});
+  goal:DisplayNames.text(notice||(done?'Done: '+done.replace(/ · \d+ (remaining|left)$/,''):task.goal)),progress:notice?'':DisplayNames.text(task.progress||'')});
  const press=control?.press||'';
  if(parts.button.dataset.action!==press)parts.button.dataset.action=press;
  if(parts.button.disabled!==!press)parts.button.disabled=!press;

@@ -545,7 +545,8 @@ function drawMotorPool(room){
  r.mesh('motor pool supply cart',()=>Landmarks.apronServiceCart('samples',0),[99.12,0,6.85],1,V.basis(.24));
  r.mesh('motor pool tag shadow',()=>Landmarks.loanerTag().shadow,room.tag,1,V.basis(.22));
  r.mesh('motor pool ignition tag',Landmarks.loanerTag,room.tag,1,V.basis(.22),0,'#ffffff',null,room.handLight);
- for(const actor of room.cast)if(!motorCast.draw(actor,room.age,r)&&!r.presentingStory){
+ for(const actor of room.cast)if(motorCast.draw(actor,room.age,r)){if(actor.role==='kade'&&actor.fitted)patrolBadge.draw(actor,r)}
+ else if(!r.presentingStory){
   // The emergency rigid-hand mesh has a shorter reach and a different palm axis.
   arrivalActor(actor.role==='rook'?{...actor,pos:[93.412,0,2.72],yaw:1.04}:actor,room.age);
  }

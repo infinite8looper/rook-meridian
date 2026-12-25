@@ -2134,16 +2134,6 @@
     "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
-  "df1c96564baac75126c6.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3743192662,
-    "speaker": "Elias Rook",
-    "text": "That your ship under the tarp?",
-    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
-    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
-  },
   "eb952b5782bb2abe5731.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -25294,16 +25284,6 @@
     "reference_sha256": "9cd3bad19218116ef9cb9ca8d18673230e2b13176b454c615aa050bc39070fa3",
     "reference_text": "I\u2019m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet."
   },
-  "84024a9a006c4d99210c.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2214742682,
-    "speaker": "Sima Ilyan",
-    "text": "Here. Thumb on the glass. If he asks who signed for him, whose name do I give him?",
-    "reference_sha256": "9cd3bad19218116ef9cb9ca8d18673230e2b13176b454c615aa050bc39070fa3",
-    "reference_text": "I\u2019m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet."
-  },
   "c5e3e2098736b6ab52db.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -36378,5 +36358,25 @@
     "text": "We\u2019ve holed her below the bridge and her shield is down. Those deck guns still have power. Elias, take them off her.",
     "reference_sha256": "4ee0df0bb4871480f6f021446385fc8ad975078c6a1a6b2fb69e6bb21af7f694",
     "reference_text": "Please hold your fire. There are two of us, both off the Directorate roster now. We refused an order to fire on civilians at a survey station."
+  },
+  "77c02b32996ebf949331.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2009082676,
+    "speaker": "Sima Ilyan",
+    "text": "Here. Thumb on the paper. If he asks who signed for him, whose name do I give him?",
+    "reference_sha256": "9cd3bad19218116ef9cb9ca8d18673230e2b13176b454c615aa050bc39070fa3",
+    "reference_text": "I\u2019m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet."
+  },
+  "97236355d759190d02fe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2535678806,
+    "speaker": "Elias Rook",
+    "text": "That your ship under the crane?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

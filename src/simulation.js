@@ -617,9 +617,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  if(source==='story'&&index===4&&waitingForQuill()){notify('Independent flight · Kade’s next dispatch opens at pilot rank 9.');return false}
  if(d.steps[0]?.briefing==='ashby'&&(awaitingAshby()||p.mission?.source==='job')){notify('Complete independent work before meeting Kade.');return false}
  if(d.steps[0]?.briefing==='ashby'&&p.chapter===1&&!p.mission&&(p.system!=='New York'||p.port!=='Manhattan')){
-  cancelMailCourses();p.ashbyCourse=true;routeEnd=p.system==='New York'?null:'New York';
-  const dest=routeTarget()||invitedPort();if(dest)focusId=objectiveId=dest.id;
-  notify('Course plotted · Hearth arrivals bar');save();return;
+  plotAshbyCourse();notify('Course plotted · Hearth arrivals bar');save();return;
  }
  if(d.steps[0]?.briefing==='willard'&&awaitingKade()){notify('Independent flight · next dispatch at pilot rank 5.');return false}
  if(d.steps[0]?.briefing==='willard'&&p.chapter===2){
@@ -2176,7 +2174,7 @@ function updateFlight(dt){
  const workingClaim=updateClaimTraffic(dt),patrolArea=updateSaffronPatrols(dt),packetRun=updateWalkerPackets(dt),nativeArea=updateFurnaceAreas(dt);
  if(!(chartedAster()&&(insideAsterTrade(flight.pos)||insideAsterTrade(flight.pos,false)||insideAsterFreeport(flight.pos)||asterGateAt(flight.pos)||insideAsterGalileo(flight.pos)||insideAsterCobalt(flight.pos)))&&!packetRun&&!workingClaim&&!patrolArea&&!nativeArea&&!updateShelfTraffic(dt)&&!updateSiltPatrol(dt)&&!updateFrontierPatrol(dt)&&spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy'&&e.wagerPlatform===undefined).length<2&&dist(f.pos,world[0].pos)>260)introduceRaider();
  if(p.quillPlotPending&&mode==='flight')contactFromWayfarer();
- if((saveTime+=dt)>8&&mode==='flight'){saveTime=0;sendAshbyInvitation();contactFromKade();contactFromWayfarer();prepareWagerCall(false);sendYardInvitation();save()}
+ if((saveTime+=dt)>8&&mode==='flight'){saveTime=0;sendAshbyInvitation();followAshbyInvitation();contactFromKade();contactFromWayfarer();prepareWagerCall(false);sendYardInvitation();save()}
 }
 
 // Patrols can hold position after losing their target while their last

@@ -426,6 +426,18 @@ test('the relay jams both directions, the pursuit can survive and the whole conv
  assert.ok(run("step().landingBrief==='alder'&&cargo.every(s=>s.kind==='traffic'&&s.routeDestination)&&cargo[2].health===418&&wing.slice(1).every(s=>s.fleeing&&!s.dead)"));
 });
 
+test('a pilot riding with Alder leaves the lane clear of every hull',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:2,n:0,system:p.system,foundryRevision:4};buildStage(false);
+ let leader=obj(),cargo=leader.freighters.slice();
+ flight.pos=V.add(leader.pos,[40,10,-35]);maneuver('formation',leader);advanceFoundryConvoy(leader,.02);
+ while(step().kind==='escort'){updateFormationLane(.05);advanceFoundryConvoy(leader,.05)}`);
+ const gap=run(`Math.min(...cargo.map(e=>{const m=vesselHullMesh(e),axes=V.basis(e.yaw,e.pitch),d=V.sub(flight.pos,e.pos),q=axes.map(a=>V.dot(d,a)/e.scale),
+  b=contactTree(m);return e.scale*Math.hypot(...q.map((x,i)=>Math.max(b.lo[i]-x,0,x-b.hi[i])))}))`);
+ assert.ok(gap>8,'Rook leaves the lane '+gap.toFixed(1)+' m from a hull');
+});
+
 test('a convoy save restores the pursuit and surviving transports, and losing the flagship retries the escape',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:4,n:0,system:p.system,foundryRevision:2};

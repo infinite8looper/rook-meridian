@@ -13,7 +13,7 @@ const hearthMeetings={
   ],
   outfit:[
     ['Kade','Mind the step. The deck plate comes up with your boot if you catch the corner. I put in for a new one when I was a cadet.'],
-    ['Elias Rook','That your ship under the tarp?'],
+    ['Elias Rook','That your ship under the crane?'],
     ['Kade','Motor pool’s. Waylark, one serviceable gun, no clearance for a jump. I picked her because I know which mechanic put the engine back in.'],
     ['Elias Rook','And what do I owe that mechanic?'],
     ['Kade','A circuit with Ellis Ward. Three civilian boats, food and medical freight. Meet Ward above the docking ring. His transport captains decide when they’re ready to go.']
