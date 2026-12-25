@@ -316,6 +316,7 @@ async function capture(name,url,take){
     const data=await evaluate('workshopVisitSound('+JSON.stringify(scenes[name].visit)+')');
     await writeFile(path.join(drafts,name+'.wav'),Buffer.from(data,'base64'));
    }else if(take==='havenSound'||take==='hearthSound'||take==='barSound'){
+    await evaluate(await readFile(new URL('./previews/setup.js',import.meta.url),'utf8'));
     const data=await evaluate(take==='barSound'?'barVisitSound()':'openingSound('+String(take==='hearthSound')+')');await writeFile(path.join(drafts,name+'.wav'),Buffer.from(data,'base64'));
    }else if(audioPreviews.includes(take)){
     const {wav,radio}=await evaluate('documentationSound('+JSON.stringify(take)+')');

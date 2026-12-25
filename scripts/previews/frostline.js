@@ -206,6 +206,7 @@ function rememberPreviewVoice(calls,key,elapsed){
 }
 async function openingSound(hearth){
  const frames=Math.round((hearth?hearthArrivalEnd:havenOpeningEnd)*30);
+ if(hearth)await previewRoom('Hearth receiving hall sound',arrivalTalk.preload,()=>arrivalTalk.ready(30));
  return recordGameSound(frames,i=>{
   if(i)(hearth?updateHearthArrival:updateHavenOpening)(1/30,false);
   tickSoundtrack(1/30);
@@ -266,6 +267,9 @@ async function barVisitSound(){
  const draw=renderHearthBar;
  try{
   renderHearthBar=()=>{};
+  // Unpacking the people can block the first speak(), as in Lantern below.
+  await previewRoom('Arrivals bar sound',()=>{counterTalk.preload();windowBooth.preload(false);motorCast.preload(['fitter'])},
+   ()=>counterTalk.ready()&&windowBooth.ready(false)&&motorCast.has('fitter'));
   const takes=hearthMeetings.bar.slice(0,3).map(([speaker,line])=>VoiceBank.clips[VoiceBank.key(line,speaker)]);
   return await recordGameSound(38*30,i=>{barVisitInput(i,30);tickSoundtrack(1/30)},()=>{
    AudioDeck.setVoice(true);p=newPilot('classic');spawnLocal();beginHearthRecruitment();
