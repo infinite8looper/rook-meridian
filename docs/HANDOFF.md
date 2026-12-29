@@ -4,6 +4,24 @@
 
 Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-flight-reviews.mjs` from the checkout. The default is a dry run. Review the candidates before using `--apply`. A zero count only covers eligible flight PNGs. Check for retired builds and agent scratch separately. Record the pass even when nothing is safe to remove. Count file sizes separately from free space on APFS, where identical copies may already share storage.
 
+## December 29 · Both campaigns and whole-game review
+
+Jeremy wants the full story implemented and artwork, models and playability checked throughout the game. Use [Story coverage](STORY-COVERAGE.md) and [Hearth and the story review](HEARTH-RELEASE.md). Keep optional stories, repeat visits, free flight, both renderers and landscape phones in scope. Record what was actually seen separately from simulations and staged shots.
+
+- Started from expansion and dev at b17fe793. [Pages run 51820013730](https://github.com/infinite8looper/rook-meridian/actions/runs/51820013730) passed validation and deployed main 13b68ff3 on December 26 UTC. Tilt is live. Physical phone testing remains open.
+- The Canvas seam was 34 wall triangles whose first texture coordinate rounded just below zero. The booth now clamps its painted edges. Compared the same Rook line at 4 s in Canvas and WebGL at 1080×676. The grey strip is gone. The first bar film exposed another issue with the objective across Kade's forehead. Checked the revised layout at 1080×676, 844×390 and 667×375. Wait for rainy art after entering the room in documentation captures.
+- Forced context loss during flight with `scripts/browser-smoke.mjs --context-recovery`. The same pilot continued on Canvas and returned to a fresh WebGL renderer. The complete smoke journey passed including touch controls and rotation. The phone test now answers the steering question before opening the console, which deliberately hides the prompt.
+- Node 22.16 full suite started on b17fe793 while development continued. Results and fresh pilots are under `/private/tmp/rook-dec29`. The standalone booth still check failed during the preview change and passed after the fix. The three cast desk checks blocked by localhost permissions passed outside the sandbox. No release until outstanding checks below are addressed. Keep the user's three blank-line deletions here and the untracked target files out of commits.
+- The return cleanup found 146 GiB free and no eligible flight screenshots. Retained the 28 GiB of reviews and 8.8 GiB cache including linked worktrees, fitting inputs and scene references. No verified obsolete scratch on arrival.
+
+### Review in progress
+
+- Two Claude Opus 5.6 source reviews identified missing escort snapshots, inaccessible postgame surveys, a gap after the final invitation, the unresolved loan, input loss and unwatched graphics contexts. I tested and addressed these locally. The browser smoke now loses WebGL twice while firing and steering, then separately in the hangar and dealer. Those checks passed. The booth uses separate cup meshes for each renderer.
+- The Second Register now saves crossings for all seven escorts, keeps downed raiders out of restored flights, and opens the independent survey after chapter 13. Yarrow’s husband identifies himself as the lender on the hearing notice. The notice also appears on Juneau Dispatch. Plotting the optional visit to Vale there selects Hearth on arrival. No new voice clips. The seven-escort test, postgame test and course test passed on Node 22.
+- The coverage tool now takes ledgers for both stories. See [Story coverage](STORY-COVERAGE.md). The December 29 inventory had 161 orders, 54 landings, 111 mapped cues and no errors. Inspected contact sheets of 117 gallery frames. The three Ashby deck and receipt views still need their own run. No caption bounds errors at 1440×810. The VM did not enter live mode for three ward stills. Chrome captured all three with actors. Updated the preflight renderer.
+- The first bar, border delegation, Marr and Orrel recordings all finished. Sampled frames and listened to dialogue. The first frame of the delegation and Marr films was blank behind the captions. The recorder now draws the incoming line at each cut and checks frame zero. Recaptures are in progress. Check Petra’s voice against her reference and the third-person hand contact in the handshake. The earlier note on Kade’s tooth still needs checking.
+- Pilot logs and ledgers in `/private/tmp/rook-dec29/{choir,register}` are from a b17fe793 build with the booth edge fix, before later changes. Do not attribute later fixes to those playthroughs. The main branch advanced to 4dc51aca with published documentation links only. Keep the user's edits and the local Voss and commendation branches.
+
 ## December 24 · Claude Code takes over from Codex
 
 **Paused December 25, 12:45 EST: start here**

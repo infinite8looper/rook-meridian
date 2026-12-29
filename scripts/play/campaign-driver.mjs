@@ -1297,7 +1297,7 @@ async function main() {
   const displayClips = await game.read('displayClips');
   say('1-minute load average', os.loadavg()[0].toFixed(1), 'on', os.cpus().length, 'cores');
   say('Chrome up · gpu flags', gpu, '· renderer', rendererName, '· viewport', W + 'x' + H, opt.from ? '· restored ' + opt.from : '· new pilot');
-  const ledger = new Ledger({ out: opt.out, say, meta: { started: new Date(started).toISOString(), viewport: W + 'x' + H, gpuFlags: gpu, renderer: rendererName, gpuProbe: probe, from: opt.from || null, skipScenes: opt['skip-scenes'], chapters: opt.chapters, argv: process.argv.slice(2) }, problems: game.problems });
+  const ledger = new Ledger({ out: opt.out, say, meta: { slot: opt.slot, started: new Date(started).toISOString(), viewport: W + 'x' + H, gpuFlags: gpu, renderer: rendererName, gpuProbe: probe, from: opt.from || null, skipScenes: opt['skip-scenes'], chapters: opt.chapters, argv: process.argv.slice(2) }, problems: game.problems });
   const { input } = game;
   const ctx = { opt, W, H, say, input, ledger, state: {} };
   const maxMs = Number(opt['max-minutes']) * 60000, stallMs = Number(opt['stall-minutes']) * 60000;

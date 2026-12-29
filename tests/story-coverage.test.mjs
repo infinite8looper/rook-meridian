@@ -52,3 +52,15 @@ test('the browser evidence excludes jobs, wrong chapters, changed orders and unf
  assert.deepEqual(report.unobserved,[1,2,3,4]);
  assert.equal(report.anomalies,1);
 });
+
+test('identical orders in different campaigns cannot share browser evidence',()=>{
+ const chapter={number:1,slot:'register',steps:[{kind:'scan',order:'Scan the beacon.'}]};
+ const rows=[{type:'step',key:'step:0:0',index:0,kind:'scan',objective:'Scan the beacon.'}];
+ for(const meta of [{slot:'register'},{argv:['--slot','register']},{argv:['--slot=register']}]){
+  assert.deepEqual(observations(chapter,{meta,rows}).observed,[0]);
+  assert.equal(observations({...chapter,slot:'classic'},{meta,rows}),undefined);
+ }
+ assert.equal(observations(chapter,{rows}),undefined);
+ assert.deepEqual(observations({...chapter,slot:'classic'},{rows}).observed,[0]);
+ assert.throws(()=>observations(chapter,{rows,meta:{slot:'register',argv:['--slot','classic']}}),/conflicting/);
+});

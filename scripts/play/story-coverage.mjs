@@ -22,10 +22,21 @@ const plates={
  6:['hovis','wager-bar','wager-deck','wager-payout','bellwether-mine','tobin-inquiry','quill-reunion']
 };
 
+// Both stories start with step:0:0. Older pilots recorded the command line
+// but only recent ledgers store the slot explicitly.
+function ledgerSlot({slot,argv=[]}={}){
+ const flag=argv.findIndex(arg=>arg==='--slot'||arg.startsWith('--slot='));
+ const selected=flag===-1?undefined:argv[flag]==='--slot'?argv[flag+1]:argv[flag].slice(7);
+ if(flag!==-1&&(!campaigns.includes(selected)||slot&&slot!==selected))throw Error('Invalid or conflicting campaign in browser ledger');
+ if(slot!=null&&!campaigns.includes(slot))throw Error('Unknown campaign in browser ledger');
+ return slot??selected??'classic';
+}
+
 // Only accept the campaign driver's story records. A job, a stopped row
 // or a changed order must not fill a gap. Dynamic wording can cause a
 // mismatch, so expose it for inspection instead of failing the build.
 export function observations(chapter,ledger){
+ if(chapter.slot&&chapter.slot!==ledgerSlot(ledger.meta))return;
  const observed=new Set(),changed=new Set(),unfinished=new Set();
  for(const r of [...ledger.rows,...(ledger.openRows||[])]){
   const s=chapter.steps[r.index];
@@ -195,9 +206,13 @@ export function auditStory({ledger}={}){
     else if(!statSync(join(root,file),{throwIfNoEntry:false})?.size)issue('missing cue '+file);
    }
    const row={slot,number,title,dispatch,steps,artwork,roles,seated,models:[...models],cues:cues.length,unmapped};
-   if(ledger&&slot==='classic'){
-    const file=join(ledger,'chapter-'+String(number).padStart(2,'0')+'.json');
-    if(existsSync(file))row.browser=observations(row,JSON.parse(readFileSync(file,'utf8')));
+   for(const dir of [ledger??[]].flat()){
+    const file=join(dir,'chapter-'+String(number).padStart(2,'0')+'.json');
+    if(!existsSync(file))continue;
+    const evidence=observations(row,JSON.parse(readFileSync(file,'utf8')));
+    if(!evidence)continue;
+    if(row.browser)throw Error('Multiple browser ledgers for '+slot+' chapter '+number);
+    row.browser=evidence;
    }
    chapters.push(row);
   }
@@ -206,8 +221,8 @@ export function auditStory({ledger}={}){
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const {values}=parseArgs({options:{json:{type:'boolean'},walkthrough:{type:'boolean'},ledger:{type:'string'}}});
- if(values.ledger&&!statSync(values.ledger).isDirectory())throw Error('Pass the driver ledger directory');
+ const {values}=parseArgs({options:{json:{type:'boolean'},walkthrough:{type:'boolean'},ledger:{type:'string',multiple:true}}});
+ for(const dir of values.ledger||[])if(!statSync(dir).isDirectory())throw Error('Pass the driver ledger directory');
  const report=auditStory(values);
  if(values.walkthrough){
   // Run node:test in this child directly. If the time limit is hit there

@@ -26,4 +26,4 @@ uv run --with playwright python scripts/play/story-frames.py "$new_gallery" --wi
 node --test tests/story-cameras.test.mjs tests/game-camera-rendering.test.mjs tests/hearth-seated.test.mjs
 ```
 
-The gallery samples 108 space cues. Three deck or receipt cues and the chapters with dedicated room scripts need their own reviews. The script stages actors and camera time. It cannot check the entire flight, time speech, confirm loading transitions or judge a performance. Test those in motion with real pilots and record the build used.
+The December 29 gallery sampled 117 cues at 1440×810. These include 12 Foundry landing frames and 21 early script studies that the live opening supersedes. Three deck or receipt cues and the chapters with dedicated room scripts need their own reviews. The script stages actors and camera time. It cannot check the entire flight, time speech, confirm loading transitions or judge a performance. Test those in motion with real pilots and record the build used.
