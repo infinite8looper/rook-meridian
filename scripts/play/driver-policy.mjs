@@ -1229,6 +1229,9 @@ async function navigate(ctx, s) {
   if(ctx.opt['ward-outbound']&&s.p.dispatchWing.phase==='run')desired='goto';
   // The order is to follow the cleared course, not to jump yet.
   if(s.plate?.shown&&s.plate.cap==='F2'&&f.focus===id&&f.objective===id&&PASSAGE.includes(contact.kind))desired='goto';
+  // The F2 line goes away once the autopilot has it. Stay on that course
+  // until the plate asks for the gate itself. Each new command restarts the cruise charge.
+  if(PASSAGE.includes(contact.kind)&&f.maneuver==='goto'&&f.auto===id&&s.plate?.cap!=='F3')desired='goto';
   if(ctx.opt['cedar-west']){
     if(s.p.west.phase==='rendezvous')desired='goto';
     if(contact.kind==='station')desired='dock';
@@ -1237,6 +1240,9 @@ async function navigate(ctx, s) {
   if(s.p?.assault?.phase==='hole'&&!s.p.assault.released&&contact.kind==='hole')desired='goto';
   const control = name => s.buttons.find(b => b.dmode === name);
   if (desired === 'wing' && control('wing') && control('wing').disabled) desired = 'goto';
+  // The berth is asked for and the ship holds its course until it's in range.
+  // A Go To here would cancel the request.
+  if (f.heldDock === id) return;
   if (f.dockingWait != null) return; // holding for a berth
   const active = f.maneuver === desired && f.auto === id;
   if (active) { st.arrivedAt = null; return; }
@@ -2206,9 +2212,10 @@ export async function dockedPolicy(ctx, s) {
   if(opt['fenn-visit']&&(s.mode==='station'||s.page==='map'))return visitNell(ctx,s);
   // Follow the outbound fitting advice once per empty socket. Verify the
   // highlighted gun and the advertised action before spending pilot funds.
-  const ferryOrder=s.p?.chapter===12&&s.m?.step===5;
-  if(s.mode==='station'&&s.p?.fittings&&(ferryOrder||!s.m&&[4,5].includes(s.p.chapter))){
-    const offer=s.buttons.find(b=>b.action?.startsWith('checkgun:'));
+  const ferryOrder=s.p?.chapter===12&&s.m?.step===5||s.p?.chapter===11&&s.m?.source==='story'&&s.m.step===1;
+  const hangar=s.buttons.find(b=>b.action?.startsWith('hangargun:')&&b.hit);
+  if(s.mode==='station'&&s.p?.fittings&&(hangar||st.outbound||ferryOrder||!s.m&&[4,5].includes(s.p.chapter))){
+    const offer=hangar??s.buttons.find(b=>b.action?.startsWith('checkgun:'));
     const bank=s.p.fittings.primary.filter(Number.isInteger).length;
     if((s.dom.tab==='dispatch'||s.dom.tab==='concourse')&&offer){
       st.outbound={index:offer.action.split(':')[1],bank,tab:s.dom.tab};
@@ -2216,7 +2223,7 @@ export async function dockedPolicy(ctx, s) {
     }
     if(s.dom.tab==='outfit'&&st.outbound){
       const wanted=st.outbound;
-      if(bank>wanted.bank)return deskControl(ctx,s,'dock:'+wanted.tab,'outbound');
+      if(bank>wanted.bank){st.outbound=null;return deskControl(ctx,s,'dock:'+wanted.tab,'outbound');}
       if(!s.buttons.some(b=>b.action==='pickware:'+wanted.index&&b.cls.includes('active')))
         throw Error('The recommended gun was not selected');
       if(s.buttons.some(b=>b.action==='fit:add'&&!b.disabled))return deskControl(ctx,s,'fit:add','outbound');

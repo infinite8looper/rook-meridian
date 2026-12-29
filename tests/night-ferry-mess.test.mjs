@@ -112,3 +112,34 @@ test('an older save resumes the evening on its line, or keeps it as already hear
   assert.ok(r("p.wardHeard&&!wardVisitAvailable()"));
  }
 });
+test('a pilot who signed broke can take the carrier back, earn a refit and sign again',()=>{
+ const r=briefing();
+ r("p.credits=0;to('offer');lairAction('sign');to('aboard');lairAction('next');stationPage('concourse')");
+ assert.equal(r('p.system'),'Omicron Beta');
+ assert.match(mess(r),/Go back to New York and earn a refit/);
+ r("doAction('lairstanddown')");
+ assert.ok(r("!p.mission&&p.system==='New York'&&p.port===ferryName&&world.some(e=>e.name===ferryName)"));
+ assert.equal(r("reopen();p.system"),'New York');
+ assert.ok(r("!p.mission&&lairCarrierSystem()==='New York'"));
+ // The invitation stands, and a single dealer Lance beats the clock.
+ r("p.credits=1490;const lance=U.guns.findIndex(g=>g.name==='Violet Lance I');stationPage('outfit');doAction('armtab:guns');doAction('stock:dealer');doAction('pickware:'+lance);doAction('transact');doAction('fit:add')");
+ assert.equal(r('p.credits'),0);
+ assert.equal(r('plasmaFirepower(forwardGunTrial(),plasmaLoadout())'),'');
+ r("doAction('dock:lair');to('offer');lairAction('sign');to('aboard');lairAction('next')");
+ assert.ok(r("p.system==='Omicron Beta'&&p.mission.step===1"));
+ // Nothing to go back for once the bank can finish the job.
+ assert.doesNotMatch(mess(r),/earn a refit/);
+ assert.equal(r('standDownPlasma()'),false);
+});
+test('Ward’s work order leads a stock ship to one gun that beats the clock, bought and fitted from its card',()=>{
+ const r=briefing();
+ r("p.credits=21400;to('offer');lairAction('sign');to('aboard');lairAction('next');stationPage('concourse')");
+ assert.match(r('ui.innerHTML'),/21 min of direct hits/);
+ const pick=r('outboundGunCheck().index');
+ assert.match(r('ui.innerHTML'),new RegExp('checkgun:'+pick));
+ r("doAction('checkgun:"+pick+"');doAction('transact');doAction('fit:add')");
+ assert.match(r('ui.innerHTML'),/Return to flight orders/);
+ r("doAction('dock:concourse')");
+ assert.equal(r('plasmaFirepower(forwardGunTrial(),plasmaLoadout())'),'');
+ assert.doesNotMatch(r('ui.innerHTML'),/min of direct hits|earn a refit/);
+});

@@ -394,7 +394,7 @@ function stationPage(tab,receipt){
    p.system==='Kyushu'&&p.port==='Kyushu'&&waitingForHasumi());
   body=(nextJob?'<div class="dockgrid cobalt-desk">'+desk+'</div>':'')+post+banner+'<div class="dockgrid">'+
    '<div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+
-   button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+'</div>'+
+   button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+(atFlightLine()?'':outboundGunNote(true))+'</div>'+
    (nextJob?'':desk)+'</div>';
  }
  if(['concourse','bar'].includes(tab)&&kesselVisit())body='<article class="leftcard section"><h2>The families’ desk</h2>'+button(kesselVisit()==='claim'?'Show Greta the gas-fleet counterfoil':'Collect Marta’s letter','dock:kesselVisit','act primary')+'</article>'+body;
@@ -613,10 +613,10 @@ function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDe
  let story=p.slot!=='free'?allStory()[p.chapter]:null,main=story?'<article class="leftcard section"><span class="eyebrow">Chapter '+story.number+' / '+esc(story.system)+'</span><h2>'+esc(story.title)+'</h2><p>'+esc(story.brief)+'</p><div class="actions">'+button(story.system===p.system?'Attend briefing':'Accept & plot route','acceptstory','act primary')+(story.system!==p.system?button('Rendezvous in '+story.system,'charterstory'):'')+'</div></article>':p.slot!=='free'?'<div class="leftcard section"><span class="eyebrow">Campaign complete</span><h2>Independent flight</h2><p>Keep your ship and explore the sector. Local employers choose crews based on rank and standing.</p></div>':'';
  if(story?.steps[0]?.briefing==='willard')main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Meet me at Hearth</h2><p>'+esc(story.steps[0].radio.split(' — ')[1])+'</p>'+button(p.port==='Manhattan'?'Go to the landing apron':'Plot the return to Hearth','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='willard'&&p.willardBookmark)main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Terraforming station</h2><p>Kade is waiting aboard California Minor.</p>'+button('Resume the rendezvous','acceptstory','act primary')+'</article>';
- if(story?.steps[0]?.briefing==='willard'&&awaitingKade())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is away on assignment</h2><p>Fly contracts, trade or recover salvage while she follows Ashby’s lead. Your next dispatch opens at pilot rank 5.</p><p>'+esc(progressionSummary())+'</p></article>';
+ if(story?.steps[0]?.briefing==='willard'&&awaitingKade())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is away on assignment</h2><p>Fly contracts, trade or recover salvage while she follows Ashby’s lead. Your next dispatch opens at pilot rank 5.</p><p>'+esc(progressionSummary())+'</p>'+outboundGunNote(true)+'</article>';
  if(p.copperWork)main='<article class="leftcard section"><h2>Kade’s rendezvous</h2><p>The bartender left you directions to the terraformers’ canteen.</p>'+button('Resume the trip to Copper Reach','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='ashby')main='<article class="leftcard section"><span class="eyebrow">Chapter 2 · Hearth</span><h2>'+esc(story.title)+'</h2><p>Kade has asked you to meet her in the Hearth arrivals bar about an artifact case.</p>'+button(p.port==='Manhattan'?'Meet Kade in the bar':'Plot a course to Hearth','acceptstory','act primary')+'</article>';
- if(awaitingAshby())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Ward has closed the patrol</h2><p>Take work from the board or a bar contact, trade cargo or bring in salvage. Kade will call when the next assignment is ready.</p><p>'+esc(progressionSummary())+'</p></article>';
+ if(awaitingAshby())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Ward has closed the patrol</h2><p>Take work from the board or a bar contact, trade cargo or bring in salvage. Kade will call when the next assignment is ready.</p><p>'+esc(progressionSummary())+'</p>'+outboundGunNote(true)+'</article>';
  const fitting=outboundGunNote();
  if(story?.steps[0]?.briefing==='quill')main='<article class="leftcard section outbound-briefing"><span class="eyebrow">Private dispatch · Kade</span><h2>Meet at the university bar</h2><p>'+esc(quillTalk.invitation[1])+'</p>'+button(canMeetVoss()?'Go to the bar':'Plot a course to Scholar’s Reach','acceptstory','act primary')+fitting+'</article>';
  if(story?.steps[0]?.briefing==='yard')main='<article class="leftcard section"><h2>Meet Kade at Slate Landing</h2><p>'+esc(yardTalk.invitation[1])+'</p>'+button(atYardOffer()?'Go to the noodle counter':'Plot a course to Slate Landing','acceptstory','act primary')+'</article>';
@@ -1100,7 +1100,7 @@ function doAction(action){if(!action)return;
  AudioDeck.unlock();let sep=action.indexOf(':'),a=sep<0?action:action.slice(0,sep),k=sep<0?'':action.slice(sep+1);
  if(a==='retryhearth'){if(canRetryHearthLaunch())retryCordon();return}
  if(a==='valeround'){valeRoundAction(k);return}
- if(a==='checkgun'){inspectOutboundGun(+k);return}
+ if(a==='checkgun'||a==='hangargun'){inspectOutboundGun(+k,a==='hangargun');return}
  if(a==='spheredeck'){restartSphereSortie();return}
  if(a==='registerrefit'){registerRefitAction(k);return}
  if(a==='tradehelm'){
@@ -1563,6 +1563,7 @@ function doAction(action){if(!action)return;
  }
  if(a==='commission'){showCommissionBrief(Number(k));return}
  if(a==='lairdeck'){restartLairRaid(true);return}
+ if(a==='lairstanddown'){standDownPlasma();return}
  if(a==='retryashbypod'){retryAshbyRecovery();return}if(a==='retrysphere'){retrySphereProgress();return}if(a==='retrygallery'){retryGalleryFlight();return}if(a==='respawn'){respawn();return}if(a==='refreshjobs'){inspectedPosting=0;boardSeed++;if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;save()}stationPage('dispatch');return}if(a==='job'){const offer=jobs()[+k];if(offer)startMission('job',0,offer);return}if(a==='abandon'){if(abandonContract())stationPage('dispatch');return}
  if(a==='charterstory'||a==='acceptstory'){const d=allStory()[p.chapter];if(!d||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda())return;if(a==='charterstory'&&!d.steps[0]?.briefing&&!returningToOnda()){p.system=d.system;p.port=null;p.loc=null;if(!p.visited.includes(d.system))p.visited.push(d.system);spawnLocal()}
   startMission('story',p.chapter);
