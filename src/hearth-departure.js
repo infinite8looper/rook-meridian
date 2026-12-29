@@ -256,7 +256,7 @@ function oltMessage(){
   oltLetter().map(line=>'<p>'+esc(line)+'</p>').join('')+
   '<aside class="timing-strip">Suit 16 · Valve telemetry'+
   '<svg class="suit-trace" viewBox="0 0 320 32" role="img" aria-label="Three pressure drops, a pause, then three more"><path d="M0 9h320M0 24h320" opacity=".25" stroke="currentColor"/>'+strip+'</svg>'+
-  'Fit this pattern to locate the nearest drifting lifeboat with Shift + N or Controls → Nav.</aside>';
+  esc(flightHint('Fit this pattern to locate the nearest drifting lifeboat with Shift + N or Controls → Nav.'))+'</aside>';
 }
 // Kez's account and the officer's arrival are acted beside the stairs.
 let apronStage=null;

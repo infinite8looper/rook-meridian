@@ -24,6 +24,22 @@ test('swaps are bijective and logical controls follow the active layout, includi
  assert.equal(run("pilotLogical('Escape')"),'Escape');
 });
 
+test('a cue names the touch switch on a phone and leaves initials alone',()=>{
+ const {run}=game();
+ run("swapPilotKey('KeyN','KeyJ');swapPilotKey('F2','KeyM')");
+ const hint=(text,touch)=>run(`ui.dataset.taskTouch='${touch}';flightHint(${JSON.stringify(text)})`);
+ for(const [text,phone] of [
+  ['Objective (N) → Dock (F3) at the relay.','Objective → Dock at the relay.'],
+  ['N → F2 to approach','Objective → Go To to approach'],
+  ['Ore released · B to tractor','Ore released · Tractor all'],
+  ['Shift + N or Controls → Nav','Controls → Nav'],
+  ['Esc to cancel','Free flight to cancel']
+ ])assert.equal(hint(text,true),phone);
+ for(const text of ['License issued to M. Fenn','P.S. Wynn','G.47, punched into the back','Keys F2–F5'])
+  for(const touch of [true,false])assert.equal(hint(text,touch),text);
+ assert.equal(hint('Select with N. Hold here',false),'Select with J. Hold here');
+});
+
 test('player schematic uses fitted sockets, actual equipment and stable coordinates through a turn',()=>{
  const {run}=game();
  run(`const inspectFitRows=()=>{

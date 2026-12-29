@@ -452,7 +452,7 @@ function observationNote(e){
   if(body)return body.note;
  }
  if(e.greySkyBody)return greyhavenSky.find(body=>body.name===e.name)?.note||'Greyhaven survey.';
- if(e.scholarBody&&e.name===chalkMoon.name&&p.chalkClass?.taught)return chalkMoon.note+' '+chalkNote();
+ if(e.scholarBody&&e.name===chalkMoon.name&&p.chalkClass?.taught)return chalkMoon.note+' '+flightHint(chalkNote());
  if(e.scholarBody)return scholarSky.find(body=>body.name===e.name)?.note||'From Ruth’s observing book.';
  if(e.gammaStar)return gammaStars[e.gammaStar].note;
  if(e.texasSun)return 'The white disk was still small in the glass when the hull alarm sounded. I took the reading from fifteen kilometres out.';

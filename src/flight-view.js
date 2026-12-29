@@ -1612,6 +1612,7 @@ function overlayFlight(){
  }
  paintPilot(w,h,frame);
  seatOrderPlate(frame,w,h); // After the deck, whose open console can move it.
+ clearOpenConsole();
  drawFlightFlash(w,h);
 }
 // The emergency sight has a local gyro and can still read the selected
@@ -2458,6 +2459,9 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  if(w>660&&flight.view!=='cockpit'){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;const [right,forward]=radarPosition(e);g.fillStyle=missionMarked(e)?'#ffbe7c':isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=right*rad*1.6,sy=forward*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
  g.restore();
  if(canopy){
+  // A rung through the order reads as a struck-out word.
+  const order=ui.orderPlate?.box;
+  if(order)occupiedLabels.push({x:(order.left+order.right)/2,y:(order.top+order.bottom)/2,half:(order.right-order.left)/2,clearance:(order.bottom-order.top)/2+4});
   drawPitchLadder(w,h,g,occupiedLabels);
   exposeWindshield(w,h,frame,labelProgress);
  }
