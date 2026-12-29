@@ -13,7 +13,7 @@ const juniperWatchCast={
  republican_001_m:['Anton Rehn','Metals and machinery pilot','The mill sends me a sample with each coil. My daughter has polished six of them and hung them over the kitchen sink.'],
  synth_001_m:['Orrin Vale','Biodome agent','The green leaf in that glass came in with the food drums. Eli said I could leave it on the counter until it takes root.'],
  universal_001_m:['Jan Merrin','Freight dispatcher','See the little triangles by Foundry? My loaders made up the marks. You can read the whole board from the doorway with your gloves on.'],
- cryer_001_m:['Dr. Alden Voss','Medical freight officer','I can cover for a missing medic. Finding somebody to sign for a refrigerated pallet at three in the morning is harder.'],
+ cryer_001_m:['Dr. Alden Lorne','Medical freight officer','I can cover for a missing medic. Finding somebody to sign for a refrigerated pallet at three in the morning is harder.'],
  bounty_001_m:['Ilan Fenn','Guild hunter','Tracks are no use until you find the way back. I take a second bearing on every opening before I sell the first.'],
  bounty_002_f:['Rae Olan','Guild tracker','The patrol pins their warrants to that wall. I look at the little holes left behind. They tell you how long a name has been up.']
 };

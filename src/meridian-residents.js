@@ -10,7 +10,7 @@ const meridianResidentFactions={
 };
 const foundryBarCast={
  fix_bartender:['Haro Lask','Bartender','Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom.'],
- bounty_001_f:['Ada Tessin','Warrant tracker','My partner picked up a bootprint in the loading dust. There are four thousand people wearing those boots. We’re getting him another cup of coffee.'],
+ bounty_001_f:['Nadia Tessin','Warrant tracker','My partner picked up a bootprint in the loading dust. There are four thousand people wearing those boots. We’re getting him another cup of coffee.'],
  bounty_002_m:['Nev Ardan','Warrant tracker','They spent an hour blowing the grit out of my engine. When I got back in the cockpit it was on the inside of the glass.'],
  bowex_001_m:['Perrin Vos','Export agent','I promised a shipper three clean ore bins by evening. You learn who your friends are when you ask to borrow that many bins.'],
  deepspace_001_m:['Jory Estran','Pit foreman','I brought down the shift bell to have it welded. The apprentices have worked out they can go late as long as I’ve got it under my arm.'],

@@ -1,7 +1,7 @@
 'use strict';
 
 const boardTrials=[
- {name:'Courier circuit',gates:16,pace:365,brief:'Meet Nell Sayer on the grid. Beat her through sixteen gates without firing or making contact. Bring the timing card back to Dispatch.',fee:1700},
+ {name:'Courier circuit',gates:16,pace:365,brief:'Meet Junia Sayer on the grid. Beat her through sixteen gates without firing or making contact. Bring the timing card back to Dispatch.',fee:1700},
  {name:'Thread the needle',gates:14,pace:380,brief:'Qualify on the shipwrights’ slalom. Fourteen frames narrow and widen along the run. A clean crossing is required at each one.',fee:1950},
  {name:'Against the clock',gates:18,pace:405,brief:'Fly the relay test. Each six-gate sector has its own cutoff. Early arrival at one relay buys no time at the next.',fee:2150},
  {name:'Hollis’s open heat',gates:22,pace:300,brief:'Race Denny Hollis on the Founders’ circuit. Cross all 21 frames in order, then take the flag at the opening ring. The range is cold. Hold fire, stay clear of Hollis and reach each gate within thirty seconds.',fee:4200},
@@ -109,7 +109,7 @@ function buildBoardTrial(st){
  if(!isWagerTrial(s))for(const [i,g] of s.gates.entries())add('ring','Timing gate '+(i+1)+' / '+s.gates.length,g.pos.slice(),{
   mission:true,trialGate:i,r:g.radius,scale:g.radius,gateAxis:g.axis,yaw:Math.atan2(g.axis[0],g.axis[2]),pitch:Math.asin(g.axis[1])});
  if(s.variant===0){
-  const rival=add('racer','Nell Sayer · postal flight',s.grid.slice(),{trialRival:true,mission:true,scale:2.6,r:8,model:40,health:240,shield:100});
+  const rival=add('racer','Junia Sayer · postal flight',s.grid.slice(),{trialRival:true,mission:true,scale:2.6,r:8,model:40,health:240,shield:100});
   flyPostalRival(s,rival);
  }
  if(isWagerTrial(s)){
