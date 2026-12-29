@@ -3838,31 +3838,59 @@
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 4141079556,
-    "speaker": "Shear One",
+    "seed": 4141079557,
+    "speaker": "Red One",
     "text": "Lighter pilot Milo Rell, secure your engines. Navy flight is taking custody of your vessel. Transmit your clearance now.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+    "reference_sha256": "0cdc5c8612de4dc7edb08117946482687f5b0ffd2a6d88d1b418cebf243e4b07",
+    "reference_text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name."
   },
   "745156012dceedf82455.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1951487489,
-    "speaker": "Shear One",
+    "seed": 1951487492,
+    "speaker": "Red One",
     "text": "All sections, release on the marked lighter.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+    "reference_sha256": "0cdc5c8612de4dc7edb08117946482687f5b0ffd2a6d88d1b418cebf243e4b07",
+    "reference_text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name."
   },
   "73c9d6a97f505db6d69e.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
     "seed": 1942607529,
-    "speaker": "Shear One",
+    "speaker": "Red One",
     "text": "Independent pilot, this channel is closed. Continue to your destination. The operation is classified.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+    "reference_sha256": "0cdc5c8612de4dc7edb08117946482687f5b0ffd2a6d88d1b418cebf243e4b07",
+    "reference_text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "edit_segments": [
+      {
+        "source": "73c9d6a97f505db6d69e.mp3",
+        "start_seconds": 0,
+        "end_seconds": 2.41,
+        "fade_in_seconds": 0.01,
+        "fade_out_seconds": 0.01,
+        "gain": 1
+      },
+      {
+        "source": "73c9d6a97f505db6d69e.mp3",
+        "start_seconds": 2.62,
+        "end_seconds": 4.17,
+        "fade_in_seconds": 0.01,
+        "fade_out_seconds": 0.01,
+        "gain": 1
+      },
+      {
+        "source": "73c9d6a97f505db6d69e.mp3",
+        "start_seconds": 4.25,
+        "end_seconds": 5.72,
+        "fade_in_seconds": 0.01,
+        "fade_out_seconds": 0.01,
+        "gain": 1
+      }
+    ],
+    "fade_tail_seconds": 0.01,
+    "pad_tail_seconds": 0.1
   },
   "918b755aa6449c70b218.mp3": {
     "engine": "qwen3-tts",
@@ -5668,31 +5696,51 @@
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 390980197,
-    "speaker": "Shear One",
+    "seed": 390980199,
+    "speaker": "Red One",
     "text": "Beckford, lock your collar doors. Two people in your care are named on my warrant. Keep them there.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+    "reference_sha256": "0cdc5c8612de4dc7edb08117946482687f5b0ffd2a6d88d1b418cebf243e4b07",
+    "reference_text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name."
   },
   "b2ecf698f6ab52ececb4.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3001874072,
-    "speaker": "Shear One",
+    "seed": 3001874074,
+    "speaker": "Red One",
     "text": "Battery two, open the pressure hull below the dish. Fighters, keep the fugitives away from the collar.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+    "reference_sha256": "0cdc5c8612de4dc7edb08117946482687f5b0ffd2a6d88d1b418cebf243e4b07",
+    "reference_text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "edit_segments": [
+      {
+        "source": "b2ecf698f6ab52ececb4.mp3",
+        "start_seconds": 0,
+        "end_seconds": 3.08,
+        "fade_in_seconds": 0.01,
+        "fade_out_seconds": 0.01,
+        "gain": 1
+      },
+      {
+        "source": "b2ecf698f6ab52ececb4.mp3",
+        "start_seconds": 3.35,
+        "end_seconds": null,
+        "fade_in_seconds": 0.01,
+        "fade_out_seconds": 0,
+        "gain": 1
+      }
+    ],
+    "fade_tail_seconds": 0.01,
+    "pad_tail_seconds": 0.1
   },
   "9647b46d9452d92868c4.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2521281645,
-    "speaker": "Shear One",
+    "seed": 2521281646,
+    "speaker": "Red One",
     "text": "The second flight has them. Bring both ships back to Hearth.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+    "reference_sha256": "0cdc5c8612de4dc7edb08117946482687f5b0ffd2a6d88d1b418cebf243e4b07",
+    "reference_text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name."
   },
   "4a3847ea880f7c27e9a5.mp3": {
     "engine": "qwen3-tts",
@@ -15849,10 +15897,10 @@
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
     "seed": 3966323924,
-    "speaker": "Shear One",
+    "speaker": "Red One",
     "text": "All flights, the independent has opened fire. Break off the jump and engage.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+    "reference_sha256": "0cdc5c8612de4dc7edb08117946482687f5b0ffd2a6d88d1b418cebf243e4b07",
+    "reference_text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name."
   },
   "30669d259b46b0708554.mp3": {
     "engine": "qwen3-tts",
@@ -16779,30 +16827,30 @@
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
     "seed": 651410653,
-    "speaker": "Shear One",
+    "speaker": "Red One",
     "text": "We watched them land, Doctor. Transmit your docking book and put both pilots on this channel.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+    "reference_sha256": "0cdc5c8612de4dc7edb08117946482687f5b0ffd2a6d88d1b418cebf243e4b07",
+    "reference_text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name."
   },
   "7ef37ab1e6510eb9c046.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
     "seed": 2129885873,
-    "speaker": "Shear One",
+    "speaker": "Red One",
     "text": "Then keep your people away from the windows. Red flight, mark the two ships outside the station.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+    "reference_sha256": "0cdc5c8612de4dc7edb08117946482687f5b0ffd2a6d88d1b418cebf243e4b07",
+    "reference_text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name."
   },
   "e3b375fa5de2a88bb587.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3820189178,
-    "speaker": "Shear One",
+    "seed": 3820189179,
+    "speaker": "Red One",
     "text": "All flights, break from the collectors. Follow the two departing ships to the edge of the field.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+    "reference_sha256": "0cdc5c8612de4dc7edb08117946482687f5b0ffd2a6d88d1b418cebf243e4b07",
+    "reference_text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name."
   },
   "866be0523feec2c47fca.mp3": {
     "engine": "qwen3-tts",
@@ -36606,7 +36654,7 @@
     "reference_text": "I\u2019ve been chasing that blue launch for a year. Yesterday a little girl waved from the back. My niece.",
     "edit_segments": [
       {
-        "source": "42ac1d19f3a24f0df32b.wav",
+        "source": "42ac1d19f3a24f0df32b.mp3",
         "start_seconds": 0,
         "end_seconds": 5.35,
         "fade_in_seconds": 0.01,
@@ -38392,7 +38440,7 @@
     "reference_text": "My mum used to drive this run. We\u2019d sit up here and she\u2019d let me punch the tickets. I had to stand on the seat to see out.",
     "edit_segments": [
       {
-        "source": "816567cdaaa27e05b97b.wav",
+        "source": "816567cdaaa27e05b97b.mp3",
         "start_seconds": 0.2,
         "end_seconds": 0.8,
         "fade_in_seconds": 0.01,
@@ -38400,7 +38448,7 @@
         "gain": 1
       },
       {
-        "source": "816567cdaaa27e05b97b.wav",
+        "source": "816567cdaaa27e05b97b.mp3",
         "start_seconds": 1.05,
         "end_seconds": null,
         "fade_in_seconds": 0.01,
@@ -38442,7 +38490,7 @@
     "reference_text": "My mum used to drive this run. We\u2019d sit up here and she\u2019d let me punch the tickets. I had to stand on the seat to see out.",
     "edit_segments": [
       {
-        "source": "8fa3d2ba8aef43f1ec18.wav",
+        "source": "8fa3d2ba8aef43f1ec18.mp3",
         "start_seconds": 0.65,
         "end_seconds": null,
         "fade_in_seconds": 0.01,
@@ -38474,7 +38522,7 @@
     "reference_text": "My mum used to drive this run. We\u2019d sit up here and she\u2019d let me punch the tickets. I had to stand on the seat to see out.",
     "edit_segments": [
       {
-        "source": "90aeb034a61833ea6bdf.wav",
+        "source": "90aeb034a61833ea6bdf.mp3",
         "start_seconds": 0.17,
         "end_seconds": 1.95,
         "fade_in_seconds": 0.01,
@@ -38482,7 +38530,7 @@
         "gain": 1
       },
       {
-        "source": "90aeb034a61833ea6bdf.wav",
+        "source": "90aeb034a61833ea6bdf.mp3",
         "start_seconds": 2.2,
         "end_seconds": 3.55,
         "fade_in_seconds": 0.01,
@@ -38490,7 +38538,7 @@
         "gain": 1
       },
       {
-        "source": "90aeb034a61833ea6bdf.wav",
+        "source": "90aeb034a61833ea6bdf.mp3",
         "start_seconds": 3.95,
         "end_seconds": null,
         "fade_in_seconds": 0.01,
@@ -38705,11 +38753,23 @@
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1244943376,
-    "speaker": "Shear One",
+    "seed": 1244943377,
+    "speaker": "Red One",
     "text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+    "reference_sha256": "0cdc5c8612de4dc7edb08117946482687f5b0ffd2a6d88d1b418cebf243e4b07",
+    "reference_text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "edit_segments": [
+      {
+        "source": "4a345410d8ab087d31be.mp3",
+        "start_seconds": 0.42,
+        "end_seconds": 5.66,
+        "fade_in_seconds": 0.01,
+        "fade_out_seconds": 0.01,
+        "gain": 1
+      }
+    ],
+    "fade_tail_seconds": 0.01,
+    "pad_tail_seconds": 0.1
   },
   "3cf018a430e6cf5923c1.mp3": {
     "engine": "qwen3-tts",

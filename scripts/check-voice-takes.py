@@ -28,8 +28,8 @@ and modification time are skipped, so an interrupted run can be repeated.
     emb                    speaker embedding
 
 Raw sim is near 0.99 for any two voices. The summary printed at the end subtracts
-the mean embedding of the takes in OUT.json first ("match"), so it needs several
-speakers in the file to mean anything.
+the mean embedding of the takes in OUT.json first ("match"). With fewer than three
+speakers in the file the match is left out, because the mean is then the voice itself.
 
 Silence is anything below -45 dBFS in a 20 ms window. A take is flagged when
     both transcripts differ from the script   (homophones and names also land here)
@@ -130,6 +130,8 @@ def levels(samples, text):
 def matches(takes, references):
     """Speaker similarity after removing what all the voices in the file share."""
     import numpy as np
+    if len({take['speaker'] for take in takes.values()}) < 3:
+        return {}
     mean = np.mean([take['emb'] for take in takes.values()], axis=0)
 
     def centred(embedding):

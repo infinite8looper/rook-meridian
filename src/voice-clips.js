@@ -1,4 +1,4 @@
-/* Generated preview takes; replace with approved production recordings. */
+/* Recorded dialogue; provenance in assets/voice-takes.json. */
 Object.assign(VoiceBank.clips,{
   "Elias Rook\nLast thing I remember from Freeport 7 was a glass rolling uphill across the bar. Then the whole room went dark.": "assets/voices/f6cbfcc627191f0d169f.mp3",
   "Kade\nI checked the hospital on Manhattan. Lonner's alive. They'll call when he's awake.": "assets/voices/a0951ad4eddb7240d1bf.mp3",

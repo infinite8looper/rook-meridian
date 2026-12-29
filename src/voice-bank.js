@@ -15,7 +15,9 @@ globalThis.VoiceBank={clips:{},
  // Stations sign their own transmissions. The two standard traffic
  // clearances use the same recorded controller at every landing site.
  clearance:{planet:'Entry corridor confirmed. Landing control has your approach.',station:'Docking clearance granted. Proceed to the marked berth.'},
- key:(line,speaker='')=>String(speaker).trim()+'\n'+String(line).trim(),
+ // Red One was first recorded under Shear One. Keep that part of the key, so
+ // his calls in an older flight recorder still find their clips.
+ key:(line,speaker='')=>String(speaker).trim().replace(/^Red One$/,'Shear One')+'\n'+String(line).trim(),
  canonical(speaker=''){return ({'Ira Noll · Night Sort':'Ira Noll','Wick perimeter channel':'Hanne Voll','Vale':'Kojo Vale','Rook':'Elias Rook','Ward':'Ellis Ward','Kade':'Nami Kade','Quill':'Rowan Quill','Hollis':'Denny Hollis','Senet':'Mara Senet','Ada':'Ada Linn','Ena':'Ena Senda'})[speaker]||speaker},
  selectVoice(speaker,voices){const profile=this.profile(speaker),pool=voices.filter(v=>/^en(\b|[-_])/i.test(v.lang)).sort((a,b)=>a.name.localeCompare(b.name));return profile.names.map(name=>pool.find(v=>v.name.includes(name))).find(Boolean)||pool[profile.slot%pool.length]||null},
  profile(speaker=''){
@@ -165,6 +167,7 @@ globalThis.VoiceBank={clips:{},
 'Shear Three':'A young man with a light Mancunian accent, low pitch and an unhurried delivery, keeping an eye on his wingmate as he talks.',
 "Haruto Nishi":"Adult man in his early thirties. Light baritone, soft edge, careful enunciation. Plain conversational English with short pauses while listening to a weak receiver. A mechanic doing his first night watch in a fighter.",
 "Kaoru Imai":"Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker.",
+"Red One":"A man in his late forties, a naval flight leader. Low, hard, dry chest voice, brisk clipped English, clear military radio diction and controlled urgency.",
 "Shear One":"An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency.",
 'Sumi Hara':'A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw.',
 "Onda":"An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity.",

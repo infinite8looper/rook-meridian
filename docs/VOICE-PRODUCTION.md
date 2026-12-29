@@ -8,10 +8,18 @@ Four lines were re-recorded because their words contradicted another scene. Each
 |-|-|-|
 | 6c9e52b434f34b55a4c8.mp3 | Iona, “When that mine came up, Alder called me captain…” | Alder is a woman in the voice bank and in chapter 1 |
 | 2f05235a96a78dd3a0c2.mp3 | Kez, “…I held it clear all the way down.” | He tells Rook and Kade that he stood for the whole crossing |
-| 4a345410d8ab087d31be.mp3 | Concord flight leader, “Commander Kade, your commission…” | Kade gives her rank as Commander |
+| 4a345410d8ab087d31be.mp3 | Concord flight leader, “Commander Kade, your commission…” | Kade gives her rank as Commander. Recast since, see [Red One](#red-one) |
 | 3cf018a430e6cf5923c1.mp3 | Hasumi, “Your father sat in that chair, Commander…” | Same rank |
 
-The performer named Shear One in the voice bank also reads the Concord officers in chapters 3 and 4. `transmissionCaption` signs those calls Red One or Hearth control, so only Krell's wingman appears as Shear.
+Clip keys beginning `Shear One` cover both Krell's wingman and the Concord officers in chapters 3 and 4. `transmissionCaption` signs the officers' calls Red One or Hearth control, so only the wingman appears as Shear.
+
+## Red One
+
+The Concord flight leader has his own performer for the seven calls in `wayfarerTalk` and the four in `witnessRadio`. `VoiceBank.key` still files his clips under Shear One, so saved radio recordings find them. The [reference](voice-auditions/supporting-cast/red-one.mp3) is seed 614003, about 120 Hz against about 185 Hz for Shear One. After removing what all the voices share, the new takes score between -0.07 and 0.20 against Shear One, whose own takes score 0.79 against each other.
+
+Every new take is as long as the one it replaces or shorter, so no radio slot moved. Two silences and one lead-in were shortened to manage that, listed as `edit_segments`. A segment whose source is the clip's own name refers to the raw take made from that recipe. The order to fire keeps a 308 ms lead-in because `witnessCall` starts it at 0.22 s. To record another take, use `scripts/record-qwen.py --speaker "Red One" --references docs/voice-auditions/supporting-cast`.
+
+The first challenge from Hearth control and the patrol officer on the Hearth apron still use the Shear One voice.
 
 ## Isar flight
 
@@ -35,7 +43,7 @@ After installing a take, regenerate the mouth motion with `python scripts/align-
 
 The bulletin now reminds Rook that Silas could barely walk at Hearth. Kade asks for the time and words of their encounter. Ward refers to a patrol. Three replacement Qwen3 takes reuse the cast’s synthetic references. Use docs/voice-auditions for Rook and Ward, its kade-natural directory for Kade, CPU mode and seed offsets 0, 17 and 17 for Rook, Kade and Ward respectively. Recipes are in assets/voice-takes.json.
 
-Whisper base and tiny recovered Rook (7.04 s) and Ward (6.48 s). On Kade (6.00 s) base heard “in” where tiny heard “and” after “time”. Check delivery and emphasis in the [canteen](http://127.0.0.1:8942/carrier-777/review-ashby.html?start=wire). Automated transcription cannot judge the acting. The coverage audit counts 3,479 of 3,713 keys recorded and no broken mappings. Seven later scenes still need 234 lines.
+Whisper base and tiny recovered Rook (7.04 s) and Ward (6.48 s). On Kade (6.00 s) base heard “in” where tiny heard “and” after “time”. Check delivery and emphasis in the [canteen](http://127.0.0.1:8942/carrier-777/review-ashby.html?start=wire). Automated transcription cannot judge the acting. The coverage audit now counts all 3,744 keys recorded and no broken mappings.
 
 ## Olin Marr at Hearth
 
