@@ -465,7 +465,9 @@ function bindModelControls(el){
  bindViewerPointers(el);el.onwheel=e=>{e.preventDefault();counter.zoom=clamp(counter.zoom*(e.deltaY<0?1.1:.91),.65,1.85)};el.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;e.preventDefault();e.stopPropagation();setModelSpin(false);if(e.code==='ArrowUp'||e.code==='ArrowDown')counter.tilt=clamp(counter.tilt+(e.code==='ArrowUp'?.12:-.12),-1.37,1.37);else counter.heading+=e.code==='ArrowRight'?.18:-.18};
 }
 function attachModelCanvas(el){
- if(!modelCanvas){modelCanvas=document.createElement('canvas');modelCanvas.id='displaymodel';modelRenderer=new SpaceRenderer(modelCanvas,true);modelRenderer.showroom=true}
+ if(!modelCanvas){modelCanvas=document.createElement('canvas');modelCanvas.id='displaymodel';modelRenderer=new SpaceRenderer(modelCanvas,true);modelRenderer.showroom=true;
+  watchDisplay(modelRenderer,next=>{modelRenderer=next;modelCanvas=next.canvas});
+ }
  el.prepend(modelCanvas);
 }
 function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null;return}attachModelCanvas(el);

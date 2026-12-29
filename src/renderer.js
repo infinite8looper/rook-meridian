@@ -274,10 +274,41 @@ function fitSystemLights(sample){
   for(let k=0;k<3;k++)ambient[k]+=.25*ray.rgb[k];
  return {...sample,ambient,rays};
 }
+// A WebGL surface cannot also supply a 2D context. Keep the original
+// canvas for the restore event and let its owner move the temporary
+// surface between pages as usual. Controls belong to the UI above it.
+function watchDisplay(initial,install){
+ if(!initial.gl)return;
+ const {canvas,showroom}=initial;
+ let fallback;
+ canvas.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();
+  if(fallback)return;
+  const replacement=canvas.cloneNode(false);
+  fallback=new SpaceRenderer(replacement,showroom,true);
+  fallback.showroom=showroom;
+  canvas.replaceWith(replacement);
+  install(fallback);
+ });
+ canvas.addEventListener('webglcontextrestored',()=>{
+  if(!fallback)return;
+  // All programs, buffers and textures need rebuilding, even when the
+  // browser returns the original WebGLRenderingContext object.
+  let fresh;
+  try{fresh=new SpaceRenderer(canvas,showroom)}
+  catch(error){console.warn('Continuing in Canvas mode',error);return}
+  if(!fresh.gl||fresh.gl.isContextLost())return;
+  fresh.showroom=showroom;
+  canvas.style.cssText=fallback.canvas.style.cssText;
+  fallback.canvas.replaceWith(canvas);
+  fallback=null;
+  install(fresh);
+ });
+}
 class SpaceRenderer{
- constructor(canvas,alpha=false){
+ constructor(canvas,alpha=false,software=false){
   const options={alpha,antialias:true,powerPreference:'high-performance'};
-  this.canvas=canvas;this.gl=canvas.getContext('webgl',options)||canvas.getContext('experimental-webgl',options);
+  this.canvas=canvas;this.gl=software?null:canvas.getContext('webgl',options)||canvas.getContext('experimental-webgl',options);
   this.cache=new Map();this.images=new Map();this.sphere=sphereMesh();this.cam={eye:[0,0,-10],basis:V.basis(),fov:1.02};this.lens=[1,1];
   if(!this.gl){
    // Keep the projected terrain tiles and the frame readback on the same
@@ -4029,6 +4060,7 @@ class SpaceRenderer{
     const gl=this.gl;
     if(gl){
      const viewport=gl.getParameter(gl.MAX_VIEWPORT_DIMS),buffer=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+     if(!viewport&&gl.isContextLost())return;
      this.nativeLimits=[Math.min(buffer,viewport[0]),Math.min(buffer,viewport[1])];
     }else this.nativeLimits=[4096,4096];
    }

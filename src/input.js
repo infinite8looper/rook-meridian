@@ -270,6 +270,15 @@ function flightStepCount(dt){
  return Math.max(1,Math.ceil(dt*120));
 }
 function gameLoop(now){
+ try{drawGameFrame(now)}
+ catch(error){
+  // Loss during a draw can interrupt it before the next frame is queued.
+  if(![renderer,hangarRenderer,modelRenderer].some(r=>r?.gl?.isContextLost?.()))throw error;
+  requestAnimationFrame(gameLoop);
+ }
+}
+function drawGameFrame(now){
+ if(renderer.gl?.isContextLost?.()){lastRender=0;requestAnimationFrame(gameLoop);return}
  if(turningPhone){lastRender=0;requestAnimationFrame(gameLoop);return}
  // A frame requested before restoring a pilot can arrive after the load
  // with its old timestamp. Do not move the simulation clock backwards.
@@ -316,4 +325,4 @@ function gameLoop(now){
  }
  requestAnimationFrame(gameLoop)
 }
-try{renderer=new SpaceRenderer($('#space'));cfg();showHome();installPhoneLayout();setTimeout(loadFlightArt,400);requestAnimationFrame(gameLoop)}catch(error){ui.innerHTML='<section class="panel"><h1>Flight display unavailable</h1><p>'+esc(error.message)+'</p><p>Reload the page with graphics acceleration enabled, or open the standalone copy in another Mac browser.</p></section>';console.error(error)}
+try{renderer=new SpaceRenderer($('#space'));watchDisplay(renderer,next=>{renderer=next;lastRender=0});cfg();showHome();installPhoneLayout();setTimeout(loadFlightArt,400);requestAnimationFrame(gameLoop)}catch(error){ui.innerHTML='<section class="panel"><h1>Flight display unavailable</h1><p>'+esc(error.message)+'</p><p>Reload the page with graphics acceleration enabled, or open the standalone copy in another Mac browser.</p></section>';console.error(error)}

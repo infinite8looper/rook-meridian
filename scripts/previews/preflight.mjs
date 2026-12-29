@@ -147,7 +147,12 @@ export async function prepareScene(scene,before=''){
  const root=new URL('../../',import.meta.url);
  run.context.assetBytes=file=>{const at=new URL(file,root);return readFileSync(existsSync(at)?at:new URL('assets/'+file,root))};
  run.context.unpackedAsset=file=>new Uint8Array(gunzipSync(run.context.assetBytes(file)));run.context.TextDecoder??=TextDecoder;
- run(standIns);readPage(run);if(before)run(before);
+ run(standIns);readPage(run);
+ // The generic VM uses the old hall composition. These previews check
+ // the live cast, so use the same scene branch and rig as the browser.
+ if(scene.hearthArrival!=null||scene.hearthBar||scene.barTalk||scene.boothVisit)
+  run('Object.assign(renderer,{presentingStory:true,castRig:true,storyFrame:SpaceRenderer.prototype.storyFrame})');
+ if(before)run(before);
  await run('preparePreview('+JSON.stringify(scene)+')');
  return run;
 }

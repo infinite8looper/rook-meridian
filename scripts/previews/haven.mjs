@@ -234,9 +234,15 @@ export async function barTalkFilm(evaluate,name){
  })()`);
  return {radio,async frame(i){
    await evaluate(`(()=>{
-     const talk=barTalks[${JSON.stringify(name)}],o=barTalkRecording;barTalkInput(${JSON.stringify(name)},${i},18);
+     const talk=barTalks[${JSON.stringify(name)}],o=barTalkRecording;
+     // The first frame precedes the game loop. At each subsequent cut the
+     // loop has drawn the outgoing line. Draw the new speaker at time zero.
+     const cut=talk.rows.some(([at])=>at*18===${i});
+     if(cut)o.people=0;
+     barTalkInput(${JSON.stringify(name)},${i},18);
      const v=talk.stage(),line=talk.rows.findLast(([at])=>${i}>=at*18)[2]()[1];
-     if(v?.scene!==talk.scene()||v.line!==line||o.frames!==${i}||${i}&&(!o.people||o.people%talk.people))
+     if(cut&&v?.scene===talk.scene())v.scene.render(v,0);
+     if(v?.scene!==talk.scene()||v.line!==line||o.frames!==${i}||!o.people||o.people%talk.people)
        throw Error('Incomplete bar talk at frame ${i} '+JSON.stringify({o,line:v?.line}));
      o.frames++;o.people=0;
    })()`);

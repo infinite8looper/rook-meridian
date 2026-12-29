@@ -146,7 +146,7 @@ function recruitmentPage(tab,question=null){
       gun:['Fitted gun','Inspect the fitted gun'],tag:['Ignition key','Examine the loaner tag']};
     for(const [id,[label,title]] of Object.entries(views))actions+=button(label,'hearth:view-'+id,'smallBtn',title,id===(r.bayView||'bench'));
   }
-  ui.className='hearth-meeting';
+  ui.className=bar&&place==='booth'?'hearth-meeting window-table':'hearth-meeting';
   ui.innerHTML='<header class="hearth-top hearth-brief"><div><span class="eyebrow">Hearth spaceport</span><h1>'+
     (bar?'Arrivals bar':'Equipment bay')+'</h1><p aria-live="polite">'+esc(hearthBrief())+'</p></div><nav>'+button(bar?'Equipment':'Bar',bar?'dock:outfit':'dock:bar','smallBtn')+
     button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker==='Olin Marr'?'Olin Marr · Bartender':speaker)+

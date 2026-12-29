@@ -13,7 +13,10 @@ const boothPainting=(()=>{
  const paper=.30,fill=(a,b,n)=>Array.from({length:n+1},(_,i)=>[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);
  const sheet=(m,rows,normal,shade=()=>paper)=>{
   for(let j=0;j+1<rows.length;j++)for(let i=0;i+1<rows[j].length;i++)for(const [a,b] of [[j,i],[j+1,i+1],[j,i+1],[j,i],[j+1,i],[j+1,i+1]]){
-   const q=rows[a][b],tone=shade(q);m.p.push(...q);m.n.push(...normal);m.c.push(tone,tone,tone);m.e.push(0);m.uv.push(...spot(q));
+   // Reprojecting the left edge can give -6e-16. Canvas treats a negative
+   // first U as an untextured triangle, leaving a grey seam in close shots.
+   const q=rows[a][b],tone=shade(q),[u,v]=spot(q);
+   m.p.push(...q);m.n.push(...normal);m.c.push(tone,tone,tone);m.e.push(0);m.uv.push(clamp(u,0,1),clamp(v,0,1));
   }
  };
  const blank=path=>({p:[],n:[],c:[],e:[],uv:[],surfaceAtlas:path});
@@ -71,7 +74,7 @@ const boothPainting=(()=>{
   r.begin(camera,path,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,clock);
   roomShader.around(r,'hearth',()=>{
    put('room '+path,()=>keep('room'+path,()=>room(path)),30);put('table '+path,()=>keep('top'+path,()=>top(path)),30);
-   put('cup',()=>keep('cup',cup),r.gl?26:17,hearthBarOrigin);dress();
+   put('cup',()=>keep(r.gl?'cup':'cup canvas',cup),r.gl?26:17,hearthBarOrigin);dress();
   });
   r.finish(true);
  }

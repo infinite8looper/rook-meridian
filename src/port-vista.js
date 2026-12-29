@@ -253,6 +253,10 @@ function getHangarRenderer(){
  if(!hangarRenderer){
   const canvas=document.createElement('canvas');canvas.className='apron-craft';canvas.setAttribute('aria-hidden','true');
   hangarRenderer=new SpaceRenderer(canvas,true);hangarRenderer.showroom=true;
+  watchDisplay(hangarRenderer,next=>{
+   hangarRenderer=next;
+   if(dockVista)delete dockVista.interiorKey;
+  });
  }
  return hangarRenderer;
 }
