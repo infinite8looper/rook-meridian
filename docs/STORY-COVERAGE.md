@@ -39,6 +39,20 @@ ROOK_CHAPTERS="$review" ROOK_PHONE=1 ROOK_TOUCH=1 node scripts/play-driver.mjs -
 
 The tour restores each pilot through the menu, checks the chapter number and header, and takes a screenshot. At the later Choir dispatches it follows the invitation, checks that the panel responds and reloads remote courses. The screenshots still need visual inspection.
 
+## Restore every order
+
+Use an empty review path outside the checkout. The first command records the first pilot file written by the game at each step of the accelerated walkthrough. It checks the chapter count, payout, mission completion and one file per order. Pass `classic` or `register` after the path to limit the run to one campaign.
+
+```sh
+node scripts/play/order-checkpoints.mjs "$review/orders"
+ROOK_ORDERS="$review/orders" node scripts/play-driver.mjs --scenario scripts/play/order-review.mjs --width 1280 --height 720 --max-seconds 950 --output "$review/desktop"
+ROOK_ORDERS="$review/orders" ROOK_TOUCH=1 ROOK_PHONE=1 node scripts/play-driver.mjs --scenario scripts/play/order-review.mjs --width 667 --height 375 --max-seconds 950 --output "$review/phone"
+```
+
+Set `ORDER_PREFIX=classic-13-07` on a browser command for just the receiving lock. Each restore goes through the campaign menu in an isolated browser. The tour checks the slot, chapter, exact step, active mission and visible layout, including whether the order extends outside the viewport. It records a frame at each order and reports failures together. Check the screenshots for crowded text, missing models and incorrect scene transitions. A save can open on a conversation or film before the first actionable order.
+
+On December 29 this test found a save that paired the city objective with the exterior airlock’s position. The same coordinates on the far side fell inside a star. The game now saves the city only after transforming the ship’s position. The [pressure door test](../tests/sphere-pressure-door.test.mjs) covers both the first write and recovery from an old file.
+
 ## Route and market checks
 
 Run these with fresh output paths. The optional pilot argument takes a completed campaign checkpoint without a contract.
@@ -51,7 +65,21 @@ node scripts/play/port-census.mjs --pilot "$register/checkpoints/last.json" > re
 
 The first check exercises jumps and reloads. The census stages each system separately, records clearance for its ports, opens seven menus at each admitted berth and checks the dealer’s prices and local contract terms. The census leaves the input save alone and skips rendering. Use the Chrome tours for approach, landing and visual review.
 
-## Remaining review for every chapter
+## December 29 review
+
+| Check | Evidence and limits |
+| --- | --- |
+| Campaign saves | Both walkthroughs reached settlement. All 121 Choir and 40 Register orders opened in Chrome at their expected steps after the lock repair. The first pass used 1280 × 720 through Choir chapter 11 and throughout Register, and 844 × 390 with touch for Choir 12–13. Repeated all 161 on a 667 × 375 emulated touch screen. Inspected frames from 87 flight orders, 61 station orders and 13 cinematics. No page errors or warnings on the repeat. Physical tilt is untested. |
+| Flown routes | The Chrome ledgers matched 40 Register orders and 61 Choir orders. Choir chapters 1–5 and 13 have a matching row for every order, plus two in chapter 9. These combine restarts, separate chapter pilots and two different ships at the sphere. The earlier Larch hostility reports and interrupted trials remain in the logs. |
+| Endings | Played both choices at Orrel’s booth and checked the selected reply, pardon and credits. Switched to Free Flight, reloaded an approach, landed at Juniper Reach and restored the completed Choir pilot. Both Register choices were checked on return to Hearth. |
+| Equipment | The Waylark pilot bought two Violet Lance I guns at Greyhaven, flew to the University, escorted Senet and returned to Tobin. In a separate trial a single Writ cleared the gate, generators and first crystal but the pilot lost the ship twice at the next crystal. A previously equipped Lintel cleared both city targets with 643 hull remaining. The loss screen now offers a return to Night Ferry for supplies and another sortie. |
+| Combat | The target-seeking pilot advanced or cleared the area in eight of twelve isolated trials, including one quiet start. Three chapter 1 trials ran out of time at 240 seconds and the Hearth escape ended in a loss. The pilot will fight through an order to flee. The browser pilot followed those orders successfully. One trial per setup cannot establish win rates. |
+| Sector map and ports | Checked both transit and reload on 220 directed crossings in 47 systems. Staged seven menus and 1,099 job offers at 158 ports for each of two pilots, one in Free Flight and one after Register. |
+| Art and movement | Reviewed captures across 482 stills and frame samples from 25 films. The final setup run staged 466 scenes in the VM and classified 41 for browser rendering. The earlier browser set covered those scenes. Frame samples leave the timing between samples open for review. |
+| Models | Built 2,234 meshes and components. Of those, 152 produced raw diagnostics, including intentionally one-sided surfaces. See [the mesh audit](../scripts/audit-mesh-culling.mjs) and the [handoff](HANDOFF.md) for interpretation and fixes. |
+| Speech | 3,528 of 3,741 catalogue lines have recordings. All mapped files resolve. The remaining 213 lines are in Quay Bakery, Night Bread, Lift Test, Second Part, Return Half and Second Seat. |
+
+## Further review for each chapter
 
 Start with the [continuity notes](CAMPAIGN-CONTINUITY.md) and [campaign review](CAMPAIGN-REBUILD.md). Check the last conversation of the preceding chapter, the new invitation, the first actionable order and what happens if Rook refuses, fails, detours or reloads. Follow the actual controls until the next handoff. Confirm the pilot can see the reason, destination, required action and result. Check consequences on a return visit, including independent flight after the ending.
 

@@ -1207,7 +1207,7 @@ async function navigate(ctx, s) {
     if(contact.kind==='station')desired='dock';
   }
   if(ctx.opt['quiet-landing']&&contact.name==='Glass Heron')desired='goto';
-  if(s.p.assault?.phase==='hole'&&!s.p.assault.released&&contact.kind==='hole')desired='goto';
+  if(s.p?.assault?.phase==='hole'&&!s.p.assault.released&&contact.kind==='hole')desired='goto';
   const control = name => s.buttons.find(b => b.dmode === name);
   if (desired === 'wing' && control('wing') && control('wing').disabled) desired = 'goto';
   if (f.dockingWait != null) return; // holding for a berth

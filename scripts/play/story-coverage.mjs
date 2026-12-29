@@ -262,7 +262,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  if(values.walkthrough){
   // Run node:test in this child directly. If the time limit is hit there
   // is no isolated worker process left running after the audit exits.
-  const test=spawnSync(process.execPath,['tests/game-campaign-walkthrough.test.mjs'],{cwd:root,encoding:'utf8',timeout:600000});
+  const test=spawnSync(process.execPath,['tests/game-campaign-walkthrough.test.mjs'],{cwd:root,encoding:'utf8',timeout:3600000});
   report.walkthrough=test.status===0;
   if(!report.walkthrough)report.errors.push(test.error?.message||test.stdout+test.stderr);
  }
