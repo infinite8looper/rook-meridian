@@ -27,6 +27,18 @@ const pilotBindings={
  Tab:'Boost',Space:'Mouse flight'
 };
 const pilotLabels=new Map(),physicalPresses=new Map();
+// Every control needs its own key. A damaged or hand-edited preference that
+// puts two controls on one key would leave the other one out of reach.
+function cleanFlightKeys(saved){
+ if(!saved||typeof saved!=='object'||Array.isArray(saved))return undefined;
+ const codes=Object.keys(pilotBindings),map={};
+ for(const code of codes)if(Object.hasOwn(saved,code)&&Object.hasOwn(pilotBindings,saved[code])&&saved[code]!==code)map[code]=saved[code];
+ return Object.keys(map).length&&new Set(codes.map(code=>map[code]||code)).size===codes.length?map:undefined;
+}
+if('flightKeys' in prefs){
+ const map=cleanFlightKeys(prefs.flightKeys);
+ if(map)prefs.flightKeys=map;else delete prefs.flightKeys;
+}
 function pilotPhysical(code){
  const key=prefs.flightKeys?.[code];
  return Object.hasOwn(pilotBindings,key)?key:code;
@@ -76,6 +88,17 @@ function flightHint(text,keysOnly=false){
      !/[(+→/[]\s*$|\b(press|hold|tap|release) $/i.test(text.slice(0,i))&&!/^[)\]/→]|^ to /.test(text.slice(i+1)))return token;
   return pilotKey(token.length===1?'Key'+token:token);
  });
+}
+// Notes, cards and the flight history name each control beside its key, as in
+// “Scan (O)”. Without the key they stay true on touch, on a pad and after a remap.
+function withoutKeys(text){
+ return text?.replace(/\bShift ?\+ ?N or (?=Controls)/g,'')
+  .replace(/ \((?:Shift ?\+ ?)?(?:[A-Z]|F[2-5]|Tab)\)/g,'')
+  .replace(/\bN → (F[2-4]|E)\b/g,(_,key)=>'Objective → '+{F2:'Go To',F3:'Dock',F4:'Formation',E:'Interact'}[key])
+  .replace(/\bN to select\b/g,'Objective to select');
+}
+function controlText(text){
+ return taskInput()==='keyboard'?flightHint(text):withoutKeys(text);
 }
 function bindingsPage(){
  const body='<p>Choose a flight control and press its new key. If that key is in use, the two controls swap. Esc cancels.</p>'+

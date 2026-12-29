@@ -833,7 +833,7 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const notice=flight.deckNotice,visible=notice&&Date.now()<notice.until&&!radio?.time;
  // The second boat casts off in the pause between Rusk's calls. Leave
  // the scope active and let navigation warnings take priority here.
- const text=visible?flightHint(notice.text):radio?.time?'':downriverRadio(p.mission?.expeditionState);
+ const text=visible?(notice.literal?notice.text:flightHint(notice.text)):radio?.time?'':downriverRadio(p.mission?.expeditionState);
  if(deck.notice.textContent!==text)deck.notice.textContent=text;
  const wing=reliefTelemetry();
  const convoy=!!wing&&convoyWatch();

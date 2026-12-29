@@ -62,7 +62,7 @@ function ivoryLog(){
  const s=p.ivoryPrint;
  if(!s||s.ending)return '';
  const goal=!p.port&&ivoryDestination();
- return '<article class="card"><h3>Six windows</h3>'+ivoryPrints()+'<p>'+esc(ivoryNote())+'</p>'+
+ return '<article class="card"><h3>Six windows</h3>'+ivoryPrints()+'<p>'+esc(controlText(ivoryNote()))+'</p>'+
   (goal?button('Select '+(goal.ivoryCamera?goal.name:'Ivory Anchor'),'ivory:select','act'):'')+'</article>';
 }
 function ivoryAside(person){
@@ -90,7 +90,7 @@ function ivoryAside(person){
    button('Give Maud the originals · keep the names private','ivory:shade','act');
  }else story=s.views.length?'“The end of the row is round the other side. Take the camera back out.”':'“Keep the sills in the picture. Every one of those pots has something growing in it.”';
  return '<section class="quiet-offer"><h3>Six windows</h3><p>'+esc(story)+'</p>'+ivoryPrints()+
-  '<p>'+esc(ivoryNote())+'</p>'+ivoryViewer()+(actions?'<div class="actions">'+actions+'</div>':'')+'</section>';
+  '<p>'+esc(controlText(ivoryNote()))+'</p>'+ivoryViewer()+(actions?'<div class="actions">'+actions+'</div>':'')+'</section>';
 }
 function ivoryAction(key){
  if(key==='select'&&mode==='menu'&&page==='log'&&!p.port&&!warp&&!transit&&!flight.sequence){

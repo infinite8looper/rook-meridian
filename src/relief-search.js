@@ -29,7 +29,7 @@ function searchBrief(s){
 }
 function searchLog(){
  const s=p.reliefSearch;
- return s?'<section class="section"><h2>Search desk · '+esc(s.name)+'</h2><p>'+esc(searchBrief(s))+
+ return s?'<section class="section"><h2>Search desk · '+esc(s.name)+'</h2><p>'+esc(controlText(searchBrief(s)))+
   ' Use Controls → Nav in flight.'+(p.mission?' Search paused during your assignment.':'')+'</p></section>':'';
 }
 function searchDesk(){
@@ -40,7 +40,7 @@ function searchDesk(){
   esc(title)+'</h2>'+body+'</article>';
  if(s){
   const home=s.phase==='home';
-  return panel(s.name,'<p>'+esc(searchBrief(s))+'</p>'+(home?
+  return panel(s.name,'<p>'+esc(controlText(searchBrief(s)))+'</p>'+(home?
    button(s.number?'Sign the pilot back in':'Return the practice capsule','reliefsearch:handover','act primary'):
    '<p>Launch and choose Controls → Nav → Search.</p>'+button('Leave the watch with Dispatch','reliefsearch:leave','smallBtn')));
  }
