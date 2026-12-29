@@ -38170,5 +38170,75 @@
     "text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too.",
     "reference_sha256": "bea2e820ffa687290351c8f0dff5ec67d9bcdc18a4dec2a934607122c70b3427",
     "reference_text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too."
+  },
+  "3c047ba57ac43610ca70.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1006926759,
+    "speaker": "Ora Linn",
+    "text": "The court sent the stub back. Look at the fold in it. I carried it in my shoe for two whole shifts.",
+    "reference_sha256": "4ed0e76a84d0c492c94f07793af5042e6a58e604f321ca345300811cedab0f60",
+    "reference_text": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down."
+  },
+  "5687366e12a69038155e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1451701870,
+    "speaker": "Dora Hest",
+    "text": "My son\u2019s going back through the mail car tonight. If he finds that bag, I\u2019ll have him bring it straight to the hearing.",
+    "reference_sha256": "dcea8e18954cd6182b2310c31a22c49ba072a1e967bafaf41a52e7a0d810f27a",
+    "reference_text": "My old dog still goes round the luggage racks every morning. He retired three years ago."
+  },
+  "5a42ec411ff2faa649b1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1514335299,
+    "speaker": "Dora Hest",
+    "text": "They dropped the charge. My boy found the pouch behind the guard\u2019s seat. He brought it into court with the seal still on.",
+    "reference_sha256": "dcea8e18954cd6182b2310c31a22c49ba072a1e967bafaf41a52e7a0d810f27a",
+    "reference_text": "My old dog still goes round the luggage racks every morning. He retired three years ago."
+  },
+  "6890e942135d42dda5fb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1754327364,
+    "speaker": "Pell Dain",
+    "text": "I went with the pilot to the hearing. I\u2019ve never seen a case end so quickly. We still had half an hour on the parking meter.",
+    "reference_sha256": "bea2e820ffa687290351c8f0dff5ec67d9bcdc18a4dec2a934607122c70b3427",
+    "reference_text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too."
+  },
+  "f10ae5bba680f1717398.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4044023228,
+    "speaker": "Pell Dain",
+    "text": "I\u2019ve put the guard down as a witness. He\u2019ll have to explain that signature to the bench in the morning.",
+    "reference_sha256": "bea2e820ffa687290351c8f0dff5ec67d9bcdc18a4dec2a934607122c70b3427",
+    "reference_text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too."
+  },
+  "f1abceeced92096ae51b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4054568684,
+    "speaker": "Ora Linn",
+    "text": "Keep the carbon. They\u2019ve got me down to give evidence on the early shift. I\u2019ll need to find someone to take my car.",
+    "reference_sha256": "4ed0e76a84d0c492c94f07793af5042e6a58e604f321ca345300811cedab0f60",
+    "reference_text": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down."
+  },
+  "fff4833ec773163edbcc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4294214463,
+    "speaker": "Ora Linn",
+    "text": "They say the pilot took the mail pouch. I saw the guard sign it back in before we left. My half has the car number and the weight. The guard\u2019s copy will have the time.",
+    "reference_sha256": "4ed0e76a84d0c492c94f07793af5042e6a58e604f321ca345300811cedab0f60",
+    "reference_text": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down."
   }
 }
