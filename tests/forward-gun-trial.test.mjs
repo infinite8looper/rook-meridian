@@ -283,7 +283,7 @@ test('the first hangar names a gun the loaner can carry, and stops asking once t
  run("p.mission=null;p.chapter=2;p.mounts=[0];p.credits=9000;p.gunStock={0:2}");
  assert.ok(run("lockerGuns(ship(),p.mounts).includes(0)&&outboundGunCheck(true).index===offer.index"));
  assert.ok(run("p.credits=0;p.gunStock={0:1,[offer.index]:1};const spare=outboundGunCheck(true);spare.owned&&spare.index===offer.index"));
- run("p.mission={source:'story',index:0,step:0,n:0,system:p.system}");
+ run("p.credits=9000;p.mounts=[0,offer.index];p.mission={source:'story',index:0,step:0,n:0,system:p.system}");
  // Later orders ask more of the same three mounts. A full bank never nags.
  assert.ok(run("p.mission.index=6;stationPage('concourse');ui.innerHTML.includes('Empty mount 3')"));
  assert.ok(run("p.mounts[2]=offer.index;p.mission.index=12;!outboundGunCheck(true)"));
