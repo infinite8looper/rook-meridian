@@ -1263,3 +1263,16 @@ test('the visible F3 instruction ends the break-off approach at Juniper',async()
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['F3']);
 });
+
+test('the campaign pilot stays with Kade instead of firing into the Hearth cordon',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const wing={id:1,kind:'traffic',name:'Nami Kade',d:700,mission:true};
+ const cruiser={id:2,kind:'enemy',name:'CNS Northwind',d:200,hostile:true,mission:true};
+ const s={p:{hull:100,shield:90,cordon:'approach'},m:{kind:'escapeCordon',source:'story',index:3,step:1},
+  f:{objective:1,focus:2,keys:[]},buttons:[],contacts:[wing,cruiser]};
+ await flightPolicy(ctx,s);
+ s.f.focus=1;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyN','F4']);
+});

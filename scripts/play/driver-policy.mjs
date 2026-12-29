@@ -180,10 +180,11 @@ export async function flightPolicy(ctx, s) {
     if(f.mouseFlight)return input.tap('Space','release the helm for Alpha');
     return navigate(ctx,s);
   }
+  if(s.p?.lift?.arrival&&!s.p.lift.docked)return input.hold([],f.keys);
   if(ctx.opt['lighter-escort']){
     await replenishEscort(ctx,s);
     const a=s.p.lift;
-    if(!a||a.arrival&&!a.docked)return input.hold([],f.keys);
+    if(!a)return input.hold([],f.keys);
     return navigate(ctx,s);
   }
   if(ctx.opt['juniper-recovery']||ctx.opt['ridge-defense']){
@@ -705,7 +706,7 @@ export async function flightPolicy(ctx, s) {
     if(s.p.collector.waiting||s.p.queued)return;
     return navigate(ctx,s);
   }
-  if(ctx.opt['hearth-escape']&&s.m?.kind==='escapeCordon'){
+  if(s.m?.kind==='escapeCordon'){
     const phase=s.p.cordon,flag=s.contacts.find(c=>c.id===f.objective&&c.name==='CNS Resolute');
     if(phase==='rescue'&&flag&&!s.p.distress&&flag.d<1200&&flag.hostile)return fight(ctx,s,[flag]);
     await leaveCombat(ctx,s);

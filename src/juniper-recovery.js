@@ -30,7 +30,18 @@ function juniperStoneExcluded(pos,r){
  return Math.abs(c*x-s*z)<juniperPass.half[0]+r&&Math.abs(y)<juniperPass.half[1]+r&&Math.abs(s*x+c*z)<juniperPass.half[2]+r;
 }
 function updateJuniperRocks(){
- streamSurveyStones('Juniper Beacon','juniperCell',[juniperField],juniperStones,juniperStoneExcluded);
+ const s=p.mission?.expeditionState,run=s?.liftRun;
+ const lighter=run&&!s.lightDocked&&(expeditionShip('lighter')?.pos||s.ships?.lighter?.pos);
+ // Older flights streamed glass only around Rook. A saved lighter could
+ // therefore be inside a newly loaded fragment when Rook caught up.
+ // Keep the occupied spot clear for that flight only, across reloads.
+ if(run&&!run.glassSurvey){
+  run.glassSurvey=true;
+  if(lighter)run.savedBerth=lighter.slice();
+ }
+ const berth=run?.savedBerth;
+ const excluded=berth?(pos,r)=>dist(berth,pos)<r+19||juniperStoneExcluded(pos,r):juniperStoneExcluded;
+ streamSurveyStones('Juniper Beacon','juniperCell',[juniperField],juniperStones,excluded,lighter||null);
 }
 function placeJuniperColony(planet){
  planet.pos=cellColony.slice();planet.texture='ice';

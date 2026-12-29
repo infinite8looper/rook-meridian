@@ -576,3 +576,18 @@ test('returning to Juniper restores Orrel’s mark both on arrival and on rebuil
  assert.equal(run('obj()?.name'),'Toledo');
  assert.equal(run('objectiveId=null;buildStage(false);obj()?.name'),'Toledo');
 });
+
+test('reaching Night Ferry alone preserves the escort order and the last safe checkpoint',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:12,rank:20,system:'Omicron Minor',port:null,juniperSurvey:1,juniperFerryChart:1,
+  mission:{source:'story',index:12,step:3,n:0,system:'Omicron Minor',liftChart:1,evacRevision:1}});
+  stationFerry(p.system);spawnLocal();enterFlight();
+  const s=expeditionState(),r=s.liftRun,lighter=expeditionShip('lighter'),ferry=laneRoutePort(ferryName);
+  flight.pos=V.add(lighter.pos,[100,0,0]);updateEvacuationFlight(.1);
+  const before=s.liftCheckpoint;
+  flight.pos=V.add(ferry.pos,[800,0,0]);moveLiftShip(lighter,s,.1);updateEvacuationFlight(.1)`);
+ assert.ok(run('before&&s.liftCheckpoint===before&&!r.arrival&&r.waitForEscort'));
+ assert.match(run("evacuationOrders()[0]"),/350 m/);
+ assert.ok(run('r.arrival=true;updateEvacuationFlight(.1);!r.arrival&&s.liftCheckpoint===before'));
+ assert.ok(run("lighter.pos=V.add(flight.pos,[120,0,0]);moveLiftShip(lighter,s,.1);updateEvacuationFlight(.1);r.arrival&&s.liftCheckpoint!==before"));
+});

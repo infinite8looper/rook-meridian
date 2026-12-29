@@ -539,7 +539,7 @@ function expeditionState(){
   if(leg==='sphereCity'&&m.insideWall)m.expeditionState.innerFlight={clock:0,calls:[],heard:[],population:{arrival:true,contacts:[],hostiles:0,nextBeat:3}};
   if(leg==='sphereBarrier'&&m.sphereWing)m.expeditionState.outerFlight={clock:0,calls:[],heard:[]};
   if(leg==='choirIngress'&&m.sortieChart)m.expeditionState.gateSortie={clock:0,calls:[],heard:[]};
-  if(leg==='juniperLift'&&m.liftChart)m.expeditionState.liftRun={clock:0,calls:[],heard:[]};
+  if(leg==='juniperLift'&&m.liftChart)m.expeditionState.liftRun={clock:0,calls:[],heard:[],glassSurvey:true};
   if(leg==='juniperDefense'&&m.orbitChart)m.expeditionState.ridgeFlight={clock:0,calls:[],heard:[],waves:[0,0,0,0],waveAt:[0,0,0,0]};
   if(leg==='rescueDeparture'&&p.vigilSurvey)m.expeditionState.vigilDeparture={calls:[],heard:[],clock:0};
   if(leg==='rescueAmbush'&&p.vigilSurvey){
