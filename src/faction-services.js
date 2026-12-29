@@ -281,7 +281,7 @@ function verdantPassage(){
 }
 function isHostile(e){
  if((e?.kind==='enemy'||e?.kind==='traffic')&&wagerTrafficTruce(e))return false;
- if(releasedEscapeAlly(e))return false;
+ if(releasedEscapeAlly(e)||emptyArrestHull(e))return false;
  if(e?.cordonFit&&e.escapeRole)return !e.dead&&!e.docked&&(e.cordonWing!=='Kite'||!!p.mission?.escapeFlight?.pursuit);
  if(e?.larchFit&&e.escapeRole){
   const s=p.mission?.escapeFlight;

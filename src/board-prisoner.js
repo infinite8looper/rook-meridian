@@ -39,6 +39,8 @@ function arrestSteps(variant,origin,issuer,system,seed){
 }
 function arrestJob(){if(p.mission?.terminalClosing)return null;const st=p.mission?.def?.steps?.[0];return st?.kind==='boardPrisoner'?st:null}
 function arrestShip(role){return world.find(e=>e.arrestRole===role&&!e.dead)}
+// The pilot left in the capsule. Stray rounds at an empty hull provoke nobody.
+function emptyArrestHull(e){return e?.arrestRole==='subject'&&!!p?.mission?.arrest?.vacated}
 function arrestState(st){
  if(p.mission.arrest)return p.mission.arrest;
  const gate=world.find(e=>e.destination===st.origin&&['gate','hole'].includes(e.kind))||world.find(hasFixedBerth);

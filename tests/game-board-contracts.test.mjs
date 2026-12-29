@@ -833,6 +833,8 @@ test('the night shift payroll follows an intact courier and a court or company d
   assert.ok(run("p.mission.arrest.phase==='contact'&&arrestOrders()[1].includes('drive restart')&&sensorAction(subject,500)[0]==='sensorcmd:KeyP'"));
   run("approach(subject);hail();save();rebuild()");
   assert.ok(run("p.mission.arrest.paySheet&&p.mission.arrest.vacated&&!isHostile(subject)&&obj().arrestPod"));
+  // The escorts keep fighting around the empty tug. Rounds that find it cost no standing.
+  assert.ok(run("(()=>{const side=subject.faction,standing=factionStanding(side),left=()=>subject.health+(subject.shield||0),before=left();hurt(subject,1);return left()<before&&!subject.aggressed&&!isHostile(subject)&&factionStanding(side)===standing})()"));
   run("retrieve();const call=radio;focusId=subject.id;hail()");
   assert.ok(run("radio===call&&hailArrest(subject)"));
   run("mountViewer=()=>{};arrive(origin);AudioDeck.unlock=()=>{};dockAt(world.find(e=>e.name===issuer));const credits=p.credits;let stored;localStorage.setItem=(k,v)=>{if(k===slotKey(p.slot))stored=JSON.parse(v)}");
