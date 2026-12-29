@@ -18,7 +18,7 @@ const plates={
  2:['hearth-counter-dry','hearth-customs-key','hearth-witness','hearth-service-stairs','slate-receiving-deck'],
  3:['sunward-briefing','hearth-apron-warning','hearth-booth-dry'],
  4:['hearth-casualty-roll','hearth-pad-standoff','beckford-lab','lantern-workshop','tobin-workshop'],
- 5:['tobin-back-door','tobin-workshop'],
+ 5:['tobin-back-door','tobin-workshop','university-table','university-table-empty'],
  6:['hovis','wager-bar','wager-deck','wager-payout','bellwether-mine','tobin-inquiry','quill-reunion']
 };
 
@@ -42,7 +42,7 @@ export function observations(chapter,ledger){
   const s=chapter.steps[r.index];
   if(r.type!=='step'||r.key!=='step:'+(chapter.number-1)+':'+r.index||!s)continue;
   if(r.incomplete||r.open)unfinished.add(r.index);
-  else if(s.kind!==r.kind||s.order!==r.objective)changed.add(r.index);
+  else if(s.kind!==r.kind||s.order!==r.objective&&!s.phaseOrders?.includes(r.objective))changed.add(r.index);
   else observed.add(r.index);
  }
  return {observed:[...observed],changed:[...changed],unfinished:[...unfinished],
@@ -169,9 +169,13 @@ export function auditStory({ledger}={}){
       for(const shot of run('Object.values(flightLineCuts)'))images.add('art/night-ferry-'+shot+'.webp');
      }
     }else if(key&&!['refugeRoom','wagerRoom','bellRoom'].includes(key))issue('unmapped '+key);
-    return {index:i,kind:s.kind,order:s.text,displayOrder:display(s.text),system:display(system),berth:s.kind==='dock'?display(s.targetName):undefined,room:key&&s[key]};
+    // The ledger records the active instruction on entry to the Isar incident.
+    const phaseOrders=slot==='classic'&&number===1&&s.kind==='incident'?run('Object.values(isarOrders)'):undefined;
+    return {index:i,kind:s.kind,order:s.text,phaseOrders,displayOrder:display(s.text),system:display(system),berth:s.kind==='dock'?display(s.targetName):undefined,room:key&&s[key]};
    });
    const backgrounds=new Set(images);
+   if(slot==='classic'&&number===5)images.add('art/pub-rook-1.webp');
+   if(c.scenes.concat(c.outro).some(f=>f.speaker==='Marta Yarrow'))images.add('art/marta-yarrow.webp');
    if(roles.includes('lookout'))images.add('art/lantern-lookout.webp');
    for(const role of roles){
     try{

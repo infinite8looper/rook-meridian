@@ -132,7 +132,10 @@ function moveWarrantShip(e,dt){
  if(e.warrantRole==='wing'&&s.phase==='drum'&&e.warrantSlot===s.haulSlot)return towWarrantDrum(e,s,dt);
  if(e.warrantRole!=='wing'||s.phase!=='escape'||e.warrantSlot!==s.marked)return false;
  updateNpcCountermeasures(e,dt);e.cruiseDisabled=Math.max(0,(e.cruiseDisabled||0)-dt);
- if(!e.cruiseDisabled){e.cruiseCharge=e.cruise?0:(e.cruiseCharge||0)+dt;if(e.cruiseCharge>=6){e.cruise=true;e.cruiseCharge=0}}
+ // The entry-level warrants are offered straight after the depot fight,
+ // when a pilot can still have only the starter gun and an empty launcher.
+ const chargeTime=p.mission.def.difficultyLevel<=2?14:6;
+ if(!e.cruiseDisabled){e.cruiseCharge=e.cruise?0:(e.cruiseCharge||0)+dt;if(e.cruiseCharge>=chargeTime){e.cruise=true;e.cruiseCharge=0}}
  const pickup=warrantActor('pickup');if(!pickup)return false;
  const gap=dist(e.pos,pickup.pos);
  if(gap<95){leaveWithPickup(e,pickup,'The command ship reached its extraction pickup.');return true}
@@ -223,7 +226,10 @@ function warrantGuide(){
  if(st?.kind!=='boardWarrant'&&!st?.warrantReceipt)return;
  const m=p.mission,s=m.warrant,goal=obj(),local=p.system===m.system,phase=s?.phase||'outbound';
  if(p.port||!goal||goal.dead||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait||
-    flight.gateQueued||flight.berthQueued||heldDockOrder()||flight.autoMode==='formation')return;
+    flight.gateQueued||flight.berthQueued||heldDockOrder())return;
+ // Joining a witness is a valid approach. Once alongside, show the hail
+ // or scanner instead of asking the pilot to hold formation indefinitely.
+ if(flight.autoMode==='formation'&&!(local&&['lead','inspect'].includes(phase)&&inInspectionRange(goal)))return;
  const distance=dist(flight.pos,goal.pos),range=displayDistance(distance);
  const tracking=flight.auto===goal.id||flight.localCourse?.destination===goal.id;
  const offer=(key,label,hint)=>({hint,control:key?{key,label,action:'warranthelm:'+m.step+'/'+phase+'/'+key+'/'+goal.id}:null});

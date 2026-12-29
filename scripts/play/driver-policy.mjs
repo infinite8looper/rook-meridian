@@ -847,6 +847,25 @@ export async function flightPolicy(ctx, s) {
   const protectedTraffic = c=>s.m?.source==='story'&&s.m.index===1&&c.kind==='traffic';
   const turned = s.contacts.filter(c => c.hostile && (c.mission||c.formerWing||protectedTraffic(c)) && !['enemy','torpedo'].includes(c.kind)&&!resisting(c));
   for (const c of turned) if (!(st.turned ??= new Set()).has(c.name)) { st.turned.add(c.name); ledger.anomaly(s, 'ally-turned-hostile', c.name + ' (' + c.kind + ') is reading hostile at ' + Math.round(c.d) + ' m; the driver will not engage it'); }
+  // The warrant card offers Hail, Scan and Tractor only in range.
+  // Do not start a fight with a holding flight before identifying it.
+  if(s.m?.kind==='boardWarrant'&&!['engage','escape'].includes(s.m.warrant)){
+    const helm=s.buttons.find(b=>b.hit&&!b.disabled&&b.action?.startsWith('warranthelm:'));
+    await leaveCombat(ctx,s);
+    if(helm){
+      await input.hold([],f.keys);
+      if(every(st,'warrantHelm',1250)){
+        ledger.event(s,'warrant',helm.label);
+        await input.click(helm,'follow warrant order');
+      }
+      return;
+    }
+    if(s.m.warrant==='inspect'&&s.plate?.cap==='O'&&f.focus===f.objective){
+      if(every(st,'warrantHelm',1250))await input.tap('KeyO','read the marked drive');
+      return;
+    }
+    return navigate(ctx,s);
+  }
   // The same friendly that turned under stray fire keeps its identity after
   // being released from mission duty. Do not pursue it away from the berth.
   const alliedContacts = st.turnedContacts ??= new Set();
@@ -1035,7 +1054,7 @@ async function fight(ctx, s, hostiles) {
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
   const pilotTarget = (ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['home-gate']||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['silver-contract']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:
-    convoy||defend?marked:
+    convoy||defend||s.m?.kind==='boardWarrant'&&marked?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
   if(pilotTarget&&pilotTarget!==focus){
@@ -1055,7 +1074,8 @@ async function fight(ctx, s, hostiles) {
   // A distant hostile is closed with the pursuit autopilot (F2 on a hostile), not by hand.
   // An incoming hit is no reason to abandon the plotted course around
   // the shell. The straight line to the next marker goes through the rim.
-  if (ctx.opt['shell-feeds'] ? focus.d>1300 : focus.d > 1500 && f.lastHitAgo > 4) {
+  const chasing=s.m?.warrant==='escape'&&focus===marked;
+  if (chasing ? focus.d>700 : ctx.opt['shell-feeds'] ? focus.d>1300 : focus.d > 1500 && f.lastHitAgo > 4) {
     await input.hold([], f.keys);
     if (f.mouseFlight) { if (every(st, 'lastSpace', 700)) await input.tap('Space', 'mouse flight off for pursuit'); return; }
     if (f.auto !== focus.id && every(st, 'lastPursuit', 2500)) await input.tap('F2', 'pursue ' + focus.name);
@@ -1103,7 +1123,7 @@ async function fight(ctx, s, hostiles) {
       f.energy > 6 && !(lance&&st.chargeLance)) keys.push('KeyJ');
   if (!ctx.opt['crew-patrol'] && s.p.missiles > 0 && onScreen && !blocked && offCentre < .3 && focus.d < 900 && focus.d > 120 && every(st, 'lastMissile', 2600)) await input.tap('KeyQ', 'missile at ' + focus.name);
   // Stand off at 250-500 m: close passes swing the target across the glass faster than the guns can follow.
-  const wanted = focus.d > f.gunRange * .8 ? 1 : focus.d > 450 ? .6 : focus.d > 260 + focus.r ? .3 : .08;
+  const wanted = chasing||focus.d > f.gunRange * .8 ? 1 : focus.d > 450 ? .6 : focus.d > 260 + focus.r ? .3 : .08;
   if (f.throttle < wanted - .08) keys.push('KeyW'); else if (f.throttle > wanted + .08) keys.push('KeyS');
   if (onScreen && offCentre < .25 && focus.d > f.gunRange * 1.15 && f.thruster > 20) keys.push('Tab');
   if (focus.d < 150 + focus.r) keys.push('KeyX'); // back off a collision course
@@ -1125,6 +1145,10 @@ async function navigate(ctx, s) {
   const id = f.objective ?? f.route;
   if (id == null && !s.m && s.plate?.shown) {
     // Between chapters there is no mission marker. Press what the order plate asks for.
+    if(s.p.earning&&!f.localCourse&&f.auto==null){
+      if(every(st,'findWork',3000))await input.tap('KeyL','find a port for the next assignment');
+      return;
+    }
     const key = {Enter:'Enter',F2:'F2',F3:'F3',F4:'F4'}[s.plate.cap];
     if (key && every(st, 'plateKey', 2500)) await input.tap(key, s.plate.verb + ' ' + s.plate.object);
     return;
@@ -1152,7 +1176,7 @@ async function navigate(ctx, s) {
   if(contact.kind==='station'&&(ctx.opt['cedar-flight']&&s.m?.step===3||ctx.opt['verdant-flight']&&s.m?.step===6))desired='dock';
   const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
   if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (raceReturn || !s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
-  else if (!contact.hostile && SHIP.includes(contact.kind)) desired = 'wing';
+  else if (!contact.hostile && SHIP.includes(contact.kind) && s.m?.kind!=='boardWarrant') desired = 'wing';
   if(ctx.opt['lighter-escort']&&contact.kind==='station'&&s.p.lift.phase==='berth')desired='dock';
   if(ctx.opt['ward-outbound']&&s.p.dispatchWing.phase==='run')desired='goto';
   if(ctx.opt['cedar-west']){
@@ -1368,7 +1392,7 @@ async function visitNell(ctx,s){
 }
 
 /* ---------- everything that is not flight: home, menus, docked rooms ---------- */
-const NEVER = new Set(['home', 'export', 'restore', 'full', 'about', 'musichome', 'voicehome', 'options', 'manual', 'saves', 'log', 'cargo', 'map', 'contacts']);
+const NEVER = new Set(['abandon', 'home', 'export', 'restore', 'full', 'about', 'musichome', 'voicehome', 'options', 'manual', 'saves', 'log', 'cargo', 'map', 'contacts']);
 export async function dockedPolicy(ctx, s) {
   const { input, state: st, say, shot, ledger, opt } = ctx;
   const skip = opt['skip-scenes'], text = s.dom ? s.dom.text : '';
@@ -2041,6 +2065,15 @@ export async function dockedPolicy(ctx, s) {
     if(!action)throw Error('Missing rescue assignment or infirmary record');
     return deskControl(ctx,s,action.action,'suit');
   }
+  if(s.p?.earning&&s.page==='contacts'&&!s.m){
+    if(!s.buttons.some(b=>b.action==='contactband:Solars'&&b.pressed==='true'))
+      return deskControl(ctx,s,'contactband:Solars','dispatch');
+    const dock=s.buttons.find(b=>b.action?.startsWith('contactdock:')&&b.label==='Dock'&&!b.disabled);
+    if(dock)return deskControl(ctx,s,dock.action,'dispatch');
+    const port=s.buttons.find(b=>b.action?.startsWith('contact:')&&b.pressed!=='true'&&
+      (/station|planet|spaceport|orbital|Foundry/i.test(b.label)||s.contacts?.some(c=>c.id===Number(b.action.slice(8))&&PORT.includes(c.kind)&&!c.hostile)));
+    if(port)return deskControl(ctx,s,port.action,'dispatch');
+  }
   if(opt['pale-relief']&&s.page==='contacts'){
     const selected=s.buttons.some(b=>b.action==='contactband:Solars'&&b.pressed==='true');
     if(!selected)return deskControl(ctx,s,'contactband:Solars','lab');
@@ -2138,6 +2171,11 @@ export async function dockedPolicy(ctx, s) {
     const board = s.mode === 'station' && !s.m && s.p && !s.p.recruitment && !find('acceptstory') && s.dom.tab !== 'dispatch' && find('dock:dispatch');
     const boardKey = s.p && s.p.port + ':' + s.p.chapter + ':' + s.p.rank;
     if (find('acceptstory') && tried(find('acceptstory')) < 3) { choice = find('acceptstory'); why = 'story card'; }
+    else if (s.p?.earning && s.dom.tab==='dispatch' && !s.m && s.mode==='station' &&
+             usable.some(b=>b.action.startsWith('takeposting:')&&tried(b)<2)) {
+      choice=usable.find(b=>b.action.startsWith('takeposting:')&&tried(b)<2);
+      why='take the highlighted assignment toward the next call';
+    }
     else if (primaries.length) { choice = primaries[0]; why = 'primary action'; }
     else if (board && st.boardRead !== boardKey) { st.boardRead = boardKey; choice = board; why = 'read the story card'; }
     else if (answers.length) { choice = answers.sort((a, b) => tried(a) - tried(b))[0]; why = 'first offered answer'; }

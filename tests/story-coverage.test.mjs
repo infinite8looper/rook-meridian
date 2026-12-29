@@ -64,3 +64,13 @@ test('identical orders in different campaigns cannot share browser evidence',()=
  assert.deepEqual(observations({...chapter,slot:'classic'},{rows}).observed,[0]);
  assert.throws(()=>observations(chapter,{rows,meta:{slot:'register',argv:['--slot','classic']}}),/conflicting/);
 });
+
+test('only live Isar phase instructions match the diplomatic arrival',()=>{
+ const chapter=auditStory().chapters.find(c=>c.slot==='classic'&&c.number===1);
+ const step=chapter.steps.find(s=>s.kind==='incident');
+ const withOrder=objective=>observations(chapter,{meta:{slot:'classic'},rows:[
+  {key:'step:0:'+step.index,index:step.index,kind:step.kind,type:'step',objective}
+ ]});
+ assert.deepEqual(withOrder('Hold position for the diplomatic arrival.').observed,[step.index]);
+ assert.deepEqual(withOrder('Hold position for the conference.').changed,[step.index]);
+});

@@ -479,6 +479,17 @@ function openBoardWarrant(run,variant){
  function scanAt(e){flight.pos=V.add(e.pos,[0,45,0]);focusId=e.id;scanTarget()}
  `);
 }
+test('entry-level warrant runners need fourteen seconds to charge, later runners still need six',()=>{
+ for(const [level,seconds] of [[1,14],[2,14],[3,6],[8,6]]){
+  const run=game();openBoardWarrant(run,0);
+  run(`p.mission.def.difficultyLevel=${level};scanAt(commander);s.phase='escape';
+   commander.fleeing=true;commander.cruiseCharge=0;
+   for(let i=0;i<${seconds*10-1};i++)moveWarrantShip(commander,.1)`);
+  assert.ok(run("s.phase==='escape'&&!commander.cruise"),'early escape at level '+level);
+  run('moveWarrantShip(commander,.15)');
+  assert.ok(run('commander.cruise'),'no cruise at level '+level);
+ }
+});
 test('warrant Orders recheck the source, serial and selection before acting',()=>{
  for(const variant of [0,1,2]){
   const run=game();takeBoardWarrant(run,variant);
@@ -514,6 +525,19 @@ test('warrant Orders recheck the source, serial and selection before acting',()=
    run("delete p.cargo.Water;pressWarrant()");
    assert.ok(run("s.aboard&&step().warrantReceipt"));
   }
+ }
+});
+test('a pilot joining the warrant witness can hail or scan without dropping formation',()=>{
+ for(const variant of [0,1]){
+  const {run,context,updateFlightHud}=pilotGame({startFree:false});context.refreshHud=updateFlightHud;
+  run("p=newPilot('open');spawnLocal();enterFlight()");takeBoardWarrant(run,variant);
+  run(`AudioDeck.unlock=()=>{};focusId=objectiveId=flight.auto=lead.id;flight.autoMode='formation';
+   flight.pos=V.add(lead.pos,[0,0,-1400]);refreshHud()`);
+  assert.equal(run('currentTask().action.verb'),'Hold formation');
+  run('flight.pos=V.add(lead.pos,[0,0,-190]);refreshHud()');
+  assert.equal(run('currentTask().action.verb'),variant?'Scan':'Hail');
+  run('doAction(warrantGuide().control.action)');
+  assert.equal(run('s.phase'),'travel');
  }
 });
 test('the order plate never says to fire on a ship whose drive is still unread',()=>{

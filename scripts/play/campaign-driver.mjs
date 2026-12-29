@@ -274,6 +274,7 @@ const READS = Object.freeze({
    try{if(p){
      o.p={chapter:p.chapter,system:p.system,port:p.port,credits:p.credits,hull:p.hull,shield:p.shield,kills:p.kills,bots:p.bots,bats:p.bats,missiles:p.missiles,recruitment:p.recruitment?{...p.recruitment}:null,rank:p.rank||1,last:p.last,letter:p.kestrelTable?.delivery,invited:!!p.ashbyInvited,report:p.lastFieldReport?.title,post:p.hearthPost&&{early:p.hearthPost.early,arrived:p.hearthPost.arrived,lost:p.hearthPost.lost},cargo:Object.values(p.cargo||{}).reduce((a,b)=>a+b,0)};
      o.p.contracts=p.contracts;
+     o.p.earning=!!earningGoal();
      o.p.freeHold=holdSize()-load();
      o.p.hullName=ship().name;
      const heat=p.mission?.wagerRace;
@@ -598,7 +599,7 @@ const READS = Object.freeze({
      o.p.signed=!!p.greyfinTrace?.signed;
      o.p.queued=!!flight?.berthQueued;
      if(p.mission?.passage){const leg=p.mission.passage;o.p.passage=leg.phase+'-'+leg.mark}
-     if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,customs:p.mission.customs?.phase,readings:Object.keys(p.mission.fieldSurvey?.readings||{}).length,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
+     if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,customs:p.mission.customs?.phase,warrant:p.mission.warrant?.phase,readings:Object.keys(p.mission.fieldSurvey?.readings||{}).length,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
    }}catch(e){o.pilotError=String(e)}
    try{if(p&&flight&&(mode==='flight'||mode==='approach')){
      const f=flight,b=f.direction,t=target(),ob=obj(),rt=routeTarget()||invitedPort(),g=U.guns[(p.mounts&&p.mounts[0])??p.gun];
@@ -1346,9 +1347,9 @@ async function main() {
       const file = await checkpoint('chapter-' + String(chapter).padStart(2, '0') + '-start');
       if (file) { checkpointed.add(chapter); ledger.event(s, 'chapter-start', 'Chapter ' + chapter + ' checkpoint ' + path.basename(file) + ' · 1-minute load ' + ledger.load('chapter ' + chapter + ' start')); shot('chapter-' + chapter + '-start', s); }
     }
-    const stepKey = s.m ? s.m.index + ':' + s.m.step : 'none';
+    const stepKey = s.m?.source==='job' ? 'job:'+s.m.title+':'+s.m.step : s.m ? s.m.index + ':' + s.m.step : 'none';
     if (stepKey !== lastStepKey) {
-      if (lastStepKey !== null) { shot('step-change', s); if (opt['checkpoint-every-step'] && s.m) await checkpoint('chapter-' + String(chapter).padStart(2, '0') + '-step-' + String(s.m.step).padStart(2, '0')); }
+      if (lastStepKey !== null) { shot('step-change', s); if (opt['checkpoint-every-step'] && s.m) await checkpoint('chapter-' + String(chapter).padStart(2, '0') + (s.m.source==='job'?'-job-'+(s.p.contracts||0):'') + '-step-' + String(s.m.step).padStart(2, '0')); }
       say('STEP', stepKey, s.m ? s.m.kind + ' · ' + s.m.text : '(no mission)', '· mode', s.mode); lastStepKey = stepKey; ctx.state.stepSince = Date.now();
     }
     if(opt['checkpoint-every-step']&&chapter===2&&s.m?.source==='story'&&['relief','defend'].includes(s.m.customs)){
