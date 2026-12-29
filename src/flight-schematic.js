@@ -7,7 +7,9 @@ function flightStrip(){
  return '<section class="flight-strip" aria-label="Flight instruments">'+
   button('Ship','inspectship:self','strip-scope','Inspect your ship')+
   stripChannels.map(name=>'<span><small>'+name+'</small><b></b></span>').join('')+
-  button('Target','inspectship:target','strip-scope','Inspect selected contact')+'</section>';
+  button('Target','inspectship:target','strip-scope','Inspect selected contact')+
+  // Esc pauses at a keyboard. The seat's own pause switch is too small to touch.
+  (navigator.maxTouchPoints>0?button('Ⅱ','pause','strip-scope strip-pause','Pause'):'')+'</section>';
 }
 function instrumentText(channel,value){
  if(channel==='shield'){
@@ -31,7 +33,7 @@ function updateFlightStrip(){
  }
  const e=target(),available=mode==='flight'&&!flightBroadcastName();
  strip.firstElementChild.disabled=!available;
- strip.lastElementChild.disabled=!available||!sensorVisible(e);
+ strip.children[stripChannels.length+1].disabled=!available||!sensorVisible(e);
  strip.dataset.canopy=String(flight.view==='cockpit'&&!lookingBack()&&available);
  const reader=ui.querySelector('.ship-reader');
  if(!reader)return;

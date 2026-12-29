@@ -370,6 +370,21 @@ function thinRearProjection(){
  for(const r of panels)g.fillRect(r.left+7,r.top+5,Math.max(0,r.width-14),Math.max(0,r.height-10));
  g.restore();
 }
+// An open control page is read, not flown through. Cut the projection away from
+// the page, and from the plate once the page has lifted it into the reticle.
+function clearOpenConsole(){
+ if(ui.dataset.rearDeck||!flight.consolePage||!projectorLayer||projectorLayer.hidden)return;
+ const panel=ui.deck?.center?.querySelector('.flight-console');if(!panel)return;
+ const scale=projectorLayer.width/ui.clientWidth;if(!Number.isFinite(scale))return;
+ const risen=panel.offsetHeight>ui.deck.center.offsetHeight+1;
+ const g=projectorLayer.getContext('2d');
+ g.save();g.setTransform(scale,0,0,scale,0,0);g.globalCompositeOperation='destination-out';g.fillStyle='#000';
+ for(const node of [panel,risen&&ui.orderPlate]){
+  const r=node&&node.getBoundingClientRect();
+  if(r)g.fillRect(r.left,r.top,r.width,r.height);
+ }
+ g.restore();
+}
 // Outside, a marker under the overhead console counts as out of view, and its
 // arrow stays below the metal.
 function outsideViewTop(x,radius=0){
@@ -403,10 +418,19 @@ function seatOrderPlate(frame,w=0,h=0){
   if(risen<y+tall/2){tall=44+two;y=risen-tall/2}
   const x=left+width*(l+r)/1400;
   const c=Math.cos(roll),s=Math.sin(roll);
+  const px=w/2+x*c-y*s,py=h/2+x*s+y*c;
+  plate.box={left:px-wide/2,right:px+wide/2,top:py-tall/2,bottom:py+tall/2};
   seat='left:'+(w/2+x*c-y*s).toFixed(1)+'px;top:'+(h/2+x*s+y*c).toFixed(1)+'px;width:'+wide.toFixed(1)+'px;height:'+tall.toFixed(1)+
    'px;transform:translate(-50%,-50%) rotate('+roll.toFixed(4)+'rad);--order-size:'+((tall-two)/60).toFixed(3);
  }
+ if(!seat)plate.box=null;
  if(plate.seat!==seat){plate.seat=seat;plate.style.cssText=seat}
+}
+// Contact names on the forward projector keep off the order. The wireframes and
+// scales still pass in front of it.
+function overOrderPlate(left,right,y){
+ const box=ui.orderPlate?.box;
+ return !!box&&right>box.left-4&&left<box.right+4&&y>box.top-9&&y<box.bottom+9;
 }
 // Only these keys can be refused with a reason. Steering, the trigger and the
 // view keys are pressed all the time and would claim unrelated news.

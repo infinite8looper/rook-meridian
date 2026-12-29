@@ -139,7 +139,7 @@ function chalkLog(){
  if(!p.chalkClass||p.chalkClass.taught)return '';
  const mark=!p.port&&chalkTarget();
  return '<article class="card"><h3>Three strips of daylight · Scholar’s Reach</h3>'+chalkStrips()+
-  '<p>'+esc(chalkNote())+'</p>'+(mark?button('Select '+DisplayNames.text(mark.name),'chalk:select','act'):'')+'</article>';
+  '<p>'+esc(flightHint(chalkNote()))+'</p>'+(mark?button('Select '+DisplayNames.text(mark.name),'chalk:select','act'):'')+'</article>';
 }
 function chalkAction(key){
  if(key==='select'&&mode==='menu'&&page==='log'&&!p.port&&!warp&&!transit&&!flight.sequence){

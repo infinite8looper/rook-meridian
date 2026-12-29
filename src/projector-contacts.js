@@ -329,6 +329,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
    if(left<4||left+width>w-4||cy<7||cy>h-7)continue;
    if(lenses.some(p=>Math.abs(p.y-cy)<p.r+9&&left<p.x+p.r+4&&left+width>p.x-p.r-4))continue;
    if(placed.some(p=>Math.abs(p.y-cy)<15&&left<p.right+4&&left+width>p.left-4))continue;
+   if(overOrderPlate(left,left+width,cy))continue;
    if(![left,left+width*.25,left+width*.5,left+width*.75,left+width].every(u=>coverage(u,cy-7,true)>.9&&coverage(u,cy+7,true)>.9))continue;
    // The character row follows the local tangent of the coated shell.
    const u=2*(left+width/2)/w-1,v=2*cy/h-1;

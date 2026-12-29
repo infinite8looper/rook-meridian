@@ -23,6 +23,8 @@
 .order-plate::before{content:"";position:absolute;left:0;top:0;bottom:0;width:max(3px,calc(5px*var(--order-size,1)));background:var(--task-ink);box-shadow:0 0 12px var(--task-ink);z-index:1}
 .order-action{display:flex;align-items:center;gap:.5em;min-width:0;padding:0 .6em 0 .8em;text-align:left;white-space:nowrap;overflow:hidden;
  font:600 max(13px,calc(19px*var(--order-size,1)))/1.1 var(--sans);color:inherit;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+/* Both lines of the plate, and its rim, answer a press. */
+.order-action:enabled::after{content:"";position:absolute;inset:calc(-1*var(--order-rim))}
 .order-action:disabled{cursor:default;color:inherit;opacity:1}
 .order-action:focus-visible{outline:2px solid var(--task-ink);outline-offset:-3px}
 .order-cap{flex:none;padding:.16em .5em .2em;border-radius:3px;font:700 .82em/1 var(--mono);color:#231605;
@@ -169,7 +171,7 @@ button[data-key-hidden]::after{visibility:hidden}
 .scope-view canvas:active{cursor:grabbing}
 .scope-view svg{pointer-events:none;stroke:#94e4d8aa;stroke-width:1}
 .scope-view small{position:absolute;bottom:6px;left:0;width:100%;text-align:center}
-#ui .ship-reader .scope-pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;padding:0}
+#ui .ship-reader .scope-pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;padding:0;display:grid;place-items:center}
 #ui .ship-reader .scope-pin[hidden]{display:none}
 .ship-reader aside{padding:12px;overflow-y:auto;border-left:1px solid #36535d;overscroll-behavior:contain}
 .scope-keys{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
@@ -195,4 +197,19 @@ button[data-key-hidden]::after{visibility:hidden}
 @media(max-height:540px){
  #ui.flight[data-rear-deck=outside]>.maneuvers{bottom:calc(32px + env(safe-area-inset-bottom))}
  #ui.flight[data-rear-deck]>.tele,#ui.flight[data-rear-deck]>.external-instruments>.targetpanel{bottom:calc(32px + env(safe-area-inset-bottom))}
+}
+/* An empty target screen has nothing to frame on a phone. */
+@media(max-height:540px){#ui.flight[data-rear-deck]>.external-instruments>.targetpanel:has(#sensortarget:empty){display:none}}
+#ui .flight-strip .strip-pause{display:none}
+/* Finger-sized targets. The drawn gauges and pins keep their size. */
+@media(pointer:coarse){
+ #ui .flight-strip .strip-scope{position:relative}
+ #ui .flight-strip .strip-scope::before{content:"";position:absolute;inset:-4px 0 -14px}
+ #ui .flight-strip[data-canopy=false] .strip-scope::before{inset:-14px 0 -4px}
+ #ui .flight-strip[data-canopy=true] .strip-pause{display:block;min-width:40px;margin-left:4px;font-family:var(--mono)}
+ #ui.flight[data-rear-deck]>.hudtop .iconbtn{min-width:42px}
+ #ui .ship-reader header button{min-height:40px;padding-inline:12px}
+ #ui .ship-reader .scope-keys button{min-height:36px;min-width:40px}
+ #ui .ship-reader .scope-pin::before{content:"";position:absolute;inset:-8px;border-radius:50%}
+ .homebody .menubtn{min-height:42px}
 }

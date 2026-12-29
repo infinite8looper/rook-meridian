@@ -1612,6 +1612,7 @@ function overlayFlight(){
  }
  paintPilot(w,h,frame);
  seatOrderPlate(frame,w,h); // After the deck, whose open console can move it.
+ clearOpenConsole();
  drawFlightFlash(w,h);
 }
 // The emergency sight has a local gyro and can still read the selected
