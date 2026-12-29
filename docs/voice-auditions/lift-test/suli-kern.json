@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 611001,
+  "record": {
+    "key": "Suli Kern\nI\u2019ve got a wedding cake in the cold store and two people with the same claim number.",
+    "line": "I\u2019ve got a wedding cake in the cold store and two people with the same claim number.",
+    "speaker": "Suli Kern",
+    "text": "I\u2019ve got a wedding cake in the cold store and two people with the same claim number.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Suli Kern",
+      "slot": 2454579511,
+      "direction": "Young adult woman. Light American accent, clear and buoyant with a barely suppressed laugh."
+    },
+    "scene": "lift-test",
+    "audition_seed": 611001
+  }
+}

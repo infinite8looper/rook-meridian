@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 611001,
+  "record": {
+    "key": "Cal Moss\nEvery Tuesday I issue six pairs of gloves. Every Wednesday I get eleven left ones back.",
+    "line": "Every Tuesday I issue six pairs of gloves. Every Wednesday I get eleven left ones back.",
+    "speaker": "Cal Moss",
+    "text": "Every Tuesday I issue six pairs of gloves. Every Wednesday I get eleven left ones back.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Cal Moss",
+      "slot": 4116591828,
+      "direction": "An older man with a soft Manchester accent. Dry, a little distracted, continually counting."
+    },
+    "scene": "lift-test",
+    "audition_seed": 611001
+  }
+}

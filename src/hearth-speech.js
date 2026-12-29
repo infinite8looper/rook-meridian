@@ -672,9 +672,9 @@ const hearthSpeech={
   "seconds": 6.48,
   "envelope": "###########6L[`]ba]GVXORH:%###?PFD?.4DQQ:I5#',F<4*&###########LB6Q5_bB##,Dbb]bbOb9#?B2##40.5#7>-#H9$/=<ABC>?<3###A<3-(############"
  },
- "Shear One\nHands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.": {
-  "seconds": 7.04,
-  "envelope": "##########MbZV:I^\\bbB#FLN('KS:###############R\\U@Bba8PVO*<8(BXRD(FWD>%#WT'4:6###########GbN.>D'GDGE@)QbLG#7?/#########@bb[B.<#7YX>##B<#-,####"
+ "Concord patrol officer\nHands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.": {
+  "seconds": 6.96,
+  "envelope": "###4VbY<DbQbb`B#EDEJ##>b^G*#############QO25SbPPbb[/-F&'KVK/)NCD+#3UB#>-4,##########aWJ#?@#DFHCJVVI*%EB7#####AEE?#3###?HH@1####+############"
  },
  "Elias Rook\nKez! Nami, call a medic. He was showing me something. He hadn’t even let go of it.": {
   "seconds": 5.84,
@@ -684,9 +684,9 @@ const hearthSpeech={
   "seconds": 5.52,
   "envelope": "##S_?C:#SN$(QV_bbbbVB,IO##D<A>6'#####AYU\\&?a1CP##b^9LPG9NONNOPIQL)9<#;GB;:?4)7:4+###############J8X\\^_bYSKC73##"
  },
- "Shear One\nMy orders include the pilot. Step clear, Commander.": {
-  "seconds": 3.200125,
-  "envelope": "+IY`TZbbbKVK&OT7+Pb-J*(?YM@2%##############bR##(FR\\>#)CEA<1.#####"
+ "Concord patrol officer\nMy orders include the pilot. Step clear, Commander.": {
+  "seconds": 3.36,
+  "envelope": "###########6^bXR>M_\\M[W2NK3)IU6J.#6UK6.)##########Zb.#,<bbX#8CE;01/#"
  },
  "Elias Rook\nYou shot him. Nami, look at me. He’d already turned on you.": {
   "seconds": 4.64,

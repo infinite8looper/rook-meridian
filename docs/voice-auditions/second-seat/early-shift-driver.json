@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 613004,
+  "record": {
+    "key": "Early shift driver\nMy mum used to drive this run. We\u2019d sit up here and she\u2019d let me punch the tickets. I had to stand on the seat to see out.",
+    "line": "My mum used to drive this run. We\u2019d sit up here and she\u2019d let me punch the tickets. I had to stand on the seat to see out.",
+    "speaker": "Early shift driver",
+    "text": "My mum used to drive this run. We\u2019d sit up here and she\u2019d let me punch the tickets. I had to stand on the seat to see out.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "A man of thirty-two with a deep, gentle male baritone and a light Welsh accent. A shuttle pilot talking quietly and easily to a friend, low in his chest, at a steady unhurried pace."
+    },
+    "scene": "second-seat",
+    "audition_seed": 613004
+  }
+}

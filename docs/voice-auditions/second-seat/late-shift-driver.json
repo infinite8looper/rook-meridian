@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 612004,
+  "record": {
+    "key": "Late shift driver\nMy mum used to drive this run. We\u2019d sit up here and she\u2019d let me punch the tickets. I had to stand on the seat to see out.",
+    "line": "My mum used to drive this run. We\u2019d sit up here and she\u2019d let me punch the tickets. I had to stand on the seat to see out.",
+    "speaker": "Late shift driver",
+    "text": "My mum used to drive this run. We\u2019d sit up here and she\u2019d let me punch the tickets. I had to stand on the seat to see out.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat",
+    "audition_seed": 612004
+  }
+}

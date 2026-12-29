@@ -458,5 +458,9 @@ const passing=vm.runInNewContext(fs.readFileSync('src/register-talk.js','utf8')+
 for(const [speaker,line] of Object.values(passing).flatMap(legs=>Object.values(legs).flat())){
  add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='register-talk';
 }
+const seatLead=vm.runInNewContext(fs.readFileSync('src/second-seat.js','utf8').match(/const seatChart=('[^']+');/)[1]);
+for(const line of [VoiceBank.restored,seatLead]){
+ add(line);lines.find(r=>r.key===VoiceBank.key(line,'Flight control')).scene='flight-log';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

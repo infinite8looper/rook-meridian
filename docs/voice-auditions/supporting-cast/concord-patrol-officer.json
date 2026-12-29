@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 615024,
+  "record": {
+    "key": "Concord patrol officer\nHands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.",
+    "line": "Hands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.",
+    "speaker": "Concord patrol officer",
+    "text": "Hands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Concord patrol officer",
+      "slot": 1319066498,
+      "direction": "A man of about thirty, a patrol officer reading out an order. Low, flat male baritone with an American accent. Formal and clipped. He never raises his voice."
+    },
+    "audition_seed": 615024
+  }
+}

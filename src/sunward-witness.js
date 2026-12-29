@@ -6,14 +6,15 @@ const witnessRadio={
   meet:['Milo Rell','Meet me on Los Angeles. The old fish market has a place where they used to weigh the catch. I’ll have our half of the passenger ledger.'],
   sighted:['Milo Rell','There they are. Three ships between me and the lane. Rook, can you hear them?'],
   mayday:['Milo Rell','Rook! I’ve lost the stern. I can’t reach the hatch.'],
-  retaliation:['Shear One','All flights, the independent has opened fire. Break off the jump and engage.'],
-  arrest:['Shear One','Lighter pilot Milo Rell, secure your engines. Navy flight is taking custody of your vessel. Transmit your clearance now.'],
+  retaliation:['Red One','All flights, the independent has opened fire. Break off the jump and engage.'],
+  arrest:['Red One','Lighter pilot Milo Rell, secure your engines. Navy flight is taking custody of your vessel. Transmit your clearance now.'],
   plea:['Milo Rell','I’ve sent it twice. Rook, I can see their launch doors open. I’m sitting here with my engines cold.'],
-  order:['Shear One','All sections, release on the marked lighter.'],
-  silence:['Shear One','Independent pilot, this channel is closed. Continue to your destination. The operation is classified.'],
+  order:['Red One','All sections, release on the marked lighter.'],
+  silence:['Red One','Independent pilot, this channel is closed. Continue to your destination. The operation is classified.'],
   saved:['Milo Rell','Their formation has broken. I can make the port from here. Keep the name from that ledger to yourself.']
 };
-// Measured lengths of the shipped voice takes, in seconds.
+// Radio slots in seconds, from the first shipped takes. The recast patrol
+// leader reads his lines within them.
 const witnessSeconds={hail:8.8,lists:7.36,meet:8,sighted:5.2,arrest:7.84,plea:7.04,order:2.72,mayday:4.16,silence:5.6,saved:7.04};
 // The replacement plea ends 80 ms earlier. Keep the original radio slot
 // for both the clearance deadline and the seek point in existing saves.
@@ -28,7 +29,7 @@ function witnessVoiceInProgress(s){
 }
 function witnessCall(s,key){
   const [speaker,line]=witnessRadio[key];
-  // Shear One's take opens with 309 ms below -60 dB. Leave a short
+  // Red One's take opens with 308 ms below -60 dB. Leave a short
   // lead-in and keep this cue in the save for a mid-order Continue.
   s.cue=key==='order'?.22:0;
   say(line,speaker,2,{voice:VoiceBank.key(line,speaker),time:s.cue});

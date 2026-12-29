@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 611002,
+  "record": {
+    "key": "Iri Tan\nI used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself.",
+    "line": "I used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself.",
+    "speaker": "Iri Tan",
+    "text": "I used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Iri Tan",
+      "slot": 3724989345,
+      "direction": "A brisk woman of forty, low Australian alto with a practical clipped delivery. She has a desk full of calls to return."
+    },
+    "scene": "lift-test",
+    "audition_seed": 611002
+  }
+}

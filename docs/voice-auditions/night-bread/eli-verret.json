@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 611003,
+  "record": {
+    "key": "Eli Verret\nI was Kit\u2019s pot boy when that oven came in. The two of us rode up in the lift with it. She sent me back down for a screwdriver. I came back with my own apron.",
+    "line": "I was Kit\u2019s pot boy when that oven came in. The two of us rode up in the lift with it. She sent me back down for a screwdriver. I came back with my own apron.",
+    "speaker": "Eli Verret",
+    "text": "I was Kit\u2019s pot boy when that oven came in. The two of us rode up in the lift with it. She sent me back down for a screwdriver. I came back with my own apron.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Eli Verret",
+      "slot": 894613404,
+      "direction": "A middle-aged baker from New Orleans. Low, lightly gravelled voice, easy pauses and an affectionate, dry delivery. Quiet conversational English."
+    },
+    "scene": "night-bread",
+    "audition_seed": 611003
+  }
+}

@@ -27,6 +27,7 @@ const seatScript={
  home:'The clamps are on. Come down and sign the release.',
  recall:'I’ve lost sight of you. Can you come back?'
 };
+const seatChart='The last fix is on your chart. Use the recovery course in Nav.';
 const seatQuestions={punch:'Do you still have the punch?',flight:'Why did you run when they called you in?'};
 function seatCall(key,name=step().ship){
  say(seatScript[key],name,2,null,seatVoice(name));
@@ -109,7 +110,7 @@ function reliefSign(key){
   employer:key==='line'?bellowsRoom.byId.get('nessa').faction:verdantRoom.byId.get('kit').faction,
   reward:q.pay,relief:key,steps:[
    {kind:'escortRun',variant:1,issuer:p.port,destination:q.port,ship:r.pilot,relief:key,parked:r.hull,
-    text:'Scan the empty ship and transfer '+r.pilot+'. Escort the ship to '+port+'.',radio:'The last fix is on your chart. Use the recovery course in Nav.'},
+    text:'Scan the empty ship and transfer '+r.pilot+'. Escort the ship to '+port+'.',radio:seatChart},
    {kind:'dock',targetName:q.port,text:'Dock at '+port+' to sign the release.'}]};
  startMission('job',0,contract);
 }

@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 615011,
+  "record": {
+    "key": "Shear One\nHearth control to the two outbound fighters. Cut your drives. Patrol has a warrant for the civilian pilot and the officer flying with him.",
+    "line": "Hearth control to the two outbound fighters. Cut your drives. Patrol has a warrant for the civilian pilot and the officer flying with him.",
+    "speaker": "Hearth control",
+    "text": "Hearth control to the two outbound fighters. Cut your drives. Patrol has a warrant for the civilian pilot and the officer flying with him.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Hearth control",
+      "slot": 4197114943,
+      "direction": "A man in his sixties, a harbour controller at a busy spaceport. Gravelly, slightly nasal light baritone with a Yorkshire accent, brisk clear military radio diction and controlled urgency."
+    },
+    "audition_seed": 615011
+  }
+}

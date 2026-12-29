@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 614003,
+  "record": {
+    "key": "Shear One\nCommander Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "line": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "speaker": "Shear One",
+    "text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1.06,
+      "id": "Red One",
+      "slot": 2745786903,
+      "direction": "A man in his late forties, a naval flight leader. Low, hard, dry chest voice, brisk clipped English, clear military radio diction and controlled urgency."
+    },
+    "audition_seed": 614003
+  }
+}

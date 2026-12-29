@@ -2,7 +2,7 @@
 
 const escapeRadio={
  depart:['Kade','Take the Juniper lane with me. When the watch finds those two men on the apron they’ll close the whole ring.'],
- arrest:['Shear One','Hearth control to the two outbound fighters. Cut your drives. Patrol has a warrant for the civilian pilot and the officer flying with him.'],
+ arrest:['Hearth control','Hearth control to the two outbound fighters. Cut your drives. Patrol has a warrant for the civilian pilot and the officer flying with him.'],
  divert:['Kade','Juniper’s lights just went out. Come round to the academy lane. We can still reach the badlands through there.'],
  ship:['Elias Rook','There’s a battleship lying across the mouth. I can see her guns turning.'],
  circle:['Kade','Keep turning across their bows. I’m getting a second flight off the planet. We can’t take that ship by ourselves.'],

@@ -38,10 +38,10 @@ const departureTalk={
   buyerAnswer:['Freeport survivor','Nobody gave me a name. They gave me half a tailor’s ticket. The buyer was meant to fit the torn edge to mine. Here. You keep my half.'],
   milo:['Elias Rook','Milo Rell got his lighter clear. There’s at least one other person who can put you on that shuttle.'],
   officer:[
-    ['Shear One','Hands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.'],
+    ['Concord patrol officer','Hands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.'],
     ['Elias Rook','Kez! Nami, call a medic. He was showing me something. He hadn’t even let go of it.'],
     ['Kade','Officer, put him in my custody. I will take his statement and I will answer for it in court. Give me your name.'],
-    ['Shear One','My orders include the pilot. Step clear, Commander.'],
+    ['Concord patrol officer','My orders include the pilot. Step clear, Commander.'],
     ['Elias Rook','You shot him. Nami, look at me. He’d already turned on you.'],
     ['Kade','I know what I did. He trained at my academy. I used to sign the late passes for his class. Is the man by the ladder breathing?'],
     ['Elias Rook','His name was Kez Marr. No. I can’t feel anything. The stone’s here, under my knee.'],
@@ -308,7 +308,7 @@ function showDeparturePad(){
  if(offer)backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 42%),url("'+art+'")';
  ui.className=offer?'hearth-meeting apron-offer':'hearth-meeting dialogue-stage departure-apron';
  const frame=offer?'':'<img class="dialogue-frame" data-shot="'+shot+'" src="'+art+'" alt="'+esc(apronShotDescription[shot])+'">';
- const name=speaker==='Freeport survivor'?'Kez Marr':speaker==='Shear One'?'Concord patrol officer':speaker;
+ const name=speaker==='Freeport survivor'?'Kez Marr':speaker;
  const slip=s.room==='ledger'&&s.line===0&&p.greyfinTrace?.signed?'<aside class="timing-strip">I lay the patrol strip beside the casualty roll. Strider signed it yesterday. According to Records, his hand has been still for five years.</aside>':
   s.room==='ledger'&&s.line===1?paleWatchEvidence():
   offer&&p.paleWatch?.receiver?'<aside class="timing-strip">'+controlText('Rescue cradle tuned · Shift + N or Controls → Nav to locate a lifeboat.')+'</aside>':
