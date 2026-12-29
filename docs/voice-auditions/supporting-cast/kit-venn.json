@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621002,
+  "record": {
+    "key": "Kit Venn\nForty-eight drums for Pale. My brother needs the empties for his raft. Don\u2019t tell him I sold two. Next stop, Pale Anchor Station.",
+    "line": "Forty-eight drums for Pale. My brother needs the empties for his raft. Don\u2019t tell him I sold two. Next stop, Pale Anchor Station.",
+    "speaker": "Kit Venn",
+    "text": "Forty-eight drums for Pale. My brother needs the empties for his raft. Don\u2019t tell him I sold two. Next stop, Pale Anchor Station.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Kit Venn",
+      "slot": 3913559033,
+      "direction": "A man in his late twenties, a freighter skipper. Cheerful nasal tenor, Australian accent, talking as if to a friend."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621002
+  }
+}

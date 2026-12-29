@@ -63701,5 +63701,2491 @@
       "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     },
     "scene": "flight-log"
+  },
+  {
+    "key": "Ship computer\nTarget ejected. Recover the escape pod with your tractor beam before life support expires.",
+    "line": "Target ejected. Recover the escape pod with your tractor beam before life support expires.",
+    "speaker": "Ship computer",
+    "text": "Target ejected. Recover the escape pod with your tractor beam before life support expires.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Ward\nTwo batteries flank the depot. Kiln wing needs a clear approach.",
+    "line": "Two batteries flank the depot. Kiln wing needs a clear approach.",
+    "speaker": "Ward",
+    "text": "Two batteries flank the depot. Kiln wing needs a clear approach.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Ward\nKestrel’s fix checks out. Clear those batteries so Kiln can make the run.",
+    "line": "Kestrel’s fix checks out. Clear those batteries so Kiln can make the run.",
+    "speaker": "Ward",
+    "text": "Kestrel’s fix checks out. Clear those batteries so Kiln can make the run.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Kiln Lead\nFound your smoke, Ward. Coming in low with two loaded racks.",
+    "line": "Found your smoke, Ward. Coming in low with two loaded racks.",
+    "speaker": "Kiln Lead",
+    "text": "Found your smoke, Ward. Coming in low with two loaded racks.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Kiln Lead",
+      "slot": 438633500,
+      "direction": "A woman in her early forties with a low, warm American alto. A deliberate torpedo pilot who waits for the sight to settle. Dry, precise radio delivery."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Kiln Lead\nFish away. Crossing above your nose.",
+    "line": "Fish away. Crossing above your nose.",
+    "speaker": "Kiln Lead",
+    "text": "Fish away. Crossing above your nose.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Kiln Lead",
+      "slot": 438633500,
+      "direction": "A woman in her early forties with a low, warm American alto. A deliberate torpedo pilot who waits for the sight to settle. Dry, precise radio delivery."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Kiln Two\nFish away. Crossing above your nose.",
+    "line": "Fish away. Crossing above your nose.",
+    "speaker": "Kiln Two",
+    "text": "Fish away. Crossing above your nose.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 1.0999999999999999,
+      "id": "Kiln Two",
+      "slot": 3754935692,
+      "direction": "A woman of about thirty, a torpedo bomber pilot. Bright quick mezzo, South African accent, clipped radio diction under strain."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Slate Lead\nTwo contacts running cold into the field. Rook, take the lead. I’ll cover your turn.",
+    "line": "Two contacts running cold into the field. Rook, take the lead. I’ll cover your turn.",
+    "speaker": "Slate Lead",
+    "text": "Two contacts running cold into the field. Rook, take the lead. I’ll cover your turn.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Slate Lead\nThat’s the depot. Two live batteries. I’ll draw the fighters. You take the emplacements.",
+    "line": "That’s the depot. Two live batteries. I’ll draw the fighters. You take the emplacements.",
+    "speaker": "Slate Lead",
+    "text": "That’s the depot. Two live batteries. I’ll draw the fighters. You take the emplacements.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Flight control\nStrike wing lost. Torpedo approach checkpoint restored.",
+    "line": "Strike wing lost. Torpedo approach checkpoint restored.",
+    "speaker": "Flight control",
+    "text": "Strike wing lost. Torpedo approach checkpoint restored.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Flight control",
+      "slot": 327279053,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Flight control\nManhattan traffic welcomes you. Dock at a station for contracts, or plot your own course.",
+    "line": "Manhattan traffic welcomes you. Dock at a station for contracts, or plot your own course.",
+    "speaker": "Flight control",
+    "text": "Hearth traffic welcomes you. Dock at a station for contracts, or plot your own course.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Flight control",
+      "slot": 327279053,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Lane control\nDocking denied. Your transponder is flagged as hostile. Seek a broker at a neutral port.",
+    "line": "Docking denied. Your transponder is flagged as hostile. Seek a broker at a neutral port.",
+    "speaker": "Lane control",
+    "text": "Docking denied. Your transponder is flagged as hostile. Seek a broker at a neutral port.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Lane control\nTrade lane disrupted. Emergency release.",
+    "line": "Trade lane disrupted. Emergency release.",
+    "speaker": "Lane control",
+    "text": "Trade lane disrupted. Emergency release.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Fleeing pilot\nBreaking off. Emergency cruise sequence.",
+    "line": "Breaking off. Emergency cruise sequence.",
+    "speaker": "Fleeing pilot",
+    "text": "Breaking off. Emergency cruise sequence.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Fleeing pilot",
+      "slot": 2388988852,
+      "direction": "A man in his thirties, a pilot whose ship is badly damaged. Rough strained tenor, American accent, short of breath and hurried over a radio."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Rift watch pilot\nI see your tail. Break away, we’ve got them.",
+    "line": "I see your tail. Break away, we’ve got them.",
+    "speaker": "Rift watch pilot",
+    "text": "I see your tail. Break away, we’ve got them.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Rift watch pilot",
+      "slot": 4284613100,
+      "direction": "A man in his mid twenties, a patrol fighter pilot. Light eager tenor, Northern Irish accent, quick confident radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Willow Anchor Station\nThe watch has your bearing. Keep moving.",
+    "line": "The watch has your bearing. Keep moving.",
+    "speaker": "Willow Anchor Station",
+    "text": "The watch has your bearing. Keep moving.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Willow Anchor Station",
+      "slot": 931129935,
+      "direction": "A woman in her fifties at a harbour watch desk. Warm husky alto, Welsh accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Willow Anchor Station\nThey’re on their way. Stay on this side of the station.",
+    "line": "They’re on their way. Stay on this side of the station.",
+    "speaker": "Willow Anchor Station",
+    "text": "They’re on their way. Stay on this side of the station.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Willow Anchor Station",
+      "slot": 931129935,
+      "direction": "A woman in her fifties at a harbour watch desk. Warm husky alto, Welsh accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Willow Anchor Station\nChannel open. If you pick up a tail, flash your signal lamp within three and a half kilometres.",
+    "line": "Channel open. If you pick up a tail, flash your signal lamp within three and a half kilometres.",
+    "speaker": "Willow Anchor Station",
+    "text": "Channel open. If you pick up a tail, flash your signal lamp within three and a half kilometres.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Willow Anchor Station",
+      "slot": 931129935,
+      "direction": "A woman in her fifties at a harbour watch desk. Warm husky alto, Welsh accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Willow Anchor Station\nNo patrol can take the call. Make for the docking lights.",
+    "line": "No patrol can take the call. Make for the docking lights.",
+    "speaker": "Willow Anchor Station",
+    "text": "No patrol can take the call. Make for the docking lights.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Willow Anchor Station",
+      "slot": 931129935,
+      "direction": "A woman in her fifties at a harbour watch desk. Warm husky alto, Welsh accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Willow Anchor Station\nContact lost. Resuming our circuit.",
+    "line": "Contact lost. Resuming our circuit.",
+    "speaker": "Willow Anchor Station",
+    "text": "Contact lost. Resuming our circuit.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Willow Anchor Station",
+      "slot": 931129935,
+      "direction": "A woman in her fifties at a harbour watch desk. Warm husky alto, Welsh accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Willow Anchor Station\nWe’ve lost the watch. Get clear of the approach.",
+    "line": "We’ve lost the watch. Get clear of the approach.",
+    "speaker": "Willow Anchor Station",
+    "text": "We’ve lost the watch. Get clear of the approach.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Willow Anchor Station",
+      "slot": 931129935,
+      "direction": "A woman in her fifties at a harbour watch desk. Warm husky alto, Welsh accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Willow Anchor Station\nWe’re turning back to cover the port.",
+    "line": "We’re turning back to cover the port.",
+    "speaker": "Willow Anchor Station",
+    "text": "We’re turning back to cover the port.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Willow Anchor Station",
+      "slot": 931129935,
+      "direction": "A woman in her fifties at a harbour watch desk. Warm husky alto, Welsh accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Pale Anchor Station\nThe watch has your bearing. Keep moving.",
+    "line": "The watch has your bearing. Keep moving.",
+    "speaker": "Pale Anchor Station",
+    "text": "The watch has your bearing. Keep moving.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Pale Anchor Station",
+      "slot": 788329055,
+      "direction": "A man in his sixties at a harbour watch desk. Deep slow bass, light German accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Pale Anchor Station\nThey’re on their way. Stay on this side of the station.",
+    "line": "They’re on their way. Stay on this side of the station.",
+    "speaker": "Pale Anchor Station",
+    "text": "They’re on their way. Stay on this side of the station.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Pale Anchor Station",
+      "slot": 788329055,
+      "direction": "A man in his sixties at a harbour watch desk. Deep slow bass, light German accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Pale Anchor Station\nChannel open. If you pick up a tail, flash your signal lamp within three and a half kilometres.",
+    "line": "Channel open. If you pick up a tail, flash your signal lamp within three and a half kilometres.",
+    "speaker": "Pale Anchor Station",
+    "text": "Channel open. If you pick up a tail, flash your signal lamp within three and a half kilometres.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Pale Anchor Station",
+      "slot": 788329055,
+      "direction": "A man in his sixties at a harbour watch desk. Deep slow bass, light German accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Pale Anchor Station\nNo patrol can take the call. Make for the docking lights.",
+    "line": "No patrol can take the call. Make for the docking lights.",
+    "speaker": "Pale Anchor Station",
+    "text": "No patrol can take the call. Make for the docking lights.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Pale Anchor Station",
+      "slot": 788329055,
+      "direction": "A man in his sixties at a harbour watch desk. Deep slow bass, light German accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Pale Anchor Station\nContact lost. Resuming our circuit.",
+    "line": "Contact lost. Resuming our circuit.",
+    "speaker": "Pale Anchor Station",
+    "text": "Contact lost. Resuming our circuit.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Pale Anchor Station",
+      "slot": 788329055,
+      "direction": "A man in his sixties at a harbour watch desk. Deep slow bass, light German accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Pale Anchor Station\nWe’ve lost the watch. Get clear of the approach.",
+    "line": "We’ve lost the watch. Get clear of the approach.",
+    "speaker": "Pale Anchor Station",
+    "text": "We’ve lost the watch. Get clear of the approach.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Pale Anchor Station",
+      "slot": 788329055,
+      "direction": "A man in his sixties at a harbour watch desk. Deep slow bass, light German accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Pale Anchor Station\nWe’re turning back to cover the port.",
+    "line": "We’re turning back to cover the port.",
+    "speaker": "Pale Anchor Station",
+    "text": "We’re turning back to cover the port.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Pale Anchor Station",
+      "slot": 788329055,
+      "direction": "A man in his sixties at a harbour watch desk. Deep slow bass, light German accent, calm steady radio diction."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Sella Dorn\nThose drums are going to Willow. The pumps are older than I am. They need the clean stuff or they cough all night. Next stop, Willow Anchor Station.",
+    "line": "Those drums are going to Willow. The pumps are older than I am. They need the clean stuff or they cough all night. Next stop, Willow Anchor Station.",
+    "speaker": "Sella Dorn",
+    "text": "Those drums are going to Willow. The pumps are older than I am. They need the clean stuff or they cough all night. Next stop, Willow Anchor Station.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Sella Dorn",
+      "slot": 2119762552,
+      "direction": "A woman of about forty, a freighter skipper. Dry smoky mezzo, Cornish accent, unhurried and fond of her own stories."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Sella Dorn\nSixteen sealed tins. Dad used to mark the lids with his thumb. They still send me one of his sometimes. Next stop, Glass Anchor Station.",
+    "line": "Sixteen sealed tins. Dad used to mark the lids with his thumb. They still send me one of his sometimes. Next stop, Glass Anchor Station.",
+    "speaker": "Sella Dorn",
+    "text": "Sixteen sealed tins. Dad used to mark the lids with his thumb. They still send me one of his sometimes. Next stop, Glass Anchor Station.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Sella Dorn",
+      "slot": 2119762552,
+      "direction": "A woman of about forty, a freighter skipper. Dry smoky mezzo, Cornish accent, unhurried and fond of her own stories."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Kit Venn\nForty-eight drums for Pale. My brother needs the empties for his raft. Don’t tell him I sold two. Next stop, Pale Anchor Station.",
+    "line": "Forty-eight drums for Pale. My brother needs the empties for his raft. Don’t tell him I sold two. Next stop, Pale Anchor Station.",
+    "speaker": "Kit Venn",
+    "text": "Forty-eight drums for Pale. My brother needs the empties for his raft. Don’t tell him I sold two. Next stop, Pale Anchor Station.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Kit Venn",
+      "slot": 3913559033,
+      "direction": "A man in his late twenties, a freighter skipper. Cheerful nasal tenor, Australian accent, talking as if to a friend."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Kit Venn\nThey sent me stones instead of drums. You ever try to build a raft out of diamonds? Next stop, Glass Anchor Station.",
+    "line": "They sent me stones instead of drums. You ever try to build a raft out of diamonds? Next stop, Glass Anchor Station.",
+    "speaker": "Kit Venn",
+    "text": "They sent me stones instead of drums. You ever try to build a raft out of diamonds? Next stop, Glass Anchor Station.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Kit Venn",
+      "slot": 3913559033,
+      "direction": "A man in his late twenties, a freighter skipper. Cheerful nasal tenor, Australian accent, talking as if to a friend."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Freight assay desk\nWe carry the black concentrate through two screens. The bright grains you can see from the bridge are still waste. The clean stones come out in sealed sleeves.",
+    "line": "We carry the black concentrate through two screens. The bright grains you can see from the bridge are still waste. The clean stones come out in sealed sleeves.",
+    "speaker": "Freight assay desk",
+    "text": "We carry the black concentrate through two screens. The bright grains you can see from the bridge are still waste. The clean stones come out in sealed sleeves.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Freight assay desk",
+      "slot": 335642877,
+      "direction": "A man in his forties at a mine weigh desk. Clear mild baritone, Indian accent, precise and patient."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Freight assay desk\nThe red stripe marks the copper bin. Keep the lift clear until you see the weight stop changing.",
+    "line": "The red stripe marks the copper bin. Keep the lift clear until you see the weight stop changing.",
+    "speaker": "Freight assay desk",
+    "text": "The red stripe marks the copper bin. Keep the lift clear until you see the weight stop changing.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Freight assay desk",
+      "slot": 335642877,
+      "direction": "A man in his forties at a mine weigh desk. Clear mild baritone, Indian accent, precise and patient."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Freight assay desk\nThat blue-grey streak means the head is back in the vein. We take a sample before sealing each bin.",
+    "line": "That blue-grey streak means the head is back in the vein. We take a sample before sealing each bin.",
+    "speaker": "Freight assay desk",
+    "text": "That blue-grey streak means the head is back in the vein. We take a sample before sealing each bin.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Freight assay desk",
+      "slot": 335642877,
+      "direction": "A man in his forties at a mine weigh desk. Clear mild baritone, Indian accent, precise and patient."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Freight assay desk\nThree crews cut diamonds in the eastern field. On this side, Four and Nine load cobalt. Six and Seven load copper.",
+    "line": "Three crews cut diamonds in the eastern field. On this side, Four and Nine load cobalt. Six and Seven load copper.",
+    "speaker": "Freight assay desk",
+    "text": "Three crews cut diamonds in the eastern field. On this side, Four and Nine load cobalt. Six and Seven load copper.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Freight assay desk",
+      "slot": 335642877,
+      "direction": "A man in his forties at a mine weigh desk. Clear mild baritone, Indian accent, precise and patient."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Freight assay desk\nMind your fire. There is a crew on the assay deck.",
+    "line": "Mind your fire. There is a crew on the assay deck.",
+    "speaker": "Freight assay desk",
+    "text": "Mind your fire. There is a crew on the assay deck.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Freight assay desk",
+      "slot": 335642877,
+      "direction": "A man in his forties at a mine weigh desk. Clear mild baritone, Indian accent, precise and patient."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Freight assay desk\nBoth freight couplings are closed. Clear the works.",
+    "line": "Both freight couplings are closed. Clear the works.",
+    "speaker": "Freight assay desk",
+    "text": "Both freight couplings are closed. Clear the works.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Freight assay desk",
+      "slot": 335642877,
+      "direction": "A man in his forties at a mine weigh desk. Clear mild baritone, Indian accent, precise and patient."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Meltworks shift lead\nThe ice coming off the face is purple in the work lamps. Draw it through the filter and it runs clear. Look through the cutter camera while we fill you.",
+    "line": "The ice coming off the face is purple in the work lamps. Draw it through the filter and it runs clear. Look through the cutter camera while we fill you.",
+    "speaker": "Meltworks shift lead",
+    "text": "The ice coming off the face is purple in the work lamps. Draw it through the filter and it runs clear. Look through the cutter camera while we fill you.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1,
+      "id": "Meltworks shift lead",
+      "slot": 3792700632,
+      "direction": "A woman in her thirties, a shift lead at an ice works. Strong lively mezzo, Irish accent, friendly and practical."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Meltworks shift lead\nTell the pump operator which coupling you have. The upper feed goes to the large hulls.",
+    "line": "Tell the pump operator which coupling you have. The upper feed goes to the large hulls.",
+    "speaker": "Meltworks shift lead",
+    "text": "Tell the pump operator which coupling you have. The upper feed goes to the large hulls.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1,
+      "id": "Meltworks shift lead",
+      "slot": 3792700632,
+      "direction": "A woman in her thirties, a shift lead at an ice works. Strong lively mezzo, Irish accent, friendly and practical."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Meltworks shift lead\nThose two tanks below Crimson Crossing take the clean melt. My sister runs the gauge on the western one. She can spot a leaking seal before our own alarm goes.",
+    "line": "Those two tanks below Crimson Crossing take the clean melt. My sister runs the gauge on the western one. She can spot a leaking seal before our own alarm goes.",
+    "speaker": "Meltworks shift lead",
+    "text": "Those two tanks below Crimson Crossing take the clean melt. My sister runs the gauge on the western one. She can spot a leaking seal before our own alarm goes.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1,
+      "id": "Meltworks shift lead",
+      "slot": 3792700632,
+      "direction": "A woman in her thirties, a shift lead at an ice works. Strong lively mezzo, Irish accent, friendly and practical."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Meltworks shift lead\nHold your fire. My crew is out checking the intake.",
+    "line": "Hold your fire. My crew is out checking the intake.",
+    "speaker": "Meltworks shift lead",
+    "text": "Hold your fire. My crew is out checking the intake.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1,
+      "id": "Meltworks shift lead",
+      "slot": 3792700632,
+      "direction": "A woman in her thirties, a shift lead at an ice works. Strong lively mezzo, Irish accent, friendly and practical."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Meltworks shift lead\nBreak off. I have closed the water feed and both moorings.",
+    "line": "Break off. I have closed the water feed and both moorings.",
+    "speaker": "Meltworks shift lead",
+    "text": "Break off. I have closed the water feed and both moorings.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1,
+      "id": "Meltworks shift lead",
+      "slot": 3792700632,
+      "direction": "A woman in her thirties, a shift lead at an ice works. Strong lively mezzo, Irish accent, friendly and practical."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Pale Harbor shift\nThe cutters are working the dark bands in the ice. Watch the spinning separator before you unseal a freight coupling.",
+    "line": "The cutters are working the dark bands in the ice. Watch the spinning separator before you unseal a freight coupling.",
+    "speaker": "Pale Harbor shift",
+    "text": "The cutters are working the dark bands in the ice. Watch the spinning separator before you unseal a freight coupling.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Pale Harbor shift",
+      "slot": 2023429412,
+      "direction": "A man in his fifties, a refinery hand. Thick gravelly bass, Glasgow accent, short plain sentences."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Pale Harbor shift\nThe two mines face different directions. Use the marked aft approach. All refinery freight goes by the tanks to Pale Harbor Station.",
+    "line": "The two mines face different directions. Use the marked aft approach. All refinery freight goes by the tanks to Pale Harbor Station.",
+    "speaker": "Pale Harbor shift",
+    "text": "The two mines face different directions. Use the marked aft approach. All refinery freight goes by the tanks to Pale Harbor Station.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Pale Harbor shift",
+      "slot": 2023429412,
+      "direction": "A man in his fifties, a refinery hand. Thick gravelly bass, Glasgow accent, short plain sentences."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Pale Harbor shift\nWatch your fire. We have a shift on the process deck.",
+    "line": "Watch your fire. We have a shift on the process deck.",
+    "speaker": "Pale Harbor shift",
+    "text": "Watch your fire. We have a shift on the process deck.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Pale Harbor shift",
+      "slot": 2023429412,
+      "direction": "A man in his fifties, a refinery hand. Thick gravelly bass, Glasgow accent, short plain sentences."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Pale Harbor shift\nThe shift has shut both couplings to your hull.",
+    "line": "The shift has shut both couplings to your hull.",
+    "speaker": "Pale Harbor shift",
+    "text": "The shift has shut both couplings to your hull.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Pale Harbor shift",
+      "slot": 2023429412,
+      "direction": "A man in his fifties, a refinery hand. Thick gravelly bass, Glasgow accent, short plain sentences."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Greywether weigh office\nTwo cutters on the face. The black stone goes through the screens. The assay slip travels with the concentrate.",
+    "line": "Two cutters on the face. The black stone goes through the screens. The assay slip travels with the concentrate.",
+    "speaker": "Greywether weigh office",
+    "text": "Two cutters on the face. The black stone goes through the screens. The assay slip travels with the concentrate.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Greywether weigh office",
+      "slot": 3737585426,
+      "direction": "A woman in her sixties in a weigh office. Thin careful soprano, English Midlands accent, exact and slightly stern."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Greywether weigh office\nWatch the red lights above the engines. Both couplings are open. Your consignment is ready on this hull.",
+    "line": "Watch the red lights above the engines. Both couplings are open. Your consignment is ready on this hull.",
+    "speaker": "Greywether weigh office",
+    "text": "Watch the red lights above the engines. Both couplings are open. Your consignment is ready on this hull.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Greywether weigh office",
+      "slot": 3737585426,
+      "direction": "A woman in her sixties in a weigh office. Thin careful soprano, English Midlands accent, exact and slightly stern."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Greywether weigh office\nThe parked ship is next to the service works. The cutting ship sits four kilometres south of us and higher above the field.",
+    "line": "The parked ship is next to the service works. The cutting ship sits four kilometres south of us and higher above the field.",
+    "speaker": "Greywether weigh office",
+    "text": "The parked ship is next to the service works. The cutting ship sits four kilometres south of us and higher above the field.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Greywether weigh office",
+      "slot": 3737585426,
+      "direction": "A woman in her sixties in a weigh office. Thin careful soprano, English Midlands accent, exact and slightly stern."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Greywether weigh office\nHold your fire. That is an occupied hull.",
+    "line": "Hold your fire. That is an occupied hull.",
+    "speaker": "Greywether weigh office",
+    "text": "Hold your fire. That is an occupied hull.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Greywether weigh office",
+      "slot": 3737585426,
+      "direction": "A woman in her sixties in a weigh office. Thin careful soprano, English Midlands accent, exact and slightly stern."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Greywether weigh office\nOur freight couplings are closed to you.",
+    "line": "Our freight couplings are closed to you.",
+    "speaker": "Greywether weigh office",
+    "text": "Our freight couplings are closed to you.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Greywether weigh office",
+      "slot": 3737585426,
+      "direction": "A woman in her sixties in a weigh office. Thin careful soprano, English Midlands accent, exact and slightly stern."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Cedar ice watch\nKeep the intake on the clean side of the face. Those dark flakes choke the filter.",
+    "line": "Keep the intake on the clean side of the face. Those dark flakes choke the filter.",
+    "speaker": "Cedar ice watch",
+    "text": "Keep the intake on the clean side of the face. Those dark flakes choke the filter.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Cedar ice watch",
+      "slot": 2780980973,
+      "direction": "A woman in her forties on an ice barge. Low flat alto, American Midwest accent, laconic."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Cedar ice watch\nWe split the melt in the cells and dry the oxygen before it goes into the cylinders. Bring your water invoice to this coupling.",
+    "line": "We split the melt in the cells and dry the oxygen before it goes into the cylinders. Bring your water invoice to this coupling.",
+    "speaker": "Cedar ice watch",
+    "text": "We split the melt in the cells and dry the oxygen before it goes into the cylinders. Bring your water invoice to this coupling.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Cedar ice watch",
+      "slot": 2780980973,
+      "direction": "A woman in her forties on an ice barge. Low flat alto, American Midwest accent, laconic."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Cedar ice watch\nThe heads are parked. Use the guide lights to pick out your coupling.",
+    "line": "The heads are parked. Use the guide lights to pick out your coupling.",
+    "speaker": "Cedar ice watch",
+    "text": "The heads are parked. Use the guide lights to pick out your coupling.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Cedar ice watch",
+      "slot": 2780980973,
+      "direction": "A woman in her forties on an ice barge. Low flat alto, American Midwest accent, laconic."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Cedar ice watch\nThe lower and upper banks belong to the Guild. There is another water works out along the reclamation route.",
+    "line": "The lower and upper banks belong to the Guild. There is another water works out along the reclamation route.",
+    "speaker": "Cedar ice watch",
+    "text": "The lower and upper banks belong to the Guild. There is another water works out along the reclamation route.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Cedar ice watch",
+      "slot": 2780980973,
+      "direction": "A woman in her forties on an ice barge. Low flat alto, American Midwest accent, laconic."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Cedar ice watch\nClear the pressure lines. We have people at the pump.",
+    "line": "Clear the pressure lines. We have people at the pump.",
+    "speaker": "Cedar ice watch",
+    "text": "Clear the pressure lines. We have people at the pump.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Cedar ice watch",
+      "slot": 2780980973,
+      "direction": "A woman in her forties on an ice barge. Low flat alto, American Midwest accent, laconic."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Cedar ice watch\nThe coupling is closed. Stand away from the works.",
+    "line": "The coupling is closed. Stand away from the works.",
+    "speaker": "Cedar ice watch",
+    "text": "The coupling is closed. Stand away from the works.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Cedar ice watch",
+      "slot": 2780980973,
+      "direction": "A woman in her forties on an ice barge. Low flat alto, American Midwest accent, laconic."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Reclamation shift\nI send the first melt to the lab. The reservoir is for clean water only.",
+    "line": "I send the first melt to the lab. The reservoir is for clean water only.",
+    "speaker": "Reclamation shift",
+    "text": "I send the first melt to the lab. The reservoir is for clean water only.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Reclamation shift",
+      "slot": 1935317871,
+      "direction": "A man of about thirty, a water works technician. Soft clear tenor, Canadian accent, conscientious."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Reclamation shift\nWe split the melt in the cells and dry the oxygen before it goes into the cylinders. Bring your water invoice to this coupling.",
+    "line": "We split the melt in the cells and dry the oxygen before it goes into the cylinders. Bring your water invoice to this coupling.",
+    "speaker": "Reclamation shift",
+    "text": "We split the melt in the cells and dry the oxygen before it goes into the cylinders. Bring your water invoice to this coupling.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Reclamation shift",
+      "slot": 1935317871,
+      "direction": "A man of about thirty, a water works technician. Soft clear tenor, Canadian accent, conscientious."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Reclamation shift\nThe heads are parked. Use the guide lights to pick out your coupling.",
+    "line": "The heads are parked. Use the guide lights to pick out your coupling.",
+    "speaker": "Reclamation shift",
+    "text": "The heads are parked. Use the guide lights to pick out your coupling.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Reclamation shift",
+      "slot": 1935317871,
+      "direction": "A man of about thirty, a water works technician. Soft clear tenor, Canadian accent, conscientious."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Reclamation shift\nThe planet is at one end of our freight run. The Guild tank bank is at the other.",
+    "line": "The planet is at one end of our freight run. The Guild tank bank is at the other.",
+    "speaker": "Reclamation shift",
+    "text": "The planet is at one end of our freight run. The Guild tank bank is at the other.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Reclamation shift",
+      "slot": 1935317871,
+      "direction": "A man of about thirty, a water works technician. Soft clear tenor, Canadian accent, conscientious."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Reclamation shift\nClear the pressure lines. We have people at the pump.",
+    "line": "Clear the pressure lines. We have people at the pump.",
+    "speaker": "Reclamation shift",
+    "text": "Clear the pressure lines. We have people at the pump.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Reclamation shift",
+      "slot": 1935317871,
+      "direction": "A man of about thirty, a water works technician. Soft clear tenor, Canadian accent, conscientious."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Reclamation shift\nThe coupling is closed. Stand away from the works.",
+    "line": "The coupling is closed. Stand away from the works.",
+    "speaker": "Reclamation shift",
+    "text": "The coupling is closed. Stand away from the works.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Reclamation shift",
+      "slot": 1935317871,
+      "direction": "A man of about thirty, a water works technician. Soft clear tenor, Canadian accent, conscientious."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Carbon works watch\nHold aft of the machinery. You can see the carbon streak when the arm lifts. We pipe the liquid across to the two tank banks.",
+    "line": "Hold aft of the machinery. You can see the carbon streak when the arm lifts. We pipe the liquid across to the two tank banks.",
+    "speaker": "Carbon works watch",
+    "text": "Hold aft of the machinery. You can see the carbon streak when the arm lifts. We pipe the liquid across to the two tank banks.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Carbon works watch",
+      "slot": 3517674654,
+      "direction": "A man in his late twenties at a hydrocarbon works. Crisp velvety bass baritone, Nigerian accent, businesslike and exact."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Carbon works watch\nWe have the sample and the bill. Come in behind the engines.",
+    "line": "We have the sample and the bill. Come in behind the engines.",
+    "speaker": "Carbon works watch",
+    "text": "We have the sample and the bill. Come in behind the engines.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Carbon works watch",
+      "slot": 3517674654,
+      "direction": "A man in his late twenties at a hydrocarbon works. Crisp velvety bass baritone, Nigerian accent, businesslike and exact."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Carbon works watch\nFollow the work lamps back to the station. The last one marks the turn out of the seam.",
+    "line": "Follow the work lamps back to the station. The last one marks the turn out of the seam.",
+    "speaker": "Carbon works watch",
+    "text": "Follow the work lamps back to the station. The last one marks the turn out of the seam.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Carbon works watch",
+      "slot": 3517674654,
+      "direction": "A man in his late twenties at a hydrocarbon works. Crisp velvety bass baritone, Nigerian accent, businesslike and exact."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Carbon works watch\nCheck your fire. There is liquid in that line.",
+    "line": "Check your fire. There is liquid in that line.",
+    "speaker": "Carbon works watch",
+    "text": "Check your fire. There is liquid in that line.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Carbon works watch",
+      "slot": 3517674654,
+      "direction": "A man in his late twenties at a hydrocarbon works. Crisp velvety bass baritone, Nigerian accent, businesslike and exact."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Carbon works watch\nYour transfer has been cancelled. Break away from the works.",
+    "line": "Your transfer has been cancelled. Break away from the works.",
+    "speaker": "Carbon works watch",
+    "text": "Your transfer has been cancelled. Break away from the works.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Carbon works watch",
+      "slot": 3517674654,
+      "direction": "A man in his late twenties at a hydrocarbon works. Crisp velvety bass baritone, Nigerian accent, businesslike and exact."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Juniper ice watch\nThose black layers stay in the filter. The ice goes to the melt skid, then through a second filter before we pump it aboard.",
+    "line": "Those black layers stay in the filter. The ice goes to the melt skid, then through a second filter before we pump it aboard.",
+    "speaker": "Juniper ice watch",
+    "text": "Those black layers stay in the filter. The ice goes to the melt skid, then through a second filter before we pump it aboard.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Juniper ice watch",
+      "slot": 4207140113,
+      "direction": "A man in his late fifties on an ice works. Reedy weathered tenor, Norwegian accent, kindly and slow."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Juniper ice watch\nThe melt skid is running. Send your coupling size.",
+    "line": "The melt skid is running. Send your coupling size.",
+    "speaker": "Juniper ice watch",
+    "text": "The melt skid is running. Send your coupling size.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Juniper ice watch",
+      "slot": 4207140113,
+      "direction": "A man in his late fifties on an ice works. Reedy weathered tenor, Norwegian accent, kindly and slow."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Juniper ice watch\nThe lights take you back through the methane field. Stay close enough to see the next one.",
+    "line": "The lights take you back through the methane field. Stay close enough to see the next one.",
+    "speaker": "Juniper ice watch",
+    "text": "The lights take you back through the methane field. Stay close enough to see the next one.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Juniper ice watch",
+      "slot": 4207140113,
+      "direction": "A man in his late fifties on an ice works. Reedy weathered tenor, Norwegian accent, kindly and slow."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Juniper ice watch\nWe have a crew on the melt skid. Clear the cutters.",
+    "line": "We have a crew on the melt skid. Clear the cutters.",
+    "speaker": "Juniper ice watch",
+    "text": "We have a crew on the melt skid. Clear the cutters.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Juniper ice watch",
+      "slot": 4207140113,
+      "direction": "A man in his late fifties on an ice works. Reedy weathered tenor, Norwegian accent, kindly and slow."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Juniper ice watch\nKeep your guns and your ship outside the freight lane.",
+    "line": "Keep your guns and your ship outside the freight lane.",
+    "speaker": "Juniper ice watch",
+    "text": "Keep your guns and your ship outside the freight lane.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Juniper ice watch",
+      "slot": 4207140113,
+      "direction": "A man in his late fifties on an ice works. Reedy weathered tenor, Norwegian accent, kindly and slow."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Beryl shift control\nBoth cutters are in the seam. Keep clear of the forward arms. The freight moors are aft.",
+    "line": "Both cutters are in the seam. Keep clear of the forward arms. The freight moors are aft.",
+    "speaker": "Beryl shift control",
+    "text": "Both cutters are in the seam. Keep clear of the forward arms. The freight moors are aft.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Beryl shift control",
+      "slot": 1364391905,
+      "direction": "A man in his forties, a mine shift controller. Resonant baritone, Jamaican accent, relaxed but attentive."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Beryl shift control\nTransfer watch standing by. Call us on the way in.",
+    "line": "Transfer watch standing by. Call us on the way in.",
+    "speaker": "Beryl shift control",
+    "text": "Transfer watch standing by. Call us on the way in.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Beryl shift control",
+      "slot": 1364391905,
+      "direction": "A man in his forties, a mine shift controller. Resonant baritone, Jamaican accent, relaxed but attentive."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Beryl shift control\nWe put fifteen cases aboard the Milk Run. It passed the last work lamp heading east. The receipt never came back.",
+    "line": "We put fifteen cases aboard the Milk Run. It passed the last work lamp heading east. The receipt never came back.",
+    "speaker": "Beryl shift control",
+    "text": "We put fifteen cases aboard the Milk Run. It passed the last work lamp heading east. The receipt never came back.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Beryl shift control",
+      "slot": 1364391905,
+      "direction": "A man in his forties, a mine shift controller. Resonant baritone, Jamaican accent, relaxed but attentive."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Beryl shift control\nWatch your fire. I have people out on the suction lines.",
+    "line": "Watch your fire. I have people out on the suction lines.",
+    "speaker": "Beryl shift control",
+    "text": "Watch your fire. I have people out on the suction lines.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Beryl shift control",
+      "slot": 1364391905,
+      "direction": "A man in his forties, a mine shift controller. Resonant baritone, Jamaican accent, relaxed but attentive."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Beryl shift control\nThe transfer watch has closed your approach. Stay away from our rigs.",
+    "line": "The transfer watch has closed your approach. Stay away from our rigs.",
+    "speaker": "Beryl shift control",
+    "text": "The transfer watch has closed your approach. Stay away from our rigs.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Beryl shift control",
+      "slot": 1364391905,
+      "direction": "A man in his forties, a mine shift controller. Resonant baritone, Jamaican accent, relaxed but attentive."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe courier recognized the patrol call and broke off its meeting.",
+    "line": "The courier recognized the patrol call and broke off its meeting.",
+    "speaker": "Dispatch",
+    "text": "The courier recognized the patrol call and broke off its meeting.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe marked freight passed the outer limit before the patrol could stop it.",
+    "line": "The marked freight passed the outer limit before the patrol could stop it.",
+    "speaker": "Dispatch",
+    "text": "The marked freight passed the outer limit before the patrol could stop it.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe receiving ship left with the only copy of the invoice.",
+    "line": "The receiving ship left with the only copy of the invoice.",
+    "speaker": "Dispatch",
+    "text": "The receiving ship left with the only copy of the invoice.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe courier spotted the tail and cancelled the exchange.",
+    "line": "The courier spotted the tail and cancelled the exchange.",
+    "speaker": "Dispatch",
+    "text": "The courier spotted the tail and cancelled the exchange.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe courier slipped out of receiver range.",
+    "line": "The courier slipped out of receiver range.",
+    "speaker": "Dispatch",
+    "text": "The courier slipped out of receiver range.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nShots fired on protected inspection traffic. The port revoked its clearance.",
+    "line": "Shots fired on protected inspection traffic. The port revoked its clearance.",
+    "speaker": "Dispatch",
+    "text": "Shots fired on protected inspection traffic. The port revoked its clearance.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe ship carrying the inspection record was lost.",
+    "line": "The ship carrying the inspection record was lost.",
+    "speaker": "Dispatch",
+    "text": "The ship carrying the inspection record was lost.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe patrol fired on the customs watch post.",
+    "line": "The patrol fired on the customs watch post.",
+    "speaker": "Dispatch",
+    "text": "The patrol fired on the customs watch post.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe patrol fired on a transmitter without a confirmed false clearance.",
+    "line": "The patrol fired on a transmitter without a confirmed false clearance.",
+    "speaker": "Dispatch",
+    "text": "The patrol fired on a transmitter without a confirmed false clearance.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe assay seal was destroyed before recovery.",
+    "line": "The assay seal was destroyed before recovery.",
+    "speaker": "Dispatch",
+    "text": "The assay seal was destroyed before recovery.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nA transmitter was lost before the inspection could be concluded.",
+    "line": "A transmitter was lost before the inspection could be concluded.",
+    "speaker": "Dispatch",
+    "text": "A transmitter was lost before the inspection could be concluded.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe sealed courier case was destroyed.",
+    "line": "The sealed courier case was destroyed.",
+    "speaker": "Dispatch",
+    "text": "The sealed courier case was destroyed.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe clinic’s genuine medicine was destroyed.",
+    "line": "The clinic’s genuine medicine was destroyed.",
+    "speaker": "Dispatch",
+    "text": "The clinic’s genuine medicine was destroyed.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe marked freight was destroyed by another ship.",
+    "line": "The marked freight was destroyed by another ship.",
+    "speaker": "Dispatch",
+    "text": "The marked freight was destroyed by another ship.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe freighter reached its berth without cover.",
+    "line": "The freighter reached its berth without cover.",
+    "speaker": "Dispatch",
+    "text": "The freighter reached its berth without cover.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe convoy lost its escort.",
+    "line": "The convoy lost its escort.",
+    "speaker": "Dispatch",
+    "text": "The convoy lost its escort.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe watch launch and its custody records were lost.",
+    "line": "The watch launch and its custody records were lost.",
+    "speaker": "Dispatch",
+    "text": "The watch launch and its custody records were lost.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe custody transport was destroyed by its own escort.",
+    "line": "The custody transport was destroyed by its own escort.",
+    "speaker": "Dispatch",
+    "text": "The custody transport was destroyed by its own escort.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nLife support failed before the capsule was recovered.",
+    "line": "Life support failed before the capsule was recovered.",
+    "speaker": "Dispatch",
+    "text": "Life support failed before the capsule was recovered.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe prisoner’s capsule lost pressure after a weapons hit.",
+    "line": "The prisoner’s capsule lost pressure after a weapons hit.",
+    "speaker": "Dispatch",
+    "text": "The prisoner’s capsule lost pressure after a weapons hit.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe only surviving flight recorder was destroyed.",
+    "line": "The only surviving flight recorder was destroyed.",
+    "speaker": "Dispatch",
+    "text": "The only surviving flight recorder was destroyed.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe Tally archive was destroyed.",
+    "line": "The Tally archive was destroyed.",
+    "speaker": "Dispatch",
+    "text": "The Tally archive was destroyed.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe occupied pumping station was destroyed.",
+    "line": "The occupied pumping station was destroyed.",
+    "speaker": "Dispatch",
+    "text": "The occupied pumping station was destroyed.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe strike flight lost its cover and withdrew.",
+    "line": "The strike flight lost its cover and withdrew.",
+    "speaker": "Dispatch",
+    "text": "The strike flight lost its cover and withdrew.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe command ship reached its extraction pickup.",
+    "line": "The command ship reached its extraction pickup.",
+    "speaker": "Dispatch",
+    "text": "The command ship reached its extraction pickup.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe command flight was fired on before its registration was confirmed.",
+    "line": "The command flight was fired on before its registration was confirmed.",
+    "speaker": "Dispatch",
+    "text": "The command flight was fired on before its registration was confirmed.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe witness and the only drive record were lost.",
+    "line": "The witness and the only drive record were lost.",
+    "speaker": "Dispatch",
+    "text": "The witness and the only drive record were lost.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe beacon tender received the stolen dispatch drum.",
+    "line": "The beacon tender received the stolen dispatch drum.",
+    "speaker": "Dispatch",
+    "text": "The beacon tender received the stolen dispatch drum.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe original dispatch drum was destroyed.",
+    "line": "The original dispatch drum was destroyed.",
+    "speaker": "Dispatch",
+    "text": "The original dispatch drum was destroyed.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe freighters recalled the intercept.",
+    "line": "The freighters recalled the intercept.",
+    "speaker": "Dispatch",
+    "text": "The freighters recalled the intercept.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nPrisoner life support expired.",
+    "line": "Prisoner life support expired.",
+    "speaker": "Dispatch",
+    "text": "Prisoner life support expired.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe wanted pilot escaped the search area.",
+    "line": "The wanted pilot escaped the search area.",
+    "speaker": "Dispatch",
+    "text": "The wanted pilot escaped the search area.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe courier service lost a ship assigned to the transfer.",
+    "line": "The courier service lost a ship assigned to the transfer.",
+    "speaker": "Dispatch",
+    "text": "The courier service lost a ship assigned to the transfer.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe stranded ship was destroyed.",
+    "line": "The stranded ship was destroyed.",
+    "speaker": "Dispatch",
+    "text": "The stranded ship was destroyed.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe escorted freighter was destroyed.",
+    "line": "The escorted freighter was destroyed.",
+    "speaker": "Dispatch",
+    "text": "The escorted freighter was destroyed.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe escorted ship was destroyed.",
+    "line": "The escorted ship was destroyed.",
+    "speaker": "Dispatch",
+    "text": "The escorted ship was destroyed.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nA sealed freight case was destroyed.",
+    "line": "A sealed freight case was destroyed.",
+    "speaker": "Dispatch",
+    "text": "A sealed freight case was destroyed.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe unrecovered graft cultures lost refrigeration.",
+    "line": "The unrecovered graft cultures lost refrigeration.",
+    "speaker": "Dispatch",
+    "text": "The unrecovered graft cultures lost refrigeration.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe patrol left the active inspection.",
+    "line": "The patrol left the active inspection.",
+    "speaker": "Dispatch",
+    "text": "The patrol left the active inspection.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe prisoner was left in the encounter system.",
+    "line": "The prisoner was left in the encounter system.",
+    "speaker": "Dispatch",
+    "text": "The prisoner was left in the encounter system.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe cargo flight left the search net.",
+    "line": "The cargo flight left the search net.",
+    "speaker": "Dispatch",
+    "text": "The cargo flight left the search net.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe warrant flight was abandoned before confirmation.",
+    "line": "The warrant flight was abandoned before confirmation.",
+    "speaker": "Dispatch",
+    "text": "The warrant flight was abandoned before confirmation.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe strike flight lost cover on system departure.",
+    "line": "The strike flight lost cover on system departure.",
+    "speaker": "Dispatch",
+    "text": "The strike flight lost cover on system departure.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe convoy was left behind.",
+    "line": "The convoy was left behind.",
+    "speaker": "Dispatch",
+    "text": "The convoy was left behind.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe recovery flight left the active sector.",
+    "line": "The recovery flight left the active sector.",
+    "speaker": "Dispatch",
+    "text": "The recovery flight left the active sector.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nIntercept abandoned on system departure.",
+    "line": "Intercept abandoned on system departure.",
+    "speaker": "Dispatch",
+    "text": "Intercept abandoned on system departure.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nSearch area abandoned before the warrant was secured.",
+    "line": "Search area abandoned before the warrant was secured.",
+    "speaker": "Dispatch",
+    "text": "Search area abandoned before the warrant was secured.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nLanding ended the active border watch.",
+    "line": "Landing ended the active border watch.",
+    "speaker": "Dispatch",
+    "text": "Landing ended the active border watch.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe arrest flight was abandoned before pickup.",
+    "line": "The arrest flight was abandoned before pickup.",
+    "speaker": "Dispatch",
+    "text": "The arrest flight was abandoned before pickup.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe cargo flight broke contact while its pursuer landed.",
+    "line": "The cargo flight broke contact while its pursuer landed.",
+    "speaker": "Dispatch",
+    "text": "The cargo flight broke contact while its pursuer landed.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe command flight cleared the sector while its pursuer was docked.",
+    "line": "The command flight cleared the sector while its pursuer was docked.",
+    "speaker": "Dispatch",
+    "text": "The command flight cleared the sector while its pursuer was docked.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe strike flight lost cover when its pilot landed.",
+    "line": "The strike flight lost cover when its pilot landed.",
+    "speaker": "Dispatch",
+    "text": "The strike flight lost cover when its pilot landed.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe escort landed before the freighter docked.",
+    "line": "The escort landed before the freighter docked.",
+    "speaker": "Dispatch",
+    "text": "The escort landed before the freighter docked.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe recovery flight landed before securing the consignment.",
+    "line": "The recovery flight landed before securing the consignment.",
+    "speaker": "Dispatch",
+    "text": "The recovery flight landed before securing the consignment.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nIntercept abandoned on landing.",
+    "line": "Intercept abandoned on landing.",
+    "speaker": "Dispatch",
+    "text": "Intercept abandoned on landing.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe pilot landed before the operation was released.",
+    "line": "The pilot landed before the operation was released.",
+    "speaker": "Dispatch",
+    "text": "The pilot landed before the operation was released.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nMerrit’s beacon is down. Rescue is on its way.",
+    "line": "Merrit’s beacon is down. Rescue is on its way.",
+    "speaker": "Dispatch",
+    "text": "Merrit’s beacon is down. Rescue is on its way.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe patrol lost its inspection record.",
+    "line": "The patrol lost its inspection record.",
+    "speaker": "Dispatch",
+    "text": "The patrol lost its inspection record.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe arrest flight lost its pilot.",
+    "line": "The arrest flight lost its pilot.",
+    "speaker": "Dispatch",
+    "text": "The arrest flight lost its pilot.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe disposal commission lost its pilot.",
+    "line": "The disposal commission lost its pilot.",
+    "speaker": "Dispatch",
+    "text": "The disposal commission lost its pilot.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe warrant evidence was lost with its pilot.",
+    "line": "The warrant evidence was lost with its pilot.",
+    "speaker": "Dispatch",
+    "text": "The warrant evidence was lost with its pilot.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe installation commission was lost with its pilot.",
+    "line": "The installation commission was lost with its pilot.",
+    "speaker": "Dispatch",
+    "text": "The installation commission was lost with its pilot.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe insured dispatch was lost with its ship.",
+    "line": "The insured dispatch was lost with its ship.",
+    "speaker": "Dispatch",
+    "text": "The insured dispatch was lost with its ship.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe recovery ship was lost.",
+    "line": "The recovery ship was lost.",
+    "speaker": "Dispatch",
+    "text": "The recovery ship was lost.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nPilot incapacitated during the intercept.",
+    "line": "Pilot incapacitated during the intercept.",
+    "speaker": "Dispatch",
+    "text": "Pilot incapacitated during the intercept.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nPilot incapacitated. Warrant cancelled.",
+    "line": "Pilot incapacitated. Warrant cancelled.",
+    "speaker": "Dispatch",
+    "text": "Pilot incapacitated. Warrant cancelled.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
+  },
+  {
+    "key": "Dispatch\nThe prisoner was delivered to the wrong base.",
+    "line": "The prisoner was delivered to the wrong base.",
+    "speaker": "Dispatch",
+    "text": "The prisoner was delivered to the wrong base.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls"
   }
 ]

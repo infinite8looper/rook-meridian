@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621002,
+  "record": {
+    "key": "Rift watch pilot\nI see your tail. Break away, we\u2019ve got them.",
+    "line": "I see your tail. Break away, we\u2019ve got them.",
+    "speaker": "Rift watch pilot",
+    "text": "I see your tail. Break away, we\u2019ve got them.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Rift watch pilot",
+      "slot": 4284613100,
+      "direction": "A man in his mid twenties, a patrol fighter pilot. Light eager tenor, Northern Irish accent, quick confident radio diction."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621002
+  }
+}

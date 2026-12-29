@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621002,
+  "record": {
+    "key": "Sella Dorn\nThose drums are going to Willow. The pumps are older than I am. They need the clean stuff or they cough all night. Next stop, Willow Anchor Station.",
+    "line": "Those drums are going to Willow. The pumps are older than I am. They need the clean stuff or they cough all night. Next stop, Willow Anchor Station.",
+    "speaker": "Sella Dorn",
+    "text": "Those drums are going to Willow. The pumps are older than I am. They need the clean stuff or they cough all night. Next stop, Willow Anchor Station.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Sella Dorn",
+      "slot": 2119762552,
+      "direction": "A woman of about forty, a freighter skipper. Dry smoky mezzo, Cornish accent, unhurried and fond of her own stories."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621002
+  }
+}

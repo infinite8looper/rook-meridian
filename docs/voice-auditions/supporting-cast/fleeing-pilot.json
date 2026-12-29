@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621003,
+  "record": {
+    "key": "Fleeing pilot\nBreaking off. Emergency cruise sequence.",
+    "line": "Breaking off. Emergency cruise sequence.",
+    "speaker": "Fleeing pilot",
+    "text": "Breaking off. Emergency cruise sequence.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Fleeing pilot",
+      "slot": 2388988852,
+      "direction": "A man in his thirties, a pilot whose ship is badly damaged. Rough strained tenor, American accent, short of breath and hurried over a radio."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621003
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621002,
+  "record": {
+    "key": "Beryl shift control\nBoth cutters are in the seam. Keep clear of the forward arms. The freight moors are aft.",
+    "line": "Both cutters are in the seam. Keep clear of the forward arms. The freight moors are aft.",
+    "speaker": "Beryl shift control",
+    "text": "Both cutters are in the seam. Keep clear of the forward arms. The freight moors are aft.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Beryl shift control",
+      "slot": 1364391905,
+      "direction": "A man in his forties, a mine shift controller. Resonant baritone, Jamaican accent, relaxed but attentive."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621002
+  }
+}

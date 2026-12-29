@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621001,
+  "record": {
+    "key": "Freight assay desk\nWe carry the black concentrate through two screens. The bright grains you can see from the bridge are still waste. The clean stones come out in sealed sleeves.",
+    "line": "We carry the black concentrate through two screens. The bright grains you can see from the bridge are still waste. The clean stones come out in sealed sleeves.",
+    "speaker": "Freight assay desk",
+    "text": "We carry the black concentrate through two screens. The bright grains you can see from the bridge are still waste. The clean stones come out in sealed sleeves.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Freight assay desk",
+      "slot": 335642877,
+      "direction": "A man in his forties at a mine weigh desk. Clear mild baritone, Indian accent, precise and patient."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621001
+  }
+}

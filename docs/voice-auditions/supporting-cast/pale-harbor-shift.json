@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621002,
+  "record": {
+    "key": "Pale Harbor shift\nThe cutters are working the dark bands in the ice. Watch the spinning separator before you unseal a freight coupling.",
+    "line": "The cutters are working the dark bands in the ice. Watch the spinning separator before you unseal a freight coupling.",
+    "speaker": "Pale Harbor shift",
+    "text": "The cutters are working the dark bands in the ice. Watch the spinning separator before you unseal a freight coupling.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Pale Harbor shift",
+      "slot": 2023429412,
+      "direction": "A man in his fifties, a refinery hand. Thick gravelly bass, Glasgow accent, short plain sentences."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621002
+  }
+}

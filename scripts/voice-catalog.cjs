@@ -462,5 +462,34 @@ const seatLead=vm.runInNewContext(fs.readFileSync('src/second-seat.js','utf8').m
 for(const line of [VoiceBank.restored,seatLead]){
  add(line);lines.find(r=>r.key===VoiceBank.key(line,'Flight control')).scene='flight-log';
 }
+// Radio lines written at the call itself, and the crews at the ice and ore works.
+const source=name=>fs.readFileSync('src/'+name+'.js','utf8'),radioLines=[
+ ['Ship computer','Target ejected. Recover the escape pod with your tractor beam before life support expires.'],
+ ['Ward','Two batteries flank the depot. Kiln wing needs a clear approach.'],
+ ['Ward','Kestrel’s fix checks out. Clear those batteries so Kiln can make the run.'],
+ ['Kiln Lead','Found your smoke, Ward. Coming in low with two loaded racks.'],
+ ['Kiln Lead','Fish away. Crossing above your nose.'],['Kiln Two','Fish away. Crossing above your nose.'],
+ ['Slate Lead','Two contacts running cold into the field. Rook, take the lead. I’ll cover your turn.'],
+ ['Slate Lead','That’s the depot. Two live batteries. I’ll draw the fighters. You take the emplacements.'],
+ ['Flight control','Strike wing lost. Torpedo approach checkpoint restored.'],
+ ['Flight control','Manhattan traffic welcomes you. Dock at a station for contracts, or plot your own course.'],
+ ['Lane control','Docking denied. Your transponder is flagged as hostile. Seek a broker at a neutral port.'],
+ ['Lane control','Trade lane disrupted. Emergency release.'],
+ ['Fleeing pilot','Breaking off. Emergency cruise sequence.'],
+ ['Rift watch pilot','I see your tail. Break away, we’ve got them.']];
+const rift=vm.runInNewContext(source('rift-traffic').match(/const riftRuns=\[[^]*?\n\];/)[0]+source('rift-traffic').match(/const riftWatchCalls=\{[^]*?\n\};/)[0]+source('rift-traffic').match(/const riftWatches=\[[^]*?\n\];/)[0]+'({riftRuns,riftWatches,riftWatchCalls})');
+for(const watch of rift.riftWatches)for(const line of Object.values(rift.riftWatchCalls))radioLines.push([DisplayNames.text(watch.port),line]);
+for(const {calls=[],speaker,stops} of rift.riftRuns)calls.forEach((call,leg)=>radioLines.push([speaker,call+' Next stop, '+DisplayNames.text(stops[1-leg])+'.']));
+const works=['ashenwald-extractors','highfell-excavator','ironmere-extractors','greyhaven-extractors','drift31-extractors','drift29-extractors','beryl-extractors'].map(source).join('\n');
+const tables=works.match(/const \w+Shift=\{[^]*?\};/g);
+for(const crew of vm.runInNewContext(tables.join('')+'['+tables.map(table=>table.match(/const (\w+)=/)[1])+']'))
+ for(const [key,line] of Object.entries(crew))if(key!=='speaker')radioLines.push([crew.speaker,line]);
+// Dispatch reads out why a contract failed. A reason with a name added has no recording.
+for(const name of fs.readdirSync('src').filter(name=>name.endsWith('.js')).map(name=>name.slice(0,-3)))
+ for(const [,words] of source(name).matchAll(/(?:failContract|leaveWithPickup)\(([^;]*?)\)[;}]/g))
+  for(const [,before,line] of words.matchAll(/([^']?)'([^']{12,})'(?!\s*\+)/g))if(before!=='+')radioLines.push(['Dispatch',line]);
+for(const [speaker,line] of radioLines){
+ add(line,speaker);const record=lines.find(r=>r.key===VoiceBank.key(line,speaker));record.scene??='radio-calls';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

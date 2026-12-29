@@ -31,7 +31,7 @@ function updateNpcEscape(e,dt){
     if(threat!==flight)e.asterRetreatBearing=V.unit(V.sub(e.pos,threat.pos));
    }
   }else if(!(e.health<e.maxHealth*.3&&(isHostile(e)||e.retaliating)))return false;
-  e.fleeing=true;e.cruiseCharge=0;say('Breaking off. Emergency cruise sequence. ',e.name);
+  e.fleeing=true;e.cruiseCharge=0;say('Breaking off. Emergency cruise sequence.',e.name,0,null,'Fleeing pilot');
  }
  let away=e.asterRetreatBearing||V.unit(V.sub(e.pos,flight.pos));if(V.len(away)<.01)away=[0,0,1];
  const obstacle=world.find(o=>!o.dead&&['station','planet','rock'].includes(o.kind)&&dist(e.pos,o.pos)<o.r+180&&V.dot(away,V.sub(o.pos,e.pos))>0);

@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621003,
+  "record": {
+    "key": "Greywether weigh office\nTwo cutters on the face. The black stone goes through the screens. The assay slip travels with the concentrate.",
+    "line": "Two cutters on the face. The black stone goes through the screens. The assay slip travels with the concentrate.",
+    "speaker": "Greywether weigh office",
+    "text": "Two cutters on the face. The black stone goes through the screens. The assay slip travels with the concentrate.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Greywether weigh office",
+      "slot": 3737585426,
+      "direction": "A woman in her sixties in a weigh office. Thin careful soprano, English Midlands accent, exact and slightly stern."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621003
+  }
+}

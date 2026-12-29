@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621002,
+  "record": {
+    "key": "Juniper ice watch\nThose black layers stay in the filter. The ice goes to the melt skid, then through a second filter before we pump it aboard.",
+    "line": "Those black layers stay in the filter. The ice goes to the melt skid, then through a second filter before we pump it aboard.",
+    "speaker": "Juniper ice watch",
+    "text": "Those black layers stay in the filter. The ice goes to the melt skid, then through a second filter before we pump it aboard.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Juniper ice watch",
+      "slot": 4207140113,
+      "direction": "A man in his late fifties on an ice works. Reedy weathered tenor, Norwegian accent, kindly and slow."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621002
+  }
+}
