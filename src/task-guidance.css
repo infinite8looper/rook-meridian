@@ -188,6 +188,30 @@ button[data-key-hidden]::after{visibility:hidden}
  .scope-keys{margin-bottom:6px}
  .ship-reader small{font-size:9px}
 }
+/* The fight goes on behind the reader. Where the dash is deep enough, stand it
+   there so the windshield, the target and the order stay in sight. */
+@media(min-width:1000px) and (min-height:640px){
+ #ui .ship-reader{inset:auto 0 max(8px,env(safe-area-inset-bottom));margin:0 auto;width:min(1080px,92%);height:min(31.5%,420px);grid-template-columns:1fr minmax(330px,40%);font-size:13px}
+ /* Between the corner screens outside. */
+ #ui.flight[data-rear-deck] .ship-reader{bottom:36px;height:min(30%,420px);width:clamp(600px,calc(100% - 520px),1080px);grid-template-columns:1fr minmax(290px,42%)}
+ #ui .ship-reader header{padding:4px 12px}
+ #ui .ship-reader header b{font-size:16px}
+ #ui .ship-reader header button{padding-block:4px}
+ .ship-reader aside{padding:8px 12px}
+ .scope-keys{margin-bottom:8px}
+ .scope-info{padding-top:6px}
+ .scope-info b{margin-bottom:4px}
+ .scope-info div{padding:2px 0}
+}
+@media(min-width:1000px) and (min-height:640px) and (max-height:800px){
+ #ui .ship-reader{font-size:12px}
+ #ui.flight[data-rear-deck] .ship-reader{height:34%}
+ #ui .ship-reader .scope-keys button{padding:2px 7px}
+ .ship-reader aside{padding:6px 10px}
+ .scope-keys{margin-bottom:5px}
+ .scope-info b{font-size:14px;margin-bottom:2px}
+ .scope-info div{padding:1px 0}
+}
 @media(max-width:560px){
  .flight-strip>span{display:grid;gap:0;text-align:center;padding:.35em}
  #ui .flight-strip .strip-scope{padding:.3em}

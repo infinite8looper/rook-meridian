@@ -72,13 +72,13 @@ function touchHint(text){
    if(token.length===1){
     const asked=/(?:→ ?|\b(?:then|press|hold|holding|tap|with) )$/i.test(before);
     if(!asked&&!(/(?:^|· |\. |\(| or )$/.test(before)&&/^(?: (?:to|then|or|for|within|selects|targets|collects|joins|returns) | ?[→·]|$)/.test(after)))return token;
-    if(initial(before,after)&&!asked)return token;
+    if(writtenInitial(before,after)&&!asked)return token;
    }else if((token==='Space'||token==='Tab')&&!/(?:press|tap|hold|holding) $/i.test(before)&&!/^ (?:to|toggles) /.test(after))return token;
    return touchSwitches[token]||touchSwitches['Key'+token]||pilotBindings['Key'+token]||token;
   });
 }
 // The M in “M. Fenn” and the G in “G.47” are not keys.
-function initial(before,after){
+function writtenInitial(before,after){
  return /^\. ?[A-Z\d]/.test(after)&&!/(?:→|\+|\b(?:then|press|hold|tap|with)) ?$/i.test(before)||/(?<![\w’'-])[A-Z]\.$/.test(before);
 }
 function flightHint(text,keysOnly=false){
@@ -87,7 +87,7 @@ function flightHint(text,keysOnly=false){
  if(!prefs.flightKeys&&!pilotLabels.size)return text;
  // Replace in one pass so swapping N and J cannot relabel a cue twice.
  return text.replace(/(?<![\w’'–-])(F[2345]|Tab|Space|[A-Z])(?![\w’'–-])/g,(token,_,i)=>{
-  if(!keysOnly&&token.length===1&&initial(text.slice(0,i),text.slice(i+1)))return token;
+  if(!keysOnly&&token.length===1&&writtenInitial(text.slice(0,i),text.slice(i+1)))return token;
   if(!keysOnly&&token.length===1&&/\b(?:flight|plan|pad|gate|bay|dock|sector|group|wing|fleet|route|level|ring|tower|platform|deck|hangar|class|station|team|type|mark|channel) $/i.test(text.slice(0,i)))return token;
   if(!keysOnly&&token==='Space'&&!/^(?:toggles|to |for )/.test(text.slice(i+6))&&!/(?:press|tap|hold) $/i.test(text.slice(0,i)))return token;
   if(!keysOnly&&token.length===1&&(/^[AI]$/.test(token)||/\d\s*$/.test(text.slice(0,i)))&&
