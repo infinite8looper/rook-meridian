@@ -1240,6 +1240,9 @@ async function navigate(ctx, s) {
   if(s.p?.assault?.phase==='hole'&&!s.p.assault.released&&contact.kind==='hole')desired='goto';
   const control = name => s.buttons.find(b => b.dmode === name);
   if (desired === 'wing' && control('wing') && control('wing').disabled) desired = 'goto';
+  // The berth is asked for and the ship holds its course until it's in range.
+  // A Go To here would cancel the request.
+  if (f.heldDock === id) return;
   if (f.dockingWait != null) return; // holding for a berth
   const active = f.maneuver === desired && f.auto === id;
   if (active) { st.arrivedAt = null; return; }

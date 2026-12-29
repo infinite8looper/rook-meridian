@@ -333,6 +333,17 @@ test('the approach to a gate keeps one course after the F2 line clears, then tak
  assert.deepEqual(actions,['F2','F3']);
 });
 
+test('a berth request made on the escort approach is left to stand until clearance',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={p:{},m:{kind:'escort'},f:{objective:3,focus:3},buttons:[],
+  contacts:[{id:3,kind:'station',name:'Pale Reach Station',d:3107,r:200}],plate:{shown:true,cap:'F3'}};
+ await flightPolicy(ctx,s);
+ s.f.heldDock=3;s.plate={shown:true,cap:''};
+ for(let i=0;i<3;i++){ctx.state.lastNav=0;await flightPolicy(ctx,s)}
+ assert.deepEqual(actions,['F3']);
+});
+
 test('Amber Crossing approaches both rendezvous fixes and waits for the Greyhaven clearance before docking',async()=>{
  const {ctx,actions}=controls('amber-crossing');
  ctx.input.hold=()=>{};ctx.ledger={event(){}};

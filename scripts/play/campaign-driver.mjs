@@ -604,7 +604,7 @@ const READS = Object.freeze({
    try{if(p&&flight&&(mode==='flight'||mode==='approach')){
      const f=flight,b=f.direction,t=target(),ob=obj(),rt=routeTarget()||invitedPort(),g=U.guns[(p.mounts&&p.mounts[0])??p.gun];
      o.f={pos:f.pos.slice(),speed:f.speed,throttle:f.throttle,energy:f.energy,thruster:f.thruster,cruise:!!f.cruise,charge:f.charge||0,auto:f.auto??null,autoMode:f.autoMode||null,
-       maneuver:currentManeuver(),mouseFlight:!!f.mouseFlight,view:f.view,engineKill:!!f.engineKill,dockingWait:f.dockingWait??null,localCourse:!!f.localCourse,
+       maneuver:currentManeuver(),mouseFlight:!!f.mouseFlight,view:f.view,engineKill:!!f.engineKill,dockingWait:f.dockingWait??null,heldDock:heldDockOrder()?.target?.id??null,localCourse:!!f.localCourse,
        transit:transit?{lane:!!transit.lane,age:transit.age,name:transit.e&&transit.e.name,formation:transit.formation??null}:null,warp:warp?{to:warp.to||null}:null,
        sequence:f.sequence?{kind:f.sequence.kind,t:f.sequence.t,duration:f.sequence.duration,port:f.sequence.port&&f.sequence.port.name}:null,
        keys:[...keys],mouse:{x:mouse.x,y:mouse.y,inside:mouse.inside,steer:mouse.steer,fire:mouse.fire},
