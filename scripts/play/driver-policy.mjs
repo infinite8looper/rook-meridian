@@ -1197,6 +1197,13 @@ async function navigate(ctx, s) {
     if (key && every(st, 'plateKey', 2500)) await input.tap(key, s.plate.verb + ' ' + s.plate.object);
     return;
   }
+  // Between chapters the plate offers the whole crossing on Enter, by trade
+  // lane where that is quicker. Take it, then leave the plotted course alone.
+  if(!s.m&&f.localCourse&&f.auto!=null)return;
+  if(!s.m&&s.plate?.shown&&s.plate.cap==='Enter'&&!f.localCourse&&f.dockingWait==null){
+    if(every(st,'plateKey',2500))await input.tap('Enter',s.plate.verb+' '+s.plate.object);
+    return;
+  }
   if (id == null) return; // nothing marked: the story is talking, or there is nowhere to go yet
   const contact = s.contacts.find(c => c.id === id);
   if (f.focus !== id) { if (every(st, 'lastN', 1200)) await input.tap('KeyN', 'select mission objective'); return; }

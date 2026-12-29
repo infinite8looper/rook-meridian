@@ -344,6 +344,17 @@ test('a berth request made on the escort approach is left to stand until clearan
  assert.deepEqual(actions,['F3']);
 });
 
+test('a crossing between chapters is flown as the plate offers it, along the lanes',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={p:{},m:null,f:{objective:3,focus:3,route:3},buttons:[],
+  contacts:[{id:3,kind:'gate',name:'Jump gate',d:159579,r:60}],plate:{shown:true,cap:'Enter',verb:'Jump to',object:'Crownwell'}};
+ await flightPolicy(ctx,s);
+ Object.assign(s.f,{localCourse:true,auto:9,maneuver:'dock'});s.plate={shown:true,cap:''};
+ for(let i=0;i<3;i++){ctx.state.lastNav=ctx.state.plateKey=0;await flightPolicy(ctx,s)}
+ assert.deepEqual(actions,['Enter']);
+});
+
 test('Amber Crossing approaches both rendezvous fixes and waits for the Greyhaven clearance before docking',async()=>{
  const {ctx,actions}=controls('amber-crossing');
  ctx.input.hold=()=>{};ctx.ledger={event(){}};
