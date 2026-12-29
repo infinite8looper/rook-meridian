@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621001,
+  "record": {
+    "key": "Pale Anchor Station\nThe watch has your bearing. Keep moving.",
+    "line": "The watch has your bearing. Keep moving.",
+    "speaker": "Pale Anchor Station",
+    "text": "The watch has your bearing. Keep moving.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Pale Anchor Station",
+      "slot": 788329055,
+      "direction": "A man in his sixties at a harbour watch desk. Deep slow bass, light German accent, calm steady radio diction."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621001
+  }
+}

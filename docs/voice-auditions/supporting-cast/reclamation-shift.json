@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621003,
+  "record": {
+    "key": "Reclamation shift\nI send the first melt to the lab. The reservoir is for clean water only.",
+    "line": "I send the first melt to the lab. The reservoir is for clean water only.",
+    "speaker": "Reclamation shift",
+    "text": "I send the first melt to the lab. The reservoir is for clean water only.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Reclamation shift",
+      "slot": 1935317871,
+      "direction": "A man of about thirty, a water works technician. Soft clear tenor, Canadian accent, conscientious."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621003
+  }
+}

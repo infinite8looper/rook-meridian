@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621001,
+  "record": {
+    "key": "Dispatch\nThe courier recognized the patrol call and broke off its meeting.",
+    "line": "The courier recognized the patrol call and broke off its meeting.",
+    "speaker": "Dispatch",
+    "text": "The courier recognized the patrol call and broke off its meeting.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dispatch",
+      "slot": 349415578,
+      "direction": "A woman in her late thirties, a contract dispatcher. Even low alto with a light Scottish accent, clear radio diction, reporting bad news plainly and without drama."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621001
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621002,
+  "record": {
+    "key": "Meltworks shift lead\nThe ice coming off the face is purple in the work lamps. Draw it through the filter and it runs clear. Look through the cutter camera while we fill you.",
+    "line": "The ice coming off the face is purple in the work lamps. Draw it through the filter and it runs clear. Look through the cutter camera while we fill you.",
+    "speaker": "Meltworks shift lead",
+    "text": "The ice coming off the face is purple in the work lamps. Draw it through the filter and it runs clear. Look through the cutter camera while we fill you.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1,
+      "id": "Meltworks shift lead",
+      "slot": 3792700632,
+      "direction": "A woman in her thirties, a shift lead at an ice works. Strong lively mezzo, Irish accent, friendly and practical."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621002
+  }
+}

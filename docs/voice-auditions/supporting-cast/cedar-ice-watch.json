@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621002,
+  "record": {
+    "key": "Cedar ice watch\nKeep the intake on the clean side of the face. Those dark flakes choke the filter.",
+    "line": "Keep the intake on the clean side of the face. Those dark flakes choke the filter.",
+    "speaker": "Cedar ice watch",
+    "text": "Keep the intake on the clean side of the face. Those dark flakes choke the filter.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Cedar ice watch",
+      "slot": 2780980973,
+      "direction": "A woman in her forties on an ice barge. Low flat alto, American Midwest accent, laconic."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621002
+  }
+}

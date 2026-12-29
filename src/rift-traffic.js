@@ -133,6 +133,16 @@ function hailRiftLine(e){
 
 // A lamp flash transmits a local distress code. The duty wing has to fly
 // from its current position, and can still be lost before it reaches you.
+// Either desk can give any of these answers.
+const riftWatchCalls={
+ bearing:'The watch has your bearing. Keep moving.',
+ coming:'They’re on their way. Stay on this side of the station.',
+ open:'Channel open. If you pick up a tail, flash your signal lamp within three and a half kilometres.',
+ none:'No patrol can take the call. Make for the docking lights.',
+ clear:'Contact lost. Resuming our circuit.',
+ lost:'We’ve lost the watch. Get clear of the approach.',
+ back:'We’re turning back to cover the port.'
+};
 const riftWatches=[
  {key:'rift/willow',port:'Douglas Station',cargo:'Pearl Diver brings fuel for the pumps. Sella carries sixteen tins of beryllium back to Glass Anchor.'},
  {key:'rift/pale',port:'Rugen Station',cargo:'Half Measure unloads forty-eight drums of fuel here. Kit carries diamonds back to Glass Anchor.'}
@@ -169,12 +179,12 @@ function requestRiftWatch(port=null){
  const speaker=DisplayNames.text(watch.port);
  const respond=line=>{say(line,speaker,1);return true};
  const state=p.saffronPatrols,call=state?.riftCall;
- if(call?.key===watch.key)return respond(call.interceptor!=null?'The watch has your bearing. Keep moving.':'They’re on their way. Stay on this side of the station.');
+ if(call?.key===watch.key)return respond(call.interceptor!=null?riftWatchCalls.bearing:riftWatchCalls.coming);
  const threats=world.filter(e=>riftRaidThreat(e)&&dist(flight.pos,e.pos)<1800);
  const foe=threats.find(e=>focusId===e.id)||nearest(threats);
- if(!foe)return port?respond('Channel open. If you pick up a tail, flash your signal lamp within three and a half kilometres.'):false;
+ if(!foe)return port?respond(riftWatchCalls.open):false;
  const [lead]=riftDutyWing(watch.key);
- if(!state||!lead)return respond('No patrol can take the call. Make for the docking lights.');
+ if(!state||!lead)return respond(riftWatchCalls.none);
  registerRaider(foe,p.policeWatch??={system:p.system,ships:{}});
  state.riftCall={key:watch.key,group:lead.patrolGroup,slot:foe.pirateSlot,left:60};
  return respond(lead.name+' has your signal. Keep moving. They’re '+(dist(lead.pos,flight.pos)/1000).toFixed(1)+' kilometres away.');
@@ -191,9 +201,9 @@ function updateRiftCall(dt){
  const foe=riftCallTarget(call),wing=riftDutyWing(call.key,call.group);
  call.left-=dt;
  let line;
- if(!foe)line='Contact lost. Resuming our circuit.';
- else if(!wing.length)line='We’ve lost the watch. Get clear of the approach.';
- else if(call.left<=0||dist(hub.pos,foe.pos)>5500)line='We’re turning back to cover the port.';
+ if(!foe)line=riftWatchCalls.clear;
+ else if(!wing.length)line=riftWatchCalls.lost;
+ else if(call.left<=0||dist(hub.pos,foe.pos)>5500)line=riftWatchCalls.back;
  if(line){
   delete state.riftCall;
   if(!transit&&!warp&&!flight.sequence&&dist(hub.pos,flight.pos)<5500)say(line,DisplayNames.text(hub.name),1);
@@ -208,7 +218,7 @@ function updateRiftCall(dt){
   call.interceptor=close.patrolSlot;
   if(call.engaged)return;
   call.engaged=true;
-  if(!transit&&!warp&&!flight.sequence&&dist(hub.pos,flight.pos)<5500)say('I see your tail. Break away, we’ve got them.',close.name,1);
+  if(!transit&&!warp&&!flight.sequence&&dist(hub.pos,flight.pos)<5500)say('I see your tail. Break away, we’ve got them.',close.name,1,null,'Rift watch pilot');
  }
 }
 function riftInterception(e){

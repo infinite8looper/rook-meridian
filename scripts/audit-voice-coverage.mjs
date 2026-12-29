@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Audit playback keys, not just filenames. Optional arguments are JSON
 // traces from scripts/play/seed-chapter.mjs (walkthrough-spoken-lines.json).
-// fixedRadio reads every say() call and radio: field in src and lists each
-// line written out there that has no recording. A line put together at run
-// time cannot be looked up, except by a complete opening sentence.
-// --computed lists where those are spoken.
+// radioCalls reads every say() and failContract() call and radio: field in
+// src. radio-tables.mjs says which table a computed line comes from. The
+// audit fails on a line with no recording and on a call that nobody has
+// described there. open lists the calls whose words carry names or numbers.
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {game} from './play/seed-chapter.mjs';
+import {tables,helpers} from './radio-tables.mjs';
 
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const catalog=read('assets/voice-catalog.json');
@@ -130,34 +131,66 @@ function outcomes(source,file=''){
   }
  });
 }
-function fixedRadio(){
- const silent=[],computed=[],voiced=new Set(Object.keys(clips).map(id=>id.slice(id.indexOf('\n')+1)));let checked=0;
+// Captions that nobody speaks.
+const notices=[
+ {speaker:'Scanner',why:'the scanner is an instrument and its readings are shown as text'},
+ {line:'Another flight just came out of the debris field!',why:'a fallback; the only rescue with a second wave has its own call'}
+];
+function radioCalls(){
+ const {run}=game();run('globalThis.radioTable=(()=>{'+helpers+'\nreturn code=>eval(code)})()');
+ const silent=[],text=[],open={},unclassified=[],seen=new Set();let calls=0,voiced=0;
+ const check=(at,speaker,line)=>{
+  const note=notices.find(rule=>rule.speaker===speaker||rule.line===line);
+  if(note){text.push({at,speaker,line,why:note.why});return true}
+  seen.add(speaker+'\n'+line);
+  if(line&&clips[key(line,speaker)])return true;
+  silent.push({at,speaker,line,catalogued:known.has(key(line||'',speaker))});return false;
+ };
  for(const file of fs.readdirSync('src').filter(name=>name.endsWith('.js')&&name!=='voice-clips.js')){
-  const text=fs.readFileSync('src/'+file,'utf8');
-  const calls=[...text.matchAll(/(?<![\w$.]|function )say\(/g)].map(match=>[match.index,split(text,match.index+4).map(([part])=>part)]);
+  const source=fs.readFileSync('src/'+file,'utf8');
+  const find=pattern=>[...source.matchAll(pattern)].map(match=>[match.index,split(source,match.index+match[0].length).map(([part])=>part)]);
   // These files use the name for a helper of their own.
-  const local=file!=='simulation.js'&&/(?:\b(?:const|let|function)\s+|,)say\s*[=(](?![=])/.test(text);
-  const fields=[...text.matchAll(/[{,\s]radio:(?=['"`])/g)].map(match=>[match.index,[split(text,match.index+match[0].length)[0][0],'?']]);
-  for(const [index,[words,speaker,,,performer]] of [...local?[]:calls,...fields]){
-   const at=file+':'+text.slice(0,index).split('\n').length,actor=performer||speaker;
-   const actors=!actor||actor==='undefined'?['Flight control']:outcomes(actor);
-   for(let line of outcomes(words,text)){
-    if(line==='')continue;
-   if(typeof line!=='string'){computed.push(at);continue}
-    checked++;let names=actors;const cut=line.indexOf(' — ');
-    if(cut>=0){names=[line.slice(0,cut)];line=line.slice(cut+3)}
-    // When the speaker is chosen in flight or named elsewhere, any
-    // recording of the words will do.
-    const open=names.includes(undefined);
-    if(open?voiced.has(line):names.some(name=>clips[key(line,name)]))continue;
-    silent.push({at,speaker:open?'('+actor+')':names.join(' or '),line,catalogued:!open&&names.some(name=>known.has(key(line,name)))});
+  const local=file!=='simulation.js'&&/(?:\b(?:const|let|function)\s+|,)say\s*[=(](?![=])/.test(source);
+  const spoken=local?[]:find(/(?<![\w$.]|function )say\(/g);
+  // A failed contract is read out by Dispatch.
+  const failures=find(/(?<![\w$.]|function )(?:settleFailedContract|failContract)\(/g).map(([index,[reason,who]])=>[index,[reason,who||"'Dispatch'"]]);
+  const fields=find(/[{,\s]radio:(?=['"`])/g).map(([index,[words]])=>[index,[words,'?']]);
+  for(const [index,[words,speaker,,,performer]] of [...spoken,...failures,...fields]){
+   const at=file+':'+source.slice(0,index).split('\n').length,actor=performer||speaker;calls++;
+   const lines=outcomes(words,source),names=!actor||actor==='undefined'?['Flight control']:outcomes(actor);
+   const fixed=lines.every(line=>typeof line==='string')&&(actor==='?'||names.every(name=>typeof name==='string'));
+   if(!fixed){
+    const rows=tables[file]||{},entry=rows[words]||rows[Object.keys(rows).find(start=>start.length>7&&words.startsWith(start))]||rows['*'];
+    if(!entry){unclassified.push({at,words:words.slice(0,80),speaker:actor});continue}
+    if(entry.startsWith('open:')){(open[entry.slice(5)]??=[]).push(at);
+     // The other branch of a choice can still be a written line.
+     for(const line of lines)if(typeof line==='string'&&line&&typeof names[0]==='string')check(at,names[0],line);
+     continue}
+    let pairs;
+    try{pairs=Array.from(run('radioTable('+JSON.stringify('['+entry+'].flat()')+')'))}catch(error){unclassified.push({at,words:entry,error:error.message});continue}
+    if(!pairs.length)unclassified.push({at,words:entry,error:'the table is empty'});
+    if(pairs.map(([who,line])=>check(at,who,line)).every(Boolean))voiced++;
+    continue;
    }
+   let good=true;
+   for(let [index,line] of lines.entries()){
+    if(!line)continue;
+    // Two choices of the same length are made on the same condition.
+    let who=names.length===lines.length?[names[index]]:names;const cut=line.indexOf(' — ');
+    if(cut>=0){who=[line.slice(0,cut)];line=line.slice(cut+3)}
+    // A radio: field may leave its speaker to the code that plays it.
+    if(actor==='?'&&cut<0){if(!Object.keys(clips).some(id=>id.endsWith('\n'+line)))silent.push({at,speaker:'?',line}),good=false}
+    else good=check(at,who.find(name=>clips[key(line,name)])||who[0],line)&&good;
+   }
+   if(good)voiced++;
   }
  }
- return {checked,silent,computed:process.argv.includes('--computed')?computed:computed.length};
+ const once=new Map(silent.map(row=>[row.speaker+'\n'+row.line,row]));
+ return {calls,complete:voiced,lines:seen.size,silent:[...once.values()],notices:text,open,unclassified};
 }
+const radio=radioCalls();
 const intro=opening(),flight=firstFlight();
-const traces=process.argv.slice(2).filter(arg=>arg!=='--computed').map(file=>({file,...trace(read(file).lines)}));
+const traces=process.argv.slice(2).map(file=>({file,...trace(read(file).lines)}));
 console.log(JSON.stringify({catalog:catalog.length,mapped:Object.keys(clips).length,missing,broken,
- openingThroughLoan:intro,firstFlightThroughRecovery:flight,traces,fixedRadio:fixedRadio(),unlisted:[...unlisted.values()],pending:[...pending.values()]},null,2));
-if(broken.length||intro.silent||intro.uncatalogued||flight.skipped.length)process.exitCode=1;
+ openingThroughLoan:intro,firstFlightThroughRecovery:flight,traces,radioCalls:radio,unlisted:[...unlisted.values()],pending:[...pending.values()]},null,2));
+if(broken.length||intro.silent||intro.uncatalogued||flight.skipped.length||radio.silent.length||radio.unclassified.length)process.exitCode=1;

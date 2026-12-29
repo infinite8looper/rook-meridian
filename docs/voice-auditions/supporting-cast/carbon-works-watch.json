@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621003,
+  "record": {
+    "key": "Carbon works watch\nHold aft of the machinery. You can see the carbon streak when the arm lifts. We pipe the liquid across to the two tank banks.",
+    "line": "Hold aft of the machinery. You can see the carbon streak when the arm lifts. We pipe the liquid across to the two tank banks.",
+    "speaker": "Carbon works watch",
+    "text": "Hold aft of the machinery. You can see the carbon streak when the arm lifts. We pipe the liquid across to the two tank banks.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Carbon works watch",
+      "slot": 3517674654,
+      "direction": "A man in his late twenties at a hydrocarbon works. Crisp velvety bass baritone, Nigerian accent, businesslike and exact."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621003
+  }
+}

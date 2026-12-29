@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621002,
+  "record": {
+    "key": "Willow Anchor Station\nThe watch has your bearing. Keep moving.",
+    "line": "The watch has your bearing. Keep moving.",
+    "speaker": "Willow Anchor Station",
+    "text": "The watch has your bearing. Keep moving.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Willow Anchor Station",
+      "slot": 931129935,
+      "direction": "A woman in her fifties at a harbour watch desk. Warm husky alto, Welsh accent, calm steady radio diction."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621002
+  }
+}

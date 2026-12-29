@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 621002,
+  "record": {
+    "key": "Kiln Two\nFish away. Crossing above your nose.",
+    "line": "Fish away. Crossing above your nose.",
+    "speaker": "Kiln Two",
+    "text": "Fish away. Crossing above your nose.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 1.0999999999999999,
+      "id": "Kiln Two",
+      "slot": 3754935692,
+      "direction": "A woman of about thirty, a torpedo bomber pilot. Bright quick mezzo, South African accent, clipped radio diction under strain."
+    },
+    "scene": "radio-calls",
+    "audition_seed": 621002
+  }
+}
