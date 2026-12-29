@@ -9283,7 +9283,16 @@
     const strip=(a,r,b,s,tone)=>join(m,radial(a,r),radial(b,s),tone);
     strip(-.012,.22,.012,.22,'#1c1d21');
     for(const sign of [-1,1]){
-      const face=(x,r,y,s,tone)=>strip(sign*x,r,sign*y,s,tone);
+      // The lip folds back towards the axle. Its exposed side and the
+      // two flat rings face out along X even when their radius decreases.
+      const face=(x,r,y,s,tone)=>{
+        if(r<=s)return strip(sign*x,r,sign*y,s,tone);
+        const A=radial(sign*x,r),B=radial(sign*y,s);
+        for(let i=0;i<A.length;i++){
+          const j=(i+1)%A.length;
+          quad(m,A[i],A[j],B[j],B[i],tone,0,add(A[i],[-sign,0,0]));
+        }
+      };
       face(.012,.22,.018,.23,flank);
       face(.018,.23,.055,.23,tread);
       face(.055,.23,.072,.222,'#34373a');
@@ -12992,6 +13001,8 @@
       quad(m,a,d,e,b,shade('#443632',.55+rand()*.55));
       if(i%4!==1){
         quad(m,b,e,f,c,shade('#78604e',.5+.61*rand()));
+        // Both sides of the torn metal can be visible past the curled edge.
+        quad(m,b,c,f,e,'#392b25');
         tube(m,c,f,.004,.002,i%3?'#fa9944':'#b54022',5,i%3?.65:.18);
       }
     }
@@ -13112,8 +13123,8 @@
       const a=i*TAU/sides,b=a+TAU/sides*.93,high=.20+.34*rand(),low=.12+.26*rand(),flare=.44+.17*rand();
       const at=(t,r,y)=>[Math.cos(t)*r,y,Math.sin(t)*r];
       const skin=shade('#4b3c34',.45+.6*rand());
-      quad(m,at(a,.47,.09),at(b,.47,.09),at(b,flare,low),at(a,flare+.04,high),skin);
-      quad(m,at(b,.45,.09),at(a,.45,.09),at(a,flare+.02,high),at(b,flare-.02,low),'#1b1413');
+      quad(m,at(a,.47,.09),at(a,flare+.04,high),at(b,flare,low),at(b,.47,.09),skin);
+      quad(m,at(b,.45,.09),at(b,flare-.02,low),at(a,flare+.02,high),at(a,.45,.09),'#1b1413');
       tube(m,at(a,flare+.03,high),at(b,flare-.01,low),.012,.008,'#e8742c',5,.7);
     }
     for(let i=0;i<7;i++){

@@ -1651,7 +1651,8 @@ function nearestCombatTarget(contacts=sensedHostiles()){
  }
  // Once the convoy's disruptor is down, the next marked fighter can
  // be kilometres away. R follows the nearest ship. N keeps the order.
- if((marked?.bellFoe&&!marked.gunboat&&longMeasureWatch())||
+ if(marked?.returnPilot||
+    (marked?.bellFoe&&!marked.gunboat&&longMeasureWatch())||
     (p?.mission?.passage?.phase==='fight'&&passageWatch()))
   return nearest(contacts.filter(isFlightVessel))||marked;
  const s=p.mission?.expeditionState;
