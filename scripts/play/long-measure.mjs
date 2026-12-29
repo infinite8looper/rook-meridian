@@ -8,30 +8,40 @@ export async function rehearseEscort(run,visit,{loseLead=true}={}){
    advanceUntil(until,.5);
   }
  }
- function reachPhase(phase,seconds){
-  followOrders(()=>legNow()?.phase===phase,seconds);
+ function checkPhase(phase){
   if(legNow()?.phase!==phase)throw Error('Did not reach '+phase+' · '+brief());
  }
  resume();doAction('launch');
  for(let i=0;i<1200&&mode==='station'&&flight.portRequest;i++)updatePortDeparture(.1);
- finishApproach();reachPhase('run',55)`);
+ finishApproach()`);
+ // Each call advances the same ship and clock. Yield between stretches
+ // of flight so a busy test runner can still enforce its VM watchdog.
+ const follow=(condition,seconds)=>{
+  for(let left=seconds;left>0;left-=15)run(`followOrders(()=>${condition},${Math.min(15,left)})`);
+ };
+ const reach=(phase,seconds)=>{
+  follow(`legNow()?.phase==='${phase}'`,seconds);
+  run(`checkPhase('${phase}')`);
+ };
+ reach('run',55);
  await visit('leadquill');
- run("reachPhase('ambush',90);advanceUntil(()=>legNow().time>=7,10)");
+ reach('ambush',90);run("advanceUntil(()=>legNow().time>=7,10)");
  await visit('quilldrive');
  if(loseLead)run("hurt(bellShip('pike0'),1e6)");
  run("hurt(bellShip('ambush-gun'),1e6);advanceUntil(()=>legNow().pump,1);resume()");
  await visit('pumprestart');
- run("for(const foe of bellFoes())hurt(foe,1e6);reachPhase('approach',110)");
+ run("for(const foe of bellFoes())hurt(foe,1e6)");reach('approach',110);
  await visit('takepoint');
- run("reachPhase('screen',100);advanceUntil(()=>legNow().time>=7,10)");
+ reach('screen',100);run("advanceUntil(()=>legNow().time>=7,10)");
  await visit('threecontacts');
- run("for(const foe of bellFoes())hurt(foe,1e6);reachPhase('hole',12)");
+ run("for(const foe of bellFoes())hurt(foe,1e6)");reach('hole',12);
  await visit('passageopen');
- run("followOrders(()=>flight.gateQueued||!!transit,40)");
+ follow('flight.gateQueued||!!transit',40);
  await visit('quillqueue');
- run("resume();followOrders(()=>p.system==='Leeds',70);followOrders(()=>legNow()?.laneOrdered,70)");
+ run("resume()");follow("p.system==='Leeds'",70);follow('legNow()?.laneOrdered',70);
  await visit('planetlane');
- run("followOrders(()=>step()?.bellRoom==='home',120);followOrders(()=>false,120);if(mode==='approach')finishApproach()");
+ follow("step()?.bellRoom==='home'",120);follow('false',120);
+ run("if(mode==='approach')finishApproach()");
  if(!run("bellRoom()==='home'"))throw Error('Transport never reached Greyhaven · '+run('brief()'));
  await visit('quillhome');
 }

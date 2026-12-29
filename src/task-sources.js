@@ -170,6 +170,12 @@ function flightOrderTask(task,e,st,order){
  // The raiders can wait. Leaving Alder’s radius for too long loses the convoy.
  const alder=st?.barrera&&p.mission.passage?.convoyOrders&&p.mission.passage.outside&&passageShip('lead');
  if(alder&&!isHostile(alder))return {...task,...joinTask(alder)};
+ // Don't direct fire at someone offering to surrender. Their escorts
+ // can keep firing even after a live capsule starts to lose oxygen.
+ const custody=p.mission?.arrest;
+ if(order.control&&(e?.arrestPod&&custody?.phase==='pod'||
+   e?.arrestRole==='subject'&&custody?.phase==='contact'&&(custody.offered||order.control.key==='KeyP')))
+  return {...task,state:'act',action:offeredAction(order.control),progress:taskRange(e)};
  const combat=taskFoe(e)&&dist(e.pos,flight.pos)<3000?hostileTask(e):(!order.control||target()&&radioThreat(target())||simTime-(flight.lastHit??-Infinity)<12)&&attackerTask(st);
  if(combat)return {...task,...combat};
  const engaged=e&&flight.auto===e.id,orderText=(order.text||'')+' '+(order.hint||'');

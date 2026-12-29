@@ -171,9 +171,12 @@ function moveArrestShip(e,dt){
 }
 function arrestLoss(e,playerCredit){
  if(!e.arrestRole||!p.mission?.arrest)return false;
+ // One blast can hit a capsule first and then its carrier from the same
+ // contact list, after the posting has already failed and removed both.
+ const st=arrestJob();if(!st)return true;
  const s=p.mission.arrest;s.ships[e.arrestRole]={down:true};
  if(e.arrestRole==='watch'){failContract('The watch launch and its custody records were lost.');return true}
- if(playerCredit&&e.arrestRole==='subject'&&arrestJob().variant===1&&s.phase==='contact'){failContract('The custody transport was destroyed by its own escort.');return true}
+ if(playerCredit&&e.arrestRole==='subject'&&st.variant===1&&s.phase==='contact'){failContract('The custody transport was destroyed by its own escort.');return true}
  if(e.arrestRole==='subject'&&s.phase==='contact')releaseArrestPod(e,true);
  else save();return true;
 }
@@ -185,7 +188,8 @@ function arrestReturnTraffic(){
 }
 function updateArrest(dt){
  const s=p.mission?.arrest;if(!s||warp||transit||mode!=='flight'||p.port)return;
- const st=arrestJob();
+ // A failed posting stays on the pilot through the five-second closing call.
+ const st=arrestJob();if(!st)return;
  if(s.phase==='aboard'){
   if(st.variant!==0&&p.system===st.origin&&!s.ambush){
    const base=world.find(e=>e.name===st.issuer);if(base&&dist(contactFix(base),flight.pos)<8500){

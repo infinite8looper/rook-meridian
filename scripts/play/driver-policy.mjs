@@ -809,9 +809,15 @@ export async function flightPolicy(ctx, s) {
     }
   }
 
+  if(s.m?.kind==='boardPrisoner'&&s.plate?.shown&&s.plate.verb==='Accept'&&s.plate.object==='surrender'){
+    await leaveCombat(ctx,s);
+    await input.hold([],f.keys);
+    if(every(st,'takeSurrender',750))await input.tap('KeyP','accept surrender');
+    return;
+  }
   // A live beacon takes priority over pursuing the remaining escorts.
   // Use the selected tractor only. Other cargo can wait.
-  const rescue=s.m?.kind==='salvage'&&/escape pod/i.test(s.m.text)&&
+  const rescue=(s.m?.kind==='salvage'&&/escape pod/i.test(s.m.text)||s.m?.kind==='boardPrisoner')&&
     s.contacts.find(c=>c.id===f.objective&&c.kind==='salvage');
   if(rescue){
     await leaveCombat(ctx,s);
@@ -876,6 +882,13 @@ export async function flightPolicy(ctx, s) {
   // Convoy discipline: on an escort leg the transports leave through the lane with whoever is in
   // formation, so stay on a short leash and only fight what comes to the convoy.
   const ward = s.contacts.find(c => c.id === f.objective);
+  // Keep the plotted crossing when only local traffic is firing. A hostile
+  // port's whole merchant fleet can otherwise draw us off the route.
+  if(fighting && PASSAGE.includes((ward??s.contacts.find(c=>c.id===address))?.kind) &&
+    hostiles.every(c=>c.kind==='traffic'&&!c.mission)){
+    await leaveCombat(ctx,s);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['sable-escort']&&s.p.passage==='fight-4'&&ward?.hostile&&ward.mission){
     // Hold the convoy's position while the marked attackers close. Chasing
     // the first distant contact leaves the transport alone at the depot.

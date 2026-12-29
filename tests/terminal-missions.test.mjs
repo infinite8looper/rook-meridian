@@ -200,6 +200,43 @@ test('an eligible signed freight target reaches the actual second fix and pays o
  assert.ok(run("!p.mission&&!p.port&&p.credits===starting+posting.job.reward"));
 });
 
+test('a single blast can destroy the live capsule and the surrendered tug in that order',()=>{
+ const {run}=terminal();
+ run(`const signed=findPosting(q=>q.terminalType==='return'&&!q.terminalPassage);signPosting(signed);
+ const buoy=obj();flight.pos=buoy.pos.slice();readArrestLead(buoy,'scan');
+ flight.pos=p.mission.arrest.sites[1].slice();updateArrest(.02);
+ const tug=arrestShip('subject');tug.shield=0;tug.health=1;
+ flight.pos=V.add(tug.pos,[0,0,30]);focusId=tug.id;flight.lastHit=simTime;updateArrest(.02);
+ const offer=custodyGuide();flight.order={text:offer.title,control:offer.control};
+ if(currentTask().action.press!=='custodyhelm:contact/KeyP/'+tug.id)throw Error('Surrender hidden by combat');
+ doAction(offer.control.action);
+ const pod=obj(),w=U.secondaries.find(s=>s.registry==='Javelin');
+ distributeAreaBlast(areaBlastEvent({who:'player',pos:pod.pos,vel:[0,0,1],
+   damage:w.damage,shieldDamage:w.shieldDamage,weaponKind:'explosive'},w,pod.pos),
+   {entity:pod,point:pod.pos});`);
+ assert.ok(run('pod.dead&&tug.dead'));
+ assert.match(run('p.mission.terminalClosing.reason'),/pressure/);
+});
+
+test('a live capsule takes priority under fire and its loss closes the posting even after Continue',()=>{
+ const {run}=terminal();
+ run(`const signed=findPosting(q=>q.terminalType==='return'&&!q.terminalPassage);signPosting(signed);
+ const cash=p.credits,buoy=obj();
+ flight.pos=buoy.pos.slice();readArrestLead(buoy,'scan');
+ flight.pos=p.mission.arrest.sites[1].slice();updateArrest(.02);
+ hurt(arrestShip('subject'),1e5,1e5,'laser',false);
+ const capsule=obj();flight.pos=V.add(capsule.pos,[0,0,300]);
+ const threat=add('enemy','Inside escort',V.add(flight.pos,[0,0,150]),{mission:true});
+ flight.lastHit=simTime;focusId=threat.id;
+ function capsuleAction(){const g=custodyGuide();flight.order={text:g.title,control:g.control};return currentTask().action.press}`);
+ assert.equal(run('capsuleAction()'),run("'custodyhelm:pod/KeyN/'+capsule.id"));
+ assert.equal(run('focusId=capsule.id;capsuleAction()'),run("'custodyhelm:pod/KeyB/'+capsule.id"));
+ run(`damageArrestPod(capsule,1e4);updateFlight(.02);`);
+ assert.match(run('p.mission.terminalClosing.reason'),/pressure/);
+ run(`save();doAction('slot:classic');for(let i=0;i<110;i++)updateFlight(.05)`);
+ assert.ok(run("!p.mission&&p.credits===cash&&mode==='flight'"));
+});
+
 test('a signed cross-border arrest follows its actual reciprocal gate, recovers the prisoner and settles after docking at the issuing berth',()=>{
  const {run}=terminal('free','Frankfurt','Fulda Border Station');
  run(`const signed=findPosting(q=>q.terminalType==='return'&&q.terminalPassage);signPosting(signed);

@@ -22,6 +22,26 @@ function controls(option){
  return {ctx,actions};
 }
 
+test('the pilot recovers a live prisoner before chasing escorts and stays on course past hostile merchants',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const contact={kind:'salvage',name:'Live capsule',tractor:true,id:1,d:240};
+ const threat={kind:'enemy',name:'Inside escort',hostile:true,mission:true,id:2,d:150};
+ const s={p:{hull:100,shield:90},m:{kind:'boardPrisoner'},f:{objective:1,focus:2,keys:[]},buttons:[],contacts:[threat,contact]};
+ await flightPolicy(ctx,{...s,contacts:[threat],f:{...s.f,objective:2},plate:{shown:true,verb:'Accept',object:'surrender'}});
+ assert.equal(actions.pop(),'KeyP');
+ await flightPolicy(ctx,s);
+ s.f.focus=1;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyN','KeyE']);
+ s.m={source:'story',index:12,kind:'kill'};
+ Object.assign(threat,{kind:'traffic',mission:false,name:'Civilian flight Six'});
+ Object.assign(contact,{kind:'hole',name:'Omega-41 jump hole',d:900});
+ s.f.focus=2;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyN','KeyE','KeyN']);
+});
+
 test('the Wager pilot boosts during charge, recovers a missed hoop and docks after clearance',async()=>{
  const {ctx,actions}=controls('founders-heat');
  ctx.ledger={event(){}};
