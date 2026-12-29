@@ -78,6 +78,8 @@ test('The pilot sees air and available tractor on the glass during a transmissio
  const visible=(x,y)=>x>600;
  drawBridgeAir(960,540,g,visible,occupied);`);
  assert.ok(run("occupied.length===2&&occupied.every(slot=>slot.x>600)&&ink.join(' ').includes('MASU 135s [B] TOW IRI 155s [B] TOW')"));
+ run(`swapPilotKey('KeyB','KeyG');ink.length=0;drawBridgeAir(960,540,g,visible,[])`);
+ assert.ok(run("ink.join(' ').includes('[G] TOW')"));
  run(`ink.length=0;collect();tow(.5);drawBridgeAir(960,540,g,null,occupied)`);
  assert.ok(run("ink.filter(line=>line.includes('TOW ')).length===2"));
  run(`ink.length=0;tow(1);drawBridgeAir(960,540,g,null,occupied)`);

@@ -1710,14 +1710,14 @@ function drawBridgeAir(w,h,g,visible,occupied){
     pressTouchSwitch={x:x/w,y:center/h,half:(half-3)/w,height:strip/2/h,action:control.action};
    }
    g.fillStyle='#9cfff0';
-   const hint=control?(ready?'TRACTOR ALL':'FLY TO '+control.pod.yardPatient.toUpperCase()):'SHIFT+N · SELECT POD';
+   const hint=control?(ready?'TRACTOR ALL':'FLY TO '+control.pod.yardPatient.toUpperCase()):'SHIFT+'+pilotKey('KeyN')+' · SELECT POD';
    g.textAlign='center';projectedText(g,hint,x,center+size*.34);g.textAlign='left';
    occupied.push({x,y:center,half,clearance:strip/2+4});
   }
  }
  for(const [i,pod] of pods.entries()){
   const baseline=y-strip/2+line*(i-(rows-1)/2)+size*.34;
-  const state=pod.tow.toUpperCase()||(pod.ready?(touch?'IN RANGE':'[B] TOW'):pod.meters==null?'…':pod.meters+' m');
+  const state=pod.tow.toUpperCase()||(pod.ready?(touch?'IN RANGE':'['+pilotKey('KeyB')+'] TOW'):pod.meters==null?'…':pod.meters+' m');
   g.fillStyle=pod.air<=20?'#ff9878':'#ffda93';
   projectedText(g,pod.name.toUpperCase()+' '+String(pod.air).padStart(3)+'s',x-half+4,baseline);
   g.fillStyle=pod.ready||pod.tow?'#9cfff0':'#d3e4ed';

@@ -166,7 +166,7 @@ function yardBellScope(g,e,accent){
   if(x)g.lineTo(x+106,y);else g.moveTo(106,y);
  }
  g.strokeStyle=color;g.lineWidth=1.5;g.stroke();
- deckText(g,done?'ON FILE · O TO REPLAY':progress?'RECORDING '+Math.floor(progress*100)+'%':d>380?'F2 · APPROACH 380 M':'O · RECORD FOR 3 S',106,91,10,color);
+ deckText(g,done?'ON FILE · '+pilotKey('KeyO')+' TO REPLAY':progress?'RECORDING '+Math.floor(progress*100)+'%':d>380?pilotKey('F2')+' · APPROACH 380 M':pilotKey('KeyO')+' · RECORD FOR 3 S',106,91,10,color);
  return true;
 }
 function yardBellLamps(e,r,rot){

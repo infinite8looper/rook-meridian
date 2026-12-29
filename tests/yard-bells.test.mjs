@@ -74,3 +74,15 @@ test('all bar performances and each possible response have offline takes',()=>{
   ...q.rumors.map(([id])=>yardBellRoom.lines[id]),...[q.bribeLines,q.receipts,q.reportLines,q.reportReceipts].flatMap(m=>Object.values(m||{})),
   ...(q.id==='arlen'?Object.values(yardBellLines):[])].every(line=>VoiceBank.clips[VoiceBank.key(line,q.name)]))`));
 });
+
+test('the bell scope names the moved approach and scan keys',()=>{
+ const run=yard();
+ run(`bell('start');fly();swapPilotKey('F2','KeyT');swapPilotKey('KeyO','KeyP');
+ const scopeText=[];deckText=(g,text)=>scopeText.push(text);
+ const scope=d=>{scopeText.length=0;const e=site(0);flight.pos=V.add(e.pos,[0,d,0]);
+  yardBellScope({beginPath(){},moveTo(){},lineTo(){},stroke(){}},e,'#fff');return scopeText.at(-1)}`);
+ assert.equal(run('scope(900)'),'T · APPROACH 380 M');
+ assert.equal(run('scope(340)'),'P · RECORD FOR 3 S');
+ run('p.yardBells.samples[0]=true');
+ assert.equal(run('scope(340)'),'ON FILE · P TO REPLAY');
+});

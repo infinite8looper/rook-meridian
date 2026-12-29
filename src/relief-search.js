@@ -204,7 +204,7 @@ function drawSearchReceiver(w,h,g,visible,occupied){
   if(!pod)return;
   const range=dist(flight.pos,pod.pos);
   caption='CAPSULE · '+Math.ceil(range)+' m';
-  status=pod.tractor?'HAULING':inTractorRange(pod)?'TRACTOR [B]':'CLOSE TO 1.5 km';
+  status=pod.tractor?'HAULING':inTractorRange(pod)?'TRACTOR ['+pilotKey('KeyB')+']':'CLOSE TO 1.5 km';
   level=pod.tractor?1-(pod.tractor.haul??1):0;
  }else{
   const cross=s.phase==='cross',ready=searchEligible(s);

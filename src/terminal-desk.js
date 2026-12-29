@@ -85,7 +85,7 @@ function morningPreflight(job){
  return '<aside class="morning-preflight"><strong>'+line+'</strong><p>'+
   (warning?'Buy a compatible gun and choose Add to bank for each empty mount. ':
   'Strafe while tracking to keep clear of incoming fire. ')+
-  'Tractor nearby salvage (B) to build net worth.</p>'+
+  'Tractor nearby salvage ('+esc(pilotKey('KeyB'))+') to build net worth.</p>'+
   (warning?button('Check gun mounts','armtab:guns','smallBtn'):'')+'</aside>';
 }
 function postingStanding(name){

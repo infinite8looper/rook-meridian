@@ -77,7 +77,7 @@ function drawWatchMarks(w,h,g,visible,occupied,s){
  const e=getE(objectiveId);if(!e?.yardWatch||e.dead)return;
  const meters=Math.ceil(dist(e.pos,flight.pos)),close=meters<=650;
  const size=clamp(Math.round(w/115),11,14),half=Math.ceil(size*7.4);
- const prompt=!action?'COVER THE BRIDGE':!close?'CLOSE TO 650 m':target()!==e?'SELECT OBJECTIVE':'[O] '+action.toUpperCase();
+ const prompt=!action?'COVER THE BRIDGE':!close?'CLOSE TO 650 m':target()!==e?'SELECT OBJECTIVE':'['+pilotKey('KeyO')+'] '+action.toUpperCase();
  const color=close&&action?'#85fce6':'#ffca7c';
  const opts=[[.29,.33],[.71,.33],[.31,.41],[.69,.41],[.5,.29],[.5,.39]];
  const place=opts.find(([a,b])=>a*w>half&&(1-a)*w>half&&(!visible||visible(a*w,b*h,half,size*2)));
