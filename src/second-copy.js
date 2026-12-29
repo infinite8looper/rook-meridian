@@ -52,7 +52,7 @@ function secondCopyPage(){
  const choose=[['seal','Send the sealed copy to the family'],['file','File a correction and give Tes the original']];
  switch(record.step||'letter'){
   case 'letter':return page('hearth','Tes · note wrapped around a green bulb','A letter for Elias Rook',[
-   both?'Iona came home from the passage with a hole in her receipt and a new habit of answering to Captain. This morning the freight office sent me her effects.':'When Alder came to see me about my sister Iona, he put his hat on my knee. I held it the whole time. Yesterday I got a bill for the return of her ship.',
+   both?'Iona came home from the passage with a hole in her receipt and a new habit of answering to Captain. This morning the freight office sent me her effects.':'When Alder came to see me about my sister Iona, she put her hat on my knee. I held it the whole time. Yesterday I got a bill for the return of her ship.',
    'They still have the Larch out on hire. Every morning a clerk copies her name onto the missing board. I want the green sheet from the receiving desk. That’s the crew’s copy.',
    'If you have a friend in the service, give them the ship’s name. Please leave ours out of it.'
   ],[[p.orderContact?'call':'envelope',p.orderContact?'Send Orrel the hull name only':'Ask the barman for the envelope'],['civil','Use the civilian freight register']]);
@@ -98,7 +98,7 @@ function secondCopyPage(){
   ],[['carry','Carry the green sheet to Foundry']]);
   case 'yard':return page('yard',both?'Iona · yard office':'Tes · yard office','Instructions on the envelope',[
    both?'Elias, I borrowed my sister’s pen. She’s going to ask you to put the green sheet in the family box. I’d like it there too. But somebody should fix that board before the next crew comes through.':
-    'Alder keeps coming in to see if they’ve taken her name down. Today I put him to work sorting washers. He asked for a quiet room.',
+    'Alder keeps coming in to see if they’ve taken Iona’s name down. Today I put her to work sorting washers. She asked for a quiet room.',
    'You can send the office the two totals and the tow number. Keep our names off the wire. Or seal the whole thing up for us. We’ll settle it at the counter ourselves.'
   ],choose);
   case 'file':case 'seal':return page('yard','Tes · beneath the switch','Two lamps at the gate',[
@@ -109,7 +109,7 @@ function secondCopyPage(){
   case 'test':case 'near':case 'control':{
    return page('yard','Foundry · tow interlock','Both ends fast',[
     'Tes tests the yard switch while I walk the line. The return lamp goes dark under my hand. I close the latch and both lamps come up green.',
-    both?'Iona leans out of the cab. She’s waiting for my signal.':'Alder turns his hat around so he can see me through the glass.'
+    both?'Iona leans out of the cab. She’s waiting for my signal.':'Alder turns her hat around so she can see me through the glass.'
    ],[['finish','Signal the tow clear']]);
   }
   default:return null;
@@ -137,7 +137,7 @@ function secondCopyBody(tab){
 }
 function secondCopyOutcome(){
  const r=p.secondCopy;
- const returnTrip=p.passageArrival==='both'?'Iona took the first tow through herself.':'Alder tipped his hat as he took the tow through.';
+ const returnTrip=p.passageArrival==='both'?'Iona took the first tow through herself.':'Alder tipped her hat as she took the tow through.';
  return 'I raised my hand. The line lifted clear of the water. '+returnTrip+' '+(r.filed?'The yard printed the correction without the crew names.':'The only copy is in the family box.')+' '+(r.channel==='service'?'Orrel lifted the hold when the bill was cleared.':'We settled it without calling the service.');
 }
 function secondCopyAction(key){

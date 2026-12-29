@@ -33,7 +33,7 @@ for(const [kept,arrival,statement,path,decision] of [
   const start=run('p.credits');
   run("send('civil');readMail();send('finish')");
   assert.equal(run('p.secondCopy'),undefined);
-  assert.match(run('ui.innerHTML'),arrival==='both'?/answering to Captain/:/his hat on my knee/);
+  assert.match(run('ui.innerHTML'),arrival==='both'?/answering to Captain/:/her hat on my knee/);
   if(path==='service'){
    if(!kept){
     run("send('call')");assert.equal(run('p.secondCopy'),undefined);
@@ -74,7 +74,7 @@ for(const [kept,arrival,statement,path,decision] of [
   assert.equal(run('p.orderContact'),kept);
   assert.equal(run('p.credits'),start);
   const record=run('secondCopyLog()');
-  assert.match(record,arrival==='both'?/Iona took the first tow/:/tipped his hat/);
+  assert.match(record,arrival==='both'?/Iona took the first tow/:/tipped her hat/);
   assert.match(record,path==='civil'?/without calling the service/:/Orrel lifted/);
   assert.match(record,decision==='file'?/printed the correction/:/family box/);
   run("send('finish');for(let i=0;i<65;i++)log('Receipt '+i);save();startPilot('classic');logPage()");

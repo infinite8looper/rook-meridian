@@ -95,6 +95,6 @@ const waystationLines={
  393530:'Read what your flight computer brings up just after you clear the bay. An order can change while you’re buying supplies.',
  393531:'Walk away from enough agreements and people remember. It can cost you the next conversation before anyone even mentions a price.',
  393532:'Find the brackets around the speck first. Their color tells you the contact’s disposition well before you can make out its wings.',
- 393533:'Need to leave a lane early? Use Free flight. Make sure you know which way the traffic is running before you pull out.',
+ 393533:'Need to leave a lane early? Take the helm back. Make sure you know which way the traffic is running before you pull out.',
  393534:'See the little lead cross ahead of the target when you’re in gun range? Fly the shot to that point. By the time it arrives the other pilot will have moved.'
 };

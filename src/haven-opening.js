@@ -10,7 +10,7 @@ const havenRadio=[
  {at:31.1,seconds:4.1,speaker:'Lane control',caption:'Haven Seven · Traffic control',line:'Those aren’t ours. All decks, seal the pressure doors!'},
  {at:35.65,seconds:3.9,speaker:'Nell Armitage',caption:'Nell Armitage · Freighter Packet Nine',line:'Missiles! They’re firing at the station!'},
  {at:52,seconds:5,speaker:'Elias Rook',caption:'Elias Rook · Rescue boat',line:'Silas, take my sleeve. Hold on. I’ve got to stop the bleeding.'},
- {at:57.35,seconds:2.7,speaker:'Freeport survivor',caption:'Kez Marr · Rescue boat',line:'Rook, what about your ship?'},
+ {at:57.35,seconds:2.7,speaker:'Freeport survivor',caption:'Haven survivor · Rescue boat',line:'Rook, what about your ship?'},
  {at:61.2,seconds:3.3,speaker:'Elias Rook',caption:'Elias Rook · Rescue boat',line:'She was still docked. Just get us to Hearth.'}
 ];
 const havenOpeningEnd=68.5;

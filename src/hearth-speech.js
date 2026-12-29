@@ -1104,9 +1104,9 @@ const hearthSpeech={
   "seconds": 7.04,
   "envelope": "####.bbb][X:##K_]6#MJ##AZW08RP##HV5##L^YD]UL)DM4#1Q^bU:###::/##########E-#'8bb[3J##WabaNZO71MB57PbP##6QUBHNLB#FP:M<##W####?SUEJKQUV/=2..+####"
  },
- "Freeport survivor\nEasy on that footboard. His boot catches underneath it. I had it on my knee all the way down.": {
-  "seconds": 6.16,
-  "envelope": "###bbb\\7bbZXUL8###`*##JE,,################^I##,_^G###&DT#FU('UXKTRbY+#9(#############JO7B]S]:NWYb_UU^`[SA#=R^]=[?\\W-#L:-+'##"
+ "Freeport survivor\nEasy on that footboard. His boot catches underneath it. I held it clear all the way down.": {
+  "seconds": 6.56,
+  "envelope": "####################XbbI<bbbNMUM=##%X8##=5,%#################RC4+3bb0#&7L#J>:LCBDD?5##-%######%*A>#,Q\\APC#*#F]XVMEFH1G;FD4#:0,*%####"
  },
  "Elias Rook\nSilas? We’re on the ground. You can let go of my sleeve.": {
   "seconds": 3.52,

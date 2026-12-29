@@ -206,7 +206,7 @@ const krellTalk={
  azureHorizon:['Kade','There’s the coast. The long island under the white cloud is where we caught the ferry. I thought the lights on this ring were boats.'],
  azureClear:['Kade','The harbour watch read back both our names. Take us down, Rook. I know which door he uses when the bar is busy.'],
  coast:['Kade','When I was small, my father made me read the tide boards from the approach lane. Said I’d want to find my own way home someday.'],
- ticket:['Hasumi','Your father sat in that chair, Captain. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.'],
+ ticket:['Hasumi','Your father sat in that chair, Commander. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.'],
  reply:['Kade','He could never sit still when something needed fixing. I’m glad somebody here remembers him.'],
  case:['Hasumi','Someone with Governor Takase’s seal removed the museum case last week. They took the page of the register as well. We can find out where it went, but we will need another pair of eyes.'],
  memory:['Elias Rook','At least this time the museum has somebody willing to admit there was a case. That’s a start.'],

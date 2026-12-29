@@ -5,7 +5,7 @@
 const hearthArrivalLines=[
   [3,'Meridian Wire','Hearth port has opened its eastern apron to boats from Haven Seven. Arrivals are asked to leave the yellow lane clear.'],
   [13,'Meridian Wire','The last watch report listed a freighter and three escorts. The port authority has yet to identify the ships seen below them.'],
-  [26,'Freeport survivor','Easy on that footboard. His boot catches underneath it. I had it on my knee all the way down.'],
+  [26,'Freeport survivor','Easy on that footboard. His boot catches underneath it. I held it clear all the way down.'],
   [34,'Elias Rook','Silas? We’re on the ground. You can let go of my sleeve.'],
   [44,'Sima Ilyan','I’m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet.'],
   [52,'Elias Rook','Silas Lonner. That’s my belt around his leg. He was awake when we got him onto the bench.'],

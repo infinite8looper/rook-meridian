@@ -33,7 +33,7 @@ const cobaltResidentLines={
  393493:'My bots could seal the pressure leak. The missing fin took us the rest of the way home sideways until a proper yard could get its hands on it.',
  393496:'When my job goes quiet I read the station news and spend a little time here. A desk can tell you a port has closed. Somebody at the bar might tell you when it’ll open.',
  393497:'A launcher and the rounds it uses are separate purchases. Check the ammunition count before you undock. Same goes for a fresh mine rack or a countermeasure dispenser.',
- 393498:'The yard had the fitting I wanted, money down and everything. The clerk still asked to see my service record. The expensive gear often comes with a minimum pilot rank.',
+ 393498:'The yard had the fitting I wanted, money down and everything. The clerk still asked to see my service record. They save the expensive gear for pilots with more behind them.',
  393499:'Compare a dealer’s price with the wider market before you buy. A good price today can still be a loss if you paid too much at the last port. I keep my own receipts.',
  393500:'Try hailing a friendly ship on the run ahead. A patrol may tell you where it’s sweeping. A freighter sometimes turns out to be doing the same trip as you.',
  393501:'An unlicensed passage saves gate fees. It can also leave you with very little company except for the people who like unlicensed passages. I take an escort if I can.'

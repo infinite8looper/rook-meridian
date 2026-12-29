@@ -86,7 +86,7 @@ const juniperWatchLines={
  393425:'My brother had his heart set on a Sturmkrone. He saved up for months and took the money straight to Quiet Spire Command.',
  393426:'My old Nachtwind earned its place on the escort line. The new pilots laugh when I ask to fly the light ship. Let them try to keep up.',
  393556:'When the red hit indicator flashes, look on that side of your canopy. Whoever clipped you is already setting up the next pass.',
- 393557:'Formation will fly your place in a group for you. Choose Free flight when you want your own helm back.',
+ 393557:'Once you’re in formation the ship will keep your place in the group. Drop out of it when you want your own helm back.',
  393558:'Lock the ship, then step through the fittings on the schematic. You can hold a particular gun in the sight even as the rest of the hull rolls.',
  393559:'Ask what the warrant says before you take it. Bringing somebody back alive is a different trip from coming back with a piece of their hull.',
  393560:'A fighter will take a surprising amount in its hold. Then you see a freighter unload and realize what people mean by a day’s cargo.',
