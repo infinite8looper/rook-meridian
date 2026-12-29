@@ -457,7 +457,15 @@ function terminalSiteFix(zone,system,signed=false){
 
 // Prior pilot slots can already contain a marked group inside an enlarged
 // world. Lift only the inaccessible saved actors and fixes, once.
+// Older pilots can hold a contract whose first lead was set inside a star's
+// heat. Nobody could reach it, so nothing there has happened yet.
+function moveScorchedLead(m){
+ const s=m.warrant||m.arrest||m.disposal||m.recovery;
+ if(m.step||!(s?.sites?.length>1)||!hazardZones.some(z=>z.star&&dist(s.sites[0],z.pos)<z.r))return;
+ s.sites[0]=terminalFlightSites(m.def,m.def.key,2)[0];
+}
 function restoreTerminalSite(m){
+ moveScorchedLead(m);
  const def=m.def,zone=def.terminalZone;
  if(zone.operationalPos)return;
  const fix=terminalSiteFix(zone,p.system,true);
@@ -481,7 +489,9 @@ function terminalFlightSites(def,seed,count){
  const at=chartJumpHolePoint(zone.operationalPos||terminalSiteFix(zone,p.system,true));
  if(count===1)return [at];
  const angle=seeded(seed+'/lead')()*Math.PI*2;
- const solids=world.filter(e=>!e.dead&&['planet','station','gate','rock','installation'].includes(e.kind));
+ // A star's heat reaches far past its disc. The autopilot won't enter it.
+ const solids=world.filter(e=>!e.dead&&['planet','station','gate','rock','installation'].includes(e.kind))
+  .concat(hazardZones.filter(z=>z.star));
  let first,best=-Infinity;
  for(let i=0;i<16;i++){
   const heading=angle+i*Math.PI/8;

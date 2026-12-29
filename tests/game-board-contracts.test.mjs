@@ -865,3 +865,22 @@ test('payroll evidence can come from a planetary desk and the numbered exhibit u
  run('releaseNotebookOrbit()');
  assert.ok(run('[counter.heading,counter.tilt,counter.zoom,counter.spin].every((n,i)=>n===before[i])'));
 });
+
+test('a terminal contract never sets its first lead inside a star, and a saved one is moved out',()=>{
+ const {run}=pilotGame();
+ run(`p=newPilot('free');const heat=pos=>Math.min(...hazardZones.filter(z=>z.star).map(z=>dist(pos,z.pos)-z.r));
+ const visit=system=>{p.system=system;p.port=null;p.mission=null;spawnLocal()};`);
+ for(const system of ['Kyushu','Hudson','Omega-3']){
+  run(`visit(${JSON.stringify(system)})`);
+  assert.ok(run(`(()=>{let checked=0;for(const zone of dispatchObjectiveSites(p.system)){
+   if(!terminalSiteFix(zone,p.system))continue;
+   for(let k=0;k<3;k++){checked++;if(terminalFlightSites({terminalZone:zone},zone.id+k,2).some(at=>heat(at)<0))return false}
+  }return checked>30})()`),system);
+ }
+ run(`visit('Kyushu');const zone=dispatchObjectiveSites('Kyushu').find(z=>z.id==='zone_ku03_destroy_vignette_25');
+ const sun=hazardZones.find(z=>z.name==='Harbour companion'),at=terminalSiteFix(zone,'Kyushu',true);
+ const held=step=>({step,def:{key:'held',terminalZone:{...zone,operationalPos:at}},arrest:{phase:'lead',sites:[V.add(sun.pos,[0,0,8000]),at.slice()]}});
+ const early=held(0),late=held(1);restoreTerminalSite(early);restoreTerminalSite(late)`);
+ assert.ok(run("heat(early.arrest.sites[0])>0&&JSON.stringify(early.arrest.sites[1])===JSON.stringify(at)"));
+ assert.ok(run("heat(late.arrest.sites[0])<0"));
+});
