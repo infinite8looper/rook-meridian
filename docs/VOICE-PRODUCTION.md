@@ -1,5 +1,9 @@
 # Voice production
 
+## Isar flight
+
+The two checkpoint calls use a [synthetic Flight control reference](voice-auditions/supporting-cast/flight-control.mp3) made on Metal with VoiceDesign, seed 291204. The [audition record](voice-auditions/supporting-cast/flight-control.json) includes the direction. Ward gives the next-ring instruction in his existing voice. All three are radio calls. To reproduce the performances, run `scripts/record-qwen.py --scene isar-flight` with the speaker and exact line from `isarControlCalls`. For Flight control add `--references docs/voice-auditions/supporting-cast`. For Ellis Ward use the default references.
+
 ## Petra at the arrivals bar
 
 The December 29 take uses the original words. The [new audition](voice-auditions/supporting-cast/petra-ilan.mp3) is the uncut synthetic voice and the [installed performance](../assets/voices/cb180e2f37b2257f88a0.mp3) shortens two pauses to fit the handshake. The aligned word “pleasure” begins 7.37 seconds into Petra’s line. The introduction starts at 7 s in the 22 s delegation film. Rook answers at 17 s.

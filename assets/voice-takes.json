@@ -13182,7 +13182,7 @@
     "device": "gpu",
     "speaker": "Petra Ilan",
     "direction": "Female speaker, woman in her late forties. Speak English in a warm, mature contralto, softly amused and reflective. A civilian diplomat meeting someone she respects. Quietly delighted on the word full, warm on the greeting. Measured conversational pace.",
-    "text": "The last time I came through this port, the departures board had one name on it. Tonight it’s full. It’s a pleasure to meet you, Mr. Rook."
+    "text": "The last time I came through this port, the departures board had one name on it. Tonight it\u2019s full. It\u2019s a pleasure to meet you, Mr. Rook."
   },
   "97689a3f9e08680000ae.mp3": {
     "engine": "qwen3-tts",
@@ -36378,5 +36378,35 @@
     "text": "That your ship under the crane?",
     "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "e89b4150052f29baabc1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3902488912,
+    "speaker": "Ellis Ward",
+    "text": "Next ring ahead. Stay on the depot branch.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "ae45f6c3e786e8fd9eda.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2923820739,
+    "speaker": "Flight control",
+    "text": "Wing leader lost. Isar combat checkpoint restored.",
+    "reference_sha256": "a40a5f8c4ebc5058a7e3b821d37cd2d7b99d3f3ab084313ec6e7049ebc275059",
+    "reference_text": "Wing leader lost. Isar combat checkpoint restored."
+  },
+  "05fd7f518cbdc000b7fe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 100499281,
+    "speaker": "Flight control",
+    "text": "Wing leader lost. Rendezvous checkpoint restored.",
+    "reference_sha256": "a40a5f8c4ebc5058a7e3b821d37cd2d7b99d3f3ab084313ec6e7049ebc275059",
+    "reference_text": "Wing leader lost. Isar combat checkpoint restored."
   }
 }
