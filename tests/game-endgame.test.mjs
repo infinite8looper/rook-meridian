@@ -556,3 +556,23 @@ test('the mess decision shows the actual surviving bank and reserves, then refle
  assert.match(run('ui.innerHTML'),/Guns 4\/4 · Batteries 22\/22 · Nanobots 22\/22/);
  assert.doesNotMatch(run('ui.innerHTML'),/Check Guns|Check Repairs/);
 });
+
+test('a hostile Vigil still receives the pilot at Juniper for Orrel’s final briefing alone',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Minor',port:null,rank:21,juniperSurvey:1});
+  p.rep['The Order']=-100;spawnLocal();enterFlight();const beacon=laneRoutePort('Toledo')`);
+ assert.equal(run('portOwner(beacon)'),'The Order');
+ assert.equal(run('checkDocking(beacon)'),true);
+ assert.equal(run("p.rep['The Order']"),-100);
+ assert.equal(run("p.chapter=13;dockingAllowed(beacon)"),false);
+ assert.equal(run("p.chapter=12;p.mission={source:'job'};dockingAllowed(beacon)"),false);
+ assert.equal(run("p.mission=null;p.slot='free';dockingAllowed(beacon)"),false);
+});
+
+test('returning to Juniper restores Orrel’s mark both on arrival and on rebuilding the stage',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Minor',port:null,juniperSurvey:1,evacCourse:true});
+  routeEnd=null;spawnLocal();enterFlight()`);
+ assert.equal(run('obj()?.name'),'Toledo');
+ assert.equal(run('objectiveId=null;buildStage(false);obj()?.name'),'Toledo');
+});

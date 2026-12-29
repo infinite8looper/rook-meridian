@@ -323,7 +323,7 @@ function spawnLocal(restore=false,arrival=null){
   // leave it unselected until the pilot's saved bearing is restored below.
   const dispatch=restore&&!arrival&&!p.port&&p.slot==='register'&&p.chapter>0&&Story[p.chapter];
   focusId=goal?.id??(dispatch?null:world[0].id);
-  if((p.ashbyCourse||p.willardCourse||p.departureCourse||p.quillCourse||p.wagerCourse||p.krellCourse||p.yardCourse||p.ondaCourse||p.kesselCourse||p.rescueCourse||p.lairCourse)&&goal)objectiveId=goal.id;
+  if(goal&&hasInvitationCourse())objectiveId=goal.id;
  }
  placeIvoryMark();placeChalkMark();placeClockMarks();
  // The course planner and campaign restore their own selections. In free
@@ -396,6 +396,7 @@ function makeEnemy(pos,mission=false,i=0,spec=null){
  }
  if(/nomad/i.test(e.name)){const alienGuns=U.guns.map((g,index)=>g.kind==='nomad'&&!g.npcOnly?index:-1).filter(index=>index>=0);e.gunIndex=alienGuns[i%alienGuns.length]}
  e.shieldType??=['graviton','molecular','positron'][hash(e.faction||e.name)%3];if(!mission&&hash(e.name+e.id)%3===0)e.laneTarget=world.find(q=>q.kind==='lane'&&dist(q.pos,e.pos)<650)?.id;e.maxHealth=e.health;e.yaw=flight.yaw+Math.PI;return e}
+function hasInvitationCourse(){return p.ashbyCourse||p.willardCourse||p.departureCourse||p.quillCourse||p.wagerCourse||p.krellCourse||p.yardCourse||p.ondaCourse||p.kesselCourse||p.rescueCourse||p.lairCourse||p.evacCourse}
 function invitedPort(){if(p.willardCourse&&p.chapter===2&&!p.mission&&p.system===kadeMeeting().system)return laneRoutePort(kadeMeeting().targetName);return p.evacCourse&&p.system==='Omicron Minor'?laneRoutePort('Toledo'):p.lairCourse&&p.system===lairCarrierSystem()?laneRoutePort(ferryName):p.rescueCourse&&p.system===rescueOriginSystem()?laneRoutePort(ferryName):(p.ondaCourse||p.kesselCourse||p.rescueCourse||p.lairCourse)&&p.system==='Chugoku'?yardPort():p.yardCourse&&p.system==='New Tokyo'?laneRoutePort('Shinagawa Station'):p.krellCourse&&p.system==='Leeds'?laneRoutePort('Leeds'): p.wagerCourse&&p.system==='Dublin'?laneRoutePort('Battleship Wager'):p.quillCourse&&p.system==='Cambridge'?laneRoutePort('Cambridge'):(p.ashbyCourse||p.departureCourse)&&laneRoutePort('Manhattan')}
 function routeTarget(path){const address=fennLocalTarget();if(address)return address;const raceLane=wagerApproachLane()||yardApproachLane();if(raceLane)return raceLane;const posting=p.mission?.def?.terminalPassage&&terminalPassageTarget(routeEnd);if(posting)return posting;path??=chartedPath(p.system,routeEnd);return path.length>1?world.filter(e=>e.destination===path[1]).sort((a,b)=>(a.kind==='gate'?0:1)-(b.kind==='gate'?0:1)).find(e=>e.kind==='gate'||locationKnown(e)):null}
 function buildCourierCourse(m,stage){
@@ -460,7 +461,7 @@ function buildStage(announce=true,freshWorld=false){
  if(step()?.escapeFlight)snapshotEscape();
  snapshotOutlaws();if(!freshWorld)snapshotExpedition();snapshotBell();snapshotWagerWing();
  if(step()?.patrol&&p.mission.patrol?.checkpointStep===p.mission.step)savePatrol();
- world=world.filter(e=>!e.mission||(e.huntRole&&!e.dead&&reachPatrol()&&(step()?.kind==='hunt'||reachWingAtStation()||recoveringAshby()))||(step()?.arrestReceipt&&e.arrestRole&&!e.dead)||(step()?.borderReceipt&&(e.borderRole||isBorderHardware(e))&&!e.dead)||(e.caseWing&&!e.dead&&p.mission?.ashbyRevision&&!step()?.briefing)||(e.patrolRole&&step()?.patrol&&p.mission.system===p.system&&!e.dead)||(continuingConvoy&&(e.freightSlot!==undefined||e.foundryWard)&&!e.dead));objectiveId=null;stageTime=0;ringTime=0;let m=p.mission,d=currentDef(),st=step();if(!m||!d||!st){const g=routeTarget()||invitedPort();if(g){focusId=g.id;if(p.ashbyCourse||p.willardCourse||p.departureCourse||p.quillCourse||p.wagerCourse||p.krellCourse||p.yardCourse||p.ondaCourse||p.kesselCourse||p.rescueCourse||p.lairCourse)objectiveId=g.id}return}
+ world=world.filter(e=>!e.mission||(e.huntRole&&!e.dead&&reachPatrol()&&(step()?.kind==='hunt'||reachWingAtStation()||recoveringAshby()))||(step()?.arrestReceipt&&e.arrestRole&&!e.dead)||(step()?.borderReceipt&&(e.borderRole||isBorderHardware(e))&&!e.dead)||(e.caseWing&&!e.dead&&p.mission?.ashbyRevision&&!step()?.briefing)||(e.patrolRole&&step()?.patrol&&p.mission.system===p.system&&!e.dead)||(continuingConvoy&&(e.freightSlot!==undefined||e.foundryWard)&&!e.dead));objectiveId=null;stageTime=0;ringTime=0;let m=p.mission,d=currentDef(),st=step();if(!m||!d||!st){const g=routeTarget()||invitedPort();if(g){focusId=g.id;if(hasInvitationCourse())objectiveId=g.id}return}
  if(m.terminalClosing)return;
  restoreGreyhavenWing();restoreWagerWing();
  if(bellLandingFlight())buildBell();

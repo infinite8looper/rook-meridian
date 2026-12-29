@@ -2179,7 +2179,7 @@ export async function dockedPolicy(ctx, s) {
     if (find('launch') && /cancel launch/i.test(find('launch').label)) return; // holding for traffic
     // A primary button on a card can lead to another room. The same link in
     // the station menu is only a way to look around.
-    const inContent = b => b.zone !== 'nav' && !['launch', 'back', 'pause', 'skip'].includes(b.action) && (!/^dock:(?!outfit|bar)/.test(b.action) || /primary/.test(b.cls));
+    const inContent = b => b.zone !== 'nav' && !['back', 'pause', 'skip'].includes(b.action) && (b.action !== 'launch' || /^Launch for /.test(b.label)) && (!/^dock:(?!outfit|bar)/.test(b.action) || /primary/.test(b.cls));
     const primaries = usable.filter(b => /primary/.test(b.cls) && inContent(b) && tried(b) < 3);
     const answers = usable.filter(b => b.zone === 'actions' && /(^|\s)act(\s|$)/.test(b.cls) && !/primary/.test(b.cls) && inContent(b) && tried(b) < 3);
     const needsService = s.p && s.mode === 'station' && !s.p.recruitment && (s.p.hull < s.maxHull - .5 || s.p.bots < 5 || s.p.bats < 5) && st.servicedPort !== s.p.port + ':' + (s.m ? s.m.step : 'x');
@@ -2193,7 +2193,9 @@ export async function dockedPolicy(ctx, s) {
       why='take the highlighted assignment toward the next call';
     }
     else if (primaries.length) { choice = primaries[0]; why = 'primary action'; }
-    else if (board && st.boardRead !== boardKey) { st.boardRead = boardKey; choice = board; why = 'read the story card'; }
+    // A single job may pay less than the next rank needs. Reopen the
+    // same board on return even though the pilot has not levelled up.
+    else if (board && (s.p.earning || st.boardRead !== boardKey)) { st.boardRead = boardKey; choice = board; why = 'read the story card'; }
     else if (answers.length) { choice = answers.sort((a, b) => tried(a) - tried(b))[0]; why = 'first offered answer'; }
     else if (s.p && s.mode === 'station' && !s.p.recruitment && shopChoice(s, find, tried)) { [choice, why] = shopChoice(s, find, tried); }
     else if (needsService && find('service') && tried(find('service')) < 2) { choice = find('service'); why = 'open repairs and resupply before launch'; st.servicedPort = s.p.port + ':' + (s.m ? s.m.step : 'x'); }

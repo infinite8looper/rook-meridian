@@ -1226,3 +1226,30 @@ test('Ferry replay frees one unit only from the correct posting',async()=>{
  s.p.freeHold=1;offer.disabled=false;await press(offer);
  assert.deepEqual(actions,['clearhold:2,board,3','job:2']);
 });
+
+test('a pilot below rank after a short contract reopens Dispatch at the same berth',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.ledger={event(){}};
+ const pilot={port:'Willard Research Station',chapter:3,rank:6,hull:100,bots:5,bats:5,earning:true};
+ const s={mode:'station',page:'station',p:pilot,dom:{tab:'concourse',text:'Pale Reach Station'},
+  buttons:['launch','dock:dispatch'].map(action=>({action,hit:true,zone:'nav',label:action,cls:''}))};
+ ctx.state.boardRead='Willard Research Station:3:6';
+ await dockedPolicy(ctx,s);
+ ctx.state.pageSince=ctx.state.deskAction=0;
+ await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,['dock:dispatch']);
+});
+
+test('a plotted briefing launch takes priority over unrelated paid postings',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',p:{port:'Leeds',chapter:4,rank:9,hull:100,bots:5,bats:5},
+  dom:{tab:'dispatch',text:'Course plotted'},buttons:[
+   {action:'launch',label:'Launch',hit:true,zone:'nav',cls:''},
+   {action:'launch',label:'Launch for Scholar’s Reach',hit:true,zone:'actions',cls:'act primary'},
+   {action:'takeposting:0',label:'Bring in Lea',hit:true,zone:'actions',cls:'act primary'}]};
+ await dockedPolicy(ctx,s);
+ ctx.state.pageSince=ctx.state.deskAction=0;
+ await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,['launch']);
+});

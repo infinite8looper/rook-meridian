@@ -11,6 +11,19 @@ function nextStoryStep(){
  if(p.slot==='free'||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda())return null;
  return allStory()[p.chapter]?.steps[0]||null;
 }
+// A route is only a launch instruction while it still leads to the
+// invitation. Pilots can change their chart bearing or take paid work.
+function plottedInvitation(justPlotted=false){
+ if(p.slot!=='classic'||p.mission||p.copperWork||(!justPlotted&&p.launchTarget)||earningGoal())return null;
+ const story=ClassicStory[p.chapter],first=story?.steps[0],key=first?.briefing;
+ if(!key||awaitingAshby()||awaitingKade()||waitingForDeparture()||!nextStoryStep())return null;
+ const course={arch:'onda',president:'rescue'}[key]||key;
+ if(!p[course+'Course'])return null;
+ const meeting=key==='willard'?kadeMeeting():first;
+ const system=key==='president'?rescueOriginSystem():key==='lair'?lairCarrierSystem():meeting.system||story.system;
+ if(system===p.system?routeEnd||p.port===meeting.targetName:routeEnd!==system)return null;
+ return 'Launch for '+DisplayNames.text(meeting.targetName);
+}
 // “Continue” names nothing by itself. Use its card's heading, or say that a
 // conversation is under way.
 function portStepName(button){
@@ -33,6 +46,8 @@ function portTask(next=portStep()){
  if(wardOnPad()&&!p.wardReply)return {goal,label:'Answer Ward before launch',press:'launch'};
  if(here&&lastPortTab!=='concourse')return {goal,label:'Return to the concourse',press:'dock:concourse'};
  if(p.mission)return {goal,label:'Launch',press:'launch'};
+ const launchOrder=plottedInvitation();
+ if(launchOrder)return {goal,label:launchOrder,press:'launch'};
  if(lastPortTab==='dispatch')return {goal,label:'Choose an assignment',press:null};
  return {goal,label:'See the work on offer at Dispatch',press:'dock:dispatch',quiet:true};
 }

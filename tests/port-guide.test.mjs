@@ -83,3 +83,27 @@ test('focus hides the primary keycap without moving the button under the pointer
  })()`);
  assert.equal(states,'Enter/false Enter/true Enter/false');
 });
+
+test('every remote Choir invitation changes from Plot to Launch, and yields to a different chart route',()=>{
+ const {run}=game({startFree:false});
+ run('mountViewer=()=>{}');
+ for(let chapter=1;chapter<=12;chapter++){
+  run(`p=newPilot('classic');Object.assign(p,{chapter:${chapter},rank:25,system:'Colorado',port:'Denver',launchTarget:'Denver',storyWork:{chapter:${chapter},earned:true,target:1}});
+   routeEnd=null;spawnLocal();stationPage('dispatch');doAction('acceptstory')`);
+  const title='Chapter '+(chapter+1);
+  assert.match(run('plottedInvitation()||""'),/^Launch for /,title);
+  assert.equal(run("ui.innerHTML.includes(plottedInvitation())&&!ui.innerHTML.includes('data-action=\"acceptstory\"')"),true,title);
+  assert.equal(run("portTask(null).press"),'launch',title);
+  run("routeEnd='Texas'");
+  assert.equal(run("plottedInvitation()"),null,title);
+ }
+});
+
+test('the university briefing stays available at Scholar’s Reach and an active contract keeps its own orders',()=>{
+ const {run}=game({startFree:false});
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:4,system:'Cambridge',port:'Cambridge',quillCourse:true});routeEnd=null;spawnLocal();stationPage('dispatch')`);
+ assert.equal(run('plottedInvitation()'),null);
+ assert.match(run('dispatchBody()'),/Go to the bar/);
+ run("p.port='elsewhere';p.mission={source:'job'}");
+ assert.equal(run('plottedInvitation()'),null);
+});

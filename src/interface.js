@@ -629,6 +629,8 @@ function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDe
  }
  const departure=story?.steps[0]?.briefing==='departure';
  if(departure)main=departureDispatch(paleWorkLink(commissions,postings));
+ const launchOrder=plottedInvitation();
+ if(launchOrder)main='<article class="leftcard section"><span class="eyebrow">Course plotted</span><h2>'+esc(story.title)+'</h2><p>'+esc(story.steps[0].text)+'</p>'+button(launchOrder,'launch','act primary')+'</article>';
  const receipt=surveyReceiptBody(),shift=nightShiftCard(commissions);
  // The call from Voss and the current rank goal belong ahead of a
  // previous survey's payout. Keep the receipt available below both.
@@ -1524,7 +1526,14 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='commission'){showCommissionBrief(Number(k));return}
  if(a==='lairdeck'){restartLairRaid(true);return}
  if(a==='retryashbypod'){retryAshbyRecovery();return}if(a==='retrysphere'){retrySphereProgress();return}if(a==='retrygallery'){retryGalleryFlight();return}if(a==='respawn'){respawn();return}if(a==='refreshjobs'){inspectedPosting=0;boardSeed++;if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;save()}stationPage('dispatch');return}if(a==='job'){const offer=jobs()[+k];if(offer)startMission('job',0,offer);return}if(a==='abandon'){if(abandonContract())stationPage('dispatch');return}
- if(a==='charterstory'||a==='acceptstory'){const d=allStory()[p.chapter];if(!d||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda())return;if(a==='charterstory'&&!d.steps[0]?.briefing&&!returningToOnda()){p.system=d.system;p.port=null;p.loc=null;if(!p.visited.includes(d.system))p.visited.push(d.system);spawnLocal()}startMission('story',p.chapter);return}
+ if(a==='charterstory'||a==='acceptstory'){const d=allStory()[p.chapter];if(!d||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda())return;if(a==='charterstory'&&!d.steps[0]?.briefing&&!returningToOnda()){p.system=d.system;p.port=null;p.loc=null;if(!p.visited.includes(d.system))p.visited.push(d.system);spawnLocal()}
+  startMission('story',p.chapter);
+  if(mode==='station'&&lastPortTab==='dispatch'&&plottedInvitation(true)){
+   // An explicit plot supersedes a previously selected local launch target.
+   if(p.launchTarget){delete p.launchTarget;save()}
+   stationPage('dispatch');
+  }
+  return}
  if(a==='transfer'){if(canCharterToMission())arrive(p.mission.system);return}
 
 
