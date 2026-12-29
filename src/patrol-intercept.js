@@ -27,7 +27,19 @@ function patrolWingmate(e){
  }
  return expeditionWingmate(e)||e.isarAlly||e.patrolRole||e.depotFlight!=null||e.caseWing||e.huntNavy||e.custodyAlly||!!(e.passageRole&&!e.passageFoe);
 }
+// The last raider's death ends the battle on that same tick, with rounds
+// still leaving a held trigger. Give the pilot a moment to let go before a
+// stray round counts as an attack on the wing. Selecting a wingmate or
+// lining up on another live raider still needs its own shot.
+const triggerRelease=1.5;
 function aimingAtPatrolEnemy(origin,axis,spec,contact,commanded=null){
+ if(aimedAtPatrolEnemy(origin,axis,spec,contact,commanded)){flight.crossfireUntil=simTime+triggerRelease;return true}
+ const left=flight.crossfireUntil-simTime;
+ if(!axis||!(left>0&&left<=triggerRelease))return false;
+ contact??=target();
+ return !contact||contact.dead||!isHostile(contact)&&!patrolWingmate(contact);
+}
+function aimedAtPatrolEnemy(origin,axis,spec,contact,commanded){
  const mission=p?.mission;
  const incident=mission?.isar?.phase==='combat';
  const convoy=mission?.passage?.phase==='fight';

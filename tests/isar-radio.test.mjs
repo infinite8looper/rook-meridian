@@ -75,3 +75,23 @@ test('formation arrival preserves Ward’s identification and the log explains t
  assert.match(run('p.log[0]'),/No reply.*cutters are staying to search/);
  assert.doesNotMatch(run("p.log.join(' ')"),/no survivors/);
 });
+
+test('rounds still leaving as the last raider dies never turn the relief patrol on the pilot',()=>{
+ const run=incident();
+ run(`clock(100);for(const [i,e] of world.filter(e=>e.isarFoe&&!e.dead).entries())if(i)hurt(e,1e6);
+ const foe=world.find(e=>e.isarFoe&&!e.dead),patrol=world.find(e=>e.isarKey==='relief1');
+ foe.pos=V.add(flight.pos,[0,0,250]);foe.vel=[0,0,0];flight.direction=V.basis();flight.yaw=flight.pitch=0;focusId=foe.id;
+ const shoot=()=>{flight.gunTimers=[];flight.energy=100;bolts=[];firePrimary();return bolts.find(b=>b.who==='player')};
+ const last=shoot();hurt(foe,1e6);clock(.05);
+ patrol.pos=V.add(flight.pos,[0,0,180]);patrol.vel=[0,0,0];simTime+=.3;
+ const late=shoot(),before=patrol.shield;`);
+ assert.ok(run("p.mission.isar.phase==='search'&&last.patrolCrossfire&&patrol&&patrol.isarAlly&&!foe.watched"));
+ run('applyProjectileImpact(late,{entity:patrol,point:patrol.pos})');
+ assert.ok(run('patrol.shield<before&&!patrol.aggressed&&!isHostile(patrol)'));
+ // Choosing the patrol, or firing once the pause has passed, is still an attack.
+ assert.ok(run('focusId=patrol.id;!shoot().patrolCrossfire'));
+ assert.ok(run('focusId=null;!!shoot().patrolCrossfire'));
+ assert.ok(run('simTime+=2;!shoot().patrolCrossfire'));
+ run('applyProjectileImpact(shoot(),{entity:patrol,point:patrol.pos})');
+ assert.ok(run('patrol.aggressed&&isHostile(patrol)'));
+});
