@@ -1139,7 +1139,7 @@ const passageDeskLines={
  read:['Elias Rook','I took a scan. Those cases held artifacts. I can give you the original reading, with my name and the time on it.'],
  listen:['Elias Rook','There’s room on the back of my flight record. Tell me what happened in your own words. I’ll keep a copy for you.'],
  proof:['Iona','Good. The clerk wanted me to sign for optical chips and nothing else. I’ll keep that reading with my license.'],
- account:['Iona','When that mine came up, Alder called me captain. First time in eleven years at that yard he’s ever called me that. Put that in.'],
+ account:['Iona','When that mine came up, Alder called me captain. First time in eleven years at that yard she’s ever called me that. Put that in.'],
  proofLoss:['Alder','Give the reading to her sister. She’d like something in Iona’s hand. That signature at the bottom is hers.'],
  accountLoss:['Alder','I hired her to count washers. She could tell by the sound when a crate was one short. Nobody left in my yard can do it. Write that down.'],
  filed:['Kade','I got your scan and the signed receipt. Somebody changed the freight listing after those ships left port. Now we can show when.'],
@@ -1180,9 +1180,9 @@ function passageDamageSlip(){
  const name=crew==='both'?'Alder and Iona':crew==='lead'?'Alder':'Iona';
  const reply=record?.copy==='office'?
   'The clerk rolls my carbon into the register. He underlines “escort” twice and gives me the yellow sheet.':
-  crew==='both'?'Alder folds his letter into quarters. Iona reads hers twice and asks me for a second envelope.':
+  crew==='both'?'Alder folds her letter into quarters. Iona reads hers twice and asks me for a second envelope.':
   crew==='wing'?'Iona reads my letter. She borrows my pen and writes “Received” across the flap.':
-  'Alder puts my letter in his top pocket. The flap sticks out. He buttons the pocket over it.';
+  'Alder puts my letter in her top pocket. The flap sticks out. She buttons the pocket over it.';
  return '<aside id="freight-damage" class="timing-strip"><b>Damage slip · '+name+'</b><p>'+
   (record?reply:'The clerk slips carbon paper under my sheet. I write, “Some of my fire struck '+name+'.” I can sign the station record or pull out the carbon and write to the crew in private.')+'</p>'+
   (record?'':button('File a signed report','freightdesk:office','smallBtn')+button('Write to '+name,'freightdesk:crew','smallBtn'))+'</aside>';
@@ -1307,7 +1307,7 @@ function depotRecorderPage(loss){
   '<article class="card"><span class="eyebrow">Next attempt · Depot approach</span><h2>Keep Alder and Kade alive</h2>'+
   '<p>'+(role==='pilot'?(navigator.maxTouchPoints?'Use Combat to restore shields and repair the hull.':esc(flightHint('Use F to restore shields and G to repair the hull.')))+
    ' Let Kade cover Alder while you break away.':role==='kade'?'Follow Kade in the convoy roster. Keep her clear until Linden answers the distress call.':
-   'When the drive fails, Alder can’t outrun the raiders. Send Kade to cover him and watch Iona’s side until Linden arrives.')+'</p>'+
+   'When the drive fails, Alder can’t outrun the raiders. Send Kade to cover her and watch Iona’s side until Linden arrives.')+'</p>'+
   '<p>'+(navigator.maxTouchPoints?'In Nav, choose Convoy roster. Select a carrier and mark its attacker. Break away keeps the mark.':
    esc(flightHint('N selects the convoy threat. R selects the nearest hostile. F4 breaks formation without losing a marked raider.')))+'</p>'+
   '<p>Used on this run · '+Number(loss.bats)+' batteries · '+Number(loss.bots)+' nanobots · '+Number(loss.missiles)+' missiles. Supplies restored.</p></article></div>';

@@ -1,16 +1,16 @@
 # Milo Rell at Sunward
 
-The night lighter carries a passenger ledger. Milo can prove that he had permission to leave port without disclosing who travelled with him. Shear One orders him to shut down and asks for the clearance he has already sent twice. Only a third party can put it on the public record in time.
+The night lighter carries a passenger ledger. Milo can prove that he had permission to leave port without disclosing who travelled with him. Red One orders him to shut down and asks for the clearance he has already sent twice. Only a third party can put it on the public record in time.
 
 ## Fly the crossing
 
-Start the temporary **rellpermit** pilot, then press **Resume**. Let the civilian channel run for a spectator view. To intervene, choose **Fly alongside Milo** early in the conversation. This returns you to the cockpit and matches the lighter’s course. Stay within 230 m for six uninterrupted seconds. Watch for the numbered seal. During Milo’s answer to Shear One, choose **Relay permit** to send it to civilian control, or **Keep private** to retain the only copy. Control needs the relay before the countdown expires. Check Orders when the channel closes.
+Start the temporary **rellpermit** pilot, then press **Resume**. Let the civilian channel run for a spectator view. To intervene, choose **Fly alongside Milo** early in the conversation. This returns you to the cockpit and matches the lighter’s course. Stay within 230 m for six uninterrupted seconds. Watch for the numbered seal. During Milo’s answer to Red One, choose **Relay permit** to send it to civilian control, or **Keep private** to retain the only copy. Control needs the relay before the countdown expires. Check Orders when the channel closes.
 
 | Decision | What to check on arrival |
 | --- | --- |
 | Watch the broadcast | The patrol fires, the lighter loses its stern, and you have no seal. |
 | Keep private | The patrol fires. Your copy survives the loss of the lighter. |
-| Relay permit | Shear recalls the flight. Milo survives and civilian control has a receipt. |
+| Relay permit | Red One recalls the flight. Milo survives and civilian control has a receipt. |
 
 Continue to [Copper Reach](COPPER-REACH.md) to compare the account with Kade.
 

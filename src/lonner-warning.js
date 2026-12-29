@@ -71,7 +71,7 @@ function rellAccount(){
   const saved=p.sunwardWitness==='saved';
   if(p.rellReceipt)return 'Sunward traffic witnessed permit '+p.rellReceipt.seal+'. The lighter was released. Passenger names withheld.';
   if(saved)return 'A civilian lighter escaped the interception. The pilot still has the passenger ledger. Name withheld.';
-  return 'A civilian lighter sent its clearance twice. Shear flight fired after the second transmission. The channel went silent.';
+  return 'A civilian lighter sent its clearance twice. Red flight fired after the second transmission. The channel went silent.';
 }
 function rellStatementLog(){
   if(!p.sunwardWitness)return '';

@@ -144,7 +144,7 @@ function buildWitness(){
   const s=witnessState();
   const lighter=witnessActor('lighter','Milo Rell · night lighter',7,[70,18,50]);
   if(s.surveyed&&!witnessFollowFix())add('waypoint','Rell’s follow course',witnessPoint(58857,-259,-42200),{witnessFix:true,mission:witnessAssignment()===p.mission,r:3});
-  if(s.surveyed||s.age>=28)for(let i=0;i<3;i++)witnessActor('navy'+i,['Shear One','Shear Two','Shear Three'][i],6,[(i-1)*75,70+i*18,500+i*58]);
+  if(s.surveyed||s.age>=28)for(let i=0;i<3;i++)witnessActor('navy'+i,['Red One','Red Two','Red Three'][i],6,[(i-1)*75,70+i*18,500+i*58]);
   if(s.surveyed&&s.missiles){
     bolts=bolts.filter(b=>!b.witnessVolley);
     if(lighter)for(const b of s.missiles)launchWitnessMissile(b.patrolRole,lighter,b.pos,b.vel,b.age,b.track);
@@ -390,7 +390,7 @@ function rellLinkBody(s,contact){
   if(rellCopyExpired(s))return '<b>Rell · Copy window closed</b><small>Monitor the patrol. A permit takes six seconds to copy.</small>';
   if(!l)return (deadline?'<b>Rell · Relay window ·'+deadline+'</b>':'')+button('Fly alongside Milo · Copy clearance','rell:join','smallBtn');
   if(l.private)return '<b>Private copy only · Control has no record</b>';
-  if(l.filed)return '<b>Sunward traffic · Clearance witnessed</b><small>Passenger list withheld. Shear flight recalled.</small>';
+  if(l.filed)return '<b>Sunward traffic · Clearance witnessed</b><small>Passenger list withheld. Red flight recalled.</small>';
   const gap=dist(flight.pos,contact.pos),near=gap<=rellLinkRange;
   const rejoin=flight.auto!==contact.id||flight.autoMode!=='formation';
   const head='<b>Rell · <span data-gap></span> · '+esc(l.seal||'Clearance link')+deadline+'</b>';

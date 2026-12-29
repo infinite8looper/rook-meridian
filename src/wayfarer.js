@@ -8,7 +8,7 @@ const wayfarerTalk={
  batteries:['Van Esch','I still have the test batteries. I can keep these fighters busy. Get out while I can see where you are.'],
  cruisers:['Van Esch','Three cruisers out beyond the collectors. I can read the number on the first one. That’s the Inquest.'],
  breach:['Van Esch','Pressure door is shut now. Nami, you remember which switch to pull. Go.'],
- surrender:['Shear One','Lieutenant Kade, your commission is still on record. Shut down and I can take you aboard under your own name.'],
+ surrender:['Shear One','Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name.'],
  pursuitOrder:['Shear One','All flights, break from the collectors. Follow the two departing ships to the edge of the field.'],
  figures:['Kade','I’ve got his first buoy. Look between the two dark rocks ahead. There should be a gate light.'],
  firstThrough:['Elias Rook','I see it, Nami. You go through first. I’ll be right behind you.'],

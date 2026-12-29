@@ -817,6 +817,10 @@ let recorderOffset=0,recorderLines;
 // The cockpit and recorder identify the caller. Keep the original performer
 // on the transmission so saved clip IDs and mid-sentence offsets still match.
 function transmissionCaption(speaker,line){
+ // One performer reads Krell's wingman and the Concord officers. Only the
+ // wingman flies as Shear, so a new pilot never mistakes him for the patrol.
+ if(speaker==='Shear One'&&!Object.values(krellTalk).some(call=>call[0]===speaker&&call[1]===line))
+  return line===escapeRadio.arrest[1]?'Hearth control':'Red One';
  return speaker===krellTalk.sail[0]&&line===krellTalk.sail[1]?'Anja · Relay operator':speaker;
 }
 function recordTransmission(line,speaker){
