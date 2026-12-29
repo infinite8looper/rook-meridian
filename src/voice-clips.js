@@ -2244,10 +2244,10 @@ Object.assign(VoiceBank.clips,{
   "Elias Rook\nWho was supposed to sign for the stone?": "assets/voices/3cfd91a52728fccfe910.mp3",
   "Freeport survivor\nNobody gave me a name. They gave me half a tailor\u2019s ticket. The buyer was meant to fit the torn edge to mine. Here. You keep my half.": "assets/voices/67d1867ce98568740bae.mp3",
   "Elias Rook\nMilo Rell got his lighter clear. There\u2019s at least one other person who can put you on that shuttle.": "assets/voices/68a7c62ce796e814703a.mp3",
-  "Shear One\nHands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.": "assets/voices/d961728d55aab7ca68bb.mp3",
+  "Concord patrol officer\nHands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.": "assets/voices/3ed5e953d523a4dfc384.mp3",
   "Elias Rook\nKez! Nami, call a medic. He was showing me something. He hadn\u2019t even let go of it.": "assets/voices/a694deb2764c4c084a98.mp3",
   "Kade\nOfficer, put him in my custody. I will take his statement and I will answer for it in court. Give me your name.": "assets/voices/a0966375a3e5a076b837.mp3",
-  "Shear One\nMy orders include the pilot. Step clear, Commander.": "assets/voices/6ae136a761217da14490.mp3",
+  "Concord patrol officer\nMy orders include the pilot. Step clear, Commander.": "assets/voices/ce031565c72697cc819c.mp3",
   "Elias Rook\nYou shot him. Nami, look at me. He\u2019d already turned on you.": "assets/voices/890d2891d1cd9b99053f.mp3",
   "Kade\nI know what I did. He trained at my academy. I used to sign the late passes for his class. Is the man by the ladder breathing?": "assets/voices/bf37577a45f586cf1279.mp3",
   "Elias Rook\nHis name was Kez Marr. No. I can\u2019t feel anything. The stone\u2019s here, under my knee.": "assets/voices/8ec281bcd0e424d729a4.mp3",
@@ -3743,5 +3743,7 @@ Object.assign(VoiceBank.clips,{
   "Ada Linn\nI handed in my tools. Somebody else must have learned how.": "assets/voices/6de73f7730def7b559a6.mp3",
   "Kade\nYou said you weren\u2019t the only one who lied that day, Vale. Who else?": "assets/voices/502f6cb995979afdad5e.mp3",
   "Kojo Vale\nThe clerk at the lock. He counted every head, then wrote down pumps. His own boy was in the line.": "assets/voices/6095642045700d93139a.mp3",
-  "Kade\nThen I want him at that hearing.": "assets/voices/9b43ca0db39f0fabc552.mp3"
+  "Kade\nThen I want him at that hearing.": "assets/voices/9b43ca0db39f0fabc552.mp3",
+  "Flight control\nFlight log restored.": "assets/voices/d8375f210d654e50218d.mp3",
+  "Flight control\nThe last fix is on your chart. Use the recovery course in Nav.": "assets/voices/244ce5bd5ef7e7d6d722.mp3"
 });

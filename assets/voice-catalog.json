@@ -22705,17 +22705,17 @@
   {
     "key": "Shear One\nHearth control to the two outbound fighters. Cut your drives. Patrol has a warrant for the civilian pilot and the officer flying with him.",
     "line": "Hearth control to the two outbound fighters. Cut your drives. Patrol has a warrant for the civilian pilot and the officer flying with him.",
-    "speaker": "Shear One",
+    "speaker": "Hearth control",
     "text": "Hearth control to the two outbound fighters. Cut your drives. Patrol has a warrant for the civilian pilot and the officer flying with him.",
     "profile": {
       "names": [
-        "Tessa"
+        "Karen"
       ],
-      "rate": 1.03,
-      "pitch": 1.04,
-      "id": "Shear One",
-      "slot": 3495683687,
-      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Hearth control",
+      "slot": 4197114943,
+      "direction": "A man in his sixties, a harbour controller at a busy spaceport. Gravelly, slightly nasal light baritone with a Yorkshire accent, brisk clear military radio diction and controlled urgency."
     }
   },
   {
@@ -37871,19 +37871,19 @@
     }
   },
   {
-    "key": "Shear One\nHands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.",
+    "key": "Concord patrol officer\nHands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.",
     "line": "Hands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.",
-    "speaker": "Shear One",
+    "speaker": "Concord patrol officer",
     "text": "Hands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.",
     "profile": {
       "names": [
-        "Tessa"
+        "Moira"
       ],
-      "rate": 1.03,
-      "pitch": 1.04,
-      "id": "Shear One",
-      "slot": 3495683687,
-      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Concord patrol officer",
+      "slot": 1319066498,
+      "direction": "A man of about thirty, a patrol officer reading out an order. Low, flat male baritone with an American accent. Formal and clipped. He never raises his voice."
     }
   },
   {
@@ -37922,19 +37922,19 @@
     }
   },
   {
-    "key": "Shear One\nMy orders include the pilot. Step clear, Commander.",
+    "key": "Concord patrol officer\nMy orders include the pilot. Step clear, Commander.",
     "line": "My orders include the pilot. Step clear, Commander.",
-    "speaker": "Shear One",
+    "speaker": "Concord patrol officer",
     "text": "My orders include the pilot. Step clear, Commander.",
     "profile": {
       "names": [
-        "Tessa"
+        "Moira"
       ],
-      "rate": 1.03,
-      "pitch": 1.04,
-      "id": "Shear One",
-      "slot": 3495683687,
-      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Concord patrol officer",
+      "slot": 1319066498,
+      "direction": "A man of about thirty, a patrol officer reading out an order. Low, flat male baritone with an American accent. Formal and clipped. He never raises his voice."
     }
   },
   {
@@ -63667,5 +63667,39 @@
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     },
     "scene": "register-talk"
+  },
+  {
+    "key": "Flight control\nFlight log restored.",
+    "line": "Flight log restored.",
+    "speaker": "Flight control",
+    "text": "Flight log restored.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Flight control",
+      "slot": 327279053,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "flight-log"
+  },
+  {
+    "key": "Flight control\nThe last fix is on your chart. Use the recovery course in Nav.",
+    "line": "The last fix is on your chart. Use the recovery course in Nav.",
+    "speaker": "Flight control",
+    "text": "The last fix is on your chart. Use the recovery course in Nav.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Flight control",
+      "slot": 327279053,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "flight-log"
   }
 ]

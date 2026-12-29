@@ -19,7 +19,15 @@ The Concord flight leader has his own performer for the seven calls in `wayfarer
 
 Every new take is as long as the one it replaces or shorter, so no radio slot moved. Two silences and one lead-in were shortened to manage that, listed as `edit_segments`. A segment whose source is the clip's own name refers to the raw take made from that recipe. The order to fire keeps a 308 ms lead-in because `witnessCall` starts it at 0.22 s. To record another take, use `scripts/record-qwen.py --speaker "Red One" --references docs/voice-auditions/supporting-cast`.
 
-The first challenge from Hearth control and the patrol officer on the Hearth apron still use the Shear One voice.
+Hearth control's challenge and the patrol officer on the Hearth apron have voices of their own as well: [Hearth control](voice-auditions/supporting-cast/hearth-control.mp3), seed 615011, and [the officer](voice-auditions/supporting-cast/concord-patrol-officer.mp3), seed 615024. Hearth control's clip is also filed under Shear One for old recorders. On the cast-adjusted scale it scores 0.43 against Shear One, the closest of the three, so compare those two by ear.
+
+After a new take for the officer, run `python scripts/align-hearth-booth.py apronPhones` and `node scripts/sample-speech-motion.mjs` so his mouth follows it.
+
+## Radio lines outside the catalogue
+
+`node scripts/audit-voice-coverage.mjs` also reads the source. Its `fixedRadio` section lists each line written out in a `say()` call or `radio:` field that has no recording. Lines put together at run time, such as cargo scans and greetings, can only be counted. Add `--computed` to see where they are.
+
+After a reload, Flight control says “Flight log restored.” and the caption adds the current orders. `VoiceBank.key` drops the added words when it looks for the clip.
 
 ## Isar flight
 
@@ -43,7 +51,7 @@ After installing a take, regenerate the mouth motion with `python scripts/align-
 
 The bulletin now reminds Rook that Silas could barely walk at Hearth. Kade asks for the time and words of their encounter. Ward refers to a patrol. Three replacement Qwen3 takes reuse the cast’s synthetic references. Use docs/voice-auditions for Rook and Ward, its kade-natural directory for Kade, CPU mode and seed offsets 0, 17 and 17 for Rook, Kade and Ward respectively. Recipes are in assets/voice-takes.json.
 
-Whisper base and tiny recovered Rook (7.04 s) and Ward (6.48 s). On Kade (6.00 s) base heard “in” where tiny heard “and” after “time”. Check delivery and emphasis in the [canteen](http://127.0.0.1:8942/carrier-777/review-ashby.html?start=wire). Automated transcription cannot judge the acting. The coverage audit now counts all 3,744 keys recorded and no broken mappings.
+Whisper base and tiny recovered Rook (7.04 s) and Ward (6.48 s). On Kade (6.00 s) base heard “in” where tiny heard “and” after “time”. Check delivery and emphasis in the [canteen](http://127.0.0.1:8942/carrier-777/review-ashby.html?start=wire). Automated transcription cannot judge the acting. The coverage audit now counts all 3,746 keys recorded and no broken mappings.
 
 ## Olin Marr at Hearth
 

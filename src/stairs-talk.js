@@ -7,7 +7,7 @@
 const stairsTalk=(()=>{
  const {smooth,swell,glance,mix,speech,step}=windowBooth.acting;
  const ankle=.115,set=serviceStairs,world=q=>set.toWorld(q),turned=q=>V.sub(world(q),world([0,0,0]));
- const names={'Elias Rook':'rook','Equipment clerk':'witness','Silas Lonner':'lonner',Kade:'kade','Shear One':'officer','Freeport survivor':'kez'};
+ const names={'Elias Rook':'rook','Equipment clerk':'witness','Silas Lonner':'lonner',Kade:'kade','Concord patrol officer':'officer','Freeport survivor':'kez'};
  const rooms={pad:['rook','lonner'],after:['rook','lonner'],witness:['rook','witness'],officer:['kade','officer','rook','kez'],kez:['kade','rook','kez']};
  // A hand is a wrist mark, the way its fingers run, the way its palm looks
  // and the mark that its elbow swings toward.

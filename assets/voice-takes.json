@@ -4962,26 +4962,6 @@
     "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
     "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
   },
-  "d961728d55aab7ca68bb.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3647042189,
-    "speaker": "Shear One",
-    "text": "Hands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
-  },
-  "6ae136a761217da14490.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1793144487,
-    "speaker": "Shear One",
-    "text": "My orders include the pilot. Step clear, Commander.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
-  },
   "417247bb97d78303cb08.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -5356,11 +5336,11 @@
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3680270446,
-    "speaker": "Shear One",
+    "seed": 3680270447,
+    "speaker": "Hearth control",
     "text": "Hearth control to the two outbound fighters. Cut your drives. Patrol has a warrant for the civilian pilot and the officer flying with him.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+    "reference_sha256": "175f9ce57cb4dec65af3159c779d3d68d5ab4e2a6f0f9a85f71d1c5b41c4c5c7",
+    "reference_text": "Hearth control to the two outbound fighters. Cut your drives. Patrol has a warrant for the civilian pilot and the officer flying with him."
   },
   "d7be51f2a7f6a8043c57.mp3": {
     "engine": "qwen3-tts",
@@ -36563,12 +36543,12 @@
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1674362787,
+    "seed": 1674362788,
     "speaker": "Kit Hobb",
     "text": "They\u2019ve still got you on the board.",
     "reference_sha256": "ec81020895892265a5d0aaca6fc236a00c4436f713562c0efce5b5fc90279c22",
     "reference_text": "I\u2019ve been chasing that blue launch for a year. Yesterday a little girl waved from the back. My niece.",
-    "trim_tail_seconds": 0.45
+    "trim_tail_seconds": 0.18
   },
   "05a29bd89828eb5342a3.mp3": {
     "engine": "qwen3-tts",
@@ -36647,23 +36627,12 @@
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1118575897,
+    "seed": 1118575899,
     "speaker": "Kit Hobb",
     "text": "I can sell you the Juniper Crossing directory. It lists the shops inside the checkpoint too.",
     "reference_sha256": "ec81020895892265a5d0aaca6fc236a00c4436f713562c0efce5b5fc90279c22",
     "reference_text": "I\u2019ve been chasing that blue launch for a year. Yesterday a little girl waved from the back. My niece.",
-    "edit_segments": [
-      {
-        "source": "42ac1d19f3a24f0df32b.mp3",
-        "start_seconds": 0,
-        "end_seconds": 5.35,
-        "fade_in_seconds": 0.01,
-        "fade_out_seconds": 0.01,
-        "gain": 1
-      }
-    ],
-    "fade_tail_seconds": 0.01,
-    "pad_tail_seconds": 0.1
+    "trim_tail_seconds": 0.25
   },
   "11517a079b67422d5d5d.mp3": {
     "engine": "qwen3-tts",
@@ -38790,5 +38759,45 @@
     "text": "When that mine came up, Alder called me captain. First time in eleven years at that yard she\u2019s ever called me that. Put that in.",
     "reference_sha256": "c6150a8a3942984e49003a03613503364572c90187fdadeaf24b0c2588e4cd95",
     "reference_text": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck."
+  },
+  "244ce5bd5ef7e7d6d722.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 609019326,
+    "speaker": "Flight control",
+    "text": "The last fix is on your chart. Use the recovery course in Nav.",
+    "reference_sha256": "a40a5f8c4ebc5058a7e3b821d37cd2d7b99d3f3ab084313ec6e7049ebc275059",
+    "reference_text": "Wing leader lost. Isar combat checkpoint restored."
+  },
+  "d8375f210d654e50218d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3627507490,
+    "speaker": "Flight control",
+    "text": "Flight log restored.",
+    "reference_sha256": "a40a5f8c4ebc5058a7e3b821d37cd2d7b99d3f3ab084313ec6e7049ebc275059",
+    "reference_text": "Wing leader lost. Isar combat checkpoint restored."
+  },
+  "3ed5e953d523a4dfc384.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1054206297,
+    "speaker": "Concord patrol officer",
+    "text": "Hands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence.",
+    "reference_sha256": "5db808885cb0c7e4ae59eb61a8c2f7f968e42ad57bf62af5cf11966c9700e12c",
+    "reference_text": "Hands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence."
+  },
+  "ce031565c72697cc819c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3456308587,
+    "speaker": "Concord patrol officer",
+    "text": "My orders include the pilot. Step clear, Commander.",
+    "reference_sha256": "5db808885cb0c7e4ae59eb61a8c2f7f968e42ad57bf62af5cf11966c9700e12c",
+    "reference_text": "Hands away from the coat. By order of the Concord executive, trafficking in artifacts carries a field sentence."
   }
 }
