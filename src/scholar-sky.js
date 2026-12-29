@@ -131,7 +131,7 @@ function chalkNote(){
 function chalkDesk(){
  if(!chalkOpen()||p.port!=='Cambridge')return '';
  const s=p.chalkClass;
- const text=s?chalkNote():'“Elsie says an eclipse puts the whole system to bed. I want to show her how narrow the shadow is. Can you fly the teaching boat’s old line? One exposure on either side and one right in the dark. I’ve got 2,400 credits in the field fund.”';
+ const text=s?controlText(chalkNote()):'“Elsie says an eclipse puts the whole system to bed. I want to show her how narrow the shadow is. Can you fly the teaching boat’s old line? One exposure on either side and one right in the dark. I’ve got 2,400 credits in the field fund.”';
  const action=!s?button('Take Ruth’s telescope','chalk:take','act'):s.frames.length===3&&!s.taught?button('Develop the plates with Ruth','chalk:teach','act'):'';
  return '<article class="leftcard section"><span class="eyebrow">Ruth Denby · Night school</span><h2>Three strips of daylight</h2><p>'+esc(text)+'</p>'+chalkStrips()+action+'</article>';
 }
@@ -139,7 +139,7 @@ function chalkLog(){
  if(!p.chalkClass||p.chalkClass.taught)return '';
  const mark=!p.port&&chalkTarget();
  return '<article class="card"><h3>Three strips of daylight · Scholar’s Reach</h3>'+chalkStrips()+
-  '<p>'+esc(flightHint(chalkNote()))+'</p>'+(mark?button('Select '+DisplayNames.text(mark.name),'chalk:select','act'):'')+'</article>';
+  '<p>'+esc(controlText(chalkNote()))+'</p>'+(mark?button('Select '+DisplayNames.text(mark.name),'chalk:select','act'):'')+'</article>';
 }
 function chalkAction(key){
  if(key==='select'&&mode==='menu'&&page==='log'&&!p.port&&!warp&&!transit&&!flight.sequence){

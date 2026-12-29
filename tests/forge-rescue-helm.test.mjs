@@ -71,3 +71,11 @@ test('the projected touch switch changes from approach to tractor and never fire
  run('touchDown(towAt);queueTouchShot(towAt);drawAir()');
  assert.ok(run('brand.tractor&&!pressTouchSwitch&&!touchShot'));
 });
+
+test('the pod strip on the glass names the moved objective key',()=>{
+ const run=yard();
+ run(`const glassText=[],glass=new Proxy({fillText(text){glassText.push(text)}},{get:(o,k)=>o[k]||(()=>{}),set:()=>true});
+ const strip=()=>{glassText.length=0;drawBridgeAir(960,540,glass,()=>true,[]);return glassText.join(' ')}`);
+ assert.match(run('strip()'),/SHIFT\+N · SELECT POD/);
+ assert.match(run("swapPilotKey('KeyN','KeyJ');strip()"),/SHIFT\+J · SELECT POD/);
+});

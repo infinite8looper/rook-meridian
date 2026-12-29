@@ -197,7 +197,7 @@ function scanShip(e){
 }
 function scanReportBody(e){
  if(!hasShipManifest(e))return '';
- const report=e.scanReport,control=button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','O · Scan selected ship',!canScanShip(e));
+ const report=e.scanReport,control=button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn',pilotKey('KeyO')+' · Scan selected ship',!canScanShip(e));
  if(!report)return '<div class="section"><h3>Cargo scanner</h3><p>Scan within '+displayDistance(cargoScannerRange)+' to identify cargo and combat equipment.</p>'+control+'</div>';
  const rows=[['Hull',report.ship+' · '+report.role],['Faction',report.faction]];
  if(report.pilot)rows.push(['Pilot',report.pilot]);

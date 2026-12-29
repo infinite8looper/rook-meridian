@@ -55,6 +55,9 @@ function rotateScope(surface,rotate,click){
  let press;
  surface.style.touchAction='none';
  surface.addEventListener('pointerdown',ev=>{
+  // Closing the reader mid-drag detaches the shared canvas. Chrome then
+  // reports the lost capture to the document, never to this surface.
+  if(press&&!surface.hasPointerCapture(press.id))press=null;
   if(press||ev.button!==0)return;
   ev.preventDefault();ev.stopPropagation();
   surface.setPointerCapture(ev.pointerId);
@@ -62,6 +65,7 @@ function rotateScope(surface,rotate,click){
  });
  surface.addEventListener('pointermove',ev=>{
   if(press?.id!==ev.pointerId)return;
+  if(!(ev.buttons&1)){press=null;return}
   const dx=ev.clientX-press.x,dy=ev.clientY-press.y;
   if(!press.drag&&Math.hypot(dx,dy)<4)return;
   press.drag=true;press.x=ev.clientX;press.y=ev.clientY;
@@ -72,7 +76,9 @@ function rotateScope(surface,rotate,click){
   const drag=press.drag;press=null;
   if(!drag)click(ev);
  });
- surface.addEventListener('lostpointercapture',ev=>{if(press?.id===ev.pointerId)press=null});
+ // Chrome can revoke a mouse capture just after the press. The held button
+ // still turns the model until it is released.
+ surface.addEventListener('lostpointercapture',ev=>{if(press?.id===ev.pointerId&&!(ev.pointerType==='mouse'&&ev.buttons&1))press=null});
 }
 function bindSchematicPlot(plot,e,projection){
  const canvas=plot.querySelector('canvas');

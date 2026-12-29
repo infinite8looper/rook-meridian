@@ -193,3 +193,14 @@ test('filed losses remain searchable and each handover releases only the recover
  assert.match(run('shift().brief'),/Cinder 1, Cinder 3/);
  assert.ok(run("searchOffer().note.ship==='Chalk'&&p.credits===credits&&p.contracts===contracts"));
 });
+
+test('the capsule prompt names the moved tractor key',()=>{
+ const {run}=watch(true);
+ run(`action('take');locate();
+ const glassText=[],glass=new Proxy({fillText(text){glassText.push(text)}},{get:(o,k)=>o[k]||(()=>{}),set:()=>true});
+ const prompt=()=>{glassText.length=0;drawSearchReceiver(960,540,glass,()=>true,[]);return glassText.join(' ')}`);
+ assert.match(run('prompt()'),/TRACTOR \[B\]/);
+ assert.match(run("swapPilotKey('KeyB','KeyG');prompt()"),/TRACTOR \[G\]/);
+ assert.match(run('searchLog()'),/Use the tractor \(G\) within/);
+ assert.match(run("ui.dataset.taskTouch='true';searchLog()"),/Use the tractor within/);
+});

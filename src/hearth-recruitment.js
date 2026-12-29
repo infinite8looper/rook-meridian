@@ -103,7 +103,7 @@ function recruitmentPage(tab,question=null){
   r.room=room;lastPortTab=room;
   if(room!=='bar')delete r.patrons;
   if(r.patrons){
-    setBackdrop('menu');ui.className='';ui.innerHTML='<section class="panel"><header class="viewhead"><div><span class="eyebrow">Hearth spaceport</span><h1>Arrivals bar</h1></div>'+button('Flight menu','pause','smallBtn')+'</header><div class="panelmain"><p>'+esc(hearthBrief())+'</p>'+quietBarBody()+'</div></section>';ensurePadFocus();save();return;
+    setBackdrop('menu');ui.className='';ui.innerHTML='<section class="panel"><header class="viewhead"><div><span class="eyebrow">Hearth spaceport</span><h1>Arrivals bar</h1></div>'+button('Flight menu','pause','smallBtn')+'</header><div class="panelmain"><p>'+esc(controlText(hearthBrief()))+'</p>'+quietBarBody()+'</div></section>';ensurePadFocus();save();return;
   }
   const bar=room==='bar',invited=Object.hasOwn(hearthConcerns,p.hearthConcern);
   const concern=invited&&hearthConcerns[p.hearthConcern];
@@ -148,7 +148,7 @@ function recruitmentPage(tab,question=null){
   }
   ui.className=bar&&place==='booth'?'hearth-meeting window-table':'hearth-meeting';
   ui.innerHTML='<header class="hearth-top hearth-brief"><div><span class="eyebrow">Hearth spaceport</span><h1>'+
-    (bar?'Arrivals bar':'Equipment bay')+'</h1><p aria-live="polite">'+esc(hearthBrief())+'</p></div><nav>'+button(bar?'Equipment':'Bar',bar?'dock:outfit':'dock:bar','smallBtn')+
+    (bar?'Arrivals bar':'Equipment bay')+'</h1><p aria-live="polite">'+esc(controlText(hearthBrief()))+'</p></div><nav>'+button(bar?'Equipment':'Bar',bar?'dock:outfit':'dock:bar','smallBtn')+
     button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker==='Olin Marr'?'Olin Marr · Bartender':speaker)+
     '</span><p>'+esc(line)+'</p>'+(!bar&&invited?'<strong class="hearth-inspection-readout" aria-live="polite"></strong>':'')+
     '<div class="actions">'+actions+'</div></section>';

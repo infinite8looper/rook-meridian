@@ -42,7 +42,7 @@ function wreckLeadLabel(site,sweep){
 function wreckLeadChart(mark){
  const site=wreckLead(mark.wreckLead);
  if(!site)return '';
- const detail=mark.sweep?site.search.record:(p.port?'Set this launch target. ':'')+'Scan the marker within 450 m (O).';
+ const detail=mark.sweep?site.search.record:(p.port?'Set this launch target. ':'')+controlText('Scan the marker within 450 m (O).');
  return '<span>Dockside lead</span><b>'+esc(site.rumor)+'</b><span>Search</span><b>'+esc(detail)+'</b>';
 }
 function readWreckLead(mark){

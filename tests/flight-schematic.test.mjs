@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
 test('swaps are bijective and logical controls follow the active layout, including holds',()=>{
@@ -52,4 +53,50 @@ test('player schematic uses fitted sockets, actual equipment and stable coordina
  assert.ok(run("rows.some(m=>m.type==='shield')"));
  assert.ok(run(`flight.pos=[130,-200,41];flight.direction=V.basis(1,.4,-.7);
  inspectFitRows().every((m,i)=>m.key===rows[i].key&&dist(m.point,rows[i].point)<1e-5)`,30000));
+});
+
+test('a moved key held through a menu lets go of its control on release',()=>{
+ const {run}=game(),source=readFileSync(new URL('../src/input.js',import.meta.url),'utf8');
+ // Install the shipped document listeners on an event recorder.
+ run(`const keyListeners={},realListen=document.addEventListener;
+ document.addEventListener=(type,fn)=>(keyListeners[type]??=[]).push(fn);
+ (function(){${source.slice(0,source.indexOf('try{renderer=new SpaceRenderer'))}})();
+ document.addEventListener=realListen;
+ const baseQuery=document.querySelector;document.querySelector=q=>/dialog|\\[open/i.test(q)?null:baseQuery(q);
+ ui.querySelector=()=>null;
+ const press=(type,code,repeat=false)=>{for(const fn of keyListeners[type])fn({code,repeat,target:null,preventDefault(){}})};
+ swapPilotKey('KeyW','KeyN');mode='menu';page='pause';press('keydown','KeyN');
+ mode='flight';press('keydown','KeyN',true);`);
+ assert.ok(run("keys.has('KeyW')"));
+ run("press('keyup','KeyN')");
+ assert.equal(run('keys.size'),0);
+ // Reassigning while a key is down still releases the control it engaged.
+ run("press('keydown','KeyN');swapPilotKey('KeyW','KeyW');press('keyup','KeyN')");
+ assert.equal(run('keys.size'),0);
+});
+
+test('key cues leave item names, titles and the binding instructions alone',()=>{
+ const {run}=game();
+ run("for(const [a,b] of [['KeyB','KeyG'],['KeyA','KeyL'],['KeyO','KeyP'],['Tab','KeyM'],['F2','KeyT']])swapPilotKey(a,b)");
+ for(const text of ['Recovered Suncannon B · equipment locker','Skyblast B Turret','Night Ferry O','Dispatch → A borrowed suit · optional rescue.'])
+  assert.equal(run('flightHint('+JSON.stringify(text)+')'),text);
+ assert.equal(run("flightHint('Tractor all · B')"),'Tractor all · G');
+ assert.equal(run("flightHint('Use B within 1.5 km · Hold A or D to strafe')"),'Use G within 1.5 km · Hold L or D to strafe');
+ assert.equal(run("flightHint('Strafe (A / D)')"),'Strafe (L / D)');
+});
+
+test('closing a reader mid-drag or losing a mouse capture does not disable rotation',()=>{
+ const {run}=game();
+ run(`const surfaceListeners={},captured=new Set();let turns=0;
+ rotateScope({style:{},addEventListener:(type,fn)=>surfaceListeners[type]=fn,
+  setPointerCapture:id=>captured.add(id),hasPointerCapture:id=>captured.has(id)},()=>turns++,()=>{});
+ const touchScope=(type,pointerId,clientX,pointerType='touch',buttons=1)=>surfaceListeners[type]({pointerId,clientX,pointerType,buttons,clientY:0,button:0,preventDefault(){},stopPropagation(){}});
+ touchScope('pointerdown',2,0);touchScope('pointermove',2,30);
+ captured.clear(); // Chrome releases a detached element and tells the document
+ touchScope('pointerdown',3,0);touchScope('pointermove',3,30);touchScope('pointerup',3,30);`);
+ assert.equal(run('turns'),2);
+ // A revoked mouse capture keeps turning until the button comes up.
+ run(`touchScope('pointerdown',1,0,'mouse');captured.clear();touchScope('lostpointercapture',1,0,'mouse');
+ touchScope('pointermove',1,30,'mouse');touchScope('pointermove',1,60,'mouse',0);touchScope('pointermove',1,90,'mouse')`);
+ assert.equal(run('turns'),3);
 });

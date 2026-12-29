@@ -312,7 +312,7 @@ function postWindow(){
  const replay=line&&prefs.voice?button('Replay','postcard:replay','smallBtn')+button('Stop','postcard:stop','smallBtn'):'';
  const art=c?.offered&&!c.missing&&(!c.done||!c.followed)?postcardPrint(c):'';
  return '<article class="leftcard section post-desk"><div><span class="eyebrow">Night Sort · '+title+'</span>'+
-  (line?'<h2>'+speaker+'</h2><p>'+esc(line)+'</p>':'')+(caption?'<p>'+esc(caption)+'</p>':'')+
+  (line?'<h2>'+speaker+'</h2><p>'+esc(line)+'</p>':'')+(caption?'<p>'+esc(controlText(caption))+'</p>':'')+
   (controls||replay?'<div class="actions">'+controls+replay+'</div>':'')+'</div>'+art+'</article>';
 }
 function postcardAction(id){

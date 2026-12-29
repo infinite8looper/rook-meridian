@@ -29,7 +29,7 @@ function searchBrief(s){
 }
 function searchLog(){
  const s=p.reliefSearch;
- return s?'<section class="section"><h2>Search desk · '+esc(s.name)+'</h2><p>'+esc(searchBrief(s))+
+ return s?'<section class="section"><h2>Search desk · '+esc(s.name)+'</h2><p>'+esc(controlText(searchBrief(s)))+
   ' Use Controls → Nav in flight.'+(p.mission?' Search paused during your assignment.':'')+'</p></section>':'';
 }
 function searchDesk(){
@@ -40,7 +40,7 @@ function searchDesk(){
   esc(title)+'</h2>'+body+'</article>';
  if(s){
   const home=s.phase==='home';
-  return panel(s.name,'<p>'+esc(searchBrief(s))+'</p>'+(home?
+  return panel(s.name,'<p>'+esc(controlText(searchBrief(s)))+'</p>'+(home?
    button(s.number?'Sign the pilot back in':'Return the practice capsule','reliefsearch:handover','act primary'):
    '<p>Launch and choose Controls → Nav → Search.</p>'+button('Leave the watch with Dispatch','reliefsearch:leave','smallBtn')));
  }
@@ -204,7 +204,7 @@ function drawSearchReceiver(w,h,g,visible,occupied){
   if(!pod)return;
   const range=dist(flight.pos,pod.pos);
   caption='CAPSULE · '+Math.ceil(range)+' m';
-  status=pod.tractor?'HAULING':inTractorRange(pod)?'TRACTOR [B]':'CLOSE TO 1.5 km';
+  status=pod.tractor?'HAULING':inTractorRange(pod)?'TRACTOR ['+pilotKey('KeyB')+']':'CLOSE TO 1.5 km';
   level=pod.tractor?1-(pod.tractor.haul??1):0;
  }else{
   const cross=s.phase==='cross',ready=searchEligible(s);

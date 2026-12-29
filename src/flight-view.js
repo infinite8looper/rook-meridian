@@ -962,7 +962,8 @@ function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.
  }
  if(shake>0)c.eye=V.add(c.eye,[Math.sin(simTime*80)*shake*.6,Math.cos(simTime*91)*shake*.6,0]);return c}
 function playScene(frames,chapter,done,resume){if(!frames?.length){done();return}mode='cine';page='';cinema={frames,index:Math.min(frames.length-1,resume?.index||0),age:resume?.age||0,shotAge:resume?.age||0,shotIndex:0,deckAge:resume?.deckAge||0,title:chapter.title,number:chapter.number||0,location:chapter.location||p.system,chapter};sceneDone=done;resetFlightPointer();setBackdrop('');showCine();const first=frames[cinema.index];if(first.inProgress){cinema.age=5.4;return}if(first.line&&!chapter.preparing&&(!(chapter.haven||chapter.hearthArrival)||cinema.age<first.seconds))AudioDeck.speak(first.line,first.speaker,chapter.haven||chapter.hearthArrival?cinema.age:0)}
-function advanceScene(skip=false,age=0){if(mode!=='cine')return;AudioDeck.stopVoice();if(skip||cinema.index+1>=cinema.frames.length){cinema=null;let d=sceneDone;sceneDone=null;d();return}const previous=cinema.frames[cinema.index].shot;cinema.index++;cinema.age=age;
+// The Haven title card waits for its maps. Next there would drop unheard calls.
+function advanceScene(skip=false,age=0){if(mode!=='cine'||!skip&&cinema.chapter?.preparing)return;AudioDeck.stopVoice();if(skip||cinema.index+1>=cinema.frames.length){cinema=null;let d=sceneDone;sceneDone=null;d();return}const previous=cinema.frames[cinema.index].shot;cinema.index++;cinema.age=age;
  const changed=previous!==cinema.frames[cinema.index].shot;if(changed){cinema.shotAge=0;cinema.shotIndex=cinema.index}
  if(p.homewardDebrief&&cinema.chapter===ClassicStory[0]){
   Object.assign(p.homewardDebrief,{index:cinema.index,shotAge:cinema.shotAge});save()
@@ -1710,14 +1711,14 @@ function drawBridgeAir(w,h,g,visible,occupied){
     pressTouchSwitch={x:x/w,y:center/h,half:(half-3)/w,height:strip/2/h,action:control.action};
    }
    g.fillStyle='#9cfff0';
-   const hint=control?(ready?'TRACTOR ALL':'FLY TO '+control.pod.yardPatient.toUpperCase()):'SHIFT+N · SELECT POD';
+   const hint=control?(ready?'TRACTOR ALL':'FLY TO '+control.pod.yardPatient.toUpperCase()):'SHIFT+'+pilotKey('KeyN')+' · SELECT POD';
    g.textAlign='center';projectedText(g,hint,x,center+size*.34);g.textAlign='left';
    occupied.push({x,y:center,half,clearance:strip/2+4});
   }
  }
  for(const [i,pod] of pods.entries()){
   const baseline=y-strip/2+line*(i-(rows-1)/2)+size*.34;
-  const state=pod.tow.toUpperCase()||(pod.ready?(touch?'IN RANGE':'[B] TOW'):pod.meters==null?'…':pod.meters+' m');
+  const state=pod.tow.toUpperCase()||(pod.ready?(touch?'IN RANGE':'['+pilotKey('KeyB')+'] TOW'):pod.meters==null?'…':pod.meters+' m');
   g.fillStyle=pod.air<=20?'#ff9878':'#ffda93';
   projectedText(g,pod.name.toUpperCase()+' '+String(pod.air).padStart(3)+'s',x-half+4,baseline);
   g.fillStyle=pod.ready||pod.tow?'#9cfff0':'#d3e4ed';

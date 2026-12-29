@@ -113,7 +113,7 @@ function clockLog(){
  const instructions=p.system!=='Leeds'?'Return to Greyhaven to continue.':!clockOpen()?'Finish the current assignment to resume sampling.':
   routeEnd?'Finish or clear your plotted route to resume sampling.':!fields.length?'Take the three readings to Iven on the planetary concourse.':
   'Enter each field. Use Objective (N) and Scan (O) to select a rich rock. Track (F2) or steer by hand. Fire at the cyan circle (J), then tractor the fragments (B). Short on space? Select one fragment and use Tractor target (Shift+B). You can sell it after the reading.';
- return '<details class="freight-bills" open><summary>Soot on the clock · '+s.samples.length+' of 3</summary><section>'+esc(flightHint(instructions))+
+ return '<details class="freight-bills" open><summary>Soot on the clock · '+s.samples.length+' of 3</summary><section>'+controlText(instructions)+
   '<div class="actions">'+rows.join('')+'</div>'+clockSheet()+'</section></details>';
 }
 function clockAction(key){

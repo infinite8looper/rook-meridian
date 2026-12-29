@@ -27,6 +27,18 @@ const pilotBindings={
  Tab:'Boost',Space:'Mouse flight'
 };
 const pilotLabels=new Map(),physicalPresses=new Map();
+// Every control needs its own key. A damaged or hand-edited preference that
+// puts two controls on one key would leave the other one out of reach.
+function cleanFlightKeys(saved){
+ if(!saved||typeof saved!=='object'||Array.isArray(saved))return undefined;
+ const codes=Object.keys(pilotBindings),map={};
+ for(const code of codes)if(Object.hasOwn(saved,code)&&Object.hasOwn(pilotBindings,saved[code])&&saved[code]!==code)map[code]=saved[code];
+ return Object.keys(map).length&&new Set(codes.map(code=>map[code]||code)).size===codes.length?map:undefined;
+}
+if('flightKeys' in prefs){
+ const map=cleanFlightKeys(prefs.flightKeys);
+ if(map)prefs.flightKeys=map;else delete prefs.flightKeys;
+}
 function pilotPhysical(code){
  const key=prefs.flightKeys?.[code];
  return Object.hasOwn(pilotBindings,key)?key:code;
@@ -89,11 +101,28 @@ function flightHint(text,keysOnly=false){
  return text.replace(/(?<![\w’'–-])(F[2345]|Tab|Space|[A-Z])(?![\w’'–-])/g,(token,_,i)=>{
   if(!keysOnly&&token.length===1&&writtenInitial(text.slice(0,i),text.slice(i+1)))return token;
   if(!keysOnly&&token.length===1&&/\b(?:flight|plan|pad|gate|bay|dock|sector|group|wing|fleet|route|level|ring|tower|platform|deck|hangar|class|station|team|type|mark|channel) $/i.test(text.slice(0,i)))return token;
+  // “Suncannon B” and “Night Ferry O” are names. “A borrowed suit” is a title.
+  if(!keysOnly&&token.length===1){
+   const word=text.slice(0,i).match(/(?<![\w’'])([A-Z][\w’']+) $/)?.[1];
+   if(word&&!/^(?:press|hold|tap|release|use|select|then|or|and)$/i.test(word))return token;
+  }
+  if(!keysOnly&&/^[AI]$/.test(token)&&/→ $/.test(text.slice(0,i))&&/^ (?!to |then |or )[a-z]/.test(text.slice(i+1)))return token;
   if(!keysOnly&&token==='Space'&&!/^(?:toggles|to |for )/.test(text.slice(i+6))&&!/(?:press|tap|hold) $/i.test(text.slice(0,i)))return token;
   if(!keysOnly&&token.length===1&&(/^[AI]$/.test(token)||/\d\s*$/.test(text.slice(0,i)))&&
      !/[(+→/[]\s*$|\b(press|hold|tap|release) $/i.test(text.slice(0,i))&&!/^[)\]/→]|^ to /.test(text.slice(i+1)))return token;
   return pilotKey(token.length===1?'Key'+token:token);
  });
+}
+// Notes, cards and the flight history name each control beside its key, as in
+// “Scan (O)”. Without the key they stay true on touch, on a pad and after a remap.
+function withoutKeys(text){
+ return text?.replace(/\bShift ?\+ ?N or (?=Controls)/g,'')
+  .replace(/ \((?:Shift ?\+ ?)?(?:[A-Z]|F[2-5]|Tab)\)/g,'')
+  .replace(/\bN → (F[2-4]|E)\b/g,(_,key)=>'Objective → '+{F2:'Go To',F3:'Dock',F4:'Formation',E:'Interact'}[key])
+  .replace(/\bN to select\b/g,'Objective to select');
+}
+function controlText(text){
+ return taskInput()==='keyboard'?flightHint(text):withoutKeys(text);
 }
 function bindingsPage(){
  const body='<p>Choose a flight control and press its new key. If that key is in use, the two controls swap. Esc cancels.</p>'+
@@ -149,7 +178,9 @@ document.addEventListener('keydown',e=>{
  if(mode==='flight'&&(code==='Tab'||['Enter','Space'].includes(code)&&e.target?.closest?.('.flight-broadcast button'))&&flightBroadcastName())return;
  if(mode==='flight'){
   code=pilotLogical(e.code);
-  if(!e.repeat)physicalPresses.set(e.code,code);
+  // A key held through a menu or a launch first reaches the helm as a
+  // repeat. Remember it too, or its release leaves the control engaged.
+  if(!e.repeat||!physicalPresses.has(e.code))physicalPresses.set(e.code,code);
   if(code!==e.code)e.preventDefault();
  }
  if(code==='Backspace'&&mode==='menu'&&['map','contacts','targetstatus','cargo','log','notebook','recorder'].includes(page)&&stack.includes('flight')){

@@ -85,3 +85,12 @@ for(const choice of ['warn','roll'])test('The receiver stays attached to its wor
  run('updateYardFlight(2.5);if(s.phase==="watch")scan();resume()');
  assert.match(run('note()'),choice==='warn'?/sister/:/radiator/);
 });
+
+test('the watch prompt on the glass names the moved scan key',()=>{
+ const run=arrive('warn');
+ run(`const glassText=[],glass={save(){},restore(){},setLineDash(){},strokeText(){},fillRect(){},fillText(text){glassText.push(text)}};
+ const prompt=()=>{glassText.length=0;drawWatchMarks(960,540,glass,()=>true,[],s);return glassText.join(' ')};
+ flight.pos=V.add(contact.pos,[0,0,300]);focusId=contact.id`);
+ assert.match(run('prompt()'),/\[O\] [A-Z]/);
+ assert.match(run("swapPilotKey('KeyO','KeyP');prompt()"),/\[P\] [A-Z]/);
+});

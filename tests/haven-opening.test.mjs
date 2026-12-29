@@ -73,3 +73,14 @@ test('each place is named on arrival and the title then leaves the picture',()=>
  }))`);
  assert.deepEqual(JSON.parse(shown),['Haven Seven','Haven Seven','','','','','','','Rescue boat','','']);
 });
+
+test('Next on the loading card cannot drop unheard calls, while Skip still leaves',()=>{
+ const {run}=game({startFree:false});
+ run(`p=newPilot('classic');p.havenOpening={at:0};spawnLocal();
+  renderer.tex=()=>null;beginHavenOpening();advanceScene();advanceScene()`);
+ assert.ok(run('cinema.chapter.preparing&&cinema.index===0&&havenElapsed()===0'));
+ run('renderer.tex=()=>true;updateHavenOpening(.1,false);advanceScene()');
+ assert.equal(run('cinema.index'),1);
+ run('cinema.chapter.preparing=true;advanceScene(true)');
+ assert.ok(run('!p.havenOpening&&!cinema?.chapter?.haven'));
+});
