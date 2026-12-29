@@ -336,6 +336,98 @@ const hearthSpeech={
   "seconds": 5.12,
   "envelope": "#############U`O#`JbbbbM1#####+;KW\\Lb^]\\P2#-8##BKA##>JD>5*#############.#\\aKbGN\\8Cb]M#,C4@9##(EA3######"
  },
+ "Elias Rook\nWalked right past you at the door. What happened to the badge on your shoulder?": {
+  "seconds": 4.4,
+  "envelope": "########/[bQ#(HbbJ#*S`a>##Tb^[?#<32^XTA,################^TbaW#V9Y?J,\\_^`D3SNJ>&0]ZS7F6##"
+ },
+ "Kade\nIn a station locker, making a very convincing officer of the watch. You haven’t asked how I am.": {
+  "seconds": 5.36,
+  "envelope": "###\\bL#CaQ#S_bbW#YbbRabGP_XVI9__W[]29VLZV90O<CB#=)1IC=#9HD92,############@67R#Y<#6CEG6#######&EHABHOQ?-))###"
+ },
+ "Elias Rook\nI was waiting to hear whether that was a question you wanted asked in public. How are you, Nami?": {
+  "seconds": 5.44,
+  "envelope": "############G^aDDbbb[_QTPJbbbXPZ;RMZSE@:1.#9WF&#+AHHEDCCC:FFD?)#07()?C173###############JTUTTFNRG=:87584*####"
+ },
+ "Kade\nTired. I went to Quill’s laboratory. They’d taken his files. The fire had gone all the way down the corridor. A woman outside was looking for her son’s bicycle.": {
+  "seconds": 9.84,
+  "envelope": "#######6VbbbbPE'########NPbb:U#(M`\\R&NVXDGS#'CC;84(######<K#DZ8GNQK##;WNOD8.##########<##LYZ^`ZXLAK+<STK,#BW]ZO]NXK'WQVRO+#Q]WS/K=71#############/^NbbbbbT7GXC##GLOO/N;#MH#GH46EBLB#9IIB#>HH-#>#-4&##"
+ },
+ "Kade\nI found a pilot who used to bring samples in for Quill’s colleague. He’ll talk to us here. Put the stone away, Elias.": {
+  "seconds": 6.56,
+  "envelope": "#;K#W_bVI-+RYVOD1##TUSZ0#U6Xbb@#?XP,JP.ORJ&@A#'?_XY@#-3NNC?92############9b,Db]##a_R;#;J70#######6G6b##b`YZTTOJB89:972-%############"
+ },
+ "Kade\nI told him we handle expedition grants for a Concord institute. You’re Doctor Rook today. If he asks how you like the beer, that one you can answer.": {
+  "seconds": 7.28,
+  "envelope": "##%T/LbRb\\b]E\\bZbXS'##PCa/8VM<MG=##5J92:RM1>O8B;##5#*B7+############AbBb_8#^\\bN##D;2+######O08YKS]H###1?SLTJQJ#+AFSV^RQG8######^Y?KTPLME#;CD>/#.##"
+ },
+ "Voss\nMara will be glad to see you. First that pair from the Eisenmark museum, now another grant in the same week. She went the whole winter without a visitor.": {
+  "seconds": 10.4,
+  "envelope": "######5FKSWV[_YA###>I;C72R[YVSP?C(#5YWS[_S2#########I\\_S,#VYO(#0TZY[H#APWUSSQQVNGOSWUOI%3KPMA2ESWM>.###########2FNPRUOUVWPYQ70KIKE?->>B:##KMQNKKTbT.#*$##############E[Ob\\N/OQTbbbSbbVFKbbbb.XWVPV<Ab\\=K=B0'####"
+ },
+ "Kade\nA museum? How long ago did those two leave? Never mind. Elias, get what you need. I’ll be ready on the pad.": {
+  "seconds": 5.76,
+  "envelope": "##CWbb`DQbbbWG-#####G\\V\\^Y\\MUbZ?V-^X'##H?IA2.##############F]QUVRG@92,##*FQROHA-##C@9I<HHJD;*####1DB^B[MVLA>).763)##"
+ },
+ "Voss\nSorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships.": {
+  "seconds": 8.32,
+  "envelope": "#######)^_ab]YVI7&##############1YUUF_N(Lbb.#T5+-YYXURUOOV]^^ZY\\bbab]S^WXWWVR9)############18MTRWYVX`aQT_bb:&OYY;1PX;5V[\\UX\\ZU_X]Y]U`ba^\\Z_W6TRNC#3Mb^<#''&bbN#########"
+ },
+ "Kade\nThis is Voss. He made the university run for fourteen years. Doctor Mara Senet flew in his right seat.": {
+  "seconds": 5.2,
+  "envelope": "##EC#F6->SB?4#######2bbbY^RELbbbO?SK##OEHQQE#=*%F>#4EBCF?85########ON-BRXSMQN*#MKO3###CMHNQL(2=>(##2<95#"
+ },
+ "Voss\nYou could tell which field she’d come from by what fell out when you shook the seat cover. White chalk meant I could have Sunday off. The red dust meant another trip.": {
+  "seconds": 10.8,
+  "envelope": "#########9S0X@#Db`a`bRbb+%&#VbbbS?##PE(+DXZVM)2ULLL@NKHPX@##6]VSVVXWJ#DUTPL:%&XN##>'#'[V0#6LL9BB:5$#################2PYWW5#)UbbbC#OaXRT1+##6IL0I>LYT8##?\\VSRSUWXL<##%##############FEWXW=1Sb^P-##DXYSP-HOORPAN#(.DT9#')#"
+ },
+ "Elias Rook\nThat blue slip has a corner burnt off. Did you get there before the fire crew?": {
+  "seconds": 4.72,
+  "envelope": "##########H\\G.GabZ2##KbZ*;K=D5)/Y_UUF0@KG<#>PIC/###########J7SCM^B#O_\\DUN#8bbbL<#`Zba3%^b]B####"
+ },
+ "Voss\nI got there before the bell. I held the stair door for a lad with his hands wrapped in a shirt. He slipped me this. I never saw his face.": {
+  "seconds": 9.84,
+  "envelope": "############APAP`UP0'``]M\\K#*bbYWPIFb^\\[XA,##############*<G@FX\\\\]=KF###_a\\ZM>^`]XA#*MOMMTSTQR;PK+NC'7MQRPNL19QZVB##MPI-'(TaZC############%^Q&#9bb>#F[aSCbbb[=###############4>O[UG_@#N__SS^G&#0bbV-#"
+ },
+ "Elias Rook\nYou talk about Senet as if she crewed for you. Weren’t you working for the university?": {
+  "seconds": 5.36,
+  "envelope": "##############SN&bbV+_E]P=##3ZT\\U4#/3#FJ*#&A$#:bbJ##XZ_bO:#################F\\O#<bPNbN#6=7##08;AB@5CJ8#.1,###"
+ },
+ "Voss\nWhen my licence went under review Mara swore in front of the board that the ice had moved. She was the only soul who’d seen it. I owe her the ride home.": {
+  "seconds": 10,
+  "envelope": "##########/GEELPONOQURS4#BD+'6PPVX[MO?FH5/Wbbb[MB+###(5CRTUUUYS2#%2_^^\\YOD#<TQY=LA84bbb_\\6/J?#AA.1ENQG##=:9MUSNH=0&###########AYQbb;7\\_b\\XYP,#Jabb`_Z3#/Z^[VM-###############/=AENTS99>>599;DFGID33=>;,#"
+ },
+ "Kade\nDo you have any idea where the professor is? Our foundation was supposed to review his field grant. He missed the appointment.": {
+  "seconds": 5.52,
+  "envelope": "##NaUYK`bb`[C8\\bb^bRE#M5#SB#GVYYJ############<3#JNLFXZ(#NOJ6##(K4#>KG.MbJE<##DVTB#6B94)######D_[_5#3QC#:L<46*##"
+ },
+ "Voss\nQuill got a visitor before the fire. Afterward he stopped coming in. I don’t know who called. Mara might. He let her handle things he wouldn’t let me carry.": {
+  "seconds": 10.64,
+  "envelope": "#############-7[bbbbO=\\VRXXBH_SC_LaVEQ6#Qb[EM,#LTSQNNL?0$####*HQL)#NXSbZFH;##NTS>%#+KRLWS[\\UN=#####%##EPK`ZZ``bWPbG';Tbb_[ZP62(###>OUZYYZOIOJFA?#############[Y^XV[PPWTUVM`J%#YWVVH)%SRQbFXUGSaF#D[L(/OVVSSMB,#######"
+ },
+ "Voss\nI left her on Golden Anchor, in Rift Three. Her field number is on the blue copy. If anybody comes to fetch her, she said to ask for her by that number.": {
+  "seconds": 11.12,
+  "envelope": "#######1FLNXY[T>#*8SVWYWSRNQAGbbbTRWVRQOB.G@2(#####/=?COb[6####9Xb\\SG+##############I_]O&#bbb^FUUMKHKWYXM;VQTSNP@:T^bbL#4LOOK(5E3######Sb6=ZXbLGaYIP1-JRPI=+Q8#&bVE#%@QL>1############1##<QK8DB?GGE2###BF<4FD7AEEDLI67JCCD:2*##"
+ },
+ "Kade\nThere’s no service pay this time, Rook. I can give you the route and cover your back. I’d like to have you with me.": {
+  "seconds": 5.12,
+  "envelope": "###bbbI2Zbb7;bbRL##:OJDL##4BF>>E@.######BC#BR<U;R8I5P\\W65<#?@>BC77A=5)########4:0BE4#;**CJ/@9<B##25-&##"
+ },
+ "Elias Rook\nI’m still using the name on that warrant. Let me settle a few things before I put your friend at the same table.": {
+  "seconds": 6.8,
+  "envelope": "###############4D3##^baZbb];QRKPT`b\\PI>9>DC95BKIE?1#############KWEM.#QbWJIH$#KM'6XPKH3##########>.%^bW/#Ga54J0(SbZPK735#=YO?(?KK:96,###"
+ },
+ "Kade\nYou found me. I kept the chair by the door for you. Voss is still willing to talk, if you’re ready to hear him.": {
+  "seconds": 5.28,
+  "envelope": "###>Y95bbbbbO8.#########EQ-Q]#3Z#1baTTY<\\4\\^Q)#ALB<7,#####ZVD#2,##QQVUPNE9;&6G@5#####0.#FRVWKS0D2CH?=@70##"
+ },
+ "Elias Rook\nI’m in. Tell me what you’ve told him about me, before I shake his hand.": {
+  "seconds": 5.281,
+  "envelope": "##################BTV]XL@3################,bbbbbbbOT;##6Z\\WC8HLEB2@FA6#21)#########7#1MHF9##C=#82#4<:31)##"
+ },
+ "Kade\nI’ll stay at this table. Voss has an afternoon tram to catch. Take what time you need.": {
+  "seconds": 4.16,
+  "envelope": "###?I(#Sbb]#T;##M_VGL<6######MbbF#8YT=OQQ>#ERZYJ#<TZS28$&93########TZ.b)2O^``ZTTTN-#"
+ },
  "Mara Senet\nPut your light low. Start at the notch on the middle crescent. The hand that made the first two went clean through the stone dust. See where this one stops?": {
   "seconds": 8.8,
   "envelope": "######Q#5abb]]XE#CRTOE8.##########6bYIW(RY_bZE##$CLRRUBQ#%0F;##0&#############MGHZ_][TbG:Z]/0:##US)###D^Z?TK:##,#OQKB=#5B67##4KB?:<@9-################bbKbb;bO##Z_V##A\\G.#######"

@@ -1,4 +1,4 @@
-"""Align the English Hearth counter, booth, motor pool, Ashby, reunion, apron and arrival takes, and the Copper Reach canteen. Run from the repo root with
+"""Align the English Hearth counter, booth, motor pool, Ashby, reunion, apron and arrival takes, the Copper Reach canteen and the University pub. Run from the repo root with
 PocketSphinx 5.0.4, Node and ffmpeg. No models or audio analysis ship to browsers.
 Name one or more tables (e.g. ashbyPhones) to leave the others as they are.
 """
@@ -39,12 +39,17 @@ const groups=require('vm').runInNewContext(source + `
  hearthBoothPhones:[...hearthMeetings.bar,...warningRooms.bar,hearthCounterLines.concern,
  ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])]})`);
 groups.copperPhones=require('vm').runInNewContext(copper);
+// The whole talk at the university table, with every reply a pilot can hear there.
+groups.pubPhones=require('vm').runInNewContext(table('quill-expedition','quillTalk')+`
+ ['declineRook','later','backAtTable','changed','coat','answer','ash','room','offer','acceptInterview','cover','late','pilot','empty','askPaper','paper','askPilot','trust','found','warning','destination','museum','leave'].map(key=>quillTalk[key])`);
 console.log(JSON.stringify(groups));
 """]))
 clips = Path("src/voice-clips.js").read_text()
 # A place can be renamed on screen after its line was recorded.
 spoken = {r["key"]: r["text"] for r in json.loads(Path("assets/voice-catalog.json").read_text())}
-names = {"ilyan": "IH L Y AA N", "elias": "IH L AY AH S", "rook": "R UH K", "footboard": "F UH T B AO R D", "nami": "N AA M IY", "kez": "K EH Z", "marr": "M AA R", "tailor's": "T EY L ER Z", "milo": "M AY L OW", "rell": "R EH L", "haven": "HH EY V AH N", "waylark": "W EY L AA R K", "lonner": "L AA N ER", "wristband": "R IH S T B AE N D",
+names = {"crewed": "K R UW D", "licence": "L AY S AH N S",
+         "quill": "K W IH L", "quill's": "K W IH L Z", "voss": "V AO S", "senet": "S EH N AH T", "eisenmark": "AY Z AH N M AA R K",
+         "ilyan": "IH L Y AA N", "elias": "IH L AY AH S", "rook": "R UH K", "footboard": "F UH T B AO R D", "nami": "N AA M IY", "kez": "K EH Z", "marr": "M AA R", "tailor's": "T EY L ER Z", "milo": "M AY L OW", "rell": "R EH L", "haven": "HH EY V AH N", "waylark": "W EY L AA R K", "lonner": "L AA N ER", "wristband": "R IH S T B AE N D",
          "thumbprint": "TH AH M P R IH N T", "loaners": "L OW N ER Z",
          "lonner's": "L AA N ER Z", "ashby": "AE SH B IY", "silas": "S AY L AH S", "alder's": "AO L D ER Z",
          "iona": "AY OW N AH", "waylark's": "W EY L AA R K S", "loaner": "L OW N ER", "deckhands": "D EH K HH AE N D Z",
@@ -92,6 +97,7 @@ for table, path in (("hearthBoothPhones", "src/hearth-booth-phones.js"),
                     ("reunionPhones", "src/reunion-phones.js"),
                     ("apronPhones", "src/apron-phones.js"),
                     ("arrivalPhones", "src/arrival-phones.js"),
-                    ("copperPhones", "src/copper-phones.js")):
+                    ("copperPhones", "src/copper-phones.js"),
+                    ("pubPhones", "src/pub-phones.js")):
     if len(sys.argv) < 2 or table in sys.argv[1:]:
         align(groups[table], table, path)

@@ -237,8 +237,18 @@ function expeditionLines(room){
  case 'shop':if(p.mission.shopVisit)return tobinHomeLines;return ['host','intro','notes','shelter','thanks'];
  }
 }
+let pubStage=null;
+function renderPubTable(dt){
+ if(!pubStage.live){
+  if(!pubTable.ready())return;
+  setBackdrop('');overlay.style.display='none';
+  ui.classList.add('pub-live');pubStage.live=true;
+ }
+ pubTable.render(pubStage,dt);
+}
 function showExpeditionRoom(){
  const room=expeditionRoom();if(!room)return;
+ const previous=pubStage;pubStage=null;
  if(room==='shop'&&(p.mission.shopVisit||p.senetPanels==='aboard'&&p.mission.wickPassage&&!p.mission.quillLine)){
   p.mission.shopVisit??={age:0};showTobinHome();return;
  }
@@ -275,6 +285,11 @@ function showExpeditionRoom(){
   '<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  if(docket)frameDocket(reverse);
  ensurePadFocus();AudioDeck.speak(line,actor);save();
+ if(beforeVoss){
+  pubTable.preload();
+  pubStage=pubTable.open(actor,line,i||declining?previous:null);
+  renderPubTable(0);
+ }
 }
 function expeditionRoomAction(action){
  const room=expeditionRoom();if(!room||mode!=='station'||lastPortTab!=='expedition')return;
@@ -314,6 +329,7 @@ function expeditionRoomAction(action){
  if(i<lines.length-1){m.quillLine=i+1;showExpeditionRoom();return}
  delete m.quillLine;delete m.universityAtTable;AudioDeck.stopVoice();
  if(room==='pub'&&m.quillDeclining){
+  pubStage=null;
   p.quillBookmark=5;p.quillPlotPending=true;p.mission=null;
   log('University public house · Kade kept the seat by the door. I can come back when I’m ready.');
   stationPage('concourse');save();return;

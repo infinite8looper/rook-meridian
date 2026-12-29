@@ -3698,6 +3698,9 @@ button.ward-row i{right:auto;left:-11px}
  display:grid;grid-template-columns:minmax(200px,28%) 1fr;grid-template-rows:minmax(40%,1fr) auto;
  gap:0;align-items:center;padding:0;background:linear-gradient(115deg,#172933,#07121b 56%,#112532)
 }
+#ui.hearth-meeting.voss-table.pub-live{background:none;align-items:stretch}
+.pub-live .pub-print{visibility:hidden}
+#ui.pub-live .hearth-top,#ui.hearth-meeting.pub-live .hearth-dialogue{background:#08141ef7;box-shadow:none;align-content:center}
 .voss-table .pub-print{
  container-type:size;grid-column:1/-1;align-self:stretch;overflow:hidden;
  background:#06111a;border-bottom:1px solid #ad8d57
@@ -3721,6 +3724,9 @@ button.ward-row i{right:auto;left:-11px}
 @media(max-height:520px),(max-width:960px){
  #ui.hearth-meeting.voss-table{grid-template-columns:32% 1fr}
  .voss-table .hearth-top,.voss-table .hearth-dialogue{padding:8px 12px}
+ .voss-table .hearth-top,.voss-table:not(:has(h2)) .hearth-dialogue{padding-left:max(12px,env(safe-area-inset-left))}
+ .voss-table .hearth-dialogue{padding-right:max(12px,env(safe-area-inset-right))}
+ .voss-table .hearth-top,.voss-table .hearth-dialogue{padding-bottom:max(8px,env(safe-area-inset-bottom))}
  .voss-table .hearth-top:not(:has(h2))>div,.voss-table .hearth-top:has(h2) .eyebrow{display:none}
  #ui.hearth-meeting.voss-table:not(:has(h2)){grid-template-columns:0 1fr}
  .voss-table .hearth-top :is(h1,h2){font-size:16px;margin:0}

@@ -54,27 +54,48 @@ def capture(page, folder, campaign, errors, options):
                         system:p.system,n:0,advancePaid:1500,foundryRevision:3};
                     buildStage(false);dockAt(obj());
                     if(homewardCue()?.id!==0)throw Error('Missing Foundry return');
+                }else if(slot==='classic'&&i===1&&key==='outro'){
+                    const step=chapter.steps.findIndex(s=>s.ashbyHandoff);
+                    p.mission={source:'story',index:i,step,system:p.system,n:0,
+                        ashbyRevision:9,prisoner:true,wardRelieved:true};
+                    p.ashbyQuestion='windows';p.ashbyClearance=true;
+                    startHomebound();homeboundState().laneMarked=true;
+                    spawnLocal();enterFlight();dockAt(receivingShip());
+                    if(!cinema||!p.mission.transferDeck)throw Error('Missing Slate transfer');
                 }else playScene(chapter[key],chapter,()=>{});
                 return cinema.frames.length;
             }""", [campaign, index, kind])
             landed = campaign == 'classic' and index == 0 and kind == 'outro'
-            if landed:
+            transfer = campaign == 'classic' and index == 1 and kind == 'outro'
+            if transfer:
+                page.wait_for_function('slateDeck.ready() && !!Art.image(SlateCase.art)', polling=100, timeout=90000)
+            if landed or transfer:
                 # Let the one-time landing notification expire. The camera
                 # sampler freezes only simulation time, not CSS or timers.
                 page.wait_for_function("!document.querySelector('#toast.show')", polling=100)
             for n in range(count):
                 cue = page.evaluate("""async ([n,age])=>{
-                    if(n)advanceScene(false);
+                    if(n){
+                        if(p.mission?.transferDeck){
+                            const last=cinema.frames[n-1];
+                            cinema.deckAge=Math.max(last.holdDeckUntil||0,cinema.deckAge-cinema.age+Math.max(5.4,last.line.length*.073+1.5));
+                        }
+                        advanceScene(false);
+                    }
                     const f=cinema.frames[cinema.index];
                     if(cinema.index!==n)throw Error('Cue drift');
                     const key={title:DisplayNames.text(cinema.title),speaker:f.speaker,
                         line:DisplayNames.text(f.line),shot:f.shot,system:DisplayNames.text(p.system)};
-                    if(['deck','receipt'].includes(f.shot))return key;
+                    if(p.mission?.transferDeck)cinema.deckAge+=age;
                     cinema.age=age;cinema.shotAge=age+(cinema.index-(cinema.shotIndex||0))*5.4;
                     const home=homewardCue();
                     function draw(){
                         if(home)renderHomeward(home);
-                        else renderWorld(cinemaCam(),true);
+                        else if(f.shot==='deck'||f.shot==='receipt'){
+                            const receipt=custodyReceiptCue();
+                            if(receipt)renderCustodyCase(receipt);
+                            else renderCustodyDeck();
+                        }else renderWorld(cinemaCam(),true);
                     }
                     draw();
                     await Promise.all([...Art.images].map(async ([key,i])=>{
@@ -97,12 +118,11 @@ def capture(page, folder, campaign, errors, options):
                 cue.update(chapter=index+1, section=kind, frame=n)
                 if landed:
                     cue['source'] = 'Foundry landing'
+                elif transfer:
+                    cue['source'] = 'Slate receiving deck'
                 elif campaign == 'classic' and index < 3:
                     cue['source'] = 'Script study only'
                 records.append(cue)
-                if cue['shot'] in ['deck', 'receipt']:
-                    cue['separateReview'] = 'Requires the active transfer mission'
-                    continue
                 path = folder / f'{campaign}-{index+1:02}-{kind}-{n}.jpg'
                 data = page.screenshot(path=path, type='jpeg', quality=94)
                 cue.update(image=path.name, code=sha256(data).hexdigest()[:12])

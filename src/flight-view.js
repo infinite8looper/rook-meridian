@@ -1038,7 +1038,25 @@ function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age
  eye=V.add(flight.pos,[radius*Math.cos(turn),radius*(.25+.16*move),radius*Math.sin(turn)]);
  return lookAt(eye,at,.8)
 }
-function showCine(){let c=cinema,f=c.frames[c.index],portraits={'Kade':'0% 0%','Nami Kade':'0% 0%','Kojo Vale':'100% 0%','Ada Linn':'0% 100%','Ena Senda':'100% 100%'};
+// Single portraits and close crops of the original scene paintings. The
+// remaining speakers share the four-face sheets. Keep broadcasts anonymous.
+function cinemaPortrait(speaker){
+ const single={
+  'Marta Yarrow':['marta-yarrow','cover','center'],
+  'Silas Lonner':['lonner-file','cover','center'],
+  'Strider':['strider-captain','305% auto','64% 4%'],
+  'Freeport survivor':['hearth-kez-arrival','360% auto','60% 24%']
+ }[speaker];
+ if(single){
+  const [file,size,position]=single;
+  return 'background-image:url('+Art.url('art/'+file+'.webp')+');background-size:'+size+';background-position:'+position;
+ }
+ const portraits={'Kade':'0% 0%','Nami Kade':'0% 0%','Kojo Vale':'100% 0%','Ada Linn':'0% 100%','Ena Senda':'100% 100%'};
+ const extra={'Elias Rook':['classic','0% 0%'],Ward:['classic','100% 0%'],Orrel:['classic','0% 100%'],'Mara Senet':['classic','100% 100%'],'Denny Hollis':['frontier','0% 0%'],'Rowan Quill':['frontier','100% 0%'],Hasumi:['frontier','0% 100%'],Onda:['frontier','100% 100%']};const face=extra[speaker==='Rook'?'Elias Rook':speaker];
+ if(face)return 'background-image:var(--crew-'+face[0]+');background-position:'+face[1];
+ return portraits[speaker]?'background-position:'+portraits[speaker]:null;
+}
+function showCine(){let c=cinema,f=c.frames[c.index];
  if(p.slot==='register'&&c.chapter===Story[0]&&f===Story[0].outro[0]&&!c.playedMinute){
   c.playedMinute=true;sound('missingMinute');
  }
@@ -1046,7 +1064,8 @@ function showCine(){let c=cinema,f=c.frames[c.index],portraits={'Kade':'0% 0%','
  if(c.chapter?.hearthArrival){openingCaption(f,'Hearth','East apron · Medical arrivals');return}
  if(f.bulletin&&!p.lonnerBulletin){p.lonnerBulletin=true;save()}
  if(f.shot==='receipt')showCustodyReceipt();
- const extra={'Elias Rook':['classic','0% 0%'],Ward:['classic','100% 0%'],Orrel:['classic','0% 100%'],'Mara Senet':['classic','100% 100%'],'Denny Hollis':['frontier','0% 0%'],'Rowan Quill':['frontier','100% 0%'],Hasumi:['frontier','0% 100%'],Onda:['frontier','100% 100%']};const face=extra[f.speaker==='Rook'?'Elias Rook':f.speaker];if(face)portraits[f.speaker]=face[1];ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(f.shot!=='receipt'&&portraits[f.speaker]?'<div class="portrait" style="'+(face?'background-image:var(--crew-'+face[0]+');':'')+'background-position:'+portraits[f.speaker]+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';
+ const portrait=f.shot!=='receipt'&&cinemaPortrait(f.speaker);
+ ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(portrait?'<div class="portrait" style="'+esc(portrait)+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';
  // At the handoffs we're already inside the chapter. Keep the title off
  // Rook's face, the return gauge and the station approach.
  if(p.slot==='classic'&&(p.homewardDebrief||p.mission?.transferDeck))ui.querySelector('.cineinfo')?.remove();

@@ -817,11 +817,14 @@ async function preparePreview(scene){
   const [lines,show,keyed]=rooms[field],index=lines(location).indexOf(cue);
   if(index<0)throw Error('Unknown dialogue '+location+' '+cue);
   const booth=field==='evac'&&location==='home';
+  const pub=field==='quill'&&location==='pub'&&index<lines(location).indexOf('late');
+  if(pub)await previewRoom('University table',pubTable.preload,pubTable.ready);
   if(booth)await previewRoom('Hearth window booth',()=>{windowBooth.preload();lastBooth.preload();barDelegation.preload()},()=>windowBooth.ready()&&lastBooth.ready()&&barDelegation.ready());
   p.mission[field+'Line']=keyed?cue:index;show();
-  const live=booth&&reunionStage;
+  const live=pub?pubStage:booth&&reunionStage;
   if(!live&&!backdrop.style.backgroundImage||!ui.querySelector('.hearth-dialogue p'))throw Error('Dialogue failed to open: '+location);
-  paint=live?talkPreview('Hearth window booth',()=>reunionStage,live.scene,scene.age??2.4):()=>{};
+  paint=pub?talkPreview('University table',()=>pubStage,pubTable,scene.age??2.4):
+   live?talkPreview('Hearth window booth',()=>reunionStage,live.scene,scene.age??2.4):()=>{};
  }else if(scene.kind==='barTalk'){
   const talk=barTalks[scene.barTalk];await previewRoom('Hearth arrivals bar',talk.scene().preload,talk.scene().ready);
   barTalkStart(scene.barTalk);talk.show();
