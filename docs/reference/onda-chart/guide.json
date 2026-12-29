@@ -11,7 +11,10 @@
     "asset": "assets/art/arch-bar-chart.webp",
     "reference": "assets/art/arch-supper-chart.webp",
     "prompt": "A second shot of this same original Rook Meridian illustration. Same two fictional men, clothing, faces, hair, place, painterly detail, lighting and star chart. Create a distinct new 16:9 cinematic frame from later in the scene. Onda has moved the chart to the end of the bar after the previous meal, and Rook has returned. On the left the younger pilot Rook in worn brown patched leather is standing in profile leaning his left elbow on the end of the long dark wood bar, looking at the older man. Right-center, silver haired Japanese Onda in dark denim and deep red scarf is seated on a stool with his hand open on the bar beside the chart, looking pensively back at Rook. Their posture should convey this has become a private, difficult conversation. They have the same proportions and faces as reference. Waist-up, camera slightly higher than the reference, looking diagonally down the end of the bar. Note the wooden counter running in perspective into the right background, with the same cream tan folded star chart spread over it. It's marked with a single brown tea ring on lower right corner. Enamel cup parked beside paper. Hanging brass lights, details of practical lived-in space station tavern bar with ceramic bottles, battered till, vent pipes, used bowls on a drying rack. Round window to asteroid and orbital construction on the far left. Two people only, no humans in the background. Entirely indoors. Dramatic warm brass light. Painterly, realistic human proportions and faces, believable hands. Place faces, chart and hands in top 77% of frame so that dialogue added later does not cover them. No UI, no words or branding.",
-    "fit": "Choose Finish business here and return. Keep Rook at the left and Onda on the right. Retain the tea ring and cup. The first meeting and deferred return both use still paintings."
+    "fit": "Choose Finish business here and return. Keep Rook at the left and Onda on the right. Retain the tea ring and cup. The first meeting and deferred return both use still paintings.",
+    "edits": [
+      "docs/reference/lead-continuity.json"
+    ]
   },
   "lift": {
     "study": "lift-study.webp",

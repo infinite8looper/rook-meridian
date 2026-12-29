@@ -70,7 +70,10 @@
         "assets/art/juniper-arrivals.webp",
         "assets/art/juniper-interval.webp"
       ],
-      "prompt": "Precise character continuity edit for the original game Rook Meridian. Reproduce the full 16:9 first reference painting at the EXACT same camera position, scale, framing and overall detail. Change ONLY the young man leaning over the open hatch on the right: he must be the youthful dark curly brown haired pilot from the left in reference 2, same warm tan complexion and rolled-up plain tan work shirt as in reference 2, with a pair of narrow dark brown flight harness webbing straps over the shirt. His face and hair must match the young pilot. No blond hair, no coat, no long sleeves. His pose stays fixed, both palms resting firmly on the same edge of the access hatch and his eyes on the violet crystal. The two scientists are the exact same woman and man from ref 3. Keep all their current poses. Preserve the foreground ship, the crystal sphere, the copper ring and pipes around it, all hardware and scenery EXACTLY where they are in reference 1. Keep every object and every background position. No text, borders or overlays."
+      "prompt": "Precise character continuity edit for the original game Rook Meridian. Reproduce the full 16:9 first reference painting at the EXACT same camera position, scale, framing and overall detail. Change ONLY the young man leaning over the open hatch on the right: he must be the youthful dark curly brown haired pilot from the left in reference 2, same warm tan complexion and rolled-up plain tan work shirt as in reference 2, with a pair of narrow dark brown flight harness webbing straps over the shirt. His face and hair must match the young pilot. No blond hair, no coat, no long sleeves. His pose stays fixed, both palms resting firmly on the same edge of the access hatch and his eyes on the violet crystal. The two scientists are the exact same woman and man from ref 3. Keep all their current poses. Preserve the foreground ship, the crystal sphere, the copper ring and pipes around it, all hardware and scenery EXACTLY where they are in reference 1. Keep every object and every background position. No text, borders or overlays.",
+      "edits": [
+        "docs/reference/lead-continuity.json"
+      ]
     },
     {
       "file": "assets/art/juniper-ramp.webp",
