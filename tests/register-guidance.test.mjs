@@ -168,3 +168,33 @@ test('Yarrow’s hearing notice waits for the final filing, then stays at Juneau
  run("p=newPilot('classic');p.chapter=13;p.port='Juneau Shipyard'");
  assert.equal(run("valeRoundCard('concourse')+valeRoundCard('log')"),'');
 });
+
+test('finishing the Register opens independent passage surveys without changing an active crossing',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};renderPortVista=()=>{};p=newPilot('register');p.chapter=12;
+  p.system='Alaska';p.port='Juneau Shipyard';spawnLocal();stationPage('dispatch')`);
+ assert.ok(run("!surveyPilotEligible()&&!p.prisonSurvey&&!ui.innerHTML.includes('Notice of hearing')"));
+ run("p.chapter=Story.length;save();startPilot('register');stationPage('dispatch')");
+ assert.match(run('ui.innerHTML'),/Notice of hearing.*Twenty-eight claims reopened/s);
+ assert.ok(run('surveyPilotEligible()&&p.zone21Survey&&p.prisonSurvey'));
+ run("p.port=null;p.system='New York';p.mission={source:'job'};jumpHoleSurveyOpen(false)");
+ assert.ok(run('!p.jumpHoleSurveys?.[p.system]'));
+ run('p.mission=null;spawnLocal()');
+ assert.ok(run('p.jumpHoleSurveys[p.system]&&p.builtGateSurveys[p.system]'));
+ run("p.system='Omicron Theta';spawnLocal()");
+ assert.ok(run('orderPilot()'));
+});
+
+test('Vale’s optional Dispatch route survives a reload, selects Hearth and yields to other plans',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};renderPortVista=()=>{};p=newPilot('register');p.chapter=Story.length;
+  p.system='Alaska';p.port='Juneau Shipyard';p.visited.push(p.system);
+  spawnLocal();stationPage('dispatch')`);
+ assert.ok(run("ui.innerHTML.includes('valeround:plot')&&!p.valeCourse&&!routeEnd"));
+ run("doAction('valeround:plot');save();startPilot('register')");
+ assert.ok(run("routeEnd==='New York'&&p.launchTarget===routeTarget().name&&!p.mission"));
+ run("cancelMailCourses();routeEnd='Colorado';stationPage('dispatch');doAction('valeround:plot')");
+ assert.ok(run("!p.valeCourse&&!p.launchTarget&&routeEnd==='Colorado'"));
+ run("routeEnd=null;stationPage('dispatch');doAction('valeround:plot');launch();arrive('New York')");
+ assert.ok(run("target()?.name==='Manhattan'&&!p.valeCourse&&!routeEnd&&!p.mission"));
+});

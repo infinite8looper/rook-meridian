@@ -49,7 +49,7 @@ function updateThetaPatrols(routes,state,dt){
 }
 
 function placeThetaPatrolChart(restore,arrival){
- if(p.system!=='Omicron Theta'||!(p.slot==='free'||p.slot==='classic'&&p.chapter>=13))return;
+ if(p.system!=='Omicron Theta'||!surveyPilotEligible())return;
  // Keep the old berth through Continue and launch. The next sector entry can move it.
  if(!p.thetaPatrolChart&&(p.mission||p.port||restore&&p.loc&&!arrival))return;
  const port=laneRoutePort('Freeport 9');if(!port)return;

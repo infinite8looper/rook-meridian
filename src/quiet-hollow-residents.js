@@ -74,7 +74,7 @@ const hearthResidentRoom={key:'hearthBar',arrivals:'hearthBarArrivals',seats:hea
  density:7,weights:hearthBarFactionWeights,lines:hearthResidentLines,bounds:[-5.4,.8,-3,8.3]};
 function residentRoomAt(system,port){
  if(system==='Omega-7'||system==='Omega-11')return riftRoomAt(system,port);
- if(system==='Alaska'&&port===yardBellRoom.port&&(p.slot==='free'||p.slot==='classic'&&p.chapter>=13))return yardBellRoom;
+ if(system==='Alaska'&&port===yardBellRoom.port&&surveyPilotEligible())return yardBellRoom;
  if(system==='Alaska'&&port===laundryRoom.port)return laundryRoom;
  if(system==='Cambridge'&&port==='Cambridge')return scholarRoom;
  if(system==='Leeds'&&port==='Leeds')return quayRoom;

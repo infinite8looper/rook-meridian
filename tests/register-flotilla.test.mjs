@@ -29,8 +29,8 @@ test('reception has 28 separate moving hulls, with clear space for the formation
  assert.ok(run('roster().every(e=>!e.registerGuide&&isFlightVessel(e))'));
 });
 
-test('first passage follows the lead only, and restoring either checkpoint keeps damage and the approach vector',()=>{
- for(const chapter of [12,13]){
+test('restoring an escort keeps damage, surviving raiders and the approach vector',()=>{
+ for(const chapter of [2,5,7,9,11,12,13]){
   const run=crossing(chapter);
   if(chapter===12)assert.equal(run('roster().length'),0);
   run(`lead().progress=7.2;lead().health=43;raider().health=22;

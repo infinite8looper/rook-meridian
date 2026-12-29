@@ -35,7 +35,7 @@ function damageEscort(e,damage,shieldDamage=damage,kind,player=false,mount=null,
  if(e.rescue){resetRescue();return true}
  if(e.mission&&step()?.kind==='escort'){
   if(p.mission.source==='job')failContract('The escorted ship was destroyed.');
-  else{delete p.mission.escortState;buildStage(true);notify(waterLeg(p.mission)?'Tender lost · Escort restored · R to target its attacker':'Convoy lost. Formation checkpoint restored.');save()}
+  else{delete p.mission.escortState;buildStage(true);notify(waterLeg(p.mission)?'Tender lost · Escort restored · R to target its attacker':e.registerLead?e.name+' lost. Formation checkpoint restored.':'Convoy lost. Formation checkpoint restored.');save()}
  }
  return true;
 }

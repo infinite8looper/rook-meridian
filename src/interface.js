@@ -868,7 +868,7 @@ const valeNotes=[
  'The coffee stain repeats on every order. Yarrow guaranteed the freight. If those ships stay missing, the auction covers her bond.',
  'We put the archive on the weather channel. Families called in. Then we heard Nell herself. The launch is short of drinking water.',
  'The condenser is running. Vale offered a tow home. The reply from the refuge was two words. “Bring cups.”',
- 'All twenty-eight ships made the crossing in two columns. Kade put her own name down to answer for their entry.',
+ 'Vale counted twenty-seven ships at the beacon. He pulled Second Shift into line and made it twenty-eight. They crossed in two columns. Kade put her own name down to answer for their entry.',
  'Twenty-eight hulls and 619 people on the register at last. The newest passenger is down as “Baby”.'
 ];
 function valeDispatch(){
@@ -903,12 +903,12 @@ function valeRoundLeg(){
 function yarrowHearingCard(){
  return '<article class="leftcard section"><span class="eyebrow">Frostline · Notice of hearing</span><h3>Twenty-eight claims reopened</h3>'+
   '<p>Every claim Marta Yarrow settled on the Second Shift convoy is open again. The ships are home, so the auction cannot cover her bond. Twenty-eight claimants will sit across the table from her.</p>'+
-  '<p>Her husband came home with the convoy. He has a seat at the hearing, and he has given the name of the person who lent her the money. Ada wrote it in both books.</p></article>';
+  '<p>Her husband came home with the convoy. At the hearing, Ada asked him who lent Marta the money for the bond. He turned the ledger around and signed his own name on the line marked “Lender”. Ada wrote it in both books.</p></article>';
 }
 function valeRoundCard(tab){
  if(!valeRoundAvailable())return '';
  if(tab==='log')return yarrowHearingCard()+valeRoundReceipt(tab);
- if(tab==='concourse'&&p.port==='Juneau Shipyard')return yarrowHearingCard()+valeRoundReceipt(tab);
+ if((tab==='concourse'||tab==='dispatch')&&p.port==='Juneau Shipyard')return yarrowHearingCard()+valeRoundReceipt(tab);
  return valeRoundReceipt(tab);
 }
 function valeRoundReceipt(tab){
@@ -926,15 +926,26 @@ function valeRoundReceipt(tab){
  }
  if(tab!=='log'&&tab!=='dispatch'&&!(here&&tab==='concourse'))return '';
  const leg=tab==='log'&&valeRoundLeg();
+ const plot=tab==='dispatch'&&p.port&&!here&&!p.mission&&!routeEnd&&!p.launchTarget&&
+  (p.system==='New York'||chartedPath(p.system,'New York').length>1);
  const hint=p.mission?'Finish your current contract first.':here?'Join them in the bar.':
+  p.valeCourse?'Follow the plotted course to Hearth.':
   p.port?'After launch, open the pilot log for directions.':leg?'Use the chart to fly the next leg. Open the log again after crossing.':'Check the local chart for a passage and landing clearance.';
  const control=here&&!p.mission&&tab!=='log'?button('Meet Vale in the bar','dock:bar'):
-  leg?button('Chart '+DisplayNames.text(leg.name),'valeround:chart/'+leg.id):'';
+  plot?button('Set course for Hearth','valeround:plot'):leg?button('Chart '+DisplayNames.text(leg.name),'valeround:chart/'+leg.id):'';
  return '<article class="leftcard section"><span class="eyebrow">Optional visit · Hearth</span><h3>Two drinks</h3>'+
   '<p>Kojo Vale invited me back to the bar on Hearth. Kade still owes him a round. '+hint+'</p>'+control+'</article>';
 }
 function valeRoundAction(key){
  if(!valeRoundAvailable()||p.mission||valeRoundMemory())return;
+ if(key==='plot'&&mode==='station'&&lastPortTab==='dispatch'&&p.port&&!valeRoundHome()&&!routeEnd&&!p.launchTarget){
+  const local=p.system==='New York';
+  const next=local?laneRoutePort('Manhattan'):routeTarget(chartedPath(p.system,'New York'));
+  if(!next||!chartContactVisible(next)){notify('No charted departure for Hearth');return}
+  cancelMailCourses();p.valeCourse=next.name;p.launchTarget=next.name;
+  if(!local)routeEnd='New York';
+  focusId=next.id;save();stationPage('dispatch');notify('Course plotted · Hearth');return;
+ }
  if(mode==='menu'&&page==='log'){
   const leg=valeRoundLeg();
   if(leg&&key==='chart/'+leg.id)showClassDestination(leg);

@@ -104,7 +104,7 @@ function yardBellRecord(e){
  return {slot:i,time:yardBellTimes[s.order.indexOf(i)]};
 }
 function yardBellOpen(){
- return p.system==='Alaska'&&(p.slot==='free'||p.slot==='classic'&&p.chapter>=13)&&chartedPrison();
+ return p.system==='Alaska'&&surveyPilotEligible()&&chartedPrison();
 }
 function yardBellTarget(){
  const s=p.yardBells;

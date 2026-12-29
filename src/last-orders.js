@@ -21,7 +21,7 @@ const orderTracks=[
 ];
 const orderStep=.4,orderColumns=27;
 function orderPilot(){
- return p.system==='Omicron Theta'&&(p.slot==='free'||p.slot==='classic'&&p.chapter>=13);
+ return p.system==='Omicron Theta'&&surveyPilotEligible();
 }
 function orderHull(track){
  return world.find(e=>e.kind==='wreck'&&e.outerWreck&&!e.dead&&e.name===track.name);
