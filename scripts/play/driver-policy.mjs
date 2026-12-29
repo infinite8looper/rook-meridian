@@ -2231,7 +2231,7 @@ export async function dockedPolicy(ctx, s) {
   // Follow the outbound fitting advice once per empty socket. Verify the
   // highlighted gun and the advertised action before spending pilot funds.
   const ferryOrder=s.p?.chapter===12&&s.m?.step===5||s.p?.chapter===11&&s.m?.source==='story'&&s.m.step===1;
-  const hangar=s.buttons.find(b=>b.action?.startsWith('hangargun:')&&b.hit);
+  const hangar=s.buttons.find(b=>b.action?.startsWith('hangargun:'));
   if(s.mode==='station'&&s.p?.fittings&&(hangar||st.outbound||ferryOrder||!s.m&&[4,5].includes(s.p.chapter))){
     const offer=hangar??s.buttons.find(b=>b.action?.startsWith('checkgun:'));
     const bank=s.p.fittings.primary.filter(Number.isInteger).length;

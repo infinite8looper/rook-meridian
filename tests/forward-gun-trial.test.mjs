@@ -286,6 +286,14 @@ test('the first hangar names a gun the loaner can carry, and stops asking once t
  run("p.credits=9000;p.mounts=[0,offer.index];p.mission={source:'story',index:0,step:0,n:0,system:p.system}");
  // Later orders ask more of the same three mounts.
  assert.ok(run("p.mission.index=6;stationPage('concourse');ui.innerHTML.includes('Empty mount 3')"));
+ // Onda's scouts and Hasumi's contact keep a pilot waiting on the same board.
+ run('const order=p.mission;p.heronSecured=p.metHasumi=true');
+ for(const [chapter,wait,panel] of [[8,'waitingForOnda',/scouts are away/],[7,'waitingForHasumi',/Hasumi is tracing/]]){
+  run("p.mission=null;p.chapter="+chapter+";p.mounts=[0];p.credits=9000;stationPage('dispatch')");
+  assert.ok(run(wait+'()'),wait);
+  assert.match(run('ui.innerHTML'),panel);assert.match(run('ui.innerHTML'),/hangargun:/);
+ }
+ run('p.mission=order;p.chapter=0');
  // With all three taken and the bank still short, the card names the weakest
  // gun to replace. The old one goes to the locker, and a full suitable bank
  // hears no more about it.
