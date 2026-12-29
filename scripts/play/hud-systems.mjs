@@ -23,8 +23,8 @@ export default async function hudSystems(play){
  await play.shot('first');await visible();
  await play.stage(()=>{notify('J to fire · N to select');updateHUD()});
  assert.match(await play.evaluate("document.querySelector('#toast').textContent"),/N to fire · J to select/);
- await play.stage(()=>{p.shieldRecovery=4;updateHUD()});
- assert.match(await play.evaluate("ui.querySelector('.flight-strip span:nth-child(3) b').textContent"),/^\d+s$/);
+ // A full shield clears the countdown on the next tick. Read it at once.
+ assert.match(await play.evaluate("p.shieldRecovery=4,updateHUD(),ui.querySelector('.flight-strip span:nth-child(3) b').textContent"),/^\d+s$/);
  await play.stage(()=>{p.shieldRecovery=0;flight.deckNotice=null});
  await play.keyDown('KeyN');
  assert.ok(await play.evaluate("keys.has('KeyJ')&&!keys.has('KeyN')"));
