@@ -827,6 +827,9 @@ function lairRecoveryPage(record){
   button('Restart from Night Ferry','lairdeck','act')+stores(record)+'</article>'+
   '<small>Shield generators cleared on this flight · '+cleared+' of 3</small></div>');
 }
+function atPlasmaDeck(){
+ return p.slot==='classic'&&p.port===ferryName&&!!p.mission&&inLairPocket()&&!p.mission.cellTaken;
+}
 function plasmaDeckNote(){
  const m=p.mission,hull=ship(),worn=weakestFitting();
  const used=(p.mounts||[p.gun]).filter(Number.isInteger).length;
@@ -854,7 +857,7 @@ function plasmaDeckNote(){
  return '<article class="dockbanner silver-wire"><span class="eyebrow">Night Ferry · '+(m.apertureLost?'Aperture lost':'Flight line')+'</span>'+
   '<h2>Ward’s work order</h2>'+(warning?'<p><strong>'+esc(warning)+'</strong></p>':'')+'<p>'+message+'</p>'+summary+'<p>'+(last?'Ready now · ':'')+lines.map(esc).join(' · ')+'</p>'+radiation+
   '<p>'+gunnery+' '+esc(navigator.maxTouchPoints?'Open Combat for torpedoes, batteries and repairs.':flightHint('Use Q for torpedoes, F for shields and G for hull repairs.'))+'</p>'+
-  '<p>'+esc(kit.note)+'. Use guns between shots. With 50 Starbreakers, budget 16 per generator and keep two in reserve.</p>'+
+  outboundGunNote()+'<p>'+esc(kit.note)+'. Use guns between shots. With 50 Starbreakers, budget 16 per generator and keep two in reserve.</p>'+
   (!kit.fitted||kit.missing?button(esc(kit.label),'plasmaKit','smallBtn'):'')+
   button('Visit equipment dealer','armtab:guns','smallBtn')+button('Repair & resupply','service','smallBtn')+
   (warning?button('Go back to '+esc(m.ferryBerth||'New York')+' and earn a refit','lairstanddown','smallBtn'):'')+
@@ -865,7 +868,7 @@ function plasmaDeckNote(){
 // can take the carrier back to its berth and sign again after a contract.
 function standDownPlasma(){
  const m=p.mission;
- if(mode!=='station'||!m?.lairRevision||!inLairPocket()||p.port!==ferryName||m.cellTaken)return false;
+ if(mode!=='station'||!atPlasmaDeck())return false;
  if(!plasmaFirepower(forwardGunTrial(),plasmaLoadout()))return false;
  const berth=m.ferryBerth||'New York';
  if(m.clerkPaid)p.lairServicePaid=true;

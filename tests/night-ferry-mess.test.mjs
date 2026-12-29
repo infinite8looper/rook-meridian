@@ -131,3 +131,15 @@ test('a pilot who signed broke can take the carrier back, earn a refit and sign 
  assert.doesNotMatch(mess(r),/earn a refit/);
  assert.equal(r('standDownPlasma()'),false);
 });
+test('Ward’s work order leads a stock ship to one gun that beats the clock, bought and fitted from its card',()=>{
+ const r=briefing();
+ r("p.credits=21400;to('offer');lairAction('sign');to('aboard');lairAction('next');stationPage('concourse')");
+ assert.match(r('ui.innerHTML'),/21 min of direct hits/);
+ const pick=r('outboundGunCheck().index');
+ assert.match(r('ui.innerHTML'),new RegExp('checkgun:'+pick));
+ r("doAction('checkgun:"+pick+"');doAction('transact');doAction('fit:add')");
+ assert.match(r('ui.innerHTML'),/Return to flight orders/);
+ r("doAction('dock:concourse')");
+ assert.equal(r('plasmaFirepower(forwardGunTrial(),plasmaLoadout())'),'');
+ assert.doesNotMatch(r('ui.innerHTML'),/min of direct hits|earn a refit/);
+});
