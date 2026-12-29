@@ -1253,3 +1253,13 @@ test('a plotted briefing launch takes priority over unrelated paid postings',asy
  await dockedPolicy(ctx,s);
  assert.deepEqual(actions,['launch']);
 });
+
+test('the visible F3 instruction ends the break-off approach at Juniper',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const port={kind:'planet',name:'Toledo',id:1,d:106};
+ const s={p:{hull:100,shield:90},m:{source:'story',kind:'expedition',index:12,step:1},
+  f:{objective:1,focus:1,keys:[]},buttons:[],contacts:[port],plate:{shown:true,cap:'F3',verb:'Land at'}};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F3']);
+});

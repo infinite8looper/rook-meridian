@@ -109,6 +109,8 @@ test('software WebGL gets time for full preview setup while ordinary still comma
   const scene=scenes[name];
   assert.equal(captureDeadline(scene,null,'prepare '+scene.kind),600000);
  }
+ for(const name of ['hearth-window-table','hearth-bar-ward-window','hearth-working-counter','hearth-through-the-bar','hearth-bar-entrance','ashby-briefing','lonner-manifest'])
+  assert.equal(captureDeadline(scenes[name]),300000,name);
  assert.equal(captureDeadline(scenes['tobin-tool-tin']),300000);
  assert.equal(captureDeadline(scenes['arch-rendezvous']),90000);
  assert.equal(captureDeadline(scenes['arch-rendezvous'],null,'still readback'),90000);

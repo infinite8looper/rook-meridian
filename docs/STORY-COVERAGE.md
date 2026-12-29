@@ -29,6 +29,18 @@ Use the last command above with a pilot who just filed the Register and a new re
 
 The December 29 Register browser run finished with all 40 orders matched and three deaths. The pilot stayed in the Waylark despite Kade's advice at Kyushu. A repeat of chapter 13 from the approach checkpoint with the driver following the gate marker under fire from local shipping reached the filing with 61 hull and no deaths. Both landing receipts were checked separately. The chapter result does not measure combat with the recommended refit.
 
+## Route and market checks
+
+Run these with fresh output paths. The optional pilot argument takes a completed campaign checkpoint without a contract.
+
+```sh
+node scripts/play/survey-arrivals.mjs --jsonl > arrivals.jsonl
+node scripts/play/port-census.mjs > free-ports.jsonl
+node scripts/play/port-census.mjs --pilot "$register/checkpoints/last.json" > return-ports.jsonl
+```
+
+The first check exercises jumps and reloads. The census stages each system separately, records clearance for its ports, opens seven menus at each admitted berth and checks the dealer’s prices and local contract terms. The census leaves the input save alone and skips rendering. Use the Chrome tours for approach, landing and visual review.
+
 ## Remaining review for every chapter
 
 Start with the [continuity notes](CAMPAIGN-CONTINUITY.md) and [campaign review](CAMPAIGN-REBUILD.md). Check the last conversation of the preceding chapter, the new invitation, the first actionable order and what happens if Rook refuses, fails, detours or reloads. Follow the actual controls until the next handoff. Confirm the pilot can see the reason, destination, required action and result. Check consequences on a return visit, including independent flight after the ending.

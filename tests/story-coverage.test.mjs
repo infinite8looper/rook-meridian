@@ -80,3 +80,15 @@ test('only live Isar phase instructions match the diplomatic arrival',()=>{
  assert.deepEqual(withOrder('Hold position for the diplomatic arrival.').observed,[step.index]);
  assert.deepEqual(withOrder('Hold position for the conference.').changed,[step.index]);
 });
+
+test('Lonner and the bartender belong to the Hearth order, and the canteen belongs to Copper Reach',()=>{
+ const chapter=auditStory().chapters.find(c=>c.slot==='classic'&&c.number===3);
+ const compare=(index,objective)=>observations(chapter,{meta:{slot:'classic'},rows:[
+  {key:'step:2:'+index,index,kind:'dock',type:'step',objective}
+ ]});
+ for(const line of ['Speak to Lonner on the apron.','Ask the bartender about Kade.']){
+  assert.deepEqual(compare(0,line).observed,[0]);
+  assert.deepEqual(compare(2,line).changed,[2]);
+ }
+ assert.deepEqual(compare(2,'Meet Kade at the terraforming station.').observed,[2]);
+});

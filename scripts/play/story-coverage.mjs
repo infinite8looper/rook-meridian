@@ -190,8 +190,15 @@ export function auditStory({ledger}={}){
       for(const shot of run('Object.values(flightLineCuts)'))images.add('art/night-ferry-'+shot+'.webp');
      }
     }else if(key&&!['refugeRoom','wagerRoom','bellRoom'].includes(key))issue('unmapped '+key);
-    // The ledger records the active instruction on entry to the Isar incident.
-    const phaseOrders=slot==='classic'&&number===1&&s.kind==='incident'?run('Object.values(isarOrders)'):undefined;
+    // The ledger records the active instruction, including changes on landing.
+    const phaseOrders=slot==='classic'&&number===1&&s.kind==='incident'?run('Object.values(isarOrders)'):
+     s.willardMeeting?run(`(()=>{
+      p.port=step().targetName;
+      const first=step().text;
+      if(currentDef().steps[p.mission.step].willardMeeting==='moon')return [first];
+      p.mission.warningRoom='bar';
+      return [first,step().text];
+     })()`):undefined;
     return {index:i,kind:s.kind,order:s.text,phaseOrders,displayOrder:display(s.text),system:display(system),berth:s.kind==='dock'?display(s.targetName):undefined,room:key&&s[key]};
    });
    const backgrounds=new Set(images);

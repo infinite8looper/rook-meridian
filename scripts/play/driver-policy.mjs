@@ -1190,6 +1190,9 @@ async function navigate(ctx, s) {
   if(contact.kind==='planet'&&(ctx.opt['juniper-recovery']&&s.p.juniper.phase==='berth'||ctx.opt['ridge-defense']&&s.p.defense.phase==='berth'))desired='dock';
   if(ctx.opt['spire-arrival']&&contact.kind==='station'&&s.p.spire.permit)desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-flight']&&s.m?.step===3||ctx.opt['verdant-flight']&&s.m?.step===6))desired='dock';
+  // Expedition steps can end with a landing without changing step kind.
+  // Follow the visible helm instruction for the selected destination.
+  if(PORT.includes(contact.kind)&&f.focus===id&&f.objective===id&&s.plate?.shown&&s.plate.cap==='F3')desired='dock';
   const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
   if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (raceReturn || !s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
   else if (!contact.hostile && SHIP.includes(contact.kind) && s.m?.kind!=='boardWarrant') desired = 'wing';
