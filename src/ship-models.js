@@ -3948,7 +3948,9 @@
         }
       }else{
         const a=[-1,-.07,-.42],b=[.92,-.07,-.52],c=[.63,.16,.45],d=[-.73,.07,.24];
-        quad(m,a,b,c,d,'steel');quad(m,d,c,b,a,'gun');
+        // Share diagonal AC across both sides of the bent plate. Using BD
+        // on the back produces two different surfaces as the plate rolls.
+        quad(m,a,b,c,d,'steel');quad(m,a,d,c,b,'gun');
         tube(m,a,b,.063,.048,'dark',6);tube(m,a,d,.044,.027,'#965135',5);
       }
       m.surfaceTexture='art/material-hull.webp';m.materialScale=1.8;
@@ -4115,7 +4117,7 @@
           // Buckled skins pull away from the hull perimeter. Give each
           // broken lip different depths, with a dark reverse and raw edge.
           const broken=(a,b,c,d,col)=>{
-            quad(m,a,b,c,d,col);quad(m,d,c,b,a,'#382a27');
+            quad(m,a,b,c,d,col);quad(m,a,d,c,b,'#382a27');
           };
           for(let j=0;j<8;j++){
             const edge=section[j],next=section[(j+1)%8];
