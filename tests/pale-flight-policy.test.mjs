@@ -42,8 +42,8 @@ test('the pilot recovers a live prisoner before chasing escorts and stays on cou
  assert.deepEqual(actions,['KeyN','KeyE','KeyN']);
 });
 
-test('the Wager pilot boosts during charge, recovers a missed hoop and docks after clearance',async()=>{
- const {ctx,actions}=controls('founders-heat');
+for(const pilot of ['founders-heat','campaign'])test('the Wager pilot boosts during charge, recovers a missed hoop and docks after clearance · '+pilot,async()=>{
+ const {ctx,actions}=controls(pilot);
  ctx.ledger={event(){}};
  ctx.input.hold=keys=>{if(keys.length)actions.push(keys.join('+'))};
  ctx.input.move=()=>{};

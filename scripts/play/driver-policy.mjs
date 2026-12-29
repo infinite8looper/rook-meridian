@@ -516,7 +516,8 @@ export async function flightPolicy(ctx, s) {
     if(f.mouseFlight)return input.tap('Space','release the helm for Bellwether');
     return navigate(ctx,s);
   }
-  if(ctx.opt['founders-heat']&&s.p?.heat)return flyFoundersHeat(ctx,s);
+  // The campaign's own race needs the same helm as the separate heat.
+  if((ctx.opt['founders-heat']||s.m?.kind==='wagerRace')&&s.p?.heat)return flyFoundersHeat(ctx,s);
   if(ctx.opt['hollis-visit']||(!s.m&&s.p?.wager?.course&&f.objective!=null)){
     if(s.p.wager?.playing)return;
     await replenishEscort(ctx,s);
@@ -1229,7 +1230,7 @@ async function navigate(ctx, s) {
   // Follow the visible helm instruction for the selected destination.
   if(PORT.includes(contact.kind)&&f.focus===id&&f.objective===id&&
      (s.plate?.shown&&s.plate.cap==='F3'||f.maneuver==='dock'&&f.auto===id))desired='dock';
-  const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
+  const raceReturn=(ctx.opt['founders-heat']||s.m?.kind==='wagerRace')&&s.p.heat?.phase==='won'&&s.p.heat.clear;
   if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (raceReturn || !s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
   else if (!contact.hostile && SHIP.includes(contact.kind) && s.m?.kind!=='boardWarrant') desired = 'wing';
   if(ctx.opt['lighter-escort']&&contact.kind==='station'&&s.p.lift.phase==='berth')desired='dock';
