@@ -445,7 +445,7 @@ function updateRescueDialogue(dt){
  if(cue.age>=length+.45&&!AudioDeck.isSpeaking())presidentialAction('next');
 }
 // Registration in the painting's 1000 × 563 frame. The left edge of the
-// pane follows Kade's collar and right shoulder. The sill recedes to port.
+// pane follows Kade's collar and shoulder plate. The sill recedes to port.
 function wardGlass(key,closing){
  const sealed=key==='curtain'||key==='wardAfter';
  const blades=Array.from({length:16},(_,i)=>{
@@ -460,7 +460,7 @@ function wardGlass(key,closing){
  }).join('');
  return `<svg class="ward-glass ${sealed?'sealed':'open'}${sealed&&closing?' closing':''}" viewBox="0 0 1000 563" preserveAspectRatio="none" aria-hidden="true">
   <defs>
-   <clipPath id="ward-pane"><path d="M721 0H975V479L754 434Q752 342 716 332L721 317Z"/></clipPath>
+   <clipPath id="ward-pane"><path d="M721 0H975V479L779 439V428L793 427L796 411Q786 352 765 328Q752 314 722 298Z"/></clipPath>
    <linearGradient id="ward-alloy" x2="0" y2="1">
     <stop stop-color="#798083"/><stop offset=".15" stop-color="#3c494f"/><stop offset=".66" stop-color="#2e373c"/><stop offset=".93" stop-color="#171f24"/><stop offset="1" stop-color="#727069"/>
    </linearGradient>
