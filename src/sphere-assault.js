@@ -288,7 +288,7 @@ function sweepSphereFlight(from){
  if((outerSphereActive()||innerSphereActive())&&travel>1e-6){
   const sweep=fittedPilotSweep(from,flight.pos);
   let closest=null;
-  for(const e of world){
+  for(const e of flightActors()){
    if(!e.spherePart||e.dead||dist(from,e.pos)>e.r+travel+sweep.radius)continue;
    // The wall's 96 km bounding sphere also encloses the entire arrival.
    // Keep the full triangle test as soon as ANY fitting could reach it.

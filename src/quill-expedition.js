@@ -598,8 +598,8 @@ function expeditionState(){
  if(leg==='homeward'&&p.greyhavenSurvey&&m.wickPassage&&state.phase==='start'&&!state.homeFlight&&!state.heard.includes('surrender'))state.homeFlight={calls:[],heard:[]};
  return state;
 }
-function expeditionShips(){return world.filter(e=>e.expeditionRole&&!e.dead)}
-function expeditionShip(role){return world.find(e=>e.expeditionRole===role&&!e.dead)}
+function expeditionShips(){return flightActors().filter(e=>e.expeditionRole&&!e.dead)}
+function expeditionShip(role){return flightActors().find(e=>e.expeditionRole===role&&!e.dead)}
 function expeditionPortal(kind,destination){return world.find(e=>e.kind===kind&&e.destination===destination)}
 function expeditionEntrance(){if(step()?.sphere||step()?.evac||step()?.lair||step()?.president)return null;if(step()?.kessel)return kesselLane();if(step()?.arch)return null;if(step()?.yard)return yardLane();if(step()?.krell)return krellLane();const s=expeditionState();if(s.homeFlight&&!s.homeFlight.open)return null;if(s.leg==='homeward'&&p.greyhavenSurvey)return !s.section&&!s.route?greyhavenEscortRing(false):null;if(s.departure&&s.departure.cleared<s.route||s.glassContact&&!s.glassContact.open)return null;return escapeLane(expeditionLanes[s.leg]?.[s.route],s.section)}
 function expeditionMark(name,pos){return world.find(e=>e.expeditionMark===name)||add('waypoint',name,pos.slice(),{mission:true,expeditionMark:name,r:18})}

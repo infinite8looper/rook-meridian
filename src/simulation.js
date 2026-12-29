@@ -811,6 +811,10 @@ function progressStage(arriving){const m=p.mission,st=step(),d=currentDef();if(!
   if(courier)m.bearerDrop={pos:mountToWorld([22,7,-25],courier.pos,V.basis(courier.yaw,courier.pitch),1),yaw:courier.yaw};
  }
  m.step++;m.n=0;delete m.remaining;
+ // The airlock handoff builds the city and saves after transforming the
+ // ship. At this instant the outer lock still occupies the world's origin,
+ // which is inside the star on the receiving side.
+ if(st.expedition==='sphereBarrier'&&m.insideWall&&step()?.expedition==='sphereCity')return;
  if(st.expedition==='sphereCity'&&step()?.evacRoom==='home'){
   const reunion=step();p.system=m.system=reunion.system;p.port=reunion.targetName;p.loc=null;routeEnd=null;
   if(!p.visited.includes(p.system))p.visited.push(p.system);
@@ -1008,6 +1012,7 @@ function startPilot(slot){
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===12&&!p.mission.evacRevision)migrateEvacuation();
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===12&&p.mission.evacRevision===1)p.mission.legacyReward??=30000;
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===12&&!p.mission.sphereRevision)migrateSphere();
+ if(stored&&slot==='classic'&&p.mission?.insideWall)restoreSphereEntry();
  if(stored&&slot==='classic'&&p.chapter===11){restoreWardOrder();migrateWardVisit()}
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===11&&!p.mission.lairRevision)migrateLairContract();
  if(p.secondary===undefined)p.secondary=0;

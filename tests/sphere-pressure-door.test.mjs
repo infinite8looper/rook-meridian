@@ -103,6 +103,23 @@ test('the release tick cannot offer another descent, even on Continue',()=>{
  }
 });
 
+test('the first saved city frame is already through the lock, and old mid-transfer saves recover there',()=>{
+ const run=setup();
+ run(`clearLock();flight.pos=[0,330,0];requestOuterLock(door());updateSphereFlight(4);updateSphereFlight(3.5);
+  const entries=[],write=localStorage.setItem;
+  localStorage.setItem=function(k,v){
+   if(k===slotKey('classic')&&p.mission.step===7)entries.push(JSON.parse(v));
+   write.call(this,k,v);
+  };
+  updateSphereFlight(1/30);`);
+ assert.ok(run('entries.length>0&&entries.every(entry=>dist(entry.loc.pos,innerInlet)<600)'));
+ run(`const before=flight.pos.slice();startPilot('classic')`);
+ assert.ok(run("mode==='flight'&&dist(before,flight.pos)<1&&state().innerFlight"));
+ run(`const old=entries[0];old.loc.pos=[0,-440,0];old.mission.expeditionState.innerFlight.clock=0;
+  localStorage.setItem(slotKey('classic'),JSON.stringify(old));startPilot('classic');updateSphereFlight(.02)`);
+ assert.ok(run("mode==='flight'&&dist(flight.pos,innerInlet)<600&&dist(state().innerCheckpoint.loc.pos,innerInlet)<600"));
+});
+
 test('debris through the open lock matches the city on entry without adding contacts',()=>{
  const run=setup();
  run(`clearLock();flight.pos=[0,330,0];requestOuterLock(door());updateSphereFlight(4);updateSphereFlight(3.5);

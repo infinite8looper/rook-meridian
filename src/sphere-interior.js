@@ -41,6 +41,15 @@ const innerCrystalHull=75000*.15,innerPlatformHull=150000*.15;
 const innerSeconds={...sphereLossSeconds,"innerRoof":6.72,"innerLight":5.84,"innerShell":7.6,"innerWork":10.0,"innerBearing":7.2,"innerFleet":8.32,"innerRadar":4.88,"innerWake":6.96,"innerSplit":6.64,"innerPair":3.36,"innerDebt":6.32,"innerStreets":5.52,"innerGlass":7.76,"innerBusy":7.6,"innerFive":7.76,"innerCover":7.52,"innerFirst":6.56,"innerSecond":5.6};
 const innerIntro=['innerRoof','innerLight','innerShell','innerWork','innerBearing','innerFleet','innerRadar','innerWake','innerSplit','innerPair','innerDebt'];
 function innerSphereActive(){return p?.system==='Omicron Major'&&expeditionLeg()==='sphereCity'&&!!p.mission.insideWall}
+function restoreSphereEntry(){
+ const s=p.mission.expeditionState;
+ // A pre-handoff autosave can contain the outer lock's local coordinates,
+ // velocities and combat contacts. The actual entry is 25 km from there.
+ if(!innerSphereActive()||s?.innerFlight?.clock!==0||s.innerCheckpoint||
+    !p.loc?.pos||Math.hypot(...p.loc.pos)>1000)return;
+ delete p.mission.expeditionState;
+ Object.assign(p.loc,{pos:V.add(innerInlet,[0,0,440]),yaw:0,pitch:0,roll:0});
+}
 function placeInnerSphere(){
  world=[];hazardZones=[{name:'Central star corona',kind:'radiation',pos:[0,0,0],r:11000,star:{lethalRadius:10000}}];
  add('lairHull','Receiving airlock',innerInlet.slice(),{spherePart:'outerAirlock',pitch:Math.PI/2,r:650});
@@ -160,7 +169,7 @@ function separateInnerTraffic(traffic,playerFrom,dt){
  const wings=traffic.filter(([e])=>e.expeditionRole&&isFlightVessel(e));
  for(const [e,start] of wings)e.vel=V.mul(V.sub(e.pos,start),1/dt);
  separateRidgeTraffic(wings,playerFrom,dt);
- const solids=world.filter(q=>q.spherePart&&!q.dead);
+ const solids=flightActors().filter(q=>q.spherePart&&!q.dead);
  for(const [e,start] of wings){
   const delta=V.sub(e.pos,start),length=V.len(delta),radius=vesselReach(e);
   if(length<1e-6)continue;

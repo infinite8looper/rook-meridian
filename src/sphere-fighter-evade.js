@@ -9,7 +9,7 @@ function sphereEvadeWatch(e,radius){
   if(gap<best&&gap-radius-otherRadius<250){nearest=ship;best=gap}
  }
  if(p.hull>0)consider(flight,pilotModelRadius());
- for(const ship of world){
+ for(const ship of flightActors()){
   if(ship.expeditionRole&&!ship.expeditionFoe&&!ship.dead&&!ship.docked&&isFlightVessel(ship))
    consider(ship,contactTree(vesselHullMesh(ship)).radius*ship.scale);
  }
@@ -50,10 +50,10 @@ function flySphereMissileEvade(e,state,incoming,dt){
  const thrust=V.mul(V.basis(e.yaw,e.pitch,e.roll)[2],200),time=150/600;
  const drag=Math.exp(-dt/time),prior=V.sub(e.vel,thrust);
  const next=V.add(e.pos,V.add(V.mul(thrust,dt),V.mul(prior,time*(1-drag))));
- const exterior=e.innerRaid==null,solids=world.filter(q=>q.spherePart&&!q.dead);
+ const exterior=e.innerRaid==null,solids=flightActors().filter(q=>q.spherePart&&!q.dead);
  const clear=cityPatrolClear(e.pos,next,solids,radius,exterior,true)&&
   hazardZones.every(q=>!q.star?.lethalRadius||spherePatrolBodyClear(e.pos,next,q.pos,q.star.lethalRadius+radius))&&
-  world.every(q=>q.kind!=='rock'||q.dead||spherePatrolBodyClear(e.pos,next,q.pos,q.r+radius));
+  nearbyFlightScene(e.pos,dist(e.pos,next)+radius).every(q=>q.kind!=='rock'||q.dead||spherePatrolBodyClear(e.pos,next,q.pos,q.r+radius));
  if(clear){e.pos=next;e.vel=V.add(thrust,V.mul(prior,drag))}
  else e.vel=[0,0,0];
  return true;

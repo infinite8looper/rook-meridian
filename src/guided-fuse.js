@@ -118,7 +118,7 @@ function guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel){
    nearest={...(e===flight?{player:true}:{entity:e}),fraction,point:V.mix(from,to,fraction),proximity:true};
   }
  }
- for(const e of world){
+ for(const e of nearbyFlightScene(from,sweep)){
   if(e.dead||e.docked||e.flareSpec)continue;
   if(bounds){
    let extent=bounds.get(e);
