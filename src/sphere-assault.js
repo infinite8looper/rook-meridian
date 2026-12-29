@@ -288,7 +288,7 @@ function sweepSphereFlight(from){
  if((outerSphereActive()||innerSphereActive())&&travel>1e-6){
   const sweep=fittedPilotSweep(from,flight.pos);
   let closest=null;
-  for(const e of world){
+  for(const e of flightActors()){
    if(!e.spherePart||e.dead||dist(from,e.pos)>e.r+travel+sweep.radius)continue;
    // The wall's 96 km bounding sphere also encloses the entire arrival.
    // Keep the full triangle test as soon as ANY fitting could reach it.
@@ -478,13 +478,48 @@ function sphereRecordPlot(pilot,inner){
   '<g transform="translate('+px+' '+py+') rotate('+(pilot.loc.yaw*180/Math.PI)+')">'+
   '<circle r="12" stroke="#6ee9d9" opacity=".55"/><path fill="#7af6d0" stroke="#061821" d="M0 -10L7 8L0 5L-7 8Z"/></g></svg>';
 }
+// The carrier is the last shop before three consecutive battles. Keep one
+// copy of the outfitted pilot without the previous escort or nested retries.
+function atSphereDeck(){
+ return p.slot==='classic'&&p.port===ferryName&&p.system==='Omicron Minor'&&
+  p.mission?.source==='story'&&step()?.expedition==='choirIngress';
+}
+function rememberSphereDeck(){
+ const {expeditionState,sphereDeck,...mission}=p.mission;
+ p.mission.sphereDeck=JSON.parse(JSON.stringify({...p,loc:null,mission}));
+}
+function sphereDeckOption(){
+ const point=p.mission.sphereDeck;
+ const reset=point?'Restore your ship, credits and stores at launch.':'Bring back the ship and stores from the start of this flight.';
+ return '<details class="sphere-refit"><summary>Need supplies or stronger guns? Refit on Night Ferry</summary>'+
+  '<p>'+reset+' You’ll replay the gate sortie and both battles inside the sphere.</p>'+
+  button('Return to Night Ferry to refit','spheredeck','act')+'</details>';
+}
+function restartSphereSortie(){
+ if(mode!=='dead'||page!=='loss'||p.slot!=='classic'||p.mission?.source!=='story')return;
+ const m=p.mission,s=m.expeditionState;
+ const entry=s?.innerCheckpoint||s?.outerCheckpoint||s?.sortieCheckpoint;
+ const stage=currentDef().steps.findIndex(order=>order.expedition==='choirIngress');
+ if(!entry||stage<0||!['choirIngress','sphereBarrier','sphereCity'].includes(step()?.expedition))return;
+ const point=m.sphereDeck||entry;
+ if(!validPilotRecord(point)||point.slot!==p.slot||point.mission?.index!==m.index)return;
+ p=restoreStoryCombatPilot(point);
+ // Older pilots only have a flight-start record. Retain paid kills and
+ // salvage receipts, but rebuild the wing, gate and airlock from scratch.
+ const mission=p.mission;
+ for(const key of ['sphereDeck','expeditionState','sphereWing','insideWall','expeditionCalls'])delete mission[key];
+ Object.assign(mission,{step:stage,n:0,system:'Omicron Minor',sortieChart:1});
+ p.system=mission.system;p.port=ferryName;p.loc=null;routeEnd=null;
+ releaseInputs();radio=null;AudioDeck.stopVoice();warp=null;transit=null;stack.length=0;
+ stationFerry(p.system);spawnLocal();stationPage('concourse');save();
+}
 function sphereRetryOptions(s){
  $('#toast').classList.remove('show');
  delete flight.deckNotice;
  const inner=!!s.innerCheckpoint,entry=inner?s.innerCheckpoint:s.outerCheckpoint;
  const first=inner?'Retry from the receiving airlock':'Retry from the sphere gate';
  const record=s.sphereRecord;
- if(!record)return button(first,'respawn','act primary');
+ if(!record)return button(first,'respawn','act primary')+sphereDeckOption();
  const title=inner?(record.count?'After the first crystal':'Kade’s five marks'):
   (record.count===4?'Outer wall clear':record.count+' of 4 generators down');
  const row=(pilot,label,action,primary)=>{
@@ -496,7 +531,7 @@ function sphereRetryOptions(s){
    '<div class="recorder-reserves">Bots '+pilot.bots+' · Batteries '+pilot.bats+' · '+
    (pilot.projectorIntegrity===0?'<strong>Projector offline</strong>':'Holo '+Math.round(100*(pilot.projectorIntegrity??1))+'%')+'</div></article>';
  };
- return '<div class="sphere-recorder">'+row(record.pilot,'Resume · '+title,'retrysphere',true)+row(entry,first,'respawn',false)+
+ return sphereDeckOption()+'<div class="sphere-recorder">'+row(record.pilot,'Resume · '+title,'retrysphere',true)+row(entry,first,'respawn',false)+
   '<small>▲ Your ship　◇ '+(inner?'Power crystal':'Generator')+'　× Disabled</small></div>';
 }
 function retrySphereProgress(){

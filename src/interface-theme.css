@@ -163,6 +163,22 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 }
 .hearth-dialogue{align-self:center;width:min(100%,820px);padding:18px 22px 20px;background:#08141eef;border-inline-start:3px solid var(--amber)}
 .hearth-dialogue p{font-size:clamp(16px,1.35vw,22px);line-height:1.46;margin:.4rem 0 1rem;color:#f4f4ef}
+/* Leave the middle of the booth clear through both speakers' close-ups. */
+@media(orientation:landscape){
+ .window-table .hearth-brief p{max-width:min(44ch,23vw)}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .window-table .hearth-brief>div{display:flex;align-items:flex-start;gap:8px}
+ .window-table .hearth-brief h1{flex:none}
+ .window-table .hearth-brief p{max-width:44ch}
+}
+/* While Rook crosses the bar his head passes where the objective sits, and his
+   thought waits for the badge. */
+#ui.aisle-walk .hearth-brief{position:relative}
+#ui.aisle-walk .hearth-brief p{position:absolute;right:0;top:calc(100% + 8px);width:max-content;max-width:min(36ch,60vw)}
+#ui.aisle-walk .hearth-dialogue p{display:none}
+#ui.aisle-walk .hearth-dialogue .actions{margin-top:.4rem}
+@media(max-height:520px){#ui.aisle-walk .hearth-brief p{right:max(14px,env(safe-area-inset-right));max-width:none;top:calc(100% - 2px)}}
 #ui.wick-deck{background:linear-gradient(156deg,#020c16ed,transparent 31%)}
 .wick-deck .hearth-dialogue{display:flex;align-items:center;gap:1.25rem}
 .wick-deck .hearth-dialogue p{margin:.22rem 0 0}
@@ -214,6 +230,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .lace-sketch.marked{padding-bottom:3px}
 .lace-sketch svg{display:block;width:100%;height:auto;transform:rotate(-1deg)}
 .dialogue-frame{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;pointer-events:none}
+:is(.hearth-top,.cineinfo) .eyebrow{text-shadow:0 0 2px #000,0 1px 4px #000,0 0 12px #000}
 .dialogue-stage .hearth-top{align-items:flex-start}.dialogue-stage .hearth-top h1{text-shadow:0 1px 6px #000,0 1px 20px #000}
 @media(orientation:portrait){
  #ui.dialogue-stage{display:grid;grid-template-rows:auto minmax(120px,1fr) auto;padding:clamp(12px,4vw,32px);gap:12px}
@@ -311,6 +328,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .copper-meeting .rell-record p{margin:3px 0;font-size:inherit}
 @media(max-height:540px) and (orientation:landscape){
  #ui.copper-meeting{padding:9px 12px}
+ .captain-live:has(.lace-sketch,.timing-strip) .hearth-dialogue{align-self:flex-start;margin-inline:0;width:50%;max-height:calc(100dvh - 70px);overflow-y:auto}
+ .captain-live .hearth-dialogue .lace-sketch{padding-block:3px;margin-bottom:4px}
  .copper-meeting .hearth-top h1{margin:0}
  .copper-meeting .hearth-dialogue{padding:8px 11px}
  .copper-meeting .hearth-dialogue p,.copper-meeting .rell-record{font-size:14px;line-height:1.28}
@@ -2157,6 +2176,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .recorder-reserves{margin-top:17px}
 .recorder-reserves strong{color:#ffc277}
 .sphere-recorder small{grid-column:1/-1;color:#9dbabd}
+.sphere-refit{max-width:1000px;margin:12px auto;color:#c1dadd}
+.sphere-refit summary{cursor:pointer;padding:12px 14px;color:var(--navigation);background:#143037bb;border:1px solid #53747e88}
+.sphere-refit p{margin:12px 0;line-height:1.45}
 @media(max-width:720px){
  .sphere-recorder{grid-template-columns:1fr;margin:0 auto;gap:10px}
  .sphere-recorder svg{float:right;width:42%;height:78px;margin:0 -10px 4px 0}
@@ -3679,6 +3701,9 @@ button.ward-row i{right:auto;left:-11px}
  display:grid;grid-template-columns:minmax(200px,28%) 1fr;grid-template-rows:minmax(40%,1fr) auto;
  gap:0;align-items:center;padding:0;background:linear-gradient(115deg,#172933,#07121b 56%,#112532)
 }
+#ui.hearth-meeting.voss-table.pub-live{background:none;align-items:stretch}
+.pub-live .pub-print{visibility:hidden}
+#ui.pub-live .hearth-top,#ui.hearth-meeting.pub-live .hearth-dialogue{background:#08141ef7;box-shadow:none;align-content:center}
 .voss-table .pub-print{
  container-type:size;grid-column:1/-1;align-self:stretch;overflow:hidden;
  background:#06111a;border-bottom:1px solid #ad8d57
@@ -3702,6 +3727,9 @@ button.ward-row i{right:auto;left:-11px}
 @media(max-height:520px),(max-width:960px){
  #ui.hearth-meeting.voss-table{grid-template-columns:32% 1fr}
  .voss-table .hearth-top,.voss-table .hearth-dialogue{padding:8px 12px}
+ .voss-table .hearth-top,.voss-table:not(:has(h2)) .hearth-dialogue{padding-left:max(12px,env(safe-area-inset-left))}
+ .voss-table .hearth-dialogue{padding-right:max(12px,env(safe-area-inset-right))}
+ .voss-table .hearth-top,.voss-table .hearth-dialogue{padding-bottom:max(8px,env(safe-area-inset-bottom))}
  .voss-table .hearth-top:not(:has(h2))>div,.voss-table .hearth-top:has(h2) .eyebrow{display:none}
  #ui.hearth-meeting.voss-table:not(:has(h2)){grid-template-columns:0 1fr}
  .voss-table .hearth-top :is(h1,h2){font-size:16px;margin:0}
@@ -3711,6 +3739,15 @@ button.ward-row i{right:auto;left:-11px}
  .voss-table .hearth-dialogue{column-gap:10px}
  .voss-table .actions{gap:4px;max-width:27vw}
  .voss-table button{padding:6px 9px;font-size:13px;line-height:1.2;white-space:normal}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #ui.voss-table.voss-company.pub-live{
+  --edge:max(0px,50vw - 89vh);
+  background:linear-gradient(to right,#08141d var(--edge),transparent calc(var(--edge) + 2vw),transparent calc(100% - var(--edge) - 2vw),#08141d calc(100% - var(--edge)));
+ }
+ .voss-company .actions:has(button+button){flex-direction:row;max-width:42vw}
+ .voss-company .actions:has(button+button) button{flex:1;min-width:0}
+ .voss-company .actions:has(button+button) kbd{display:none}
 }
 #ui.voss-inspection{background:linear-gradient(0deg,#07131cee,transparent 48%)}
 .voss-inspection .hearth-top>div{display:none}
@@ -3808,13 +3845,20 @@ button.ward-row i{right:auto;left:-11px}
  #wage-desk{max-width:98vw;max-height:96vh}
 }
 
-.landing-concourse .dockgrid.cobalt-desk{grid-template-columns:1fr;margin-bottom:12px}
+.landing-concourse .dockgrid:is(.cobalt-desk,.sortie-desk){grid-template-columns:minmax(0,1fr);margin-bottom:12px}
 @media(max-height:480px) and (orientation:landscape){
  .landing-concourse .cobalt-desk .card{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px 14px;column-gap:12px}
  .landing-concourse .cobalt-desk .eyebrow{grid-column:1}
  .landing-concourse .cobalt-desk h2{font-size:16px;margin:4px 0}
  .landing-concourse .cobalt-desk p{margin:0;line-height:1.35}
  .landing-concourse .cobalt-desk button{grid-column:2;grid-row:1 / span 3;min-height:40px}
+ .landing-concourse .sortie-desk .card{flex-flow:row wrap;align-items:center;padding:8px 12px;gap:5px 10px}
+ .landing-concourse .sortie-desk h2{font-size:17px}
+ .landing-concourse .sortie-desk p{flex-basis:100%;font-size:14px;line-height:1.25}
+ .landing-concourse .sortie-desk p.small{order:1;font-size:12px}
+ .landing-concourse .sortie-desk .outbound-fit{display:contents}
+ .landing-concourse .sortie-desk .outbound-fit .small{flex-basis:100%;font-size:12px}
+ .landing-concourse .sortie-desk button{min-height:40px;margin:0}
 }
 @media(max-height:480px) and (orientation:landscape){
  #ui .wager-entry{padding:9px 13px;display:grid;grid-template-columns:1fr 1fr;gap:5px 9px}
@@ -4043,4 +4087,25 @@ button.ward-row i{right:auto;left:-11px}
 #tilt-offer{position:absolute;z-index:11;left:50%;top:27%;transform:translateX(-50%);width:max-content;max-width:94%;padding:10px 14px;color:#ecf6ff;background:#0b1926f2;border:1px solid #7496a5;text-align:center;pointer-events:auto;font:600 16px/1.3 var(--sans)}
 #tilt-offer div{display:flex;gap:10px;justify-content:center;margin-top:8px}
 #tilt-offer button{min-height:44px;padding:8px 16px;font:600 15px/1.2 var(--sans)}
-#ui.flight:is([data-broadcast=true],[data-sphere-film=true],.approaching) #tilt-offer,#ui.flight:has(>.police-demand:not([hidden])) #tilt-offer{display:none}
+#ui.flight:is([data-broadcast=true],[data-sphere-film=true],.approaching) #tilt-offer,#ui.flight:has(>.police-demand:not([hidden])) #tilt-offer,#ui.flight:has(.flight-console[data-open=true]) #tilt-offer{display:none}
+
+/* Keep every face and the receipt in view, including on a short phone. */
+.vale-table{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;background:#0b141ad9;border:1px solid var(--line)}
+.vale-table img{display:block;width:100%;height:auto}
+.vale-table .leftcard{margin:0;width:auto;max-width:none;min-width:0;border:none;background:none}
+@media (max-width:960px) and (orientation:landscape){
+ .vale-table{grid-template-columns:1fr 1.15fr;align-items:start}
+ .vale-table .leftcard{padding:10px 12px}
+ .vale-table .leftcard p{font-size:14px;line-height:1.3;margin:6px 0}
+ .vale-table .leftcard h2{font-size:18px;margin:4px 0}
+}
+@media (orientation:portrait){.vale-table{grid-template-columns:1fr}}
+@media (orientation:landscape) and (max-height:520px){
+ .vale-table:has(.vale-story){grid-template-columns:42% 58%;align-items:start}
+ .vale-table .leftcard:has(.vale-story){display:contents}
+ .vale-story{grid-row:1/3;grid-column:2;padding:7px 10px}
+ .vale-table .vale-story p{margin:5px 0;line-height:1.22}
+ .vale-story .eyebrow{display:none}
+ .vale-table .actions{grid-column:1;grid-row:2;display:flex;flex-wrap:nowrap;margin:0;gap:4px;padding:4px}
+ .vale-table .actions .act{flex:auto;padding:5px 3px;font-size:13px;min-height:36px}
+}

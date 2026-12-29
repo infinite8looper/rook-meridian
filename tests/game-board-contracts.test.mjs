@@ -479,6 +479,17 @@ function openBoardWarrant(run,variant){
  function scanAt(e){flight.pos=V.add(e.pos,[0,45,0]);focusId=e.id;scanTarget()}
  `);
 }
+test('entry-level warrant runners need fourteen seconds to charge, later runners still need six',()=>{
+ for(const [level,seconds] of [[1,14],[2,14],[3,6],[8,6]]){
+  const run=game();openBoardWarrant(run,0);
+  run(`p.mission.def.difficultyLevel=${level};scanAt(commander);s.phase='escape';
+   commander.fleeing=true;commander.cruiseCharge=0;
+   for(let i=0;i<${seconds*10-1};i++)moveWarrantShip(commander,.1)`);
+  assert.ok(run("s.phase==='escape'&&!commander.cruise"),'early escape at level '+level);
+  run('moveWarrantShip(commander,.15)');
+  assert.ok(run('commander.cruise'),'no cruise at level '+level);
+ }
+});
 test('warrant Orders recheck the source, serial and selection before acting',()=>{
  for(const variant of [0,1,2]){
   const run=game();takeBoardWarrant(run,variant);
@@ -516,6 +527,38 @@ test('warrant Orders recheck the source, serial and selection before acting',()=
   }
  }
 });
+test('a pilot joining the warrant witness can hail or scan without dropping formation',()=>{
+ for(const variant of [0,1]){
+  const {run,context,updateFlightHud}=pilotGame({startFree:false});context.refreshHud=updateFlightHud;
+  run("p=newPilot('open');spawnLocal();enterFlight()");takeBoardWarrant(run,variant);
+  run(`AudioDeck.unlock=()=>{};focusId=objectiveId=flight.auto=lead.id;flight.autoMode='formation';
+   flight.pos=V.add(lead.pos,[0,0,-1400]);refreshHud()`);
+  assert.equal(run('currentTask().action.verb'),'Hold formation');
+  run('flight.pos=V.add(lead.pos,[0,0,-190]);refreshHud()');
+  assert.equal(run('currentTask().action.verb'),variant?'Scan':'Hail');
+  run('doAction(warrantGuide().control.action)');
+  assert.equal(run('s.phase'),'travel');
+ }
+});
+test('the order plate never says to fire on a ship whose drive is still unread',()=>{
+ for(const variant of [0,1,2]){
+  const {run,context,updateFlightHud}=pilotGame({startFree:false});context.refreshHud=updateFlightHud;run("p=newPilot('open');spawnLocal();enterFlight()");takeBoardWarrant(run,variant);
+  run(`AudioDeck.unlock=()=>{};s.phase='travel';spawnLocal();flight.pos=V.add(obj().pos,[0,45,-3000]);updateWarrant(.1);if(s.phase==='travel'){flight.pos=V.add(obj().pos,[0,45,0]);updateWarrant(.1)}`);
+  assert.equal(run('s.phase'),'inspect');
+  const seen=[];
+  for(const range of [2600,2000,900,600,300,120])for(const auto of [false,true]){
+   run(`focusId=objectiveId=obj().id;flight.pos=V.add(obj().pos,[0,0,-${range}]);flight.auto=${auto}?obj().id:null;flight.autoMode=${auto}?'goto':null;refreshHud()`);
+   const verb=run('currentTask().action.verb'),command=run('currentTask().action.command');seen.push(range+' '+auto+' '+verb+' '+run('currentTask().action.object'));
+   assert.doesNotMatch(verb,/fire/i,seen.at(-1));assert.notEqual(command,'fire');
+   if(range<600)assert.equal(verb,'Scan',seen.at(-1));
+  }
+  // Once the drive is confirmed the same plate gives the fire order.
+  run(`const flagship=world.find(e=>e.warrantSlot===s.marked);focusId=objectiveId=flagship.id;flight.pos=V.add(flagship.pos,[0,0,-300]);flight.auto=null;doAction(warrantGuide().control.action);
+   focusId=objectiveId=flagship.id;flight.auto=flagship.id;flight.autoMode='track';refreshHud()`);
+  assert.equal(run('s.phase'),'engage');assert.match(run('currentTask().action.verb'),/ire on/);
+ }
+});
+
 test('new board warrants require local evidence and a positive drive match',()=>{
  for(const variant of [0,1,2]){
   const run=game();openBoardWarrant(run,variant);

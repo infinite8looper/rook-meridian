@@ -118,7 +118,8 @@ test('every installed recording says the line the game shows, and the new story 
  const stale=catalog.filter(row=>takes[file(row)]?.text&&plain(takes[file(row)].text)!==plain(row.text)).map(row=>row.key);
  assert.deepEqual(stale,[]);
  const {run}=game();
- const missing=run(`[...['notice','namesake','invitation'].map(k=>kesselDeckTalk[k]),evacuationTalk.purpose,
+ const missing=run(`[...Object.values(isarControlCalls),
+  ...['notice','namesake','invitation'].map(k=>kesselDeckTalk[k]),evacuationTalk.purpose,
   ...['azurePatrol','azurePatrolHalf','azurePatrolClear'].map(k=>krellTalk[k])].filter(Boolean)
   .filter(([who,line])=>!VoiceBank.clips[VoiceBank.key(line,who)]).map(row=>row[1])`);
  assert.equal(missing.length,0);

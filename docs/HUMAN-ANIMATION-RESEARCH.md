@@ -112,7 +112,7 @@ For the current closer view, use the two `slate-medical-inspection` stills, the 
 
 ## Hearth arrival review
 
-The first campaign landing stages eight people on one apron. Recreate the full performance with `npm run previews -- --only hearth-east-apron --output /private/tmp/rook-medical-film`. The four still recipes are `hearth-rescue-apron`, `hearth-ambulance-team`, `hearth-ward-admission` and `hearth-ward-departure`. Pass `--canvas` to compare the fallback. The reference sheet on this machine is `/private/tmp/rook-hearth-medical-board.jpg`. The story and reference timing are in [the opening comparison](CAMPAIGN-REBUILD.md#haven-seven-and-the-hearth-arrival).
+The first campaign landing stages five people live in the receiving hall, after a painted view of the approach. Recreate the full performance with `npm run previews -- --only hearth-east-apron --output /private/tmp/rook-medical-film`. The four still recipes are `hearth-rescue-apron`, `hearth-ambulance-team`, `hearth-ward-admission` and `hearth-ward-departure`. Pass `--canvas` to compare the fallback. The reference sheet on this machine is `/private/tmp/rook-hearth-medical-board.jpg`. The story and reference timing are in [the opening comparison](CAMPAIGN-REBUILD.md#haven-seven-and-the-hearth-arrival).
 
 | Performance | Review at normal speed | Jeremy’s decision |
 | --- | --- | --- |
@@ -138,7 +138,11 @@ For an interactive comparison, use [the quick bar rehearsal](../CONTRIBUTING.md#
 3. During the warning check the brewer silhouette, the coins beside the mug and contact shadows. Look for a broad false reflection beneath Olin. Check the fingers through a whole wipe after the line ends.
 4. Compare the two directions of the Kade conversation with the painting. Record discrepancies in staging, anatomy, lighting, motion and object density separately. Leave visual sign-off to Jeremy.
 
-For review, capture `hearth-first-bar-visit` with the normal preview command. At 2 seconds watch the counter wipe. At 12 seconds follow Rook between the booths. At 20 seconds inspect the approach to the seat, weight transfer and hands arriving on the table. At 28 seconds watch Kade's reply. At 34 seconds Rook looks through the window and at 36 seconds returns to her. Keep this review open for Jeremy, including the hair silhouette, skin at the jaw hinge, sleeve bulk and contact with the tabletop.
+For review, capture `hearth-first-bar-visit` with the normal preview command. For the first 10 seconds Rook comes in from the rain and wipes his sleeve while Marr looks up. At 10 seconds Marr stops wiping the counter and looks across at Kade, and at 13 seconds he slides three coins to Rook. At 20 seconds follow Rook to the last table, and at 24 seconds read Kade's patrol badge. At 28 seconds Rook speaks at the table, and at 36 seconds watch Kade's reply. At 42 seconds Rook looks through the window and at 44 seconds returns to her. Keep this review open for Jeremy, including the hair silhouette, skin at the jaw hinge, sleeve bulk and contact with the tabletop.
+
+Capture `hearth-last-booth` the same way for Orrel’s talk with Rook. The shot cuts to his face at 3.5 seconds, and his smile starts on “nothing sewn on the shoulders” at 3.8. It cuts to the card under his hand at 23, for “Would you mind keeping this number?”, and back to the wide shot on Rook’s answer. The card leaves his coat at about 17 seconds, reaches the table at 20 and goes into Rook’s jacket at about 34.
+
+The arrivals bar is one room in every scene. It rains on the first evening and is dry afterwards. `hearth-marr-return` shows Rook asking Marr after Kade. Marr touches her coins at 3.8 seconds and again on “keep the change”. `hearth-border-delegation` shows Kade introducing Petra Ilan. Kade’s hands open on “Petra Ilan” at 1.4 seconds and must stay clear of the coat, and the handshake lands on “pleasure” in the second line. Listeners smile with their lips together.
 
 ### Contact through a whole wipe
 

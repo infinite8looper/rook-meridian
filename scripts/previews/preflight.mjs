@@ -23,7 +23,7 @@ import {scenes} from './scenes.mjs';
 const here=file=>fileURLToPath(new URL('./'+file,import.meta.url));
 // The same files, in the same order, as render-previews.mjs loads for a scene.
 export function setupFiles(scene){
- return [scene.visit&&'workshop-visit.js',scene.hearthBar&&'bar-visit.js',scene.kind==='naturalPassage'&&'natural-passage.js',
+ return [scene.visit&&'workshop-visit.js',scene.hearthBar&&'bar-visit.js',scene.boothVisit&&'booth-visit.js',scene.barTalk&&'bar-talks.js',scene.kind==='naturalPassage'&&'natural-passage.js',
   scene.kind==='documentation'&&'documentation.js',scene.kind==='custody'&&'custody.js',
   ['cockpit','projectorLaunch'].includes(scene.kind)&&'cockpit.js','setup.js'].filter(Boolean);
 }
@@ -139,7 +139,8 @@ function readPage(run){
 }
 
 // Start a game and set the scene up in it, ready for its first frame.
-export async function prepareScene(scene){
+// A test may change the loaded game first, with a script run before the setup.
+export async function prepareScene(scene,before=''){
  const run=game();
  run('{let seed=2026;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}');
  for(const file of setupFiles(scene))vm.runInContext(readFileSync(here(file),'utf8'),run.context,{filename:here(file)});
@@ -147,6 +148,11 @@ export async function prepareScene(scene){
  run.context.assetBytes=file=>{const at=new URL(file,root);return readFileSync(existsSync(at)?at:new URL('assets/'+file,root))};
  run.context.unpackedAsset=file=>new Uint8Array(gunzipSync(run.context.assetBytes(file)));run.context.TextDecoder??=TextDecoder;
  run(standIns);readPage(run);
+ // The generic VM uses the old hall composition. These previews check
+ // the live cast, so use the same scene branch and rig as the browser.
+ if(scene.hearthArrival!=null||scene.hearthBar||scene.barTalk||scene.boothVisit)
+  run('Object.assign(renderer,{presentingStory:true,castRig:true,storyFrame:SpaceRenderer.prototype.storyFrame})');
+ if(before)run(before);
  await run('preparePreview('+JSON.stringify(scene)+')');
  return run;
 }

@@ -106,7 +106,7 @@ export async function flightPolicy(ctx, s) {
     if(!a||a.waiting||!['approach','berth'].includes(a.phase))return input.hold([],f.keys);
     return navigate(ctx,s);
   }
-  if(ctx.opt['choir-city']){
+  if(ctx.opt['choir-city']||s.p?.city){
     const a=s.p.city;
     if(!a||!a.bearing||a.opened){
       await leaveCombat(ctx,s);return input.hold([],f.keys);
@@ -125,7 +125,7 @@ export async function flightPolicy(ctx, s) {
     }
     return navigate(ctx,s);
   }
-  if(ctx.opt['outer-wall']){
+  if(ctx.opt['outer-wall']||s.p?.wall?.course){
     const a=s.p.wall;
     await replenishEscort(ctx,s);
     if(!a||!a.course||a.lock||a.docking)return input.hold([],f.keys);
@@ -167,7 +167,7 @@ export async function flightPolicy(ctx, s) {
     if(!f.cruise&&z>.90*mark.d&&f.thruster>30&&mark.d>900)keys.push('Tab');
     return input.hold(keys,f.keys);
   }
-  if(ctx.opt['home-gate']){
+  if(ctx.opt['home-gate']||s.p?.sortie){
     await replenishEscort(ctx,s);
     const a=s.p.sortie;
     if(!a||a.phase==='guard'&&!a.marked)return input.hold([],f.keys);
@@ -180,10 +180,11 @@ export async function flightPolicy(ctx, s) {
     if(f.mouseFlight)return input.tap('Space','release the helm for Alpha');
     return navigate(ctx,s);
   }
+  if(s.p?.lift?.arrival&&!s.p.lift.docked)return input.hold([],f.keys);
   if(ctx.opt['lighter-escort']){
     await replenishEscort(ctx,s);
     const a=s.p.lift;
-    if(!a||a.arrival&&!a.docked)return input.hold([],f.keys);
+    if(!a)return input.hold([],f.keys);
     return navigate(ctx,s);
   }
   if(ctx.opt['juniper-recovery']||ctx.opt['ridge-defense']){
@@ -603,14 +604,14 @@ export async function flightPolicy(ctx, s) {
       return;
     }
   }
-  if(ctx.opt['wick-escape']&&s.p?.assault){
+  if(s.p?.assault){
     const d=s.p.assault;
     if(d.phase==='start'&&d.age<11)return;
     if(d.phase==='clear'||d.phase==='hole'){
       await leaveCombat(ctx,s);
       st.lootUntil=0;
       await input.hold([],f.keys);
-      if(d.released)return navigate(ctx,s);
+      if(d.released||d.phase==='hole'&&s.plate?.cap==='F2'&&s.plate.shown)return navigate(ctx,s);
       return;
     }
   }
@@ -705,7 +706,7 @@ export async function flightPolicy(ctx, s) {
     if(s.p.collector.waiting||s.p.queued)return;
     return navigate(ctx,s);
   }
-  if(ctx.opt['hearth-escape']&&s.m?.kind==='escapeCordon'){
+  if(s.m?.kind==='escapeCordon'){
     const phase=s.p.cordon,flag=s.contacts.find(c=>c.id===f.objective&&c.name==='CNS Resolute');
     if(phase==='rescue'&&flag&&!s.p.distress&&flag.d<1200&&flag.hostile)return fight(ctx,s,[flag]);
     await leaveCombat(ctx,s);
@@ -809,9 +810,15 @@ export async function flightPolicy(ctx, s) {
     }
   }
 
+  if(s.m?.kind==='boardPrisoner'&&s.plate?.shown&&s.plate.verb==='Accept'&&s.plate.object==='surrender'){
+    await leaveCombat(ctx,s);
+    await input.hold([],f.keys);
+    if(every(st,'takeSurrender',750))await input.tap('KeyP','accept surrender');
+    return;
+  }
   // A live beacon takes priority over pursuing the remaining escorts.
   // Use the selected tractor only. Other cargo can wait.
-  const rescue=s.m?.kind==='salvage'&&/escape pod/i.test(s.m.text)&&
+  const rescue=(s.m?.kind==='salvage'&&/escape pod/i.test(s.m.text)||s.m?.kind==='boardPrisoner')&&
     s.contacts.find(c=>c.id===f.objective&&c.kind==='salvage');
   if(rescue){
     await leaveCombat(ctx,s);
@@ -847,6 +854,25 @@ export async function flightPolicy(ctx, s) {
   const protectedTraffic = c=>s.m?.source==='story'&&s.m.index===1&&c.kind==='traffic';
   const turned = s.contacts.filter(c => c.hostile && (c.mission||c.formerWing||protectedTraffic(c)) && !['enemy','torpedo'].includes(c.kind)&&!resisting(c));
   for (const c of turned) if (!(st.turned ??= new Set()).has(c.name)) { st.turned.add(c.name); ledger.anomaly(s, 'ally-turned-hostile', c.name + ' (' + c.kind + ') is reading hostile at ' + Math.round(c.d) + ' m; the driver will not engage it'); }
+  // The warrant card offers Hail, Scan and Tractor only in range.
+  // Do not start a fight with a holding flight before identifying it.
+  if(s.m?.kind==='boardWarrant'&&!['engage','escape'].includes(s.m.warrant)){
+    const helm=s.buttons.find(b=>b.hit&&!b.disabled&&b.action?.startsWith('warranthelm:'));
+    await leaveCombat(ctx,s);
+    if(helm){
+      await input.hold([],f.keys);
+      if(every(st,'warrantHelm',1250)){
+        ledger.event(s,'warrant',helm.label);
+        await input.click(helm,'follow warrant order');
+      }
+      return;
+    }
+    if(s.m.warrant==='inspect'&&s.plate?.cap==='O'&&f.focus===f.objective){
+      if(every(st,'warrantHelm',1250))await input.tap('KeyO','read the marked drive');
+      return;
+    }
+    return navigate(ctx,s);
+  }
   // The same friendly that turned under stray fire keeps its identity after
   // being released from mission duty. Do not pursue it away from the berth.
   const alliedContacts = st.turnedContacts ??= new Set();
@@ -857,6 +883,13 @@ export async function flightPolicy(ctx, s) {
   // Convoy discipline: on an escort leg the transports leave through the lane with whoever is in
   // formation, so stay on a short leash and only fight what comes to the convoy.
   const ward = s.contacts.find(c => c.id === f.objective);
+  // Keep the plotted crossing when only local traffic is firing. A hostile
+  // port's whole merchant fleet can otherwise draw us off the route.
+  if(fighting && PASSAGE.includes((ward??s.contacts.find(c=>c.id===address))?.kind) &&
+    hostiles.every(c=>c.kind==='traffic'&&!c.mission)){
+    await leaveCombat(ctx,s);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['sable-escort']&&s.p.passage==='fight-4'&&ward?.hostile&&ward.mission){
     // Hold the convoy's position while the marked attackers close. Chasing
     // the first distant contact leaves the transport alone at the depot.
@@ -1032,10 +1065,10 @@ async function fight(ctx, s, hostiles) {
   const convoy=ctx.opt['sable-escort']&&s.p.passage==='fight-4'&&marked;
   // R prioritizes marked ships over nearby unmarked contacts. Keep the
   // bomber lock instead of requesting the same target on every tick.
-  const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
+  const relief=s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['home-gate']||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['silver-contract']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:
-    convoy||defend?marked:
+  const pilotTarget = (s.p.city||s.p.wall?.marked||ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['home-gate']||s.p.sortie?.marked||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['silver-contract']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:
+    convoy||defend||s.m?.kind==='boardWarrant'&&marked?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
   if(pilotTarget&&pilotTarget!==focus){
@@ -1055,7 +1088,8 @@ async function fight(ctx, s, hostiles) {
   // A distant hostile is closed with the pursuit autopilot (F2 on a hostile), not by hand.
   // An incoming hit is no reason to abandon the plotted course around
   // the shell. The straight line to the next marker goes through the rim.
-  if (ctx.opt['shell-feeds'] ? focus.d>1300 : focus.d > 1500 && f.lastHitAgo > 4) {
+  const chasing=s.m?.warrant==='escape'&&focus===marked;
+  if (chasing ? focus.d>700 : ctx.opt['shell-feeds'] ? focus.d>1300 : focus.d > 1500 && f.lastHitAgo > 4) {
     await input.hold([], f.keys);
     if (f.mouseFlight) { if (every(st, 'lastSpace', 700)) await input.tap('Space', 'mouse flight off for pursuit'); return; }
     if (f.auto !== focus.id && every(st, 'lastPursuit', 2500)) await input.tap('F2', 'pursue ' + focus.name);
@@ -1094,23 +1128,29 @@ async function fight(ctx, s, hostiles) {
     keys.push(blocked.local[0] > direction[0] * along(blocked) ? 'KeyA' : 'KeyD');
     if (every(st, 'blockedLog', 8000)) say('sliding to clear', blocked.name, 'before firing');
   }
-  const lance=(ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['ridge-defense']||ctx.opt['shell-feeds']||ctx.opt['juniper-recovery'])&&s.p.fittings?.primary[0]===172;
+  const lance=(s.p.city||s.p.wall||ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['ridge-defense']||ctx.opt['shell-feeds']||ctx.opt['juniper-recovery'])&&s.p.fittings?.primary[0]===172;
   if(lance){
     if(f.energy<28)st.chargeLance=true;
     if(f.energy>=80)st.chargeLance=false;
   }
-  if (onScreen && !blocked && focus.d < Math.min(f.gunRange * .95, lance?1350:650) &&
+  const firingRange=Math.min(f.gunRange*.95,lance?1350:650);
+  if (onScreen && !blocked && focus.d < firingRange &&
       f.energy > 6 && !(lance&&st.chargeLance)) keys.push('KeyJ');
   if (!ctx.opt['crew-patrol'] && s.p.missiles > 0 && onScreen && !blocked && offCentre < .3 && focus.d < 900 && focus.d > 120 && every(st, 'lastMissile', 2600)) await input.tap('KeyQ', 'missile at ' + focus.name);
   // Stand off at 250-500 m: close passes swing the target across the glass faster than the guns can follow.
-  const wanted = focus.d > f.gunRange * .8 ? 1 : focus.d > 450 ? .6 : focus.d > 260 + focus.r ? .3 : .08;
+  // A picket can match full throttle just outside the pilot's firing
+  // envelope. Close with the thruster even when the gun can reach farther.
+  const wanted = chasing||focus.d > firingRange * .84 ? 1 : focus.d > 450 ? .6 : focus.d > 260 + focus.r ? .3 : .08;
   if (f.throttle < wanted - .08) keys.push('KeyW'); else if (f.throttle > wanted + .08) keys.push('KeyS');
-  if (onScreen && offCentre < .25 && focus.d > f.gunRange * 1.15 && f.thruster > 20) keys.push('Tab');
+  if (onScreen && offCentre < .25 && focus.d > firingRange && f.thruster > 20) keys.push('Tab');
   if (focus.d < 150 + focus.r) keys.push('KeyX'); // back off a collision course
-  // In the Spire's crossing patrols, start a corkscrew on contact.
-  // Stagger the two axes so the ship never stops for both reversals.
-  if (!blocked && ((ctx.opt['spire-contract']||ctx.opt['silver-contract']) && hostiles.length>1 && focus.d<900 ||
-       ctx.opt['outer-wall']&&s.p.wall?.marked&&focus.d<1100)) {
+  // At the gate, keep sliding across the echo until it returns. The
+  // ordinary damage response reverses twice in the 4.6-second warning.
+  if (!blocked && s.p.sortie?.marked && focus===marked && focus.d<1100) {
+    keys.push('KeyD');
+  } else if (!blocked && ((ctx.opt['spire-contract']||ctx.opt['silver-contract']) && hostiles.length>1 && focus.d<900 ||
+       s.p.wall?.marked&&focus.d<1100)) {
+    // Stagger the two axes so the ship never stops for both reversals.
     const beat=Math.floor((Date.now()-st.combat.since)/720)%4;
     keys.push(beat<2?'KeyA':'KeyD',beat===1||beat===2?'KeyI':'KeyK');
   } else if (!blocked && f.lastHitAgo < 2.5) keys.push(Math.floor(Date.now() / 1700) % 2 ? 'KeyA' : 'KeyD'); // under fire: slide
@@ -1125,6 +1165,10 @@ async function navigate(ctx, s) {
   const id = f.objective ?? f.route;
   if (id == null && !s.m && s.plate?.shown) {
     // Between chapters there is no mission marker. Press what the order plate asks for.
+    if(s.p.earning&&!f.localCourse&&f.auto==null){
+      if(every(st,'findWork',3000))await input.tap('KeyL','find a port for the next assignment');
+      return;
+    }
     const key = {Enter:'Enter',F2:'F2',F3:'F3',F4:'F4'}[s.plate.cap];
     if (key && every(st, 'plateKey', 2500)) await input.tap(key, s.plate.verb + ' ' + s.plate.object);
     return;
@@ -1150,9 +1194,12 @@ async function navigate(ctx, s) {
   if(contact.kind==='planet'&&(ctx.opt['juniper-recovery']&&s.p.juniper.phase==='berth'||ctx.opt['ridge-defense']&&s.p.defense.phase==='berth'))desired='dock';
   if(ctx.opt['spire-arrival']&&contact.kind==='station'&&s.p.spire.permit)desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-flight']&&s.m?.step===3||ctx.opt['verdant-flight']&&s.m?.step===6))desired='dock';
+  // Expedition steps can end with a landing without changing step kind.
+  // Follow the visible helm instruction for the selected destination.
+  if(PORT.includes(contact.kind)&&f.focus===id&&f.objective===id&&s.plate?.shown&&s.plate.cap==='F3')desired='dock';
   const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
   if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (raceReturn || !s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
-  else if (!contact.hostile && SHIP.includes(contact.kind)) desired = 'wing';
+  else if (!contact.hostile && SHIP.includes(contact.kind) && s.m?.kind!=='boardWarrant') desired = 'wing';
   if(ctx.opt['lighter-escort']&&contact.kind==='station'&&s.p.lift.phase==='berth')desired='dock';
   if(ctx.opt['ward-outbound']&&s.p.dispatchWing.phase==='run')desired='goto';
   if(ctx.opt['cedar-west']){
@@ -1160,6 +1207,7 @@ async function navigate(ctx, s) {
     if(contact.kind==='station')desired='dock';
   }
   if(ctx.opt['quiet-landing']&&contact.name==='Glass Heron')desired='goto';
+  if(s.p?.assault?.phase==='hole'&&!s.p.assault.released&&contact.kind==='hole')desired='goto';
   const control = name => s.buttons.find(b => b.dmode === name);
   if (desired === 'wing' && control('wing') && control('wing').disabled) desired = 'goto';
   if (f.dockingWait != null) return; // holding for a berth
@@ -1334,6 +1382,8 @@ async function deskControl(ctx,s,action,task){
   ledger.event(s,'press',target.label+' ['+action+']');
   await shot(task+'-'+action.replace(':','-'),s);
   if(await input.click(target,task)){
+    if(task==='outbound'&&action==='transact')st.outbound.bought=true;
+    if(task==='outbound'&&action.startsWith('dock:'))delete st.outbound;
     if(task==='letters')st.mailScrolls=0;
     if(action==='birthday:home')st.awaitingBerth=true;
     if(action==='retryslatedock')st.slateRetries=(st.slateRetries||0)+1;
@@ -1368,7 +1418,7 @@ async function visitNell(ctx,s){
 }
 
 /* ---------- everything that is not flight: home, menus, docked rooms ---------- */
-const NEVER = new Set(['home', 'export', 'restore', 'full', 'about', 'musichome', 'voicehome', 'options', 'manual', 'saves', 'log', 'cargo', 'map', 'contacts']);
+const NEVER = new Set(['abandon', 'home', 'export', 'restore', 'full', 'about', 'musichome', 'voicehome', 'options', 'manual', 'saves', 'log', 'cargo', 'map', 'contacts']);
 export async function dockedPolicy(ctx, s) {
   const { input, state: st, say, shot, ledger, opt } = ctx;
   const skip = opt['skip-scenes'], text = s.dom ? s.dom.text : '';
@@ -2041,6 +2091,15 @@ export async function dockedPolicy(ctx, s) {
     if(!action)throw Error('Missing rescue assignment or infirmary record');
     return deskControl(ctx,s,action.action,'suit');
   }
+  if(s.p?.earning&&s.page==='contacts'&&!s.m){
+    if(!s.buttons.some(b=>b.action==='contactband:Solars'&&b.pressed==='true'))
+      return deskControl(ctx,s,'contactband:Solars','dispatch');
+    const dock=s.buttons.find(b=>b.action?.startsWith('contactdock:')&&b.label==='Dock'&&!b.disabled);
+    if(dock)return deskControl(ctx,s,dock.action,'dispatch');
+    const port=s.buttons.find(b=>b.action?.startsWith('contact:')&&b.pressed!=='true'&&
+      (/station|planet|spaceport|orbital|Foundry/i.test(b.label)||s.contacts?.some(c=>c.id===Number(b.action.slice(8))&&PORT.includes(c.kind)&&!c.hostile)));
+    if(port)return deskControl(ctx,s,port.action,'dispatch');
+  }
   if(opt['pale-relief']&&s.page==='contacts'){
     const selected=s.buttons.some(b=>b.action==='contactband:Solars'&&b.pressed==='true');
     if(!selected)return deskControl(ctx,s,'contactband:Solars','lab');
@@ -2117,6 +2176,27 @@ export async function dockedPolicy(ctx, s) {
     return deskControl(ctx,s,action,'hearth');
   }
   if(opt['fenn-visit']&&(s.mode==='station'||s.page==='map'))return visitNell(ctx,s);
+  // Follow the outbound fitting advice once per empty socket. Verify the
+  // highlighted gun and the advertised action before spending pilot funds.
+  const ferryOrder=s.p?.chapter===12&&s.m?.step===5;
+  if(s.mode==='station'&&s.p?.fittings&&(ferryOrder||!s.m&&[4,5].includes(s.p.chapter))){
+    const offer=s.buttons.find(b=>b.action?.startsWith('checkgun:'));
+    const bank=s.p.fittings.primary.filter(Number.isInteger).length;
+    if((s.dom.tab==='dispatch'||s.dom.tab==='concourse')&&offer){
+      st.outbound={index:offer.action.split(':')[1],bank,tab:s.dom.tab};
+      return deskControl(ctx,s,offer.action,'outbound');
+    }
+    if(s.dom.tab==='outfit'&&st.outbound){
+      const wanted=st.outbound;
+      if(bank>wanted.bank)return deskControl(ctx,s,'dock:'+wanted.tab,'outbound');
+      if(!s.buttons.some(b=>b.action==='pickware:'+wanted.index&&b.cls.includes('active')))
+        throw Error('The recommended gun was not selected');
+      if(s.buttons.some(b=>b.action==='fit:add'&&!b.disabled))return deskControl(ctx,s,'fit:add','outbound');
+      if(wanted.bought||!s.buttons.some(b=>b.action==='transact'&&/Buy to locker/.test(b.label)))
+        throw Error('No open socket for the suggested gun');
+      return deskControl(ctx,s,'transact','outbound');
+    }
+  }
   const usable = s.buttons.filter(b => b.action && b.hit && !b.disabled && !NEVER.has(b.action));
   const find = action => usable.find(b => b.action === action);
   const tried = b => st.pageTries[b.action] || 0;
@@ -2130,7 +2210,7 @@ export async function dockedPolicy(ctx, s) {
     if (find('launch') && /cancel launch/i.test(find('launch').label)) return; // holding for traffic
     // A primary button on a card can lead to another room. The same link in
     // the station menu is only a way to look around.
-    const inContent = b => b.zone !== 'nav' && !['launch', 'back', 'pause', 'skip'].includes(b.action) && (!/^dock:(?!outfit|bar)/.test(b.action) || /primary/.test(b.cls));
+    const inContent = b => b.zone !== 'nav' && !['back', 'pause', 'skip'].includes(b.action) && (b.action !== 'launch' || /^Launch for /.test(b.label)) && (!/^dock:(?!outfit|bar)/.test(b.action) || /primary/.test(b.cls));
     const primaries = usable.filter(b => /primary/.test(b.cls) && inContent(b) && tried(b) < 3);
     const answers = usable.filter(b => b.zone === 'actions' && /(^|\s)act(\s|$)/.test(b.cls) && !/primary/.test(b.cls) && inContent(b) && tried(b) < 3);
     const needsService = s.p && s.mode === 'station' && !s.p.recruitment && (s.p.hull < s.maxHull - .5 || s.p.bots < 5 || s.p.bats < 5) && st.servicedPort !== s.p.port + ':' + (s.m ? s.m.step : 'x');
@@ -2138,8 +2218,15 @@ export async function dockedPolicy(ctx, s) {
     const board = s.mode === 'station' && !s.m && s.p && !s.p.recruitment && !find('acceptstory') && s.dom.tab !== 'dispatch' && find('dock:dispatch');
     const boardKey = s.p && s.p.port + ':' + s.p.chapter + ':' + s.p.rank;
     if (find('acceptstory') && tried(find('acceptstory')) < 3) { choice = find('acceptstory'); why = 'story card'; }
+    else if (s.p?.earning && s.dom.tab==='dispatch' && !s.m && s.mode==='station' &&
+             usable.some(b=>b.action.startsWith('takeposting:')&&tried(b)<2)) {
+      choice=usable.find(b=>b.action.startsWith('takeposting:')&&tried(b)<2);
+      why='take the highlighted assignment toward the next call';
+    }
     else if (primaries.length) { choice = primaries[0]; why = 'primary action'; }
-    else if (board && st.boardRead !== boardKey) { st.boardRead = boardKey; choice = board; why = 'read the story card'; }
+    // A single job may pay less than the next rank needs. Reopen the
+    // same board on return even though the pilot has not levelled up.
+    else if (board && (s.p.earning || st.boardRead !== boardKey)) { st.boardRead = boardKey; choice = board; why = 'read the story card'; }
     else if (answers.length) { choice = answers.sort((a, b) => tried(a) - tried(b))[0]; why = 'first offered answer'; }
     else if (s.p && s.mode === 'station' && !s.p.recruitment && shopChoice(s, find, tried)) { [choice, why] = shopChoice(s, find, tried); }
     else if (needsService && find('service') && tried(find('service')) < 2) { choice = find('service'); why = 'open repairs and resupply before launch'; st.servicedPort = s.p.port + ':' + (s.m ? s.m.step : 'x'); }

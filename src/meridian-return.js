@@ -13,7 +13,7 @@ const homewardRadio={
 
 const transferReports=['relieve','copy','aboard','ident'];
 const relicConversation=['crate','cargo','expedition','father','current','ban'];
-const custodyCheck=['check','pressure','witness','name','condition','warning'];
+const custodyCheck=['check','pressure','witness','name','warning','condition'];
 const vigilantReturn=['challenge','declare','cleared','lane'];
 
 function homeboundState(){return p?.mission?.transport?.homebound}
@@ -35,6 +35,8 @@ function markReturnTarget(e){
  if(!target()||focusId===previous||target()?.caseWing)focusId=e.id;
 }
 function homewardTake(key){return homewardRadio[key]||ashbyPodRadio[key]||custodyRadio[key]}
+// Once Kade moves the berth to Slate Reach, her order to land at Hearth is void.
+function homewardCallDue(h,key){return !h?.spoken.includes(key)&&!(key==='warning'&&h?.spoken.includes('divert'))}
 function playHomewardCall(h,key){
  const [speaker,line]=homewardTake(key);
  say(line,speaker,2);
@@ -77,7 +79,7 @@ function updateHomewardRadio(dt){
   finishHomewardCall();
  }
  if(h.time<2||radio?.priority>=2&&radio.time>0)return;
- const next=sequence=>sequence.find(key=>!h.spoken.includes(key));
+ const next=sequence=>sequence.find(key=>homewardCallDue(h,key));
  const key=next(transferReports)||(!returning&&h.metWatch&&next(vigilantReturn))||
   (surveyedCustody()&&h.laneMarked&&next(['divert','why']))||
   (h.checkIn&&next(custodyCheck))||next(relicConversation)||(!returning&&h.laneMarked&&next(['divert','why']));

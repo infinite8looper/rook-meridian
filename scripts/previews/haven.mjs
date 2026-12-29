@@ -50,21 +50,33 @@ function observeHearth(record){
    record?.(file);
    return result;
  };
- const draw=motorCast.draw;let people=0;
+ // The live hall counts once its painted walls and everybody in it are drawn.
+ const hall=arrivalHall.render,draw=motorCast.draw;let people=0;
  motorCast.draw=(...args)=>{people++;return draw(...args)};
- // The live booth counts once both people at the table are drawn.
+ arrivalHall.render=(name,view,clock,...rest)=>{
+   const file=arrivalHall.plates[name].art,image=Art.image(file),expected=arrivalTalk.present(arrivalTalk.at(clock)).length;
+   if(!image?.naturalWidth||!image.naturalHeight)throw Error('Missing rendered Hearth artwork '+file);
+   people=0;hall(name,view,clock,...rest);
+   if(people!==expected)throw Error('Hearth hall drew '+people+' of '+expected+' people');
+   sample.file=file;record?.(file);
+ };
+ // So do the live counter and the live booth in the arrivals bar.
  const table=(scene,file,live)=>{
    const render=scene.render;
    scene.render=(...args)=>{
      const ready=live(...args);people=0;
      const result=render(...args);
      if(ready){
-       if(people!==2)throw Error('Hearth bar drew '+people+' of 2 people');
-       sample.file=file;record?.(file);
+       const [shot,count]=typeof file==='function'?file(result):[file,2];
+       if(people!==count)throw Error('Hearth bar drew '+people+' of '+count+' people');
+       sample.file=shot;record?.(shot);
      }
      return result;
    };
  };
+ table(barEntrance,()=>[barEntrance.art,4],()=>true);
+ table(counterTalk,barCounter.art,()=>true);
+ table(barAisle,({shot})=>shot==='walk'?[barAisle.art,3]:['live badge',1],()=>true);
  table(windowBooth,'live booth',view=>windowBooth.ready(view.company));
  renderer.mesh=(key,...args)=>{
    if(typeof key==='string'){
@@ -83,7 +95,7 @@ function observeHearth(record){
  return sample;
 }
 
-const apronCuts=[[0,'scene-manhattan'],[21,'hearth-footboard'],[43,'hearth-admissions'],[96,'hearth-footboard'],[106,'bar']];
+const apronCuts=[[0,'hearth-landing-rain'],[21,'hearth-hall-bay'],[44,'hearth-hall-desk'],[106,'hearth-hall-bay']];
 const apronVoices=[[0,''],[3,'Meridian Wire'],[13,'Meridian Wire'],[26,'Freeport survivor'],[34,'Elias Rook'],
  [44,'Sima Ilyan'],[52,'Elias Rook'],[61,'Sima Ilyan'],[70,'Elias Rook'],[81,'Sima Ilyan'],
  [89,'Elias Rook'],[96,'Sima Ilyan'],[106,'Freeport survivor']];
@@ -131,13 +143,14 @@ export function verifyApron(samples){
  if(end!==119*18-1||shots.length!==apronCuts.length||voices.length!==apronVoices.length||
    shots.some(([i,file],k)=>!onTime(i,apronCuts[k][0])||file!=='art/'+apronCuts[k][1]+'.webp')||
    voices.some(([i,at,name],k)=>at!==apronVoices[k][0]||name!==apronVoices[k][1]||!onTime(i,at)))fail();
- return 'five authored shots, twelve timed calls, stretcher, admissions desk and arrivals bar';
+ return 'one painted approach, three live stages, twelve timed calls, stretcher, admissions desk and bar window';
 }
 
 const barCuts=[
- [0,'entrance','art/bar.webp','Arrivals bar'],[2,'counter','art/hearth-marr.webp','Olin Marr',0],[12,'aisle','art/bar.webp','The last table'],
- [20,'booth','live booth','Elias Rook',1],[28,'booth','live booth','Kade',2],
- [34,'booth',null,'Kade',2],[36,'booth','live booth','Kade',2]
+ [0,'entrance','art/hearth-entrance.webp','Arrivals bar'],[10,'counter','art/hearth-counter.webp','Olin Marr',0],
+ [20,'aisle','art/hearth-aisle.webp','The last table'],[24,'aisle','live badge','The last table'],
+ [28,'booth','live booth','Elias Rook',1],[36,'booth','live booth','Kade',2],
+ [42,'booth',null,'Kade',2],[44,'booth','live booth','Kade',2]
 ];
 
 export async function barFilm(evaluate){
@@ -145,7 +158,7 @@ export async function barFilm(evaluate){
    const sample=globalThis.barRecording=(${observeHearth})();
    sample.frames=0;
    renderHearthBar(0);
-   return [2,20,28].map((at,i)=>{
+   return [10,28,36].map((at,i)=>{
      const [s,line]=hearthMeetings.bar[i],key=VoiceBank.key(line,s);
      if(!hearthSpeech[key]||!VoiceBank.clips[key])throw Error('Missing bar recording '+s);
      return {at,path:VoiceBank.clips[key]};
@@ -163,9 +176,80 @@ export async function barFilm(evaluate){
      o.frames++;o.file=null;o.glass=false;o.doors=0;
    })()`);
  },async finish(){
-   if(!await evaluate("barRecording.frames===684&&!p.recruitment.watchingWard&&hearthBarVisit.speaker==='Kade'"))
+   if(!await evaluate("barRecording.frames===828&&!p.recruitment.watchingWard&&hearthBarVisit.speaker==='Kade'"))
      throw Error('Incomplete bar visit');
-   return 'three timed voices, the bartender, both booth shots and a live ward window';
+   return 'three timed voices, the live entrance, counter, walk and badge, both live booth shots and a live ward window';
+ }};
+}
+
+// Orrel's private number. Each row starts at the button that calls its line.
+const boothCuts=[[0,'coat'],[6.5,'recovery'],[15,'terms'],[25.5,'keep'],[36,'replyKeep']];
+export async function boothFilm(evaluate){
+ const radio=await evaluate(`(()=>{
+   if(!lastRender)lastRender=performance.now();
+   const sample=globalThis.boothRecording={frames:0,people:0,card:false,cards:[],shots:[]},draw=motorCast.draw,mesh=renderer.mesh.bind(renderer);
+   motorCast.draw=(...args)=>{sample.people++;return draw(...args)};
+   renderer.mesh=(name,...args)=>{if(name.startsWith('Last booth number'))sample.card=true;return mesh(name,...args)};
+   // The still poses its line part way through. The film starts it.
+   Object.assign(reunionStage,{lineAge:0,turnAge:0});renderReunion(0);
+   return ${JSON.stringify(boothCuts)}.map(([at,cue])=>{
+     const [s,line]=sphereTalk[cue],key=VoiceBank.key(line,s);
+     if(!hearthSpeech[key]||!VoiceBank.clips[key])throw Error('Missing booth recording '+cue);
+     return {at,path:VoiceBank.clips[key]};
+   });
+ })()`);
+ return {radio,async frame(i){
+   const [from,cue]=boothCuts.findLast(([second])=>i>=second*18);
+   await evaluate(`(()=>{
+     boothVisitInput(${i},18);
+     const o=boothRecording,v=reunionStage;
+     if(!v?.live||v.scene!==lastBooth||v.line!==sphereTalk[${JSON.stringify(cue)}][1]||o.frames!==${i}||!o.people||o.people%2||Math.abs(v.lineAge-${i/18-from})>.06)
+       throw Error('Incomplete last booth at frame ${i} '+JSON.stringify({o,line:v?.line,live:v?.live,lineAge:v?.lineAge}));
+     const shot=lastBooth.shotFor(v);if(o.shots.at(-1)!==shot)o.shots.push(shot);
+     if(o.cards.at(-1)?.[1]!==o.card)o.cards.push([${i},o.card]);
+     o.frames++;o.people=0;o.card=false;
+   })()`);
+ },async finish(){
+   const {frames,cards,shots}=await evaluate('boothRecording');
+   // The card is shown once, in Orrel's hand, and leaves once, in Rook's.
+   const shown=cards.map(([i,card])=>[card,i/18]);
+   if(frames!==774||shown.length!==3||shown[0][0]||!shown[1][0]||shown[2][0]||shown[1][1]<17||shown[1][1]>18||shown[2][1]<33||shown[2][1]>36||shots.join()!=='wide,face,wide,card,wide')
+     throw Error('Incomplete last booth '+JSON.stringify({frames,shown,shots}));
+   return 'five timed voices, both men in every frame, two closer shots, one card laid down and taken';
+ }};
+}
+
+// Marr's change for Kade, and Petra Ilan. The rows are in bar-talks.js.
+export async function barTalkFilm(evaluate,name){
+ const {radio,total}=await evaluate(`(()=>{
+   if(!lastRender)lastRender=performance.now();
+   const talk=barTalks[${JSON.stringify(name)}],draw=motorCast.draw;
+   globalThis.barTalkRecording={frames:0,people:0};
+   motorCast.draw=(...args)=>{barTalkRecording.people++;return draw(...args)};
+   return {total:talk.seconds*18,radio:talk.rows.map(([at,,row])=>{
+     const [s,line]=row(),key=VoiceBank.key(line,s);
+     if(!hearthSpeech[key]||!VoiceBank.clips[key])throw Error('Missing bar recording '+line);
+     return {at,path:VoiceBank.clips[key]};
+   })};
+ })()`);
+ return {radio,async frame(i){
+   await evaluate(`(()=>{
+     const talk=barTalks[${JSON.stringify(name)}],o=barTalkRecording;
+     // The first frame precedes the game loop. At each subsequent cut the
+     // loop has drawn the outgoing line. Draw the new speaker at time zero.
+     const cut=talk.rows.some(([at])=>at*18===${i});
+     if(cut)o.people=0;
+     barTalkInput(${JSON.stringify(name)},${i},18);
+     const v=talk.stage(),line=talk.rows.findLast(([at])=>${i}>=at*18)[2]()[1];
+     if(cut&&v?.scene===talk.scene())v.scene.render(v,0);
+     if(v?.scene!==talk.scene()||v.line!==line||o.frames!==${i}||!o.people||o.people%talk.people)
+       throw Error('Incomplete bar talk at frame ${i} '+JSON.stringify({o,line:v?.line}));
+     o.frames++;o.people=0;
+   })()`);
+ },async finish(){
+   const {frames}=await evaluate('barTalkRecording');
+   if(frames!==total)throw Error('Incomplete bar talk '+frames);
+   return radio.length+' timed voices, everybody in every frame';
  }};
 }
 

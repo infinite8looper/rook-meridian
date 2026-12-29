@@ -86,13 +86,27 @@ function ashbyIntervalBrief(){
  return recap+' '+orders.join(' ');
 }
 
+function plotAshbyCourse(){
+ cancelMailCourses();p.ashbyCourse=true;routeEnd=p.system==='New York'?null:'New York';
+ const dest=routeTarget()||invitedPort();if(dest)focusId=objectiveId=dest.id;
+}
+// Kade's call comes in flight, so the way to the bar has to be on the plate
+// as well. A route or an errand the pilot has already chosen comes first.
+function followAshbyInvitation(){
+ if(p.slot!=='classic'||p.chapter!==1||!p.ashbyInvited||p.ashbyCourse||p.mission||mode!=='flight'||p.port||awaitingAshby())return;
+ if(routeEnd||flight.localCourse||flight.autoMode==='dock'||p.hearthPost?.card?.departureTarget||p.fennClaim?.course||p.kestrelTable?.departureTarget||p.secondCopy?.course)return;
+ const marked=getE(focusId);plotAshbyCourse();
+ // Leave the sights on an attacker.
+ if(marked&&!marked.dead&&isHostile(marked))focusId=marked.id;
+ notify('Course plotted · Hearth arrivals bar');save();
+}
 function sendAshbyInvitation(){
  if(p.slot!=='classic'||p.chapter!==1||!currentStoryWork()||p.mission||p.ashbyInvited||awaitingAshby())return;
  if(mode==='flight'&&radio?.time>0)return;
  p.ashbyInvited=true;
  log('Private dispatch · Kade and Ward are waiting in the Hearth arrivals bar.');
  say(ClassicStory[1].steps[0].radio,undefined,1);
- save();
+ save();followAshbyInvitation();
 }
 
 // Share the current radio instructions across the cockpit, log and Pause.

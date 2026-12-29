@@ -281,7 +281,10 @@ function stationTabs(){
   arrivalReserveOrder()?button('Reserves','service','tab','Replace reserves used on this flight'):'';
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
+// Rook walks out to a borrowed ship here. Nobody has docked yet.
+function firstApron(){return p.slot==='classic'&&p.mission?.source==='story'&&p.mission.index===0&&p.mission.step===0}
 function stationPage(tab,receipt){
+ if(tab!=='outfit'||armTab!=='guns')delete counter.outbound;
  // A lingering arrival order should not cover the service estimate.
  if(tab==='outfit'&&lastPortTab!=='outfit'&&armTab==='upgrades'){
   clearTimeout(notify.timer);$('#toast').classList.remove('show');
@@ -298,8 +301,9 @@ function stationPage(tab,receipt){
  if(tab==='universityCounter')tab='bar';
  hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
  if(tab!=='warning'&&p.mission?.warningOpen){
-  delete p.mission.warningOpen;copperInsert=null;AudioDeck.stopVoice();save();
+  delete p.mission.warningOpen;copperInsert=copperStage=null;AudioDeck.stopVoice();save();
  }
+ if(!['warning','captain'].includes(tab)||tab!==previousTab)copperStage=null;
  if(tab!=='evac')reunionStage=null;
  if(tab!=='departure')apronStage=null;
  if(tab!=='case'&&p.mission?.ashby?.open){
@@ -358,7 +362,7 @@ function stationPage(tab,receipt){
   const departure=kesselLaunchBrief(step());
   const welcome=departure?
    '<div class="dockbanner next-sortie" role="status"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Flight orders</h2><p>'+esc(departure)+'</p></div>':
-   '<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||lanternConcourse()||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
+   '<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>'+(firstApron()?'Ready to launch.':'Docking complete.')+'</h2><p>'+esc(notice||lanternConcourse()||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
   const showShift=p.port==='Leeds'&&p.quayBreakfast||p.port===pumpPort&&(!p.quayBreakfast?.reply||p.quayBreakfast.read);
   const shift=showShift?nightShiftCard():'',car=lastCarPost();
   const post=orderLanding()+chairDesk(receipt)+asterLandingCard()+quayOffice()+tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);
@@ -469,6 +473,7 @@ function stationPage(tab,receipt){
  if(tab==='concourse'||tab==='dispatch')body=cinderDesk(tab)+bellMailPanel(tab)+body;
  if(tab==='concourse')body=schoolParcelCard()+wardInbox()+laundryDesk()+body;
  if(['concourse','dispatch','bar'].includes(tab))body=valeRoundCard(tab)+body;
+ if(['concourse','dispatch'].includes(tab))body=registerRefitCard()+body;
  // A new shift letter can arrive at the same moment as the escort order.
  // Keep the order within the first screen even after reloading at the port.
  if(tab==='concourse'&&p.port==='Leeds'&&step()?.expedition==='greyRun'){
@@ -483,9 +488,11 @@ function stationPage(tab,receipt){
   if(launchOrder){
    const [name,order]=launchOrder,bank=p.mounts||[p.gun];
    const spares=bank.filter(Number.isInteger).length<=1&&lockerGuns(ship(),bank).length;
-   body='<div class="dockgrid cobalt-desk"><article class="card"><span class="eyebrow">Flight orders</span>'+
+   body='<div class="dockgrid sortie-desk"><article class="card"><span class="eyebrow">Flight orders</span>'+
     '<h2>'+name+'</h2><p>'+order+'</p>'+button('Launch','launch','act primary')+
-    (spares?' '+button('Review spare guns','lockerReview','smallBtn'):'')+'</article></div>'+body;
+    (spares?' '+button('Review spare guns','lockerReview','smallBtn'):'')+
+    (atSphereDeck()?'<p class="small">Last stop before the gate, the outer wall and the city. Check guns, bots and batteries.</p>'+
+     button('Check supplies','service','smallBtn')+outboundGunNote():'')+'</article></div>'+body;
   }
  }
  if(tab==='nightList')body=nightListDesk();
@@ -595,7 +602,8 @@ function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDe
  if(p.copperWork)main='<article class="leftcard section"><h2>Kade’s rendezvous</h2><p>The bartender left you directions to the terraformers’ canteen.</p>'+button('Resume the trip to Copper Reach','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='ashby')main='<article class="leftcard section"><span class="eyebrow">Chapter 2 · Hearth</span><h2>'+esc(story.title)+'</h2><p>Kade has asked you to meet her in the Hearth arrivals bar about an artifact case.</p>'+button(p.port==='Manhattan'?'Meet Kade in the bar':'Plot a course to Hearth','acceptstory','act primary')+'</article>';
  if(awaitingAshby())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Ward has closed the patrol</h2><p>Take work from the board or a bar contact, trade cargo or bring in salvage. Kade will call when the next assignment is ready.</p><p>'+esc(progressionSummary())+'</p></article>';
- if(story?.steps[0]?.briefing==='quill')main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Kade</span><h2>Meet at the university bar</h2><p>'+esc(quillTalk.invitation[1])+'</p>'+button(canMeetVoss()?'Go to the bar':'Plot a course to Scholar’s Reach','acceptstory','act primary')+'</article>';
+ const fitting=outboundGunNote();
+ if(story?.steps[0]?.briefing==='quill')main='<article class="leftcard section outbound-briefing"><span class="eyebrow">Private dispatch · Kade</span><h2>Meet at the university bar</h2><p>'+esc(quillTalk.invitation[1])+'</p>'+button(canMeetVoss()?'Go to the bar':'Plot a course to Scholar’s Reach','acceptstory','act primary')+fitting+'</article>';
  if(story?.steps[0]?.briefing==='yard')main='<article class="leftcard section"><h2>Meet Kade at Slate Landing</h2><p>'+esc(yardTalk.invitation[1])+'</p>'+button(atYardOffer()?'Go to the noodle counter':'Plot a course to Slate Landing','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='evac')main='<article class="leftcard section"><h2>Juniper Beacon flight line</h2><p>Orrel is waiting for a pilot to carry the Folio.</p>'+button(evacuationRoom()?evacuationButton(evacuationRoom()):'Plot a course to Juniper Beacon','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='lair')main='<article class="leftcard section"><h2>The recovery flight</h2><p>The scientists have found a socket in the Folio. Kade and Ward are waiting aboard Night Ferry.</p>'+button(lairRoom()?'Join the watch':'Plot a course to Night Ferry','acceptstory','act primary')+'</article>';
@@ -604,8 +612,8 @@ function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDe
  if(story?.steps[0]?.briefing==='arch')main='<article class="leftcard section"><h2>Meet Onda at Brass Spire</h2><p>'+esc(yardTalk.next[1])+'</p>'+button(atOndaMeeting()?'Hear the scouts’ report':'Plot a course to Brass Spire','acceptstory','act primary')+'</article>';
  if(waitingForOnda())main='<article class="leftcard section"><h2>Onda’s scouts are away</h2><p>Find work while the Serpents trace the shipment. His next dispatch opens at pilot rank 16.</p><p>'+esc(progressionSummary())+'</p></article>';
  if(story?.steps[0]?.briefing==='krell')main='<article class="leftcard section"><h2>Return to Tobin’s shop</h2><p>The officials who questioned Tobin have been seen near the landing pad.</p>'+button(atKrellOffer()?'Join Kade and the scientists':'Plot a course to Greyhaven','acceptstory','act primary')+'</article>';
- if(story?.steps[0]?.briefing==='wager')main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Find Quill’s passenger pilot</h2><p>'+esc(wagerTalk.summons[1])+'</p>'+button(atWager()?'Meet Hollis in the bar':'Plot a course to the Wager','acceptstory','act primary')+'</article>';
- if(story?.steps[0]?.briefing==='wager'&&p.hollisBookmark!=null)main='<article class="leftcard section"><span class="eyebrow">Wager race book</span><h2>Your place on the grid is open</h2><p>Hollis is holding the other berth. Return to the observation lounge when you’re ready to race.</p>'+button(atWager()?'Return to the table':'Plot a course to the Wager','acceptstory','act primary')+'</article>';
+ if(story?.steps[0]?.briefing==='wager')main='<article class="leftcard section outbound-briefing"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Find Quill’s passenger pilot</h2><p>'+esc(wagerTalk.summons[1])+'</p>'+button(atWager()?'Meet Hollis in the bar':'Plot a course to the Wager','acceptstory','act primary')+fitting+'</article>';
+ if(story?.steps[0]?.briefing==='wager'&&p.hollisBookmark!=null)main='<article class="leftcard section outbound-briefing"><span class="eyebrow">Wager race book</span><h2>Your place on the grid is open</h2><p>Hollis is holding the other berth. Return to the observation lounge when you’re ready to race.</p>'+button(atWager()?'Return to the table':'Plot a course to the Wager','acceptstory','act primary')+fitting+'</article>';
  if(waitingForHasumi())main='<article class="leftcard section"><h2>Hasumi is tracing the museum case</h2><p>Trade, fly a contract or recover salvage while Hasumi reaches his contact. Kade’s dispatch opens at pilot rank 14.</p><p>'+esc(progressionSummary())+'</p></article>';
  if(waitingForHollis()){
   const work=currentStoryWork(),gap=work?.target!=null&&!work.earned?Math.max(0,work.target-pilotWorth()):0;
@@ -625,6 +633,9 @@ function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDe
  }
  const departure=story?.steps[0]?.briefing==='departure';
  if(departure)main=departureDispatch(paleWorkLink(commissions,postings));
+ const launchOrder=plottedInvitation();
+ if(launchOrder)main='<article class="leftcard section outbound-briefing"><span class="eyebrow">Course plotted</span><h2>'+esc(story.title)+'</h2><p>'+esc(story.steps[0].text)+'</p>'+button(launchOrder,'launch','act primary')+fitting+'</article>';
+
  const receipt=surveyReceiptBody(),shift=nightShiftCard(commissions);
  // The call from Voss and the current rank goal belong ahead of a
  // previous survey's payout. Keep the receipt available below both.
@@ -864,7 +875,7 @@ const valeNotes=[
  'The coffee stain repeats on every order. Yarrow guaranteed the freight. If those ships stay missing, the auction covers her bond.',
  'We put the archive on the weather channel. Families called in. Then we heard Nell herself. The launch is short of drinking water.',
  'The condenser is running. Vale offered a tow home. The reply from the refuge was two words. “Bring cups.”',
- 'All twenty-eight ships made the crossing in two columns. Kade put her own name down to answer for their entry.',
+ 'Vale counted twenty-seven ships at the beacon. He pulled Second Shift into line and made it twenty-eight. They crossed in two columns. Kade put her own name down to answer for their entry.',
  'Twenty-eight hulls and 619 people on the register at last. The newest passenger is down as “Baby”.'
 ];
 function valeDispatch(){
@@ -899,38 +910,50 @@ function valeRoundLeg(){
 function yarrowHearingCard(){
  return '<article class="leftcard section"><span class="eyebrow">Frostline · Notice of hearing</span><h3>Twenty-eight claims reopened</h3>'+
   '<p>Every claim Marta Yarrow settled on the Second Shift convoy is open again. The ships are home, so the auction cannot cover her bond. Twenty-eight claimants will sit across the table from her.</p>'+
-  '<p>Her husband came home with the convoy. He has a seat at the hearing, and he has given the name of the person who lent her the money. Ada wrote it in both books.</p></article>';
+  '<p>Her husband came home with the convoy. When Ada took his statement, she asked who lent Marta the money for the bond. He turned the ledger around and signed his own name on the line marked “Lender”. Ada wrote it in both books.</p></article>';
 }
 function valeRoundCard(tab){
  if(!valeRoundAvailable())return '';
  if(tab==='log')return yarrowHearingCard()+valeRoundReceipt(tab);
- if(tab==='concourse'&&p.port==='Juneau Shipyard')return yarrowHearingCard()+valeRoundReceipt(tab);
+ if((tab==='concourse'||tab==='dispatch')&&p.port==='Juneau Shipyard')return yarrowHearingCard()+valeRoundReceipt(tab);
  return valeRoundReceipt(tab);
 }
 function valeRoundReceipt(tab){
  const memory=valeRoundMemory(),here=valeRoundHome();
+ const table=copy=>tab!=='bar'?copy:'<div class="vale-table section"><img src="'+Art.url('art/hearth-second-shift.webp')+'" width="1672" height="941" alt="Nell writes on the slip beside Kojo Vale and his wife. Rook and Kade share the booth.">'+copy+'</div>';
  if(memory){
   if(tab!=='log'&&!(tab==='bar'&&here))return '';
-  return '<article class="leftcard section"><span class="eyebrow">Hearth · Bar receipt</span><h3>Paid in full</h3><p>'+memory+'</p></article>';
+  return table('<article class="leftcard section"><span class="eyebrow">Hearth · Bar receipt</span><h3>Paid in full</h3><p>'+memory+'</p></article>');
  }
  if(tab==='bar'&&here&&!p.mission){
-  return '<article class="leftcard section"><span class="eyebrow">Hearth · Arrivals bar</span><h2>Two drinks</h2>'+
+  return table('<article class="leftcard section"><div class="vale-story"><span class="eyebrow">Hearth · Arrivals bar</span><h2>Two drinks</h2>'+
    '<p>Vale’s wife pulls up a chair for me. Kade has the bar slip pinned under her thumb. Two drinks on her tab, two on Vale’s. Nell brings a pot of tea and five cups.</p>'+
    '<p>There’s a blank for the name of the party. Vale prints <strong>SECOND SHIFT</strong>. Nell turns the slip over and starts a list in pencil. She leaves the last line for me.</p>'+
-   '<p class="small">Sign your name. There’s one carbon copy.</p><div class="actions">'+
-   button('Give Nell the copy','valeround:give','act primary')+button('Keep the copy','valeround:keep')+'</div></article>';
+   '<p class="small">Sign your name. There’s one carbon copy.</p></div><div class="actions">'+
+   button('Give Nell the copy','valeround:give','act')+button('Keep the copy','valeround:keep')+'</div></article>');
  }
  if(tab!=='log'&&tab!=='dispatch'&&!(here&&tab==='concourse'))return '';
  const leg=tab==='log'&&valeRoundLeg();
+ const plot=tab==='dispatch'&&p.port&&!here&&!p.mission&&!routeEnd&&!p.launchTarget&&
+  (p.system==='New York'||chartedPath(p.system,'New York').length>1);
  const hint=p.mission?'Finish your current contract first.':here?'Join them in the bar.':
+  p.valeCourse?'Follow the plotted course to Hearth.':plot?'Set a course here, then launch when you’re ready.':
   p.port?'After launch, open the pilot log for directions.':leg?'Use the chart to fly the next leg. Open the log again after crossing.':'Check the local chart for a passage and landing clearance.';
  const control=here&&!p.mission&&tab!=='log'?button('Meet Vale in the bar','dock:bar'):
-  leg?button('Chart '+DisplayNames.text(leg.name),'valeround:chart/'+leg.id):'';
+  plot?button('Set course for Hearth','valeround:plot'):leg?button('Chart '+DisplayNames.text(leg.name),'valeround:chart/'+leg.id):'';
  return '<article class="leftcard section"><span class="eyebrow">Optional visit · Hearth</span><h3>Two drinks</h3>'+
   '<p>Kojo Vale invited me back to the bar on Hearth. Kade still owes him a round. '+hint+'</p>'+control+'</article>';
 }
 function valeRoundAction(key){
  if(!valeRoundAvailable()||p.mission||valeRoundMemory())return;
+ if(key==='plot'&&mode==='station'&&lastPortTab==='dispatch'&&p.port&&!valeRoundHome()&&!routeEnd&&!p.launchTarget){
+  const local=p.system==='New York';
+  const next=local?laneRoutePort('Manhattan'):routeTarget(chartedPath(p.system,'New York'));
+  if(!next||!chartContactVisible(next)){notify('No charted departure for Hearth');return}
+  cancelMailCourses();p.valeCourse=next.name;p.launchTarget=next.name;
+  if(!local)routeEnd='New York';
+  focusId=next.id;save();stationPage('dispatch');notify('Course plotted · Hearth');return;
+ }
  if(mode==='menu'&&page==='log'){
   const leg=valeRoundLeg();
   if(leg&&key==='chart/'+leg.id)showClassDestination(leg);
@@ -980,7 +1003,7 @@ function deathPage(){
  if(p.mission?.passage?.depotLoss&&passageWatch()){depotRecorderPage(p.mission.passage.depotLoss);return}
  const deck=lairDeckRecord();
  if(deck)return lairRecoveryPage(deck);
- if(p.mission?.expeditionState?.innerCheckpoint){page='loss';shell('Inner city flight recorder','Ship lost inside the sphere',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.outerCheckpoint){page='loss';shell('Sphere flight recorder','Ship lost at the outer wall',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.sortieCheckpoint){page='loss';shell('Night Ferry flight recorder','Ship lost on the gate sortie',button('Retry from the carrier','respawn','act primary'));return}if(p.mission?.expeditionState?.liftCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the evacuation flight',button(p.mission.expeditionState.liftRun.arrival?'Retry the carrier approach':'Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.ridgeCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the orbital line',button('Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.colonyCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost during the return to Juniper Beacon',button('Retry from the folding passage','respawn','act primary'));return}if(p.mission?.expeditionState?.coreCheckpoint){page='loss';shell('Core flight recorder','Ship lost on the recovery flight',button('Retry from the inner airlock','respawn','act primary'));return}if(p.mission?.expeditionState?.homeCheckpoint){
+ if(p.mission?.expeditionState?.innerCheckpoint){page='loss';shell('Inner city flight recorder','Ship lost inside the sphere',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.outerCheckpoint){page='loss';shell('Sphere flight recorder','Ship lost at the outer wall',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.sortieCheckpoint){page='loss';shell('Night Ferry flight recorder','Ship lost on the gate sortie',button('Retry from the carrier','respawn','act primary')+sphereDeckOption());return}if(p.mission?.expeditionState?.liftCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the evacuation flight',button(p.mission.expeditionState.liftRun.arrival?'Retry the carrier approach':'Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.ridgeCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the orbital line',button('Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.colonyCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost during the return to Juniper Beacon',button('Retry from the folding passage','respawn','act primary'));return}if(p.mission?.expeditionState?.coreCheckpoint){page='loss';shell('Core flight recorder','Ship lost on the recovery flight',button('Retry from the inner airlock','respawn','act primary'));return}if(p.mission?.expeditionState?.homeCheckpoint){
  const failure=p.mission.expeditionState.prisonReturn?.recallFailed;
  page='loss';shell('Meridian flight recorder',frostlineRecallFailure[failure]||'Ship lost on the return from Frostline',button('Retry from the receiving gate','respawn','act primary'));return
  }if(p.mission?.expeditionState?.prisonCheckpoint){
@@ -1046,6 +1069,9 @@ function restorePilot(){const input=document.createElement('input');input.type='
 function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.indexOf(':'),a=sep<0?action:action.slice(0,sep),k=sep<0?'':action.slice(sep+1);
  if(a==='retryhearth'){if(canRetryHearthLaunch())retryCordon();return}
  if(a==='valeround'){valeRoundAction(k);return}
+ if(a==='checkgun'){inspectOutboundGun(+k);return}
+ if(a==='spheredeck'){restartSphereSortie();return}
+ if(a==='registerrefit'){registerRefitAction(k);return}
  if(a==='tradehelm'){
   const offer=tradeHelmGuide();
   if(offer?.control?.action!==action)return;
@@ -1507,7 +1533,16 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='commission'){showCommissionBrief(Number(k));return}
  if(a==='lairdeck'){restartLairRaid(true);return}
  if(a==='retryashbypod'){retryAshbyRecovery();return}if(a==='retrysphere'){retrySphereProgress();return}if(a==='retrygallery'){retryGalleryFlight();return}if(a==='respawn'){respawn();return}if(a==='refreshjobs'){inspectedPosting=0;boardSeed++;if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;save()}stationPage('dispatch');return}if(a==='job'){const offer=jobs()[+k];if(offer)startMission('job',0,offer);return}if(a==='abandon'){if(abandonContract())stationPage('dispatch');return}
- if(a==='charterstory'||a==='acceptstory'){const d=allStory()[p.chapter];if(!d||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda())return;if(a==='charterstory'&&!d.steps[0]?.briefing&&!returningToOnda()){p.system=d.system;p.port=null;p.loc=null;if(!p.visited.includes(d.system))p.visited.push(d.system);spawnLocal()}startMission('story',p.chapter);return}
+ if(a==='charterstory'||a==='acceptstory'){const d=allStory()[p.chapter];if(!d||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda())return;if(a==='charterstory'&&!d.steps[0]?.briefing&&!returningToOnda()){p.system=d.system;p.port=null;p.loc=null;if(!p.visited.includes(d.system))p.visited.push(d.system);spawnLocal()}
+  startMission('story',p.chapter);
+  if(mode==='station'&&lastPortTab==='dispatch'&&plottedInvitation(true)){
+   // An explicit plot supersedes a previously selected local launch target.
+   if(p.launchTarget){delete p.launchTarget;save()}
+   // The refreshed dispatch names the destination. Keep the tabs clear.
+   clearTimeout(notify.timer);$('#toast').classList.remove('show');
+   stationPage('dispatch');
+  }
+  return}
  if(a==='transfer'){if(canCharterToMission())arrive(p.mission.system);return}
 
 

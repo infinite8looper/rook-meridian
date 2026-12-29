@@ -101,3 +101,13 @@ test('losing Ward in combat restores the entire Juniper battle only on explicit 
  assert.ok(run("mode==='flight'&&s.phase==='ambush'&&homeboundWing()&&custodyShip('pursuer0')&&p.credits===initial&&p.mission.prisoner&&p.bots===2&&p.bats===1"));
  assert.ok(run("obj().passSlot%2===1&&world.filter(e=>e.custodyRole&&!e.custodyAlly&&!e.dead).length===4"));
 });
+
+test('Kade does not order a landing at Hearth after she has moved the berth to Slate Reach',()=>{
+ const run=junction();
+ assert.ok(run("homewardCallDue(homeboundState(),'warning')"));
+ run("homeboundState().spoken.push('divert')");
+ assert.equal(run("homewardCallDue(homeboundState(),'warning')"),false);
+ run('homeboundState().checkIn=true;radio=null;engage()');
+ run("outside(999);for(let i=0;i<4;i++)hurt(custodyShip('pursuer'+i),1e5);updateCustodyEscort(.02)");
+ assert.equal(run('s.phase'),'outbound');assert.ok(run("s.channel.includes('condition')&&!s.channel.includes('warning')"));
+});

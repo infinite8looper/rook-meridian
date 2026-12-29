@@ -156,6 +156,7 @@ const quillTalk={
  margravineDemand:['Directorate examiner','Survey freighter, this is the examiner aboard the Margravine. Cut your drive and put Doctor Senet on the circuit. Surrender the panels and your crew may leave.'],
  margravineEngage:['Directorate examiner','Very well. Escort leader, take the freighter’s engines. Keep your fire off the cargo compartment. I want those panels intact.'],
  margravineAlarm:['Directorate examiner','Those are our own ships! Helm, hard over. Two launches off the port bow!'],
+ margravineBreach:['Hanne Voll','We’ve holed her below the bridge and her shield is down. Those deck guns still have power. Elias, take them off her.'],
  margravineMayday:['Directorate examiner','Margravine to escort. We have a breach below the bridge. The forward batteries are gone. Can anybody hear me?'],
  margravineAbandon:['Directorate examiner','All hands clear the tower. Get to the boats while the lifts still have power.'],
  margravineRange:['Kade','Elias, I have three kilometres between us. Turn back toward the freighter. Voll can take the ships that break away.'],
@@ -236,8 +237,19 @@ function expeditionLines(room){
  case 'shop':if(p.mission.shopVisit)return tobinHomeLines;return ['host','intro','notes','shelter','thanks'];
  }
 }
+let pubStage=null;
+function renderPubTable(dt){
+ if(pubStage.key==='destination')viewerFrame(dt);
+ if(!pubStage.live){
+  if(!pubTable.ready(pubStage))return;
+  setBackdrop('');overlay.style.display='none';
+  ui.classList.add('pub-live');pubStage.live=true;
+ }
+ pubTable.render(pubStage,dt);
+}
 function showExpeditionRoom(){
  const room=expeditionRoom();if(!room)return;
+ const previous=pubStage;pubStage=null;
  if(room==='shop'&&(p.mission.shopVisit||p.senetPanels==='aboard'&&p.mission.wickPassage&&!p.mission.quillLine)){
   p.mission.shopVisit??={age:0};showTobinHome();return;
  }
@@ -267,13 +279,18 @@ function showExpeditionRoom(){
   buttons=act(docketFace(reverse)[1],'turn')+buttons;
  }else releaseDocket();
  const table=room==='pub'&&!docket;
- ui.className=table?'hearth-meeting voss-table':docket?'hearth-meeting golden-inspection voss-inspection':'hearth-meeting';
+ ui.className=table?'hearth-meeting voss-table'+(beforeVoss?'':' voss-company'):docket?'hearth-meeting golden-inspection voss-inspection':'hearth-meeting';
  const print=table?'<div class="pub-print"><div style="background-image:url('+esc(Art.url('art/'+art+'.webp'))+')"></div></div>':'';
  ui.innerHTML=print+'<header class="hearth-top"><div><span class="eyebrow">'+esc(d.place)+'</span>'+(terms||'<h1>'+esc(d.title)+'</h1>')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
   (docket?modelViewerControls(docketFace(reverse)[0]):'')+
   '<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  if(docket)frameDocket(reverse);
  ensurePadFocus();AudioDeck.speak(line,actor);save();
+ if(room==='pub'){
+  pubTable.preload();
+  pubStage=pubTable.open(actor,line,i||declining?previous:null);
+  renderPubTable(0);
+ }
 }
 function expeditionRoomAction(action){
  const room=expeditionRoom();if(!room||mode!=='station'||lastPortTab!=='expedition')return;
@@ -313,6 +330,7 @@ function expeditionRoomAction(action){
  if(i<lines.length-1){m.quillLine=i+1;showExpeditionRoom();return}
  delete m.quillLine;delete m.universityAtTable;AudioDeck.stopVoice();
  if(room==='pub'&&m.quillDeclining){
+  pubStage=null;
   p.quillBookmark=5;p.quillPlotPending=true;p.mission=null;
   log('University public house · Kade kept the seat by the door. I can come back when I’m ready.');
   stationPage('concourse');save();return;
@@ -521,7 +539,7 @@ function expeditionState(){
   if(leg==='sphereCity'&&m.insideWall)m.expeditionState.innerFlight={clock:0,calls:[],heard:[],population:{arrival:true,contacts:[],hostiles:0,nextBeat:3}};
   if(leg==='sphereBarrier'&&m.sphereWing)m.expeditionState.outerFlight={clock:0,calls:[],heard:[]};
   if(leg==='choirIngress'&&m.sortieChart)m.expeditionState.gateSortie={clock:0,calls:[],heard:[]};
-  if(leg==='juniperLift'&&m.liftChart)m.expeditionState.liftRun={clock:0,calls:[],heard:[]};
+  if(leg==='juniperLift'&&m.liftChart)m.expeditionState.liftRun={clock:0,calls:[],heard:[],glassSurvey:true};
   if(leg==='juniperDefense'&&m.orbitChart)m.expeditionState.ridgeFlight={clock:0,calls:[],heard:[],waves:[0,0,0,0],waveAt:[0,0,0,0]};
   if(leg==='rescueDeparture'&&p.vigilSurvey)m.expeditionState.vigilDeparture={calls:[],heard:[],clock:0};
   if(leg==='rescueAmbush'&&p.vigilSurvey){
@@ -580,8 +598,8 @@ function expeditionState(){
  if(leg==='homeward'&&p.greyhavenSurvey&&m.wickPassage&&state.phase==='start'&&!state.homeFlight&&!state.heard.includes('surrender'))state.homeFlight={calls:[],heard:[]};
  return state;
 }
-function expeditionShips(){return world.filter(e=>e.expeditionRole&&!e.dead)}
-function expeditionShip(role){return world.find(e=>e.expeditionRole===role&&!e.dead)}
+function expeditionShips(){return flightActors().filter(e=>e.expeditionRole&&!e.dead)}
+function expeditionShip(role){return flightActors().find(e=>e.expeditionRole===role&&!e.dead)}
 function expeditionPortal(kind,destination){return world.find(e=>e.kind===kind&&e.destination===destination)}
 function expeditionEntrance(){if(step()?.sphere||step()?.evac||step()?.lair||step()?.president)return null;if(step()?.kessel)return kesselLane();if(step()?.arch)return null;if(step()?.yard)return yardLane();if(step()?.krell)return krellLane();const s=expeditionState();if(s.homeFlight&&!s.homeFlight.open)return null;if(s.leg==='homeward'&&p.greyhavenSurvey)return !s.section&&!s.route?greyhavenEscortRing(false):null;if(s.departure&&s.departure.cleared<s.route||s.glassContact&&!s.glassContact.open)return null;return escapeLane(expeditionLanes[s.leg]?.[s.route],s.section)}
 function expeditionMark(name,pos){return world.find(e=>e.expeditionMark===name)||add('waypoint',name,pos.slice(),{mission:true,expeditionMark:name,r:18})}
@@ -665,6 +683,7 @@ function snapshotExpedition(){
   ...(e.plasmaEscort?npcDriveSnapshot(e):{}),
   ...(s.vigilAmbush&&e.pass?{pass:e.pass.slice()}:{}),
   ...(e.forgeScorch?{forgeScorch:e.forgeScorch}:{}),
+  ...(e.gunDeck?{hullRating:e.hullRating,batteries:e.batteries,batteryReload:e.batteryReload}:{}),
   ...(e.amberWing&&s.phase!=='berth'&&e.pass?{pass:e.pass.slice()}:{}),
   ...(e.digInterdictor||e.collarPursuit?{pass:e.pass,missileStock:e.missileStock,disruptorStock:e.disruptorStock}:{}),
   ...(e.escortFit?{escortFit:JSON.parse(JSON.stringify(e.escortFit)),mountAim:e.mountAim}:{}),
@@ -1279,7 +1298,10 @@ function moveExpedition(e,dt){
   const flag=expeditionShip('flag');
   if(flag&&e===flag){
    const pilot=expeditionShip('defector0');
-   if(s.margravineRun?.fuseAt==null&&s.pass&&pilot&&pilot.cloak<.7)updateDefenseBattery(e,pilot,dt);
+   if(e.gunDeck){
+    // She fires on Voll's pass, then saves her guns for Rook.
+    if(s.margravineRun?.fuseAt==null)updateGunDeck(e,s,dt,s.margravineRun.breachedAt==null&&s.pass&&pilot?.cloak<.7?pilot:null);
+   }else if(s.margravineRun?.fuseAt==null&&s.pass&&pilot&&pilot.cloak<.7)updateDefenseBattery(e,pilot,dt);
    return true;
   }
   if(flag){
@@ -1409,9 +1431,9 @@ function vollCamera(chase){
 function drawPhasingShip(e,r,b){
  if(e.cloak>=1)return;
  const flag=e.expeditionRole==='flag',tint=skinFor(e);
- const key=isCedarDestroyer(e)?'crown-finch':e.krellFlag?'sundial-battleship':flag?'ids-margravine':e.gunboat?'directorate-gunboat':'h'+e.model+(tint||'');
+ const key=isCedarDestroyer(e)?'crown-finch':e.krellFlag?e.gunDeck?'sundial-deck':'sundial-battleship':flag?'ids-margravine':e.gunboat?'directorate-gunboat':'h'+e.model+(tint||'');
  let hull=r.cache.get(key)?.m;
- if(!hull)hull=isCedarDestroyer(e)?Landmarks.cedarDestroyer():e.krellFlag?Landmarks.sundial():flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat(e.name):imported?.meshes?.get(Models.names[e.model]?.toLowerCase())||Models.ship(e.model,tint||undefined);
+ if(!hull)hull=isCedarDestroyer(e)?Landmarks.cedarDestroyer():e.krellFlag?Landmarks.sundial(!!e.gunDeck):flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat(e.name):imported?.meshes?.get(Models.names[e.model]?.toLowerCase())||Models.ship(e.model,tint||undefined);
  const bounds=contactTree(hull),cut=bounds.lo[2]+(bounds.hi[2]-bounds.lo[2])*smoothStep(clamp(e.cloak,0,1));
  r.mesh(key,hull,e.pos,e.scale,b,0,'#ffffff',null,0,cut);
  if(e.hiddenDefector){drawCloakBand(e,r,b,hull,cut,e.cloak,'#63bbcc','#e3fbff');return}
@@ -1666,6 +1688,8 @@ function expeditionOrders(){
   const guide=quillRouteGuide(s,e);return [guide.title,guide.hint];
  }
  if(s.leg==='breakout')return [s.phase==='hole'?'Take the survey hole back to Scholar’s Reach.':'Protect Senet and clear the station attack.',s.phase==='hole'?'Couple to the marked jump hole.':expeditionHostiles().length+' hostile contacts'];
+ const deck=s.leg==='defectors'&&gunDeckStage(expeditionShip('flag'));if(deck)return [deck.order,deck.detail];
+ if(s.leg==='defectors'&&margravineAbandoned(s))return ['Get clear of the Margravine.','Her crew is abandoning ship.'];
  if(s.leg==='defectors')return [({start:'Head for the Amber Crossing lane.',hail:'Listen to the two Directorate pilots.',guide:'Follow Voll to the Greyhaven hole.',intercept:'Hold with Senet while Voll approaches the Margravine.',attack:'Cover the cloaked torpedo run.',battle:'Eliminate the battleship’s escorts.',hole:'Jump to Greyhaven with Senet.'})[s.phase],e?.name||'Stay with the freighter.'];
  if(s.homeFlight){
   if(s.phase==='orbit')return ['Hold for clearance.','Wait for Senet and Kade.'];

@@ -28,6 +28,7 @@ async function record(name,change=''){
 }
 
 test('both Slate edits show the receiving deck before and after a real needle sweep',async()=>{
+ assert.equal(scenes['slate-receiving-walk'].canvas,true);
  for(const name of ['slate-receiving-walk','slate-valve-check'])
   assert.match(await record(name),/opening deck frames, \d+ distinct needle angles, \d+ closing deck frames/);
 });

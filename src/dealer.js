@@ -190,6 +190,48 @@ function forwardGunTrial(bank,standby){
  }
  return {damage:Math.round(damage),limited,range:guns.length?Math.round(Math.min(...guns.map(m=>m.g.range))):0};
 }
+// The university and Wager trips can start in the original Waylark.
+// Compare one free socket on the actual ship. The counter still handles
+// the purchase and fitting separately, just as for a walk-in customer.
+function outboundGunCheck(){
+ if(p.slot!=='classic'||!p.port)return null;
+ const ferry=atSphereDeck();
+ if(!ferry&&(p.mission||(p.chapter===4?waitingForQuill()||canMeetVoss():p.chapter!==5||waitingForHollis()||atWager())))return null;
+ const bank=p.mounts||[p.gun],slot=nextGunSocket(bank);
+ if(slot>=ship().mounts)return null;
+ const current=forwardGunTrial(bank,{});
+ const expected=ferry?progressionFits[storyFitSteps[p.chapter]-1]:patrolBenchmark(p.chapter===4?'Cambridge':'Dublin');
+ if(current.damage>=20*expected.armorDps)return null;
+ const spares=lockerGuns(ship(),bank);
+ let best=null;
+ for(const index of new Set([...spares,...dealerStock('gun')])){
+  const gun=U.guns[index],owned=spares.includes(index);
+  if(!gun||gun.turret||gun.tier>ship().weaponClass||gun.missionLoot)continue;
+  if(!owned&&(gun.price>p.credits||marketRestriction('gun',gun)))continue;
+  const trialBank=bank.slice();trialBank[slot]=index;
+  const trial=forwardGunTrial(trialBank,{});
+  if(trial.limited||trial.range<current.range||trial.damage<=current.damage)continue;
+  if(!best||owned&&!best.owned||owned===best.owned&&trial.damage>best.trial.damage)
+   best={index,gun,trial,owned,slot};
+ }
+ return best;
+}
+function outboundGunNote(){
+ const offer=outboundGunCheck();
+ if(!offer)return '';
+ const {index,gun,owned,slot}=offer;
+ const label=owned?'See '+gun.name+' in your locker':'Inspect '+gun.name+' · '+num(gun.price)+' cr';
+ return '<div class="actions outbound-fit">'+button(label,'checkgun:'+index,'smallBtn')+
+  '<span class="small">Empty mount '+(slot+1)+' · '+(owned?'Choose Add to bank':'Buy to locker, then Add to bank')+'</span></div>';
+}
+function inspectOutboundGun(index){
+ const offer=mode==='station'&&outboundGunCheck();
+ if(!offer||index!==offer.index)return;
+ counter.outbound={index,slot:offer.slot};
+ doAction('armtab:guns');
+ doAction(offer.owned?'stock:hold':'stock:dealer');
+ doAction('pickware:'+index);
+}
 function forwardGunComparison(index){
  const bank=p.mounts||[p.gun],slot=nextGunSocket(bank);
  const current=forwardGunTrial();
@@ -411,8 +453,14 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  notes='<p class="small">List '+num(hullListPrice(idx))+' cr · Trade-in allowance '+num(hullAllowance())+' cr · Hull balance '+num(shipCost(idx))+' cr</p>';
  const kit=ShieldMarkets.kit(o);if(kit)notes+='<p class="small">Hull fitting · '+esc(kit.name)+'</p>'}
  else if(type==='gun'){let g=o,stock=gunInventory()[idx]||0,bank=p.mounts||[p.gun],used=mountedGuns().filter(i=>i===idx).length,locked=g.tier>ship().weaponClass,cost=g.price;let cannot=(!held&&(p.credits<cost||!!restriction)),spare=stock-used;
+ // On a Dispatch visit, Enter should offer to fit the paid spare before
+ // buying another. Once it is fitted, point back to the plotted trip.
+ const request=counter.outbound?.index===idx?counter.outbound:null;
+ const fitted=request&&bank[request.slot]===idx,add=request&&!fitted&&spare>0&&nextGunSocket(bank)===request.slot;
  const swapPrimary=bank[0]===idx&&spare>0&&gunWear(idx,0)!==gunWear(idx,used);
- actions='<div class="actions">'+(!held?button('Buy to locker · '+num(cost)+' cr','transact','act primary','',cannot):'')+(g.turret?button('Mount turret','fit:turret','act','',locked||spare<1||nextGunSocket(p.turretMounts||[])>=(ship().turrets||0)):button(swapPrimary?'Swap primary with spare':bank[0]===idx?'Primary equipped':'Mount as primary','fit:primary','act','',locked||spare<1||(bank[0]===idx&&!swapPrimary))+button('Add to bank','fit:add','act','',locked||spare<1||nextGunSocket(bank)>=ship().mounts))+(held?button('Sell spare · '+num(spareGunPrice(idx,used))+' cr','sellware','smallBtn','',spare<=0):'')+(used&&(g.turret||bank.length>1)?button('Unmount one','unfit','smallBtn'):'')+'</div>';
+ actions='<div class="actions">'+(!held?button('Buy to locker · '+num(cost)+' cr','transact',add||fitted?'act':'act primary','',cannot):'')+(g.turret?button('Mount turret','fit:turret','act','',locked||spare<1||nextGunSocket(p.turretMounts||[])>=(ship().turrets||0)):button(swapPrimary?'Swap primary with spare':bank[0]===idx?'Primary equipped':'Mount as primary','fit:primary','act','',locked||spare<1||(bank[0]===idx&&!swapPrimary))+button('Add to bank','fit:add',add?'act primary':'act','',locked||spare<1||nextGunSocket(bank)>=ship().mounts))+(held?button('Sell spare · '+num(spareGunPrice(idx,used))+' cr','sellware','smallBtn','',spare<=0):'')+(used&&(g.turret||bank.length>1)?button('Unmount one','unfit','smallBtn'):'')+'</div>';
+ if(fitted)actions=(atSphereDeck()?button('Return to flight orders','dock:concourse','act primary'):
+  button('Return to Dispatch','dock:dispatch','act primary'))+actions;
  notes='<p class="small">Owned '+stock+' · Mounted '+used+' · '+(g.turret?p.turretMounts||[]:bank).filter(Number.isInteger).length+' / '+(g.turret?(ship().turrets||0):ship().mounts)+(g.turret?' turret hardpoints':' gun hardpoints')+(spare>0&&gunWear(idx,used)>0?' · Next spare '+weaponIntegrity(gunWear(idx,used),gunConditionScale(idx))+'% integrity':'')+(locked?' · Requires a class '+g.tier+' hull.':'')+'</p>'
  }else{
   const copy=p.launcherOwned.indexOf(idx),owned=copy>=0,equipped=p.secondary===idx,spare=spareLauncherCopy(idx);
@@ -465,7 +513,9 @@ function bindModelControls(el){
  bindViewerPointers(el);el.onwheel=e=>{e.preventDefault();counter.zoom=clamp(counter.zoom*(e.deltaY<0?1.1:.91),.65,1.85)};el.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;e.preventDefault();e.stopPropagation();setModelSpin(false);if(e.code==='ArrowUp'||e.code==='ArrowDown')counter.tilt=clamp(counter.tilt+(e.code==='ArrowUp'?.12:-.12),-1.37,1.37);else counter.heading+=e.code==='ArrowRight'?.18:-.18};
 }
 function attachModelCanvas(el){
- if(!modelCanvas){modelCanvas=document.createElement('canvas');modelCanvas.id='displaymodel';modelRenderer=new SpaceRenderer(modelCanvas,true);modelRenderer.showroom=true}
+ if(!modelCanvas){modelCanvas=document.createElement('canvas');modelCanvas.id='displaymodel';modelRenderer=new SpaceRenderer(modelCanvas,true);modelRenderer.showroom=true;
+  watchDisplay(modelRenderer,next=>{modelRenderer=next;modelCanvas=next.canvas});
+ }
  el.prepend(modelCanvas);
 }
 function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null;return}attachModelCanvas(el);

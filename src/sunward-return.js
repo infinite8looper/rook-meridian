@@ -96,10 +96,13 @@ function rememberReturnShips(){
   if(kade){s.moonBerth=kade.npcPort?{pose:escortShipPose(kade),visit:escortPortVisit(kade)}:null;
    s.moonDock=flight.auto===moon.id&&flight.autoMode==='dock'||flight.portRequest?.port===moon.id&&flight.portRequest.kind==='dock'}
  }
- for(const e of world)if(e.returnRole&&!e.dead)s.poses[e.returnRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass};
+ for(const e of world)if(e.returnRole&&!e.dead)s.poses[e.returnRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,...(e.returnRole==='cruiser0'?{hullRating:e.maxHealth}:{}),shield:e.shield,fire:e.fire,pass:e.pass};
 }
 const crossingPilots=['Oriel','Brant','Merle'];
 const cruiserNames=['Greyfin','Downriver','Mercer'];
+// Losing Greyfin ends the approach. She has to stay up long enough for a pilot
+// who clears the fighters first to reach the torpedo bombers.
+const greyfinHull=3000,formerGreyfinHull=1800;
 function returnActor(role,name,model,pos,hull,opts={}){
  const s=sunwardFlight();if(s.lost.includes(role))return;
  let e=returnShip(role);if(e)return e;
@@ -108,6 +111,8 @@ function returnActor(role,name,model,pos,hull,opts={}){
  e??=add('traffic',name,pos);
  Object.assign(e,{name,mission:true,returnRole:role,model,scale:3.1,r:7,t0:1,fire:1,slow:0,passSlot:0,health:hull,maxHealth:hull,maxShield:65,shield:65,
   faction:'Liberty Navy',vesselClass:'Security escort',gunIndex:4,yaw:.4,...opts,...s.poses[role]});
+ // A save from before the stronger hull keeps the same share of it.
+ if(role==='cruiser0'&&s.poses[role]?.health&&!s.poses[role].hullRating)e.health*=hull/formerGreyfinHull;
  return e;
 }
 function returnFighters(){return world.filter(e=>e.returnPilot&&!e.dead)}
@@ -144,7 +149,7 @@ function buildSunwardFlight(){
   if(st.kind==='cruiserRun')positionPaleAttackers(true);
   return buildStriderSquadron();
  }
- for(let i=0;i<3;i++)returnActor('cruiser'+i,'CNS '+cruiserNames[i],35,V.add(muster,V.add(V.mul(side,(i===1?1:i===2?-1:0)*180),V.mul(axis,i?130:0))),i===0?1800:1250,
+ for(let i=0;i<3;i++)returnActor('cruiser'+i,'CNS '+cruiserNames[i],35,V.add(muster,V.add(V.mul(side,(i===1?1:i===2?-1:0)*180),V.mul(axis,i?130:0))),i===0?greyfinHull:1250,
   {capital:true,returnCruiser:i+1,vesselClass:'Concord cruiser',scale:18,r:43,passSlot:i+1,gunIndex:reliefGunIndex()});
  return returnShip('cruiser0');
 }
@@ -733,6 +738,7 @@ function captainArt(shot,portrait=false){
 }
 function showCaptainTable(){
  if(!atCaptainTable())return;
+ const conversation=copperStage?.scene===captainTalk?copperStage:null;
  const m=p.mission,keys=captainSequence(),i=m.captainLine||0,key=i<0?'arrival':keys[i];
  const part=key==='teeth'&&m.eyeletLine;
  const [speaker,line]=part?eyeletLines[part]:key==='brief'&&m.firstShot?defenseCalls.firstFire:captainLines[key];
@@ -744,7 +750,7 @@ function showCaptainTable(){
   setBackdrop('bar');storyBackdrop=art;
   Art.cache(captainArt(shot,portrait));
  }
- for(const next of keys.slice(i+1,i+3))Art.cache(captainArt(captainShots[next],portrait));
+ if(!conversation?.live)for(const next of keys.slice(i+1,i+3))Art.cache(captainArt(captainShots[next],portrait));
  ui.className='hearth-meeting captain-table dialogue-stage';
  const clock=part==='mark'?eyeletSketch():part==='proof'?eyeletDrawing():key==='correction'&&p.greyfinTrace?'<aside class="timing-strip" data-clock-card aria-live="polite">'+captainClockCard()+'</aside>':
   key==='brief'&&captainFreightRecord()?'<aside class="timing-strip" data-freight-card aria-live="polite">'+captainFreightCard()+'</aside>':'';
@@ -753,6 +759,8 @@ function showCaptainTable(){
  if(part==='mark')actions=button('Put the pencil down','captain:leave','act');
  if(part==='proof')actions=button('Send the sketch without a name','captain:send','act primary')+button('Keep it in my pocket','captain:pocket','act');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Copper Reach</span><h1>Terraforming canteen</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+frame+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p>'+clock+'<div class="actions">'+actions+'</div></section>';
+ copperStage=captainTalk.open(speaker,line,conversation);copperStage.card=!!clock;captainTalk.preload();
+ if(captainTalk.ready()){if(!conversation?.live)cutPicture();clearCopperPainting()}
  ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
 function captainAction(key){
@@ -777,6 +785,6 @@ function captainAction(key){
   if(!['freedom','duty'].includes(key))return;p.striderReply=key;
  }else if(key!=='next')return;
  if(i<sequence.length-1){m.captainLine=i+1;showCaptainTable();return}
- delete m.captainSeated;AudioDeck.stopVoice();log(p.striderReply==='duty'?'Copper Reach · I asked Strider who signs his orders. I agreed to fly beside him.':'Copper Reach · Strider agreed to keep me on a civilian frequency.');
+ delete m.captainSeated;copperStage=null;AudioDeck.stopVoice();log(p.striderReply==='duty'?'Copper Reach · I asked Strider who signs his orders. I agreed to fly beside him.':'Copper Reach · Strider agreed to keep me on a civilian frequency.');
  rememberReturnShips();beginStriderFlight();progressStage();stationPage('concourse');save();
 }

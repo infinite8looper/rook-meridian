@@ -66,6 +66,10 @@ function visitGuidedFuseBody(e,mesh,sphere){
  else if(fracturedDigCollar(e))digQuarterContact(e,mesh);
  else if(e.kind==='kesselFrame')mesh(kesselFrameMesh(e),e.pos,basis,e.r);
  else if(hullWreck(e))mesh(e.foundryWreck?vesselHullMesh(e):shipMesh(e.model),e.pos,basis,e.scale);
+ else if(fixedWatch(e)){
+  if(e.shield>0)sphere(e.pos,e.r);
+  watchSurface(e,mesh);
+ }
  else if(isFlightVessel(e)){
   if(e.shield>0)sphere(e.pos,e.r);
   visitVesselSolids(e,(body,pos,size,axes)=>mesh(body,pos,axes,size));
@@ -114,7 +118,7 @@ function guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel){
    nearest={...(e===flight?{player:true}:{entity:e}),fraction,point:V.mix(from,to,fraction),proximity:true};
   }
  }
- for(const e of world){
+ for(const e of nearbyFlightScene(from,sweep)){
   if(e.dead||e.docked||e.flareSpec)continue;
   if(bounds){
    let extent=bounds.get(e);
@@ -131,5 +135,6 @@ function guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel){
  return nearest;
 }
 function guidedBodyRadius(e){
+ if(fixedWatch(e))return Math.max(e.r,watchRadius(e));
  return hasFixedBerth(e)?berthOuterRadius(e):hasStrikeGeometry(e)?strikeRadius(e):vesselReach(e);
 }

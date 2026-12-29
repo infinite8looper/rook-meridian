@@ -1,0 +1,78 @@
+{
+  "title": "Captain Strider, Copper Reach canteen",
+  "stage": "fitted as the story cast model strider-1 and played by src/captain-talk.js",
+  "generator": "Built-in imagegen through codex exec",
+  "sheets": {
+    "body": {
+      "file": "body.png",
+      "sha256": "53b0bb70e21826eb78ccc48697a75c22bac1077efc4b8662be3115fd9bca6e15",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Captain Strider, commander of the cruiser Greyfin: the man facing the viewer in the first attached image and the standing man at the right of the second attached image, same face. Black man in his early sixties, tall and upright, close-cropped tight gray curly hair, clean shaven with faint gray stubble, high cheekbones, deep lines beside the mouth. Long heavy midnight-navy wool naval greatcoat reaching just below the knee, double breasted with a wide folded lapel, high collar, two columns of worn brass buttons, brown piping along the edges, shoulder boards edged in worn gold braid with one small square brass pip each, two brass buttons on each cuff; black high-neck jumper under it, black trousers, black polished leather boots. Bare hands, no gloves, no hat. Nothing held.\nNo labels or text. Generate a WIDE PANORAMIC full-body 3D modeling turnaround sheet in one horizontal row of six equal spaces. Left to right EXACTLY these six views: straight front facing viewer, front 3/4 facing screen right, true side profile facing screen right, straight rear back to viewer, true side profile facing screen left, front 3/4 facing screen left. Lens effectively orthographic, waist-height, level. Heads aligned to the very top with small margin, entire soles resting at same ground line near bottom. Same relaxed neutral stance in each, both arms hanging straight at sides, slight gap from torso, wrists relaxed fingers gently curved visible, feet shoulder width apart. No gesture. Do not crop any feet or hair. Head and body rotate together. Neutral closed-mouth expression. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+      "references": [
+        {
+          "file": "assets/art/strider-captain.webp",
+          "sha256": "0e6f8b55ba8081cc3778bfd1a3210ec05e725955f8f9c19baa1ce880cb4389c1"
+        },
+        {
+          "file": "assets/art/strider-exit.webp",
+          "sha256": "7668e3e8f95e8c22d70ca60b3bbf31a8ec62cc8b2a4993fdd9302fca9291c01e"
+        }
+      ]
+    },
+    "face": {
+      "file": "face.png",
+      "sha256": "c5eb968ca5cf381a321c27d573b7818ee0a94cc338d8797956ae4716fb0849c5",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Captain Strider, commander of the cruiser Greyfin: the man facing the viewer in the first attached image and the standing man at the right of the second attached image, same face. Black man in his early sixties, tall and upright, close-cropped tight gray curly hair, clean shaven with faint gray stubble, high cheekbones, deep lines beside the mouth. Long heavy midnight-navy wool naval greatcoat reaching just below the knee, double breasted with a wide folded lapel, high collar, two columns of worn brass buttons, brown piping along the edges, shoulder boards edged in worn gold braid with one small square brass pip each, two brass buttons on each cuff; black high-neck jumper under it, black trousers, black polished leather boots. Bare hands, no gloves, no hat. Nothing held.\nThe attached turnaround sheet is this same person: match it exactly. A reference sheet in precisely TWO rows of THREE equally sized square head closeups (3:2 wide sheet). Every panel holds the same person's entire head, with a small margin over hair, neck, and top of shoulders, at identical scale. Very sharp detailed skin, eye anatomy, hair, natural expression with lips together, eyes looking forward in direction of nose. Orthographic eye level lens. Row 1 left to right: straight front facing viewer; 3/4 view facing screen right; strict profile facing screen right. Row 2 left to right: straight back looking away showing back of head and neck; strict profile facing screen left; 3/4 view facing screen left. No smile. Strict photo realism. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill, no harsh shadows. No lettering, labels, dividers or marks. Absolutely crisp in focus.",
+      "references": [
+        {
+          "file": "body.png",
+          "sha256": "53b0bb70e21826eb78ccc48697a75c22bac1077efc4b8662be3115fd9bca6e15"
+        },
+        {
+          "file": "assets/art/strider-captain.webp",
+          "sha256": "0e6f8b55ba8081cc3778bfd1a3210ec05e725955f8f9c19baa1ce880cb4389c1"
+        }
+      ]
+    },
+    "torso": {
+      "file": "torso.png",
+      "sha256": "c41b11612f9f2881137729d6e0bf019aa98e4c76d416c0eb4168efd9c4b6e034",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Captain Strider, commander of the cruiser Greyfin: the man facing the viewer in the first attached image and the standing man at the right of the second attached image, same face. Black man in his early sixties, tall and upright, close-cropped tight gray curly hair, clean shaven with faint gray stubble, high cheekbones, deep lines beside the mouth. Long heavy midnight-navy wool naval greatcoat reaching just below the knee, double breasted with a wide folded lapel, high collar, two columns of worn brass buttons, brown piping along the edges, shoulder boards edged in worn gold braid with one small square brass pip each, two brass buttons on each cuff; black high-neck jumper under it, black trousers, black polished leather boots. Bare hands, no gloves, no hat. Nothing held.\nThe attached turnaround sheet is this same person and outfit: match it exactly. A wide landscape sheet of FOUR equal tall panels in one horizontal row, each an enlarged upper-body crop of the same person from just above the chin down to just below the fingertips, all at identical scale and height, filling the panel from top to bottom. Left to right: straight front facing viewer; true side profile facing screen right; straight back; true side profile facing screen left. Same relaxed neutral stance as the turnaround, arms hanging straight at the sides with a visible gap from the torso, hands relaxed and completely visible, fingers gently curved. Orthographic level camera. Photographic material detail: weave, stitching, zips, wear, creases, skin and nails all crisp. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even frontal fill in every pose, no harsh shadows. No lettering, labels, dividers or marks. No overlap or cropped hands.",
+      "references": [
+        {
+          "file": "body.png",
+          "sha256": "53b0bb70e21826eb78ccc48697a75c22bac1077efc4b8662be3115fd9bca6e15"
+        },
+        {
+          "file": "face.png",
+          "sha256": "c5eb968ca5cf381a321c27d573b7818ee0a94cc338d8797956ae4716fb0849c5"
+        }
+      ]
+    }
+  },
+  "shot": {
+    "file": "shot.webp",
+    "sha256": "9c5904d8305f9e41cc7691ed6c292dc38098e32d9489667f0a5e8cc19a8f1c4e",
+    "source_png_sha256": "b118ab5a3d5e317d091fd1e1a5b8d39f43ceb9c5effc647573705fef7148b9bb",
+    "prompt": "Original Rook Meridian game: the same terraforming station canteen as the attached live game frame, an hour after sunset. Three pilots at the same steel table by the tall steel-framed window. Rook, dark-haired in a dark flight jacket with orange shoulder pads, sits on the left side facing us across the table; Kade, dark-haired woman in her dark flight jacket, sits beside him in the middle; Captain Strider, a lean older officer with grey hair and beard and a long dark naval coat as in the attached portraits, sits in a tubular steel chair at the right-hand end of the table, turned toward them, holding out a small brass winged pin on his open left palm. A mug, a steel flask, a pencil and a creased survey map lie on the table. Beyond the glass a deep blue-violet dusk over the red desert with the lit terraforming towers. Overhead warm canteen lamps give a soft pool on the table, cool window light on the edges, the far tables half empty. Camera at seated eye height across the table, 16:9, 35mm lens, photoreal, natural faces and hands, five fingers each, no text, no captions, no logos.",
+    "references": [
+      {
+        "file": "blocking.webp",
+        "sha256": "718706b98b0730960e6c6a1ca5bb98c5a7794e56874c45e15bec66a53c58e929",
+        "note": "live game frame of the same table by day, for positions; the original sent was a PNG"
+      },
+      {
+        "file": "assets/art/strider-captain.webp",
+        "sha256": "0e6f8b55ba8081cc3778bfd1a3210ec05e725955f8f9c19baa1ce880cb4389c1"
+      },
+      {
+        "file": "assets/art/strider-canteen.webp",
+        "sha256": "f70fe6031608999622e2dcd6c927de064e435b4a6384e36dce1ed6d52f52cdd5"
+      },
+      {
+        "file": "assets/art/copper-canteen-dusk.webp",
+        "sha256": "c7f7220b7c4d4c6a69ab55a52217fb014e3ecc71a294126250305083005837fa"
+      }
+    ],
+    "note": "The study gave Strider a short beard. The model keeps the clean-shaven face from the game's paintings."
+  }
+}

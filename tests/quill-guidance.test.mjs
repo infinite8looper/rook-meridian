@@ -149,7 +149,7 @@ test('Orders waits for Kade, identifies Voll from testimony and leads the freigh
  p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(st=>st.expedition==='breakout'),n:0,system:p.system,quillRevision:1,wickPrint:true};
  spawnLocal();launch();finishApproach();
  const taps=[],reports=new Set();
- let early=false,spoiler=false;
+ let early=false,spoiler=false,disarmed=false;
  function approachHome(){
   for(let i=0;i<29&&mode==='flight'&&expeditionLeg()!=='homeward';i++){
    const s=expeditionState(),tap=helmButton(),report=brief();
@@ -160,8 +160,15 @@ test('Orders waits for Kade, identifies Voll from testimony and leads the freigh
     taps.push(tap.textContent);doAction(tap.dataset.action);
    }
    for(let j=0;j<20&&mode==='flight';j++){
-    // Supply combat losses after the station breaks up and during the
-    // second wave. Leave both flight paths and the recorded calls intact.
+    // Supply combat losses only when the pilot has the helm. Voll strips
+    // the shield, but the five guns now require the player's fire.
+    if(s.leg==='defectors'&&s.phase==='attack'&&!disarmed){
+     const flag=expeditionShip('flag');
+     if(gunDeckStage(flag)?.order.includes('Shoot out')){
+      disarmed=deckGunMounts(flag).length===5;
+      hurt(flag,1e6,1e6,'laser');
+     }
+    }
     if(p.wickDestroyed&&s.leg==='breakout'&&s.phase==='start'||s.leg==='defectors'&&s.phase==='battle')
      for(const foe of expeditionHostiles())hurt(foe,1e6,1e6,'pulse',false);
     updateFlight(.05);
@@ -172,6 +179,7 @@ test('Orders waits for Kade, identifies Voll from testimony and leads the freigh
  // stays under the VM watchdog on shared CI runners.
  for(let batch=0;batch<20;batch++)run("approachHome()");
  assert.ok(run('!early&&!spoiler'));
+ assert.ok(run('disarmed'),'Voll handed the five guns to the player');
  assert.equal(run("taps.filter(t=>t!=='Select objective').join('|')"),'Dock with survey hole|Go To relay|Go To passage|Dock with passage');
  for(const text of ['Hold at the survey hole','Two pilots say','Senet recognized','Wait for Voll’s pass'])
   assert.ok(run("[...reports].some(t=>t.includes('"+text+"'))"),text);

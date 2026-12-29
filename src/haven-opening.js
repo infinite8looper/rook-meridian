@@ -159,7 +159,7 @@ function finishHavenOpening(){
 function openingCaption(f,place,area){
  ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">'+esc(area)+'</div><h1>'+esc(place)+'</h1></div>'+
   '<div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div>'+
-  (f.line?'<div class="cinesub"><div style="flex:1"><span class="eyebrow">'+esc(f.caption||f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>':'');
+  (f.line?'<div class="cinesub"><div style="flex:1"><span class="eyebrow">'+esc(DisplayNames.text(f.caption||f.speaker))+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>':'');
  ensurePadFocus();
 }
 function updateHavenOpening(dt,draw=true){

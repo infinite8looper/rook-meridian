@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 291204,
+  "record": {
+    "key": "Flight control\nWing leader lost. Isar combat checkpoint restored.",
+    "line": "Wing leader lost. Isar combat checkpoint restored.",
+    "speaker": "Flight control",
+    "text": "Wing leader lost. Isar combat checkpoint restored.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Flight control",
+      "slot": 327279053,
+      "direction": "Female adult English speaker with a cool, clear mid-range voice and a clipped, professional air traffic control delivery. Read out the short messages calmly at a steady conversational pace."
+    },
+    "scene": "isar-flight",
+    "audition_seed": 291204
+  }
+}

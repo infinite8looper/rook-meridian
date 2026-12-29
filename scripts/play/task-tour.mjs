@@ -15,7 +15,8 @@ const stops={
  docking:[story('classic',0,5,"pilotCommand('dock')"),2500],
  escort:[story('classic',0,2),1500],
  fight:[story('register',1,1),1500],
- // A real missile from one of the interceptors, waited for in each view.
+ // Stage one homing round per camera. The interceptor loadout and its
+ // choice of targets vary across runs. Keep the real flight HUD and seeker.
  missile:[story('register',1,1),300],
  // A target whose marker would fall under the overhead console.
  corner:[story('register',1,1),300],
@@ -31,6 +32,11 @@ const stops={
 export default async function taskTour(play){
  const picked=process.env.TOUR?.split(',')||Object.keys(stops),touch=process.env.ROOK_TOUCH==='1',frame=process.env.SHIP||'';
  await play.freeFlight();
+ const drag='[data-action="tiltdrag"]';
+ if(await play.evaluate(`!!document.querySelector('${drag}')`)){
+  await play.clickSelector(drag);
+  await play.waitFor(`!document.querySelector('${drag}')`,5000);
+ }
  await play.evaluate(`window.__hull=()=>{const i='${frame}'&&U.ships.findIndex(s=>cockpitFit(s).frame==='${frame}');if(i>0){p.ship=i;p.hull=maxHull();p.shield=maxShield()}};
   document.querySelector('#ui').dataset.taskTouch='${touch}';true`);
  for(const key of picked){
@@ -41,8 +47,9 @@ export default async function taskTour(play){
    await play.evaluate(`flight.view='${view==='outside'?'chase':'cockpit'}';flight.rearLook=${view==='behind'};flight.cam=null;true`);
    await play.wait(500);
    if(key==='missile'){
-    await play.evaluate('p.shield=maxShield();p.hull=maxHull();p.cm=6;true');
-    await play.waitFor("homingMissile()&&dist(homingMissile().pos,flight.pos)>150&&ui.orderPlate?.innerText.includes('Drop a decoy')",45000);
+    await play.evaluate(`p.shield=maxShield();p.hull=maxHull();p.cm=6;
+     launchBolt(V.add(flight.pos,[0,0,-600]),[0,0,200],{who:'enemy',radius:3,ttl:9,track:2,damage:5});true`);
+    await play.waitFor("homingMissile()&&ui.orderPlate?.innerText.includes('Drop a decoy')",6000);
    }
    if(key==='corner'){
     await play.evaluate(`(()=>{const e=target()||nearest(world.filter(radioThreat)),c=renderer.cam,z=260,at=(k,n)=>V.mul(c.basis[k],n);
@@ -50,6 +57,7 @@ export default async function taskTour(play){
     await play.wait(60);
    }
    play.note(key+' '+view+' '+JSON.stringify(await play.evaluate(`({mode,task:document.querySelector('.order-plate')?.innerText,old:[...document.querySelectorAll('.obj')].filter(e=>e.offsetParent&&!e.closest('.deck-stage')).length})`)));
+   if(await play.evaluate(`!!document.querySelector('${drag}')`))throw Error('Steering question covers '+key);
    await play.shot(key+'-'+view);
   }
   await play.evaluate('flight.rearLook=false;flight.view="cockpit";true');

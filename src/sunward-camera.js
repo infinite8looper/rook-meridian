@@ -89,7 +89,7 @@ function breakRellHull({mesh,box,tube,quad,sliceHull},bow,compact){
  const rack=sliceHull(Models.rellLighter('rack',compact),bow,cut);
  for(const key of ['p','n','e','c'])m[key]=m[key].concat(rack[key]);
  // The power trunk breaks at two staggered sockets inside a blackened rim.
- box(m,[0,0,cut],[.92,.39,.045],'#282328');
+ box(m,[0,0,cut],[.97,.45,.045],'#282328');
  box(m,[0,.06,cut+.031*dir],[.64,.22,.04],'#110f12');
  for(let i=-4;i<=4;i++){
   const x=i*.088,z=cut+dir*(.07+.026*Math.sin(i*13));
@@ -98,6 +98,8 @@ function breakRellHull({mesh,box,tube,quad,sliceHull},bow,compact){
  }
  for(let i=-1;i<=1;i+=2){
   box(m,[.73*i,0,cut],[.48,.37,.018],'#353138');
+  // The cut also passes through the lower transverse beam.
+  box(m,[.59*i,-.197,cut],[.81,.096,.018],'#353138');
   for(const h of [-.11,.11])box(m,[.73*i,h,cut+dir*.014],[.4,.024,.021],'#72523e');
  }
  m.e=m.e.map(x=>x*.24);

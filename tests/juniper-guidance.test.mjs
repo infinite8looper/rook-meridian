@@ -135,6 +135,8 @@ test('the lighter escort uses formation, keeps a hostile mark and lets the trans
  run("const mark=expeditionHostiles()[0];focusId=mark.id;tapHelm()");
  assert.ok(run("target()===mark&&flight.auto===lighter.id&&helmButton().hidden"));
  run("flight.pos=V.add(carrier.pos,[900,0,0]);updateEvacuationFlight(.1)");
+ assert.ok(run("!state().liftRun.arrival&&flight.auto===lighter.id&&target()===mark"));
+ run("lighter.pos=V.add(carrier.pos,[770,0,0]);updateEvacuationFlight(.1)");
  assert.ok(run("!flight.auto&&!flight.throttle&&!flight.cruise&&target()===mark"));
  assert.match(run('brief()'),/Hold outside/);
 });

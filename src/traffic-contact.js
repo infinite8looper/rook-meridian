@@ -9,7 +9,7 @@ function flightSceneIndex(){
  const actors=[],groups=[];
  let group;
  for(const e of world){
-  if(e.kind!=='rock'||!e.outerRockCell||!e.fieldRock){
+  if(e.kind!=='rock'||!(e.outerRockCell||e.mantleCell)||!e.fieldRock){
    actors.push(e);group=null;continue;
   }
   if(!group||group.rocks.length>=12){
@@ -17,7 +17,8 @@ function flightSceneIndex(){
    groups.push(group);
   }
   group.rocks.push(e);
-  const extent=Math.max(e.r,4*e.scale);
+  // Guided fuses use the wider vessel bound, direct fire uses 4 × scale.
+  const extent=vesselReach(e);
   for(let i=0;i<3;i++){
    group.min[i]=Math.min(group.min[i],e.pos[i]-extent);
    group.max[i]=Math.max(group.max[i],e.pos[i]+extent);
@@ -67,7 +68,7 @@ function vesselHullMesh(e){
  if(e.evacHeavy)return e.gunboat?Landmarks.choirGunboat():Landmarks.choirLaunchVessel();
  if(e.prisonTransport)return Landmarks.prisonTransport();
  if(e.veilFlagship)return Landmarks.veilFlagship(e.name);
- if(e.krellFlag)return Landmarks.sundial();
+ if(e.krellFlag)return Landmarks.sundial(!!e.gunDeck);
  if(e.expeditionRole==='flag')return Landmarks.margravine();
  if(isCedarDestroyer(e))return Landmarks.cedarDestroyer();
  if(e.gunboat)return Landmarks.directorateGunboat(e.name);

@@ -2508,7 +2508,7 @@ At 1280 × 720, draw the live Waylark and its fitted weapons in chase view with 
 
 At Hearth, set the chase camera above the northern hemisphere, pitch down 0.26 radians and bank 0.36 radians. The Canvas renderer now samples the sightline to the visible surface, its angle to the local normal and the direction of daylight. Ice, dust, volcanic haze and terrestrial atmosphere follow the same colour table as WebGL. Airless moons retain a hard limb. Gas giants pick up colour from the bands under the sightline. The twin-star map colours the scattered light as well as the surface.
 
-The WebGL and Canvas flight comparison covered altitudes from 12.6 m to 3,360 m. In a 549 × 209 patch of the 42 m altitude capture, the average per-channel difference between the two renderers fell from 58.15 to 11.75 out of 255. Surface texturing and lighting still differ. Recreate a normal HUD frame at 714 m with `node scripts/generate-previews.mjs --only hearth-banked-horizon --output dist/review/orbital-daylight`. Add `--canvas` and change the output directory to photograph the software renderer. [Hearth in a banked chase view](https://infinite8looper.github.io/rook-meridian/previews/hearth-banked-horizon.webp?capture=3bbf6ef9c854ee84)
+The WebGL and Canvas flight comparison covered altitudes from 12.6 m to 3,360 m. In a 549 × 209 patch of the 42 m altitude capture, the average per-channel difference between the two renderers fell from 58.15 to 11.75 out of 255. Surface texturing and lighting still differ. Recreate a normal HUD frame at 714 m with `node scripts/generate-previews.mjs --only hearth-banked-horizon --output dist/review/orbital-daylight`. Add `--canvas` and change the output directory to photograph the software renderer. [Hearth in a banked chase view](https://infinite8looper.github.io/rook-meridian/previews/hearth-banked-horizon.webp)
 
 ### Flying past Hearth’s limb, December 7
 
@@ -2853,7 +2853,7 @@ When Kade invites Rook to Slate Landing Station, take the stairs below arrivals.
 
 Run `node scripts/play/slate-counter.mjs <build> <output> webgl` and repeat with `canvas` in a separate output directory. Muted Chrome checks the scaffold warning at 1360 × 765 and the roll call at 667 × 375 in landscape. Both routes defer the offer, reload the pilot, check the promised safeguard and sign. For the earned approach, run `uv run --offline --with playwright python scripts/play/slate-offer.py <build> <pilot.json> <output>` with a Hoshin approach or Slate Landing arrival save. That run also checks the recorded lines and reloads with the pencil marks facing up.
 
-The [gate pass preview](https://infinite8looper.github.io/rook-meridian/previews/slate-noodle-counter.mp4?capture=15c794ad1f8a38d0) runs for 7.2 seconds. Capture starts at the stamp and uses the two dialogue controls to turn the live model. The renderer checks both intermediate angles and the two inscriptions before it accepts the clip.
+The [gate pass preview](https://infinite8looper.github.io/rook-meridian/previews/slate-noodle-counter.mp4) runs for 7.2 seconds. Capture starts at the stamp and uses the two dialogue controls to turn the live model. The renderer checks both intermediate angles and the two inscriptions before it accepts the clip.
 
 ## Flight clearance and wing joins
 

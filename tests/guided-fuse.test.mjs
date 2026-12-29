@@ -57,6 +57,22 @@ test('volley bounds include a crossing ship’s whole step and each round’s ow
  short(probe)===null&&short(wide)?.entity===near&&short(probe)===null`));
 });
 
+test('the city debris index preserves direct impacts and proximity triggers while excluding distant cells',()=>{
+ const run=flightRange();
+ run(`const stone=(x,i)=>add('rock','Mantle fragment',[x,0,0],
+  {fieldRock:true,mantleCell:'mantle-'+i,model:0,r:15,scale:15,spin:0});
+ const rock=stone(0,0),direct={who:'player'},guided={...probe,warhead:{fuse:40}};
+ const trace=round=>projectileImpact(round,[0,0,-180],[0,0,45]);
+ const a=trace(direct),b=trace(guided);
+ for(let i=1;i<1300;i++)stone(5000+i*100,i);
+ volleyBounds=new Map();`);
+ assert.ok(run('a.entity===rock&&b.entity===rock&&b.proximity&&b.fraction<a.fraction'));
+ assert.ok(run('!flightActors().includes(rock)&&nearbyFlightScene(rock.pos,225).length<=12'));
+ assert.ok(run('trace(direct).fraction===a.fraction&&trace(guided).fraction===b.fraction'));
+ run('world=world.slice(1)');
+ assert.ok(run('!trace(direct)&&!trace(guided)'));
+});
+
 test('owner immunity does not postpone other contacts, and positive owner safety can end midway through travel',()=>{
  const run=flightRange();
  run(`flight.pos=[0,0,0];p.shield=100;const a=[0,0,-1],z=[0,0,1];

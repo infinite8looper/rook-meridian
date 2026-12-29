@@ -380,6 +380,7 @@ function parkedLoaner(){
 }
 let motorPoolVisit=null;
 function showMotorPool(speaker,line){
+ roomShader.prepare(renderer,'hearth');
  if(p.hearthConcern){hearthSeated.preload();motorCast.preload(['fitter'])}
  else motorCast.preload(['rook','clerk','fitter']);
  const record=p.recruitment,prior=record.bayMoment;
@@ -390,9 +391,10 @@ function showMotorPool(speaker,line){
  const offer=hearthMeetings.outfit.length;
  const passStart=record.outfit===offer?clock-age:record.outfit>offer?prior?.passStart:undefined;
  motorPoolVisit={speaker,line,age,clock,passStart};
- const art=['waylark-airframe','waylark-writ','hearth-handover','hearth-motor-pool-metals','hearth-apron-materials','deck-engineering','deck-bay-materials','horizon-capital'];
+ const art=['waylark-airframe','waylark-writ','hearth-handover','hearth-motor-pool-metals','hearth-apron-materials','deck-engineering','deck-bay-materials'];
  if(!renderer.presentingStory)art.push('rook-skin','arrival-faces','arrival-workwear','hearth-bar-workwear','hearth-bar-cast','kade-skin');
  for(const name of art)Art.cache('art/'+name+'.webp');
+ Art.cache(hearthRain.horizon());
  setBackdrop('');overlay.style.display='none';renderMotorPool(0);
 }
 function motorPoolParty(record,view){
@@ -543,7 +545,8 @@ function drawMotorPool(room){
  r.mesh('motor pool supply cart',()=>Landmarks.apronServiceCart('samples',0),[99.12,0,6.85],1,V.basis(.24));
  r.mesh('motor pool tag shadow',()=>Landmarks.loanerTag().shadow,room.tag,1,V.basis(.22));
  r.mesh('motor pool ignition tag',Landmarks.loanerTag,room.tag,1,V.basis(.22),0,'#ffffff',null,room.handLight);
- for(const actor of room.cast)if(!motorCast.draw(actor,room.age,r)&&!r.presentingStory){
+ for(const actor of room.cast)if(motorCast.draw(actor,room.age,r)){if(actor.role==='kade'&&actor.fitted)patrolBadge.draw(actor,r)}
+ else if(!r.presentingStory){
   // The emergency rigid-hand mesh has a shorter reach and a different palm axis.
   arrivalActor(actor.role==='rook'?{...actor,pos:[93.412,0,2.72],yaw:1.04}:actor,room.age);
  }

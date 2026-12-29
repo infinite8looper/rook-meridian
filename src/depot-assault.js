@@ -247,6 +247,8 @@ function depotObjective() {
 
 function depotHint() {
   const s = p.mission.assault;
+  const fix=s?.rally&&s.approach==='signal'&&!s.rally.contact&&world.find(e=>e.searchFix&&!e.dead);
+  if(fix&&dist(fix.pos,flight.pos)<600)return 'Hold position · the search wings are on their way';
   if(s?.rally&&s.approach==='signal')return s.rally.contact?'Intercept the contacts approaching Kestrel’s fix':'Lead Ward to the recorder coordinates · patrols converging';
   if(s?.rally&&s.approach==='trail'&&(s.rally.wings?depotScoutSlots:[2,3]).every(i=>s.down.includes(i)))return 'Follow the recorder bearing into the cloud';
   if(s?.rally&&s.inbound&&!s.rally.runJoined)return 'Cover Kiln wing on its approach';

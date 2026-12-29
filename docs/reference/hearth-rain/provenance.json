@@ -1,0 +1,37 @@
+{
+  "title": "Hearth on the evening Rook lands",
+  "generator": "Built-in imagegen through codex exec",
+  "date": "2026-12-25",
+  "pictures": {
+    "horizon": {
+      "file": "assets/art/horizon-capital-rain.webp",
+      "sha256": "93a2435bc283b7c2dc9bb637ff6d7eb92c72b5da3788cbe877fe0c16be63d997",
+      "prompt": "Edit the first attached painting, a very wide 3:1 harbour panorama, into the same place an hour later on a rainy night. Keep exactly the same buildings, bridge, water, cranes, hills, camera, framing and scale, with every structure in the same position. Change only the weather and the light: heavy low cloud in deep slate blue with no sunset colour and no pink, steady rain falling as fine slanting streaks, mist softening the far hills, wet reflections, building windows still lit but dimmer and partly blurred by rain. Match the blue night colour and rain of the second attached painting. No text, no people, no window frames. 3:1 wide.",
+      "references": [
+        {
+          "file": "assets/art/horizon-capital.webp",
+          "sha256": "a529f4c6811023f66ba4dcb8782c666d7e348067d1d10183b94138e1ae02f188"
+        },
+        {
+          "file": "assets/art/hearth-counter.webp",
+          "sha256": "567381ae6b3dc6ec2d6d046a3f73f949c2c9044ea889d636522e206c79690dbd"
+        }
+      ]
+    },
+    "approach": {
+      "file": "assets/art/hearth-landing-rain.webp",
+      "sha256": "123d9b513895d5305c6e267df916639fe0857125842fa6bdc649fe254356a2bb",
+      "prompt": "Edit the first attached painting into the same place at rainy dusk. Keep exactly the same hangar opening, ship, ladder, vehicles, people, towers, camera and framing. Change only the weather and light: low dark slate-blue cloud, steady rain falling outside the opening, mist between the towers, lit windows in the towers, rain blown a little way onto the wet floor at the threshold, warm hangar lamps now the main light inside. No sun, no blue sky, no white clouds, no pink. Match the rain and blue night of the second attached painting. No text. 16:9.",
+      "references": [
+        {
+          "file": "assets/art/scene-manhattan.webp",
+          "sha256": "04f230bd930cee3759fa2a07a6061217e7ac078e087bc3bbe507d0949f01ccf1"
+        },
+        {
+          "file": "assets/art/hearth-counter.webp",
+          "sha256": "567381ae6b3dc6ec2d6d046a3f73f949c2c9044ea889d636522e206c79690dbd"
+        }
+      ]
+    }
+  }
+}

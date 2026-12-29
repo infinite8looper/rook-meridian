@@ -150,7 +150,7 @@ function quayReferee(){
 }
 function quayApplicants(){
  if(p.slot==='classic'&&p.senetSheltered&&p.quayBreakfast?.choice)return 'lamps';
- if((p.slot==='free'||p.slot==='classic'&&p.chapter>=13)&&quayReferee())return 'apprentices';
+ if(surveyPilotEligible()&&quayReferee())return 'apprentices';
 }
 function quayClock(minutes){
  const t=(minutes+1440)%1440;

@@ -274,10 +274,41 @@ function fitSystemLights(sample){
   for(let k=0;k<3;k++)ambient[k]+=.25*ray.rgb[k];
  return {...sample,ambient,rays};
 }
+// A WebGL surface cannot also supply a 2D context. Keep the original
+// canvas for the restore event and let its owner move the temporary
+// surface between pages as usual. Controls belong to the UI above it.
+function watchDisplay(initial,install){
+ if(!initial.gl)return;
+ const {canvas,showroom}=initial;
+ let fallback;
+ canvas.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();
+  if(fallback)return;
+  const replacement=canvas.cloneNode(false);
+  fallback=new SpaceRenderer(replacement,showroom,true);
+  fallback.showroom=showroom;
+  canvas.replaceWith(replacement);
+  install(fallback);
+ });
+ canvas.addEventListener('webglcontextrestored',()=>{
+  if(!fallback)return;
+  // All programs, buffers and textures need rebuilding, even when the
+  // browser returns the original WebGLRenderingContext object.
+  let fresh;
+  try{fresh=new SpaceRenderer(canvas,showroom)}
+  catch(error){console.warn('Continuing in Canvas mode',error);return}
+  if(!fresh.gl||fresh.gl.isContextLost())return;
+  fresh.showroom=showroom;
+  canvas.style.cssText=fallback.canvas.style.cssText;
+  fallback.canvas.replaceWith(canvas);
+  fallback=null;
+  install(fresh);
+ });
+}
 class SpaceRenderer{
- constructor(canvas,alpha=false){
+ constructor(canvas,alpha=false,software=false){
   const options={alpha,antialias:true,powerPreference:'high-performance'};
-  this.canvas=canvas;this.gl=canvas.getContext('webgl',options)||canvas.getContext('experimental-webgl',options);
+  this.canvas=canvas;this.gl=software?null:canvas.getContext('webgl',options)||canvas.getContext('experimental-webgl',options);
   this.cache=new Map();this.images=new Map();this.sphere=sphereMesh();this.cam={eye:[0,0,-10],basis:V.basis(),fov:1.02};this.lens=[1,1];
   if(!this.gl){
    // Keep the projected terrain tiles and the frame readback on the same
@@ -392,6 +423,8 @@ class SpaceRenderer{
    vec4 z=mix(castRows[i+2],castRows[j+2],aSpeech.z);
    vec4 v=vec4(point,1.);
    point=vec3(dot(x,v),dot(y,v),dot(z,v));
+   // Light the locks as one head of hair. Each lock's own round side makes rope.
+   if(f==1.)n=normalize(mix(n,normalize(aP-vec3(0.,1.64,.01)),.5));
    n=normalize(vec3(dot(x.xyz,n),dot(y.xyz,n),dot(z.xyz,n)));
    vec3 wn=orient*n,view=-relativePos-orient*point;
    // castControls.x is the width of a pixel one metre away. A lock thinner
@@ -641,7 +674,7 @@ class SpaceRenderer{
   uniform bool outerPlate;
   uniform float wallTime,wallCharge;
   uniform vec4 wallFeeds;
-  uniform float canyonPad,cityTime,wickAlarm,paneTime,boothLight,pressLoad,tinPart;
+  uniform float canyonPad,cityTime,wickAlarm,paneTime,boothLight,lateLamp,pressLoad,tinPart;
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   vec3 systemDiffuse(vec3 n){
    vec3 diffuse=vec3(0.);
@@ -1029,6 +1062,9 @@ class SpaceRenderer{
     float key=max(dot(nn,normalize(vec3(-.57,.65,-.52))),0.);
     float fill=max(dot(nn,normalize(vec3(.62,.34,.55))),0.);
     float rim=pow(1.-max(0.,dot(nn,view)),3.);
+    // A silhouette catches light. The inside of a sleeve, seen from behind
+    // through an open armhole, does not.
+    if(mode==24)rim*=smoothstep(-.42,-.12,dot(nn,view));
     float fabric=1.;
     if(mode==11&&em<-.5&&hasTex>0.){
      vec3 w=abs(normalize(localN));w*=w;w/=max(.001,w.x+w.y+w.z);
@@ -1189,7 +1225,7 @@ class SpaceRenderer{
      shade+=garment*vec3(.202,.129,.083)*max(0.,dot(nn,high));
      // The teeth and tongue are sheltered from the backlight, even when
      // seen edge-on through the slit between the lips.
-     if(fittedSpeech>.5&&em== -7.5)shade=col*.86;
+     if(em== -7.5)shade=col*.86;
      if(fittedSpeech>.5&&em== -7.){
       float reach=smoothstep(.086,.111,loc.z);
       float exposed=smoothstep(.26,.84,abs(dot(nn,view)));
@@ -1509,6 +1545,19 @@ class SpaceRenderer{
      else if(em== -7.)result=col*(.39+.47*smoothstep(.079,.108,loc.z));
      else if(surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70)result=portraitEye(false,true,${boothEyeHeight.bartender});
      else if(surfaceUV.x>.819&&surfaceUV.y>.70&&surfaceUV.y<.90)result*=vec3(.32,.28,.28);
+    }
+    if(lateLamp>0.){
+     // One low table lamp is the only strong light. What it cannot reach
+     // falls away, with the wet window cold along the far edges.
+     vec3 lamp=workLamps[2].xyz+fromEye,wall=workLamps[0].xyz+fromEye;
+     float near=dot(lamp,lamp),lit=max(0.,dot(nn,normalize(lamp))+.34)/1.34;
+     float edge=pow(1.-clamp(dot(nn,view),0.,1.),2.);
+     vec3 tone=mix(result*vec3(.74,.94,1.16),garment,.68);
+     vec3 late=vec3(.150,.150,.172)+vec3(1.02,.59,.29)*lit*workLamps[2].w/(.42+2.2*near);
+     late+=vec3(.42,.235,.11)*max(0.,dot(nn,normalize(wall)))*workLamps[0].w/(.6+dot(wall,wall));
+     vec3 dim=tone*late+vec3(.070,.115,.185)*edge*(.35+.65*max(0.,nn.x+.35*nn.y));
+     dim/=1.+.55*max(0.,max(dim.r,dim.g)-.42);
+     result=mix(result,dim,lateLamp);
     }
    }
    else if(mode==5||mode==37){
@@ -4011,6 +4060,7 @@ class SpaceRenderer{
     const gl=this.gl;
     if(gl){
      const viewport=gl.getParameter(gl.MAX_VIEWPORT_DIMS),buffer=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+     if(!viewport&&gl.isContextLost())return;
      this.nativeLimits=[Math.min(buffer,viewport[0]),Math.min(buffer,viewport[1])];
     }else this.nativeLimits=[4096,4096];
    }
@@ -4371,6 +4421,7 @@ class SpaceRenderer{
    gl.uniform1f(this.loc(this.geo,'wickAlarm'),camera.wickAlarm??0);
    gl.uniform1f(this.loc(this.geo,'paneTime'),camera.paneTime??0);
    gl.uniform1f(this.loc(this.geo,'boothLight'),camera.boothLight??0);
+   gl.uniform1f(this.loc(this.geo,'lateLamp'),camera.lateLamp??0);
    gl.uniform1f(this.loc(this.geo,'pressLoad'),camera.pressReading==null?0:1+camera.pressReading);
    gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
   }

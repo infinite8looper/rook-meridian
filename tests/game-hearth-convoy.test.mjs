@@ -11,6 +11,8 @@ test('the Foundry payment and conversation survive reload and change the next br
  assert.equal(run('wardOnPad()'),true);
  assert.match(run('assignmentText()'),/answer Ward before launch/);
  assert.match(run('wardBriefingBody()'),/Escort payment received · 1,500 cr/);
+ assert.deepEqual(JSON.parse(run("lastPortTab='concourse';JSON.stringify([portTask(null).label,portTask(null).press])")),['Answer Ward before launch','launch']);
+ assert.match(run('assignmentText()'),/outside Pittsburgh\. Read to the end of the page and answer/);
  run("launch()");assert.equal(run('mode'),'station');
  run("answerWard('crew');answerWard('warn');stored=JSON.stringify(p);startPilot('classic')");
  assert.match(run('assignmentText()'),/Launch to help Ward/);
@@ -422,6 +424,18 @@ test('the relay jams both directions, the pursuit can survive and the whole conv
  run(`flight.pos=V.add(leader.pos,[0,30,-40]);advanceFoundryConvoy(leader,.1);
  for(let i=0;i<220&&step().kind==='escape';i++)advanceFoundryConvoy(leader,.1)`);
  assert.ok(run("step().landingBrief==='alder'&&cargo.every(s=>s.kind==='traffic'&&s.routeDestination)&&cargo[2].health===418&&wing.slice(1).every(s=>s.fleeing&&!s.dead)"));
+});
+
+test('a pilot riding with Alder leaves the lane clear of every hull',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:2,n:0,system:p.system,foundryRevision:4};buildStage(false);
+ let leader=obj(),cargo=leader.freighters.slice();
+ flight.pos=V.add(leader.pos,[40,10,-35]);maneuver('formation',leader);advanceFoundryConvoy(leader,.02);
+ while(step().kind==='escort'){updateFormationLane(.05);advanceFoundryConvoy(leader,.05)}`);
+ const gap=run(`Math.min(...cargo.map(e=>{const m=vesselHullMesh(e),axes=V.basis(e.yaw,e.pitch),d=V.sub(flight.pos,e.pos),q=axes.map(a=>V.dot(d,a)/e.scale),
+  b=contactTree(m);return e.scale*Math.hypot(...q.map((x,i)=>Math.max(b.lo[i]-x,0,x-b.hi[i])))}))`);
+ assert.ok(gap>8,'Rook leaves the lane '+gap.toFixed(1)+' m from a hull');
 });
 
 test('a convoy save restores the pursuit and surviving transports, and losing the flagship retries the escape',()=>{
@@ -1076,7 +1090,7 @@ for(const encounter of ['rescue','assault'])test('a Foundry wingmate crossing fi
  const encounter=${JSON.stringify(encounter)},index=allStory()[0].steps.findIndex(s=>s.kind===encounter);
  p.mission={source:'story',index:0,step:index,n:0,system:p.system,foundryRevision:5};buildStage(false);
  const rescue=encounter==='rescue';
- if(!rescue){p.mission.assault.rally.heard=3;p.mission.assault.rally.age=34;flight.pos=obj().pos.slice();updateDepotAssault(.01);p.mission.assault.rally.wings.scoutBreak=true;updateDepotAssault(.01)}
+ if(!rescue){flight.pos=obj().pos.slice();if(obj().searchFix&&!p.mission.assault.rally.contact&&!/^Hold position/.test(depotHint()))throw Error('The meeting point has no order');p.mission.assault.rally.heard=3;p.mission.assault.rally.age=34;flight.pos=obj().pos.slice();updateDepotAssault(.01);p.mission.assault.rally.wings.scoutBreak=true;updateDepotAssault(.01)}
  const wingmate=rescue?patrolActor('lindenTwo'):depotRallyShip(0);
  const foe=world.find(e=>rescue?e.rescueAttacker:e.scout);
  if(rescue)updateRescueCraft(world.find(e=>e.rescue),200,.1);

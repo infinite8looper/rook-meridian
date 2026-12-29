@@ -63,6 +63,11 @@ function beginStoryInterval(){
 function currentStoryWork(){
  return p?.slot==='classic'&&p.storyWork?.chapter===p.chapter?p.storyWork:null;
 }
+// Between chapters the story waits for a sum, so that sum is the current task.
+function earningGoal(){
+ const work=currentStoryWork(),gap=!p?.mission&&work?.target!=null&&!work.earned?work.target-pilotWorth():0;
+ return gap>0?'Earn '+num(gap)+' cr more in net worth for the next call':null;
+}
 function updateStoryRank(work,worth){
  const base=careerRanks[p.chapter];
  if(work.target!=null&&!work.earned&&!p.mission&&worth>=work.target){

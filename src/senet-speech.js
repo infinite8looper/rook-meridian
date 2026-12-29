@@ -88,7 +88,8 @@ function boothArticulation({phones,seconds},time,energy){
   if(senetPhoneFamily[phone]==='MBP'){
    const shut=ramp((time-a+.075)/.075);
    closure=Math.max(closure,shut*ramp((b-time+.044)/.063));
-   jawSeal=Math.max(jawSeal,shut*ramp((b-time+.078)/.101));
+   // The heavier jaw starts to close a few milliseconds before the lips.
+   jawSeal=Math.max(jawSeal,ramp((time-a+.084)/.084)*ramp((b-time+.078)/.101));
   }
  }
  const [jaw,round,spread,press,bite,tongue]=shape;

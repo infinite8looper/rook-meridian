@@ -18,7 +18,7 @@ const isarControlCalls={
   debris:['Recovery cutter','We have debris and an open carrier. Nobody answering. We’ll keep looking.'],
   depot:['Ward','Nothing else we can do here. Take the marked lane from Manhattan to Fort Bush. Our convoy is waiting at the other end.'],
   reset:['Flight control','Wing leader lost. Rendezvous checkpoint restored.'],
-  greeting:['Ward','Rook? Good. Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.'],
+  greeting:['Ward','Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.'],
   reception:['Elias Rook','That ship ahead has a reception party. Are we supposed to be part of it?'],
   escort:['Ward','Diplomatic visit. The admiral brought his own escort. Give them the right of way.'],
   nextRing:['Ward','Next ring ahead. Stay on the depot branch.'],

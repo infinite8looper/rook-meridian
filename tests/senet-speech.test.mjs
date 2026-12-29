@@ -82,7 +82,7 @@ test('Hearth vowels clear the fitted lip seal and return to a full closure',()=>
   }
   return {open,limits};
  })()`);
- assert.equal(data.limits.length,11);
+ assert.equal(data.limits.length,17);
  assert.ok(data.limits.every(peak=>peak>.35));
  assert.ok(data.open.every(value=>value>.58&&value<.90),JSON.stringify(data.open));
 });

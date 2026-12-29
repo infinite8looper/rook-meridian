@@ -49,16 +49,35 @@ function beginCopperfieldPreview(departure=false,portName='Stuttgart'){
   if(s.surfaceAge!==0)throw Error('Copperfield surface approach did not start');
 }
 // Live rooms hold a painting until their people arrive. Capture the room.
-// Hold a live conversation at one moment of its current line.
-function talkPreview(stage,render,seconds){
- return ()=>{Object.assign(stage(),{lineAge:seconds,turnAge:seconds,clock:seconds+3});render(stage(),0)};
-}
 async function previewRoom(name,preload,ready){
  preload();
  for(const start=performance.now();!ready();){
   if(performance.now()-start>60000)throw Error(name+' did not finish loading');
   await new Promise(resolve=>setTimeout(resolve,50));
  }
+}
+// A live room that isn't ready draws its old painting, or nothing at all.
+// Refuse that frame, and one with nobody in it, rather than publish it.
+function livePreview(name,ready,draw){
+ return ()=>{
+  if(!ready())throw Error(name+' is not ready to draw');
+  const each=motorCast.draw;let people=0;
+  motorCast.draw=(...args)=>{people++;return each(...args)};
+  try{draw()}finally{motorCast.draw=each}
+  if(!people)throw Error(name+' drew nobody');
+ };
+}
+// Hold a live conversation at one moment of its current line.
+function talkPreview(name,stage,talk,seconds){
+ return livePreview(name,()=>stage()&&talk.ready(stage().room),()=>{
+  Object.assign(stage(),{lineAge:seconds,turnAge:seconds,clock:seconds+3});talk.render(stage(),0);
+ });
+}
+// Hold the live canteen table at one moment of its current line.
+function canteenPreview(seconds){
+ return livePreview('Copper Reach canteen',()=>copperStage?.scene.ready(),()=>{
+  Object.assign(copperStage,{lineAge:seconds,turnAge:seconds,clock:seconds+3});renderCopperTable(0);
+ });
 }
 async function preparePreview(scene){
  p=newPilot('classic');
@@ -104,10 +123,23 @@ async function preparePreview(scene){
    await Promise.all([hearthSeated.preload(),motorCast.preload(['fitter'])]);
    if(!hearthSeated.ready()||!motorCast.has('fitter'))throw Error('Motor pool cast failed to load');
   }
-  if(scene.hearthBar)await previewRoom('Arrivals bar',()=>windowBooth.preload(false),()=>windowBooth.ready(false));
-  if(scene.caseRoom==='bar')await previewRoom('Hearth window booth',()=>{windowBooth.preload();Art.cache(SlateCase.art)},windowBooth.ready);
+  if(scene.hearthArrival!=null)await previewRoom('Hearth receiving hall',arrivalTalk.preload,()=>arrivalTalk.ready(30));
+  if(scene.caseRoom==='bar')await previewRoom('Hearth window booth',windowBooth.preload,windowBooth.ready);
   if(scene.caseRoom==='pad')await previewRoom('Hearth service stairs',()=>stairsTalk.preload('pad'),()=>stairsTalk.ready('pad'));
   paint=documentationPreview(scene,pointShip);
+  if(scene.hearthBar){
+   // The pilot's visit selects the rainy artwork. Start it before waiting
+   // for the room or we will wait for the dry paintings instead.
+   await previewRoom('Arrivals bar',()=>{barEntrance.preload();counterTalk.preload();barAisle.preload()},
+    ()=>barEntrance.ready()&&counterTalk.ready()&&barAisle.ready());
+  }
+  if(!scene.motion){
+   if(scene.hearthArrival>=21)paint=livePreview('Hearth receiving hall',()=>arrivalTalk.ready(scene.hearthArrival),paint);
+   if(scene.hearthBar==='entrance')paint=livePreview('Hearth bar entrance',barEntrance.ready,paint);
+   if(scene.hearthBar==='aisle')paint=livePreview('Hearth bar aisle',barAisle.ready,paint);
+   if(scene.hearthBar==='counter')paint=livePreview('Hearth bar counter',counterTalk.ready,paint);
+   if(scene.hearthBar==='booth'&&!scene.watchWard)paint=livePreview('Hearth window booth',()=>windowBooth.ready(false),paint);
+  }
  }else if(scene.kind==='laneHorizon'){
   p.system=scene.system||'New York';p.port=null;
   if(scene.lane)p.greyhavenSurvey=1;
@@ -196,7 +228,7 @@ async function preparePreview(scene){
    if(!apronStage?.live)throw Error('Kez Marr is still a painting');
   }
   if(state.room!==scene.room)throw Error('Missing Hearth meeting '+scene.room);
-  paint=scene.room==='witness'?talkPreview(()=>apronStage,stairsTalk.render,scene.age??2.4):()=>{};
+  paint=scene.room==='witness'?talkPreview('Hearth landing apron',()=>apronStage,stairsTalk,scene.age??2.4):()=>{};
  }else if(scene.kind==='academyFlight'){
   mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();
   const s=escapeState();s.relieved=true;s.lost.push('flag');escapePhase('academy');
@@ -493,7 +525,7 @@ async function preparePreview(scene){
    captainAction(captainSequence()[p.mission.captainLine]==='offer'?'freedom':'next');
   }
   if(captainSequence()[p.mission.captainLine]!==cue)throw Error('Missing captain dialogue '+cue);
-  await ui.querySelector('.captain-frame').decode();paint=()=>{};
+  await previewRoom('Copper Reach canteen',captainTalk.preload,captainTalk.ready);paint=canteenPreview({haven:3,chart:1}[cue]??2.4);
  }else if(scene.kind==='paleGuardDeck'){
   mission(2,'kind','cruiserRun');Object.assign(p,{port:'California Minor',copperSurvey:1,borderSurvey:1});
   p.mission.willardRevision=6;spawnLocal();finishLaunch();
@@ -606,8 +638,9 @@ async function preparePreview(scene){
      warningAction('accept');for(let i=0;i<12&&!p.lonnerBulletin;i++)warningAction('next');
      if(!p.lonnerBulletin)throw Error('Missing canteen bulletin');
     }
+    await previewRoom('Copper Reach canteen',copperTalk.preload,copperTalk.ready);
    }
-   paint=()=>{};
+   paint=apron?()=>{}:canteenPreview(3);
   }
  }else if(scene.kind==='wickGallery'){
   mission(4,'quillRoom','darkroom');p.riftSurvey=1;p.mission.escapeCollar=true;spawnLocal();beginWickVisit();
@@ -655,11 +688,23 @@ async function preparePreview(scene){
   }
   if(!vollCameraActive()||!Object.values(s.salvo||{}).some(shot=>!shot.hit))throw Error('Missing tracked torpedoes');
   if(scene.kind==='margravineBreakup'){
+   let fired=false;
    for(let n=0;n<1500;n++){
     updateFlight(1/30);
+    // Once Voll hands over the helm, let the actual hull fires silence
+    // the batteries and trigger the abandon call before the breakup.
+    if(!fired&&gunDeckStage(flag)&&!vollCameraActive()){
+     hurt(flag,1e6,1e6,'laser');fired=true;
+    }
     if(s.margravineRun.fuseAt!=null&&s.age-s.margravineRun.fuseAt>=12.05)break;
    }
    if(s.margravineRun.fuseAt==null||!expeditionShip('flag')||s.margravineRun.cue<16)throw Error('Missing Margravine hull separation');
+   // Rejoin Voll's broadside camera for this documentation frame only.
+   // The combat handoff leaves the pilot looking out of the cockpit.
+   s.pass.manual=false;
+   const view=flightCamera(1/30);
+   if(!vollCameraActive()||V.dot(view.basis[2],V.unit(V.sub(flag.pos,view.eye)))<.95)
+    throw Error('Margravine breakup outside the shot');
   }
   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='vollHail'){
@@ -783,8 +828,19 @@ async function preparePreview(scene){
   spawnLocal();stationPage('concourse');
   const [lines,show,keyed]=rooms[field],index=lines(location).indexOf(cue);
   if(index<0)throw Error('Unknown dialogue '+location+' '+cue);
+  const booth=field==='evac'&&location==='home';
+  const pub=field==='quill'&&location==='pub';
+  if(pub)await previewRoom('University table',pubTable.preload,()=>pubTable.ready({company:index>=lines(location).indexOf('late')}));
+  if(booth)await previewRoom('Hearth window booth',()=>{windowBooth.preload();lastBooth.preload();barDelegation.preload()},()=>windowBooth.ready()&&lastBooth.ready()&&barDelegation.ready());
   p.mission[field+'Line']=keyed?cue:index;show();
-  if(!backdrop.style.backgroundImage||!ui.querySelector('.hearth-dialogue p'))throw Error('Dialogue failed to open: '+location);
+  const live=pub?pubStage:booth&&reunionStage;
+  if(!live&&!backdrop.style.backgroundImage||!ui.querySelector('.hearth-dialogue p'))throw Error('Dialogue failed to open: '+location);
+  paint=pub?talkPreview('University table',()=>pubStage,pubTable,scene.age??2.4):
+   live?talkPreview('Hearth window booth',()=>reunionStage,live.scene,scene.age??2.4):()=>{};
+ }else if(scene.kind==='barTalk'){
+  const talk=barTalks[scene.barTalk];await previewRoom('Hearth arrivals bar',talk.scene().preload,talk.scene().ready);
+  barTalkStart(scene.barTalk);talk.show();
+  if(talk.stage()?.scene!==talk.scene())throw Error('The bar talk did not open: '+scene.barTalk);
   paint=()=>{};
  }else if(scene.kind==='dealer'){
   Object.assign(p,{system:scene.system,port:scene.port});spawnLocal();

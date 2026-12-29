@@ -30,7 +30,8 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
  if(compact)k+='-compact';
  const torn=portDriveOut&&index===33&&body?.yardTug&&!importedMesh;
  if(torn)k+='-breach';
- r.mesh(k,heron?Models.glassHeron:()=>importedMesh||Models.ship(index,tint||undefined,compact,torn),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
+ const wounds=index===37&&!importedMesh?deckWoundKey(body):'';k+=wounds;
+ r.mesh(k,heron?Models.glassHeron:()=>importedMesh||(wounds?deckWoundMesh(body,Models.ship(index,tint||undefined)):Models.ship(index,tint||undefined,compact,torn)),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
  const cached=r.cache.get(k)?.m;if(!cached)return;
  if(body&&!importedMesh){
   // Match Kade's rendezvous call to the light on the actual lead ship.
@@ -655,14 +656,14 @@ function drawContact(e,r,camera,t){
   break;
  }
  if(isCedarDestroyer(e)){r.mesh('crown-finch',Landmarks.cedarDestroyer,e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');drawDefenseBattery(e,r,t);break}
- if(e.veilFlagship){r.mesh('veil-flagship-'+e.name,()=>Landmarks.veilFlagship(e.name),e.pos,e.scale,rot,18);drawDefenseBattery(e,r,t);break}
+ if(e.veilFlagship){const wounds=deckWoundKey(e),hull=()=>Landmarks.veilFlagship(e.name);r.mesh('veil-flagship-'+e.name+wounds,wounds?()=>deckWoundMesh(e,hull()):hull,e.pos,e.scale,rot,18);drawDeckWounds(e,r,rot,range,t);drawDefenseBattery(e,r,t);break}
  if(e.helmstead){r.mesh('helmstead',Models.helmstead,e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');drawDefenseBattery(e,r,t);drawPrisonHullFires(e,r,rot,t);break}
  if(recoveryBreachedHull(e)){drawRecoveryHull(e,r,t);drawDefenseBattery(e,r,t);drawPrisonHullFires(e,r,rot,t);break}
  if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){
   if(e.expeditionRole==='strider'&&(chartedFrostline()||chartedPrison()))drawFrostlineRangeLights(e,r,t);
   const thrust=e.driveOut?0:e.model===35?.12+1.25*clamp(V.dot(e.vel||[0,0,0],rot[2])/350,0,1):.25;
   drawShip(e.model,e.pos,e.scale,rot,'#8e715d',thrust,r,false,false,t,null,npcHullFinish(e),0,e);
-  drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break
+  drawDeckWounds(e,r,rot,range,t);drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break
  }
  if(e.sortingOffice){
    const sent=!!p.mission?.bounty?.warned;
@@ -677,15 +678,16 @@ function drawContact(e,r,camera,t){
    const assault=e.expeditionRole==='flag'&&p.mission?.expeditionState;
    if(assault?.margravineRun?.fuseAt!=null){
     const age=assault.age-assault.margravineRun.fuseAt;
-    visitMargravineSections(e,age,(key,build,pos,scale,axes)=>r.mesh(key,build,pos,scale,axes));
-    if(age<3.2&&range<2300)drawDefenseBattery(e,r,t);break;
+    visitMargravineSections(e,age,(key,build,pos,scale,axes)=>drawMargravineHull(e,r,key,build,pos,scale,axes));
+    if(age<3.2&&range<2300){drawDefenseBattery(e,r,t);drawDeckWounds(e,r,rot,range,t)}break;
    }
    if(e.krellFlag)drawSundialHull(p.mission?.expeditionState,e,r,rot);
-   else r.mesh('ids-margravine',Landmarks.margravine,e.pos,e.scale,rot);
+   else drawMargravineHull(e,r,'ids-margravine',Landmarks.margravine,e.pos,e.scale,rot);
    if(e.krellFlag){
      drawSundialLights(p.mission?.expeditionState,e,r,rot,range);
      drawSundialScars(p.mission?.expeditionState,e,r,rot,range);
-   }else for(const x of [-.69,.69])r.glow(mountToWorld([x,-.13,-3.57],e.pos,rot,e.scale),'#efac65',e.scale*.45);
+     drawDeckWounds(e,r,rot,range,t);
+   }else{drawDeckWounds(e,r,rot,range,t);for(const x of [-.69,.69])r.glow(mountToWorld([x,-.13,-3.57],e.pos,rot,e.scale),'#efac65',e.scale*.45)}
    if(range<2300)drawDefenseBattery(e,r,t);break;
  }if(e.gunboat){
    r.mesh('directorate-gunboat-'+e.name,()=>Landmarks.directorateGunboat(e.name),e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');
@@ -695,7 +697,13 @@ function drawContact(e,r,camera,t){
    r.mesh('cinder-transport',Landmarks.prisonTransport,e.pos,e.scale,rot);
    if(e.prisonBatteries)renderNpcEquipment(e,r);
    if(range<2800||p.mission?.intercept?.lamp&&range<7000)drawPrisonBreach(r,e,rot,t);break;
- }if(e.depot){r.mesh('freight-depot',Landmarks.freightDepot,e.pos,e.scale,rot);break}if(e.structure){const alien=/nomad/i.test(e.name),asset=alien?'nomad':'platform';r.mesh('weapon-'+asset,()=>Landmarks[asset](),e.pos,e.scale,V.basis(t*.04));r.glow(e.pos,alien?'#ae5cff':'#ff922c',8)}else{
+ }if(e.depot){r.mesh('freight-depot',Landmarks.freightDepot,e.pos,e.scale,rot);break}
+ if(fixedWatch(e)){
+   watchSurface(e,(model,pos,basis,size)=>r.mesh(e.gateWatch?'gate-watch-'+e.model:'weapon-platform',()=>model,pos,size,basis),t);
+   if(!e.gateWatch)r.glow(e.pos,'#ff922c',8);
+   break;
+ }
+ if(e.structure){const alien=/nomad/i.test(e.name),asset=alien?'nomad':'platform';r.mesh('weapon-'+asset,()=>Landmarks[asset](),e.pos,e.scale,V.basis(t*.04));r.glow(e.pos,alien?'#ae5cff':'#ff922c',8)}else{
  let kind=e.capital&&/nomad/i.test(e.name)?'nomad':e.kind==='enemy'?'raider':e.kind==='escort'||[7,32,33,34].includes(e.model)?'hauler':'patrol';
  const chosenName=Models.names[e.model]?.toLowerCase(),genuine=imported?.meshes?.has(chosenName);
 
@@ -1036,7 +1044,25 @@ function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age
  eye=V.add(flight.pos,[radius*Math.cos(turn),radius*(.25+.16*move),radius*Math.sin(turn)]);
  return lookAt(eye,at,.8)
 }
-function showCine(){let c=cinema,f=c.frames[c.index],portraits={'Kade':'0% 0%','Nami Kade':'0% 0%','Kojo Vale':'100% 0%','Ada Linn':'0% 100%','Ena Senda':'100% 100%'};
+// Single portraits and close crops of the original scene paintings. The
+// remaining speakers share the four-face sheets. Keep broadcasts anonymous.
+function cinemaPortrait(speaker){
+ const single={
+  'Marta Yarrow':['marta-yarrow','cover','center'],
+  'Silas Lonner':['lonner-file','cover','center'],
+  'Strider':['strider-captain','305% auto','64% 4%'],
+  'Freeport survivor':['hearth-kez-arrival','360% auto','60% 24%']
+ }[speaker];
+ if(single){
+  const [file,size,position]=single;
+  return 'background-image:url('+Art.url('art/'+file+'.webp')+');background-size:'+size+';background-position:'+position;
+ }
+ const portraits={'Kade':'0% 0%','Nami Kade':'0% 0%','Kojo Vale':'100% 0%','Ada Linn':'0% 100%','Ena Senda':'100% 100%'};
+ const extra={'Elias Rook':['classic','0% 0%'],Ward:['classic','100% 0%'],Orrel:['classic','0% 100%'],'Mara Senet':['classic','100% 100%'],'Denny Hollis':['frontier','0% 0%'],'Rowan Quill':['frontier','100% 0%'],Hasumi:['frontier','0% 100%'],Onda:['frontier','100% 100%']};const face=extra[speaker==='Rook'?'Elias Rook':speaker];
+ if(face)return 'background-image:var(--crew-'+face[0]+');background-position:'+face[1];
+ return portraits[speaker]?'background-position:'+portraits[speaker]:null;
+}
+function showCine(){let c=cinema,f=c.frames[c.index];
  if(p.slot==='register'&&c.chapter===Story[0]&&f===Story[0].outro[0]&&!c.playedMinute){
   c.playedMinute=true;sound('missingMinute');
  }
@@ -1044,7 +1070,8 @@ function showCine(){let c=cinema,f=c.frames[c.index],portraits={'Kade':'0% 0%','
  if(c.chapter?.hearthArrival){openingCaption(f,'Hearth','East apron · Medical arrivals');return}
  if(f.bulletin&&!p.lonnerBulletin){p.lonnerBulletin=true;save()}
  if(f.shot==='receipt')showCustodyReceipt();
- const extra={'Elias Rook':['classic','0% 0%'],Ward:['classic','100% 0%'],Orrel:['classic','0% 100%'],'Mara Senet':['classic','100% 100%'],'Denny Hollis':['frontier','0% 0%'],'Rowan Quill':['frontier','100% 0%'],Hasumi:['frontier','0% 100%'],Onda:['frontier','100% 100%']};const face=extra[f.speaker==='Rook'?'Elias Rook':f.speaker];if(face)portraits[f.speaker]=face[1];ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(f.shot!=='receipt'&&portraits[f.speaker]?'<div class="portrait" style="'+(face?'background-image:var(--crew-'+face[0]+');':'')+'background-position:'+portraits[f.speaker]+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';
+ const portrait=f.shot!=='receipt'&&cinemaPortrait(f.speaker);
+ ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(portrait?'<div class="portrait" style="'+esc(portrait)+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';
  // At the handoffs we're already inside the chapter. Keep the title off
  // Rook's face, the return gauge and the station approach.
  if(p.slot==='classic'&&(p.homewardDebrief||p.mission?.transferDeck))ui.querySelector('.cineinfo')?.remove();

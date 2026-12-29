@@ -5,6 +5,8 @@ import {apronRange,captureWorkers,checkApronJoin,checkApronFrames} from '../scri
 import {hearthFilm,verifyApron} from '../scripts/previews/haven.mjs';
 import {game} from '../scripts/play/seed-chapter.mjs';
 import {scenes} from '../scripts/previews/scenes.mjs';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
 
 test('Hearth workers cover every game frame, with one shared exposure per join',()=>{
  const plan=captureWorkers(),workers=plan.filter(n=>n.startsWith('apron-'));
@@ -45,7 +47,10 @@ test('a changed picture or a large displaced edge fails the overlap check',()=>{
 
 async function record(start,end){
  const {run}=game({startFree:false});
- run(`Object.assign(renderer,{presentingStory:true,storyFrame:SpaceRenderer.prototype.storyFrame});
+ // The hall plays live with its real people.
+ for(const role of ['rook','porter'])run('motorCast').install(role,new Uint8Array(readFileSync(run('motorCast').path(role))));
+ for(const role of ['lonner','kez','doctor'])run('storyCast').install(role,new Uint8Array(gunzipSync(readFileSync(run('storyCast').path(role)))));
+ run(`Object.assign(renderer,{presentingStory:true,castRig:true,storyFrame:SpaceRenderer.prototype.storyFrame});
    Art.image=()=>({naturalWidth:1672,naturalHeight:941});
    lastRender=1;p=newPilot('classic');spawnLocal();beginHearthArrival();
    for(let i=0;i<${start};i++)updateHearthArrival(1/18,false);`);
@@ -80,7 +85,7 @@ test('Hearth requires decoded artwork and twelve timed calls across the three ov
 
 test('the apron cannot count an unloaded plate, a missed exposure or a retired head',async()=>{
  const {run,film}=await record(0,2142);
- assert.match(await film.finish(),/five authored shots/);
+ assert.match(await film.finish(),/three live stages/);
  assert.throws(()=>run("renderer.mesh('arrival head patient')"),/Legacy Hearth/);
  assert.throws(()=>run('updateHearthArrival(0)'),/capture gap/);
  assert.throws(()=>run('Art.image=()=>null;updateHearthArrival(0)'),/Missing rendered/);

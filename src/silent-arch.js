@@ -108,11 +108,18 @@ function visitSurveyCells(system,tag,fields,slots,excluded,point,grid,known,emit
  }
  return active;
 }
-function streamSurveyStones(system,tag,fields,slots,excluded){
- const grid=flight.pos.map(v=>Math.floor(v/400)),key=grid.join(',');
+function streamSurveyStones(system,tag,fields,slots,excluded,escort=null){
+ const grid=flight.pos.map(v=>Math.floor(v/400)),second=escort?.map(v=>Math.floor(v/400));
+ const key=grid.join(',')+(second?'|'+second.join(','):'');
  if(flight[tag]===key)return;flight[tag]=key;
- const active=visitSurveyCells(system,tag,fields,slots,excluded,flight.pos,grid,flight[tag+'s']||new Set(),
-  (name,pos,props)=>add('rock',name,pos,props));
+ const known=flight[tag+'s']||new Set(),emit=(name,pos,props)=>add('rock',name,pos,props);
+ const active=visitSurveyCells(system,tag,fields,slots,excluded,flight.pos,grid,known,emit);
+ // A separated escort still needs the field ahead of its own bow. Retain
+ // shared cells once, including mined ones, until both ships leave.
+ if(second&&second.some((v,i)=>v!==grid[i])){
+  const seen=new Set([...known,...active]);
+  for(const id of visitSurveyCells(system,tag,fields,slots,excluded,escort,second,seen,emit))active.add(id);
+ }
  world=world.filter(e=>!e[tag]||active.has(e[tag]));flight[tag+'s']=active;
 }
 

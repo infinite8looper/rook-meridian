@@ -16,5 +16,6 @@
     "previews": "node scripts/generate-previews.mjs",
     "preview": "node scripts/previews/static-server.mjs"
   },
-  "engines": { "node": ">=22" }
+  "engines": { "node": ">=22" },
+  "devDependencies": { "meshoptimizer": "1.3.0" }
 }

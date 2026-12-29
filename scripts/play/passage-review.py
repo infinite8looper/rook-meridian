@@ -74,7 +74,7 @@ def table(site, work, phone):
                 act("open")
                 for _ in range(5):
                     act("next")
-                page.wait_for_function("document.querySelector('.captain-frame')?.naturalWidth>0")
+                page.wait_for_function("copperStage?.live||document.querySelector('.captain-frame')?.naturalWidth>0")
                 page.wait_for_function("!!document.querySelector('[data-action=\"captain:attach\"]')")
                 prefix = "compact-" if w==568 else ""
                 page.screenshot(path=work/(prefix+"attach.jpg"),quality=95)

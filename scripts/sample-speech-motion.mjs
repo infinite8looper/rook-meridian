@@ -20,9 +20,13 @@ const ashbyLines=vm.runInNewContext(['hearth-recruitment','foundry-patrol','ashb
   ...Object.values(hearthConcerns).map(c=>['Kade',c.callback]),...Object.values(wardReplies).map(w=>['Ward',w.callback])]`);
 for(const line of ashbyLines)lab.add(line.join('\n'));
 // Rook, Kade and Ward share the same booth again after the last flight.
+// Orrel's talk at the last booth follows it.
 const reunion=vm.runInNewContext(fs.readFileSync('src/sphere-assault.js','utf8').match(/const sphereTalk=\{[^]*?\n\};/)[0]+
- `;['change','window','neither','wardBar','medal','glance'].map(key=>sphereTalk[key])`);
+ `;['change','window','neither','wardBar','medal','glance',
+  'coat','recovery','terms','keep','later','replyKeep','replyLater','envoy','introduction','free'].map(key=>sphereTalk[key])`);
 for(const line of reunion)lab.add(line.join('\n'));
+// Rook asks Marr where Kade has gone.
+for(const line of vm.runInNewContext('('+fs.readFileSync('src/lonner-warning.js','utf8').match(/const warningRooms=(\{[^]*?\n\});/)[1]+')').bar)lab.add(line.join('\n'));
 // Kez, Rook, Kade and the patrol officer on the landing apron.
 const apron=vm.runInNewContext(fs.readFileSync('src/hearth-departure.js','utf8').match(/const departureTalk=\{[^]*?\n\};/)[0]+';[...departureTalk.officer,...departureTalk.witness,...["ledgerQuestion","ledgerAnswer","buyerQuestion","buyerAnswer","milo"].map(key=>departureTalk[key])]');
 for(const line of apron)lab.add(line.join('\n'));
@@ -34,10 +38,12 @@ const slate=vm.runInNewContext(['juniper-escort','ashby-briefing'].map(name=>fs.
 for(const line of slate)lab.add(line.join('\n'));
 const campaign={};vm.runInNewContext(fs.readFileSync('src/classic-campaign.js','utf8')+';globalThis.story=ClassicStory',campaign);
 for(const {speaker,line} of campaign.story[1].outro)lab.add(speaker+'\n'+line);
-const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival'||r.scene==='hearth'||r.scene==='night-launch'||lab.has(r.key));
+// Both meetings in the Copper Reach canteen, as listed for their mouth shapes.
+const aligned=['copper','pub'].map(name=>fs.readFileSync('src/'+name+'-phones.js','utf8')).join('\n'),clipName=key=>createHash('sha256').update(key).digest('hex').slice(0,20)+'.mp3';
+const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival'||r.scene==='hearth'||r.scene==='night-launch'||lab.has(r.key)||aligned.includes(clipName(r.key)));
 const voices={};
 for(const {key} of records){
- const name=createHash('sha256').update(key).digest('hex').slice(0,20)+'.mp3';
+ const name=clipName(key);
  const file=path.join('assets/voices',name);
  const pcm=execFileSync('ffmpeg',['-v','error','-i',file,'-af','highpass=f=100,lowpass=f=1300','-ac','1','-ar','8000','-f','s16le','pipe:1']);
  const power=[];

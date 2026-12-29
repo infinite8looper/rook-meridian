@@ -1,0 +1,87 @@
+{
+  "title": "Olin Marr, arrivals bar",
+  "stage": "fitted as the story cast model marr-1; the room is src/bar-counter.js",
+  "generator": "Built-in imagegen through codex exec",
+  "sheets": {
+    "body": {
+      "file": "body.png",
+      "sha256": "675f87ba5b34933a42ebc2a5313a92fdbe0187725b8d7a1eaa51c87ec4fa6648",
+      "source": "Copy of the approved marr-01 body sheet; its prompt is in reference.json there",
+      "references": [
+        {
+          "file": "docs/art-reference/hearth/marr-01/body.png",
+          "sha256": "675f87ba5b34933a42ebc2a5313a92fdbe0187725b8d7a1eaa51c87ec4fa6648"
+        }
+      ]
+    },
+    "face": {
+      "file": "face.png",
+      "sha256": "ac3a10b98102d7fa859f53c4a0c9b8d153c7cc431ff27b679268ab18f3fc695e",
+      "source": "Copy of the approved marr-01 face sheet; its prompt is in reference.json there",
+      "references": [
+        {
+          "file": "docs/art-reference/hearth/marr-01/face.png",
+          "sha256": "ac3a10b98102d7fa859f53c4a0c9b8d153c7cc431ff27b679268ab18f3fc695e"
+        }
+      ]
+    },
+    "torso": {
+      "file": "torso.png",
+      "sha256": "49b3abcf5701dd45a81ae6c611c4ed3578e5e4644cd064016f548ed59b200233",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Olin Marr, bartender: the man in the attached sheets, same face, late forties, olive tan complexion, short dark curls with grey at the temples, heavy dark moustache, small mole on his right cheek. Oatmeal linen work shirt open at the neck with the sleeves rolled above the elbow, charcoal tweed waistcoat with a buttoned front, small chest welt pocket and a back cinch strap, worn brown waxed canvas half apron tied at his left hip. Bare forearms and hands, no watch, no rings, nothing held.\nThe attached turnaround sheet is this same person and outfit: match it exactly. A wide landscape sheet of FOUR equal tall panels in one horizontal row, each an enlarged upper-body crop of the same person from just above the chin down to just below the fingertips, all at identical scale and height, filling the panel from top to bottom. Left to right: straight front facing viewer; true side profile facing screen right; straight back; true side profile facing screen left. Same relaxed neutral stance as the turnaround, arms hanging straight at the sides with a visible gap from the torso, hands relaxed and completely visible, fingers gently curved. Orthographic level camera. Photographic material detail: weave, stitching, zips, wear, creases, skin and nails all crisp. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even frontal fill in every pose, no harsh shadows. No lettering, labels, dividers or marks. No overlap or cropped hands.\n\nInclude his whole head at the top, with a small margin above the hair.",
+      "source": "The generated sheet, laid out again as four 560 px panels",
+      "references": [
+        {
+          "file": "docs/art-reference/hearth/marr-01/body.png",
+          "sha256": "675f87ba5b34933a42ebc2a5313a92fdbe0187725b8d7a1eaa51c87ec4fa6648"
+        },
+        {
+          "file": "docs/art-reference/hearth/marr-01/face.png",
+          "sha256": "ac3a10b98102d7fa859f53c4a0c9b8d153c7cc431ff27b679268ab18f3fc695e"
+        },
+        {
+          "file": "docs/art-reference/hearth/marr-01/rear.png",
+          "sha256": "ac6829ce4b1886e7ccf96a7aa249fc2b2dfcca101c5a4f14faf6f52067af8615"
+        }
+      ]
+    },
+    "study": {
+      "file": "study.webp",
+      "sha256": "dbd15ef0e196dd9aba5c056df7090eab27a7892a53d3cfffd01c3559cc8c938f",
+      "prompt": "Original Rook Meridian cinematic scene study, wide 16:9, same two men, same bar, same light and same painterly photographic finish as the attached painting. A later moment in the same conversation: Olin Marr, the bartender at left behind the counter, has set his cloth aside and slides three small brass coins across the oak toward the pilot with two fingertips of his right hand, his left hand flat on the counter taking his weight. He looks the pilot in the eye with a dry, tired half smile. Elias Rook sits on the stool at right with his forearms on the oak and a white paper wristband on his left wrist, and has looked down at the coins, one eyebrow slightly raised. The steel mug stands between them. Hands are fully visible with natural fingers, sleeves and cuffs correct, elbows bent naturally. The camera is slightly closer than the original, at the seated man's eye height. No text, no border, no extra foreground people.",
+      "references": [
+        {
+          "file": "assets/art/hearth-marr.webp",
+          "sha256": "1955026456fc78257f351a013e7f7cfce6e8514ea6367369ca7e83302398a3ef"
+        }
+      ]
+    }
+  },
+  "plate": {
+    "file": "assets/art/hearth-counter.webp",
+    "sha256": "567381ae6b3dc6ec2d6d046a3f73f949c2c9044ea889d636522e206c79690dbd",
+    "steps": [
+      {
+        "prompt": "Edit the attached painting into an empty background plate for a 3D game scene. Remove both men in the foreground completely, and remove the mug, the three coins and the folded cloth. Rebuild everything they covered: the back bar with its shelves of amber bottles, the brass tap and steel tumblers at left, the dark oak counter running from the lower left foreground away to the upper right, the row of stools, the rain on the tall slanted windows with the spaceport tower outside, the hanging lamps and the few small out-of-focus patrons at the far tables. Same camera position, same lens, same perspective, same counter edges, same warm lamplight and blue dusk, same painterly photographic finish. The bare counter top must stay empty, clean of objects, with its scuffed varnish and soft lamp reflections, and must fill the whole lower part of the frame. The aisle behind the counter on the left and the stool side on the right are empty. No people in the foreground or middle distance, no text, no border. Wide 16:9 landscape.",
+        "references": [
+          {
+            "file": "assets/art/hearth-marr.webp",
+            "sha256": "1955026456fc78257f351a013e7f7cfce6e8514ea6367369ca7e83302398a3ef"
+          }
+        ]
+      },
+      {
+        "prompt": "The first attached picture is an empty background plate for a 3D game scene. Return the identical picture, with the same camera, counter, stools, bottles, brass tap, lamps, windows, rain and light, and make one change: at the far tables beneath the windows, add the four small, dark, softly out-of-focus patrons from the second attached picture, seated in the same places near the window columns, with the same work jackets and one flat cap. They are quiet background figures lit by the table candles. Nobody sits at the counter or stands behind it, and the counter top stays completely empty. No text, no border. Wide 16:9 landscape.",
+        "references": [
+          {
+            "source": "the plate from the first step"
+          },
+          {
+            "file": "assets/art/hearth-marr.webp",
+            "sha256": "1955026456fc78257f351a013e7f7cfce6e8514ea6367369ca7e83302398a3ef"
+          }
+        ]
+      }
+    ]
+  }
+}

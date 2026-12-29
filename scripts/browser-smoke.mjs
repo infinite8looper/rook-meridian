@@ -26,6 +26,7 @@ try{
  assert.equal(await evaluate('mode'),'flight');
  assert.equal(await evaluate('flight.view'),'cockpit');
  await new Promise(r=>setTimeout(r,500));
+ const testRecovery=!canvasFallback&&process.argv.includes('--context-recovery');
  const pressMouse=(type,button,buttons,x,y)=>send('Input.dispatchMouseEvent',{type,button,buttons,x,y,pointerType:'mouse',clickCount:type==='mouseMoved'?0:1});
  for(const [first,mask,second] of [['left',1,'right'],['right',2,'left']]){
   await pressMouse('mousePressed',first,mask,710,320);
@@ -36,6 +37,21 @@ try{
    return [mouse.steer,mouse.fire,Math.abs(normAngle(flight.yaw-yaw))>0,Object.values(flight.mountFired||{}).includes(simTime)];
   })()`);
   assert.deepEqual(active,[true,true,true,true],first+' first: steering and shooting together');
+  if(testRecovery){
+   const recovery=await evaluate(`(async()=>{
+    const pilot=p,original=renderer,canvas=original.canvas,loss=original.gl.getExtension('WEBGL_lose_context');
+    const event=name=>new Promise(resolve=>canvas.addEventListener(name,resolve,{once:true}));
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    const lost=event('webglcontextlost');
+    loss.loseContext();await lost;await frame();await frame();
+    const fallback=renderer.ctx?.canvas===document.querySelector('#space')&&renderer.canvasDrawn;
+    const restored=event('webglcontextrestored');
+    loss.restoreContext();await restored;await frame();await frame();
+    return [fallback,renderer!==original,renderer.canvas===canvas,renderer.gl?.isProgram(renderer.geo),
+      renderer.cache.size>0,p===pilot,mouse.fire,mouse.steer,mode,document.querySelectorAll('#space').length];
+   })()`);
+   assert.deepEqual(recovery,[true,true,true,true,true,true,true,true,'flight',1]);
+  }
   await pressMouse('mouseReleased',first,3-mask,865,290);
   assert.deepEqual(await evaluate('[mouse.steer,mouse.fire]'),[mask===2,mask===1]);
   await pressMouse('mouseReleased',second,0,865,290);
@@ -91,7 +107,7 @@ try{
  await evaluate(`keys.delete('Tab');flight.throttle=0;flight.vel=[0,0,0]`);
  const flightState=await evaluate(`({mode,width:space.width,height:space.height,webgl:!!renderer.gl})`);
  assert.equal(flightState.mode,'flight');assert.equal(flightState.width,1440);assert.equal(flightState.height,900);assert.equal(flightState.webgl,!canvasFallback);
- if(noPlanetGradients&&!canvasFallback){assert.equal(await evaluate('renderer.planetGradients'),false);assert.equal(await evaluate(`(()=>{const gl=renderer.gl,t=renderer.images.get('art/planet-terran.webp');if(!t)return false;gl.bindTexture(gl.TEXTURE_2D,t);return gl.getTexParameter(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER)===gl.LINEAR})()`),true);}
+ if(noPlanetGradients&&!canvasFallback){assert.equal(await evaluate('renderer.planetGradients'),false);assert.equal(await evaluate(`(()=>{const gl=renderer.gl,worlds=[...renderer.images].filter(([key])=>key.startsWith('art/worlds/generated/terran/')&&key.includes('/terrain'));if(!worlds.length)return false;return worlds.every(([,t])=>{gl.bindTexture(gl.TEXTURE_2D,t);return gl.getTexParameter(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER)===gl.LINEAR})})()`),true);}
  await evaluate(`p.cargo['Luxury Food']=2;p.cargoAge={'Luxury Food':99.95}`);await new Promise(r=>setTimeout(r,300));
  assert.equal(await evaluate(`p.cargo['Luxury Food']`),1);
  await evaluate(`openPage('cargo');let smokeFreshness=p.cargoAge['Luxury Food']`);await new Promise(r=>setTimeout(r,150));
@@ -158,6 +174,23 @@ try{
  for(let i=0;i<450;i++){if(await evaluate('mode==="station"'))break;await new Promise(r=>setTimeout(r,100));}
  assert.equal(await evaluate('mode'),'station');await evaluate(`stationPage('ships')`);
  assert.equal(await evaluate('lastPortTab'),'ships');
+ if(testRecovery){
+  for(const target of ['hangarRenderer','modelRenderer']){
+   const result=await evaluate(`(async()=>{
+    const original=${target},canvas=original.canvas,loss=original.gl.getExtension('WEBGL_lose_context');
+    const event=name=>new Promise(resolve=>canvas.addEventListener(name,resolve,{once:true}));
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    const before=lastRender,lost=event('webglcontextlost');
+    loss.loseContext();await lost;await frame();await frame();
+    const fallback=!!${target}.ctx&&${target}.showroom&&lastRender>before;
+    const restored=event('webglcontextrestored');
+    loss.restoreContext();await restored;await frame();await frame();
+    return [fallback,${target}!==original,${target}.canvas===canvas,${target}.showroom,
+      ${target}.gl.isProgram(${target}.geo),modelCanvas===modelRenderer.canvas];
+   })()`);
+   assert.deepEqual(result,[true,true,true,true,true,true],target);
+  }
+ }
  await evaluate(`openPage('saves');document.querySelector('#saveName').value='Browser smoke checkpoint';document.querySelector('[data-action="savepilot"]').click();let smokeSaveId=namedPilotSaves()[0].id,smokeSaveCredits=p.credits;p.credits+=777;document.querySelector('[data-action="loadpilot:'+smokeSaveId+'"]').click()`);
  assert.equal(await evaluate('p.credits===smokeSaveCredits'),true);assert.equal(await evaluate('recoveryPilotSave().pilot.credits===smokeSaveCredits+777'),true);
  await evaluate(`openPage('saves');document.querySelector('[data-action="deletepilot:'+smokeSaveId+'"]').click()`);assert.equal(await evaluate('namedPilotSaves().some(row=>row.id===smokeSaveId)'),false);
@@ -369,12 +402,31 @@ try{
   return {x,y};
  })()`);
  const touch=(type,touchPoints=[])=>send('Input.dispatchTouchEvent',{type,touchPoints});
- const tapConsole=async action=>{await touch('touchStart',[await consolePoint(action)]);await touch('touchEnd')};
+ // A tap's click and the frame that answers it arrive just after the touch ends.
+ const comes=async expression=>{
+  for(let i=0;i<40;i++){if(await evaluate(expression))return true;await new Promise(r=>setTimeout(r,50))}
+  return false;
+ };
+ // The console takes its new seat a moment after a view change. Tap it at rest.
+ const restingPoint=async action=>{
+  let last=await consolePoint(action);
+  for(let i=0;i<20;i++){
+   await new Promise(r=>setTimeout(r,180));const next=await consolePoint(action);
+   if(Math.hypot(next.x-last.x,next.y-last.y)<1)return next;last=next;
+  }
+  assert.fail('Console control never came to rest: '+action);
+ };
+ const tapConsole=async action=>{await touch('touchStart',[await restingPoint(action)]);await touch('touchEnd')};
  const seatAt=async open=>{
   const settled=open?'flight.consoleLean>=.98':'(flight.consoleLean||0)<=.02';
   for(let i=0;i<80;i++){if(await evaluate(settled))return;await new Promise(r=>setTimeout(r,50))}
   assert.fail('Cockpit seat did not settle');
  };
+ // A phone asks once how to steer. Answer it before working the console beneath.
+ const steering=await evaluate(`(()=>{const button=document.querySelector('[data-action="tiltdrag"]'),r=button.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+  if(document.elementFromPoint(x,y)!==button)throw Error('Steering question is covered');return {x,y}})()`);
+ await touch('touchStart',[steering]);await touch('touchEnd');
+ assert.ok(await comes(`!document.querySelector('[data-action="tiltdrag"]')`),'Steering question stayed up');
  await tapConsole('deckinstrument:hull');
  assert.equal(await evaluate('flight.consolePage'),'Ship');
  assert.ok(await evaluate("getComputedStyle(ui.querySelector('.deck-instruments')).display==='none'&&!mouse.fire&&!mouse.steer"));
@@ -388,15 +440,19 @@ try{
  await touch('touchEnd',[boost]);assert.ok(await evaluate("!pilotHeld('Tab')&&pilotHeld('KeyI')"));
  await touch('touchEnd');assert.ok(await evaluate("!consoleHolds.size&&!mouse.fire&&!bolts.length"));
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ // An upright phone shows only the card that asks for landscape.
+ assert.ok(await comes("!!document.elementFromPoint(195,422)?.closest('#phone-turn')"),'Upright phone is missing its turn card');
+ await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});
+ assert.ok(await comes("!document.getElementById('phone-turn').open"),'Turn card stayed up in landscape');
  await evaluate('renderWorld(flightCamera(1/60));overlayFlight();updateHUD()');
  await tapConsole('console:Mounts');await tapConsole('flightcmd:bank/0');
- assert.equal(await evaluate("weaponEnabled('0')"),false);
+ assert.ok(await comes("!weaponEnabled('0')"));
  await tapConsole('flighthold:mount/0');
  assert.ok(await evaluate(`for(let i=0;i<30;i++){simTime+=1/60;updateFlight(1/60)};flight.mountFired?.['0']!=null`));
  await tapConsole('console:Ship');await tapConsole('flightcmd:F5');
  assert.ok(await evaluate("overlayFlight();flight.view==='chase'&&ui.querySelector('.external-instruments>.flight-console')?.getBoundingClientRect().height>0"));
- await tapConsole('console:Nav');assert.equal(await evaluate('flight.consolePage'),'Nav');
- // Portrait crops the port instrument, so the sailing clock belongs on center glass.
+ await tapConsole('console:Nav');assert.ok(await comes("flight.consolePage==='Nav'"));
+ // The sailing clock belongs on center glass, clear of the port instrument.
  await evaluate(`p.mission={source:'job',step:2,n:0,system:p.system,def:{title:'Priority courier',reward:2750,steps:courierSteps(1,p.system,'Newark Station',p.system,'Newark Station','portrait')}};
   Object.assign(courierState(),{remaining:45,aboard:true});flight.view='cockpit';flight.consolePage=null;flight.consoleLean=0;radio=null;showHUD();overlayFlight();updateHUD();`);
  const clockPoint=await evaluate(`(()=>{
@@ -407,5 +463,5 @@ try{
  await touch('touchStart',[clockPoint]);await touch('touchEnd');
  assert.ok(await evaluate("!!ui.querySelector('.courier-waybill')&&!mouse.fire&&!mouse.steer"));
  assert.deepEqual(exceptions,[]);
- console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, waypoint placement/course/removal, traffic during transit, visible tractor recovery, timed docking, low-orbit surfaces, ship dealer, voiced recruitment and first launch, mobile multi-touch, portrait mount triggers and chase controls, no uncaught exceptions.');
+ console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, waypoint placement/course/removal, traffic during transit, visible tractor recovery, timed docking, low-orbit surfaces, ship dealer, voiced recruitment and first launch, mobile multi-touch, the upright turn card, mount triggers and chase controls, no uncaught exceptions.');
 }finally{await fetch(endpoint+'/json/close/'+page.id);ws.close();}

@@ -33,3 +33,12 @@ test('regional, thermal and obstacle warnings all resolve to prerecorded ship-co
   assert.ok(run(`(()=>{const line=environmentalCall(${JSON.stringify(label)});return line===VoiceBank.environmentWarnings[${JSON.stringify(key)}]&&!!VoiceBank.clips[VoiceBank.key(line,'Ship computer')]})()`),label);
  }
 });
+
+test('a warning with no caption never brings back a caption that has closed',()=>{
+ const run=approach();
+ // The caption outlasts its timer only while its own recording is playing.
+ run("say('Twelve. You missed one.','Kojo Vale',1);busy=true;for(let i=0;i<200;i++)updateRadio(.05)");
+ assert.equal(run('radio.time'),.25);
+ run("busy=false;for(let i=0;i<10;i++)updateRadio(.05);busy=true;updateRadio(.05)");
+ assert.ok(run('radio.time<=0'));
+});

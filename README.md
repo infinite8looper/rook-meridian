@@ -996,7 +996,7 @@ In Forge Vale, Marta leads the convoy through two freight lines. At the first in
 
 Anja’s five press pilots wait at the survey light while Rook and Otto clear the harbour. Each pilot gets a separate time to enter the minefield. Three battleships, three cruisers and four gunboats defend the six occupied slips. [Riveter leaving the quay](https://infinite8looper.github.io/rook-meridian/previews/riveter-departure.webp?capture=ffc346bfd2a9b545) · [Flying between the survey lamps](https://infinite8looper.github.io/rook-meridian/previews/forge-survey-lamps.webp?capture=f540892c3e6b2629)
 
-[Track a prototype at the fitting slip](https://infinite8looper.github.io/rook-meridian/previews/forge-fitting-slip.webp?capture=0d8d8f4e8ceec937) with **N** then **F2**. Hold **J** to fire. Each ejected pilot has 90 seconds of air. **Shift+N** selects a pod without changing course. **F2** approaches it and **B** takes all pods within 1.5 km in tow. Keep the beam on until the pilot is aboard. On a phone, tap the named rescue switch and then **Tractor all**. Use **N** to return to the prototype you damaged.
+[Track a prototype at the fitting slip](https://infinite8looper.github.io/rook-meridian/previews/forge-fitting-slip.webp) with **N** then **F2**. Hold **J** to fire. Each ejected pilot has 90 seconds of air. **Shift+N** selects a pod without changing course. **F2** approaches it and **B** takes all pods within 1.5 km in tow. Keep the beam on until the pilot is aboard. On a phone, tap the named rescue switch and then **Tractor all**. Use **N** to return to the prototype you damaged.
 
 Rika, Jens, Ira, Lea and Niko are the crew from the press floor. You can hear each pilot’s call over the yard frequency. Choose any occupied prototype berth for the first strike. Your choice changes where Anja flies and which fitting towers collapse first. The exit has eleven separate lights. Across the hole, stay with Otto and watch for a second set of running lights above the battleship. Night Ferry opens its stern bay when Hasumi finishes his transmission. Its dealer sells the **Jackal Crown** for 1,100 credits before trade-in.
 
@@ -1368,29 +1368,29 @@ The market, growers’ benches and residential blocks sit beneath separate press
 | --- | --- | --- |
 | ![Packet Nine clearing the cargo arm at Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-departure.webp?capture=3e57b040a32a4324) | ![Three unidentified ships reveal themselves outside Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-watch.webp?capture=e4eb38f42dbeb4ed) | ![The rescue boat pulling away from Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-lifeboat.webp?capture=0f164238f351db0e) |
 
-The relief boat reaches Hearth’s eastern apron. Doctor Ilyan asks who can sign for Silas Lonner. The arrival and bar conversations use illustrated scenes with recorded dialogue. The ward window and motor pool use live 3D. You can skip either opening scene or resume in the middle of a conversation.
+The relief boat reaches Hearth’s eastern apron. Doctor Ilyan asks who can sign for Silas Lonner. The arrival, the window booth, the service stairs, the ward window and the motor pool use live 3D. The other bar conversations use illustrated scenes. All of them have recorded dialogue. You can skip either opening scene or resume in the middle of a conversation.
 
 [Watch the complete medical arrival with game audio](https://infinite8looper.github.io/rook-meridian/previews/hearth-east-apron.mp4?capture=c10ab86cdb884eee)
 
-| Arriving at Hearth | The stretcher team |
+| Arriving at Hearth | At the trolley |
 | --- | --- |
-| ![The approach to Hearth](https://infinite8looper.github.io/rook-meridian/previews/hearth-rescue-apron.webp?capture=7d1c9a5c70727f0d) | ![Two attendants escort Lonner across the apron](https://infinite8looper.github.io/rook-meridian/previews/hearth-ambulance-team.webp?capture=5ba9d15142aeb8f6) |
+| ![The approach to Hearth](https://infinite8looper.github.io/rook-meridian/previews/hearth-rescue-apron.webp?capture=7d1c9a5c70727f0d) | ![Rook, Kez Marr and a porter beside Silas Lonner on the trolley](https://infinite8looper.github.io/rook-meridian/previews/hearth-ambulance-team.webp?capture=5ba9d15142aeb8f6) |
 
-| Signing the ward register | Watching the stretcher leave |
+| Signing the ward register | Doctor Ilyan at the desk |
 | --- | --- |
-| ![Rook and Doctor Ilyan at the admissions reader](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-admission.webp?capture=d43cdece42d3fc3a) | ![The stretcher team on the way to the ward](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-departure.webp?capture=1cd4dab310807dd9) |
+| ![Rook and Doctor Ilyan at the admissions reader](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-admission.webp?capture=d43cdece42d3fc3a) | ![Doctor Ilyan tells Rook how to ask after Silas Lonner](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-departure.webp?capture=1cd4dab310807dd9) |
 
-Inside the arrivals bar, the bartender works the counter while Kade waits at the last booth. Advance the conversation to join her. The window overlooks the same ward doors the rescue team used.
+Inside the arrivals bar, Olin Marr points out Kade at the last booth and slides Rook’s change back across the counter. Advance the conversation to join her. The window overlooks the same ward doors the rescue team used.
 
-| Entering from the apron | At the brass taps |
+| Entering from the apron | Olin Marr’s counter |
 | --- | --- |
-| ![The Hearth bar from its street door](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-entrance.webp?capture=617fc31b6f990c10) | ![Rook at the working bar counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-working-counter.webp?capture=47304f4726263531) |
+| ![The Hearth bar from its street door](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-entrance.webp?capture=617fc31b6f990c10) | ![Olin Marr leaning on the bar beside Rook](https://infinite8looper.github.io/rook-meridian/previews/hearth-working-counter.webp?capture=47304f4726263531) |
 
 | Crossing to Kade | The window table |
 | --- | --- |
 | ![The interior of the arrivals bar](https://infinite8looper.github.io/rook-meridian/previews/hearth-through-the-bar.webp?capture=8d3ec5a7d27f3809) | ![Meeting Kade at the last booth](https://infinite8looper.github.io/rook-meridian/previews/hearth-window-table.webp?capture=8a14c9facf3d0155) |
 
-From the booth, select **Look out at admissions** to see the ward from Rook’s seat. [Look through the bar window](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-ward-window.webp?capture=9e99c29d8645464a) · [Watch the 38-second bar visit with game audio](https://infinite8looper.github.io/rook-meridian/previews/hearth-first-bar-visit.mp4?capture=3b683e7241726bed)
+From the booth, select **Look out at admissions** to see the ward from Rook’s seat. [Look through the bar window](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-ward-window.webp?capture=9e99c29d8645464a) · [Watch the 46-second bar visit with game audio](https://infinite8looper.github.io/rook-meridian/previews/hearth-first-bar-visit.mp4?capture=3b683e7241726bed)
 
 At Equipment, Kade offers Rook a motor-pool Waylark. Walk around the parked ship, inspect its fitted gun or look at the ignition tag on the workbench before taking the assignment. [The motor-pool berth](https://infinite8looper.github.io/rook-meridian/previews/hearth-loaner-airframe.webp?capture=71294ef7b99b40fd) · [The fitted gun](https://infinite8looper.github.io/rook-meridian/previews/hearth-loaner-gun.webp?capture=9f0082c2821bbbac) · [The loaner tag](https://infinite8looper.github.io/rook-meridian/previews/hearth-loaner-tag.webp?capture=39b223ed78d3e677)
 

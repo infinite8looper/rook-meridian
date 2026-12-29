@@ -53,10 +53,10 @@ def export(who,M,out,atlas,face='rook',digits=None):
     first[hd]=rd(face,'first',np.uint8)[s];second[hd]=rd(face,'second',np.uint8)[s];w[hd]=rd(face,'weight',np.float32)[s]
     blink[hd]=rd(face,'blink',np.float32)[s];mouth[hd]=rd(face,'mouth',np.float32)[s];tongue[hd]=rd(face,'tongue',np.float32)[s];ex[hd]=rd(face,'expression',np.float32)[s]
     if face=='nell':corners(p,f[isin('head')[f].all(1)],M['lip'],mouth,ex)
-    m=isin('locks','hair','cap');first[m]=second[m]=1;w[m]=1
+    m=isin('locks','hair','cap','spectacles');first[m]=second[m]=1;w[m]=1
     m=WM;first[m]=np.where(R[m],133,100);second[m]=first[m];w[m]=0
     rest=p.copy();hand=isin('hand');rest[hand]+=M['pose'][src[hand]]/1000.
-    fin=np.zeros(n,int);fin[isin('locks','hair')]=1;fin[isin('head','neck','hand','arm')]=2;fin[isin('eye','plate','watch')]=3;fin[isin('equipment','boots','leather')]=4
+    fin=np.zeros(n,int);fin[isin('locks','hair')]=1;fin[isin('head','neck','hand','arm')]=2;fin[isin('eye','plate','watch','spectacles')]=3;fin[isin('equipment','boots','leather')]=4
     e=np.where((M['uv']>=0).all(1),-1.,0.);uv=np.where(M['uv']>=0,M['uv']/2048.,0.)
     # keep neighbours close in the index so every batch stays within sixteen bits
     used,at=np.unique(f.ravel(),return_index=True);order=used[np.argsort(at)];new=-np.ones(n,int);new[order]=np.arange(len(order));f=new[f];T=lambda a:a[order]
@@ -68,7 +68,7 @@ def export(who,M,out,atlas,face='rook',digits=None):
     batches.append([int(lo),3*(len(f)-st)]);shorts=np.concatenate([(f.ravel()[a:a+c]-bs) for (bs,c),a in zip(batches,np.r_[0,np.cumsum([c for _,c in batches])[:-1]])])
     p,rest,lab,first,second,w=map(T,(p,rest,lab,first,second,w));N=len(p)
     # coincident pigment islands share a normal; a hard steel edge does not
-    key={};seam=[];soft=~np.isin(lab,['plate','equipment','locks','eye','watch','strap'])
+    key={};seam=[];soft=~np.isin(lab,['plate','equipment','locks','eye','watch','strap','spectacles'])
     for i in np.where(soft)[0]:
         k=(*(p[i]*2e4).round().astype(int),lab[i] if lab[i] not in('neck','head') else 'skin')
         if k in key:seam+=[key[k]*3,i*3]

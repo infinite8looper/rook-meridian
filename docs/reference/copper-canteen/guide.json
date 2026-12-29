@@ -1,0 +1,37 @@
+{
+  "title": "Copper Reach terraforming station, canteen",
+  "stage": "played live at the window table by src/copper-canteen.js and src/copper-talk.js",
+  "generator": "Built-in imagegen through codex exec",
+  "images": {
+    "day": {
+      "file": "assets/art/copper-canteen-day.webp",
+      "sha256": "b050a3bbd338b52f0a4bc4ffdbdbfe155ec446b0c9a1b07e0577858839201308",
+      "prompt": "Original Rook Meridian game: the view outside the canteen windows of the terraforming station on Copper Reach, as in the attached image but with no room, no window frames and no people. A wide 3:1 panorama at eye height from a building about ten metres above the ground. A flat red-ochre desert plain runs to a low ridge of eroded copper-red mountains. In the middle distance, a line of tall steel terraforming towers and stacks on open girder frames sends white steam up into still air, with pipe racks, low pressure domes and small storage tanks around their feet. Pale blue daytime sky with thin dust near the horizon and one large faint pale moon at the left. Horizon perfectly level at 58 percent of the height from the top. Even detail from edge to edge. Photoreal matte painting, muted natural colour, soft afternoon light from the left. No text, no logos, no people, no vehicles in the foreground."
+    },
+    "dusk": {
+      "file": "assets/art/copper-canteen-dusk.webp",
+      "sha256": "c7f7220b7c4d4c6a69ab55a52217fb014e3ecc71a294126250305083005837fa",
+      "prompt": "The attached first image is a daytime panorama. Repaint exactly the same view at dusk: every tower, dome, tank, ridge, the moon and the horizon stay at the same position, size and shape. The second image shows the evening light to match: violet and rose sky deepening to slate blue at the top, mountains in dark purple shade, hundreds of small warm white and amber work lamps on the towers, domes and pipe racks, steam lit softly from below. Same framing, same 3:1 panorama. Photoreal matte painting. No text, no logos, no people."
+    },
+    "materials": {
+      "file": "assets/art/copper-canteen-materials.webp",
+      "sha256": "64a1dcac71195f7d82c559cdf0917175ba90ae9087a589112c26b0ccc89d0e67",
+      "prompt": "Original Rook Meridian game: a texture atlas for a live 3D industrial canteen like the one in the attached images. One square image divided into exactly four equal square tiles in a 2 by 2 grid, tiles touching with no gaps, borders or labels. Every tile is a flat, evenly lit, straight-on surface photograph with no perspective, no cast shadows and no highlights. Top left: dark blue-gray painted bulkhead plate, large flat panel, light scratches, faint soot and a few rust freckles, no seams. Top right: worn brushed stainless table top, fine random scratches and faint cup rings, medium gray. Bottom left: dark charcoal studded rubber floor with scuffs and a little red dust. Bottom right: raw formed concrete, mid gray, faint board marks and stains. Strict photo realism, crisp detail, seamless-looking edges. No text, no objects."
+    },
+    "map": {
+      "file": "assets/art/copper-canteen-map.webp",
+      "sha256": "fc7f902f0d548220234953130789baa461c69c59a131c7437852bdfa2a5ecb74",
+      "prompt": "A flat scan of the paper survey map that lies on the canteen table in the attached image, seen exactly straight on from above, filling the whole 3:2 landscape frame edge to edge with no background. Old cream paper, softly creased by two vertical folds and one horizontal fold, lightly stained. Hand-inked gray hachured mountain ridges across the left and upper right, contour lines, one thin rust-red route line that follows a ridge and leaves toward the upper right corner, a few small open circles along it. Fine neat drafting, faded ink. Even flat light, no shadows, no objects on it, no torn edges. No letters, no numbers, no text of any kind."
+    },
+    "feed": {
+      "file": "assets/art/copper-canteen-feed.webp",
+      "sha256": "fa839d4b02a8766a8cf0441c43cab0436feb623ae451a0c227f32d78f16f9e3f",
+      "prompt": "A still from a public news broadcast in the original Rook Meridian game, as shown on the canteen television in the attached image. 16:9. An official in a dark suit, a middle-aged man with short dark hair, stands at a plain podium in front of a deep blue curtain with a large pale round seal of concentric rings and a star. Muted red banners at both sides. Slightly soft video image, cool blue studio light. No text, no letters, no logos of real organizations, no real person."
+    },
+    "study": {
+      "file": "study.webp",
+      "sha256": "cb07528e86859fcda1ad5bd8487b66751367b77f559010fe5f8ec8b6fc1006a1",
+      "prompt": "Original Rook Meridian game, photoreal cinematic frame, 16:9. The same industrial canteen, table and two people as the attached image, seen from a new camera position: over the left shoulder of the man, looking along the steel table. The blond man in the worn brown leather flight jacket sits nearest at the left of the frame, turned away from the camera in rear three-quarter view. Beyond him the woman with short dark hair, black flight suit and scuffed cream shoulder armor sits in profile. Both have turned their heads to look at one television mounted in a heavy riveted steel bezel on the dark blue-gray bulkhead wall ahead of them, right of center. Its screen shows a large head-and-shoulders photograph of an older man with gray stubble in a gray coat, with a plain red strip and a plain dark caption bar, no readable text. On the table: creased paper map, black rugged handset, enamel mug, pencil. Daylight from tall windows on the left, one amber caged bulkhead lamp by the television, pipes on the wall. Same colour, lens and light as the attached image."
+    }
+  }
+}

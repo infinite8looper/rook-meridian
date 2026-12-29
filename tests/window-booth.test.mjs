@@ -6,6 +6,24 @@ import {gunzipSync} from 'node:zlib';
 import {game} from '../scripts/game-vm.mjs';
 import {anchoredCastTrace} from '../scripts/play/cast-bone-audit.mjs';
 
+test('the painted booth stays textured up to the left edge on Canvas',()=>{
+ const run=game();
+ const sheets=run(`(()=>{
+  const out=[];
+  Object.assign(renderer,{begin(){},finish(){},mesh(key,make){
+   if(/^Hearth booth (room|table) /.test(key))out.push(make());
+  }});
+  boothPainting.render(boothPainting.lens,0,()=>{});
+  return out;
+ })()`);
+ assert.equal(sheets.length,2);
+ for(const {p,uv} of sheets){
+  assert.equal(uv.length,p.length/3*2);
+  assert.ok(uv.includes(0));
+  assert.ok(uv.every(value=>value>=0&&value<=1));
+ }
+});
+
 function table(){
  const run=game();
  run('hearthSeated').install(gunzipSync(readFileSync(run('hearthSeated.path'))),b=>new TextDecoder().decode(b));

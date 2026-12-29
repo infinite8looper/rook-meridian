@@ -33,16 +33,15 @@ const hearthMotorPhones={
   [474,"K"],[481,"AH"],[484,"D"],[488,"EH"],[501,"T"], // cadet
   [504,"SIL"], // <sil>
  ]},
- "assets/voices/df1c96564baac75126c6.mp3":{hash:"2538a04201285857757b115697e517751a6de980f94ccaafbb6dde40ad44cc2d",seconds:2.64000,phones:[
+ "assets/voices/97236355d759190d02fe.mp3":{hash:"1ab9669c347e1b538f1585dccdcf6803c722ba5a6d90cd31f61d36c755330bc4",seconds:2.08000,phones:[
   [0,"SIL"], // <sil>
-  [87,"DH"],[95,"AH"],[102,"T"], // that(2)
-  [105,"Y"],[112,"UH"],[116,"R"], // your(2)
-  [119,"SH"],[137,"IH"],[149,"P"], // ship
-  [171,"SIL"], // <sil>
-  [191,"AH"],[202,"N"],[205,"D"],[208,"ER"], // under
-  [211,"DH"],[218,"AH"], // the
-  [224,"T"],[235,"AA"],[248,"R"],[254,"P"], // tarp
-  [257,"SIL"], // <sil>
+  [51,"DH"],[58,"AH"],[64,"T"], // that(2)
+  [68,"Y"],[74,"UH"],[78,"R"], // your(2)
+  [83,"SH"],[100,"IH"],[108,"P"], // ship
+  [118,"AH"],[126,"N"],[130,"D"],[133,"ER"], // under
+  [139,"DH"],[143,"AH"], // the
+  [147,"K"],[159,"R"],[167,"EY"],[180,"N"], // crane
+  [195,"SIL"], // <sil>
  ]},
  "assets/voices/594c0591ddc3bf54ab05.mp3":{hash:"536994b656f76c47f5cc4c20b991e3db2ecb1cb53967b76122752fd873c48847",seconds:7.44000,phones:[
   [0,"SIL"], // <sil>

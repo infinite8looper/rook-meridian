@@ -159,7 +159,12 @@ function updateJuniperLift(s,dt){
   r.commandAboard=true;const commander=expeditionShip('orrel');if(commander)commander.dead=true;delete s.ships.orrel;save();
  }
  if(lighter&&dist(lighter.pos,ferry.pos)<3000)queueFlightOrders(r,'carrier');
- if(!r.arrival&&dist(flight.pos,ferry.pos)<1000){
+ // Arriving alone must leave the formation control and the previous
+ // checkpoint intact. Reopen the escort on older premature arrivals.
+ const atBay=s.lightDocked||lighter&&(lighter.npcPort||dist(lighter.pos,ferry.pos)<1000||
+  (dist(lighter.pos,ferry.pos)<1800&&dist(flight.pos,lighter.pos)<=800));
+ if(r.arrival&&!atBay)r.arrival=false;
+ if(!r.arrival&&atBay&&dist(flight.pos,ferry.pos)<1000){
   // Release the escort before the lighter turns into the carrier's bay.
   if(lighter&&flight.auto===lighter.id){manualFlight(false);flight.throttle=0}
   r.arrival=true;queueFlightOrders(r,'liftFinal','liftGate');saveLiftCheckpoint(s);

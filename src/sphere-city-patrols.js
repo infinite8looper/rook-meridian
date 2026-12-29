@@ -132,14 +132,15 @@ function flySpherePatrolWander(e,s,dt){
  if(group.wander){group.wanderOrder??={point:group.wander,range:500};delete group.wander}
  const center=outer?outerPopulationCenter:innerSun.pos;
  const inZone=outer?point=>outerPatrolPlacement(run,point):point=>dist(point,center)<=80000;
- const solids=world.filter(q=>q.spherePart&&!q.dead),rocks=world.filter(q=>q.kind==='rock'&&!q.dead);
+ const solids=flightActors().filter(q=>q.spherePart&&!q.dead);
  const clearance=contactTree(shipMesh(e.model)).radius*e.scale;
  const hazard=hazardZones.find(z=>z.star?.lethalRadius);
  function clear(from,to){
   if(!cityPatrolClear(from,to,solids,clearance,outer,true))return false;
   if(hazard&&!spherePatrolBodyClear(from,to,hazard.pos,hazard.star.lethalRadius+clearance))return false;
   if(outer&&run.wingsAt!=null&&!spherePatrolBodyClear(from,to,outerLockFix,700+clearance))return false;
-  return rocks.every(q=>spherePatrolBodyClear(from,to,q.pos,q.r+clearance));
+  return nearbyFlightScene(from,dist(from,to)+clearance).every(q=>
+   q.kind!=='rock'||q.dead||spherePatrolBodyClear(from,to,q.pos,q.r+clearance));
  }
  function offset(ship,point,basis){
   return mountToWorld(V.sub(cityPatrolSeats[ship.passSlot],cityPatrolSeats[lead.passSlot]),point,basis,1);

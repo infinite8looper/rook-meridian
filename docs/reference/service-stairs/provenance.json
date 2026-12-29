@@ -88,7 +88,7 @@
   "apron": {
     "output": {
       "file": "assets/art/service-stairs-apron.webp",
-      "sha256": "f2fbf4754a10102b93bd7df30a198fd7b195332a76ce4007679ad662cc470217"
+      "sha256": "5efff8930082ed473825dbc157515bd84848bec655453b7179abd01ff82db56a"
     },
     "generator": "Blender 5.0 Cycles render of the wet deck from each apron camera, 32 samples, denoised",
     "references": [
@@ -102,7 +102,7 @@
       },
       {
         "file": "docs/reference/service-stairs/background-officer.jpg",
-        "sha256": "45eb897d928b35cf06183545e1cf371b300c3c30b6a43bf6ec37bc7f59a8c749"
+        "sha256": "a0d18d0522cedf3be54510068414d4761554288dd6f1c6a89a331d5f95fc99df"
       },
       {
         "file": "docs/reference/service-stairs/background-kade.jpg",
@@ -114,11 +114,11 @@
       },
       {
         "file": "docs/reference/service-stairs/background-care.jpg",
-        "sha256": "35b072cc8b3e0ff18f5a70a136b24b3ca070c7847b109dae3ef053d248f51e15"
+        "sha256": "3ea39a1e28fa0d9f5a55cd413f054ad240c482a5737964c7ebea04573ba13cc8"
       },
       {
         "file": "docs/reference/service-stairs/background-kneel.jpg",
-        "sha256": "86c715bcd59bb98fbe8b106a6c19e7ca74076d6b74daf0f592e5669b5c6871e6"
+        "sha256": "1aad86c71b6a1b5244d9fbbde36c48dca926d4cad114aeb6d726c6ac8b94e909"
       },
       {
         "file": "docs/reference/service-stairs/background-turned.jpg",
@@ -126,11 +126,11 @@
       },
       {
         "file": "docs/reference/service-stairs/background-across.jpg",
-        "sha256": "a4f0193920de7c38d7c64f11eccd900d9cd14298c803b2130a5f1e9a6e2793fa"
+        "sha256": "8221cf870e89701d55e66a16d07377f4c54067f26239daae4934b7fa2c0b10a2"
       },
       {
         "file": "docs/reference/service-stairs/background-crouch.jpg",
-        "sha256": "90baee1a0a7f3a888c6b5e1ba5c74b9f4d22ffb73e3b84d8cc1fb27c5125bdda"
+        "sha256": "e1317e327547762b3e43dfedbf908ab140cd238e73665f7b87e136ff63bc42b0"
       },
       {
         "file": "docs/reference/service-stairs/background-stone.jpg",

@@ -100,7 +100,7 @@ function warningInvitation(tab){
   const moon=step().willardMeeting==='moon',bar=p.mission.warningRoom==='bar';
   const label=warningErrand();
   if(p.mission.willardRevision>=4&&(bar||moon)){
-    if(tab!=='bar')return button(moon?'Visit the terraformers’ canteen':'Visit the arrivals bar','dock:bar','act');
+    if(tab!=='bar')return button(moon?'Visit the terraformers’ canteen':'Visit the arrivals bar','dock:bar','act primary');
     return '<article class="leftcard section"><h2>'+esc(moon?'Nami Kade':'Olin Marr · Bartender')+'</h2>'+button(label,'warning:open','act primary')+'</article>';
   }
   return '<article class="leftcard section"><span class="eyebrow">Kade’s rendezvous</span><h2>'+label+'</h2>'+button(moon?'Meet Kade':bar?'Ask the bartender':'Speak to Lonner','warning:open','act primary')+'</article>';
@@ -119,6 +119,20 @@ function fitCanteenScreen(){
   screen.style.transform='matrix3d('+deckProjection(corners,480,280).join(',')+')';
 }
 let copperInsert=null;
+// Kade's table is played live. The painting and the drawn television stay up
+// until the room and both of its people can be shown.
+let copperStage=null;
+function clearCopperPainting(){
+  setBackdrop('');overlay.style.display='none';copperStage.live=true;
+  // The set on the canteen wall now carries the picture. Keep its description.
+  const drawn=ui.querySelector('.canteen-camera'),captain=ui.querySelector('.captain-frame');
+  if(captain){ui.querySelector('.hearth-dialogue').setAttribute('aria-description',captain.alt);ui.querySelector('.captain-picture').remove();ui.classList.remove('dialogue-stage');ui.classList.add('copper-meeting','captain-live')}
+  if(drawn){ui.querySelector('.hearth-dialogue')?.setAttribute('aria-description',drawn.querySelector('.canteen-wire').ariaLabel);drawn.remove()}
+}
+function renderCopperTable(dt){
+  if(!copperStage.live){if(!copperStage.scene.ready())return;clearCopperPainting()}
+  copperStage.scene.render(copperStage,dt);
+}
 function receiverShot(lines,i){
   // Optional Willow testimony changes the length of the exchange.
   if(lines[i]===witnessReport.answer&&!p.rellStatement)return 'record';
@@ -137,6 +151,7 @@ function updateCopperInsert(dt){
   renderCopperReceiver(copperInsert);
 }
 function openWarningRoom(){
+  const conversation=copperStage;copperStage=null;
   if(!atWillardMeeting())return;
   const m=p.mission;
   const moon=step().willardMeeting==='moon',room=moon?'moon':m.warningRoom||'apron';
@@ -148,11 +163,12 @@ function openWarningRoom(){
     Art.cache('art/copper-receiver.webp');
     Art.cache('art/copper-wire.webp');
     Art.cache('art/lonner-file.webp');
+    copperTalk.preload();
   }
   setBackdrop(bar||moon?'bar':'dock');
   const receiver=moon&&receiverShot(lines,i);
   const onAir=decision&&!offer&&lines[i][2];
-  const art=moon?(onAir||lines[i]===canteenTalk.manifest?'copper-wire':'copper-table'):bar?'hearth-bar':'hearth-apron-warning';
+  const art=moon?(onAir||lines[i]===canteenTalk.manifest?'copper-wire':'copper-table'):bar?'hearth-counter-dry':'hearth-apron-warning';
   backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 45%),url("'+Art.url('art/'+art+'.webp')+'")';
   showReceiver(receiver);
   ui.className='hearth-meeting'+(moon?' copper-meeting':'')+(receiver?' receiver-shot':'')+(offer?' escort-offer':'');
@@ -173,6 +189,16 @@ function openWarningRoom(){
     (boardWork?button('Check the job board first','warning:work','act'):'')+
     (moon&&(!decision||!m.canteenPhase)?button('Take other work first','warning:later','act'):'')+'</div></section>');
   if(onAir)fitCanteenScreen();
+  if(bar){
+    barReturn.preload();
+    copperStage=barReturn.open(speaker,line,conversation);
+    if(barReturn.ready()){if(!conversation?.live)cutPicture();clearCopperPainting()}
+  }
+  if(moon){
+    copperStage=offer?copperTalk.open(null,null,conversation):copperTalk.open(speaker,line,conversation);
+    if(offer)copperStage.after=true;
+    if(copperTalk.ready()&&!receiver){if(!conversation?.live)cutPicture();clearCopperPainting()}
+  }
   ensurePadFocus();if(offer)AudioDeck.stopVoice();else AudioDeck.speak(line,speaker);save();
 }
 function warningAction(key){
@@ -204,7 +230,7 @@ function warningAction(key){
     if(key==='later'&&m.canteenPhase&&m.canteenPhase!=='reoffer')return;
   }
   if(key==='later'&&moon){
-    copperInsert=null;delete m.warningOpen;
+    copperInsert=copperStage=null;delete m.warningOpen;
     p.willardBookmark={step:m.step,line:m.warningLine||0,revision:m.willardRevision,phase:m.canteenPhase};p.mission=null;objectiveId=null;routeEnd=null;
     AudioDeck.stopVoice();stationPage('bar');save();return;
   }

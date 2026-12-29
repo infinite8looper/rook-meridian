@@ -88,7 +88,8 @@ export function game({ storage = new Map(), spoken = null, startFree = true } = 
 }
 
 // The walkthrough source, taken verbatim from the test file.
-export function walkthroughSource() {
+export function walkthroughSource(slot='classic') {
+  if (!['classic','register'].includes(slot)) throw Error('Unknown campaign '+slot);
   const file = 'tests/game-campaign-walkthrough.test.mjs', text = fs.readFileSync(inRepo(file), 'utf8');
   const at = text.indexOf(walkthroughTest);
   if (at < 0) throw Error('Walkthrough test not found in ' + file);
@@ -98,7 +99,7 @@ export function walkthroughSource() {
   // The body is a template literal in the test. It is used as plain text, which
   // is only the same thing while it has no escapes and one substitution.
   if (body.includes('`') || body.includes('\\') || body.split('${').length !== 2 || !body.includes("newPilot('${campaign}')")) throw Error('Walkthrough body has changed shape');
-  return { file, line: text.slice(0, at).split('\n').length, body: body.replace('${campaign}', () => 'classic') };
+  return { file, line: text.slice(0, at).split('\n').length, body: body.replace('${campaign}', () => slot) };
 }
 function replaceOnce(text, from, to) {
   if (text.split(from).length !== 2) throw Error('Walkthrough no longer contains exactly one: ' + from);

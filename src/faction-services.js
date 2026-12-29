@@ -148,6 +148,7 @@ function reputationBody(){
 function dockingAllowed(port){if(isGasRefinery(port)&&!veil19MinerAdmits(port,ship().mooring))return false;if(isFragmentDock(port)&&!port.rift5Docks&&!port.winterRig&&ship().mooring==='large')return false;if(guildMoor(port))return !!ship().mooring&&!isHostile(port);if(port?.veilPicketed||port?.gasGiant||port?.uninhabited)return false;if(!port||!['planet','station'].includes(port.kind))return true;
  if(!p.mission&&((p.yardCourse&&p.chapter===7)||(p.ondaCourse&&p.slot==='classic'&&p.chapter===8&&!waitingForOnda()))&&port===invitedPort())return true;
  // Authored mission clearance must not trap a campaign at its required berth.
+ if(p.slot==='classic'&&p.chapter===12&&!p.mission&&p.system==='Omicron Minor'&&port.name==='Toledo')return true;
  if(p.slot==='classic'&&p.chapter===11&&!p.mission&&p.system===lairCarrierSystem()&&port.name===ferryName)return true;
  if(p.slot==='classic'&&p.chapter===10&&!p.mission&&p.system===rescueOriginSystem()&&port.name===ferryName)return true;
  if((p.kesselCourse||p.slot==='classic'&&p.chapter===9&&!p.mission)&&p.system==='Chugoku'&&port===yardPort())return true;

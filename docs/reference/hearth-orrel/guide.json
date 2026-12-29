@@ -1,0 +1,89 @@
+{
+  "title": "Orrel, the last booth",
+  "stage": "fitted as the story cast model orrel-1; the room is the painted plate below, staged in src/last-booth.js with the live port outside its panes",
+  "generator": "Built-in imagegen through codex exec",
+  "sheets": {
+    "body": {
+      "file": "body.png",
+      "sha256": "4c8a7f4c068757cc34047bbd03b46db80ed4c9256b8dd80bbdf7aac1e1cd7888",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Subject ONLY the older man on the RIGHT of the first attached painting, Orrel: a tall, lean, upright Black man of about sixty-five, deep brown skin, close-cropped white and grey hair receding at the temples, a high lined forehead, warm tired dark eyes, clean shaven, long face with strong cheekbones and deep smile lines. The second attached picture shows the same man; keep that face. Outfit exactly as in the first painting: a long plain charcoal-black heavy wool overcoat reaching just below the knee, wide notched lapels, single-breasted and worn buttoned at the waist with one of three dark horn buttons, no epaulettes, no insignia, no badges, no pocket square; a fine black crew-neck jumper visible at the neck; charcoal trousers; plain black leather shoes. Exclude the younger man. Generate a WIDE PANORAMIC full-body 3D modeling turnaround sheet in one horizontal row of six equal spaces. Left to right EXACTLY these six views: straight front facing viewer, front 3/4 facing screen right, true side profile facing screen right, straight rear back to viewer, true side profile facing screen left, front 3/4 facing screen left. Lens effectively orthographic, waist-height, level. Heads aligned to the very top with small margin, entire soles resting at the same ground line near the bottom. Same relaxed neutral stance in each, both arms hanging straight at the sides, slight gap from the coat, wrists relaxed, fingers gently curved and visible, feet shoulder width apart. No gesture. Do not crop any feet or hair. Hands bare, no rings, no watch. Head and body rotate together. Neutral closed-mouth expression. A single person repeated consistently. Strict photo realism, same natural skin tone, hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose so the dark wool keeps its weave and seams readable, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on the backdrop. No overlap or clipping. Absolutely crisp in focus.",
+      "references": [
+        {
+          "file": "assets/art/hearth-last-booth.webp",
+          "sha256": "4f1ccfc3e4c03f76625225a6aa80779bcae94e2724a1637c310310772b630fe9"
+        },
+        {
+          "file": "assets/art/night-ferry-introduction.webp",
+          "sha256": "f1116791095c1a5647339056853f4e81727e96d1c5cd4fb5492682797e39ec6f"
+        }
+      ]
+    },
+    "face": {
+      "file": "face.png",
+      "sha256": "ba2e7c54f0f698ebba521098dbaff85f8d2161a5f9fd675aa0415983404d8396",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Orrel: the man in the attached turnaround sheet, same face, a lean Black man of about sixty-five, deep brown skin, close-cropped white and grey hair receding at the temples, high lined forehead, warm tired dark eyes, clean shaven, long face with strong cheekbones and deep smile lines. Long plain charcoal-black heavy wool overcoat with wide notched lapels, buttoned at the waist with one dark horn button, no insignia, over a fine black crew-neck jumper. A reference sheet in precisely TWO rows of THREE equally sized square head closeups (3:2 wide sheet). Every panel holds the same person's entire head, with a small margin over hair, neck, and top of shoulders, at identical scale. Very sharp detailed skin, eye anatomy, hair, and natural expression with lips together, eyes looking forward in the direction of the nose. Orthographic eye level lens. Row 1 left to right: straight front facing viewer; 3/4 view facing screen right; strict profile facing screen right. Row 2 left to right: straight back looking away showing the back of the head and neck; strict profile facing screen left; 3/4 view facing screen left. No smile. A single person repeated consistently. Strict photo realism, same natural skin tone, hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on the backdrop. No overlap or clipping. Absolutely crisp in focus.",
+      "references": [
+        {
+          "file": "docs/reference/hearth-orrel/body.png",
+          "sha256": "4c8a7f4c068757cc34047bbd03b46db80ed4c9256b8dd80bbdf7aac1e1cd7888"
+        },
+        {
+          "file": "assets/art/hearth-last-booth.webp",
+          "sha256": "4f1ccfc3e4c03f76625225a6aa80779bcae94e2724a1637c310310772b630fe9"
+        }
+      ]
+    },
+    "torso": {
+      "file": "torso.png",
+      "sha256": "e2cd0c3616fe1048e08dee2d33de241d24e6b1b84af72a6fb1936af1bf57e345",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Orrel: the man in the attached turnaround sheet, same face, a lean Black man of about sixty-five, deep brown skin, close-cropped white and grey hair receding at the temples, high lined forehead, warm tired dark eyes, clean shaven, long face with strong cheekbones and deep smile lines. Long plain charcoal-black heavy wool overcoat with wide notched lapels, buttoned at the waist with one dark horn button, no insignia, over a fine black crew-neck jumper.\nThe attached turnaround sheet is this same person and outfit: match it exactly. A wide landscape sheet of FOUR equal tall panels in one horizontal row, each an enlarged upper-body crop of the same person from the top of the head down to just below the fingertips, all at identical scale and height, filling the panel from top to bottom, with a small margin above the hair. Left to right: straight front facing viewer; true side profile facing screen right; straight back; true side profile facing screen left. Same relaxed neutral stance as the turnaround, arms hanging straight at the sides with a visible gap from the coat, hands relaxed and completely visible, fingers gently curved, no rings, no watch. Orthographic level camera. Photographic material detail: wool weave, lapel edges, seams, the horn button, creases, skin and nails all crisp. Light the dark wool well enough that its folds stay readable. A single person repeated consistently. Strict photo realism, same natural skin tone, hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on the backdrop. No overlap or clipping. Absolutely crisp in focus.",
+      "references": [
+        {
+          "file": "docs/reference/hearth-orrel/body.png",
+          "sha256": "4c8a7f4c068757cc34047bbd03b46db80ed4c9256b8dd80bbdf7aac1e1cd7888"
+        },
+        {
+          "file": "docs/reference/hearth-orrel/face.png",
+          "sha256": "ba2e7c54f0f698ebba521098dbaff85f8d2161a5f9fd675aa0415983404d8396"
+        }
+      ]
+    }
+  },
+  "painting": {
+    "file": "assets/art/hearth-last-booth.webp",
+    "sha256": "4f1ccfc3e4c03f76625225a6aa80779bcae94e2724a1637c310310772b630fe9"
+  },
+  "plate": {
+    "file": "assets/art/hearth-booth-late.webp",
+    "sha256": "ecc5d870f93b7325976b7f1c583ca8ecbced87160e116f6dd1e70de3a3dba46c",
+    "prompt": "Edit the attached painting into an empty background plate for a 3D game scene. Remove both men completely, with their clothes, hands and shadows. Rebuild everything they covered: the dark brown leather banquette with its vertical stitched channels, curving behind the round table from the left edge of the frame to the right edge, its seat cushion in deep shadow, the dark riveted wall at the right below the caged amber wall lamp, the tall slanted rain-streaked windows with their dark metal frames, and the spaceport outside at night with its lit deck, tower and landing craft. Keep the lit brass table lamp and the small red matchbook exactly where they are, and the lamp's long warm reflection in the dark polished round table. The rest of the table top stays empty and clean. Same camera position, same lens, same perspective, same table edge, same window frames, same low warm lamplight, deep shadows and cold blue rain, same painterly photographic finish. The banquette is empty: nobody is in the picture. No text, no border. Wide 16:9 landscape.",
+    "references": [
+      {
+        "file": "assets/art/hearth-last-booth.webp",
+        "sha256": "4f1ccfc3e4c03f76625225a6aa80779bcae94e2724a1637c310310772b630fe9"
+      }
+    ]
+  },
+  "card": {
+    "file": "assets/art/hearth-number-card.webp",
+    "sha256": "f6eb2bee82931b77cc64135fb4c9308a71b8733028181b2c0bae206adfee7924",
+    "method": "The brass card was flattened out of the painted close-up with a perspective transform from its corners (752,432), (1192,337), (1360,456) and (868,586). Its fine scuffs were blurred except around the lens and the engraving, and it was brightened for the light under the lamp and scaled to 144 by 81 pixels.",
+    "references": [
+      {
+        "file": "assets/art/hearth-private-number.webp",
+        "sha256": "f81ce7499513e6b30dc717112e44049e32af2283629b728bf33d0e0d83f81783"
+      }
+    ]
+  },
+  "closeCard": {
+    "file": "assets/art/hearth-number-card-close.webp",
+    "sha256": "717c7d456ee093ccc6627a2124d7175098a47544ff30d0fd33b033ce156e0efd",
+    "method": "The same four corners of the painted close-up, flattened to 480 by 270 pixels for the shot of the card under his hand, and brightened without blurring.",
+    "references": [
+      {
+        "file": "assets/art/hearth-private-number.webp",
+        "sha256": "f81ce7499513e6b30dc717112e44049e32af2283629b728bf33d0e0d83f81783"
+      }
+    ]
+  }
+}

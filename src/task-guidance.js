@@ -79,6 +79,9 @@ function taskArrival(e){
  const delta=V.sub(pilotSightFix(e),flight.pos),range=V.len(delta),closing=range>1?V.dot(flight.vel,V.mul(delta,1/range)):0;
  if(closing<20)return displayDistance(range)+' to go';
  const seconds=range/closing;
+ // Cruise takes a few seconds to build. Until then a long leg would read as
+ // half an hour, when it takes two minutes.
+ if(seconds>300&&closing<300)return displayDistance(range)+' to go';
  return 'about '+(seconds<90?Math.max(5,Math.ceil(seconds/5)*5)+' s':Math.round(seconds/60)+' min');
 }
 function taskBearing(e){
@@ -304,7 +307,7 @@ function updateTaskGuidance(){
  const shown=sent&&Date.now()<sent.until&&(!forward||radio?.time>0)&&(sent.source==='refusal'||sent.source==='news'&&taskUrgency[task.state]<2);
  const notice=shown?sent.text:null;
  fitOrderPlate(plate,{cap:control?.cap||'',verb:task.action.verb,object:DisplayNames.text(task.action.object||''),short:task.action.short&&DisplayNames.text(task.action.short),
-  goal:DisplayNames.text(notice||(done?'Done: '+done:task.goal)),progress:notice?'':DisplayNames.text(task.progress||'')});
+  goal:DisplayNames.text(notice||(done?'Done: '+done.replace(/ · \d+ (remaining|left)$/,''):task.goal)),progress:notice?'':DisplayNames.text(task.progress||'')});
  const press=control?.press||'';
  if(parts.button.dataset.action!==press)parts.button.dataset.action=press;
  if(parts.button.disabled!==!press)parts.button.disabled=!press;

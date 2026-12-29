@@ -95,3 +95,15 @@ test('the lab reply follows a recorded question on both freight paths',()=>{
   assert.ok(run("VoiceBank.clips[VoiceBank.key(returnCalls.copy[1],returnCalls.copy[0])]"));
  }
 });
+
+test('R responds to the close patrol fighter while N keeps the fighter chasing Kade',()=>{
+ const run=returnFlight();
+ run(`flyToPatrol();tick(500);
+ const [first,wing,close]=returnFighters();
+ hurt(first,1e5,1e5,'kinetic',false);tick();
+ wing.pos=V.add(flight.pos,[0,0,3200]);close.pos=V.add(flight.pos,[0,0,290]);
+ objectiveId=focusId=wing.id;findTarget(true);`);
+ assert.equal(run('s.phase'),'combat');
+ assert.equal(run('target().name'),run('close.name'));
+ assert.ok(run('missionTarget();target()===wing'));
+});

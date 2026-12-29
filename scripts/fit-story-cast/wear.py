@@ -86,6 +86,7 @@ class Wardrobe:
         for k,cam in s.cams.items():
             im=(s.TP[int(k[1])] if k[0]=='t' else s.BP[int(k[1])]).astype(float)/255;h,w=im.shape[:2];u,vv,z,(d,f,b)=cam_view(s.p,s.f,cam,w,h);m=f>=0;t=s.f[f[m]][:,0];nn=normals(s.p,s.f)@H.euler(*cam[:3]).T;r=np.full((h,w,3),.45);col=np.array([[.6,.7,1],[1,.8,.7],[.7,1,.7],[1,1,.6],[.8,.7,.6],[.7,.8,.6],[.9,.6,.5]])[s.group[t]];r[m]=col*(.2+.75*np.abs(nn[t,2]))[:,None]
             e=ndimage.binary_dilation(m)&~m;im[e]=[0,1,0];o.append(np.concatenate([im,r],0))
+        tall=max(len(q) for q in o);o=[np.pad(q,((0,tall-len(q)),(0,0),(0,0))) for q in o]
         cv2.imwrite(f'{s.who}-body{name}.jpg',(np.concatenate(o,1)[:,:,::-1]*255).astype(np.uint8))
     def ground(s,top=860):
         """Stand the sheet's soles on the floor; the boots keep their height."""

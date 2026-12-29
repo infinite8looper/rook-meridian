@@ -18,10 +18,10 @@ All seven use the working `Roid_Miner2` hull. Its 5 m docking spheres serve medi
 
 Every fix uses the existing Ring Finger wreck-chart offset of +19,458, +50, −18,863 m. Copper Rest Station (Leipzig, RH05_01) keeps its existing berth centre. Sable Rest Station (Bautzen, RH05_02) sits at its original position relative to the eastern mine. The district includes three four-tank racks beneath Copper Rest and four two-tank racks beneath Sable Rest. A pilot already flying or moored on the earlier chart keeps that visit. Returning independently, or first entering on a newly issued independent contract, grants the survey. Active campaign chapters keep their authored charts. The wider field ecology, industrial escorts and mining-area buoy routes remain separate work.
 
-![Diamond cutters working the lava face](https://infinite8looper.github.io/rook-meridian/previews/ashenwald-diamond-cutter.webp?capture=28991a9d916f7ca9)
+![Diamond cutters working the lava face](https://infinite8looper.github.io/rook-meridian/previews/ashenwald-diamond-cutter.webp)
 
-![Copper Rest Cobalt Four's assay deck](https://infinite8looper.github.io/rook-meridian/previews/ashenwald-cobalt-assay.webp?capture=43c06d7b2f4c052e)
+![Copper Rest Cobalt Four's assay deck](https://infinite8looper.github.io/rook-meridian/previews/ashenwald-cobalt-assay.webp)
 
-![Copper Rest Copper Six's freight exchange](https://infinite8looper.github.io/rook-meridian/previews/ashenwald-copper-exchange.webp?capture=e8df91a442253a32)
+![Copper Rest Copper Six's freight exchange](https://infinite8looper.github.io/rook-meridian/previews/ashenwald-copper-exchange.webp)
 
 Two postcampaign Chrome flights used the normal chart and freight controls after staging their pilots at the departure passage. An Anvil Expedition crossed the Eisenmark gate and flew 44.275 km to Cinder Sieve One. Cold Continue restored its upper coupling approach at 2.000 s. A diamond cost 22 credits and remained aboard on release. An independent Lantern Expedition crossed the Forge Vale hole, flew 60.912 km to Cobalt Nine, reopened its lower approach at the same clock and bought cobalt for 12 credits. Both pilots scanned all ten turrets after releasing. The regional census checks the seven source positions, all three market prices, both companies and the two coupling sizes in Free Flight and after chapter 13. [Regression tests](../tests/ashenwald-extractors.test.mjs)

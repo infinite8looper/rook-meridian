@@ -62,7 +62,7 @@ for(const [copy,loss] of [['control',false],['yard',true]]){
   const run=battle();
   run(`p.passageArrival='both';p.passageStatement='listen';p.striderReply='duty';updateDefense(60);
    if(${loss}){hurt(returnShip('cruiser1'),1e6,1e6);hurt(returnShip('screen0'),1e6,1e6)}
-   returnShip('cruiser0').health=900;
+   returnShip('cruiser0').health=returnShip('cruiser0').maxHealth/2;
    clearWing();updateDefense(.01);const funds=p.credits;
    for(let i=0;i<350&&p.mission;i++){updateRadio(.5);updateDefense(.5)}again();
    const roll=p.paleWatch;keepPaleCopy('yard');`);
@@ -84,3 +84,16 @@ for(const [copy,loss] of [['control',false],['yard',true]]){
   assert.ok(run(`ui.innerHTML.includes('${loss?'freight copy':'certified copy'}')`));
  });
 }
+
+test('Greyfin outlasts the bomber pass, and an older save keeps its share of her hull',()=>{
+ const run=battle();
+ // Pilots who cleared the fighters first saw her take just over 1,800.
+ run(`returnShip('cruiser0').shield=0;hurt(returnShip('cruiser0'),2100,2100,'explosive',false);updateDefense(.01)`);
+ assert.equal(run("d().phase==='battle'&&!returnShip('cruiser0').dead"),true);
+ run(`const s=sunwardFlight(),share=()=>returnShip('cruiser0').health/returnShip('cruiser0').maxHealth;
+ returnShip('cruiser0').health=returnShip('cruiser0').maxHealth/4;again()`);
+ assert.equal(run('share()'),.25);
+ run(`const reload=pose=>{world=world.filter(e=>!e.returnRole);Object.assign(sunwardFlight().poses.cruiser0,pose);buildStriderSquadron();return share()};
+ delete sunwardFlight().poses.cruiser0.hullRating;`);
+ assert.equal(run('reload({health:900})'),.5);
+});

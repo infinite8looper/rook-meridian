@@ -110,16 +110,20 @@ const goldenBench=[.62,0,8.75];
 const goldenPanelWall={x:3.30,z0:3.5,z1:9.75,y0:.32,y1:3.18};
 // Third sign on the lintel. A second hand cut the missing stroke at half the
 // depth, which is the correction Senet reads in the dialogue.
+const goldenWallArcs=[4.55,6.35,8.2].flatMap((cz,i)=>[2.62,2.02,1.42,.83].flatMap((cy,j)=>{
+ if(i===2&&j===3)return [];
+ const tilt=Math.PI-.42-.1*Math.sin(i*2+j);
+ return [[cz+.09*Math.sin(3*i+j),cy,.31-.018*i,Math.cos(tilt),Math.sin(tilt)]];
+}));
 function goldenWallSign(z,y){
  let near=1;
- const arc=(cz,cy,r,tilt)=>{
-  const dz=z-cz,dy=y-cy,c=Math.cos(tilt),s=Math.sin(tilt),a=c*dz+s*dy,b=-s*dz+c*dy;
+ for(const [cz,cy,r,c,s] of goldenWallArcs){
+  const dz=z-cz,dy=y-cy,reach=r+near;
+  // An arc farther off than the nearest one so far cannot change the answer.
+  if(dz*dz+dy*dy>reach*reach)continue;
+  const a=c*dz+s*dy,b=-s*dz+c*dy;
   const inner=Math.hypot(a,b+r*.52)-r*1.02,outer=Math.hypot(a,b)-r;
   near=Math.min(near,Math.max(outer,-inner));
- };
- for(const [i,cz] of [4.55,6.35,8.2].entries())for(const [j,cy] of [2.62,2.02,1.42,.83].entries()){
-  if(i===2&&j===3)continue;
-  arc(cz+.09*Math.sin(3*i+j),cy,.31-.018*i,Math.PI-.42-.1*Math.sin(i*2+j));
  }
  return near;
 }
@@ -245,7 +249,11 @@ function buildGoldenTrench(kit){
  const lz0=2.35,lz1=10.95,ly0=3.18,ly1=4.08,LN=300,LM=32;
  const signs=(z,y)=>{
   let near=1;
-  for(let i=0;i<11;i++){const dz=z-3.0-.725*i,dy=y-3.63;near=Math.min(near,Math.max(Math.hypot(dz,dy)-.265,.268-Math.hypot(dz+.135,dy)))}
+  for(let i=0;i<11;i++){
+   const dz=z-3.0-.725*i,dy=y-3.63,reach=.265+near;
+   if(dz*dz+dy*dy>reach*reach)continue;
+   near=Math.min(near,Math.max(Math.hypot(dz,dy)-.265,.268-Math.hypot(dz+.135,dy)));
+  }
   return near;
  };
  const sign=(z,y)=>{

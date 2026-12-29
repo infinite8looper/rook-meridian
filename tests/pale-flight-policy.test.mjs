@@ -22,6 +22,26 @@ function controls(option){
  return {ctx,actions};
 }
 
+test('the pilot recovers a live prisoner before chasing escorts and stays on course past hostile merchants',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const contact={kind:'salvage',name:'Live capsule',tractor:true,id:1,d:240};
+ const threat={kind:'enemy',name:'Inside escort',hostile:true,mission:true,id:2,d:150};
+ const s={p:{hull:100,shield:90},m:{kind:'boardPrisoner'},f:{objective:1,focus:2,keys:[]},buttons:[],contacts:[threat,contact]};
+ await flightPolicy(ctx,{...s,contacts:[threat],f:{...s.f,objective:2},plate:{shown:true,verb:'Accept',object:'surrender'}});
+ assert.equal(actions.pop(),'KeyP');
+ await flightPolicy(ctx,s);
+ s.f.focus=1;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyN','KeyE']);
+ s.m={source:'story',index:12,kind:'kill'};
+ Object.assign(threat,{kind:'traffic',mission:false,name:'Civilian flight Six'});
+ Object.assign(contact,{kind:'hole',name:'Omega-41 jump hole',d:900});
+ s.f.focus=2;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyN','KeyE','KeyN']);
+});
+
 test('the Wager pilot boosts during charge, recovers a missed hoop and docks after clearance',async()=>{
  const {ctx,actions}=controls('founders-heat');
  ctx.ledger={event(){}};
@@ -288,6 +308,16 @@ test('Wick escape keeps the camera and automatic wing until Kade releases the pi
  assert.deepEqual(actions,[]);
  d.released=true;s.f.auto=null;await flightPolicy(ctx,s);
  assert.deepEqual(actions,['F3']);
+});
+
+test('Wick escape after a reload approaches the survey hole before requesting passage',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};
+ ctx.ledger={event(){}};
+ const s={p:{assault:{phase:'hole'}},m:{kind:'expedition'},f:{objective:3,focus:3},
+  contacts:[{id:3,kind:'hole',name:'Survey hole',d:11401,r:0}],buttons:[],plate:{shown:true,cap:'F2'}};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2']);
 });
 
 test('Amber Crossing approaches both rendezvous fixes and waits for the Greyhaven clearance before docking',async()=>{
@@ -1017,8 +1047,8 @@ test('the wall pilot respects the manual flight restriction and waits for airloc
  await flightPolicy(ctx,s);assert.deepEqual(actions,['KeyC','F3']);
 });
 
-test('the wall pilot climbs out of the well even after finishing a pass inverted',async()=>{
- const {ctx,actions}=controls('outer-wall');
+for(const mode of ['outer-wall','campaign'])test(mode+' pilot climbs out of the well even after finishing a pass inverted',async()=>{
+ const {ctx,actions}=controls(mode);
  ctx.input.hold=keys=>actions.push(keys.join('+'));
  const s={p:{wall:{course:true,marked:true,up:[0,-1,0]}},m:{kind:'expedition'},buttons:[],
   f:{objective:21,pos:[-768,-406,975]},contacts:[{id:21,hostile:true,d:2000,local:[0,0,2000]}]};
@@ -1029,8 +1059,8 @@ test('the wall pilot climbs out of the well even after finishing a pass inverted
  assert.deepEqual(actions,['KeyK+KeyS','KeyD+KeyS','KeyX+KeyS','KeyW']);
 });
 
-test('the city pilot keeps moving while Kade reads the perimeter and releases the helm for the film',async()=>{
- const {ctx,actions}=controls('choir-city');ctx.ledger={event(){}};
+for(const mode of ['choir-city','campaign'])test(mode+' pilot keeps moving while Kade reads the perimeter and releases the helm for the film',async()=>{
+ const {ctx,actions}=controls(mode);ctx.ledger={event(){}};
  ctx.input.hold=keys=>actions.push(keys.join('+'));
  const s={now:0,p:{city:{bearing:true,near:true,phase:'start'}},m:{kind:'expedition'},f:{auto:33,objective:33},buttons:[],contacts:[]};
  await flightPolicy(ctx,s);s.f.auto=null;await flightPolicy(ctx,s);
@@ -1205,4 +1235,76 @@ test('Ferry replay frees one unit only from the correct posting',async()=>{
  await press(offer,{action:'clearhold:2,board,3',label:'Sell 1 × Water'});
  s.p.freeHold=1;offer.disabled=false;await press(offer);
  assert.deepEqual(actions,['clearhold:2,board,3','job:2']);
+});
+
+test('a pilot below rank after a short contract reopens Dispatch at the same berth',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.ledger={event(){}};
+ const pilot={port:'Willard Research Station',chapter:3,rank:6,hull:100,bots:5,bats:5,earning:true};
+ const s={mode:'station',page:'station',p:pilot,dom:{tab:'concourse',text:'Pale Reach Station'},
+  buttons:['launch','dock:dispatch'].map(action=>({action,hit:true,zone:'nav',label:action,cls:''}))};
+ ctx.state.boardRead='Willard Research Station:3:6';
+ await dockedPolicy(ctx,s);
+ ctx.state.pageSince=ctx.state.deskAction=0;
+ await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,['dock:dispatch']);
+});
+
+test('a plotted briefing launch takes priority over unrelated paid postings',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',p:{port:'Leeds',chapter:4,rank:9,hull:100,bots:5,bats:5},
+  dom:{tab:'dispatch',text:'Course plotted'},buttons:[
+   {action:'launch',label:'Launch',hit:true,zone:'nav',cls:''},
+   {action:'launch',label:'Launch for Scholar’s Reach',hit:true,zone:'actions',cls:'act primary'},
+   {action:'takeposting:0',label:'Bring in Lea',hit:true,zone:'actions',cls:'act primary'}]};
+ await dockedPolicy(ctx,s);
+ ctx.state.pageSince=ctx.state.deskAction=0;
+ await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,['launch']);
+});
+
+test('the visible F3 instruction ends the break-off approach at Juniper',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const port={kind:'planet',name:'Toledo',id:1,d:106};
+ const s={p:{hull:100,shield:90},m:{source:'story',kind:'expedition',index:12,step:1},
+  f:{objective:1,focus:1,keys:[]},buttons:[],contacts:[port],plate:{shown:true,cap:'F3',verb:'Land at'}};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F3']);
+});
+
+test('the campaign pilot stays with Kade instead of firing into the Hearth cordon',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const wing={id:1,kind:'traffic',name:'Nami Kade',d:700,mission:true};
+ const cruiser={id:2,kind:'enemy',name:'CNS Northwind',d:200,hostile:true,mission:true};
+ const s={p:{hull:100,shield:90,cordon:'approach'},m:{kind:'escapeCordon',source:'story',index:3,step:1},
+  f:{objective:1,focus:2,keys:[]},buttons:[],contacts:[wing,cruiser]};
+ await flightPolicy(ctx,s);
+ s.f.focus=1;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyN','F4']);
+});
+
+test('the university pilot checks stock, buys once, fits the gun and returns to Dispatch',async()=>{
+ const {ctx,actions}=controls('campaign');ctx.ledger={event(){}};
+ const b=(action,label=action,disabled=false)=>({action,label,cls:'active',hit:true,disabled});
+ const fittings={primary:[0]};
+ async function visit(tab,...buttons){
+  const s={mode:'station',page:'station',p:{chapter:4,port:'Leeds',fittings},dom:{tab,text:'Greyhaven'},buttons};
+  if(tab!==ctx.state.lastVisit)await dockedPolicy(ctx,s);
+  ctx.state.pageSince=ctx.state.deskAction=0;
+  await dockedPolicy(ctx,s);
+  ctx.state.lastVisit=tab;
+ }
+ await visit('dispatch',b('acceptstory'),b('checkgun:170'));
+ const stock=[b('pickware:170'),b('transact','Buy to locker · 1,490 cr')];
+ await visit('outfit',...stock,b('fit:add','Add to bank',true));
+ await assert.rejects(visit('outfit',...stock),/No open socket/);
+ await visit('outfit',...stock,b('fit:add'));
+ fittings.primary.push(170);
+ await visit('outfit',...stock,b('dock:dispatch'));
+ assert.deepEqual(actions,['checkgun:170','transact','fit:add','dock:dispatch']);
+ assert.equal(ctx.state.outbound,undefined);
 });

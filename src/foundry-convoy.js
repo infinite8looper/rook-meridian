@@ -564,7 +564,8 @@ function coupleFreighter(leader,entry){
     dist(flight.pos,follow.pos)>165||laneOffline(entry))return false;
   // A save can restore the ship alongside a convoy partway through a leg.
   const basis=V.basis(leader.yaw,leader.pitch);
-  const offset=V.add(V.sub(follow.pos,leader.pos),V.add(V.mul(basis[0],-36),V.mul(basis[2],-54)));
+  // Rowan flies in this place behind Alder, so a pilot following Alder rides above her cab.
+  const offset=V.add(V.sub(follow.pos,leader.pos),V.add(V.mul(basis[0],-36),V.add(V.mul(basis[1],follow===leader?32:0),V.mul(basis[2],-54))));
   transit={e:entry,lane:true,formation:leader.id,follow:follow.id,path:lane,age:lane.age,startAge:lane.age,align:0,
     duration:lane.duration,axis:lane.axis,offset:V.sub(flight.pos,leader.pos),
     slot:offset,yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll};

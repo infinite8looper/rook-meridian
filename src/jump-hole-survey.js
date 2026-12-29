@@ -237,7 +237,7 @@ const jumpHoleCharts={
 // A paid contract keeps the same infrastructure that was outside when it was signed.
 // Older jobs retain their original passages until the pilot completes or abandons them.
 function independentPassageFlight(){return !p.mission||p.mission.source==='job'&&p.mission.surveyedPassages===true}
-function surveyPilotEligible(){return p.slot==='free'||p.slot==='classic'&&p.chapter>=13}
+function surveyPilotEligible(){return p.slot==='free'||p.slot==='classic'&&p.chapter>=13||p.slot==='register'&&p.chapter>=Story.length}
 function jumpHoleSurveyOpen(restore,arrival){
  if(!jumpHoleCharts[p.system])return false;
  if(p.jumpHoleSurveys?.[p.system])return true;

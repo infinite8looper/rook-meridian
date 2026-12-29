@@ -241,3 +241,50 @@ test('an order pairs its verb with the kind of place it names',()=>{
  assert.equal(said('Go To','survey fix'),'Go to the survey fix dock');
  assert.equal(said('Approach','light 10'),'Approach light 10 dock');
 });
+
+test('a long leg gives its range until the ship is up to cruise speed',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+  const port=world.find(e=>e.kind==='station');port.pos=V.add(flight.pos,[60000,0,0]);`);
+ assert.match(run('flight.vel=[60,0,0];taskArrival(port)'),/km to go$/);
+ assert.match(run('flight.vel=[565,0,0];taskArrival(port)'),/^about 2 min$/);
+ run('port.pos=V.add(flight.pos,[6000,0,0])');
+ assert.match(run('flight.vel=[60,0,0];taskArrival(port)'),/^about 2 min$/);
+});
+
+test('the raid on Verdant Reach asks for a defence, and the chase that follows says to hold fire',()=>{
+ const {run,context,updateFlightHud}=game({startFree:false});
+ context.refreshHud=updateFlightHud;
+ run(`p=newPilot('classic');p.chapter=1;p.mission={source:'story',index:1,step:2,n:0,system:'Colorado',hunt:{phase:'signal',time:0,ships:{},down:[],leg:0}};`);
+ assert.equal(run("missionGoal('Defend Verdant Reach')"),'Defend Verdant Reach');
+ run('p.mission.step=3');assert.equal(run('step().kind'),'hunt');
+ assert.equal(run("missionGoal('Follow the cargo')"),'Follow the tagged cargo ship. Do not fire on it');
+});
+
+test('an approach to a trade lane is not called docking',()=>{
+ const {run}=game({startFree:false});
+ run(`p=newPilot('classic');p.system='New York';p.port=null;spawnLocal();enterFlight();lane=world.find(e=>e.kind==='lane');focusId=lane.id;flight.auto=lane.id;flight.autoMode='dock'`);
+ assert.equal(run('contactTask(lane).action.object'),'to the trade lane');
+});
+
+// The first paid interval ends with a call in flight, often in the middle of a fight.
+test('Kade’s first call puts the way to the Hearth bar on the plate',()=>{
+ const {run,context,updateFlightHud}=game({startFree:false});context.refreshHud=updateFlightHud;
+ const begin=system=>run(`p=newPilot('classic');Object.assign(p,{chapter:1,system:'${system}',port:null,mission:null,credits:60000,rank:3,storyWork:{chapter:1,target:15192,earned:true}});p.knownSystems=['New York','Colorado'];radio=null;routeEnd=null;
+  spawnLocal();enterFlight();refreshHud()`);
+ for(const system of ['New York','Colorado']){
+  begin(system);
+  assert.ok(run("p.storyWork.earned&&!p.ashbyInvited"));
+  run('sendAshbyInvitation();radio=null;refreshHud()');
+  assert.ok(run('p.ashbyInvited&&p.ashbyCourse'),system);
+  assert.match(run('currentTask().goal'),/Meet Kade and Ward at the Hearth arrivals bar/);
+  assert.notEqual(run('currentTask().action.command'),'contacts');
+  assert.equal(run('obj()?.kind'),system==='New York'?run("invitedPort().kind"):'gate');
+ }
+ // A route the pilot chose first stays, and the plate takes over when it is done.
+ begin('New York');
+ run("routeEnd='Colorado';sendAshbyInvitation();radio=null");
+ assert.equal(run('p.ashbyCourse'),undefined);assert.equal(run('routeEnd'),'Colorado');
+ run('routeEnd=null;followAshbyInvitation()');
+ assert.equal(run('p.ashbyCourse'),true);
+});

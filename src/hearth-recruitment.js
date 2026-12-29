@@ -13,7 +13,7 @@ const hearthMeetings={
   ],
   outfit:[
     ['Kade','Mind the step. The deck plate comes up with your boot if you catch the corner. I put in for a new one when I was a cadet.'],
-    ['Elias Rook','That your ship under the tarp?'],
+    ['Elias Rook','That your ship under the crane?'],
     ['Kade','Motor pool’s. Waylark, one serviceable gun, no clearance for a jump. I picked her because I know which mechanic put the engine back in.'],
     ['Elias Rook','And what do I owe that mechanic?'],
     ['Kade','A circuit with Ellis Ward. Three civilian boats, food and medical freight. Meet Ward above the docking ring. His transport captains decide when they’re ready to go.']
@@ -146,7 +146,7 @@ function recruitmentPage(tab,question=null){
       gun:['Fitted gun','Inspect the fitted gun'],tag:['Ignition key','Examine the loaner tag']};
     for(const [id,[label,title]] of Object.entries(views))actions+=button(label,'hearth:view-'+id,'smallBtn',title,id===(r.bayView||'bench'));
   }
-  ui.className='hearth-meeting';
+  ui.className=bar&&place==='booth'?'hearth-meeting window-table':'hearth-meeting';
   ui.innerHTML='<header class="hearth-top hearth-brief"><div><span class="eyebrow">Hearth spaceport</span><h1>'+
     (bar?'Arrivals bar':'Equipment bay')+'</h1><p aria-live="polite">'+esc(hearthBrief())+'</p></div><nav>'+button(bar?'Equipment':'Bar',bar?'dock:outfit':'dock:bar','smallBtn')+
     button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker==='Olin Marr'?'Olin Marr · Bartender':speaker)+

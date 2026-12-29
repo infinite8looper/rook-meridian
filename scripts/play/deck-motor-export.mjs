@@ -1,5 +1,6 @@
 // Pack the reviewed medic, customs guard and port watch 08 standings for the
-// receiving deck. They walk and look about but never speak in this scene, so
+// receiving deck, and the porter 08 standing for the hall at Hearth. They walk
+// and look about but never speak in these scenes, so
 // the painted mouth stays and no oral cavity is added.
 import {readStanding} from './medic-standing-render.mjs';
 import {medicDisplay,finishMedicStanding} from './medic-standing-material.mjs';
@@ -8,9 +9,11 @@ import {loadGuardStanding} from './guard-standing-audit.mjs';
 import {guardStandingFinish} from './guard-standing-finish.mjs';
 import {loadStanding} from './port-watch-standing-audit.mjs';
 import {watchStandingFinish} from './port-watch-standing.mjs';
+import {loadStanding as loadPorter} from './porter-standing-audit.mjs';
+import {porterStandingFinish} from './porter-standing.mjs';
 import {thicken,sleeves} from './field-motor-export.mjs';
 
-export const deckRoles=['medic','guard','port-watch'];
+export const deckRoles=['medic','guard','port-watch','porter'];
 const linings=new Set(['lining','inside','inner','reverse','underside','liningDrill','foam','pile']);
 const metals=new Set(['brass','hardware','tooth','teeth','metal','snap','patina','buckle','slider','track','antenna','zip']);
 function group({kind,layer,control}){
@@ -29,9 +32,9 @@ function group({kind,layer,control}){
 const covered=(p,q)=>p[q]===65&&p[q+1]===154&&p[q+2]===218;
 
 export function exportDeck(site,emit,role,sample,legs){
- // The sleeves part from the body just above 1150 mm on all three.
+ // The sleeves part from the body just above 1150 mm on the Slate three.
  let study,finish,armhole,stride;
- const cut=1150;
+ const cut=role==='porter'?1240:1150;
  if(role==='medic'){
   study=readStanding(site);
   study.sheets=readShirtArt(site,['body','rear','face']);
@@ -39,6 +42,8 @@ export function exportDeck(site,emit,role,sample,legs){
   finish=finishMedicStanding;armhole=162;stride=6;
  }else if(role==='guard'){
   study=loadGuardStanding(site);finish=guardStandingFinish;armhole=182;stride=9;
+ }else if(role==='porter'){
+  study=loadPorter(site);finish=porterStandingFinish;armhole=152;stride=6;
  }else{
   study=loadStanding(site);finish=watchStandingFinish;armhole=168;stride=4;
  }

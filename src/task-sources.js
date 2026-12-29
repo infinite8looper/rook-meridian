@@ -25,11 +25,14 @@ function offeredAction(control){
 }
 function wantedKeys(hint){return (hint.match(orderHintKeys)||[]).map(k=>k==='Shift+B'?'B':k)}
 
+// A ship under inspection is an opponent the pilot must not shoot yet.
+function holdingFire(e){return !!e?.freightTruce&&!isHostile(e)}
+function taskFoe(e){return !!e&&(e.kind==='enemy'||isHostile(e))&&!holdingFire(e)}
 // One contact, one next step. Returns {state, action, progress}.
 function contactTask(e,hint=''){
  const name=contactName(e),say=(state,verb,object,command,progress='')=>({state,action:{verb,object,command},progress});
  const engaged=flight.auto===e.id,keysWanted=wantedKeys(hint);
- if(e.kind==='enemy'||isHostile(e))return hostileTask(e);
+ if(taskFoe(e))return hostileTask(e);
  // N marks the objective. Any other contact is marked from the plate itself.
  if(target()!==e){
   const marked=e.id===objectiveId||!obj()&&e===routeTarget();
@@ -37,7 +40,7 @@ function contactTask(e,hint=''){
   if(!marked)order.action.press='taskselect:'+e.id;
   return order;
  }
- if(engaged&&flight.autoMode==='dock')return say('wait','Hold course','to dock','',taskArrival(e));
+ if(engaged&&flight.autoMode==='dock')return say('wait','Hold course',e.kind==='lane'?'to the trade lane':e.kind==='gate'?'to the jump gate':'to dock','',taskArrival(e));
  if(engaged&&flight.autoMode==='formation')return say('wait','Hold formation','with '+name,'',displayDistance(dist(flight.pos,e.pos))+' apart');
  if(e.kind==='salvage'){
   if(e.tractor)return say('wait','Hold steady','while the tractor reels it in','','');
@@ -91,7 +94,9 @@ function hostileCount(){
 function priorityFight(){return registerProtectionLeg()||claimsFight(p.mission)||crossingMarkerLeg(p.mission)&&step()?.kind==='kill'}
 // Shared by every fight: target, track, fire.
 function hostileTask(e,nearest=false){
- const name=contactName(e),where=taskBearing(e)+hostileCount(),say=(state,verb,command,progress=where)=>({state,action:{verb,object:name,command},progress,contact:e.id});
+ if(e.expeditionRole==='flag'&&margravineAbandoned(p.mission?.expeditionState))
+  return {state:'wait',action:{verb:'Get clear of',object:'the Margravine',command:''},progress:'Her crew is leaving',contact:e.id};
+ const stage=gunDeckStage(e),name=stage?.name||contactName(e),where=taskBearing(e)+(stage?' · '+stage.left:hostileCount()),say=(state,verb,command,progress=where)=>({state,action:{verb,object:name,command},progress,contact:e.id});
  if(target()!==e)return say('act','Target',nearest||e.id!==objectiveId?'hostile':'select');
  const reach=dist(flight.pos,e.pos)<=gun().range,behind=lookingBack();
  const following=flight.auto===e.id&&(flight.autoMode==='track'||flight.autoMode==='pursuit'||!canTrackContact(e));
@@ -100,6 +105,9 @@ function hostileTask(e,nearest=false){
   if(!reach)return say('wait','Closing on','');
   return say('hold',pilotHeld('KeyJ')?'Keep firing on':'Fire on','fire');
  }
+ // Track turns the ship and lays the guns. A ship already in the sight only
+ // needs the trigger.
+ if(stage&&deckSightOn(e))return say('hold',pilotHeld('KeyJ')?'Keep firing on':'Fire on','fire');
  if(canTrackContact(e))return say('act','Track','goto');
  return helmOffers('goto',e)?say('act','Close on','goto'):say('wait','Watch for','');
 }
@@ -137,7 +145,8 @@ const plateGoals=[
  [/^Fly the unpowered ore lane · ring (\d) of 5$/,'Reach Bellwether through ore ring $1 of 5']
 ];
 function missionGoal(text){
- const s=p.mission.expeditionState,hunt=p.mission.hunt?.phase;
+ // Verdant Reach builds the convoy early. The chase itself starts a step later.
+ const s=p.mission.expeditionState,hunt=step()?.kind==='hunt'&&p.mission.hunt?.phase;
  if(hunt==='signal'||hunt==='trail')return 'Follow the tagged cargo ship. Do not fire on it';
  if(step()?.expedition==='kesselCapital'&&text==='Dock with the marked trade lane')return 'Take the marked lane to Eisenmark';
  const said=plateGoals.find(([order])=>order.test(text));
@@ -161,7 +170,13 @@ function flightOrderTask(task,e,st,order){
  // The raiders can wait. Leaving Alder’s radius for too long loses the convoy.
  const alder=st?.barrera&&p.mission.passage?.convoyOrders&&p.mission.passage.outside&&passageShip('lead');
  if(alder&&!isHostile(alder))return {...task,...joinTask(alder)};
- const combat=(e?.kind==='enemy'||e&&isHostile(e))&&dist(e.pos,flight.pos)<3000?hostileTask(e):(!order.control||target()&&radioThreat(target())||simTime-(flight.lastHit??-Infinity)<12)&&attackerTask(st);
+ // Don't direct fire at someone offering to surrender. Their escorts
+ // can keep firing even after a live capsule starts to lose oxygen.
+ const custody=p.mission?.arrest;
+ if(order.control&&(e?.arrestPod&&custody?.phase==='pod'||
+   e?.arrestRole==='subject'&&custody?.phase==='contact'&&(custody.offered||order.control.key==='KeyP')))
+  return {...task,state:'act',action:offeredAction(order.control),progress:taskRange(e)};
+ const combat=taskFoe(e)&&dist(e.pos,flight.pos)<3000?hostileTask(e):(!order.control||target()&&radioThreat(target())||simTime-(flight.lastHit??-Infinity)<12)&&attackerTask(st);
  if(combat)return {...task,...combat};
  const engaged=e&&flight.auto===e.id,orderText=(order.text||'')+' '+(order.hint||'');
  // Some orders are to listen or wait. Offer no key that would leave early.
@@ -194,8 +209,9 @@ function freeFlightTask(){
  if(p.mission)return null;
  const order=flight.order||{},gate=routeTarget(),home=invitedPort(),selected=target(),pilotAway=flight.localCourse&&getE(flight.localCourse.destination);
  const planned=order.control||gate||pilotAway||home;
- const goal=planned&&order.text&&order.text!=='Independent flight'?taskGoalText(order.text):'Free flight';
- const task={id:'free-'+(p.system)+'-'+goal,goal};
+ const goal=planned&&order.text&&order.text!=='Independent flight'?taskGoalText(order.text):earningGoal()||'Free flight';
+ // The sum moves with every round fired. It is still the same task.
+ const task={id:'free-'+(p.system)+'-'+goal.replace(/^Earn [\d,]+ cr/,'Earn'),goal};
  if(planned){
   const guided=flightOrderTask(task,gate||pilotAway||home,null,order);
   if(guided)return guided;

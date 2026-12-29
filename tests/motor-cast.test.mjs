@@ -221,8 +221,10 @@ test('the cast loader shares pending downloads and resolves the same study files
  await Promise.all([first,second]);
  assert.equal(cast.loading(),false);
  await cast.preload();
- assert.equal(requests.length,4);
- assert.deepEqual(requests.sort(),Object.keys(files).map(cast.path).sort());
+ // Each study comes with the list for its lighter figure, and each file once.
+ const light=run('castLight'),studies=Object.keys(files).map(cast.path);
+ assert.equal(requests.length,8);
+ assert.deepEqual(requests.sort(),[...studies,...studies.map(light.file)].sort());
 });
 
 test('both fitted hands clear the plate, loop and one another through the exchange',async()=>{

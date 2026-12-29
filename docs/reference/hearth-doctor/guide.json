@@ -1,0 +1,48 @@
+{
+  "title": "Sima Ilyan, arrivals doctor",
+  "stage": "fitted as the story cast model doctor-1",
+  "generator": "Built-in imagegen through codex exec",
+  "sheets": {
+    "body": {
+      "file": "body.png",
+      "sha256": "57d35cd1b91072a43973db324a6b72799f51f4676c0ce04b65aef7ad9177913f",
+      "source": "Views of the approved doctor-01 body and rear sheets, resized and recentred to the sheet layout the fitting scripts read",
+      "references": [
+        {
+          "file": "docs/art-reference/hearth/doctor-01/body.png",
+          "sha256": "a344677a69d5a473b42897ced733714733b91aed63aa5a85b9cc4bc0fbc1678f"
+        },
+        {
+          "file": "docs/art-reference/hearth/doctor-01/rear.png",
+          "sha256": "ccb54c88ea14004a24d84f72a5c68dbd4a5d18d35bf7e3e45b541cbd67df7d15"
+        }
+      ]
+    },
+    "face": {
+      "file": "face.png",
+      "sha256": "f7e2e2e81e93977c6e6ea09e42e5a868cd26fdf3d969d010f944f99a9cfdb5bf",
+      "source": "Unchanged copy of the approved doctor-01 face sheet; its prompt is in reference.json there",
+      "references": [
+        {
+          "file": "docs/art-reference/hearth/doctor-01/face.png",
+          "sha256": "f7e2e2e81e93977c6e6ea09e42e5a868cd26fdf3d969d010f944f99a9cfdb5bf"
+        }
+      ]
+    },
+    "torso": {
+      "file": "torso.png",
+      "sha256": "88fa14f7711c53737d7c53334d3cda875f707020bdf25801bea15fa2e60d7a5c",
+      "prompt": "Original Rook Meridian game character model photography for 3D reference. Doctor Sima Ilyan: the woman in the attached sheets, same face, mid fifties, brown complexion, dark hair with silver at the temples in a low braided bun. Faded green cotton field jacket with a buttoned stand collar, pale canvas shoulder yokes, metal button front, two flap chest pockets, a small cross badge above her left chest pocket, buttoned cuffs, matching green cargo trousers. Bare hands, no watch, nothing held.\nThe attached turnaround sheet is this same person and outfit: match it exactly. A wide landscape sheet of FOUR equal tall panels in one horizontal row, each an enlarged upper-body crop of the same person from just above the chin down to just below the fingertips, all at identical scale and height, filling the panel from top to bottom. Left to right: straight front facing viewer; true side profile facing screen right; straight back; true side profile facing screen left. Same relaxed neutral stance as the turnaround, arms hanging straight at the sides with a visible gap from the torso, hands relaxed and completely visible, fingers gently curved. Orthographic level camera. Photographic material detail: weave, stitching, zips, wear, creases, skin and nails all crisp. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even frontal fill in every pose, no harsh shadows. No lettering, labels, dividers or marks. No overlap or cropped hands.\n\nInclude her whole head at the top, with a small margin above the hair.",
+      "references": [
+        {
+          "file": "docs/art-reference/hearth/doctor-01/body.png",
+          "sha256": "a344677a69d5a473b42897ced733714733b91aed63aa5a85b9cc4bc0fbc1678f"
+        },
+        {
+          "file": "docs/art-reference/hearth/doctor-01/face.png",
+          "sha256": "f7e2e2e81e93977c6e6ea09e42e5a868cd26fdf3d969d010f944f99a9cfdb5bf"
+        }
+      ]
+    }
+  }
+}

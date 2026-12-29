@@ -11,6 +11,19 @@ function nextStoryStep(){
  if(p.slot==='free'||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda())return null;
  return allStory()[p.chapter]?.steps[0]||null;
 }
+// A route is only a launch instruction while it still leads to the
+// invitation. Pilots can change their chart bearing or take paid work.
+function plottedInvitation(justPlotted=false){
+ if(p.slot!=='classic'||p.mission||p.copperWork||(!justPlotted&&p.launchTarget)||earningGoal())return null;
+ const story=ClassicStory[p.chapter],first=story?.steps[0],key=first?.briefing;
+ if(!key||awaitingAshby()||awaitingKade()||waitingForDeparture()||!nextStoryStep())return null;
+ const course={arch:'onda',president:'rescue'}[key]||key;
+ if(!p[course+'Course'])return null;
+ const meeting=key==='willard'?kadeMeeting():first;
+ const system=key==='president'?rescueOriginSystem():key==='lair'?lairCarrierSystem():meeting.system||story.system;
+ if(system===p.system?routeEnd||p.port===meeting.targetName:routeEnd!==system)return null;
+ return 'Launch for '+DisplayNames.text(meeting.targetName);
+}
 // “Continue” names nothing by itself. Use its card's heading, or say that a
 // conversation is under way.
 function portStepName(button){
@@ -23,12 +36,18 @@ function portStepName(button){
 function portTask(next=portStep()){
  if(mode!=='station'||!p)return null;
  const st=p.mission&&step(),here=st&&p.system===p.mission.system&&(st.targetName===p.port||st.arrestReceipt);
- const offer=st?null:nextStoryStep(),goal=st||offer?taskGoalText((st||offer).text):'No current mission';
+ const offer=st?null:nextStoryStep(),goal=st?taskGoalText(st.text):earningGoal()||(offer?taskGoalText(offer.text):'No current mission');
  // A counter's own button buys or fits something. It is not the task.
  const counterTab=['market','ships','outfit','news'].includes(lastPortTab)&&!expeditionRoom();
+ if(lastPortTab==='bar'&&!p.mission&&valeRoundAvailable()&&valeRoundHome()&&!valeRoundMemory())
+  return {goal:'Two drinks',label:'Choose who keeps the copy',press:null};
  if(next&&!counterTab)return {goal,label:portStepName(next),press:next.dataset.action,marked:true};
+ // Launch leads to his questions while they are still unanswered.
+ if(wardOnPad()&&!p.wardReply)return {goal,label:'Answer Ward before launch',press:'launch'};
  if(here&&lastPortTab!=='concourse')return {goal,label:'Return to the concourse',press:'dock:concourse'};
  if(p.mission)return {goal,label:'Launch',press:'launch'};
+ const launchOrder=plottedInvitation();
+ if(launchOrder)return {goal,label:launchOrder,press:'launch'};
  if(lastPortTab==='dispatch')return {goal,label:'Choose an assignment',press:null};
  return {goal,label:'See the work on offer at Dispatch',press:'dock:dispatch',quiet:true};
 }
@@ -52,8 +71,13 @@ function updatePortGuide(){
  if(mode!=='station'&&mode!=='menu')return;
  const next=portStep(),focused=document.activeElement,held=focused&&focused!==document.body&&items().includes(focused);
  for(const b of ui.querySelectorAll('button[data-key]'))if(b!==next)markKey(b,'');
- // Enter answers a focused control first, so only then does the key move.
- if(!held||focused===next)markKey(next,confirm);else markKey(next,'');
+ // Enter answers a focused control first. Reserve the keycap's width so
+ // pressing a neighbouring button cannot move it before pointer-up.
+ markKey(next,confirm);
+ if(next){
+  if(confirm&&held&&focused!==next)next.dataset.keyHidden='';
+  else delete next.dataset.keyHidden;
+ }
  const head=ui.querySelector('.panel>.viewhead'),task=mode==='station'&&head&&!head.querySelector('.launch-order,.window-order')?portTask(next):null;
  let strip=ui.querySelector('.port-order');
  if(!task){strip?.remove();return}

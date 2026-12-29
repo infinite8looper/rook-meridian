@@ -1,0 +1,64 @@
+{
+ "title": "Petra Ilan, the border delegation",
+ "stage": "fitted as the story cast model petra-1; the room is the painted plate below, staged in src/bar-delegation.js",
+ "generator": "Built-in imagegen through codex exec",
+ "sheets": {
+  "body": {
+   "file": "body.png",
+   "sha256": "320df46ed5015a9937be698d3165aca090ee8189ef1d022142b5c96b4fcb5530",
+   "prompt": "Original Rook Meridian game character model photography for 3D reference. Subject ONLY the woman on the RIGHT of the attached painting, Petra Ilan: a poised, slender woman of about fifty-five, warm medium-brown skin, thick curly hair, dark grey and silver, pinned up off the neck with soft curls at the crown and temples, dark eyes, fine smile lines, high cheekbones, small gold drop earrings. Keep her face, hair and clothes exactly as painted. Outfit: a long charcoal-grey wool coat reaching just below the knee, wide shawl-like lapels, worn closed at the waist, with one small red-and-silver leaf-shaped pin on her left lapel; a soft grey-olive draped blouse at the neck; dark charcoal trousers; plain dark leather ankle boots. Exclude the other two people. Generate a WIDE PANORAMIC full-body 3D modeling turnaround sheet in one horizontal row of six equal spaces. Left to right EXACTLY these six views: straight front facing viewer, front 3/4 facing screen right, true side profile facing screen right, straight rear back to viewer, true side profile facing screen left, front 3/4 facing screen left. Lens effectively orthographic, waist-height, level. Heads aligned to the very top with small margin, entire soles resting at the same ground line near the bottom. Same relaxed neutral stance in each, both arms hanging straight at the sides, slight gap from the coat, wrists relaxed, fingers gently curved and visible, feet shoulder width apart. No gesture. Do not crop any feet or hair. Hands bare, no rings, no watch. Head and body rotate together. Neutral closed-mouth expression. A single person repeated consistently. Strict photo realism, same natural skin tone, hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose so the grey wool keeps its weave and seams readable, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on the backdrop. No overlap or clipping. Absolutely crisp in focus.",
+   "references": [
+    {
+     "file": "assets/art/hearth-border-envoy.webp",
+     "sha256": "3823b27d9f3485baea770484f9725726745e5976eacaf57881e8f58267a7b5a9"
+    }
+   ]
+  },
+  "face": {
+   "file": "face.png",
+   "sha256": "8a6dbd12190e18a714fc972b7f9038f485c072c4d0b11fffb491b50f942dbfa0",
+   "prompt": "Original Rook Meridian game character model photography for 3D reference. Petra Ilan: the woman in the attached turnaround sheet, same face, a poised, slender woman of about fifty-five, warm medium-brown skin, thick curly hair, dark grey and silver, pinned up off the neck with soft curls at the crown and temples, dark eyes, fine smile lines, high cheekbones, small gold drop earrings. She wears a long charcoal-grey wool coat reaching just below the knee, wide shawl-like lapels, worn closed at the waist, with one small red-and-silver leaf-shaped pin on her left lapel; a soft grey-olive draped blouse at the neck; dark charcoal trousers; plain dark leather ankle boots. A reference sheet in precisely TWO rows of THREE equally sized square head closeups (3:2 wide sheet). Every panel holds the same person's entire head, with a small margin over hair, neck, and top of shoulders, at identical scale. Very sharp detailed skin, eye anatomy, hair, and natural expression with lips together, eyes looking forward in the direction of the nose. Orthographic eye level lens. Row 1 left to right: straight front facing viewer; 3/4 view facing screen right; strict profile facing screen right. Row 2 left to right: straight back looking away showing the back of the head and neck; strict profile facing screen left; 3/4 view facing screen left. No smile. A single person repeated consistently. Strict photo realism, same natural skin tone, hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on the backdrop. No overlap or clipping. Absolutely crisp in focus.",
+   "references": [
+    {
+     "file": "docs/reference/hearth-petra/body.png",
+     "sha256": "320df46ed5015a9937be698d3165aca090ee8189ef1d022142b5c96b4fcb5530"
+    },
+    {
+     "file": "assets/art/hearth-border-envoy.webp",
+     "sha256": "3823b27d9f3485baea770484f9725726745e5976eacaf57881e8f58267a7b5a9"
+    }
+   ]
+  },
+  "torso": {
+   "file": "torso.png",
+   "sha256": "e39ada3881bc391d6d0f15b0d0ee11a86ce814620a0cf70d9b9e64d2ce0428b1",
+   "prompt": "Original Rook Meridian game character model photography for 3D reference. Petra Ilan: the woman in the attached turnaround sheet, same face, a poised, slender woman of about fifty-five, warm medium-brown skin, thick curly hair, dark grey and silver, pinned up off the neck with soft curls at the crown and temples, dark eyes, fine smile lines, high cheekbones, small gold drop earrings. She wears a long charcoal-grey wool coat reaching just below the knee, wide shawl-like lapels, worn closed at the waist, with one small red-and-silver leaf-shaped pin on her left lapel; a soft grey-olive draped blouse at the neck; dark charcoal trousers; plain dark leather ankle boots.\nThe attached turnaround sheet is this same person and outfit: match it exactly. A wide landscape sheet of FOUR equal tall panels in one horizontal row, each an enlarged upper-body crop of the same person from the top of the head down to just below the fingertips, all at identical scale and height, filling the panel from top to bottom, with a small margin above the hair. Left to right: straight front facing viewer; true side profile facing screen right; straight back; true side profile facing screen left. Same relaxed neutral stance as the turnaround, arms hanging straight at the sides with a visible gap from the coat, hands relaxed and completely visible, fingers gently curved, no rings, no watch. Orthographic level camera. Photographic material detail: wool weave, lapel edges, seams, the leaf pin, creases, skin and nails all crisp. Light the grey wool well enough that its folds stay readable. A single person repeated consistently. Strict photo realism, same natural skin tone, hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on the backdrop. No overlap or clipping. Absolutely crisp in focus.",
+   "references": [
+    {
+     "file": "docs/reference/hearth-petra/body.png",
+     "sha256": "320df46ed5015a9937be698d3165aca090ee8189ef1d022142b5c96b4fcb5530"
+    },
+    {
+     "file": "docs/reference/hearth-petra/face.png",
+     "sha256": "8a6dbd12190e18a714fc972b7f9038f485c072c4d0b11fffb491b50f942dbfa0"
+    }
+   ]
+  }
+ },
+ "painting": {
+  "file": "assets/art/hearth-border-envoy.webp",
+  "sha256": "3823b27d9f3485baea770484f9725726745e5976eacaf57881e8f58267a7b5a9"
+ },
+ "plate": {
+  "file": "assets/art/hearth-delegation.webp",
+  "sha256": "b5c9dd487b5427d1296ee673e8b7d274a698b32e1cc6c75cd430a254332262d8",
+  "pngSha256": "9a82b346fe451922a4ac928a723a9257fe28bf764da3287bd4d22ec71b1b4ea1",
+  "prompt": "Edit the attached painting. Remove the three standing people in the foreground completely (the blond man on the left, the short-haired woman in the middle and the grey-haired woman on the right), with everything they wear and carry and their reflections and shadows. Paint in the empty room that was behind them, continuing exactly what is already visible: on the left the back bar with its bottles, pipes and brass caged lamp and the end of the wooden counter with its polished metal post; in the middle the long wet-looking dark aisle floor with warm lamp reflections, bar stools and the arches of the window wall; on the right the tall angled windows with the lit port towers and the docked ship, small round tables with candles and the dark wooden chairs with leather backs.\nKeep everything else unchanged and in exactly the same place: the same camera, the same framing, the same perspective, the same lamps, the small seated and standing patrons in the background, the dark blue dry night outside, the colours and the painterly finish. Keep the dark polished wooden bar top that runs along the whole bottom edge, unbroken and empty. No new people, no text, no logos, no rain. Same image size and aspect ratio.",
+  "references": [
+   {
+    "file": "assets/art/hearth-border-envoy.webp",
+    "sha256": "3823b27d9f3485baea770484f9725726745e5976eacaf57881e8f58267a7b5a9"
+   }
+  ]
+ }
+}

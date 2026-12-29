@@ -72,6 +72,55 @@ const range=(name,values,extra='')=>`[${values}].map(v=>[${JSON.stringify(name)}
 const upTo=(count,from=0)=>`...Array.from({length:${count}},(unused,i)=>i+${from})`;
 const sockets=`[...new Set(U.ships.filter(o=>o.mooring).map(o=>freightSocket({model:o.model}).length).concat(freightSocket({model:Models.names.indexOf('Train'),scale:32}).length))]`;
 const catalog={
+ // Moving props and assemblies. Screen each independently positioned part.
+ 'Landmarks.preparedLens':null,
+ 'Landmarks.preparedMiner':null,
+ 'Landmarks.schoolGlider':range('Landmarks.schoolGlider','false,true'),
+ 'Landmarks.nightCylinder':`Object.values(knockCalls).flatMap(({code,reply})=>[false,true].map(seam=>['Landmarks.nightCylinder('+code+reply+','+seam+')',Landmarks.nightCylinder(code+reply,seam)]))`,
+ 'Landmarks.lampCast':range('Landmarks.lampCast',"'names','hammer'",",'10110'"),
+ 'Landmarks.quayCheck':range('Landmarks.quayCheck',"{shaft:'East',evi:'06:15',sol:'08:42'}"),
+ 'Landmarks.rift5Base':`Object.keys(rift5Bases).flatMap(type=>{prepareRift5Docks(type);return ['ice','gun mounts','gallery','door'].map(part=>['Landmarks.rift5Base('+type+','+part+')',Landmarks.rift5Base(type,part)])})`,
+ 'Landmarks.tidalFoundation':range('Landmarks.tidalFoundation','1',',[0,-.1,-.2,-.1,0,.1,.2,.1]'),
+ 'Landmarks.tidalGun':`[...tidalGunModels,...soundingGunModels].flatMap((spec,i)=>['stand','barrel'].map(part=>['Landmarks.tidalGun('+(i+1)+','+part+')',Landmarks.tidalGun(i+1,part,spec)]))`,
+ 'Landmarks.rockEmplacement':range('Landmarks.rockEmplacement','...Object.keys(rockEmplacements)',',0'),
+ 'Landmarks.refineryWorkshop':range('Landmarks.refineryWorkshop','1',',0,true'),
+ 'Landmarks.damagedSundial':range('Landmarks.damagedSundial','[]'),
+ 'Landmarks.refineryPlate':range('Landmarks.refineryPlate','1'),
+ 'Landmarks.badlandsWashing':range('Landmarks.badlandsWashing','0,1,2'),
+ 'Landmarks.deckGunWreck':range('Landmarks.deckGunWreck','0,1'),
+ 'Landmarks.splitPlate':range('Landmarks.splitPlate','0,1,2,3'),
+ 'Landmarks.choirCapital':`[['Landmarks.choirCapital(film)',sphereFilmBattleship()]]`,
+ 'Landmarks.woundedHull':`[['Landmarks.woundedHull(sundial)',Landmarks.woundedHull(Landmarks.sundial(),true,[],lit=>lit>=.3)]]`,
+ 'Landmarks.turnedPart':`(()=>{const m={p:[],n:[],c:[],e:[]};Landmarks.turnedPart(m,[0,0,0],[0,1,0],[[0,0],[0,.014,'#858585'],[.1,.014,'#655749'],[.1,0,'#858585']],8);return [['Landmarks.turnedPart(pin)',m]]})()`,
+ 'Models.greyfinRemnant':range('Models.greyfinRemnant','false,true'),
+ 'Models.frostlineWreck':`[35,36].flatMap(model=>[0,1,2].map(group=>['Models.frostlineWreck('+model+','+group+')',Models.frostlineWreck(model,group)]))`,
+ 'Models.rellLighter':`['head','rack'].flatMap(part=>[false,true].map(compact=>['Models.rellLighter('+part+','+compact+')',Models.rellLighter(part,compact)]))`,
+ 'Models.rellSection':`[false,true].flatMap(bow=>[false,true].map(compact=>['Models.rellSection('+bow+','+compact+')',Models.rellSection(bow,compact)]))`,
+ 'Models.strippedFighter':range('Models.strippedFighter','0'),
+ 'Models.wreckTransport':`['Two-pod Transport','Four-pod Transport'].flatMap(name=>[true,false].map(empty=>['Models.wreckTransport('+name+','+empty+')',Models.wreckTransport(Models.shipIndex(name),['green','green','green','green'],empty)]))`,
+ 'Items.mountJack':range('Items.mountJack',"'track',1,3,'ram1','lug','short lug'"),
+ 'Items.launcherGuides':`U.secondaries.map((spec,i)=>['Items.launcherGuides('+i+')',Items.launcherGuides(Items.projectile(spec),1,.25,.2)])`,
+ 'Landmarks.acousticArray':range('Landmarks.acousticArray',"'body','rotor','flash'"),
+ 'Landmarks.carbonAnalyser':range('Landmarks.carbonAnalyser',"'scope','note','hertz','bearing','destination','play','sent','peak','head','panel','labels','wheel','needle','arm','core','bulb','desk','book','lab'"),
+ 'Landmarks.carbonHardware':range('Landmarks.carbonHardware',"'sample','hatch','seal'"),
+ 'Landmarks.nightShift':range('Landmarks.nightShift',"'freight','public','pencil','binding','thread','return','clips','shaft','patina','steel','desk','lamp','pad','graphite'"),
+ 'Landmarks.fareHardware':range('Landmarks.fareHardware',"'ship','recorder','hammer'"),
+ 'Landmarks.auctionReceipt':range('Landmarks.auctionReceipt',"'case','base','lid','slip','photo','fixtures','bench','lamp'"),
+ 'Landmarks.witnessReader':range('Landmarks.witnessReader',"'signals','sale','counter','casing','controls','sockets','notary','room','lamp'"),
+ 'Landmarks.claimsDesk':range('Landmarks.claimsDesk',"'bench','crt','list','wheelhouse','console','keys','holder','spare','clipboard','lamp'"),
+ 'Landmarks.assemblyBeacon':range('Landmarks.assemblyBeacon',"'body','acquired'"),
+ 'Landmarks.arrivalRegister':range('Landmarks.arrivalRegister',"'paper','binding','thread','desk','fittings'"),
+ 'Landmarks.condenser':range('Landmarks.condenser',"'module','amber','green','off','rack','plumbing','liquid','meniscus','glass','bubble'"),
+ 'Landmarks.planetRingPart':range('Landmarks.planetRingPart',"'hoop','bridge','ram','rod','upper','lower'"),
+ 'Landmarks.coldStore':range('Landmarks.coldStore',"'pod','frame','loaded','bay-0'"),
+ 'Landmarks.pumpWages':range('Landmarks.pumpWages',"'clip','pad','sheet'"),
+ 'Landmarks.outerPump':range('Landmarks.outerPump',"'wheel','dog','pivot','needle'"),
+ 'Landmarks.boothHead':range('Landmarks.boothHead',"'rook','kade'"),
+ 'Landmarks.lensFragment':range('Landmarks.lensFragment',"'A','B'"),
+ 'Landmarks.lensQuarter':range('Landmarks.lensQuarter',"'A','B'"),
+ 'Landmarks.lensFoundations':range('Landmarks.lensFoundations',"'A','B'"),
+ 'Models.shearPart':range('Models.shearPart',"'upper','lower','red','amber'"),
+ 'Models.recoverySection':range('Models.recoverySection',"'root','bow','stern'"),
  'Landmarks.tobinTin':range('Landmarks.tobinTin',"'box','nameplate','receipt','lid','latch','tray'"),
  // src/gloaming-station.js: furnaceWatch:i+1 for three posts. Returns {skin,works,seat}.
  'Landmarks.furnaceWatch':`[1,2,3].flatMap(v=>[['Landmarks.furnaceWatch('+v+').skin',Landmarks.furnaceWatch(v).skin],['Landmarks.furnaceWatch('+v+').works',Landmarks.furnaceWatch(v).works]])`,
@@ -162,7 +211,7 @@ const catalog={
  'Landmarks.admissionReader':range('Landmarks.admissionReader',`'waiting','reading','signed'`),
  'Landmarks.hearthCoat':range('Landmarks.hearthCoat',`'rook','doctor','kez','father','daughter','kade','bartender','van-esch','mair','lookout','tobin','senet'`),
  'Landmarks.crewTrousers':`['pelvis','thigh','shin','boot'].flatMap(part=>(part==='pelvis'?[1]:[-1,1]).map(side=>['Landmarks.crewTrousers('+part+','+side+')',Landmarks.crewTrousers(part,side,0)]))`,
- 'Landmarks.hearthSleeve':`['sleeve','forearm'].flatMap(part=>['rook','doctor','kez','father','daughter','kade','bartender','van-esch','mair','lookout','tobin','senet'].flatMap(role=>[-1,1].flatMap(side=>{const m=Landmarks.hearthSleeve(part,role,side),id='Landmarks.hearthSleeve('+[part,role,side].join(',')+')';return part==='forearm'&&role!=='tobin'?[[id,m],[id+' hand',m.hand]]:[[id,m]]})))`,
+ 'Landmarks.hearthSleeve':`['sleeve','forearm'].flatMap(part=>['rook','doctor','kez','father','daughter','kade','bartender','van-esch','mair','lookout','tobin','senet'].flatMap(role=>[-1,1].flatMap(side=>{const m=Landmarks.hearthSleeve(part,role,side),id='Landmarks.hearthSleeve('+[part,role,side].join(',')+')';return part==='forearm'&&!['tobin','bartender'].includes(role)?[[id,m],[id+' hand',m.hand]]:[[id,m]]})))`,
  'Landmarks.hearthStretcher':`[['Landmarks.hearthStretcher()',Landmarks.hearthStretcher()],['Landmarks.hearthStretcher().bedding',Landmarks.hearthStretcher().bedding]]`,
  'Landmarks.hearthMotorPool':`['structure','floor','bench'].map(k=>{const room=Landmarks.hearthMotorPool();return ['Landmarks.hearthMotorPool().'+k,k==='structure'?room:room[k]]})`,
  'Landmarks.havenDome':`[0,1,2].flatMap(i=>[false,true].map(broken=>['Landmarks.havenDome('+i+','+broken+')',Landmarks.havenDome(i,broken)]))`,
@@ -197,9 +246,18 @@ const catalog={
  'Items.description':null,
 };
 // Exported names that are not mesh builders, with what they return.
-const notMeshes={'Landmarks.gloamingSeats':'turret seat points for gloamingShell','Models.shipIndex':'an index','Items.description':'text'};
+const notMeshes={'Landmarks.preparedLens':'worker cache for lensFragment, lensQuarter and lensFoundations','Landmarks.preparedMiner':'worker cache for walkerMiner','Landmarks.gloamingSeats':'turret seat points for gloamingShell','Models.shipIndex':'an index','Items.description':'text'};
 
 const isMesh=m=>!!m&&typeof m==='object'&&m.p&&m.n&&typeof m.p.length==='number'&&m.p.length>=9&&m.n.length===m.p.length;
+
+// Rooms and articulated props return a record of meshes, often nested in
+// arrays alongside positions and pose data. Do not descend into vertex buffers.
+function components(value,label,seen=new WeakSet()){
+ if(!value||typeof value!=='object'||ArrayBuffer.isView(value)||seen.has(value))return [];
+ seen.add(value);
+ if(isMesh(value))return [[label,value]];
+ return Object.entries(value).flatMap(([key,part])=>components(part,label+'.'+key,seen));
+}
 
 function collect(run){
  const built=[],failed=[];
@@ -220,7 +278,8 @@ function collect(run){
     if(!count)failed.push({name,reason:'the catalogue expression returned no mesh'});
     for(let i=0;i<count;i++){
      const label=run(`__audit.rows[${i}][0]`),mesh=run(`__audit.rows[${i}][1]`);
-     if(isMesh(mesh))built.push({name:label,builder:name,mesh});
+     const parts=components(mesh,label);
+     if(parts.length)for(const [part,model] of parts)built.push({name:part,builder:name,mesh:model});
      else failed.push({name:label,reason:catalog[name]?'the builder did not return a mesh':'called with no arguments it did not return a mesh (needs a catalogue entry)'});
     }
    }catch(error){failed.push({name,reason:(catalog[name]?'':'called with no arguments: ')+String(error.message||error).split('\n')[0]})}

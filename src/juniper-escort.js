@@ -113,7 +113,7 @@ function completeCustodyLane(entry,s,index){
  if(s.leg||entry.laneRoute!==prisonerLanes[index]||dist(flight.pos,escortLaneExit(index).pos)>280)return false;
  delete s.rejoin;delete s.boarded;s.leg=1;flight.localCourse=null;
  if(index===1){
-  s.phase='identify';s.time=0;s.heard=0;
+  s.phase='identify';s.time=0;s.heard=0;slateDeck.preload();
   const pending=(s.channel||[]).slice(),playing=radio?.juniper===pending[0]?pending.shift():null;
   s.channel=playing?[playing]:[];queueJuniperCalls(s,'identify','custody','berth','credit','dispatch','leave',...pending);
  }

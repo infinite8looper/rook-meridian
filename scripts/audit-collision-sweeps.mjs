@@ -226,7 +226,7 @@ const obstacles=[
  {name:'Pittsburgh',label:'planet',grid:7,planet:true},
  {name:'Flintlock',label:'wreck (ship hull)',grid:15},
  {name:'Cresset Relay',label:'wreck with loading arm',grid:15,hull:false},
- {name:'CV Vigilant',label:'capital weapons platform',grid:17,ship:true},
+ {name:'CV Vigilant',label:'anchored gate watch battleship',grid:17,ship:true},
  {name:'Liberty Security Force One',label:'small NPC fighter',grid:21,ship:true},
  {name:'Freight convoy Six',label:'large NPC freighter (r 13)',grid:21,ship:true},
  {name:'Freight convoy Nine',label:'large NPC freighter (r 6)',grid:21,hull:false,ship:true}
