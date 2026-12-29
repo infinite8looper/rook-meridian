@@ -4194,16 +4194,6 @@
     "reference_sha256": "c6150a8a3942984e49003a03613503364572c90187fdadeaf24b0c2588e4cd95",
     "reference_text": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck."
   },
-  "50d07fb059d78b4c8924.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1355841456,
-    "speaker": "Iona",
-    "text": "When that mine came up, Alder called me captain. First time in eleven years at that yard he\u2019s ever called me that. Put that in.",
-    "reference_sha256": "c6150a8a3942984e49003a03613503364572c90187fdadeaf24b0c2588e4cd95",
-    "reference_text": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck."
-  },
   "abf689af799a43815760.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -7953,16 +7943,6 @@
     "text": "Lord Hasumi has a seat on the museum board. He can get you closer to that case than anyone in this room.",
     "reference_sha256": "7bdebf88b5310c47fbbcac7331c376ac270c229842fab0b939f2ed26ad6ca084",
     "reference_text": "The Tome belongs to Jade Compact. I've asked Lord Hasumi to meet you on Azure Coast."
-  },
-  "58688d94fccbca13a4ba.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1483246996,
-    "speaker": "Hasumi",
-    "text": "Your father sat in that chair, Captain. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.",
-    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
-    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
   },
   "7f9e864899b71dc3c4f0.mp3": {
     "engine": "qwen3-tts",
@@ -16814,16 +16794,6 @@
     "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
     "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
   },
-  "2f6b9b5d45399da9ba7b.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 795581277,
-    "speaker": "Shear One",
-    "text": "Lieutenant Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
-    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
-    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
-  },
   "e3b375fa5de2a88bb587.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -25353,16 +25323,6 @@
     "text": "Elias Rook. I\u2019m staying here until he wakes up.",
     "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
-  },
-  "d63e58c022e18610b431.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3594410176,
-    "speaker": "Freeport survivor",
-    "text": "Easy on that footboard. His boot catches underneath it. I had it on my knee all the way down.",
-    "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
-    "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
   },
   "89af9c56d1c8557b3785.mp3": {
     "engine": "qwen3-tts",
@@ -36498,5 +36458,45 @@
     "text": "She was still docked. Just get us to Hearth.",
     "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "6c9e52b434f34b55a4c8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1822315189,
+    "speaker": "Iona",
+    "text": "When that mine came up, Alder called me captain. First time in eleven years at that yard she\u2019s ever called me that. Put that in.",
+    "reference_sha256": "c6150a8a3942984e49003a03613503364572c90187fdadeaf24b0c2588e4cd95",
+    "reference_text": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck."
+  },
+  "2f05235a96a78dd3a0c2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 788865883,
+    "speaker": "Freeport survivor",
+    "text": "Easy on that footboard. His boot catches underneath it. I held it clear all the way down.",
+    "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
+    "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
+  },
+  "4a345410d8ab087d31be.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1244943376,
+    "speaker": "Shear One",
+    "text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "3cf018a430e6cf5923c1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1022367910,
+    "speaker": "Hasumi",
+    "text": "Your father sat in that chair, Commander. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
   }
 }

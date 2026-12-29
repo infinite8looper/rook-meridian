@@ -1,5 +1,18 @@
 # Voice production
 
+## Continuity retakes
+
+Four lines were re-recorded because their words contradicted another scene. Each uses the reference already used by the rest of that character's lines. Whisper base and tiny were run on three takes of each before choosing.
+
+| Clip | Line | Correction |
+|-|-|-|
+| 6c9e52b434f34b55a4c8.mp3 | Iona, “When that mine came up, Alder called me captain…” | Alder is a woman in the voice bank and in chapter 1 |
+| 2f05235a96a78dd3a0c2.mp3 | Kez, “…I held it clear all the way down.” | He tells Rook and Kade that he stood for the whole crossing |
+| 4a345410d8ab087d31be.mp3 | Concord flight leader, “Commander Kade, your commission…” | Kade gives her rank as Commander |
+| 3cf018a430e6cf5923c1.mp3 | Hasumi, “Your father sat in that chair, Commander…” | Same rank |
+
+The performer named Shear One in the voice bank also reads the Concord officers in chapters 3 and 4. `transmissionCaption` signs those calls Red One or Hearth control, so only Krell's wingman appears as Shear.
+
 ## Isar flight
 
 The two checkpoint calls use a [synthetic Flight control reference](voice-auditions/supporting-cast/flight-control.mp3) made on Metal with VoiceDesign, seed 291204. The [audition record](voice-auditions/supporting-cast/flight-control.json) includes the direction. Ward gives the next-ring instruction in his existing voice. All three are radio calls. To reproduce the performances, run `scripts/record-qwen.py --scene isar-flight` with the speaker and exact line from `isarControlCalls`. For Flight control add `--references docs/voice-auditions/supporting-cast`. For Ellis Ward use the default references.

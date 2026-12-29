@@ -272,7 +272,7 @@ function greyfinFreightReceipt(){
  const record=p.greyfinRecord;
  const text=record==='lastScan'?'Alder collected the signed reading for Iona’s sister. The clerk crossed out “cargo short” and wrote “Larch lost on passage”.':
   record==='scan'?'The clerk stapled my scan over the entry for optical chips. Iona has the correction under her license.':
-  record==='alder'?'Alder asked for one line from his statement in the yard notice. “She could tell by the sound when a crate was one short.”':
+  record==='alder'?'Alder asked for one line from her statement in the yard notice. “She could tell by the sound when a crate was one short.”':
   record==='iona'?'On the watch sheet someone has crossed out “deckhand” and copied the words from my report. Captain Iona, master of the Larch.':'';
  return text?'<p><b>Greyfin · Freight addendum</b> '+text+
   (p.greyfinTrace?.signed?' Strider’s signed clock strip is pinned to the back.':'')+'</p>':'';
@@ -294,7 +294,7 @@ function paleWatchNote(){
   'Control stamped my license number under Strider’s order. He said his name would stay on it. I put mine there too.':
   'Control put my name and the civilian frequency on the same line. Strider knew the number. Now the watch office does too.';
  if(!p.passageArrival)return 'The freight office sent the register out under a cargo number. My name stayed off the file.';
- if(p.passageArrival==='leader')return 'Alder put the carbon in a fresh envelope. The one in his pocket already had Iona’s sister’s address on it.';
+ if(p.passageArrival==='leader')return 'Alder put the carbon in a fresh envelope. The one in her pocket already had Iona’s sister’s address on it.';
  return p.passageStatement==='listen'?
   'Iona signed the carbon “Captain”. I could hear Alder calling her that on the bridge recording. This time she wrote it herself.':
   'Iona slid the carbon under her license. There’s a hole where her thumb went through the first receipt. She held this one by the edges.';

@@ -603,7 +603,7 @@ function tideBoardDesk(m){
  const row=m.def.tideBoard[schoolFerrySailing(m)];
  const header='<article class="leftcard section tide-office"><div class="tide-sheet"><span class="eyebrow">Azure Coast / Ferry office</span><h2>'+esc(m.def.title)+'</h2>';
  const model='</div>'+tideTablePanel(m)+'</article>';
- return header+'<p>'+(row?row.time+' · Neri checks both ramps and slips the sailing card into the rack.':'Neri files the recorder and calls for a relief boat.')+' “Turn it over. See the little pencil boat? Captain Kade used to draw one on every card her father checked. Always put herself at the wheel.”</p>'+
+ return header+'<p>'+(row?row.time+' · Neri checks both ramps and slips the sailing card into the rack.':'Neri files the recorder and calls for a relief boat.')+' “Turn it over. See the little pencil boat? Nami Kade used to draw one on every card her father checked. Always put herself at the wheel.”</p>'+
   '<p>The new cards go up tonight. Neri holds out the old one.</p><div class="actions">'+
   button('Send it to Kade · '+num(m.def.reward)+' cr','surveyhandoff:kade','act primary')+
   button('Leave it on the school boat · '+num(m.def.reward)+' cr','surveyhandoff:boat')+'</div>'+model;
@@ -614,7 +614,7 @@ function tideBoardHandoff(m,key){
  if(!['kade','boat'].includes(key))return;
  const time=rows[schoolFerrySailing(m)]?.time||'Relief boat';
  const line=key==='boat'?'I’ll put it under the glass by the wheel. They take turns up there, two children a day.':
-  'I put it in the captain’s pigeonhole. Funny how I still think of that as her father’s box.';
+  'I put it in Nami’s pigeonhole. Funny how I still think of that as her father’s box.';
  p.tideBook={time,card:key,relay:s.faulty};
  p.lastFieldReport={system:p.system,port:p.port,title:m.def.title,reward:m.def.reward,speaker:'Neri',line};
  log('School ferry · '+time+' from the west ramp. '+line);progressStage();

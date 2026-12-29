@@ -26,7 +26,7 @@
 
   globalThis.Story = [
     chapter(1, "A Minute Missing", "New York", "Manhattan approach",
-      "Dock Control lists tug captain Kojo Vale as dead. He called Kade this morning. Read the approach beacon’s clock to find out when his tug disappeared.", 4500,
+      "Dock Control lists tug captain Kojo Vale as dead. He called security officer Nami Kade this morning. Read the approach beacon’s clock to find out when his tug disappeared.", 4500,
       [
         frame(juni, "I owe a tug captain in Manhattan a drink. Dock Control says he died yesterday.", "planet"),
         frame(pilot, "You sound unconvinced.", "ship"),

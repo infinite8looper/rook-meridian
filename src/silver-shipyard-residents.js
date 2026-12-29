@@ -9,7 +9,7 @@ const silverShipyardCast={
  lpolice_001_f:['Iva Lune','Relay sergeant','Somebody brought a launch whistle into the mess. Every time it goes off the yard hands stand up and the patrol ducks.'],
  deepspace_001_m:['Eban Lusk','Component foreman','The pencil mark on that beam is the height of the loading cage. One of my crates brought it down here before anyone thought to measure.'],
  bowex_001_m:['Reeve Cole','Export pilot','We ship gold leaf for cockpit glass. The last sheet I saw was thin enough that the inspector sneezed and we all had to stop breathing.'],
- republican_001_m:['Olin Greve','Metal importer','You can buy the engineers a drink when the ship is launched. I buy the foundry crew one when the last coil clears customs.'],
+ republican_001_m:['Anselm Greve','Metal importer','You can buy the engineers a drink when the ship is launched. I buy the foundry crew one when the last coil clears customs.'],
  ageira_001_m:['Joss Aram','Optical systems engineer','I can tell which berth a chip went to by the test pattern in its lid. My daughter thinks the little squares are windows.'],
  universal_001_m:['Tobin Linn','Freight captain','I kept the last outward slip from that missing Guild hull. Had a habit of putting a slash through his sevens. Know anybody else who still does that?'],
  alg_001_m:['Lem Paro','Recovery agent','My scales say we take more steel away than the yard orders in. I think they keep sending me the same truck with its brakes on.'],

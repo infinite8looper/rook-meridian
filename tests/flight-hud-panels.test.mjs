@@ -23,6 +23,20 @@ test('Anja signs the Juniper launch call and log while the original recording st
  assert.match(run("$('#comms').innerHTML"),/COMMS \/ Bartender/);
 });
 
+test('Concord officers never sign as Krell’s Shear pilots on the radio or in the recorder',()=>{
+ const {run,updateFlightHud}=game();
+ run(`mode='flight';updateFlightConsole=()=>{};radio=null`);
+ for(const [call,name] of [['witnessRadio.order','Red One'],['escapeRadio.arrest','Hearth control'],
+  ['wayfarerTalk.pursuitOrder','Red One'],['krellTalk.shearCall','Shear One']]){
+  run(`radio=null;say(${call}[1],${call}[0],2)`);updateFlightHud();
+  assert.match(run("$('#comms').innerHTML"),new RegExp('COMMS / '+name));
+  assert.ok(run(`!!VoiceBank.clips[VoiceBank.key(${call}[1],${call}[0])]`));
+  run("openPage('recorder')");
+  assert.ok(run('ui.innerHTML').includes('<h3>'+name+'</h3>'));
+  run("mode='flight'");
+ }
+});
+
 test('the projected radio keeps the pilot’s reading position until the next line',()=>{
  const {run,updateFlightHud}=game();
  run(`mode='flight';updateFlightConsole=()=>{};

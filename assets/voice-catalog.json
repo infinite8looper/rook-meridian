@@ -23855,10 +23855,10 @@
     }
   },
   {
-    "key": "Shear One\nLieutenant Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
-    "line": "Lieutenant Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "key": "Shear One\nCommander Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "line": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
     "speaker": "Shear One",
-    "text": "Lieutenant Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "text": "Commander Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
     "profile": {
       "names": [
         "Tessa"
@@ -34737,10 +34737,10 @@
     }
   },
   {
-    "key": "Hasumi\nYour father sat in that chair, Captain. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.",
-    "line": "Your father sat in that chair, Captain. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.",
+    "key": "Hasumi\nYour father sat in that chair, Commander. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.",
+    "line": "Your father sat in that chair, Commander. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.",
     "speaker": "Hasumi",
-    "text": "Your father sat in that chair, Captain. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.",
+    "text": "Your father sat in that chair, Commander. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.",
     "profile": {
       "names": [
         "Rishi"
@@ -44763,10 +44763,10 @@
     "scene": "sable-passage"
   },
   {
-    "key": "Iona\nWhen that mine came up, Alder called me captain. First time in eleven years at that yard he’s ever called me that. Put that in.",
-    "line": "When that mine came up, Alder called me captain. First time in eleven years at that yard he’s ever called me that. Put that in.",
+    "key": "Iona\nWhen that mine came up, Alder called me captain. First time in eleven years at that yard she’s ever called me that. Put that in.",
+    "line": "When that mine came up, Alder called me captain. First time in eleven years at that yard she’s ever called me that. Put that in.",
     "speaker": "Iona",
-    "text": "When that mine came up, Alder called me captain. First time in eleven years at that yard he’s ever called me that. Put that in.",
+    "text": "When that mine came up, Alder called me captain. First time in eleven years at that yard she’s ever called me that. Put that in.",
     "profile": {
       "names": [
         "Karen"
@@ -46981,10 +46981,10 @@
     "scene": "hearth-arrival"
   },
   {
-    "key": "Freeport survivor\nEasy on that footboard. His boot catches underneath it. I had it on my knee all the way down.",
-    "line": "Easy on that footboard. His boot catches underneath it. I had it on my knee all the way down.",
+    "key": "Freeport survivor\nEasy on that footboard. His boot catches underneath it. I held it clear all the way down.",
+    "line": "Easy on that footboard. His boot catches underneath it. I held it clear all the way down.",
     "speaker": "Freeport survivor",
-    "text": "Easy on that footboard. His boot catches underneath it. I had it on my knee all the way down.",
+    "text": "Easy on that footboard. His boot catches underneath it. I held it clear all the way down.",
     "profile": {
       "names": [
         "Rishi"
