@@ -16,6 +16,7 @@ import {stanceServer} from './cast-stance-review.mjs';
 import {shadeConstruction} from './tailor-render.mjs';
 import {crossings} from './cast-crossings.mjs';
 import {digest} from './reference-set.mjs';
+import {verifyFatherGarment} from './father-garment-archive.mjs';
 import {project} from './reference-tailor.mjs';
 import {png} from './cast-png.mjs';
 
@@ -107,7 +108,8 @@ function turn({model,sheets,colors,views}){
 export function fatherLowerStudy(fit,portrait,site){
  const saved=archive('shirt-05');
  const {blue,base}=fatherShirtBase(fit,portrait),upper=fatherTailoring();
- if(digest(JSON.stringify(upper))!==saved.mesh||base.geometry!==saved.base.geometry)
+ verifyFatherGarment(upper,saved.mesh);
+ if(base.geometry!==saved.base.geometry)
   throw Error('Expected the fixed 04 and 05 layers');
  const trousers=fatherDenim(),boots=fatherBoots(),parts=[...trousers,...boots];
  const jeans=checkFatherJeans(fit.skin,upper,trousers),shoes=checkFatherBoots(fit.skin,boots,trousers);

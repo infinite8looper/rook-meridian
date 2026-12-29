@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {digest} from './reference-set.mjs';
+import {verifyFatherGarment} from './father-garment-archive.mjs';
 import {project} from './reference-tailor.mjs';
 import {resolveCoverage} from './hair-coverage.mjs';
 import {shadeConstruction} from './tailor-render.mjs';
@@ -60,7 +61,9 @@ export function fatherHandsRig(fit,portrait){
   if(id!==shirt05.sources[k])throw Error('Changed father painting '+k);
  }
  const original=fatherTailoring(),lower=[...fatherDenim(),...fatherBoots()];
- if(hash(original)!==shirt05.mesh||hash(lower)!==lower06.mesh||lower06.prior!==shirt05.page)
+ verifyFatherGarment(original,shirt05.mesh);
+ verifyFatherGarment(lower,lower06.mesh);
+ if(lower06.prior!==shirt05.page)
   throw Error('Expected the father 05 and 06 builds');
  const additions=fatherCollar(),upper=[...fatherCollarBase(original),...additions];
  const nails=fatherNails(fit.skin);

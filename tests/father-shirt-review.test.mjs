@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {runInNewContext} from 'node:vm';
 import {digest,pngInfo} from '../scripts/play/reference-set.mjs';
+import {verifyFatherGarment} from '../scripts/play/father-garment-archive.mjs';
 import {fatherArt} from '../scripts/play/father-measure.mjs';
 import {prepareFatherStance} from '../scripts/play/father-stance-review.mjs';
 import {fatherTailoring} from '../scripts/play/father-tailoring.mjs';
@@ -42,7 +43,7 @@ test('Father 05 distinguishes the shirt opening from a sleeve leak and exposed b
 test('Father 05 main panels and inner faces agree with the measured build',()=>{
  const report=read('shirt-05'),parts=fatherTailoring();
  assert.deepEqual(report.topology,{shirt:fatherPanel(parts[0],4),coat:fatherPanel(parts[1],3)});
- assert.equal(report.mesh,digest(JSON.stringify(parts)));
+ verifyFatherGarment(parts,report.mesh);
  assert.equal(report.parts,parts.length);
  assert.equal(report.triangles,parts.reduce((n,m)=>n+m.triangles.length,0));
  assert.deepEqual(new Set(parts.map(p=>p.layer)),new Set(['coat','shirt']));
