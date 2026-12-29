@@ -232,7 +232,7 @@ function outboundGunNote(hangar=false){
 function inspectOutboundGun(index,hangar=false){
  const offer=mode==='station'&&outboundGunCheck(hangar);
  if(!offer||index!==offer.index)return;
- counter.outbound={index,slot:offer.slot,hangar};
+ counter.outbound={index,slot:offer.slot,hangar:hangar&&lastPortTab!=='dispatch'};
  doAction('armtab:guns');
  doAction(offer.owned?'stock:hold':'stock:dealer');
  doAction('pickware:'+index);

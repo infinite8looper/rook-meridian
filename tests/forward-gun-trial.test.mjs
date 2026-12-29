@@ -273,6 +273,12 @@ test('the first hangar names a gun the loaner can carry, and stops asking once t
  run("doAction('dock:concourse')");
  assert.ok(run('p.credits===cash-offer.gun.price&&p.mounts[1]===offer.index'));
  assert.doesNotMatch(run('ui.innerHTML'),/hangargun:/);
+ // Between chapters the same offer sits beside the contract board.
+ run("p.mounts=[0];p.mission=null;p.chapter=2;stationPage('dispatch')");
+ assert.match(run('ui.innerHTML'),/Kade is away on assignment.*hangargun:/s);
+ run("doAction('hangargun:'+offer.index);p.credits=9000;doAction('transact');doAction('fit:add')");
+ assert.match(run('ui.innerHTML'),/Return to Dispatch/);
+ run("p.mission={source:'story',index:0,step:0,n:0,system:p.system}");
  // Later orders ask more of the same three mounts. A full bank never nags.
  assert.ok(run("p.mission.index=6;stationPage('concourse');ui.innerHTML.includes('Empty mount 3')"));
  assert.ok(run("p.mounts[2]=offer.index;p.mission.index=12;!outboundGunCheck(true)"));
