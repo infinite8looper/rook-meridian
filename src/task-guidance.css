@@ -248,3 +248,4 @@ button[data-key-hidden]::after{visibility:hidden}
  #ui .ship-reader .scope-pin::before{content:"";position:absolute;inset:-8px;border-radius:50%}
  .homebody .menubtn{min-height:42px}
 }
+.dockbanner.silver-wire>.smallBtn{margin:6px 6px 0 0}
