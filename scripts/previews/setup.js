@@ -699,6 +699,12 @@ async function preparePreview(scene){
     if(s.margravineRun.fuseAt!=null&&s.age-s.margravineRun.fuseAt>=12.05)break;
    }
    if(s.margravineRun.fuseAt==null||!expeditionShip('flag')||s.margravineRun.cue<16)throw Error('Missing Margravine hull separation');
+   // Rejoin Voll's broadside camera for this documentation frame only.
+   // The combat handoff leaves the pilot looking out of the cockpit.
+   s.pass.manual=false;
+   const view=flightCamera(1/30);
+   if(!vollCameraActive()||V.dot(view.basis[2],V.unit(V.sub(flag.pos,view.eye)))<.95)
+    throw Error('Margravine breakup outside the shot');
   }
   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='vollHail'){
@@ -823,8 +829,8 @@ async function preparePreview(scene){
   const [lines,show,keyed]=rooms[field],index=lines(location).indexOf(cue);
   if(index<0)throw Error('Unknown dialogue '+location+' '+cue);
   const booth=field==='evac'&&location==='home';
-  const pub=field==='quill'&&location==='pub'&&index<lines(location).indexOf('late');
-  if(pub)await previewRoom('University table',pubTable.preload,pubTable.ready);
+  const pub=field==='quill'&&location==='pub';
+  if(pub)await previewRoom('University table',pubTable.preload,()=>pubTable.ready({company:index>=lines(location).indexOf('late')}));
   if(booth)await previewRoom('Hearth window booth',()=>{windowBooth.preload();lastBooth.preload();barDelegation.preload()},()=>windowBooth.ready()&&lastBooth.ready()&&barDelegation.ready());
   p.mission[field+'Line']=keyed?cue:index;show();
   const live=pub?pubStage:booth&&reunionStage;

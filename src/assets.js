@@ -28,6 +28,8 @@ globalThis.SIRIUS_ART={
   "art/family-head-wrap.webp": "assets/art/family-head-wrap.webp",
   "art/hearth-bar-workwear.webp": "assets/art/hearth-bar-workwear.webp",
   "art/seated-kade-1.webp": "assets/art/seated-kade-1.webp",
+  "art/story-voss-1.webp": "assets/art/story-voss-1.webp",
+  "art/university-docket-empty.webp": "assets/art/university-docket-empty.webp",
   "art/story-ward-1.webp": "assets/art/story-ward-1.webp",
   "art/story-witness-1.webp": "assets/art/story-witness-1.webp",
   "art/story-strider-1.webp": "assets/art/story-strider-1.webp",

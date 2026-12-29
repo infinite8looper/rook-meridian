@@ -3737,6 +3737,15 @@ button.ward-row i{right:auto;left:-11px}
  .voss-table .actions{gap:4px;max-width:27vw}
  .voss-table button{padding:6px 9px;font-size:13px;line-height:1.2;white-space:normal}
 }
+@media(orientation:landscape) and (max-height:520px){
+ #ui.voss-table.voss-company.pub-live{
+  --edge:max(0px,50vw - 89vh);
+  background:linear-gradient(to right,#08141d var(--edge),transparent calc(var(--edge) + 2vw),transparent calc(100% - var(--edge) - 2vw),#08141d calc(100% - var(--edge)));
+ }
+ .voss-company .actions:has(button+button){flex-direction:row;max-width:42vw}
+ .voss-company .actions:has(button+button) button{flex:1;min-width:0}
+ .voss-company .actions:has(button+button) kbd{display:none}
+}
 #ui.voss-inspection{background:linear-gradient(0deg,#07131cee,transparent 48%)}
 .voss-inspection .hearth-top>div{display:none}
 .voss-inspection .hearth-top nav{margin-left:auto}

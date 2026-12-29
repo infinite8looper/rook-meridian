@@ -140,3 +140,20 @@ test('Slate still recognizes fire aimed at an outrider after pod recovery and Co
  run("hurt(escort,1,1,'laser',true,false)");
  assert.ok(run("escort.aggressed&&isHostile(escort)"));
 });
+
+test('Juniper freighters take damage but do not turn on the pilot for shots intended for Ashby’s attackers',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');p.chapter=1;p.port=null;p.system='New York';
+ p.mission={source:'story',index:1,step:6,n:0,system:p.system,ashbyRevision:9};
+ spawnLocal();enterFlight();custodyState().phase='ambush';assembleCustodyAmbush();
+ const freighter=world.find(e=>reachLocalTraffic(e)&&!e.patrol&&!isHostile(e));
+ const attacker=world.find(e=>e.custodyRole&&!e.custodyAlly);
+ const before=freighter.shield+freighter.health;
+ const aimed=aimingAtPatrolEnemy(flight.pos,null,{},attacker);
+ hurt(freighter,5,5,'laser',true,aimed)`);
+ assert.ok(run('aimed&&freighter.shield+freighter.health<before'));
+ assert.ok(run('!freighter.aggressed&&!isHostile(freighter)'));
+ assert.ok(run("custodyState().phase='outbound';!patrolWingmate(freighter)"));
+ run("custodyState().phase='ambush';hurt(freighter,5,5,'laser',true,aimingAtPatrolEnemy(flight.pos,null,{},freighter))");
+ assert.ok(run('freighter.aggressed&&isHostile(freighter)'));
+});

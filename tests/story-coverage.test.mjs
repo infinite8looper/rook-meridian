@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {auditStory,observations} from '../scripts/play/story-coverage.mjs';
 
 test('both campaigns stage their orders, berths and principal room assets in the shipped VM',()=>{
- const {chapters,errors}=auditStory();
+ const {chapters,fittedCast,errors}=auditStory();
  assert.deepEqual(errors,[]);
  for(const slot of ['classic','register']){
   const route=chapters.filter(c=>c.slot===slot);
@@ -20,6 +20,11 @@ test('both campaigns stage their orders, berths and principal room assets in the
    if(plate.cover!=null)assert.ok(plate.cover<=1,chapter.title+' needs a larger source for '+plate.art);
   }
  }
+ for(const role of ['voss','ward','witness','lonner','officer','kez','doctor','strider','marr','orrel','petra']){
+  const mesh=fittedCast.find(m=>m.role===role);
+  assert.ok(mesh?.lightTriangles>0&&mesh.triangles>mesh.lightTriangles,role);
+ }
+ assert.ok(classic[4].artwork.some(a=>a.art==='art/university-docket-empty.webp'));
  const flightLine=classic[10].artwork.map(a=>a.art);
  for(const name of ['relief','infirmary-slip','other-bay','wingmen'])assert.ok(flightLine.includes('art/night-ferry-'+name+'.webp'));
  assert.ok(!flightLine.includes('art/night-ferry-deck.webp'));

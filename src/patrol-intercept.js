@@ -18,6 +18,9 @@ function patrolWingmate(e){
  if(e.returnContact&&homeboundState()&&e.kind==='traffic'&&/^(navy|freight)\d+$/.test(e.returnContact))return true;
  // During the station emergency the regional watch and local freight
  // are protected by the same crossfire rule as Ward. Damage still applies.
+ // Local convoys cross the Juniper lane while the retrieval ships
+ // attack. Only rounds aimed at a mission enemy get this protection.
+ if(p?.mission?.transport?.phase==='ambush'&&reachLocalTraffic(e))return true;
  if(reachTrafficClosed()&&reachLocalTraffic(e)){
   const port=watchPort();
   if(port&&dist(port.pos,e.pos)<=2300)return true;

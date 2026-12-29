@@ -18,7 +18,7 @@ const plates={
  2:['hearth-counter-dry','hearth-customs-key','hearth-witness','hearth-service-stairs','slate-receiving-deck'],
  3:['sunward-briefing','hearth-apron-warning','hearth-booth-dry'],
  4:['hearth-casualty-roll','hearth-pad-standoff','beckford-lab','lantern-workshop','tobin-workshop'],
- 5:['tobin-back-door','tobin-workshop','university-table','university-table-empty'],
+ 5:['tobin-back-door','tobin-workshop','university-table','university-table-empty','university-docket-empty'],
  6:['hovis','wager-bar','wager-deck','wager-payout','bellwether-mine','tobin-inquiry','quill-reunion']
 };
 
@@ -102,6 +102,27 @@ function handover(run,images){
  return {file:seated.path,frames:take.frames.length,samples,actors};
 }
 
+// Check both render paths. The light index is specific to the full model
+// and the game rejects it if the study, index bounds or vertex count differs.
+function checkStoryCast(run,errors){
+ const story=run('storyCast'),light=run('castLight'),list=[];
+ for(const role of story.roles){
+  try{
+   const file=story.path(role),atlas=story.atlas(role),lite=light.file(file);
+   const model=story.install(role,gunzipSync(readFileSync(join(root,file))));
+   light.install(model,gunzipSync(readFileSync(join(root,lite))));
+   const {mesh,xyz,finish}=model;
+   if(xyz.length!==finish.length*3||mesh.uv.length!==finish.length*2||
+      !xyz.every(Number.isFinite)||!mesh.uv.every(Number.isFinite)||!mesh.castIndex.length||
+      !model.light.index.length||model.light.index.length%3)throw Error('invalid geometry');
+   const texture=run('key=>Art.url(key)')(atlas);
+   if(!texture||!statSync(join(root,texture)).size)throw Error('missing surface '+atlas);
+   list.push({role,file,atlas,light:lite,vertices:finish.length,triangles:mesh.castIndex.length/3,lightTriangles:model.light.index.length/3});
+  }catch(e){errors.push('story cast '+role+' · '+e.message)}
+ }
+ return list;
+}
+
 export function auditStory({ledger}={}){
  const run=game(),errors=[],chapters=[],cast=run('motorCast'),display=run('DisplayNames.text');
  const pathFor=run('path=>Art.url(path)');
@@ -174,7 +195,10 @@ export function auditStory({ledger}={}){
     return {index:i,kind:s.kind,order:s.text,phaseOrders,displayOrder:display(s.text),system:display(system),berth:s.kind==='dock'?display(s.targetName):undefined,room:key&&s[key]};
    });
    const backgrounds=new Set(images);
-   if(slot==='classic'&&number===5)images.add('art/pub-rook-1.webp');
+   if(slot==='classic'&&number===5){
+    images.add('art/pub-rook-1.webp');
+    images.add(run("storyCast.atlas('voss')"));
+   }
    if(c.scenes.concat(c.outro).some(f=>f.speaker==='Marta Yarrow'))images.add('art/marta-yarrow.webp');
    if(roles.includes('lookout'))images.add('art/lantern-lookout.webp');
    for(const role of roles){
@@ -221,7 +245,7 @@ export function auditStory({ledger}={}){
    chapters.push(row);
   }
  }
- return {chapters,errors};
+ return {chapters,fittedCast:checkStoryCast(run,errors),errors};
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

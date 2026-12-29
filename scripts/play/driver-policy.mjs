@@ -1119,13 +1119,16 @@ async function fight(ctx, s, hostiles) {
     if(f.energy<28)st.chargeLance=true;
     if(f.energy>=80)st.chargeLance=false;
   }
-  if (onScreen && !blocked && focus.d < Math.min(f.gunRange * .95, lance?1350:650) &&
+  const firingRange=Math.min(f.gunRange*.95,lance?1350:650);
+  if (onScreen && !blocked && focus.d < firingRange &&
       f.energy > 6 && !(lance&&st.chargeLance)) keys.push('KeyJ');
   if (!ctx.opt['crew-patrol'] && s.p.missiles > 0 && onScreen && !blocked && offCentre < .3 && focus.d < 900 && focus.d > 120 && every(st, 'lastMissile', 2600)) await input.tap('KeyQ', 'missile at ' + focus.name);
   // Stand off at 250-500 m: close passes swing the target across the glass faster than the guns can follow.
-  const wanted = chasing||focus.d > f.gunRange * .8 ? 1 : focus.d > 450 ? .6 : focus.d > 260 + focus.r ? .3 : .08;
+  // A picket can match full throttle just outside the pilot's firing
+  // envelope. Close with the thruster even when the gun can reach farther.
+  const wanted = chasing||focus.d > firingRange * .84 ? 1 : focus.d > 450 ? .6 : focus.d > 260 + focus.r ? .3 : .08;
   if (f.throttle < wanted - .08) keys.push('KeyW'); else if (f.throttle > wanted + .08) keys.push('KeyS');
-  if (onScreen && offCentre < .25 && focus.d > f.gunRange * 1.15 && f.thruster > 20) keys.push('Tab');
+  if (onScreen && offCentre < .25 && focus.d > firingRange && f.thruster > 20) keys.push('Tab');
   if (focus.d < 150 + focus.r) keys.push('KeyX'); // back off a collision course
   // In the Spire's crossing patrols, start a corkscrew on contact.
   // Stagger the two axes so the ship never stops for both reversals.

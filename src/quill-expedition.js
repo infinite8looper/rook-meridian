@@ -239,8 +239,9 @@ function expeditionLines(room){
 }
 let pubStage=null;
 function renderPubTable(dt){
+ if(pubStage.key==='destination')viewerFrame(dt);
  if(!pubStage.live){
-  if(!pubTable.ready())return;
+  if(!pubTable.ready(pubStage))return;
   setBackdrop('');overlay.style.display='none';
   ui.classList.add('pub-live');pubStage.live=true;
  }
@@ -278,14 +279,14 @@ function showExpeditionRoom(){
   buttons=act(docketFace(reverse)[1],'turn')+buttons;
  }else releaseDocket();
  const table=room==='pub'&&!docket;
- ui.className=table?'hearth-meeting voss-table':docket?'hearth-meeting golden-inspection voss-inspection':'hearth-meeting';
+ ui.className=table?'hearth-meeting voss-table'+(beforeVoss?'':' voss-company'):docket?'hearth-meeting golden-inspection voss-inspection':'hearth-meeting';
  const print=table?'<div class="pub-print"><div style="background-image:url('+esc(Art.url('art/'+art+'.webp'))+')"></div></div>':'';
  ui.innerHTML=print+'<header class="hearth-top"><div><span class="eyebrow">'+esc(d.place)+'</span>'+(terms||'<h1>'+esc(d.title)+'</h1>')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
   (docket?modelViewerControls(docketFace(reverse)[0]):'')+
   '<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  if(docket)frameDocket(reverse);
  ensurePadFocus();AudioDeck.speak(line,actor);save();
- if(beforeVoss){
+ if(room==='pub'){
   pubTable.preload();
   pubStage=pubTable.open(actor,line,i||declining?previous:null);
   renderPubTable(0);
