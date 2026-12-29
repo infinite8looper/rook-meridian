@@ -214,8 +214,11 @@ function outboundGunCheck(hangar=false){
   const trialBank=bank.slice();trialBank[slot]=index;
   const trial=forwardGunTrial(trialBank,{});
   if(trial.limited||trial.range<current.range||trial.damage<=current.damage)continue;
-  if(!best||owned&&!best.owned||owned===best.owned&&trial.damage>best.trial.damage)
-   best={index,gun,trial,owned,slot};
+  // A salvaged spare is free, but two starter Writs would use up the last
+  // mounts and still fall short. Reuse it when it is enough for the orders.
+  const enough=owned&&trial.damage>=20*expected.armorDps;
+  if(!best||enough&&!best.enough||enough===best.enough&&(trial.damage>best.trial.damage||trial.damage===best.trial.damage&&owned))
+   best={index,gun,trial,owned,slot,enough};
  }
  return best;
 }
