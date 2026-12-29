@@ -697,7 +697,13 @@ function drawContact(e,r,camera,t){
    r.mesh('cinder-transport',Landmarks.prisonTransport,e.pos,e.scale,rot);
    if(e.prisonBatteries)renderNpcEquipment(e,r);
    if(range<2800||p.mission?.intercept?.lamp&&range<7000)drawPrisonBreach(r,e,rot,t);break;
- }if(e.depot){r.mesh('freight-depot',Landmarks.freightDepot,e.pos,e.scale,rot);break}if(e.structure){const alien=/nomad/i.test(e.name),asset=alien?'nomad':'platform';r.mesh('weapon-'+asset,()=>Landmarks[asset](),e.pos,e.scale,V.basis(t*.04));r.glow(e.pos,alien?'#ae5cff':'#ff922c',8)}else{
+ }if(e.depot){r.mesh('freight-depot',Landmarks.freightDepot,e.pos,e.scale,rot);break}
+ if(fixedWatch(e)){
+   watchSurface(e,(model,pos,basis,size)=>r.mesh(e.gateWatch?'gate-watch-'+e.model:'weapon-platform',()=>model,pos,size,basis),t);
+   if(!e.gateWatch)r.glow(e.pos,'#ff922c',8);
+   break;
+ }
+ if(e.structure){const alien=/nomad/i.test(e.name),asset=alien?'nomad':'platform';r.mesh('weapon-'+asset,()=>Landmarks[asset](),e.pos,e.scale,V.basis(t*.04));r.glow(e.pos,alien?'#ae5cff':'#ff922c',8)}else{
  let kind=e.capital&&/nomad/i.test(e.name)?'nomad':e.kind==='enemy'?'raider':e.kind==='escort'||[7,32,33,34].includes(e.model)?'hauler':'patrol';
  const chosenName=Models.names[e.model]?.toLowerCase(),genuine=imported?.meshes?.has(chosenName);
 

@@ -23,6 +23,16 @@ function vesselSurfaceContact(e,from,axis,limit){
  return nearest;
 }
 function weaponRayContact(from,axis,e,limit,margin=0){
+ if(fixedWatch(e)){
+  const bound=watchRadius(e),field=e.shield>0?entityRayHit(from,axis,e,margin):null;
+  if(volleyBounds&&!volleyBounds.has(e))rememberVolleyHull(e,Math.max(bound,e.r+3));
+  const entry=raySphere(from,axis,e.pos,bound);
+  if(entry!==null&&entry<=limit&&entry<(field??Infinity)){
+   const hit=watchSurface(e,(hull,pos,axes,size)=>orientedMeshContact(hull,pos,axes,size,from,axis,Math.min(field??limit,limit)));
+   if(hit)return hit;
+  }
+  return field!==null&&field<=limit?{distance:field}:null;
+ }
  if(e.collectorFragment){
   const entry=raySphere(from,axis,e.pos,e.r);if(entry===null||entry>limit)return null;
   return collectorSurface(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,limit));
