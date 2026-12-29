@@ -1202,6 +1202,7 @@ function finishLaunch(announce=false){startChairRun();delete flight.broadcastRet
  const sunwardCall=p.port==='Manhattan'&&roadCall&&!roadCall.heardSunward;
  if(leavingPale&&!sunwardFlight().shortcut)startReturnShortcut(sunwardFlight(),freightCallback);
  if(departingPatrol)delete p.mission.landingBrief;
+ if(atSphereDeck())rememberSphereDeck();
  if(p.port===ferryName&&inLairPocket()&&p.mission.lairChart){
   // Coast clear on the launch impulse, then idle while the wing takes
   // bearings. The pilot can advance the throttle immediately.

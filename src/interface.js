@@ -488,9 +488,11 @@ function stationPage(tab,receipt){
   if(launchOrder){
    const [name,order]=launchOrder,bank=p.mounts||[p.gun];
    const spares=bank.filter(Number.isInteger).length<=1&&lockerGuns(ship(),bank).length;
-   body='<div class="dockgrid cobalt-desk"><article class="card"><span class="eyebrow">Flight orders</span>'+
+   body='<div class="dockgrid sortie-desk"><article class="card"><span class="eyebrow">Flight orders</span>'+
     '<h2>'+name+'</h2><p>'+order+'</p>'+button('Launch','launch','act primary')+
-    (spares?' '+button('Review spare guns','lockerReview','smallBtn'):'')+'</article></div>'+body;
+    (spares?' '+button('Review spare guns','lockerReview','smallBtn'):'')+
+    (atSphereDeck()?'<p class="small">Last stop before the gate, the outer wall and the city. Check guns, bots and batteries.</p>'+
+     button('Check supplies','service','smallBtn')+outboundGunNote():'')+'</article></div>'+body;
   }
  }
  if(tab==='nightList')body=nightListDesk();
@@ -1001,7 +1003,7 @@ function deathPage(){
  if(p.mission?.passage?.depotLoss&&passageWatch()){depotRecorderPage(p.mission.passage.depotLoss);return}
  const deck=lairDeckRecord();
  if(deck)return lairRecoveryPage(deck);
- if(p.mission?.expeditionState?.innerCheckpoint){page='loss';shell('Inner city flight recorder','Ship lost inside the sphere',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.outerCheckpoint){page='loss';shell('Sphere flight recorder','Ship lost at the outer wall',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.sortieCheckpoint){page='loss';shell('Night Ferry flight recorder','Ship lost on the gate sortie',button('Retry from the carrier','respawn','act primary'));return}if(p.mission?.expeditionState?.liftCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the evacuation flight',button(p.mission.expeditionState.liftRun.arrival?'Retry the carrier approach':'Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.ridgeCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the orbital line',button('Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.colonyCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost during the return to Juniper Beacon',button('Retry from the folding passage','respawn','act primary'));return}if(p.mission?.expeditionState?.coreCheckpoint){page='loss';shell('Core flight recorder','Ship lost on the recovery flight',button('Retry from the inner airlock','respawn','act primary'));return}if(p.mission?.expeditionState?.homeCheckpoint){
+ if(p.mission?.expeditionState?.innerCheckpoint){page='loss';shell('Inner city flight recorder','Ship lost inside the sphere',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.outerCheckpoint){page='loss';shell('Sphere flight recorder','Ship lost at the outer wall',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.sortieCheckpoint){page='loss';shell('Night Ferry flight recorder','Ship lost on the gate sortie',button('Retry from the carrier','respawn','act primary')+sphereDeckOption());return}if(p.mission?.expeditionState?.liftCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the evacuation flight',button(p.mission.expeditionState.liftRun.arrival?'Retry the carrier approach':'Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.ridgeCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the orbital line',button('Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.colonyCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost during the return to Juniper Beacon',button('Retry from the folding passage','respawn','act primary'));return}if(p.mission?.expeditionState?.coreCheckpoint){page='loss';shell('Core flight recorder','Ship lost on the recovery flight',button('Retry from the inner airlock','respawn','act primary'));return}if(p.mission?.expeditionState?.homeCheckpoint){
  const failure=p.mission.expeditionState.prisonReturn?.recallFailed;
  page='loss';shell('Meridian flight recorder',frostlineRecallFailure[failure]||'Ship lost on the return from Frostline',button('Retry from the receiving gate','respawn','act primary'));return
  }if(p.mission?.expeditionState?.prisonCheckpoint){
@@ -1068,6 +1070,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='retryhearth'){if(canRetryHearthLaunch())retryCordon();return}
  if(a==='valeround'){valeRoundAction(k);return}
  if(a==='checkgun'){inspectOutboundGun(+k);return}
+ if(a==='spheredeck'){restartSphereSortie();return}
  if(a==='registerrefit'){registerRefitAction(k);return}
  if(a==='tradehelm'){
   const offer=tradeHelmGuide();

@@ -2176,6 +2176,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .recorder-reserves{margin-top:17px}
 .recorder-reserves strong{color:#ffc277}
 .sphere-recorder small{grid-column:1/-1;color:#9dbabd}
+.sphere-refit{max-width:1000px;margin:12px auto;color:#c1dadd}
+.sphere-refit summary{cursor:pointer;padding:12px 14px;color:var(--navigation);background:#143037bb;border:1px solid #53747e88}
+.sphere-refit p{margin:12px 0;line-height:1.45}
 @media(max-width:720px){
  .sphere-recorder{grid-template-columns:1fr;margin:0 auto;gap:10px}
  .sphere-recorder svg{float:right;width:42%;height:78px;margin:0 -10px 4px 0}
@@ -3842,13 +3845,20 @@ button.ward-row i{right:auto;left:-11px}
  #wage-desk{max-width:98vw;max-height:96vh}
 }
 
-.landing-concourse .dockgrid.cobalt-desk{grid-template-columns:1fr;margin-bottom:12px}
+.landing-concourse .dockgrid:is(.cobalt-desk,.sortie-desk){grid-template-columns:minmax(0,1fr);margin-bottom:12px}
 @media(max-height:480px) and (orientation:landscape){
  .landing-concourse .cobalt-desk .card{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px 14px;column-gap:12px}
  .landing-concourse .cobalt-desk .eyebrow{grid-column:1}
  .landing-concourse .cobalt-desk h2{font-size:16px;margin:4px 0}
  .landing-concourse .cobalt-desk p{margin:0;line-height:1.35}
  .landing-concourse .cobalt-desk button{grid-column:2;grid-row:1 / span 3;min-height:40px}
+ .landing-concourse .sortie-desk .card{flex-flow:row wrap;align-items:center;padding:8px 12px;gap:5px 10px}
+ .landing-concourse .sortie-desk h2{font-size:17px}
+ .landing-concourse .sortie-desk p{flex-basis:100%;font-size:14px;line-height:1.25}
+ .landing-concourse .sortie-desk p.small{order:1;font-size:12px}
+ .landing-concourse .sortie-desk .outbound-fit{display:contents}
+ .landing-concourse .sortie-desk .outbound-fit .small{flex-basis:100%;font-size:12px}
+ .landing-concourse .sortie-desk button{min-height:40px;margin:0}
 }
 @media(max-height:480px) and (orientation:landscape){
  #ui .wager-entry{padding:9px 13px;display:grid;grid-template-columns:1fr 1fr;gap:5px 9px}

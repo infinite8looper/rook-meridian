@@ -131,3 +131,23 @@ test('original city saves retain the hull fraction once on restore and when retr
  assert.ok(run('before===expected&&intact&&once&&maxima()&&JSON.stringify(readings())===expected'));
  run('reload()');assert.ok(run('JSON.stringify(readings())===expected'));
 });
+
+test('an older pilot can leave the city loss screen, fit a gun on Night Ferry and fly the gate again',()=>{
+ const run=enterCity();
+ run("mountViewer=()=>{};p.hull=0;mode='dead';deathPage()");
+ assert.match(run('ui.innerHTML'),/Return to Night Ferry to refit/);
+ run("doAction('spheredeck');reload()");
+ assert.ok(run("atSphereDeck()&&mode==='station'&&p.hull>0&&!p.mission.insideWall&&!p.mission.sphereWing"));
+ run("p.credits=20000;stationPage('concourse');const offer=outboundGunCheck()");
+ assert.match(run('ui.innerHTML'),/Last stop.*Check supplies.*checkgun:/);
+ run("doAction('checkgun:'+offer.index);doAction('transact');doAction('fit:add')");
+ assert.match(run('ui.innerHTML'),/Return to flight orders/);
+ run("doAction('dock:concourse');const paid=p.credits;finishLaunch();updateEvacuationFlight(.1);reload()");
+ assert.ok(run("expeditionState().gateSortie&&p.mission.sphereDeck.mounts[1]===offer.index&&p.credits===paid"));
+ run("doAction('spheredeck')");
+ assert.equal(run('mode'),'flight');
+ run("p.credits+=700;p.bots=0;p.hull=0;mode='dead';deathPage();doAction('spheredeck')");
+ assert.ok(run("atSphereDeck()&&p.credits===paid&&p.mounts[1]===offer.index&&!p.mission.sphereDeck"));
+ run("finishLaunch();updateEvacuationFlight(.1);save()");
+ assert.ok(run("!p.mission.sphereDeck.mission.expeditionState&&!p.mission.sphereDeck.mission.sphereDeck&&JSON.stringify(p).length<1000000"));
+});

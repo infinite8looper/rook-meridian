@@ -310,6 +310,16 @@ test('Wick escape keeps the camera and automatic wing until Kade releases the pi
  assert.deepEqual(actions,['F3']);
 });
 
+test('Wick escape after a reload approaches the survey hole before requesting passage',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};
+ ctx.ledger={event(){}};
+ const s={p:{assault:{phase:'hole'}},m:{kind:'expedition'},f:{objective:3,focus:3},
+  contacts:[{id:3,kind:'hole',name:'Survey hole',d:11401,r:0}],buttons:[],plate:{shown:true,cap:'F2'}};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2']);
+});
+
 test('Amber Crossing approaches both rendezvous fixes and waits for the Greyhaven clearance before docking',async()=>{
  const {ctx,actions}=controls('amber-crossing');
  ctx.input.hold=()=>{};ctx.ledger={event(){}};

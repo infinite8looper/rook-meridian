@@ -194,12 +194,13 @@ function forwardGunTrial(bank,standby){
 // Compare one free socket on the actual ship. The counter still handles
 // the purchase and fitting separately, just as for a walk-in customer.
 function outboundGunCheck(){
- if(p.slot!=='classic'||!p.port||p.mission)return null;
- if(p.chapter===4?waitingForQuill()||canMeetVoss():p.chapter!==5||waitingForHollis()||atWager())return null;
+ if(p.slot!=='classic'||!p.port)return null;
+ const ferry=atSphereDeck();
+ if(!ferry&&(p.mission||(p.chapter===4?waitingForQuill()||canMeetVoss():p.chapter!==5||waitingForHollis()||atWager())))return null;
  const bank=p.mounts||[p.gun],slot=nextGunSocket(bank);
  if(slot>=ship().mounts)return null;
  const current=forwardGunTrial(bank,{});
- const expected=patrolBenchmark(p.chapter===4?'Cambridge':'Dublin');
+ const expected=ferry?progressionFits[storyFitSteps[p.chapter]-1]:patrolBenchmark(p.chapter===4?'Cambridge':'Dublin');
  if(current.damage>=20*expected.armorDps)return null;
  const spares=lockerGuns(ship(),bank);
  let best=null;
@@ -458,7 +459,8 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  const fitted=request&&bank[request.slot]===idx,add=request&&!fitted&&spare>0&&nextGunSocket(bank)===request.slot;
  const swapPrimary=bank[0]===idx&&spare>0&&gunWear(idx,0)!==gunWear(idx,used);
  actions='<div class="actions">'+(!held?button('Buy to locker · '+num(cost)+' cr','transact',add||fitted?'act':'act primary','',cannot):'')+(g.turret?button('Mount turret','fit:turret','act','',locked||spare<1||nextGunSocket(p.turretMounts||[])>=(ship().turrets||0)):button(swapPrimary?'Swap primary with spare':bank[0]===idx?'Primary equipped':'Mount as primary','fit:primary','act','',locked||spare<1||(bank[0]===idx&&!swapPrimary))+button('Add to bank','fit:add',add?'act primary':'act','',locked||spare<1||nextGunSocket(bank)>=ship().mounts))+(held?button('Sell spare · '+num(spareGunPrice(idx,used))+' cr','sellware','smallBtn','',spare<=0):'')+(used&&(g.turret||bank.length>1)?button('Unmount one','unfit','smallBtn'):'')+'</div>';
- if(fitted)actions=button('Return to Dispatch','dock:dispatch','act primary')+actions;
+ if(fitted)actions=(atSphereDeck()?button('Return to flight orders','dock:concourse','act primary'):
+  button('Return to Dispatch','dock:dispatch','act primary'))+actions;
  notes='<p class="small">Owned '+stock+' · Mounted '+used+' · '+(g.turret?p.turretMounts||[]:bank).filter(Number.isInteger).length+' / '+(g.turret?(ship().turrets||0):ship().mounts)+(g.turret?' turret hardpoints':' gun hardpoints')+(spare>0&&gunWear(idx,used)>0?' · Next spare '+weaponIntegrity(gunWear(idx,used),gunConditionScale(idx))+'% integrity':'')+(locked?' · Requires a class '+g.tier+' hull.':'')+'</p>'
  }else{
   const copy=p.launcherOwned.indexOf(idx),owned=copy>=0,equipped=p.secondary===idx,spare=spareLauncherCopy(idx);

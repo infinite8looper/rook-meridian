@@ -604,14 +604,14 @@ export async function flightPolicy(ctx, s) {
       return;
     }
   }
-  if(ctx.opt['wick-escape']&&s.p?.assault){
+  if(s.p?.assault){
     const d=s.p.assault;
     if(d.phase==='start'&&d.age<11)return;
     if(d.phase==='clear'||d.phase==='hole'){
       await leaveCombat(ctx,s);
       st.lootUntil=0;
       await input.hold([],f.keys);
-      if(d.released)return navigate(ctx,s);
+      if(d.released||d.phase==='hole'&&s.plate?.cap==='F2'&&s.plate.shown)return navigate(ctx,s);
       return;
     }
   }
@@ -1207,6 +1207,7 @@ async function navigate(ctx, s) {
     if(contact.kind==='station')desired='dock';
   }
   if(ctx.opt['quiet-landing']&&contact.name==='Glass Heron')desired='goto';
+  if(s.p.assault?.phase==='hole'&&!s.p.assault.released&&contact.kind==='hole')desired='goto';
   const control = name => s.buttons.find(b => b.dmode === name);
   if (desired === 'wing' && control('wing') && control('wing').disabled) desired = 'goto';
   if (f.dockingWait != null) return; // holding for a berth
@@ -1382,7 +1383,7 @@ async function deskControl(ctx,s,action,task){
   await shot(task+'-'+action.replace(':','-'),s);
   if(await input.click(target,task)){
     if(task==='outbound'&&action==='transact')st.outbound.bought=true;
-    if(task==='outbound'&&action==='dock:dispatch')delete st.outbound;
+    if(task==='outbound'&&action.startsWith('dock:'))delete st.outbound;
     if(task==='letters')st.mailScrolls=0;
     if(action==='birthday:home')st.awaitingBerth=true;
     if(action==='retryslatedock')st.slateRetries=(st.slateRetries||0)+1;
@@ -2177,16 +2178,17 @@ export async function dockedPolicy(ctx, s) {
   if(opt['fenn-visit']&&(s.mode==='station'||s.page==='map'))return visitNell(ctx,s);
   // Follow the outbound fitting advice once per empty socket. Verify the
   // highlighted gun and the advertised action before spending pilot funds.
-  if(s.mode==='station'&&!s.m&&s.p?.fittings&&[4,5].includes(s.p.chapter)){
+  const ferryOrder=s.p?.chapter===12&&s.m?.step===5;
+  if(s.mode==='station'&&s.p?.fittings&&(ferryOrder||!s.m&&[4,5].includes(s.p.chapter))){
     const offer=s.buttons.find(b=>b.action?.startsWith('checkgun:'));
     const bank=s.p.fittings.primary.filter(Number.isInteger).length;
-    if(s.dom.tab==='dispatch'&&offer){
-      st.outbound={index:offer.action.split(':')[1],bank};
+    if((s.dom.tab==='dispatch'||s.dom.tab==='concourse')&&offer){
+      st.outbound={index:offer.action.split(':')[1],bank,tab:s.dom.tab};
       return deskControl(ctx,s,offer.action,'outbound');
     }
     if(s.dom.tab==='outfit'&&st.outbound){
       const wanted=st.outbound;
-      if(bank>wanted.bank)return deskControl(ctx,s,'dock:dispatch','outbound');
+      if(bank>wanted.bank)return deskControl(ctx,s,'dock:'+wanted.tab,'outbound');
       if(!s.buttons.some(b=>b.action==='pickware:'+wanted.index&&b.cls.includes('active')))
         throw Error('The recommended gun was not selected');
       if(s.buttons.some(b=>b.action==='fit:add'&&!b.disabled))return deskControl(ctx,s,'fit:add','outbound');
