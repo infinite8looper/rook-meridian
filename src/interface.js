@@ -384,7 +384,7 @@ function stationPage(tab,receipt){
    p.system==='Kyushu'&&p.port==='Kyushu'&&waitingForHasumi());
   body=(nextJob?'<div class="dockgrid cobalt-desk">'+desk+'</div>':'')+post+banner+'<div class="dockgrid">'+
    '<div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+
-   button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+'</div>'+
+   button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+(atFlightLine()?'':outboundGunNote(true))+'</div>'+
    (nextJob?'':desk)+'</div>';
  }
  if(['concourse','bar'].includes(tab)&&kesselVisit())body='<article class="leftcard section"><h2>The families’ desk</h2>'+button(kesselVisit()==='claim'?'Show Greta the gas-fleet counterfoil':'Collect Marta’s letter','dock:kesselVisit','act primary')+'</article>'+body;
@@ -1086,7 +1086,7 @@ function doAction(action){if(!action)return;
  AudioDeck.unlock();let sep=action.indexOf(':'),a=sep<0?action:action.slice(0,sep),k=sep<0?'':action.slice(sep+1);
  if(a==='retryhearth'){if(canRetryHearthLaunch())retryCordon();return}
  if(a==='valeround'){valeRoundAction(k);return}
- if(a==='checkgun'){inspectOutboundGun(+k);return}
+ if(a==='checkgun'||a==='hangargun'){inspectOutboundGun(+k,a==='hangargun');return}
  if(a==='spheredeck'){restartSphereSortie();return}
  if(a==='registerrefit'){registerRefitAction(k);return}
  if(a==='tradehelm'){

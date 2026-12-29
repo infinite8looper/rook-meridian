@@ -2207,8 +2207,9 @@ export async function dockedPolicy(ctx, s) {
   // Follow the outbound fitting advice once per empty socket. Verify the
   // highlighted gun and the advertised action before spending pilot funds.
   const ferryOrder=s.p?.chapter===12&&s.m?.step===5||s.p?.chapter===11&&s.m?.source==='story'&&s.m.step===1;
-  if(s.mode==='station'&&s.p?.fittings&&(ferryOrder||!s.m&&[4,5].includes(s.p.chapter))){
-    const offer=s.buttons.find(b=>b.action?.startsWith('checkgun:'));
+  const hangar=s.buttons.find(b=>b.action?.startsWith('hangargun:')&&b.hit);
+  if(s.mode==='station'&&s.p?.fittings&&(hangar||st.outbound||ferryOrder||!s.m&&[4,5].includes(s.p.chapter))){
+    const offer=hangar??s.buttons.find(b=>b.action?.startsWith('checkgun:'));
     const bank=s.p.fittings.primary.filter(Number.isInteger).length;
     if((s.dom.tab==='dispatch'||s.dom.tab==='concourse')&&offer){
       st.outbound={index:offer.action.split(':')[1],bank,tab:s.dom.tab};
@@ -2216,7 +2217,7 @@ export async function dockedPolicy(ctx, s) {
     }
     if(s.dom.tab==='outfit'&&st.outbound){
       const wanted=st.outbound;
-      if(bank>wanted.bank)return deskControl(ctx,s,'dock:'+wanted.tab,'outbound');
+      if(bank>wanted.bank){st.outbound=null;return deskControl(ctx,s,'dock:'+wanted.tab,'outbound');}
       if(!s.buttons.some(b=>b.action==='pickware:'+wanted.index&&b.cls.includes('active')))
         throw Error('The recommended gun was not selected');
       if(s.buttons.some(b=>b.action==='fit:add'&&!b.disabled))return deskControl(ctx,s,'fit:add','outbound');

@@ -259,3 +259,22 @@ test('Greyhaven offers a sustainable gun for the university run and reuses a pai
  assert.equal(run("p.chapter=5;p.system=p.port='Leeds';p.rank=11;!!outboundGunCheck()"),true);
  assert.equal(run("p.slot='register';outboundGunCheck()"),null);
 });
+
+test('the first hangar names a gun the loaner can carry, and stops asking once the bank suits the chapter',()=>{
+ const {run}=game({startFree:false});
+ run(`mountViewer=()=>{};p=newPilot('classic');delete p.recruitment;p.mission={source:'story',index:0,step:0,n:0,system:p.system};
+  p.system='New York';p.port='Manhattan';spawnLocal();stationPage('concourse');const cash=p.credits,offer=outboundGunCheck(true);`);
+ assert.match(run('ui.innerHTML'),/hangargun:.*Empty mount 2/s);
+ assert.ok(run('offer.gun.price<=cash&&offer.gun.tier<=ship().weaponClass&&!outboundGunCheck()'));
+ run("doAction('hangargun:'+offer.index)");
+ assert.ok(run("counter.selected.gun===offer.index&&p.credits===cash"));
+ run("doAction('transact');doAction('fit:add')");
+ assert.match(run('ui.innerHTML'),/Return to the hangar/);
+ run("doAction('dock:concourse')");
+ assert.ok(run('p.credits===cash-offer.gun.price&&p.mounts[1]===offer.index'));
+ assert.doesNotMatch(run('ui.innerHTML'),/hangargun:/);
+ // Later orders ask more of the same three mounts. A full bank never nags.
+ assert.ok(run("p.mission.index=6;stationPage('concourse');ui.innerHTML.includes('Empty mount 3')"));
+ assert.ok(run("p.mounts[2]=offer.index;p.mission.index=12;!outboundGunCheck(true)"));
+ assert.equal(run("p.mounts=[0];p.slot='register';outboundGunCheck(true)"),null);
+});

@@ -196,14 +196,14 @@ function forwardGunTrial(bank,standby){
 // The same card sits on both Night Ferry flight lines. The second and third
 // guns there decide the ten-minute shell raid before the sphere is in reach.
 function atFlightLine(){return atSphereDeck()||atPlasmaDeck()}
-function outboundGunCheck(){
+function outboundGunCheck(hangar=false){
  if(p.slot!=='classic'||!p.port)return null;
  const ferry=atFlightLine();
- if(!ferry&&(p.mission||(p.chapter===4?waitingForQuill()||canMeetVoss():p.chapter!==5||waitingForHollis()||atWager())))return null;
+ if(!hangar&&!ferry&&(p.mission||(p.chapter===4?waitingForQuill()||canMeetVoss():p.chapter!==5||waitingForHollis()||atWager())))return null;
  const bank=p.mounts||[p.gun],slot=nextGunSocket(bank);
  if(slot>=ship().mounts)return null;
- const current=forwardGunTrial(bank,{});
- const expected=ferry?progressionFits[storyFitSteps[p.chapter]-1]:patrolBenchmark(p.chapter===4?'Cambridge':'Dublin');
+ const current=forwardGunTrial(bank,{}),chapter=p.mission?.source==='story'?p.mission.index:p.chapter;
+ const expected=ferry||hangar?progressionFits[storyFitSteps[Math.min(chapter,storyFitSteps.length-1)]-1]:patrolBenchmark(p.chapter===4?'Cambridge':'Dublin');
  if(current.damage>=20*expected.armorDps)return null;
  const spares=lockerGuns(ship(),bank);
  let best=null;
@@ -219,18 +219,20 @@ function outboundGunCheck(){
  }
  return best;
 }
-function outboundGunNote(){
- const offer=outboundGunCheck();
+// The loaner leaves Hearth with one gun and two empty mounts. The hangar card
+// names one that fits whenever the bank trails the current chapter's orders.
+function outboundGunNote(hangar=false){
+ const offer=outboundGunCheck(hangar);
  if(!offer)return '';
  const {index,gun,owned,slot}=offer;
  const label=owned?'See '+gun.name+' in your locker':'Inspect '+gun.name+' · '+num(gun.price)+' cr';
- return '<div class="actions outbound-fit">'+button(label,'checkgun:'+index,'smallBtn')+
+ return '<div class="actions outbound-fit">'+button(label,(hangar?'hangargun:':'checkgun:')+index,'smallBtn')+
   '<span class="small">Empty mount '+(slot+1)+' · '+(owned?'Choose Add to bank':'Buy to locker, then Add to bank')+'</span></div>';
 }
-function inspectOutboundGun(index){
- const offer=mode==='station'&&outboundGunCheck();
+function inspectOutboundGun(index,hangar=false){
+ const offer=mode==='station'&&outboundGunCheck(hangar);
  if(!offer||index!==offer.index)return;
- counter.outbound={index,slot:offer.slot};
+ counter.outbound={index,slot:offer.slot,hangar};
  doAction('armtab:guns');
  doAction(offer.owned?'stock:hold':'stock:dealer');
  doAction('pickware:'+index);
@@ -463,7 +465,7 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  const swapPrimary=bank[0]===idx&&spare>0&&gunWear(idx,0)!==gunWear(idx,used);
  actions='<div class="actions">'+(!held?button('Buy to locker · '+num(cost)+' cr','transact',add||fitted?'act':'act primary','',cannot):'')+(g.turret?button('Mount turret','fit:turret','act','',locked||spare<1||nextGunSocket(p.turretMounts||[])>=(ship().turrets||0)):button(swapPrimary?'Swap primary with spare':bank[0]===idx?'Primary equipped':'Mount as primary','fit:primary','act','',locked||spare<1||(bank[0]===idx&&!swapPrimary))+button('Add to bank','fit:add',add?'act primary':'act','',locked||spare<1||nextGunSocket(bank)>=ship().mounts))+(held?button('Sell spare · '+num(spareGunPrice(idx,used))+' cr','sellware','smallBtn','',spare<=0):'')+(used&&(g.turret||bank.length>1)?button('Unmount one','unfit','smallBtn'):'')+'</div>';
  if(fitted)actions=(atFlightLine()?button('Return to flight orders','dock:concourse','act primary'):
-  button('Return to Dispatch','dock:dispatch','act primary'))+actions;
+  button(request.hangar?'Return to the hangar':'Return to Dispatch',request.hangar?'dock:concourse':'dock:dispatch','act primary'))+actions;
  notes='<p class="small">Owned '+stock+' · Mounted '+used+' · '+(g.turret?p.turretMounts||[]:bank).filter(Number.isInteger).length+' / '+(g.turret?(ship().turrets||0):ship().mounts)+(g.turret?' turret hardpoints':' gun hardpoints')+(spare>0&&gunWear(idx,used)>0?' · Next spare '+weaponIntegrity(gunWear(idx,used),gunConditionScale(idx))+'% integrity':'')+(locked?' · Requires a class '+g.tier+' hull.':'')+'</p>'
  }else{
   const copy=p.launcherOwned.indexOf(idx),owned=copy>=0,equipped=p.secondary===idx,spare=spareLauncherCopy(idx);
