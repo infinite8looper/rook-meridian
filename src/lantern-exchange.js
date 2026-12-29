@@ -134,7 +134,7 @@ function millDesk(){
  if(!campusTrafficActive()||!p.saffronPatrols?.millShift||![millService.site.name,millService.receiver].includes(p.port))return '';
  const claim=p.port===millService.site.name&&p.millSlip?.received&&!p.millSlip.paid;
  return '<article class="leftcard section"><span class="eyebrow">Nel Voss · Lantern night class</span><h2>The ninth case</h2>'+
-  '<p>'+esc(millReport())+'</p>'+(!p.millSlip?'<p>Ride Turnstile to Amber Crossing and back. Scan both loads and bring the signed return slip to Lantern Crossing Station for 2,400 cr. If the line goes down, rejoin with F4 when clear.</p>':'')+
+  '<p>'+esc(millReport())+'</p>'+(!p.millSlip?'<p>Ride Turnstile to Amber Crossing and back. Scan both loads and bring the signed return slip to Lantern Crossing Station for 2,400 cr. If the line goes down, rejoin with '+esc(pilotKey('F4'))+' when clear.</p>':'')+
   (claim?button('Give Nel the receipt · 2,400 cr','mill:receipt','act'):button('Read the shift board','log','act'))+'</article>';
 }
 function collectMillFee(){

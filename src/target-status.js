@@ -277,8 +277,8 @@ function statusGeometry(e,projection,fittings=null){
 }
 function paintTargetStatus(host,e,projection,mounts){
  const canvas=host.querySelector('canvas'),g=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
- const frame=statusGeometry(e,host.rotation||projection),compact=host.classList.contains('compact');
  bindSchematicPlot(host,e,projection);
+ const frame=statusGeometry(e,host.rotation||projection),compact=host.classList.contains('compact');
  g.clearRect(0,0,w,h);const pins=host.querySelector('.status-pins');pins.innerHTML='';
  if(!frame.faces.length){
   g.strokeStyle='#80cec2';g.lineWidth=2;
@@ -299,7 +299,7 @@ function paintTargetStatus(host,e,projection,mounts){
   side.forEach(({m,x:px,y:py},i)=>{
    const endX=w*(left?.085:.915),endY=h*(i+1)/(side.length+1);
    g.strokeStyle=m.integrity===0?'#ed8a76':e.trackedGun===m.key?'#ffc979':'#73d7bd';g.fillStyle=g.strokeStyle;g.lineWidth=compact?.95:1.65;g.beginPath();g.moveTo(px,py);g.lineTo(endX+(left?1:-1)*w*.04,endY);g.lineTo(endX,endY);g.stroke();g.beginPath();g.arc(px,py,compact?1.8:3.5,0,Math.PI*2);g.fill();
-   const pin=document.createElement('button');pin.className='status-pin';pin.textContent=m.number;pin.title=m.label+' · '+m.name+(m.integrity==null?'':' · '+m.integrity+'%');pin.setAttribute('aria-label','Track '+pin.title);pin.dataset.action='trackgun:'+e.id+':'+m.key;pin.setAttribute('aria-pressed',String(e.trackedGun===m.key));pin.disabled=m.integrity===0;pin.style.left=endX/w*100+'%';pin.style.top=endY/h*100+'%';pins.appendChild(pin);
+   const pin=document.createElement('button');pin.className='status-pin';pin.textContent=m.number;pin.title=m.label+' · '+m.name+(m.integrity==null?'':' · '+m.integrity+'%');pin.setAttribute('aria-label',(compact?'Inspect ':'Track ')+pin.title);pin.dataset.action=(compact?'inspectmount:':'trackgun:')+e.id+':'+m.key;pin.setAttribute('aria-pressed',String(e.trackedGun===m.key));pin.disabled=!compact&&m.integrity===0;pin.style.left=endX/w*100+'%';pin.style.top=endY/h*100+'%';pins.appendChild(pin);
   });
  }
 }

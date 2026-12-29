@@ -139,6 +139,11 @@ button[data-key-hidden]::after{visibility:hidden}
 .binding-grid [data-await-key]{color:#ffd593;border-color:currentColor}
 #ui.flight>.flight-strip{position:absolute;z-index:12;top:max(4px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:stretch;visibility:visible;background:#061318ee;color:#d3e6e8;box-shadow:0 2px 8px #0006;border:1px solid #618085aa;border-radius:5px;font:600 clamp(10px,1vw,14px)/1.25 ui-monospace,monospace;text-transform:uppercase;pointer-events:none}
 #ui.flight>.flight-strip[data-canopy=false]{top:auto;bottom:max(3px,env(safe-area-inset-bottom))}
+/* Exterior transit hides the cockpit. Keep readouts in the top letterbox
+   and leave the touch control for returning to free flight unobstructed. */
+#ui.flight:is([data-hole-exterior],[data-gate-cinema],[data-hole-wash]){z-index:93}
+#ui.flight[data-hole-exterior]>.flight-strip{top:max(3px,env(safe-area-inset-top));bottom:auto}
+#ui.flight[data-hole-exterior]>.flight-strip button{display:none}
 .flight-strip>span{--ink:#88e9d2;position:relative;display:flex;align-items:center;gap:.4em;padding:.48em .58em;background:linear-gradient(to right,var(--ink) var(--reading),#21363a var(--reading)) left 50% bottom 2px/calc(100% - 1.2em) 2px no-repeat}
 .flight-strip>span:nth-child(3){--ink:#91d7ff}
 .flight-strip>span:nth-child(4){--ink:#d2dde2}

@@ -42,7 +42,7 @@ function collectArtifact(piece){
  }
  log('Artifact recovered · '+a.name);sound('tractor');say(a.lore,'Ship computer');notify('Discovery archived · '+a.name,5000);save();
 }
-function artifactArchive(){const found=U.artifacts.filter(a=>p.artifacts?.[a.id]);return '<div class="section"><h2>Discovery archive · '+found.length+' / '+U.artifacts.length+'</h2><p>Follow uncharted signals in Contacts. Approach a signal and press E or B to release its artifact. If the beam breaks, select the loose piece and press Shift+B within 1.5 km. Sell recovered cargo at a commodity exchange; its research record stays here.</p>'+found.map(a=>'<article class="card"><h3>'+esc(a.name)+'</h3><p>'+esc(a.lore)+'</p><small>Recovered in '+esc(a.system)+'</small></article>').join('')+'</div>'}
+function artifactArchive(){const found=U.artifacts.filter(a=>p.artifacts?.[a.id]);return '<div class="section"><h2>Discovery archive · '+found.length+' / '+U.artifacts.length+'</h2><p>Follow uncharted signals in Contacts. Approach a signal and press '+esc(pilotKey('KeyE'))+' or '+esc(pilotKey('KeyB'))+' to release its artifact. If the beam breaks, select the loose piece and press Shift+'+esc(pilotKey('KeyB'))+' within 1.5 km. Sell recovered cargo at a commodity exchange; its research record stays here.</p>'+found.map(a=>'<article class="card"><h3>'+esc(a.name)+'</h3><p>'+esc(a.lore)+'</p><small>Recovered in '+esc(a.system)+'</small></article>').join('')+'</div>'}
 function discoveryRumor(index=barIndex){
  if(chartedOuterWrecks()){
   const missing=frontierSurveys[p.system].filter(s=>!s.needs||p[s.needs]).filter(s=>s.gun||s.cargo||s.turret?!p.discovered?.[p.system+'/'+s.name]:!p.notebook?.[JSON.stringify(['wreck',[p.system,s.name]])]);

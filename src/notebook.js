@@ -130,7 +130,7 @@ function courierHistory(entry){
   (leg.arrival?'<p>Inbound scan · '+esc(leg.arrival)+'</p>':'')+
   (leg.berthed?'<p>Berth confirmed</p>':'')).join('');
  return '<section class="notebook-scan"><h3>Rift courier</h3>'+rows+
-  '<p>Select a friendly outbound courier and join Formation (F4) to follow through the fold. Scan again on the far side to compare the load. Stay within sensor range to see it berth.</p></section>';
+  '<p>Select a friendly outbound courier and join Formation ('+esc(pilotKey('F4'))+') to follow through the fold. Scan again on the far side to compare the load. Stay within sensor range to see it berth.</p></section>';
 }
 function recordScannedVessel(e,hullIndex,system){
  const id=scannedVesselId(e,system),report=e.scanReport;

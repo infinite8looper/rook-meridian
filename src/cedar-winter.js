@@ -61,7 +61,7 @@ function winterReading(t){
 function winterSheet(inFlight=false,atCounter=false){
  const w=winterOrder(),home=inFlight&&laneRoutePort('Ames Research Station');
  let sheet='<p>Find a sound, cold sleeve for Orla. One echo means solid brass. Zero current means the sleeve is safe to lift.</p>';
- if(w.scans!==7)sheet+='<p>In Aster, go to each relay. Slow below 40 m/s within 600 m, then use Scan (O). Keep it selected for three seconds.</p>';
+ if(w.scans!==7)sheet+='<p>In Aster, go to each relay. Slow below 40 m/s within 600 m, then use Scan ('+esc(pilotKey('KeyO'))+'). Keep it selected for three seconds.</p>';
  for(const t of winterTests){
   const e=inFlight&&world.find(o=>winterRelay(o)===t);
   sheet+='<p><b>Relay '+t.n+'</b> · '+(winterScanned(t)?

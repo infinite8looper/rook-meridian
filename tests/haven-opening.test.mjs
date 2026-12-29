@@ -29,6 +29,16 @@ test('the entire Haven departure clears solid geometry and the three escorts kee
  assert.equal(JSON.stringify(hits),'[]');
 });
 
+test('a missing panorama keeps the radio story playable without rendering a bare station',()=>{
+ const {run}=game({startFree:false});
+ run(`let draws=0;renderHavenOpening=()=>draws++;resizeOverlay=()=>{};
+ p=newPilot('classic');spawnLocal();
+ renderer.tex=path=>path!==havenMaterials[0];beginHavenOpening();
+ updateHavenOpening(12.5);updateHavenOpening(5.1)`);
+ assert.ok(run("!draws&&cinema.chapter.radioOnly&&ui.innerHTML.includes('Flight recorder')&&ui.innerHTML.includes('departure, Nell')"));
+ assert.ok(run("renderer.tex=()=>true;updateHavenOpening(.05);draws===1&&!cinema.chapter.radioOnly&&!ui.innerHTML.includes('Flight recorder')"));
+});
+
 test('cold opening waits for sky and both materials, including a mid-call reload',()=>{
  const {run}=game({startFree:false});
  run(`let calls=[],textures=new Set();AudioDeck.speak=(...args)=>calls.push(args);

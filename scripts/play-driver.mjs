@@ -298,10 +298,10 @@ export async function runPlay(scenario,options={}){
    pointer={x,y};await send('Input.dispatchMouseEvent',{type:'mouseWheel',x,y,deltaX,deltaY,buttons,modifiers,pointerType:'mouse'});record('wheel',{x,y,deltaY});
   },
   async releaseAll(){for(const code of [...held])await play.keyUp(code);for(const button of ['left','right','middle'])if(buttons&buttonBit[button])await play.mouseUp(button)},
-  async clickSelector(selector){
+  async clickSelector(selector,touch=false){
    const box=await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)return null;e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}})()`);
    if(!box||!box.w||!box.h)throw Error('No visible element for '+selector);
-   await play.click(Math.round(box.x),Math.round(box.y));
+   await (touch?play.touch:play.click)(Math.round(box.x),Math.round(box.y));
   },
   async freeFlight(){
    await play.waitFor(`mode==='home'&&!!ui.querySelector('[data-action="slot:free"]')`);
@@ -315,15 +315,15 @@ export async function runPlay(scenario,options={}){
    log.warmup={firstSecond:first,settledAfterMs:wall()};
    return play.measureRate(2000,'steady Free Flight');
   },
-  async loadSave(source){
+  async loadSave(source,touch=false){
    let data=typeof source==='string'?JSON.parse(await readFile(source,'utf8')):source;
    const pilot=data.pilot||data;
    if(data.format&&!['sirius-pilot-3','rook-meridian-pilot-3'].includes(data.format))throw Error('Unrecognised pilot format '+data.format);
    // The same storage write the game's Restore pilot button performs, then the game's own menu starts the slot.
    const ok=await evaluate(`(()=>{const s=${JSON.stringify(pilot)};if(!validPilotRecord(s))return false;localStorage.setItem(slotKey(s.slot),JSON.stringify(s));p=null;showHome();return true})()`);
    if(!ok)throw Error('The game rejected this pilot record (validPilotRecord)');
-   if(pilot.slot==='free')await play.clickSelector('[data-action="slot:free"]');
-   else{await play.clickSelector('[data-action="campaigns"]');await play.waitFor(`!!ui.querySelector('[data-action="slot:${pilot.slot}"]')`);await play.clickSelector(`[data-action="slot:${pilot.slot}"]`)}
+   if(pilot.slot==='free')await play.clickSelector('[data-action="slot:free"]',touch);
+   else{await play.clickSelector('[data-action="campaigns"]',touch);await play.waitFor(`!!ui.querySelector('[data-action="slot:${pilot.slot}"]')`);await play.clickSelector(`[data-action="slot:${pilot.slot}"]`,touch)}
    await play.waitFor("!!p&&mode!=='home'");await delay(400);
    const state=await evaluate("({mode,system:p.system,port:p.port,ship:ship().name,credits:p.credits})");
    say('Pilot loaded: '+JSON.stringify(state));return state;

@@ -387,6 +387,17 @@ function watchMessScene(key,scene){
  return {...scene,art:'night-ferry-'+shot,place:signals?'Night Ferry · signals office':scene.place,
   alt:alt[shot],unshaded:true,...(!scene.paper&&{layout:'story-illustration cedar-gallery watch-mess'})};
 }
+// Twenty-second dealer trial, extrapolated at point blank. Even a perfect
+// run needs time to reach the shell, take the cell and get back out.
+function plasmaFirepower(trial,kit){
+ const hp=shellFeedHull*shellFeedTurns.length;
+ const torpedoes=kit.fitted?(roundLimit-kit.missing)*kit.item.spec.damage:0;
+ const remaining=Math.max(0,hp-torpedoes);
+ if(trial.damage*15>=remaining)return '';
+ const estimate=trial.damage?Math.ceil(remaining*20/trial.damage/60):Infinity;
+ return (Number.isFinite(estimate)?'Allow about '+estimate+' min of direct hits on the three generators.':'Your weapons can’t clear all three generators.')+
+  ' The whole flight lasts 10 min. '+(kit.fitted&&!kit.missing?'Upgrade your forward guns before launch.':'Fit stronger guns or load torpedoes before launch.');
+}
 function plasmaLoadout(){
  const torpedo=i=>U.secondaries[i]?.kind==='torpedo';
  const owned=ownership('launcher'),stock=dealerStock('launcher');
@@ -492,7 +503,8 @@ function showLairRoom(turnOrder=false){
   scene=watchMessScene(key,scene);
   if(key==='aboard')actions=act('Take the carrier into the cloud','next',true);
  }
- showPortDialogue('lair',scene,lairTalk[key],actions,offset,undefined,null,key==='offer'?ferryPreflight()+' '+plasmaLoadout().note:'');
+ const kit=key==='offer'&&plasmaLoadout();
+ showPortDialogue('lair',scene,lairTalk[key],actions,offset,undefined,null,kit?[plasmaFirepower(forwardGunTrial(),kit),ferryPreflight(),kit.note].filter(Boolean).join(' '):'');
 }
 function lairAction(action){
  const room=lairRoom();if(!room||mode!=='station'||lastPortTab!=='lair')return;
@@ -835,13 +847,13 @@ function plasmaDeckNote(){
  const gunnery=!trial.range?'Arm a forward gun before attacking the generators.':
   (trial.limited?'The reactor can’t sustain the full bank. Compare firing tests at the dealer. ':'')+
   'Keep moving across each generator while firing. All armed forward guns reach '+num(trial.range)+' m.';
- const last=m.lastApproach,kit=plasmaLoadout();
+ const last=m.lastApproach,kit=plasmaLoadout(),warning=plasmaFirepower(trial,kit);
  const summary=last?'<p><b>Last flight</b> · '+(last.cell?'Cell recovered before loss':last.core?'Reached the upper lock':
   'Shield generators cleared '+num(last.feeds)+' / 3')+' · '+(m.apertureLost?'Time ran out':last.held?'Aperture held':apertureTime(last))+
   '<br>Left aboard · '+num(last.bots)+(last.bots===1?' bot':' bots')+' · '+num(last.bats)+(last.bats===1?' battery':' batteries')+'</p>':'';
  return '<article class="dockbanner silver-wire"><span class="eyebrow">Night Ferry · '+(m.apertureLost?'Aperture lost':'Flight line')+'</span>'+
-  '<h2>Ward’s work order</h2><p>'+message+'</p>'+summary+'<p>'+(last?'Ready now · ':'')+lines.map(esc).join(' · ')+'</p>'+radiation+
-  '<p>'+gunnery+' Use Q for torpedoes, F for shields and G for hull repairs.</p>'+
+  '<h2>Ward’s work order</h2>'+(warning?'<p><strong>'+esc(warning)+'</strong></p>':'')+'<p>'+message+'</p>'+summary+'<p>'+(last?'Ready now · ':'')+lines.map(esc).join(' · ')+'</p>'+radiation+
+  '<p>'+gunnery+' '+esc(navigator.maxTouchPoints?'Open Combat for torpedoes, batteries and repairs.':flightHint('Use Q for torpedoes, F for shields and G for hull repairs.'))+'</p>'+
   '<p>'+esc(kit.note)+'. Use guns between shots. With 50 Starbreakers, budget 16 per generator and keep two in reserve.</p>'+
   (!kit.fitted||kit.missing?button(esc(kit.label),'plasmaKit','smallBtn'):'')+
   button('Visit equipment dealer','armtab:guns','smallBtn')+button('Repair & resupply','service','smallBtn')+

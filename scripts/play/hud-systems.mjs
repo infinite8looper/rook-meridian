@@ -1,6 +1,7 @@
 // Test keyboard swaps, the cockpit and the two live ship readers.
 import assert from 'node:assert/strict';
 export default async function hudSystems(play){
+ const touch=process.env.ROOK_TOUCH==='1';
  const click=a=>play.clickSelector('[data-action="'+a+'"]');
  await play.waitFor("mode==='home'");
  await click('options');await click('bindings');await click('bind:KeyN');
@@ -20,6 +21,11 @@ export default async function hudSystems(play){
   assert.ok(data.shown&&!data.overlap&&data.readings.length===4&&data.readings.every(v=>/^\d+%$/.test(v)),JSON.stringify(data));
  };
  await play.shot('first');await visible();
+ await play.stage(()=>{notify('J to fire · N to select');updateHUD()});
+ assert.match(await play.evaluate("document.querySelector('#toast').textContent"),/N to fire · J to select/);
+ await play.stage(()=>{p.shieldRecovery=4;updateHUD()});
+ assert.match(await play.evaluate("ui.querySelector('.flight-strip span:nth-child(3) b').textContent"),/^\d+s$/);
+ await play.stage(()=>{p.shieldRecovery=0;flight.deckNotice=null});
  await play.keyDown('KeyN');
  assert.ok(await play.evaluate("keys.has('KeyJ')&&!keys.has('KeyN')"));
  await play.keyUp('KeyN');
@@ -37,22 +43,49 @@ export default async function hudSystems(play){
  await play.tap('KeyO');
  assert.ok(await play.evaluate("flight.auto===testContact.id"));
  await play.tap('Escape');
- await click('inspectship:self');await play.waitFor("!!ui.querySelector('.scope-pin')");
+ const before=await play.evaluate('!!flight.mouseFlight');
+ await click('inspectship:self');await play.tap('Escape');await play.tap('Space');
+ assert.equal(await play.evaluate("!ui.querySelector('.ship-reader')&&!!flight.mouseFlight"),!before);
+ assert.ok(await play.evaluate("!ui.querySelector('.ship-reader')"));
+ await play.tap('Space');
+ await play.clickSelector('[data-action="inspectship:self"]',touch);await play.waitFor("!!ui.querySelector('.scope-pin')");
  await play.shot('own');
  const box=await play.evaluate("ui.querySelector('.scope-view canvas').getBoundingClientRect().toJSON()");
  const x=box.x+box.width/2,y=box.y+box.height/2;
- await play.drag(x,y,x+box.width*.29,y-40,{steps:10,ms:300});
- await play.clickSelector('.scope-pin');
+ const yaw=await play.evaluate("ui.querySelector('.ship-reader').pose().yaw");
+ await (touch?play.touchDrag:play.drag)(x,y,x+box.width*.29,y-40,{steps:10,ms:300});
+ assert.notEqual(await play.evaluate("ui.querySelector('.ship-reader').pose().yaw"),yaw);
+ await play.clickSelector('.scope-pin',touch);
  await play.shot('rotated');
- await play.clickSelector('.scope-pin:nth-of-type(3)');
+ await play.clickSelector('.scope-pin:nth-of-type(3)',touch);
  await play.shot('boost');
  assert.ok(await play.evaluate("ui.querySelector('.scope-info').textContent.includes(hardwareSpec('thruster').name)"));
  assert.ok(await play.evaluate("!mouse.fire&&!mouse.steer&&!!ui.querySelector('.scope-info strong')"));
- await play.clickSelector('.scope-close');await click('inspectship:target');
- await play.clickSelector('.scope-pin');
- await play.shot('target');await play.tap('Escape');
+ await play.clickSelector('.scope-close',touch);await play.clickSelector('[data-action="inspectship:target"]',touch);
+ await play.clickSelector('.scope-pin',touch);
+ await play.shot('target');
+ await play.stage(()=>{
+  const reader=()=>ui.querySelector('.ship-reader');
+  reader().rotate(35,15);
+  const pose=reader().pose(),start=testContact.pos,mission=testContact.mission;
+  testContact.mission=true;
+  testContact.pos=V.add(flight.pos,V.mul(flight.direction[2],3000));
+  updateFlightStrip();
+  if(reader().signal||reader().pose().pitch!==pose.pitch)throw Error('Lost view on signal drop');
+  testContact.pos=start;testContact.mission=mission;
+  updateFlightStrip();
+  if(!reader().signal||!pose.key||JSON.stringify(reader().pose())!==JSON.stringify(pose))throw Error('Lost fitting on reacquisition');
+ });
+ await play.tap('Escape');
  await play.stage(()=>{flight.showSchematic=true;updateTargetPanel()});
  await play.keyDown('KeyV');await play.wait(250);await play.shot('rear');await visible();await play.keyUp('KeyV');
  await play.tap('F5');await play.wait(300);await play.shot('chase');await visible();
+ const pin='.status-plot.compact .status-pin';
+ const mount=await play.evaluate("ui.querySelector('.status-plot.compact .status-pin').dataset.action.split(':').pop()");
+ await play.clickSelector(pin,touch);
+ await play.waitFor("!!ui.querySelector('.ship-reader .scope-info strong')");
+ assert.equal(await play.evaluate("ui.querySelector('.ship-reader').pose().key"),mount);
+ await play.shot('direct');
+ await play.clickSelector('.scope-close',touch);
  await play.tap('Backspace');await play.wait(200);await play.shot('fold');await visible();
 }

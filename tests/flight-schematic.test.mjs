@@ -18,6 +18,7 @@ test('swaps are bijective and logical controls follow the active layout, includi
  assert.equal(run("cue('single').cap"),'Shift+D');
  assert.equal(run("cue('single').press"),'flightcmd:tractorone');
  assert.equal(run("flightHint('N → F2 · Press O or Shift+B')"),'J → O · Press F2 or Shift+D');
+ assert.equal(run("flightHint('Flight B at Pad J · press J')"),'Flight B at Pad J · press N');
  assert.equal(run("pilotLabels.set('KeyJ','Z');cue('select').cap"),'Z');
  assert.equal(run("swapPilotKey('KeyJ','Escape')"),false);
  assert.equal(run("pilotLogical('Escape')"),'Escape');

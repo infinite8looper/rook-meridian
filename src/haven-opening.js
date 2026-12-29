@@ -162,7 +162,7 @@ function prepareHaven(){
  // Ask for all three together, including the atlas on the tower. Loading
  // the sky alone still leaves its panels white on a cold GPU.
  let ready=true;
- for(const path of havenMaterials)if(!renderer.tex(path)&&!Art.faults.has(path))ready=false;
+ for(const path of havenMaterials)if(!renderer.tex(path))ready=false;
  return ready;
 }
 function beginHavenOpening(){
@@ -185,6 +185,10 @@ function havenCaption(f){
  }
  if(f.at>=52)openingCaption(f,'Rescue boat','Bound for Hearth');
  else openingCaption(f,'Haven Seven','Free port · Veil-17');
+ if(cinema.chapter.radioOnly){
+  const event=f.at>=52?'Survivors aboard':f.at>=40?'Station lost':f.at>=31?'Distress call':f.at>=22?'Unknown contacts':'Departure clearance';
+  ui.innerHTML='<div class="haven-leader"><span class="eyebrow">Haven Seven · Flight recorder</span><h1>'+event+'</h1></div>'+ui.innerHTML;
+ }
 }
 function openingCaption(f,place,area){
  ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">'+esc(area)+'</div><h1>'+esc(place)+'</h1></div>'+
@@ -196,8 +200,12 @@ function updateHavenOpening(dt,draw=true){
  const c=cinema,old=havenElapsed();
  if(c.chapter.preparing){
   c.loadTime=(c.loadTime||0)+dt;
-  // A missing file must not strand a pilot in the title card.
-  if(!prepareHaven()&&c.loadTime<12)return;
+  // Slow or failed requests must never expose a bare mesh. Keep the
+  // timed radio story playable and rejoin the shot once all maps arrive.
+  if(!prepareHaven()){
+   if(c.loadTime<12&&!havenMaterials.some(path=>Art.faults.has(path)))return;
+   c.chapter.radioOnly=true;
+  }
   c.chapter.preparing=false;
   const f=c.frames[c.index];
   havenCaption(f);
@@ -218,5 +226,9 @@ function updateHavenOpening(dt,draw=true){
   if(old<at&&t>=at)sound(cue,details);
  }
  if(Math.floor(old/3)!==Math.floor(t/3))save();
+ if(c.chapter.radioOnly){
+  if(!prepareHaven())return;
+  c.chapter.radioOnly=false;havenCaption(f);
+ }
  if(draw){renderHavenOpening(t);resizeOverlay()}
 }

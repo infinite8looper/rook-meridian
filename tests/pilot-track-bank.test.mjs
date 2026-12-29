@@ -57,6 +57,7 @@ test('a held tracked burst cannot transfer to an escort and releasing J restores
  focusId=ally.id;advance(70)`);
  assert.ok(run('!bolts.length&&flight.energy===100'));
  assert.match(run('gunChargeReadout(flight,simTime).text'),/RELEASE J/);
+ assert.match(run("swapPilotKey('KeyJ','KeyN');gunChargeReadout(flight,simTime).text"),/RELEASE N/);
  run("keys.delete('KeyJ');advance(1);keys.add('KeyJ');advance(20)");
  assert.ok(run('bolts.length>0'));
 });
@@ -89,6 +90,7 @@ test('a new hostile mark after a kill holds the charged bank until the pilot re-
  const next=makeEnemy([0,0,180]);focusId=next.id;advance(90)`);
  assert.ok(run('!bolts.length&&flight.energy===100&&flight.auto==null'));
  assert.equal(run('gunChargeReadout(flight,simTime).text'),'F2 · TRACK TARGET');
+ assert.equal(run("swapPilotKey('F2','KeyO');gunChargeReadout(flight,simTime).text"),'O · TRACK TARGET');
  run("keyFlight('F2',{});advance(70)");
  assert.ok(run("flight.auto===next.id&&bolts.length>0&&!flight.gunWait"));
 });

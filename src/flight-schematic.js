@@ -9,15 +9,23 @@ function flightStrip(){
   stripChannels.map(name=>'<span><small>'+name+'</small><b></b></span>').join('')+
   button('Target','inspectship:target','strip-scope','Inspect selected contact')+'</section>';
 }
+function instrumentText(channel,value){
+ if(channel==='shield'){
+  if(shieldCaseOffline())return 'FAIL';
+  if(p.shieldRecovery>0)return Math.ceil(p.shieldRecovery)+'s';
+ }
+ return value+'%';
+}
 function updateFlightStrip(){
  const strip=ui.querySelector('.flight-strip');
  if(!strip?.children?.length)return;
  const readings=[p.hull/maxHull(),p.shield/Math.max(1,maxShield()),flight.throttle,flight.energy/100];
  for(const [i,reading] of readings.entries()){
-  const channel=strip.children[i+1],value=Math.round(100*clamp(reading,0,1));
-  if(channel.valueNow===value)continue;
-  channel.valueNow=value;
-  channel.querySelector('b').textContent=value+'%';
+  const channel=strip.children[i+1],value=Math.ceil(100*clamp(reading,0,1));
+  const label=instrumentText(stripChannels[i].toLowerCase(),value);
+  if(channel.valueNow===value&&channel.lastLabel===label)continue;
+  channel.valueNow=value;channel.lastLabel=label;
+  channel.querySelector('b').textContent=label;
   channel.style.setProperty('--reading',value+'%');
   channel.classList.toggle('critical',i!==2&&value<=20);
  }
@@ -31,7 +39,7 @@ function updateFlightStrip(){
  if(!available||subject!==flight&&(subject!==e||!sensorVisible(e)||subject.dead||subject.docked)){
   closeSchematic();return;
  }
- if(subject!==flight&&reader.signal!==fittingSignal(subject)){showSchematic(subject);return}
+ if(subject!==flight&&reader.signal!==fittingSignal(subject)){showSchematic(subject,reader.pose());return}
  reader.refresh();
 }
 function closeSchematic(){
@@ -114,8 +122,11 @@ function schematicReadings(e,m){
  }
  if(own)add('Rounds',m.launcher?p.missiles:m.type==='mine'?p.mines:m.type==='countermeasure'?p.cm:null);
  add('Hull damage',spec.damage);add('Shield damage',spec.shieldDamage);add('Range',spec.range,' m');
- add('Radius',spec.radius,' m');add('Rate',spec.rate,'/s');add('Power per shot',spec.energy);
- add('Shot speed',spec.projectileSpeed,' m/s');
+ add('Radius',spec.blast??spec.radius,' m');add('Rate',spec.rate,'/s');
+ if(own&&m.mount&&!m.launcher)add('Power per shot',pilotGunPowerPercent(spec,ship()),'%');
+ else add('Energy per shot',spec.energy);
+ add('Shot speed',spec.projectileSpeed??spec.muzzle,' m/s');
+ add('Seeker range',spec.seekerRange,' m');add('Reload',spec.refire,' s');
  return rows;
 }
 // Cache the submitted triangles in hull coordinates. Rotation then needs
@@ -193,10 +204,14 @@ function scopePainter(canvas,geometry){
 
 // Reuse the context across inspections, including when a contact disappears.
 let scopeCanvas;
-function showSchematic(e){
+function showSchematic(e,previous,initialKey){
  if(!e||e!==flight&&!sensorVisible(e))return;
  const own=e===flight,items=[];
- closeSchematic();resetFlightPointer();
+ closeSchematic();
+ if(!previous){
+  resetFlightPointer();
+  if(document.activeElement?.closest?.('.flight-strip,.status-plot,.flight-console'))document.activeElement.blur();
+ }
  const host=document.createElement('section');
  host.className='ship-reader';host.subject=e;host.signal=!own&&fittingSignal(e);
  host.setAttribute('aria-label','Ship schematic');
@@ -210,13 +225,17 @@ function showSchematic(e){
   '<aside><div class="scope-keys"></div><div class="scope-info"></div></aside>';
  const view=host.querySelector('.scope-view'),legend=host.querySelector('.scope-keys'),info=host.querySelector('.scope-info');
  const svg=view.querySelector('svg');
+ if(scopeCanvas&&scopeCanvas.gameGL!==!!renderer.gl)scopeCanvas=null;
  const canvas=scopeCanvas??=document.createElement('canvas');
+ canvas.gameGL=!!renderer.gl;
  canvas.tabIndex=0;canvas.setAttribute('aria-label','Rotate ship with arrow keys or drag');
  view.prepend(canvas);
  const pins=[],rows=[];
- let yaw=-.67,pitch=-.55,active=null,dirty=true,stamp='',lastSize='';
+ let yaw=previous?.yaw??-.67,pitch=previous?.pitch??-.55,active=null,dirty=true,stamp='',lastSize='';
+ let wanted=previous?.key??initialKey;
+ host.pose=()=>({yaw,pitch,key:wanted});
  const select=m=>{
-  active=m;
+  active=m;wanted=m?.key;
   for(const [i,row] of rows.entries()){
    const selected=(parts[i]||null)===m;
    row.setAttribute('aria-pressed',String(selected));
@@ -274,6 +293,12 @@ function showSchematic(e){
  };
  if(!canvas.bound){
   canvas.bound=true;
+  canvas.addEventListener('webglcontextlost',()=>{
+   if(scopeCanvas!==canvas)return;
+   scopeCanvas=null;
+   const reader=canvas.closest('.ship-reader');
+   if(reader)showSchematic(reader.subject,reader.pose());
+  });
   rotateScope(canvas,(x,y)=>canvas.closest('.ship-reader')?.rotate(x,y),ev=>canvas.closest('.ship-reader')?.pick(ev));
   canvas.addEventListener('keydown',ev=>{
    const dir={ArrowUp:[0,-9],ArrowDown:[0,9],ArrowLeft:[-9,0],ArrowRight:[9,0]}[ev.code];
@@ -300,5 +325,8 @@ function showSchematic(e){
  host.addEventListener('pointerdown',ev=>ev.stopPropagation());
  host.addEventListener('wheel',ev=>ev.stopPropagation());
  ui.appendChild(host);
- select(null);
+ const restore=parts.find(part=>part.key===wanted);
+ select(restore||null);
+ // Hide readings beyond fitting range, remember the requested socket.
+ if(!restore&&!host.signal)wanted=previous?.key;
 }

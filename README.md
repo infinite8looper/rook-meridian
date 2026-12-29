@@ -24,6 +24,10 @@ To [save or restart](#named-pilot-checkpoints), press **F1** in flight or open *
 
 ## Flight controls
 
+The table shows the defaults. In **Options → Edit keys**, choose a flight control and press its new key. If another control uses it, the two swap. The flight prompts follow the change.
+
+**Ship** and **Target** flank the hull, shield, throttle and power readouts. Drag a model to turn it, or focus the model and use the arrow keys. Select a numbered pin or system name to see its equipment and condition. Close with Esc. On a contact, choose **Track** to aim at a particular fitting. The flight continues while you inspect it.
+
 | Action | Controls |
 | --- | --- |
 | Steer | Left-drag anywhere on the flight display. Space toggles continuous mouse steering, including over the instrument panel. Hold pitch to keep looping through either pole. Go To can also cross straight over a pole. |

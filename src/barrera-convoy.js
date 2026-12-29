@@ -1305,11 +1305,11 @@ function depotRecorderPage(loss){
   '<div class="depot-time"><span>'+clock(frames[0].at)+'</span><span>Drag to review</span><span>'+clock(last.at)+'</span></div>'+
   '<p id="depotDetails">'+situation(last)+'</p>'+review+'</article>'+
   '<article class="card"><span class="eyebrow">Next attempt · Depot approach</span><h2>Keep Alder and Kade alive</h2>'+
-  '<p>'+(role==='pilot'?(navigator.maxTouchPoints?'Use Combat to restore shields and repair the hull.':'Use F to restore shields and G to repair the hull.')+
+  '<p>'+(role==='pilot'?(navigator.maxTouchPoints?'Use Combat to restore shields and repair the hull.':esc(flightHint('Use F to restore shields and G to repair the hull.')))+
    ' Let Kade cover Alder while you break away.':role==='kade'?'Follow Kade in the convoy roster. Keep her clear until Linden answers the distress call.':
    'When the drive fails, Alder can’t outrun the raiders. Send Kade to cover him and watch Iona’s side until Linden arrives.')+'</p>'+
   '<p>'+(navigator.maxTouchPoints?'In Nav, choose Convoy roster. Select a carrier and mark its attacker. Break away keeps the mark.':
-   'N selects the convoy threat. R selects the nearest hostile. F4 breaks formation without losing a marked raider.')+'</p>'+
+   esc(flightHint('N selects the convoy threat. R selects the nearest hostile. F4 breaks formation without losing a marked raider.')))+'</p>'+
   '<p>Used on this run · '+Number(loss.bats)+' batteries · '+Number(loss.bots)+' nanobots · '+Number(loss.missiles)+' missiles. Supplies restored.</p></article></div>';
  page='loss';
  shell('Sable Passage · Flight recorder',title,body,

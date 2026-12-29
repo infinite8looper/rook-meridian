@@ -681,7 +681,7 @@ function showWagerStart(){
  releaseInputs();renderWagerStart();
  mode='menu';page='wagerStart';ui.className='hearth-meeting wager-start';
  const drive=navigator.maxTouchPoints>0?'Tap Engage cruise in Orders for full throttle. Hold Boost in Controls → Helm while charging or if cruise cuts out.':
-  'Hold W for full throttle and engage Cruise (C). Hold Boost (Tab) while charging or if cruise cuts out.';
+  esc(flightHint('Hold W for full throttle and engage Cruise (C). Hold Boost (Tab) while charging or if cruise cuts out.'));
  ui.innerHTML='<section class="hearth-dialogue"><span class="eyebrow">Wager race control · Pilot briefing</span><h2>Beat Hollis to the finish</h2><p>'+drive+' Hollis starts on the left. Pass high through gold, then turn toward blue. Cross the opening ring a second time to finish. Each gate gives you thirty seconds to reach the next one.</p><p>Hold fire and leave room for the other ship. The clock starts when you acknowledge the signal.</p><div class="actions">'+button('Acknowledge and race','wager:start','act primary')+'</div></section>';
  ensurePadFocus();
 }

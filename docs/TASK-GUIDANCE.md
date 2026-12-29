@@ -106,12 +106,20 @@ Steps that only ask the pilot to listen say “No key needed”.
 
 The earlier Orders helm button and red contact bar are gone. The plate carries every control they offered, except that Esc, not a second press, releases a track.
 
+## Flight keys and instruments
+
+Options → Edit keys swaps keyboard assignments. Keep logical codes in mission decisions and in the simulator. Resolve the physical control once when displaying it with `pilotKey`, `taskControl` or, for legacy directions, `flightHint`. Keyboard input uses the inverse mapping and remembers the held action until release. Touch and controller prompts follow the current input device.
+
+The strip shows hull, shield state, throttle and gun power. The Ship and Target readers use the fitted hardware and geometry in the current flight. Tap a number to inspect a part. Tracking a contact's part is a separate choice. The camera angle and selection survive a brief loss of fitting detail. The reader closes when the contact itself is lost.
+
 ## Known limits
 
 - The census follows the opening of each step for a few seconds. It does not play each step to its end.
-- Holding J after the last ship is lost still shows “RELEASE J · TRACK LOST” at the sight while the plate gives the next order.
+- A held trigger can still show the release cue at the sight while the plate gives the next order. The sight uses the current binding.
 
 ## Checking it
+
+Run `scripts/play/hud-systems.mjs` through the play driver to swap controls, drag the two models, check readings and cross sensor range. Set `ROOK_TOUCH=1 ROOK_PHONE=1` and pass `--canvas --width 667 --height 375` to use touch gestures and software rendering. Run the fit scenario below with `ROOK_SWAP=1` to check longer key names.
 
 `tests/task-census-early.test.mjs` and `tests/task-census-late.test.mjs` fly to every story step and one contract of each posted kind, follow the plate, and fail if a step has no task, names no control, or names one that does nothing. `node scripts/play/task-census.mjs` prints every row.
 

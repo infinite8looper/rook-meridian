@@ -37,6 +37,11 @@ test('the watch mess resumes its recording and never chooses for the pilot',()=>
  assert.equal(r("reopen();wait();p.mission.step"),0);
  assert.ok(r("lairAction('next');p.mission.step===1&&!p.messCue&&p.system==='Omicron Beta'"));
 });
+test('before signing, the crew flags a stock bank that cannot beat the timer and clears a refit',()=>{
+ const r=briefing();
+ assert.match(r("to('offer');ui.innerHTML"),/21 min of direct hits.*10 min/);
+ assert.equal(r("Object.assign(p,{ship:56,mounts:[172,3,4,54],reactor:5});plasmaFirepower(forwardGunTrial(),plasmaLoadout())"),'');
+});
 test('a dealer visit previews a launcher, then a separate ammunition order at the actual price',()=>{
  const r=briefing();
  assert.equal(r("to('offer');plasmaLoadout().index"),8);

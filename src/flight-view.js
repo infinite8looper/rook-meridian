@@ -1216,7 +1216,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   if(skip&&skip.textContent!==title)skip.textContent=title;
  }
  updateRellLink();updateCourierClock();updateManeuverStrip();const broadcast=flightBroadcastName();ui.dataset.broadcast=String(!!broadcast);if(broadcast){leaveDeck();ui.querySelector('.flight-broadcast span').textContent=broadcast;const skip=ui.querySelector('.flight-broadcast button');if(skip)skip.textContent=activeSphereFilm()?'Skip scene':'Return to flight';}const st=step(),off=p.mission&&p.mission.system!==p.system;
- for(let [k,v] of [['shield',100*p.shield/Math.max(1,maxShield())],['hull',100*p.hull/maxHull()],['power',flight.energy],['thruster',flight.thruster]]){let n=Math.ceil(clamp(v,0,100));$('#'+k+'bar').style.width=n+'%';$('#'+k+'meter').setAttribute('aria-valuenow',String(n));$('#'+k+'meter').setAttribute('data-low',String(n<15));$('#'+k+'val').textContent=k==='shield'&&shieldCaseOffline()?'FAIL':k==='shield'&&p.shieldRecovery>0?Math.ceil(p.shieldRecovery)+'s':n+'%'}
+ for(let [k,v] of [['shield',100*p.shield/Math.max(1,maxShield())],['hull',100*p.hull/maxHull()],['power',flight.energy],['thruster',flight.thruster]]){let n=Math.ceil(clamp(v,0,100));$('#'+k+'bar').style.width=n+'%';$('#'+k+'meter').setAttribute('aria-valuenow',String(n));$('#'+k+'meter').setAttribute('data-low',String(n<15));$('#'+k+'val').textContent=instrumentText(k,n)}
  updatePolicePanel();updateDosimeter();$('#speedline').innerHTML=num(pilotSpeedReading())+' m/s <small>'+esc(flightDriveStatus())+'</small>'+environmentHUD();
  updateTargetPanel();updateFlightPanelControls();updateWeaponHUD();updateFlightConsole();
  const activeGun=$('#activeGun');if(activeGun){const primary=p.mounts?p.mounts.find(Number.isInteger):p.gun;const label=U.guns[primary]?.name||'No forward guns';if(activeGun.textContent!==label)activeGun.textContent=label}
@@ -1968,7 +1968,7 @@ function gunChargeReadout(craft,t){
  const wait=craft.gunWait;
  if(wait&&!limited&&t-wait.at<.18&&t-(craft.gunShotAt??-Infinity)>.38&&
     wait.id===focusId&&(wait.lost?craft.trackedBurst&&keys.has('KeyJ'):keyboardTrackSight()||craft.consoleSight&&consoleHeld('KeyJ'))){
-  return {text:wait.text,color:'#ffcf87'};
+  return {text:flightHint(wait.text),color:'#ffcf87'};
  }
  if(craft.energy>=100)return null;
  const recent=limited||t-(craft.gunLimitedAt??-Infinity)<2||t-(craft.gunShotAt??-Infinity)<2;

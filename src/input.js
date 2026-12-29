@@ -64,6 +64,7 @@ function flightHint(text,keysOnly=false){
  if(!text||!prefs.flightKeys&&!pilotLabels.size)return text;
  // Replace in one pass so swapping N and J cannot relabel a cue twice.
  return text.replace(/(?<![\w’'-])(F[2345]|Tab|Space|[A-Z])(?![\w’'-])/g,(token,_,i)=>{
+  if(!keysOnly&&token.length===1&&/\b(?:flight|plan|pad|gate|bay|dock|sector|group|wing|fleet|route|level|ring|tower|platform|deck|hangar|class|station|team|type|mark|channel) $/i.test(text.slice(0,i)))return token;
   if(!keysOnly&&token==='Space'&&!/^(?:toggles|to |for )/.test(text.slice(i+6))&&!/(?:press|tap|hold) $/i.test(text.slice(0,i)))return token;
   if(!keysOnly&&token.length===1&&(/^[AI]$/.test(token)||/\d\s*$/.test(text.slice(0,i)))&&
      !/[(+→/[]\s*$|\b(press|hold|tap|release) $/i.test(text.slice(0,i))&&!/^[)\]/→]|^ to /.test(text.slice(i+1)))return token;
@@ -119,14 +120,14 @@ document.addEventListener('keydown',e=>{
  if(mode==='flight'&&e.code==='Escape'&&ui.querySelector('.ship-reader')){
   e.preventDefault();if(!e.repeat)closeSchematic();return;
  }
+ // Tab moves between broadcast controls. A focused button handles Enter or
+ // Space itself, while an unfocused Enter keeps the finale's skip shortcut.
+ if(mode==='flight'&&(code==='Tab'||['Enter','Space'].includes(code)&&e.target?.closest?.('.flight-broadcast button'))&&flightBroadcastName())return;
  if(mode==='flight'){
   code=pilotLogical(e.code);
   if(!e.repeat)physicalPresses.set(e.code,code);
   if(code!==e.code)e.preventDefault();
  }
- // Tab moves between broadcast controls. A focused button handles Enter or
- // Space itself, while an unfocused Enter keeps the finale's skip shortcut.
- if(mode==='flight'&&(code==='Tab'||['Enter','Space'].includes(code)&&e.target?.closest?.('.flight-broadcast button'))&&flightBroadcastName())return;
  if(code==='Backspace'&&mode==='menu'&&['map','contacts','targetstatus','cargo','log','notebook','recorder'].includes(page)&&stack.includes('flight')){
   e.preventDefault();if(!e.repeat){stack.splice(stack.lastIndexOf('flight'));enterFlight(true,true);toggleFlightPanels('both')}return;
  }

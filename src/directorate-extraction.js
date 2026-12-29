@@ -449,8 +449,8 @@ function pressWatchLog(active=false){
  const title='Amber Rest · Change of watch';
  return (live?'<section class="section veil-roll"><h2>'+title+'</h2>':'<details class="section veil-roll"><summary>'+title+'</summary>')+
   (amberOrderText()?'<p>'+esc(amberOrderText())+'</p>':'')+
-  '<p>Yard flight · Anja Reiss, Riveter</p>'+rows+(live?'<p>Use Tractor All (B) within '+displayDistance(tractorReach)+
-   ' of an escape pod. The air clock keeps running until the pilot is inside. Choose Fly to pod to leave your current course. Use N to return to mission guidance.</p></section>':'</details>');
+  '<p>Yard flight · Anja Reiss, Riveter</p>'+rows+(live?'<p>Use Tractor All ('+esc(pilotKey('KeyB'))+') within '+displayDistance(tractorReach)+
+   ' of an escape pod. The air clock keeps running until the pilot is inside. Choose Fly to pod to leave your current course. Use '+esc(pilotKey('KeyN'))+' to return to mission guidance.</p></section>':'</details>');
 }
 function towPressPilot(id){
  if(mode!=='menu'||page!=='log'||!currentPressFlight()||transit||warp||flight.sequence)return;

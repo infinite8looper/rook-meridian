@@ -17,6 +17,7 @@ export default async function taskFit(play){
  const orders=[...new Set(rows.flatMap(r=>r.lines))];
  assert.ok(orders.length>150,'the census met only '+orders.length+' orders');
  await play.freeFlight();
+ if(process.env.ROOK_SWAP==='1')await play.evaluate("swapPilotKey('KeyJ','Space');swapPilotKey('KeyN','Tab');swapPilotKey('KeyB','F5')");
  const failed=[];
  for(const view of ['cockpit','behind','outside']){
   await play.evaluate(`document.querySelector('#ui').dataset.taskTouch='${touch}';flight.view='${view==='outside'?'chase':'cockpit'}';flight.rearLook=${view==='behind'};flight.cam=null;true`);
