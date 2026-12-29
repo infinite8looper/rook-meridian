@@ -12,7 +12,8 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 - **Browser smoke** (`scripts/browser-smoke.mjs`) passes on the built release in WebGL, Canvas and context recovery at b600e5e3. No workflow runs it, and it had fallen behind the game. Run it before each release, on a static server with a long listen queue: `python3 -m http.server` drops requests on a cold cache.
 - **Bugs it found, now fixed in b600e5e3:** a picture whose download failed once stayed missing until reload; on a phone, the outside view's control pages opened under the order plate and the map and pause switches (since December 25, still live until this release).
 - **Merged since 13:20:** optional story voices (3cd36ce2, 3,746 of 3,746 catalogued lines have a clip) and the playthrough fixes (a3e3d90c): Night Ferry can turn back for a refit, the hangar suggests a suitable gun, stray rounds no longer turn wingmates or empty hulls, the autopilot backs out of the shell's roofed slots.
-- **Still open:** `final-voices` is recording 19 spoken lines the wider audit found and checking 123 run-time lines. `final-flight` is continuing the single-save Choir playthrough from chapter 5. Merge both for a follow-up release.
+- **Last voices merged:** 3,892 clips, all decoded in Chrome; 732 related tests pass. `scripts/audit-voice-coverage.mjs` now fails on a fixed line without a clip. Still captions only: about 400 lines of passing traffic chatter and lines built from names or numbers. Nobody has listened to today's recordings.
+- **Still open:** `final-flight` is continuing the single-save Choir playthrough from chapter 5. Merge it for a follow-up release.
 - **Release:** the live site is 30683746. Run 52543732141 (7ea61062) is expected to fail on the outdated test. This push follows it.
 
 ### December 29, 14:11 EST · Claude's final pass, first merges
