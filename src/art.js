@@ -72,7 +72,7 @@ const Art={
  }if(path.startsWith('paper/sal-chart-')){
   if(!this.images.has(path))this.images.set(path,salChartPaper(path.endsWith('loft')));
   return this.images.get(path);
- }if(path==='paper/haven-log')return this.havenLog??=havenLogPaper();if(path===patrolBadge.atlas)return this.patrolBadge??=patrolBadge.paper();if(path==='paper/kez-ticket')return this.kezPaper??=kezTicketPaper();if(path.startsWith('veil19-cloud/'))return veil19ExteriorImage(path);if(path==='hole-tunnel/loading')return holeTunnelLoadingImage();if(path.startsWith('hole-activation/'))return holeActivationImage(path);if(path.startsWith('hole-cloud/'))return holeCloudImage(path);if(path.startsWith('deck-streak/'))return deckStreak(path);if(path==='slate-case/steel')return slateCaseSteel();if(path.startsWith('copper-canteen/'))return canteenSheet(path);if(path.startsWith('golden-dust/'))return this.ventSmoke(Number(path.slice(-1)),true);if(path.startsWith('vent-smoke/'))return this.ventSmoke(Number(path.slice(-1)));let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));if(worldMaps.has(path)){img=generatedWorldImage(path,worldMaps.get(path));this.images.set(path,img);return null}img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}if(!img.complete||!img.naturalWidth)return null;
+ }if(path==='paper/haven-log')return this.havenLog??=havenLogPaper();if(path===patrolBadge.atlas)return this.patrolBadge??=patrolBadge.paper();if(path==='paper/kez-ticket')return this.kezPaper??=kezTicketPaper();if(path.startsWith('veil19-cloud/'))return veil19ExteriorImage(path);if(path==='hole-tunnel/loading')return holeTunnelLoadingImage();if(path.startsWith('hole-activation/'))return holeActivationImage(path);if(path.startsWith('hole-cloud/'))return holeCloudImage(path);if(path.startsWith('deck-streak/'))return deckStreak(path);if(path==='slate-case/steel')return slateCaseSteel();if(path.startsWith('copper-canteen/'))return canteenSheet(path);if(path.startsWith('golden-dust/'))return this.ventSmoke(Number(path.slice(-1)),true);if(path.startsWith('vent-smoke/'))return this.ventSmoke(Number(path.slice(-1)));let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));if(worldMaps.has(path)){img=generatedWorldImage(path,worldMaps.get(path));this.images.set(path,img);return null}img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.retry(path,img);img.src=this.url(path);this.images.set(path,img)}if(!img.complete||!img.naturalWidth)return null;
  if(path==='art/kade-skin.webp')return this.kadeHeadMaterial(img);
  return path==='art/deck-heads.webp'?this.crewHeadMaterial(img):img},
  // The two cheek islands in Kade’s unwrap end in exposed wedge-shaped
@@ -152,6 +152,13 @@ const Art={
  },
  opacity(path,now=Date.now()){if(!this.image(path))return 0;if(!this.readyAt.has(path))this.readyAt.set(path,now);const q=clamp((now-this.readyAt.get(path))/450,0,1);return q*q*(3-2*q)},
  cache(path){this.image(path)},
+ // A dropped download is asked for again before the picture is given up.
+ retry(path,img){
+  const wait=[1000,3000,9000,27000][img.attempts=(img.attempts??-1)+1];
+  if(wait)setTimeout(()=>{if(this.images.get(path)===img)img.src=this.url(path)},wait);
+  else this.faults.add(path);
+ },
+ reconnect(){for(const path of this.faults)this.images.delete(path);this.faults.clear()},
  panoramas:new Map(),
  panorama(path,readback=true){
   if(this.panoramas.has(path))return this.panoramas.get(path);

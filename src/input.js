@@ -300,7 +300,7 @@ document.addEventListener('visibilitychange',()=>{
  if(timedHearthPerformance()){lastRender=0;if(document.hidden)save()}
  if(document.hidden){releaseInputs();if(mode==='flight')openPage('pause')}
 });
-addEventListener('pagehide',()=>{if(p&&mode!=='dead')save()});addEventListener('resize',()=>{fitCanteenScreen();if(page==='map')drawChart();if(mode==='station'&&counter.view)viewerFrame(0)});
+addEventListener('online',()=>Art.reconnect());addEventListener('pagehide',()=>{if(p&&mode!=='dead')save()});addEventListener('resize',()=>{fitCanteenScreen();if(page==='map')drawChart();if(mode==='station'&&counter.view)viewerFrame(0)});
 function pollPad(t){let pads;try{pads=navigator.getGamepads?.()}catch{}let gp=pads&&Array.from(pads).find(x=>x?.connected);if(!gp){if(lastPadId){lastPadId='';lastPad=[];Object.assign(stick,{x:0,y:0,strafe:0,lift:0,fire:false,boost:false,throttle:0,active:false});padActive=false;const status=$('#inputstatus');if(status)status.textContent=inputStatusLabel();if(mode==='flight'){openPage('pause');notify('Controller disconnected · flight paused')}}return}
  const buttons=gp.buttons.map(b=>typeof b==='number'?b>.45:b.pressed||b.value>.48),down=i=>buttons[i]&&!lastPad[i],dz=v=>Math.abs(v||0)<.15?0:Math.sign(v)*(Math.abs(v)-.15)/.85;
  if(lastPadId!==gp.id){lastPadId=gp.id;lastPad=buttons.map(()=>false);padActive=true;let e=$('#inputstatus');if(e)e.textContent=inputStatusLabel();notify('Controller connected · '+gp.id.replace(/\s*\(.*/,'').slice(0,52));ensurePadFocus()}

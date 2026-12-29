@@ -19,7 +19,7 @@ try{
  // Use a fresh pilot and camera preference without writing to an existing save slot.
  await send('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(window,'localStorage',{get:()=>sessionStorage})"});
  await send('Page.navigate',{url});await send('Page.bringToFront');
- for(let i=0;i<80;i++){if(await evaluate('document.readyState==="complete"&&typeof showHome==="function"'))break;await new Promise(r=>setTimeout(r,100));}
+ for(let i=0;i<300;i++){if(await evaluate(`document.readyState==="complete"&&typeof showHome==="function"&&!!document.querySelector('[data-action="slot:free"]')`))break;await new Promise(r=>setTimeout(r,100));}
  const layout=await evaluate(`({rules:document.styleSheets[0].cssRules.length,width:document.querySelector('#game').getBoundingClientRect().width,height:document.querySelector('#game').getBoundingClientRect().height,overflow:getComputedStyle(document.body).overflow})`);
  assert.ok(layout.rules>100,'Game stylesheet did not parse');assert.equal(layout.width,1440);assert.equal(layout.height,900);assert.equal(layout.overflow,'hidden');
  await evaluate(`ui.querySelector('[data-action="slot:free"]').click();flight.throttle=0;flight.vel=[0,0,0]`);
@@ -428,9 +428,15 @@ try{
  await touch('touchStart',[steering]);await touch('touchEnd');
  assert.ok(await comes(`!document.querySelector('[data-action="tiltdrag"]')`),'Steering question stayed up');
  await tapConsole('deckinstrument:hull');
- assert.equal(await evaluate('flight.consolePage'),'Ship');
- assert.ok(await evaluate("getComputedStyle(ui.querySelector('.deck-instruments')).display==='none'&&!mouse.fire&&!mouse.steer"));
- await seatAt(true);await tapConsole('console:close');await seatAt(false);
+ // The hull instrument opens the pilot's own schematic over the flight.
+ assert.ok(await comes("document.querySelector('.ship-reader')?.subject===flight"),'Hull instrument did not open the ship schematic');
+ assert.ok(await evaluate("!flight.consolePage&&!mouse.fire&&!mouse.steer"));
+ const readerClose=await evaluate(`(()=>{const button=document.querySelector('.ship-reader .scope-close'),r=button.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+  if(r.width<44||r.height<44)throw Error('Schematic Close is too small to tap: '+r.width+'x'+r.height);
+  if(document.elementFromPoint(x,y)!==button)throw Error('Schematic Close is covered');return {x,y}})()`);
+ await touch('touchStart',[readerClose]);await touch('touchEnd');
+ assert.ok(await comes("!document.querySelector('.ship-reader')&&!mouse.fire&&!mouse.steer"),'Ship schematic stayed up');
+ await seatAt(false);
  await tapConsole('deckinstrument:role');
  assert.equal(await evaluate('flight.consolePage'),'Helm');
  await seatAt(true);
