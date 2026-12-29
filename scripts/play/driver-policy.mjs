@@ -167,7 +167,7 @@ export async function flightPolicy(ctx, s) {
     if(!f.cruise&&z>.90*mark.d&&f.thruster>30&&mark.d>900)keys.push('Tab');
     return input.hold(keys,f.keys);
   }
-  if(ctx.opt['home-gate']){
+  if(ctx.opt['home-gate']||s.p?.sortie){
     await replenishEscort(ctx,s);
     const a=s.p.sortie;
     if(!a||a.phase==='guard'&&!a.marked)return input.hold([],f.keys);
@@ -1067,7 +1067,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['home-gate']||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['silver-contract']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:
+  const pilotTarget = (ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['home-gate']||s.p.sortie?.marked||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['silver-contract']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:
     convoy||defend||s.m?.kind==='boardWarrant'&&marked?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -1144,6 +1144,11 @@ async function fight(ctx, s, hostiles) {
   if (f.throttle < wanted - .08) keys.push('KeyW'); else if (f.throttle > wanted + .08) keys.push('KeyS');
   if (onScreen && offCentre < .25 && focus.d > firingRange && f.thruster > 20) keys.push('Tab');
   if (focus.d < 150 + focus.r) keys.push('KeyX'); // back off a collision course
+  // At the gate, keep sliding across the echo until it returns. The
+  // ordinary damage response reverses twice in the 4.6-second warning.
+  if (!blocked && s.p.sortie?.marked && focus===marked && focus.d<1100) {
+    keys.push('KeyD');
+  } else
   // In the Spire's crossing patrols, start a corkscrew on contact.
   // Stagger the two axes so the ship never stops for both reversals.
   if (!blocked && ((ctx.opt['spire-contract']||ctx.opt['silver-contract']) && hostiles.length>1 && focus.d<900 ||
@@ -1378,6 +1383,8 @@ async function deskControl(ctx,s,action,task){
   ledger.event(s,'press',target.label+' ['+action+']');
   await shot(task+'-'+action.replace(':','-'),s);
   if(await input.click(target,task)){
+    if(task==='outbound'&&action==='transact')st.outbound.bought=true;
+    if(task==='outbound'&&action==='dock:dispatch')delete st.outbound;
     if(task==='letters')st.mailScrolls=0;
     if(action==='birthday:home')st.awaitingBerth=true;
     if(action==='retryslatedock')st.slateRetries=(st.slateRetries||0)+1;
@@ -2170,6 +2177,26 @@ export async function dockedPolicy(ctx, s) {
     return deskControl(ctx,s,action,'hearth');
   }
   if(opt['fenn-visit']&&(s.mode==='station'||s.page==='map'))return visitNell(ctx,s);
+  // Follow the outbound fitting advice once per empty socket. Verify the
+  // highlighted gun and the advertised action before spending pilot funds.
+  if(s.mode==='station'&&!s.m&&s.p?.fittings&&[4,5].includes(s.p.chapter)){
+    const offer=s.buttons.find(b=>b.action?.startsWith('checkgun:'));
+    const bank=s.p.fittings.primary.filter(Number.isInteger).length;
+    if(s.dom.tab==='dispatch'&&offer){
+      st.outbound={index:offer.action.split(':')[1],bank};
+      return deskControl(ctx,s,offer.action,'outbound');
+    }
+    if(s.dom.tab==='outfit'&&st.outbound){
+      const wanted=st.outbound;
+      if(bank>wanted.bank)return deskControl(ctx,s,'dock:dispatch','outbound');
+      if(!s.buttons.some(b=>b.action==='pickware:'+wanted.index&&b.cls.includes('active')))
+        throw Error('The recommended gun was not selected');
+      if(s.buttons.some(b=>b.action==='fit:add'&&!b.disabled))return deskControl(ctx,s,'fit:add','outbound');
+      if(wanted.bought||!s.buttons.some(b=>b.action==='transact'&&/Buy to locker/.test(b.label)))
+        throw Error('No open socket for the suggested gun');
+      return deskControl(ctx,s,'transact','outbound');
+    }
+  }
   const usable = s.buttons.filter(b => b.action && b.hit && !b.disabled && !NEVER.has(b.action));
   const find = action => usable.find(b => b.action === action);
   const tried = b => st.pageTries[b.action] || 0;

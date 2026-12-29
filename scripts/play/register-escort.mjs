@@ -34,7 +34,7 @@ function pilot(){
  const capture=event=>rows.push({flightSeconds:Math.round(seconds),event,system:DisplayNames.text(p.system),
   chapter:p.mission?p.chapter+1:null,port:DisplayNames.text(p.port),projector:Math.round(100*projectorIntegrity()),
   step:p.mission?.step,kind:step()?.kind,hull:Math.floor(p.hull),shield:Math.floor(p.shield),bats:p.bats,bots:p.bots,kills:p.kills,credits:p.credits});
- function stage(previous){
+ function stage(previous,service){
   if(startData){
    localStorage.setItem(slotKey('register'),startData);startPilot('register');
    if(mode!=='station'||p.slot!=='register'||p.chapter!==11||p.mission||p.port!=='Alborada Anchorage')
@@ -48,6 +48,9 @@ function pilot(){
   p.up.armor=3;p.up.shield=3;p.up.reactor=2;
   p.gun=U.guns.findIndex(g=>g.name==='Tuned Hooktooth');p.mounts=Array(4).fill(p.gun);
   p.gunStock={[p.gun]:4};p.credits=67389;p.bats=p.bots=ship().repairCapacity;
+  // A full Kingfisher can clear both escorts without spending a battery.
+  // Stage the low-stock branch at the start. Never alter an imported pilot.
+  if(service)p.bats=Math.floor(ship().repairCapacity/4);
   p.hull=maxHull();p.shield=maxShield();p.visited.push(p.system);
   spawnLocal();
   if(previous){stationPage('dispatch');doAction('acceptstory')}
@@ -216,7 +219,7 @@ export function flyRegisterEscort(service=false,out,previous=false,from){
   if(out)writeFileSync(join(out,route+'-'+name+'.json'),json,{flag:'wx'});
  };
  run('const checkpointState='+checkpointState.toString());
- run('const helm=('+pilot.toString()+')();helm.stage('+!!previous+')');
+ run('const helm=('+pilot.toString()+')();helm.stage('+!!previous+','+!!service+')');
  function flyThrough(n){
   for(let i=0;i<15&&run('p.chapter')<n&&run('mode')!=='dead';i++)
    run(`for(let i=0;i<2400&&mode!=='dead'&&p.chapter<${n};i++)helm.tick(${!!service})`,120000);

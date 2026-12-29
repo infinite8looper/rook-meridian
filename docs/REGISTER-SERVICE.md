@@ -26,18 +26,19 @@ python3 -m http.server 9223 --bind 127.0.0.1 --directory "$runs/review/site"
 
 Use [Watch the crossing](http://127.0.0.1:9223/review-starts.html?start=crossing) for the three production scenes back-to-back. The local player skips the intervening gameplay. Other menu choices restore playable flights into disposable slots. Stop the server and remove the temporary run directory once the review is finished.
 
-The test starts at the Chapter 12 assembly beacon in Hollow Crown. It stages a Kingfisher with four Tuned Hooktooths, armor and shield at 3, reactor at 2, 23 of each repair supply and 67,389 credits. It steers toward the projected lead point, fires the ship's weapons and uses batteries and nanobots under fire, including during formation. It saves and reloads before accepting Chapter 13 by radio. The service pilot also saves and reloads at Cedar Gate after paying for repairs and both racks.
+The test starts at the Chapter 12 assembly beacon in Hollow Crown. It stages a Kingfisher with four Tuned Hooktooths, armor and shield at 3, reactor at 2, 23 nanobots and 67,389 credits. On December 29 the fully stocked pilot completed both legs with 23 batteries left. To test the stop reliably, the service pilot now starts with five batteries, at the low-stock threshold. Imported pilots keep their actual supplies. It steers toward the projected lead point, fires the ship's weapons and uses batteries and nanobots under fire, including during formation. It saves and reloads before accepting Chapter 13 by radio. The service pilot also saves and reloads at Cedar Gate after paying for repairs and replacement batteries.
 
 The VM uses the game's combat and travel simulation. It skips cinematics and finishes approach transitions directly. The flight clock samples at 30 Hz in the objective system and 10 Hz between systems. It excludes dialogue, shopping and approach animations. Chapters 1–11, frame pacing and human reaction times remain outside this check.
 
 | Checkpoint | Hull | Nanobots | Batteries | Projector | Credits | Lead hull at escort exit |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Both pilots leaving Hollow Crown | 305 | 14 | 0 | 0% | 89,974 | 89/150 |
-| Cedar Gate after paying and reloading | 305 | 23 | 23 | 100% | 83,403 | — |
-| Silver Harbor, direct | 281 | 14 | 0 | 0% | 121,119 | 67/150 |
-| Silver Harbor via Cedar Gate | 305 | 23 | 23 | 100% | 114,548 | 117/150 |
+| Hollow Crown departure, direct | 305 | 23 | 23 | 100% | 89,974 | 118/150 |
+| Hollow Crown departure, service | 305 | 23 | 5 | 100% | 89,974 | 118/150 |
+| Cedar Gate after paying and reloading | 305 | 23 | 23 | 100% | 86,332 | — |
+| Silver Harbor, direct | 285 | 23 | 23 | 100% | 121,119 | 150/150 |
+| Silver Harbor via Cedar Gate | 305 | 23 | 23 | 100% | 117,477 | 150/150 |
 
-Both runs reached Silver Harbor Shipyard with ten kills and both convoy leads alive. Paying 6,571 credits restored the projector and left substantially more stores. Different arrival times change the encounter, so one seeded pair cannot establish which route is safer.
+Both runs reached Silver Harbor Shipyard with ten kills and both convoy leads alive. The Cedar Gate stop cost 3,642 credits. The pilot recovered one hull point and 18 batteries. Both endings restored the invitation and access to independent work. The two pilots started with different stores and their arrival times changed the encounter. This pair checks both routes and cannot establish which is safer.
 
 ### Before the reception and restore repairs
 

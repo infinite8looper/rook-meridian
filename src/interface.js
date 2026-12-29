@@ -284,6 +284,7 @@ function stationTabs(){
 // Rook walks out to a borrowed ship here. Nobody has docked yet.
 function firstApron(){return p.slot==='classic'&&p.mission?.source==='story'&&p.mission.index===0&&p.mission.step===0}
 function stationPage(tab,receipt){
+ if(tab!=='outfit'||armTab!=='guns')delete counter.outbound;
  // A lingering arrival order should not cover the service estimate.
  if(tab==='outfit'&&lastPortTab!=='outfit'&&armTab==='upgrades'){
   clearTimeout(notify.timer);$('#toast').classList.remove('show');
@@ -599,7 +600,8 @@ function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDe
  if(p.copperWork)main='<article class="leftcard section"><h2>Kade’s rendezvous</h2><p>The bartender left you directions to the terraformers’ canteen.</p>'+button('Resume the trip to Copper Reach','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='ashby')main='<article class="leftcard section"><span class="eyebrow">Chapter 2 · Hearth</span><h2>'+esc(story.title)+'</h2><p>Kade has asked you to meet her in the Hearth arrivals bar about an artifact case.</p>'+button(p.port==='Manhattan'?'Meet Kade in the bar':'Plot a course to Hearth','acceptstory','act primary')+'</article>';
  if(awaitingAshby())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Ward has closed the patrol</h2><p>Take work from the board or a bar contact, trade cargo or bring in salvage. Kade will call when the next assignment is ready.</p><p>'+esc(progressionSummary())+'</p></article>';
- if(story?.steps[0]?.briefing==='quill')main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Kade</span><h2>Meet at the university bar</h2><p>'+esc(quillTalk.invitation[1])+'</p>'+button(canMeetVoss()?'Go to the bar':'Plot a course to Scholar’s Reach','acceptstory','act primary')+'</article>';
+ const fitting=outboundGunNote();
+ if(story?.steps[0]?.briefing==='quill')main='<article class="leftcard section outbound-briefing"><span class="eyebrow">Private dispatch · Kade</span><h2>Meet at the university bar</h2><p>'+esc(quillTalk.invitation[1])+'</p>'+button(canMeetVoss()?'Go to the bar':'Plot a course to Scholar’s Reach','acceptstory','act primary')+fitting+'</article>';
  if(story?.steps[0]?.briefing==='yard')main='<article class="leftcard section"><h2>Meet Kade at Slate Landing</h2><p>'+esc(yardTalk.invitation[1])+'</p>'+button(atYardOffer()?'Go to the noodle counter':'Plot a course to Slate Landing','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='evac')main='<article class="leftcard section"><h2>Juniper Beacon flight line</h2><p>Orrel is waiting for a pilot to carry the Folio.</p>'+button(evacuationRoom()?evacuationButton(evacuationRoom()):'Plot a course to Juniper Beacon','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='lair')main='<article class="leftcard section"><h2>The recovery flight</h2><p>The scientists have found a socket in the Folio. Kade and Ward are waiting aboard Night Ferry.</p>'+button(lairRoom()?'Join the watch':'Plot a course to Night Ferry','acceptstory','act primary')+'</article>';
@@ -608,8 +610,8 @@ function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDe
  if(story?.steps[0]?.briefing==='arch')main='<article class="leftcard section"><h2>Meet Onda at Brass Spire</h2><p>'+esc(yardTalk.next[1])+'</p>'+button(atOndaMeeting()?'Hear the scouts’ report':'Plot a course to Brass Spire','acceptstory','act primary')+'</article>';
  if(waitingForOnda())main='<article class="leftcard section"><h2>Onda’s scouts are away</h2><p>Find work while the Serpents trace the shipment. His next dispatch opens at pilot rank 16.</p><p>'+esc(progressionSummary())+'</p></article>';
  if(story?.steps[0]?.briefing==='krell')main='<article class="leftcard section"><h2>Return to Tobin’s shop</h2><p>The officials who questioned Tobin have been seen near the landing pad.</p>'+button(atKrellOffer()?'Join Kade and the scientists':'Plot a course to Greyhaven','acceptstory','act primary')+'</article>';
- if(story?.steps[0]?.briefing==='wager')main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Find Quill’s passenger pilot</h2><p>'+esc(wagerTalk.summons[1])+'</p>'+button(atWager()?'Meet Hollis in the bar':'Plot a course to the Wager','acceptstory','act primary')+'</article>';
- if(story?.steps[0]?.briefing==='wager'&&p.hollisBookmark!=null)main='<article class="leftcard section"><span class="eyebrow">Wager race book</span><h2>Your place on the grid is open</h2><p>Hollis is holding the other berth. Return to the observation lounge when you’re ready to race.</p>'+button(atWager()?'Return to the table':'Plot a course to the Wager','acceptstory','act primary')+'</article>';
+ if(story?.steps[0]?.briefing==='wager')main='<article class="leftcard section outbound-briefing"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Find Quill’s passenger pilot</h2><p>'+esc(wagerTalk.summons[1])+'</p>'+button(atWager()?'Meet Hollis in the bar':'Plot a course to the Wager','acceptstory','act primary')+fitting+'</article>';
+ if(story?.steps[0]?.briefing==='wager'&&p.hollisBookmark!=null)main='<article class="leftcard section outbound-briefing"><span class="eyebrow">Wager race book</span><h2>Your place on the grid is open</h2><p>Hollis is holding the other berth. Return to the observation lounge when you’re ready to race.</p>'+button(atWager()?'Return to the table':'Plot a course to the Wager','acceptstory','act primary')+fitting+'</article>';
  if(waitingForHasumi())main='<article class="leftcard section"><h2>Hasumi is tracing the museum case</h2><p>Trade, fly a contract or recover salvage while Hasumi reaches his contact. Kade’s dispatch opens at pilot rank 14.</p><p>'+esc(progressionSummary())+'</p></article>';
  if(waitingForHollis()){
   const work=currentStoryWork(),gap=work?.target!=null&&!work.earned?Math.max(0,work.target-pilotWorth()):0;
@@ -630,7 +632,8 @@ function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDe
  const departure=story?.steps[0]?.briefing==='departure';
  if(departure)main=departureDispatch(paleWorkLink(commissions,postings));
  const launchOrder=plottedInvitation();
- if(launchOrder)main='<article class="leftcard section"><span class="eyebrow">Course plotted</span><h2>'+esc(story.title)+'</h2><p>'+esc(story.steps[0].text)+'</p>'+button(launchOrder,'launch','act primary')+'</article>';
+ if(launchOrder)main='<article class="leftcard section outbound-briefing"><span class="eyebrow">Course plotted</span><h2>'+esc(story.title)+'</h2><p>'+esc(story.steps[0].text)+'</p>'+button(launchOrder,'launch','act primary')+fitting+'</article>';
+
  const receipt=surveyReceiptBody(),shift=nightShiftCard(commissions);
  // The call from Voss and the current rank goal belong ahead of a
  // previous survey's payout. Keep the receipt available below both.
@@ -1064,6 +1067,7 @@ function restorePilot(){const input=document.createElement('input');input.type='
 function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.indexOf(':'),a=sep<0?action:action.slice(0,sep),k=sep<0?'':action.slice(sep+1);
  if(a==='retryhearth'){if(canRetryHearthLaunch())retryCordon();return}
  if(a==='valeround'){valeRoundAction(k);return}
+ if(a==='checkgun'){inspectOutboundGun(+k);return}
  if(a==='registerrefit'){registerRefitAction(k);return}
  if(a==='tradehelm'){
   const offer=tradeHelmGuide();
@@ -1531,6 +1535,8 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(mode==='station'&&lastPortTab==='dispatch'&&plottedInvitation(true)){
    // An explicit plot supersedes a previously selected local launch target.
    if(p.launchTarget){delete p.launchTarget;save()}
+   // The refreshed dispatch names the destination. Keep the tabs clear.
+   clearTimeout(notify.timer);$('#toast').classList.remove('show');
    stationPage('dispatch');
   }
   return}

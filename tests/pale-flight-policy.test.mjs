@@ -1276,3 +1276,25 @@ test('the campaign pilot stays with Kade instead of firing into the Hearth cordo
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['KeyN','F4']);
 });
+
+test('the university pilot checks stock, buys once, fits the gun and returns to Dispatch',async()=>{
+ const {ctx,actions}=controls('campaign');ctx.ledger={event(){}};
+ const b=(action,label=action,disabled=false)=>({action,label,cls:'active',hit:true,disabled});
+ const fittings={primary:[0]};
+ async function visit(tab,...buttons){
+  const s={mode:'station',page:'station',p:{chapter:4,port:'Leeds',fittings},dom:{tab,text:'Greyhaven'},buttons};
+  if(tab!==ctx.state.lastVisit)await dockedPolicy(ctx,s);
+  ctx.state.pageSince=ctx.state.deskAction=0;
+  await dockedPolicy(ctx,s);
+  ctx.state.lastVisit=tab;
+ }
+ await visit('dispatch',b('acceptstory'),b('checkgun:170'));
+ const stock=[b('pickware:170'),b('transact','Buy to locker · 1,490 cr')];
+ await visit('outfit',...stock,b('fit:add','Add to bank',true));
+ await assert.rejects(visit('outfit',...stock),/No open socket/);
+ await visit('outfit',...stock,b('fit:add'));
+ fittings.primary.push(170);
+ await visit('outfit',...stock,b('dock:dispatch'));
+ assert.deepEqual(actions,['checkgun:170','transact','fit:add','dock:dispatch']);
+ assert.equal(ctx.state.outbound,undefined);
+});

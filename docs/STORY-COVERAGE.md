@@ -29,6 +29,16 @@ Use the last command above with a pilot who just filed the Register and a new re
 
 The December 29 Register browser run finished with all 40 orders matched and three deaths. The pilot stayed in the Waylark despite Kade's advice at Kyushu. A repeat of chapter 13 from the approach checkpoint with the driver following the gate marker under fire from local shipping reached the filing with 61 hull and no deaths. Both landing receipts were checked separately. The chapter result does not measure combat with the recommended refit.
 
+## Chapter openings
+
+Under a review directory, put one checkpoint per chapter in each of `classic/` and `register/`. Use filenames such as `chapter-05-start.json`, `chapter-05-step-00.json` or `chapter-05-seed.json`, in that order of preference. Seeds from the walkthrough include supplied credits. Keep those distinct from a continuous pilot. Run this on a fresh profile. Set `OPENINGS=classic-05,classic-06` to repeat specific calls.
+
+```sh
+ROOK_CHAPTERS="$review" ROOK_PHONE=1 ROOK_TOUCH=1 node scripts/play-driver.mjs --scenario scripts/play/chapter-openings.mjs --width 667 --height 375 --canvas --max-seconds 600 --output "$shots"
+```
+
+The tour restores each pilot through the menu, checks the chapter number and header, and takes a screenshot. At the later Choir dispatches it follows the invitation, checks that the panel responds and reloads remote courses. The screenshots still need visual inspection.
+
 ## Route and market checks
 
 Run these with fresh output paths. The optional pilot argument takes a completed campaign checkpoint without a contract.

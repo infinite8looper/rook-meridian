@@ -231,3 +231,31 @@ test('a frontier hull budgets guns below its own class for a longer fight on Pil
  // Guns of the hull's own class keep the ordinary Pilot budget.
  assert.ok(run("prefs.difficulty='Pilot';mixed('Morrowglass','Glutrot Mk I','Glutrot Mk I','Glutrot Mk I','Glutrot Mk I')>6"));
 });
+
+test('Greyhaven offers a sustainable gun for the university run and reuses a paid spare',()=>{
+ const {run}=game({startFree:false});
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:4,rank:9,system:'Leeds',port:'Leeds',tobinGift:true,credits:25000});
+  spawnLocal();stationPage('dispatch');
+  const amount=p.credits,base=forwardGunTrial(),offer=outboundGunCheck(),index=offer.index;`);
+ assert.match(run('ui.innerHTML'),/Empty mount 2/);
+ assert.ok(run('!offer.owned&&offer.trial.damage>base.damage&&!offer.trial.limited&&offer.trial.range>=base.range'));
+ run("doAction('acceptstory');doAction('checkgun:'+index)");
+ assert.ok(run("counter.type==='gun'&&counter.selected.gun===index&&counter.stock==='dealer'&&p.credits===amount"));
+ run("doAction('transact')");
+ assert.match(run('ui.innerHTML'),/class="act primary"[^>]*data-action="fit:add"|data-action="fit:add"[^>]*class="act primary"/);
+ run("stationPage('dispatch')");
+ assert.ok(run('p.credits===amount-offer.gun.price&&outboundGunCheck().owned'));
+ run("doAction('checkgun:'+index)");
+ assert.ok(run("counter.stock==='hold'&&counter.selected.gun===index"));
+ run("doAction('fit:add')");
+ assert.match(run('ui.innerHTML'),/Return to Dispatch/);
+ run("doAction('dock:dispatch')");
+ assert.ok(run('!counter.outbound'));
+ assert.ok(run("p.mounts[1]===index&&forwardGunTrial().damage===offer.trial.damage&&p.credits===amount-offer.gun.price"));
+ assert.equal(run("plottedInvitation()"),'Launch for Scholar’s Reach');
+ assert.equal(run("p.credits=0;outboundGunCheck()"),null);
+ assert.equal(run("p.credits=amount;p.mounts=[0,0,0];outboundGunCheck()"),null);
+ assert.equal(run("p.mounts=[0];p.system=p.port='Cambridge';outboundGunCheck()"),null);
+ assert.equal(run("p.chapter=5;p.system=p.port='Leeds';p.rank=11;!!outboundGunCheck()"),true);
+ assert.equal(run("p.slot='register';outboundGunCheck()"),null);
+});
