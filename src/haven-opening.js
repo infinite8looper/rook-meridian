@@ -66,7 +66,9 @@ function havenCamera(t){
  }
  const boat=havenBoatPose(t),q=smoothStep(clamp((t-havenEscape-6)/11,0,1));
  const offset=V.mix([188,88,-175],[42,11,52],q);
- return lookAt(mountToWorld(offset,boat.pos,boat.basis,1),V.mix(V.mul(boat.pos,.77),boat.pos,q),.78);
+ // The boat is centred before the first voice aboard it.
+ const found=smoothStep(clamp((t-havenEscape-6)/(havenRadio[6].at-havenEscape-6),0,1));
+ return lookAt(mountToWorld(offset,boat.pos,boat.basis,1),V.mix(V.mul(boat.pos,.77),boat.pos,found),.78);
 }
 function havenBlast(at,pos,size,id,t){
  const age=t-at,ttl=5.8;if(age<0||age>=ttl)return null;
@@ -183,15 +185,17 @@ function havenCaption(f){
    '<div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div>';
   ensurePadFocus();return;
  }
- if(f.at>=52)openingCaption(f,'Rescue boat','Bound for Hearth');
- else openingCaption(f,'Haven Seven','Free port · Veil-17');
+ // Name each place on arrival, then leave the picture clear.
+ const boat=f.at>=havenRadio[6].at,arrived=boat?f.at===havenRadio[6].at:f.at<=havenRadio[0].at;
+ if(boat)openingCaption(f,'Rescue boat','Bound for Hearth',arrived);
+ else openingCaption(f,'Haven Seven','Free port · Veil-17',arrived);
  if(cinema.chapter.radioOnly){
   const event=f.at>=52?'Survivors aboard':f.at>=40?'Station lost':f.at>=31?'Distress call':f.at>=22?'Unknown contacts':'Departure clearance';
   ui.innerHTML='<div class="haven-leader"><span class="eyebrow">Haven Seven · Flight recorder</span><h1>'+event+'</h1></div>'+ui.innerHTML;
  }
 }
-function openingCaption(f,place,area){
- ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">'+esc(area)+'</div><h1>'+esc(place)+'</h1></div>'+
+function openingCaption(f,place,area,named=true){
+ ui.className='';ui.innerHTML='<div class="cinemabars"></div>'+(named?'<div class="cineinfo"><div class="eyebrow">'+esc(area)+'</div><h1>'+esc(place)+'</h1></div>':'')+
   '<div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div>'+
   (f.line?'<div class="cinesub"><div style="flex:1"><span class="eyebrow">'+esc(DisplayNames.text(f.caption||f.speaker))+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>':'');
  ensurePadFocus();

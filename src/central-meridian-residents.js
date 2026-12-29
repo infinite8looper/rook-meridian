@@ -5,7 +5,7 @@ const slateCommandCast={
  alg_001_m:['Kiril Venn','Reactor waste specialist','I gave the chief engineer a clean sample jar. He sent it back full of screws. I’m beginning to understand what happened to my last three jars.'],
  bounty_001_m:['Len Ordan','Guild hunter','The quartermaster’s dog knows me. Makes me wonder whether I visit too often or the cook feeds everybody the same biscuits.'],
  bounty_002_f:['Nera Tann','Guild tracker','You can tell where an old ship has been by the dust under its hatch seals. I keep mine in little envelopes with the dates on them.'],
- lnavy_001_m:['Iven Pall','Flight lieutenant','I’m writing to my nephew at the academy. I can draw the approach on this napkin faster than I can explain it in a letter.'],
+ lnavy_001_m:['Aldo Pall','Flight lieutenant','I’m writing to my nephew at the academy. I can draw the approach on this napkin faster than I can explain it in a letter.'],
  lnavy_002_f:['Esta Roy','Flight lieutenant','First quiet meal I’ve had all watch. That bell you just heard is laundry coming up. You get to know the difference.'],
  lnavy_003_m:['Daro Ordan','Ship’s captain','The crew put my chair here after the last refit. From this angle I can see who’s sitting alone.'],
  universal_001_m:['Niles Morra','Fleet provisioner','Sixty cases of peaches aboard and they still want yesterday’s bread. Ask anybody here when they last got to toast their own.']

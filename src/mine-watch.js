@@ -4,7 +4,7 @@ const bellWatchRoster=[
  {name:'Tavi Moss',job:'Hoist electrician',note:'Pike says Moss can tell which skip is coming down by the whine on the radio.'},
  {name:'Bea North',job:'Assay-room sampler',note:'She keeps a piece of the first paying seam in the pocket of her flight suit.'},
  {name:'Ivo Page',job:'Night-shift dispatcher',note:'He bought the watch its spare receiver when the company stopped paying for parts.'},
- {name:'Lena Vey',job:'Pressure-door fitter',note:'She fitted the doors we fought over. Her stamp is still on the inside latch.'}
+ {name:'Mirela Hask',job:'Pressure-door fitter',note:'She fitted the doors we fought over. Her stamp is still on the inside latch.'}
 ];
 // These three fly out with Quill. The four pilots on the shift roll above
 // stay at Bellwether. The saved escort slots are also the call numbers.

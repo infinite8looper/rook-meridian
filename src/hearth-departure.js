@@ -256,7 +256,7 @@ function oltMessage(){
   oltLetter().map(line=>'<p>'+esc(line)+'</p>').join('')+
   '<aside class="timing-strip">Suit 16 · Valve telemetry'+
   '<svg class="suit-trace" viewBox="0 0 320 32" role="img" aria-label="Three pressure drops, a pause, then three more"><path d="M0 9h320M0 24h320" opacity=".25" stroke="currentColor"/>'+strip+'</svg>'+
-  'Fit this pattern to locate the nearest drifting lifeboat with Shift + N or Controls → Nav.</aside>';
+  controlText('Fit this pattern to locate the nearest drifting lifeboat with Shift + N or Controls → Nav.')+'</aside>';
 }
 // Kez's account and the officer's arrival are acted beside the stairs.
 let apronStage=null;
@@ -311,7 +311,7 @@ function showDeparturePad(){
  const name=speaker==='Freeport survivor'?'Kez Marr':speaker==='Shear One'?'Concord patrol officer':speaker;
  const slip=s.room==='ledger'&&s.line===0&&p.greyfinTrace?.signed?'<aside class="timing-strip">I lay the patrol strip beside the casualty roll. Strider signed it yesterday. According to Records, his hand has been still for five years.</aside>':
   s.room==='ledger'&&s.line===1?paleWatchEvidence():
-  offer&&p.paleWatch?.receiver?'<aside class="timing-strip">Rescue cradle tuned · Shift + N or Controls → Nav to locate a lifeboat.</aside>':
+  offer&&p.paleWatch?.receiver?'<aside class="timing-strip">'+controlText('Rescue cradle tuned · Shift + N or Controls → Nav to locate a lifeboat.')+'</aside>':
   witness&&s.line===4&&p.paleWatch?.rescue&&!p.paleWatch.transfer?
    '<aside class="timing-strip">The stitches are as long as the ones in Jori’s cuff. Somebody had to do this in a hurry.</aside>':'';
  const details=offer?'<span class="eyebrow">Private flight plan · Nami Kade</span><h2>Trace the Greyfin</h2><dl><dt>Objective</dt><dd>Fly with Kade to Sunward. Trace the cruiser from its last recorded berth near Copper Reach.</dd><dt>Flight intelligence</dt><dd>Threat level unknown. Concord Security has issued no briefing for this flight.</dd><dt>Proposed fee</dt><dd>7,000 credits</dd></dl>':'<span class="eyebrow">'+esc(name)+'</span><p>'+esc(line)+'</p>';

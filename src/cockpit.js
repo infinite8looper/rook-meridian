@@ -833,7 +833,7 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const notice=flight.deckNotice,visible=notice&&Date.now()<notice.until&&!radio?.time;
  // The second boat casts off in the pause between Rusk's calls. Leave
  // the scope active and let navigation warnings take priority here.
- const text=visible?flightHint(notice.text):radio?.time?'':downriverRadio(p.mission?.expeditionState);
+ const text=visible?(notice.literal?notice.text:flightHint(notice.text)):radio?.time?'':downriverRadio(p.mission?.expeditionState);
  if(deck.notice.textContent!==text)deck.notice.textContent=text;
  const wing=reliefTelemetry();
  const convoy=!!wing&&convoyWatch();
@@ -2330,7 +2330,7 @@ function paintAftSeat(w,h,frame){
  g.save();g.translate(x,py);g.rotate(roll);g.scale(scale,scale);
  g.fillStyle='#101a1de6';g.fillRect(-67,-11,134,21);
  g.fillStyle=warning.active?'#ff996e':fit.accent;g.fillRect(-63,-6,2,12);
- deckText(g,warning.active&&!warning.acknowledged?'AFT  /  [  ACKNOWLEDGE':'AFT  /  '+ship().name.toUpperCase(),-55,-1,8,'#c2d6d1','left',112);
+ deckText(g,warning.active&&!warning.acknowledged?taskInput()==='touch'?'AFT  /  TAP TO ACKNOWLEDGE':'AFT  /  [  ACKNOWLEDGE':'AFT  /  '+ship().name.toUpperCase(),-55,-1,8,'#c2d6d1','left',112);
  let state=pilotSpeedReading()+' m/s  ·  NO LOCK';
  if(contact)state=(risk?'THREAT  ':'CONTACT  ')+displayDistance(dist(flight.pos,pilotSightFix(contact)));
  if(sternMonitor()&&!warning.active){

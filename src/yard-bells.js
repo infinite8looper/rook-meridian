@@ -94,7 +94,7 @@ function yardBellNote(){
   'Bring the recordings to Evan Arlen at the Silver Harbor Shipyard bar. He can tune the box from the shift clocks.';
 }
 function yardBellLog(){
- return p.yardBells?'<article class="card"><h3>When the crews go home</h3><p>'+esc(yardBellNote())+'</p>'+yardBellSlips()+
+ return p.yardBells?'<article class="card"><h3>When the crews go home</h3><p>'+esc(controlText(yardBellNote()))+'</p>'+yardBellSlips()+
   (p.yardBells.tuned?button('Play my copy','yardbell:copy','act'):'')+'</article>':'';
 }
 function yardBellRecord(e){
@@ -150,7 +150,7 @@ function updateYardPickup(dt){
  const next=s.samples.indexOf(false);
  const message='Berth '+e.yardCradle+' · '+time+' · '+(next<0?'Return to Arlen at the shipyard bar':'Next berth '+s.berths[next]+' · N to select');
  observeContact(e,'Sounding pickup');
- log(message);save();notify(message);sound('yard-bell',{notes:[yardBellKeys[i]]});
+ log(message);save();notify(controlText(message),2600,true);sound('yard-bell',{notes:[yardBellKeys[i]]});
 }
 function yardBellScope(g,e,accent){
  const i=yardBellSlot(e),s=p.yardBells;
@@ -166,7 +166,7 @@ function yardBellScope(g,e,accent){
   if(x)g.lineTo(x+106,y);else g.moveTo(106,y);
  }
  g.strokeStyle=color;g.lineWidth=1.5;g.stroke();
- deckText(g,done?'ON FILE · O TO REPLAY':progress?'RECORDING '+Math.floor(progress*100)+'%':d>380?'F2 · APPROACH 380 M':'O · RECORD FOR 3 S',106,91,10,color);
+ deckText(g,done?'ON FILE · '+pilotKey('KeyO')+' TO REPLAY':progress?'RECORDING '+Math.floor(progress*100)+'%':d>380?pilotKey('F2')+' · APPROACH 380 M':pilotKey('KeyO')+' · RECORD FOR 3 S',106,91,10,color);
  return true;
 }
 function yardBellLamps(e,r,rot){
@@ -190,14 +190,14 @@ function yardBellBox(){
  const s=p.yardBells,stage=yardBellStage();
  if(!s)return '<p>Launch and scan three assembly berths, then bring their recordings back to this table. You can take other work along the way.</p>'+
   button('Take the empty box','yardbell:start','act primary');
- if(stage==='out')return yardBellSlips()+'<p>'+esc(yardBellNote())+'</p>';
+ if(stage==='out')return yardBellSlips()+'<p>'+esc(controlText(yardBellNote()))+'</p>';
  if(!s.tuned)return '<p>Arlen checks the three shift clocks against your recordings.</p>'+yardBellSlips()+
   '<div class="actions">'+button('Have Arlen tune the box','yardbell:tune','act primary')+'</div>';
  const etched=s.pins.map(i=>s.berths[i]);
  const pins='<div class="bell-cylinder" role="img" aria-label="Pins in order, '+esc(etched.join(', ')||'none set')+'">'+
   [0,1,2].map(i=>'<b'+(i<etched.length?' class="set"':'')+'>'+(etched[i]??'·')+'</b>').join('')+'</div>';
  const play=button('Play the box','yardbell:play','act');
- if(s.ending)return pins+'<p>'+esc(yardBellNote())+'</p>'+play;
+ if(s.ending)return pins+'<p>'+esc(controlText(yardBellNote()))+'</p>'+play;
  return pins+'<p>Arlen has enough wire to run the tune into every flat on the landing. Or he can take the box home for his little girl.</p>'+
   '<div class="actions">'+button('Leave it by her pillow','yardbell:home','act primary')+button('Connect the house line','yardbell:wire','act')+play+'</div>';
 }

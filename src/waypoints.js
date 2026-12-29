@@ -174,7 +174,8 @@ function independentBerthGuide(){
     flight.berthQueued||heldDockOrder()||releasedDestination())return;
  const port=consoleBerth();
  if(!port||!['station','planet'].includes(port.kind))return;
- const distance=dist(flight.pos,navigationPoint(port));
+ // The same range as the port's marker and the target screen.
+ const distance=dist(flight.pos,pilotSightFix(port));
  const title=DisplayNames.text(port.name)+' · '+displayDistance(distance);
  const hint='F3 to dock directly · L for other contacts';
  const action='visitberth:'+encodeURIComponent(p.system)+'/'+port.id;

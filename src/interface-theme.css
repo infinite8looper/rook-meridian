@@ -921,6 +921,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .console-grid:has(>.track-scope)>button{padding:1px 4px;font:600 14px/16px var(--sans)}
 .console-grid button[data-stock]::after{display:block;content:'×' attr(data-stock);font:600 14px/16px var(--mono);color:#e9c887;white-space:nowrap;pointer-events:none}
 .console-grid button[data-discharge]::after{content:attr(data-discharge) ' of ' attr(data-stock)}
+.console-grid button[data-discharge="0"]::after{content:attr(data-stock) ' aboard'}
 .console-grid button[data-stock]:disabled{opacity:.72;background:#0b1c1e}
 .flight-console [data-action^="flighthold:"]{touch-action:none;user-select:none;-webkit-user-select:none}
 .console-lateral{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:4px;flex:none;margin-bottom:4px}

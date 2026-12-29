@@ -296,7 +296,7 @@ function postcardPage(){
   }else{
    line=haroLines.packed;
    caption=c.ships?'Take the stamped card to Bess at Hearth.':
-    'Optional postmark · In Controls → Nav, select Foundry and use Scan (O) within 700 m of the surface. Then select Hearth.';
+    flightHint('Optional postmark · In Controls → Nav, select Foundry and use Scan (O) within 700 m of the surface. Then select Hearth.');
    plot('Manhattan');
   }
  }else return;
@@ -312,7 +312,7 @@ function postWindow(){
  const replay=line&&prefs.voice?button('Replay','postcard:replay','smallBtn')+button('Stop','postcard:stop','smallBtn'):'';
  const art=c?.offered&&!c.missing&&(!c.done||!c.followed)?postcardPrint(c):'';
  return '<article class="leftcard section post-desk"><div><span class="eyebrow">Night Sort · '+title+'</span>'+
-  (line?'<h2>'+speaker+'</h2><p>'+esc(line)+'</p>':'')+(caption?'<p>'+esc(caption)+'</p>':'')+
+  (line?'<h2>'+speaker+'</h2><p>'+esc(line)+'</p>':'')+(caption?'<p>'+esc(controlText(caption))+'</p>':'')+
   (controls||replay?'<div class="actions">'+controls+replay+'</div>':'')+'</div>'+art+'</article>';
 }
 function postcardAction(id){

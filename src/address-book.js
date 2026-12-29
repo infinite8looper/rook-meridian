@@ -67,7 +67,7 @@ function pilotAddresses(){
     id===haroSeat&&p.hearthPost?.card?.delivered?'He brought the sorting lamp from Hearth. '+postcardNote(p.hearthPost.card):
     room===quietResidentRoom&&person===quietResidents[0]&&p.lastOrders?orderNotes():
     (person===liftOperator||room===liftRoom&&id==='mo')&&p.liftBook?liftNote():
-    room===yardBellRoom&&id==='arlen'&&p.yardBells?yardBellNote():
+    room===yardBellRoom&&id==='arlen'&&p.yardBells?controlText(yardBellNote()):
     room===laundryRoom&&id==='hettie'&&laundryOpen()?laundryNote():
     room===quayRoom&&id==='wynn'&&quayNote()?quayNote():
     room===scholarRoom&&id==='denby'&&(nightClassState()||bicycleNote())?

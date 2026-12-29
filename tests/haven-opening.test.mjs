@@ -50,3 +50,37 @@ test('cold opening waits for sky and both materials, including a mid-call reload
  run('textures.add(havenMaterials[2]);updateHavenOpening(.2,false);updateHavenOpening(.1,false)');
  assert.ok(run("havenElapsed()===10.1&&calls.length===1&&calls[0][1]==='Nell Armitage'&&Math.abs(calls[0][2]-1.08)<.001"));
 });
+
+test('the rescue boat is in the picture whenever somebody aboard it speaks',()=>{
+ const {run}=game({startFree:false});
+ const away=run(`(()=>{
+  const bad=[];
+  for(const call of havenRadio.slice(6))for(let t=call.at;t<=call.at+call.seconds;t+=.1){
+   const camera=havenCamera(t),boat=havenBoatPose(t).pos;
+   const angle=Math.acos(clamp(V.dot(camera.basis[2],V.unit(V.sub(boat,camera.eye))),-1,1));
+   if(angle>camera.fov*.35)bad.push([+t.toFixed(1),+angle.toFixed(2)]);
+  }
+  return bad;
+ })()`,30000);
+ assert.equal(JSON.stringify(away),'[]');
+});
+
+test('each place is named on arrival and the title then leaves the picture',()=>{
+ const {run}=game({startFree:false});
+ const shown=run(`JSON.stringify(havenFrames.map(f=>{
+  cinema={chapter:{haven:true}};havenCaption(f);
+  return (ui.innerHTML.match(/<h1>(.*?)<\\/h1>/)||[])[1]||'';
+ }))`);
+ assert.deepEqual(JSON.parse(shown),['Haven Seven','Haven Seven','','','','','','','Rescue boat','','']);
+});
+
+test('Next on the loading card cannot drop unheard calls, while Skip still leaves',()=>{
+ const {run}=game({startFree:false});
+ run(`p=newPilot('classic');p.havenOpening={at:0};spawnLocal();
+  renderer.tex=()=>null;beginHavenOpening();advanceScene();advanceScene()`);
+ assert.ok(run('cinema.chapter.preparing&&cinema.index===0&&havenElapsed()===0'));
+ run('renderer.tex=()=>true;updateHavenOpening(.1,false);advanceScene()');
+ assert.equal(run('cinema.index'),1);
+ run('cinema.chapter.preparing=true;advanceScene(true)');
+ assert.ok(run('!p.havenOpening&&!cinema?.chapter?.haven'));
+});
