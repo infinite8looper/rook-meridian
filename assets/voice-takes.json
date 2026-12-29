@@ -36408,5 +36408,95 @@
     "text": "Wing leader lost. Rendezvous checkpoint restored.",
     "reference_sha256": "a40a5f8c4ebc5058a7e3b821d37cd2d7b99d3f3ab084313ec6e7049ebc275059",
     "reference_text": "Wing leader lost. Isar combat checkpoint restored."
+  },
+  "d0ed41157dc6933f5fd3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 2392126377,
+    "speaker": "Lane control",
+    "text": "You\u2019re clear for departure, Nell. See you next week.",
+    "direction": "A man in his early forties with a lived-in middle register, slight rasp, natural American English. He is an air traffic controller on the night shift, talking directly to a pilot he knows well. Quiet and casual. He smiles on the second sentence, signing off a familiar flight."
+  },
+  "e52249c02a2d176b69e0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3844229642,
+    "speaker": "Nell Armitage",
+    "text": "Night, Haven. Am I taking this whole load out alone?",
+    "reference_sha256": "8fafc111919c42e38e723c1e3d86e2db284cf365e60761d4970afd6352ad4a43",
+    "reference_text": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch."
+  },
+  "fec5b411ca2a1cc455fb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4274369886,
+    "speaker": "Lane control",
+    "text": "Look behind you. Three of our fighters, all yours.",
+    "reference_sha256": "312b26039baf9e3a224b52c9ace1b25463392334cfb6f86e81e2e495f7fbfb59",
+    "reference_text": "You\u2019re clear for departure, Nell. See you next week.",
+    "spoken_text": "Look behind you. Three of our fighters... all yours."
+  },
+  "29d92f2d2d67c53e72e3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 702099319,
+    "speaker": "Nell Armitage",
+    "text": "I see your three. Who\u2019s that coming up underneath the station?",
+    "reference_sha256": "8fafc111919c42e38e723c1e3d86e2db284cf365e60761d4970afd6352ad4a43",
+    "reference_text": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch.",
+    "spoken_text": "I see your three... Who\u2019s THAT, coming up underneath the station?"
+  },
+  "cee2641cc1581e48b028.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 2392126377,
+    "speaker": "Lane control",
+    "text": "Those aren\u2019t ours. All decks, seal the pressure doors!",
+    "direction": "A man in his early forties with a lived-in middle register, slight rasp, natural American English. He is an air traffic controller on the night shift, talking directly to a pilot he knows well. Genuine alarm. The first words are a quiet realization. Then he shouts orders in rapid succession, sharply and with force."
+  },
+  "edbaecc79ea66e184f35.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 2392126378,
+    "speaker": "Nell Armitage",
+    "text": "Missiles! They\u2019re firing at the station!",
+    "direction": "A mature female cargo pilot in her fifties, low smoky alto, American English, quick natural speech. A sudden shout of alarm, she has just seen missiles heading towards her friends. Breathless, urgent, scared for their lives. "
+  },
+  "41843b09bb836e426f90.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1099184905,
+    "speaker": "Elias Rook",
+    "text": "Silas, take my sleeve. Hold on. I\u2019ve got to stop the bleeding.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "7545dc2ca64323dda55f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1967512694,
+    "speaker": "Freeport survivor",
+    "text": "Rook, what about your ship?",
+    "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
+    "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport.",
+    "spoken_text": "Rook... What about your ship?"
+  },
+  "38e6782df94cafee9cc2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 954628141,
+    "speaker": "Elias Rook",
+    "text": "She was still docked. Just get us to Hearth.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

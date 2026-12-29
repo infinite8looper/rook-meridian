@@ -6,6 +6,13 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 ## December 29 · Both campaigns and whole-game review
 
+### December 29, 09:00 EST · Haven and Sundial
+
+- Jeremy saw an unshaded opening and fighters flying through the tower. Cold profile with a delayed sky reproduced the white station against black. The campaign page primes three maps. The clock and resumed radio wait behind a title card. The three escorts now keep parallel courses past the end of the station. Tests sweep the meshes through the hub, bridges, districts and glass and check separation every 1/60 second. Compare havenBefore2, havenGL and the latest havenCanvas under /private/tmp/rook-dec29. Rerun scripts/play/haven-launch.mjs on both paths for visual review after further edits.
+- Replaced six calls with nine. The pilots distinguish the escorts from the attackers and Rook calls to Silas in the lifeboat. Played back alternate synthetic takes A through F. Selected CBDBCFABA (first F). Audited 3,531 of 3,744 total dialogue lines. Prior six audio masters remain on disk, outside the active index.
+- Flight late6j brought Quill home and late9f completed the folio return. The stock pilot in late7c reached the bow gun after the plate stopped recommending fire through the hull. The next four were almost impervious to projectiles because a short step ended at the shield. brokenGun.tap reproduces all four misses. gunFixed.tap passes. late7e is clearing them. late10c escaped following the lights, late10d continued from the other side.
+- Next implement Jeremy’s live key cues, holo above orders, persistent hull, shield, throttle and power, and interactive player and target schematics. Keep the old controls accessible. Check the whole flight HUD in cockpit, chase and rear views on desktop and small screens. Remaining pilots are late7e, late8a, late10d and late11a.
+
 ### December 29, 08:43 EST · The Wager, Cedar and the Veil
 
 - Published 30683746 to main and dev. Run 52487789160 failed two exact garment digests on Intel. Used both Node architectures to compare the same 419 parts. The largest difference was 5.69e-14 mm. Pinned both byte streams. Both local architecture checks passed. Track [52529425883](https://github.com/infinite8looper/rook-meridian/actions/runs/52529425883).

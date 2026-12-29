@@ -4109,3 +4109,7 @@ button.ward-row i{right:auto;left:-11px}
  .vale-table .actions{grid-column:1;grid-row:2;display:flex;flex-wrap:nowrap;margin:0;gap:4px;padding:4px}
  .vale-table .actions .act{flex:auto;padding:5px 3px;font-size:13px;min-height:36px}
 }
+
+.haven-leader{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;background:radial-gradient(ellipse at 68% 85%,#143537,#080f1b 65%,#040810);color:#edf7f7}
+.haven-leader h1{font:italic 800 clamp(40px,8vw,96px)/1.25 var(--display);margin:.08em 0}
+.haven-leader p{margin:0;color:#bad1d3}

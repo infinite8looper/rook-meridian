@@ -1095,7 +1095,18 @@ async function fight(ctx, s, hostiles) {
     if (every(st, 'lastN', 900)) await input.tap('KeyN', 'engage the marked ' + marked.name);
     return;
   }
-  if (!focus || !pilotTarget && focus.d > nearest.d * 2 + 300 && (nearest.name !== armor || focus !== marked)) { await input.hold([], f.keys); if (every(st, 'lastR', 600)) await input.tap('KeyR', 'nearest hostile'); return; }
+  if (!focus || !pilotTarget && focus.d > nearest.d * 2 + 300 && (nearest.name !== armor || focus !== marked) &&
+      (focus.id!==st.lastNearestFocus||s.now-st.lastNearestAt>3000)) {
+    // R can choose the same mission ship. Do not leave the cursor at
+    // full deflection while waiting for a different lock.
+    await input.hold([], f.keys);
+    if(f.mouseFlight)await input.move(W/2,H/2);
+    if (every(st, 'lastR', 600)){
+      st.lastNearestFocus=focus?.id;st.lastNearestAt=s.now;
+      await input.tap('KeyR', 'nearest hostile');
+    }
+    return;
+  }
   // A distant hostile is closed with the pursuit autopilot (F2 on a hostile), not by hand.
   // An incoming hit is no reason to abandon the plotted course around
   // the shell. The straight line to the next marker goes through the rim.
@@ -1145,9 +1156,11 @@ async function fight(ctx, s, hostiles) {
     if(f.energy>=80)st.chargeLance=false;
   }
   const firingRange=Math.min(f.gunRange*.95,lance?1350:650);
-  if (onScreen && !blocked && focus.d < firingRange &&
+  const shift=s.plate?.shown&&s.plate.verb==='Move clear of'&&s.plate.cap.match(/^HOLD ([IKAD])$/i);
+  if(shift)keys.push('Key'+shift[1].toUpperCase());
+  if (!shift && onScreen && !blocked && focus.d < firingRange &&
       f.energy > 6 && !(lance&&st.chargeLance)) keys.push('KeyJ');
-  if (!ctx.opt['crew-patrol'] && s.p.missiles > 0 && onScreen && !blocked && offCentre < .3 && focus.d < 900 && focus.d > 120 && every(st, 'lastMissile', 2600)) await input.tap('KeyQ', 'missile at ' + focus.name);
+  if (!shift && !ctx.opt['crew-patrol'] && s.p.missiles > 0 && onScreen && !blocked && offCentre < .3 && focus.d < 900 && focus.d > 120 && every(st, 'lastMissile', 2600)) await input.tap('KeyQ', 'missile at ' + focus.name);
   // Stand off at 250-500 m: close passes swing the target across the glass faster than the guns can follow.
   // A picket can match full throttle just outside the pilot's firing
   // envelope. Close with the thruster even when the gun can reach farther.
@@ -1164,7 +1177,7 @@ async function fight(ctx, s, hostiles) {
     // Stagger the two axes so the ship never stops for both reversals.
     const beat=Math.floor((Date.now()-st.combat.since)/720)%4;
     keys.push(beat<2?'KeyA':'KeyD',beat===1||beat===2?'KeyI':'KeyK');
-  } else if (!blocked && f.lastHitAgo < 2.5) keys.push(Math.floor(Date.now() / 1700) % 2 ? 'KeyA' : 'KeyD'); // under fire: slide
+  } else if (!shift && !blocked && f.lastHitAgo < 2.5) keys.push(Math.floor(Date.now() / 1700) % 2 ? 'KeyA' : 'KeyD'); // under fire: slide
   const c = st.combat; c.ticks = (c.ticks || 0) + 1; if (keys.includes('KeyJ')) c.firing = (c.firing || 0) + 1;
   if (every(st, 'combatLog', 10000)) say('fight ·', focus.name, Math.round(focus.d) + ' m', 'hp', Math.round(focus.health ?? -1) + '/' + Math.round(focus.maxHealth ?? -1), '· energy', Math.round(f.energy), '· trigger held', Math.round(100 * (c.firing || 0) / c.ticks) + '% of fight', '· hostiles', hostiles.length, '· on screen', onScreen, 'off-centre', offCentre.toFixed(2));
   await input.hold(keys, f.keys);

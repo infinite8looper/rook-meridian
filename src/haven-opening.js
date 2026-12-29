@@ -3,25 +3,37 @@
 // Seconds from the first view of Haven. Silent intervals belong to the
 // flight action. The archive uses the established cast recordings.
 const havenRadio=[
- {at:5,seconds:3.92,speaker:'Lane control',caption:'Haven departure desk',line:'Packet Nine, the cargo arm is clear. You have the south lane.'},
- {at:8.92,seconds:5.68,speaker:'Nell Armitage',caption:'Packet Nine',line:'Clear of the arm, Haven. Tell the loaders that last cradle held.'},
- {at:17.60,seconds:4.72,speaker:'Lane control',caption:'Haven departure desk',line:'I will, Nell. Three fighters coming off the watch deck. They’ll take you to the fold.'},
- {at:25.32,seconds:5.84,speaker:'Nell Armitage',caption:'Packet Nine',line:'Haven, are those your three? I have something else below the lane. No running lights.'},
- {at:35.32,seconds:4.48,speaker:'Lane control',caption:'Haven departure desk',line:'They’re inside the watch line. Close the pressure doors. Everybody off the bridge.'},
- {at:40.32,seconds:3.60,speaker:'Nell Armitage',caption:'Packet Nine',line:'Three white trails, Haven. They’re going straight for you.'}
+ {at:5,seconds:3.92,speaker:'Lane control',caption:'Haven Seven · Traffic control',line:'You’re clear for departure, Nell. See you next week.'},
+ {at:8.92,seconds:5.68,speaker:'Nell Armitage',caption:'Nell Armitage · Freighter Packet Nine',line:'Night, Haven. Am I taking this whole load out alone?'},
+ {at:13.65,seconds:3.6,speaker:'Lane control',caption:'Haven Seven · Traffic control',line:'Look behind you. Three of our fighters, all yours.'},
+ {at:22.85,seconds:5.2,speaker:'Nell Armitage',caption:'Nell Armitage · Freighter Packet Nine',line:'I see your three. Who’s that coming up underneath the station?'},
+ {at:31.1,seconds:4.1,speaker:'Lane control',caption:'Haven Seven · Traffic control',line:'Those aren’t ours. All decks, seal the pressure doors!'},
+ {at:35.65,seconds:3.9,speaker:'Nell Armitage',caption:'Nell Armitage · Freighter Packet Nine',line:'Missiles! They’re firing at the station!'},
+ {at:52,seconds:5,speaker:'Elias Rook',caption:'Elias Rook · Rescue boat',line:'Silas, take my sleeve. Hold on. I’ve got to stop the bleeding.'},
+ {at:57.35,seconds:2.7,speaker:'Freeport survivor',caption:'Kez Marr · Rescue boat',line:'Rook, what about your ship?'},
+ {at:61.2,seconds:3.3,speaker:'Elias Rook',caption:'Elias Rook · Rescue boat',line:'She was still docked. Just get us to Hearth.'}
 ];
 const havenOpeningEnd=68.5;
-const havenFrames=[{at:0,line:'',speaker:''},...havenRadio,{at:49,line:'',speaker:''}].map(frame=>({...frame,shot:'haven'}));
+const havenFrames=[{at:0,line:'',speaker:''},...havenRadio.slice(0,6),{at:40.25,line:'',speaker:''},...havenRadio.slice(6)].map(frame=>({...frame,shot:'haven'}));
 const havenDomes=[[518,0,0],[-520,0,0],[0,0,391]];
-const havenPatrol=[[87,10,187],[144,10,187],[115,10,237]];
+// Fly a parallel escort past the starboard end of the hub. The bridge
+// below the formation connects the district to the receiving tower.
+const havenPatrol=[[315,118,170],[299,127,192],[332,110,193]];
 const havenIntruders=[[895,-280,-623],[900,-288,-614],[899,-289,-629]];
-const havenWatchLaunch=havenRadio[1].at+havenRadio[1].seconds+5;
-const havenReveal=havenRadio[3].at+6,havenFire=havenReveal+2,havenBreak=havenRadio[5].at+3;
-const havenEscape=havenRadio[2].at+havenRadio[2].seconds+8+14;
+const havenWatchLaunch=havenRadio[2].at+1.8;
+const havenReveal=havenRadio[3].at+6,havenFire=havenReveal+2,havenBreak=40.25;
+const havenEscape=havenBreak+3;
 
 function havenTrack(from,to,speed,seconds){
  const delta=V.sub(to,from),axis=V.unit(delta);
  return {pos:V.add(from,V.mul(axis,clamp(speed*seconds,0,V.len(delta)))),basis:V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]))};
+}
+function havenPatrolPose(i,t){
+ const from=havenPatrol[i];
+ return havenTrack(from,V.add(from,[-275,170,-1620]),109,t-havenWatchLaunch);
+}
+function havenPacketPose(t){
+ return havenTrack([-85,110,-124],[-218,190,-1744],23,t);
 }
 function havenBoatPose(t){
  const from=[205,-80,-245],to=[1800,-566,-1260],length=dist(from,to),elapsed=Math.max(0,t-havenEscape);
@@ -31,16 +43,16 @@ function havenBoatPose(t){
 }
 function havenCamera(t){
  if(t<havenRadio[2].at){
-  const packet=havenTrack([-65,110,-71],[-198,190,-1691],23,t);
-  const q=smoothStep(clamp((t-2)/12,0,1));
+  const packet=havenPacketPose(t);
+  const q=smoothStep(clamp((t-1)/10,0,1));
   return lookAt(V.mix([-492,278,-1250],V.add(packet.pos,[64,24,-89]),q),
    V.mix([35,8,15],V.add(packet.pos,[0,0,17]),q),.87-.055*q);
  }
  if(t<havenReveal){
-  const patrol=havenTrack(havenPatrol[0],[-80,200,-923],109,t-havenWatchLaunch);
+  const patrol=havenPatrolPose(0,t);
   const q=smoothStep(clamp((t-havenWatchLaunch)/8,0,1));
-  const eye=V.add(patrol.pos,V.mix([84,33,106],[80,23,-77],q));
-  return lookAt(eye,V.add(patrol.pos,[12,1,15]),.83);
+  const eye=V.add(patrol.pos,V.mix([76,49,27],[63,36,-42],q));
+  return lookAt(eye,V.add(patrol.pos,[0,-4,14]),.85);
  }
  if(t<havenBreak){
   const pose=havenTrack(havenIntruders[0],[0,0,0],0,0);
@@ -108,12 +120,12 @@ function renderHavenOpening(t){
   const pos=V.add(base,V.mul(drift,age+2)),rot=V.basis(a+age*.045,(i%3-1)*age*.039,i*.67+age*.027);
   r.mesh('haven-remnant-'+(i+1),()=>Landmarks.havenRemnant(havenRemains[i][1],i+1),pos,1,rot,17);
  }
- if(t<havenReveal-2){
-  const packet=havenTrack([-65,110,-71],[-198,190,-1691],23,t);
+ if(t<havenReveal){
+  const packet=havenPacketPose(t);
   drawShip(49,packet.pos,7,packet.basis,'#a59572',.57,r);
  }
- if(t<havenWatchLaunch+12)for(const [i,from] of havenPatrol.entries()){
-  const pose=havenTrack(from,[-80+i*17,200,-923],109,t-havenWatchLaunch);
+ if(t<havenReveal)for(const i of havenPatrol.keys()){
+  const pose=havenPatrolPose(i,t);
   drawShip(5,pose.pos,2.3,pose.basis,'#748990',t>=havenWatchLaunch?1.22:.09,r);
  }
  if(t>=havenReveal&&t<havenBreak+.30){
@@ -145,16 +157,34 @@ function renderHavenOpening(t){
  renderDetonations(r,blasts);r.finish(true);
 }
 function havenElapsed(){return Math.min(havenOpeningEnd,cinema.frames[cinema.index].at+cinema.age)}
+const havenMaterials=['art/sky-haven.webp','art/deck-bay-materials.webp','art/material-hull-surface.webp'];
+function prepareHaven(){
+ // Ask for all three together, including the atlas on the tower. Loading
+ // the sky alone still leaves its panels white on a cold GPU.
+ let ready=true;
+ for(const path of havenMaterials)if(!renderer.tex(path)&&!Art.faults.has(path))ready=false;
+ return ready;
+}
 function beginHavenOpening(){
  const t=clamp(Number(p.havenOpening?.at)||0,0,havenOpeningEnd);
  if(t>=havenOpeningEnd){finishHavenOpening();return}
  const index=havenFrames.findLastIndex(f=>f.at<=t);
  p.havenOpening={at:t};
- playScene(havenFrames,{title:'The last departure',location:'Haven Seven',haven:true},finishHavenOpening,{index,age:t-havenFrames[index].at});
+ playScene(havenFrames,{title:'The last departure',location:'Haven Seven',haven:true,preparing:!!renderer?.tex&&!prepareHaven()},finishHavenOpening,{index,age:t-havenFrames[index].at});
  save();
 }
 function finishHavenOpening(){
  delete p.havenOpening;beginHearthArrival();
+}
+function havenCaption(f){
+ if(cinema.chapter.preparing){
+  ui.className='';
+  ui.innerHTML='<div class="haven-leader"><span class="eyebrow">The Hollow Choir</span><h1>Haven Seven</h1><p>A free port in the Veil</p></div>'+
+   '<div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div>';
+  ensurePadFocus();return;
+ }
+ if(f.at>=52)openingCaption(f,'Rescue boat','Bound for Hearth');
+ else openingCaption(f,'Haven Seven','Free port · Veil-17');
 }
 function openingCaption(f,place,area){
  ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">'+esc(area)+'</div><h1>'+esc(place)+'</h1></div>'+
@@ -164,6 +194,16 @@ function openingCaption(f,place,area){
 }
 function updateHavenOpening(dt,draw=true){
  const c=cinema,old=havenElapsed();
+ if(c.chapter.preparing){
+  c.loadTime=(c.loadTime||0)+dt;
+  // A missing file must not strand a pilot in the title card.
+  if(!prepareHaven()&&c.loadTime<12)return;
+  c.chapter.preparing=false;
+  const f=c.frames[c.index];
+  havenCaption(f);
+  if(f.line&&c.age<f.seconds)AudioDeck.speak(f.line,f.speaker,c.age);
+  dt=0;
+ }
  c.age+=dt;worldClock+=dt;
  const t=havenElapsed(),next=c.frames[c.index+1];
  if(t>=havenOpeningEnd){advanceScene(true);return}

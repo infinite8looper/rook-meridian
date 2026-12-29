@@ -142,3 +142,31 @@ test('the plate asks for the trigger once a gun is in the sight, and for F2 when
  run('flight.yaw+=.5;flight.direction=V.basis(flight.yaw,flight.pitch,0)');
  assert.deepEqual([...run('[hostileTask(e).action.verb,hostileTask(e).action.command]')],['Track','goto']);
 });
+
+test('a chosen gun behind the hull gets a movement key until the deck clears',()=>{
+ const run=battle();
+ run(`place(0,-6,2);e.trackedGun='t1';updateSundial(e,s,.5)`);
+ assert.ok(run("e.gunsInView===false&&e.trackedGun==='t1'"));
+ assert.match(run("taskControl(hostileTask(e).action,'keyboard').press"),/^flighthold:Key[AIKD]$/);
+ run("place(0,7,4);updateSundial(e,s,.5)");
+ assert.ok(run("e.gunsInView===true&&e.trackedGun==='t1'"));
+ assert.notEqual(run('hostileTask(e).action.verb'),'Move clear of');
+});
+
+test('a short projectile step through the field reaches the same gun as a continuous beam',()=>{
+ const run=battle();
+ const hits=run(`(()=>{
+  updateSundial(e,s,.05);
+  const up=V.basis(e.yaw,e.pitch,e.roll)[1],bad=[];
+  for(const gun of deckGunMounts(e)){
+   const to=npcMountPose(e,gun).targetPoint,from=V.add(to,V.mul(up,260)),axis=V.mul(up,-1);
+   const beam=weaponRayContact(from,axis,e,270);
+   if(beam?.mount?.key!==gun.key)continue;
+   let hit;
+   for(let d=0;d<270&&!hit;d+=10)hit=weaponRayContact(V.add(from,V.mul(axis,d)),axis,e,10);
+   if(hit?.mount?.key!==gun.key)bad.push(gun.key);
+  }
+  return bad;
+ })()`);
+ assert.deepEqual([...hits],[]);
+});

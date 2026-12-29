@@ -31,8 +31,8 @@ export async function havenFilm(evaluate){
   if(s.boat){firstBoat??=s.boat;lastBoat=s.boat}
  },finish(){
   const travel=firstBoat&&Math.hypot(...lastBoat.map((v,i)=>v-firstBoat[i]));
-  if(!district||!escort||!contact||!breakup||cues.size!==6||!(travel>1900))throw Error('Incomplete Haven opening '+JSON.stringify({district,escort,contact,breakup,cues:cues.size,travel}));
-  return 'six calls, all three domes and escort ships, thirteen structural remains and '+Math.round(travel)+' m of rescue flight';
+  if(!district||!escort||!contact||!breakup||cues.size!==radio.length||!(travel>1900))throw Error('Incomplete Haven opening '+JSON.stringify({district,escort,contact,breakup,cues:cues.size,travel}));
+  return radio.length+' calls, all three domes and escort ships, thirteen structural remains and '+Math.round(travel)+' m of rescue flight';
  }};
 }
 

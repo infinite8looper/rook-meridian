@@ -46790,10 +46790,10 @@
     "scene": "hearth"
   },
   {
-    "key": "Lane control\nPacket Nine, the cargo arm is clear. You have the south lane.",
-    "line": "Packet Nine, the cargo arm is clear. You have the south lane.",
+    "key": "Lane control\nYou’re clear for departure, Nell. See you next week.",
+    "line": "You’re clear for departure, Nell. See you next week.",
     "speaker": "Lane control",
-    "text": "Packet Nine, the cargo arm is clear. You have the south lane.",
+    "text": "You’re clear for departure, Nell. See you next week.",
     "profile": {
       "names": [
         "Tessa"
@@ -46807,10 +46807,10 @@
     "scene": "haven-opening"
   },
   {
-    "key": "Nell Armitage\nClear of the arm, Haven. Tell the loaders that last cradle held.",
-    "line": "Clear of the arm, Haven. Tell the loaders that last cradle held.",
+    "key": "Nell Armitage\nNight, Haven. Am I taking this whole load out alone?",
+    "line": "Night, Haven. Am I taking this whole load out alone?",
     "speaker": "Nell Armitage",
-    "text": "Clear of the arm, Haven. Tell the loaders that last cradle held.",
+    "text": "Night, Haven. Am I taking this whole load out alone?",
     "profile": {
       "names": [
         "Karen"
@@ -46824,10 +46824,10 @@
     "scene": "haven-opening"
   },
   {
-    "key": "Lane control\nI will, Nell. Three fighters coming off the watch deck. They’ll take you to the fold.",
-    "line": "I will, Nell. Three fighters coming off the watch deck. They’ll take you to the fold.",
+    "key": "Lane control\nLook behind you. Three of our fighters, all yours.",
+    "line": "Look behind you. Three of our fighters, all yours.",
     "speaker": "Lane control",
-    "text": "I will, Nell. Three fighters coming off the watch deck. They’ll take you to the fold.",
+    "text": "Look behind you. Three of our fighters, all yours.",
     "profile": {
       "names": [
         "Tessa"
@@ -46841,10 +46841,10 @@
     "scene": "haven-opening"
   },
   {
-    "key": "Nell Armitage\nHaven, are those your three? I have something else below the lane. No running lights.",
-    "line": "Haven, are those your three? I have something else below the lane. No running lights.",
+    "key": "Nell Armitage\nI see your three. Who’s that coming up underneath the station?",
+    "line": "I see your three. Who’s that coming up underneath the station?",
     "speaker": "Nell Armitage",
-    "text": "Haven, are those your three? I have something else below the lane. No running lights.",
+    "text": "I see your three. Who’s that coming up underneath the station?",
     "profile": {
       "names": [
         "Karen"
@@ -46858,10 +46858,10 @@
     "scene": "haven-opening"
   },
   {
-    "key": "Lane control\nThey’re inside the watch line. Close the pressure doors. Everybody off the bridge.",
-    "line": "They’re inside the watch line. Close the pressure doors. Everybody off the bridge.",
+    "key": "Lane control\nThose aren’t ours. All decks, seal the pressure doors!",
+    "line": "Those aren’t ours. All decks, seal the pressure doors!",
     "speaker": "Lane control",
-    "text": "They’re inside the watch line. Close the pressure doors. Everybody off the bridge.",
+    "text": "Those aren’t ours. All decks, seal the pressure doors!",
     "profile": {
       "names": [
         "Tessa"
@@ -46875,10 +46875,10 @@
     "scene": "haven-opening"
   },
   {
-    "key": "Nell Armitage\nThree white trails, Haven. They’re going straight for you.",
-    "line": "Three white trails, Haven. They’re going straight for you.",
+    "key": "Nell Armitage\nMissiles! They’re firing at the station!",
+    "line": "Missiles! They’re firing at the station!",
     "speaker": "Nell Armitage",
-    "text": "Three white trails, Haven. They’re going straight for you.",
+    "text": "Missiles! They’re firing at the station!",
     "profile": {
       "names": [
         "Karen"
@@ -46888,6 +46888,61 @@
       "id": "Nell Armitage",
       "slot": 3417839521,
       "direction": "A woman in her late sixties from northern England. Clear focused lower alto, light Yorkshire accent. A careful freight pilot who knows every account by heart. Conversational and matter of fact, with an occasional warm smile."
+    },
+    "scene": "haven-opening"
+  },
+  {
+    "key": "Elias Rook\nSilas, take my sleeve. Hold on. I’ve got to stop the bleeding.",
+    "line": "Silas, take my sleeve. Hold on. I’ve got to stop the bleeding.",
+    "speaker": "Elias Rook",
+    "text": "Silas, take my sleeve. Hold on. I’ve got to stop the bleeding.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "haven-opening"
+  },
+  {
+    "key": "Freeport survivor\nRook, what about your ship?",
+    "line": "Rook, what about your ship?",
+    "speaker": "Freeport survivor",
+    "text": "Rook, what about your ship?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Freeport survivor",
+      "slot": 3910684329,
+      "direction": "An adult voice with a thin middle register, shaken uneven breaths, natural English, urgent restrained delivery without shouting."
+    },
+    "scene": "haven-opening"
+  },
+  {
+    "key": "Elias Rook\nShe was still docked. Just get us to Hearth.",
+    "line": "She was still docked. Just get us to Hearth.",
+    "speaker": "Elias Rook",
+    "text": "She was still docked. Just get us to Hearth.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     },
     "scene": "haven-opening"
   },

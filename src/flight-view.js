@@ -961,14 +961,14 @@ function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.
   c=blendCamera(c,{eye:lockedEye,basis:base,fov:f.fov},lock);f.cam=c.eye.slice();
  }
  if(shake>0)c.eye=V.add(c.eye,[Math.sin(simTime*80)*shake*.6,Math.cos(simTime*91)*shake*.6,0]);return c}
-function playScene(frames,chapter,done,resume){if(!frames?.length){done();return}mode='cine';page='';cinema={frames,index:Math.min(frames.length-1,resume?.index||0),age:resume?.age||0,shotAge:resume?.age||0,shotIndex:0,deckAge:resume?.deckAge||0,title:chapter.title,number:chapter.number||0,location:chapter.location||p.system,chapter};sceneDone=done;resetFlightPointer();setBackdrop('');showCine();const first=frames[cinema.index];if(first.inProgress){cinema.age=5.4;return}if(first.line&&(!(chapter.haven||chapter.hearthArrival)||cinema.age<first.seconds))AudioDeck.speak(first.line,first.speaker,chapter.haven||chapter.hearthArrival?cinema.age:0)}
+function playScene(frames,chapter,done,resume){if(!frames?.length){done();return}mode='cine';page='';cinema={frames,index:Math.min(frames.length-1,resume?.index||0),age:resume?.age||0,shotAge:resume?.age||0,shotIndex:0,deckAge:resume?.deckAge||0,title:chapter.title,number:chapter.number||0,location:chapter.location||p.system,chapter};sceneDone=done;resetFlightPointer();setBackdrop('');showCine();const first=frames[cinema.index];if(first.inProgress){cinema.age=5.4;return}if(first.line&&!chapter.preparing&&(!(chapter.haven||chapter.hearthArrival)||cinema.age<first.seconds))AudioDeck.speak(first.line,first.speaker,chapter.haven||chapter.hearthArrival?cinema.age:0)}
 function advanceScene(skip=false,age=0){if(mode!=='cine')return;AudioDeck.stopVoice();if(skip||cinema.index+1>=cinema.frames.length){cinema=null;let d=sceneDone;sceneDone=null;d();return}const previous=cinema.frames[cinema.index].shot;cinema.index++;cinema.age=age;
  const changed=previous!==cinema.frames[cinema.index].shot;if(changed){cinema.shotAge=0;cinema.shotIndex=cinema.index}
  if(p.homewardDebrief&&cinema.chapter===ClassicStory[0]){
   Object.assign(p.homewardDebrief,{index:cinema.index,shotAge:cinema.shotAge});save()
  }
  rememberRegisterScene();
- showCine();if(changed)cutPicture();if(p.mission?.transferDeck){saveCustodyDeck();save()}if(cinema.chapter?.haven||cinema.chapter?.hearthArrival)save();const f=cinema.frames[cinema.index];if(f.line)AudioDeck.speak(f.line,f.speaker,age)}
+ showCine();if(changed)cutPicture();if(p.mission?.transferDeck){saveCustodyDeck();save()}if(cinema.chapter?.haven||cinema.chapter?.hearthArrival)save();const f=cinema.frames[cinema.index];if(f.line&&!cinema.chapter.preparing)AudioDeck.speak(f.line,f.speaker,age)}
 function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.shotAge??ci.age,scene=(ci.shotIndex||0)*.7;const first=k=>world.find(e=>e.kind===k&&!e.dead&&!e.docked);
  if(p.slot==='register'&&ci.number===6&&ci.chapter===Story[5])return carbonCamera(ci,age);
  if(p.slot==='register'&&ci.number===5&&ci.chapter===Story[4])return fareCamera(ci,age);
@@ -1066,7 +1066,7 @@ function showCine(){let c=cinema,f=c.frames[c.index];
  if(p.slot==='register'&&c.chapter===Story[0]&&f===Story[0].outro[0]&&!c.playedMinute){
   c.playedMinute=true;sound('missingMinute');
  }
- if(c.chapter?.haven){openingCaption(f,'Haven Seven','Veil-17');return}
+ if(c.chapter?.haven){havenCaption(f);return}
  if(c.chapter?.hearthArrival){openingCaption(f,'Hearth','East apron · Medical arrivals');return}
  if(f.bulletin&&!p.lonnerBulletin){p.lonnerBulletin=true;save()}
  if(f.shot==='receipt')showCustodyReceipt();

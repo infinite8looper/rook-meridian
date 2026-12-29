@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+test('the entire Haven departure clears solid geometry and the three escorts keep their separation',()=>{
+ const {run}=game({startFree:false});
+ const hits=run(`(()=>{
+  const hub=Landmarks.havenHub(),ships=[[49,7,havenPacketPose],...havenPatrol.map((_,i)=>[5,2.3,t=>havenPatrolPose(i,t)])];
+  const obstacles=[[hub,[0,0,0],V.basis()]];
+  havenDomes.forEach((pos,i)=>{
+   const axis=V.unit(pos),start=V.mul(axis,i===2?66:161);
+   const length=dist(start,pos)-[115,123,108][i]*.84;
+   const model=Landmarks.havenDome(i),b=V.basis([Math.PI,0,Math.PI/2][i]);
+   obstacles.push([model,pos,b],[model.glazing,pos,b],[Landmarks.havenBridge(length),start,V.basis(Math.atan2(axis[0],axis[2]))]);
+  });
+  const bad=[];
+  for(const [i,[index,size,pose]] of ships.entries()){
+   const from=pose(0),to=pose(havenReveal);
+   for(const [j,[mesh,pos,basis]] of obstacles.entries())
+    if(sweepHullMesh(Models.ship(index),from.pos,to.pos,from.basis,size,mesh,pos,basis,1,true))bad.push([i,j]);
+  }
+  for(let t=0;t<havenReveal;t+=1/60){
+   const points=ships.map(([,,pose])=>pose(t).pos);
+   for(let i=1;i<points.length;i++)for(let j=0;j<i;j++)
+    if(dist(points[i],points[j])<(j?13:36))return [[i,j,t]];
+  }
+  return bad;
+ })()`,30000);
+ assert.equal(JSON.stringify(hits),'[]');
+});
+
+test('cold opening waits for sky and both materials, including a mid-call reload',()=>{
+ const {run}=game({startFree:false});
+ run(`let calls=[],textures=new Set();AudioDeck.speak=(...args)=>calls.push(args);
+  p=newPilot('classic');p.havenOpening={at:10};spawnLocal();
+  renderer.tex=path=>textures.has(path);beginHavenOpening();
+  updateHavenOpening(.2,false);
+  textures.add(havenMaterials[0]);textures.add(havenMaterials[1]);updateHavenOpening(.3,false)`);
+ assert.ok(run('havenElapsed()===10&&calls.length===0&&cinema.chapter.preparing'));
+ run('textures.add(havenMaterials[2]);updateHavenOpening(.2,false);updateHavenOpening(.1,false)');
+ assert.ok(run("havenElapsed()===10.1&&calls.length===1&&calls[0][1]==='Nell Armitage'&&Math.abs(calls[0][2]-1.08)<.001"));
+});

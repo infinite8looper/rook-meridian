@@ -675,7 +675,7 @@ test('Haven clearance, the strike and the lifeboat keep their time through a pil
  assert.equal(run('heard.at(-1).speaker'),'Nell Armitage');
  assert.ok(Math.abs(run('heard.at(-1).offset')-(11.1-8.92))<1e-6);
  run(`while(cinema?.chapter.haven)updateHavenOpening(.05,false);`);
- assert.equal(run('new Set(heard.filter(h=>havenRadio.some(f=>f.line===h.line)).map(h=>h.line)).size'),6);
+ assert.equal(run('new Set(heard.filter(h=>havenRadio.some(f=>f.line===h.line)).map(h=>h.line)).size'),9);
  assert.equal(run("cues.filter(c=>c==='explosion').length"),4);
  assert.ok(run("!p.havenOpening&&cinema.chapter.hearthArrival&&p.port==='Manhattan'"));
  run(`while(hearthArrivalElapsed()<55)updateHearthArrival(.05,false);

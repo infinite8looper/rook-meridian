@@ -91,15 +91,20 @@ function weaponRayContact(from,axis,e,limit,margin=0){
   // Her gun houses can be hit through the field. Everything else is behind it.
   if(volleyBounds&&!volleyBounds.has(e))rememberVolleyHull(e,vesselReach(e));
   const entry=raySphere(from,axis,e.pos,vesselReach(e));if(entry===null||entry>limit)return null;
+  // A shell can enter the field several frames before it reaches a gun.
+  // Test the same line as a beam to find the aperture, but only damage
+  // the fitting once the shell has actually travelled that far.
+  const field=e.shield>0?entityRayHit(from,axis,e,margin):null;
+  const depth=field!=null&&field<=limit?Infinity:limit;
   let first=null;
   visitVesselSolids(e,(mesh,pos,scale,basis,mount)=>{
-   const hit=orientedMeshContact(mesh,pos,basis,scale,from,axis,first?.distance??limit);
+   const hit=orientedMeshContact(mesh,pos,basis,scale,from,axis,first?.distance??depth);
    if(hit&&(!first||hit.distance<first.distance))first=mount?{...hit,mount}:hit;
   });
-  if(first?.mount)return first;
-  const grazed=deckGunGraze(e,from,axis,first?.distance??limit);if(grazed)return grazed;
+  const gun=first?.mount?first:deckGunGraze(e,from,axis,first?.distance??depth);
+  if(gun)return gun.distance<=limit?gun:null;
   if(!(e.shield>0))return first;
-  const field=entityRayHit(from,axis,e,margin),near=Math.min(field??Infinity,first?.distance??Infinity);
+  const near=Math.min(field??Infinity,first?.distance??Infinity);
   return near<=limit?{distance:near}:null;
  }
  if(e.surveySite||e.surveyRecorder)return surveyRayContact(e,from,axis,limit);

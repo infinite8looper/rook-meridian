@@ -30,6 +30,10 @@ const taskCommands={
  skip:{key:'Enter',pad:'A',action:'skipapproach'},
  // A mission order without a key of its own. Enter always presses the plate.
  order:{key:'Enter',pad:'LB + L3'},
+ lift:{key:'I',hold:true,action:'flighthold:KeyI'},
+ lower:{key:'K',hold:true,action:'flighthold:KeyK'},
+ left:{key:'A',hold:true,action:'flighthold:KeyA'},
+ right:{key:'D',hold:true,action:'flighthold:KeyD'},
  fire:{key:'J',pad:'RT',hold:true,action:'flighthold:KeyJ'},
  mousefire:{key:'Right mouse',pad:'RT',hold:true},
  behind:{key:'V',hold:true,action:'flightcmd:rear'},

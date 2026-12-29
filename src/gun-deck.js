@@ -78,11 +78,13 @@ function sightDeckGun(e,guns,dt){
  if(focusId!==e.id)return;
  if(!guns.length){delete e.trackedGun;delete e.sightedGun;return}
  const held=guns.find(m=>m.key===e.trackedGun);
- if(held&&e.sightedGun!==held.key)return;
  e.sightClock=(e.sightClock??1)+dt;
  if(held&&e.sightClock<.4)return;
  e.sightClock=0;
  const clear=held&&deckGunOpen(e,held);
+ // A manually selected or restored gun stays selected, but it can
+ // still be hidden behind the keel. Keep its firing order current.
+ if(held&&e.sightedGun!==held.key){e.gunsInView=clear;return}
  if(clear&&deckGunBearing(e,held)>.5){e.gunsInView=true;return}
  const range=m=>dist(npcMountPose(e,m).targetPoint,flight.pos),open=guns.filter(m=>deckGunOpen(e,m));
  e.gunsInView=!!open.length;

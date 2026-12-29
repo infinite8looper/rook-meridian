@@ -100,6 +100,14 @@ function hostileTask(e,nearest=false){
  if(target()!==e)return say('act','Target',nearest||e.id!==objectiveId?'hostile':'select');
  const reach=dist(flight.pos,e.pos)<=gun().range,behind=lookingBack();
  const following=flight.auto===e.id&&(flight.autoMode==='track'||flight.autoMode==='pursuit'||!canTrackContact(e));
+ if(stage&&reach&&!behind&&!gunDeckPlan(e).veil&&deckGunMounts(e).length&&
+    (e.gunsInView===false||e.krellFlag&&V.dot(V.basis(e.yaw,e.pitch,e.roll)[1],V.sub(flight.pos,e.pos))<e.scale*1.2)){
+  // The pilot may be inverted or directly beneath the keel. Choose
+  // the lateral control that moves furthest toward the upper deck.
+  const up=V.basis(e.yaw,e.pitch,e.roll)[1],right=V.dot(up,flight.direction[0]),lift=V.dot(up,flight.direction[1]);
+  const command=Math.abs(right)>Math.abs(lift)?(right>0?'right':'left'):(lift<0?'lower':'lift');
+  return {state:'hold',action:{verb:'Move clear of',object:'the hull',command},progress:'Clear the deck · '+stage.left,contact:e.id};
+ }
  if(following||!canTrackContact(e)&&reach){
   if(behind)return {state:'act',action:{verb:'Face forward',object:'to fire',command:'forward'},progress:where,contact:e.id};
   if(!reach)return say('wait','Closing on','');
