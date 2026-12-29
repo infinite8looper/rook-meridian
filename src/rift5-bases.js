@@ -138,7 +138,7 @@ function buildRift5Base(type,part,tools){
    for(let i=0;i<12;i++){
     const n=(i+1)%12;quad(m,outer[i],outer[n],lip[n],lip[i],trim);
     quad(m,lip[i],lip[n],back[n],back[i],i%2?steel:'#394951');
-    tri(m,to(0,0,-(big?30:19)),back[n],back[i],steel);
+    tri(m,to(0,0,-(big?30:19)),back[i],back[n],steel);
     tube(m,outer[i],outer[n],big?1.8:.7,big?1.8:.7,steel,5);
     if(i%2===0)tube(m,V.mix(lip[i],lip[n],.30),V.mix(lip[i],lip[n],.68),big?.85:.38,big?.85:.38,light,5,.38);
    }
@@ -146,12 +146,15 @@ function buildRift5Base(type,part,tools){
  }else if(part==='door'){
   if(big){
    // Three 120-degree leaves meet at the axis. Each slides radially 40 m.
-   const a=[0,0,1],corners=[];
+   const a=[0,0,1],corners=[],inside=[26,0,-.5],rear=v=>V.add(v,[0,0,-3]);
    for(let j=-3;j<=3;j++){const theta=j*Math.PI/9;corners.push([52*Math.cos(theta),52*Math.sin(theta),1])}
    for(let j=0;j+1<corners.length;j++){
-    const b=corners[j],c=corners[j+1];tri(m,a,b,c,j%2?'#667c7e':'#758886');
-    quad(m,b,c,V.add(c,[0,0,-3]),V.add(b,[0,0,-3]),'#3b4b51');
+    const b=corners[j],c=corners[j+1],paint=j%2?'#667c7e':'#758886';
+    tri(m,a,b,c,paint,0,inside);
+    tri(m,rear(a),rear(b),rear(c),paint,0,inside);
+    quad(m,b,c,rear(c),rear(b),'#3b4b51',0,inside);
    }
+   for(const end of [corners[0],corners.at(-1)])quad(m,a,end,rear(end),rear(a),'#3b4b51',0,inside);
    tube(m,[5,0,1.4],[42,0,1.4],.38,.79,'#b0a784',6);tube(m,[30,-13,1.4],[30,13,1.4],.58,.58,'#384a4f',6);
   }else{
    box(m,[0,0,0],[44,32,2.2],'#59676a');

@@ -23,6 +23,29 @@ test('the terrace and roof watch see different feed towers beyond the physical w
  }
 });
 
+test('the exposed coil clears the East parapet plinth after the shield drops and the plate detects a miss',()=>{
+ const run=wagerVisit();
+ run(`p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',port:null,retreatSurvey:1,brassSpireSurvey:true,silentArchSurvey:true,
+  mission:{source:'story',index:8,system:'Tohoku',step:2,n:0,archRevision:2,cedarVisit:true}});
+  spawnLocal();enterFlight();
+  Object.assign(expeditionState().silverFlight,{marked:true,half:true,near:true,inside:true,joined:true});
+  archPhase('siege');selectExpedition();
+  const east=expeditionShip('feed1'),el=-20*Math.PI/180,az=Math.PI/12;
+  flight.pos=V.add(east.pos,V.mul([Math.cos(el)*Math.sin(az),Math.sin(el),Math.cos(el)*Math.cos(az)],176));
+  east.shield=0;focusId=objectiveId=east.id;
+  const unobstructed=point=>{
+   const ray=V.unit(V.sub(point,flight.pos)),hit=weaponRayContact(flight.pos,ray,east,300);
+   return !!hit&&!berthSurface(archPort(),flight.pos,ray,hit.distance);
+  };
+  mouse.inside=false;renderer.cam=null;keys.add('KeyJ');
+  flight.direction=lookAt(flight.pos,aimSolution(east)).basis;`);
+ assert.ok(run('!unobstructed(east.pos)&&unobstructed(aimSolution(east))'));
+ assert.ok(run('!galleryFeedHidden(archPort(),east)&&cedarFeedInSight(east)'));
+ assert.equal(run('hostileTask(east).action.verb'),'Keep firing on');
+ run('flight.direction=lookAt(flight.pos,V.add(east.pos,[0,60,0])).basis');
+ assert.equal(run('hostileTask(east).action.verb'),'Aim at the coil on');
+});
+
 test('N picks the exposed feed, the plotted shaft and F3 lock survive separate reloads through landing',()=>{
  const run=wagerVisit();
  run(`p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',port:null,retreatSurvey:1,brassSpireSurvey:true,silentArchSurvey:true,

@@ -326,6 +326,7 @@ function spawnLocal(restore=false,arrival=null){
   if(goal&&hasInvitationCourse())objectiveId=goal.id;
  }
  placeIvoryMark();placeChalkMark();placeClockMarks();
+ if(restore&&p.loc&&!p.port&&p.system==='Tohoku')clearCedarBore();
  // The course planner and campaign restore their own selections. In free
  // steering, keep the pilot's chart bearing without engaging an autopilot.
  if(restore&&!arrival&&!p.port&&!p.mission&&p.loc?.manualDrive?.system===p.system){
@@ -2489,6 +2490,7 @@ function updateLocalWorld(dt,playerFrom){
  if(mode==='flight'&&f===flight&&dt>0){
   const live=scene===world?traffic:traffic.filter(([e])=>world.includes(e));
   resolveMovingTraffic(live,playerFrom,dt);
+  if(p.system==='Tohoku')clearCedarBore();
  }
  // A scripted jump or respawn has no path through the intervening space.
  vesselStepOrigins=new Map(traffic.filter(([e,before])=>{const moved=dist(e.pos,before);return moved>1e-9&&moved<=40+dt*(100+V.len(e.vel))*1.6}));

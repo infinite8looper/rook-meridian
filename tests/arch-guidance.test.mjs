@@ -168,6 +168,23 @@ test('the gallery marker picks an exposed generator and respects the plotted bor
  assert.ok(run("archActors('feed').every(e=>!galleryFeedHidden(port,e))&&obj()===expeditionShip('feed0')"));
 });
 
+test('the South lift recording recovers from the bore wall once and keeps the last generator',()=>{
+ const run=archPilot(2);
+ run(`p.retreatSurvey=1;spawnLocal();enterFlight();
+  Object.assign(s.silverFlight,{marked:true,half:true,near:true,inside:true,joined:true});
+  archPhase('siege');
+  for(const e of archActors('feed'))if(e.archFeed!==3)hurt(e,9999,9999,'pulse',true);
+  flight.pos=[-38135.20386658614,2678.8137535393744,20710.486718789067];
+  const radial=()=>{const [x,,z]=cedarPilotLocal(archPort());return Math.hypot(x,z-archBoreZ)};
+  const before=radial();resume();const repaired=flight.pos.slice();
+  selectExpedition();keyFlight('KeyN',{})`);
+ assert.ok(run('before>archBoreRadius&&radial()<archBoreRadius-5'));
+ assert.ok(run('obj()===expeditionShip("feed3")&&!galleryFeedHidden(archPort(),obj())'));
+ assert.ok(run('resume();dist(flight.pos,repaired)<.001'));
+ assert.ok(run(`const centre=cedarLocalPoint(archPort(),[0,-260,archBoreZ]);
+  flight.pos=centre.slice();clearCedarBore();dist(centre,flight.pos)<.001`));
+});
+
 test('Orders climbs for the last hidden feed instead of asking for the same selection again',()=>{
  const run=archPilot(2);
  run(`p.retreatSurvey=1;spawnLocal();enterFlight();
@@ -183,6 +200,8 @@ test('Orders climbs for the last hidden feed instead of asking for the same sele
  assert.match(run('helmButton().textContent'),/Climb/);
  run(`const climb=archHelmControl().action;tapHelm();doAction(climb);`);
  assert.ok(run("flight.auto===north.id&&flight.autoMode==='goto'"));
+ assert.equal(run('helmButton();missionFlightTask().action.verb'),'Climbing above');
+ assert.equal(run('missionFlightTask().action.command'),'');
  assert.match(run('brief()'),/Wait for a clear shot/);
  run(`const start=flight.pos.slice(),point=cedarAttackPoint(north,flight);
   let impacts=0;const impact=resolveHullImpact;

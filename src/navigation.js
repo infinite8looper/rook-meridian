@@ -883,6 +883,7 @@ function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instan
  const survey=customsDriveTarget(e);
  if(!survey&&!isHostile(e))return null;
  if(e.ringBattery)return e.ringBattery.origin;
+ if(e.cedarGenerator)return cedarFeedSight(e);
  const pos=instant?e.pos:fighterLead(e,speed,origin);
  if(!pos||!survey)return pos;
  return V.sub(pos,V.mul(V.basis(e.yaw,e.pitch)[2],e.scale*1.5));
@@ -1643,6 +1644,10 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(hall,span,office,sweep=>sweep.mesh(Landmarks.quietLandingHub(),e.pos,basis,e.scale));
    const gantry={...e,pos:works,shipyardHub:false};
    skirt(works,e.scale*6.15,(from,axis,limit)=>berthSurface(gantry,from,axis,limit),sweep=>berthBodyContact(gantry,sweep.mesh));
+  }else if(e.cedarRetreat&&auto.cedarGenerator&&passage){
+   // The gallery planner swept the fitted ship to this waypoint. A
+   // tangent around the entire mountain can point back into the ledge.
+   continue;
   }else if(e.shelfBerth||e.yardGantry||e.hollowRelay||e.verdantGate||e.silverSpire||e.brassSpire||e.amberRest||e.badlandsQuay||e.cedarRetreat){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){

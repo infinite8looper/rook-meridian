@@ -12,7 +12,30 @@ function cedarPilotLocal(port){
  const basis=V.basis(port.yaw,port.pitch,port.roll);
  return V.add(cedarLockLocal,V.mul(localWeaponAxis(V.sub(flight.pos,cedarLock(port)),basis),1/cedarRockScale));
 }
+// The service bore is hollow from y=-610 through -158. A collision
+// against its wall can leave a recording a few metres inside solid rock.
+function clearCedarBore(){
+ const port=archPort();
+ if(!port?.cedarRetreat)return;
+ const [x,y,z]=cedarPilotLocal(port),dz=z-archBoreZ,r=Math.hypot(x,dz);
+ if(y< -610||y> -158||r<archBoreRadius||r>archBoreRadius+6)return;
+ const safe=archBoreRadius-5-yardCraftClearance(flight)/cedarRockScale;
+ flight.pos=cedarLocalPoint(port,[x*safe/r,y,archBoreZ+dz*safe/r]);
+ const axis=V.unit(V.sub(cedarLocalPoint(port,[x,y,z]),flight.pos));
+ flight.vel=V.sub(flight.vel,V.mul(axis,Math.max(0,V.dot(axis,flight.vel))));
+}
 function cedarFeedPoint(port,i){return V.add(port.pos,V.sub(cedarFeedSites[i],archChart.gallery))}
+// Put the sight on the ceramic core. From below the gallery the mounting
+// plate can intercept a shot aimed at the base even after the shield falls.
+function cedarFeedSight(feed){
+ return mountToWorld([0,6,0],feed.pos,V.basis(feed.yaw,feed.pitch,feed.roll),1);
+}
+function cedarFeedInSight(feed){
+ const spec=gun(),aim=aimAt(fireFrame(),spec,flight.pos);
+ if(aim.blind)return false;
+ const axis=V.unit(V.sub(aim.hit,flight.pos));
+ return !!weaponRayContact(flight.pos,axis,feed,spec.range);
+}
 function visitCedarRetreat(port,r,basis){
  const roof=cedarLocalPoint(port,[0,-157,0],basis);
  r.mesh('cedar-stone-span',Landmarks.cedarSpan,roof,cedarRockScale,basis,16,'#ffffff','art/material-rock.webp');
@@ -54,6 +77,14 @@ function cedarAttackPoint(feed,craft){
  const prev=cedarAttackCourses.get(craft);
  if(prev?.feed===feed&&dist(from,prev.point)>20&&segmentGap(prev.start,prev.point,from)<80)return prev.point;
  const frame=berthFrame(port),radius=yardCraftClearance(craft)+12;
+ const [x,y,z]=cedarPilotLocal(port);
+ if(y< -125&&Math.hypot(x,z-archBoreZ)<archBoreRadius){
+  const point=cedarLocalPoint(port,[0,-100,archBoreZ]);
+  if(cedarClearLeg(port,frame,from,point,radius-12)){
+   cedarAttackCourses.set(craft,{feed,start:from.slice(),point});
+   return point;
+  }
+ }
  const outward=V.sub(from,feed.pos);outward[1]=0;
  const horizontal=V.len(outward),range=Math.min(950,gun().range*.75);
  // Try oblique shots first, then a steeper pass or a vertical climb.

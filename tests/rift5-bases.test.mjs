@@ -15,6 +15,36 @@ const stations=[
  ['Ronneburg Base',2,10/3,[[-29.1784,-42.3914,7.8017],[47.6497,-17.0206,-1.3703],[-119.5196,-1.0413,7.6199],[126.7744,2.678,81.1271]]],
  ['Cadiz Base',3,8,[[-811.9200,313.2771,178.7843],[413.1814,-298.9502,346.2452],[-117.9157,-295.4120,-364.0951],[-876.4445,549.8173,215.8166],[-911.1285,212.1442,-189.5479]]]
 ];
+test('the Cadiz iris is a closed outward-facing wedge and both ice bases have visible rear walls',()=>{
+ const run=visit();
+ const result=JSON.parse(run(`(()=>{
+  const leaf=Landmarks.rift5Base('cadiz','door'),edges=new Map(),bad=[];
+  // Exclude the raised trim on the exterior. Check the actual faces used
+  // by Canvas, since two-sided collision rays also hit reversed triangles.
+  for(let i=0;i<leaf.p.length;i+=9){
+   const points=[0,3,6].map(j=>leaf.p.slice(i+j,i+j+3));
+   if(points.some(v=>v[2]>1))continue;
+   if(V.dot(leaf.n.slice(i,i+3),V.sub(points[0],[26,0,-.5]))<=0)bad.push(i);
+   points.forEach((v,j)=>{
+    const edge=[v,points[(j+1)%3]].map(p=>p.join(',')).sort().join('/');
+    edges.set(edge,(edges.get(edge)||0)+1);
+   });
+  }
+  const backs=[];
+  for(const type of ['cadiz','ronneburg']){
+   const spec=rift5Bases[type],m=Landmarks.rift5Base(type,'gallery');
+   for(const bay of spec.docks.slice(0,spec.bays)){
+    const axis=bay.basis[2],rear=V.add(bay.mount,V.mul(axis,type==='cadiz'?-30:-19));
+    let visible=0;
+    for(let j=0;j<m.p.length;j+=9)
+     if(dist(m.p.slice(j,j+3),rear)<.001&&V.dot(m.n.slice(j,j+3),axis)>.999)visible++;
+    backs.push(visible);
+   }
+  }
+  return JSON.stringify([bad,edges.size,[...edges.values()].every(n=>n===2),backs]);
+ })()`));
+ assert.deepEqual(result,[[],42,true,[12,12,12,12,12]]);
+});
 for(const [name,bays,travel,mounts] of stations){
  test(name+' has its measured sockets, physical doors and separate medium and large couplings',()=>{
   const run=visit();run(`const base=()=>laneRoutePort('${name}')`);

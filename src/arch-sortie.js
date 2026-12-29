@@ -538,8 +538,12 @@ function buildArchFlight(){
 }
 function galleryFeedHidden(port,feed){
  if(!port?.cedarRetreat||!feed?.cedarGenerator)return false;
- const delta=V.sub(feed.pos,flight.pos),limit=V.len(delta)-feed.r;
- return limit>0&&!!berthSurface(port,flight.pos,V.unit(delta),limit);
+ const delta=V.sub(cedarFeedSight(feed),flight.pos),distance=V.len(delta);
+ if(distance<1e-6)return false;
+ const ray=V.mul(delta,1/distance);
+ // Once the shield drops the first solid face is well inside its radius.
+ const limit=weaponRayContact(flight.pos,ray,feed,distance)?.distance??distance;
+ return limit>0&&!!berthSurface(port,flight.pos,ray,limit);
 }
 function galleryFeedTarget(port){
  const feeds=archActors('feed').sort((a,b)=>dist(flight.pos,a.pos)-dist(flight.pos,b.pos));

@@ -67,6 +67,21 @@ test('old in-progress races retain their original arc, including the next gate',
  assert.ok(run('actual.rivalPassed>=1&&dist(expected.rivalPos,actual.rivalPos)<.001'));
 });
 
+test('a hit from a Briar Front interceptor keeps the Wager docking order unless the pilot targets the attacker',()=>{
+ const run=wagerVisit();
+ run(`p.port=null;p.mission=null;p.wagerCourse=true;p.wagerPath=['Dublin'];spawnLocal();mode='flight';
+ const carrier=laneRoutePort('Battleship Wager');
+ flight.pos=V.add(carrier.pos,[0,0,-3000]);objectiveId=focusId=carrier.id;
+ const attacker=add('enemy','Mollys interceptor',V.add(flight.pos,[0,0,400]),{model:1,hull:740,r:6});
+ flight.lastHit=simTime;refreshOrders()`);
+ assert.ok(run('radioThreat(attacker)'));
+ assert.match(run('currentTask().action.press'),/^wagercoursehelm:.*\/F3$/);
+ run('focusId=attacker.id;refreshOrders()');
+ assert.equal(run('currentTask().action.object'),'Briar Front interceptor');
+ run('focusId=carrier.id;refreshOrders()');
+ assert.match(run('currentTask().action.press'),/^wagercoursehelm:.*\/F3$/);
+});
+
 test('Greenwater release clears the carrier and leaves a sightline toward the Wager',()=>{
  const run=wagerVisit();
  run(`p.port=null;p.mission=null;p.wagerCourse=true;p.wagerPath=['Leeds','New London','Dublin'];spawnLocal();

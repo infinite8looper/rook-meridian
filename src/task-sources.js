@@ -103,6 +103,7 @@ function hostileTask(e,nearest=false){
  if(following||!canTrackContact(e)&&reach){
   if(behind)return {state:'act',action:{verb:'Face forward',object:'to fire',command:'forward'},progress:where,contact:e.id};
   if(!reach)return say('wait','Closing on','');
+  if(e.cedarGenerator&&!cedarFeedInSight(e))return say('act','Aim at the coil on','fire',where);
   return say('hold',pilotHeld('KeyJ')?'Keep firing on':'Fire on','fire');
  }
  // Track turns the ship and lays the guns. A ship already in the sight only
@@ -115,6 +116,10 @@ function hostileTask(e,nearest=false){
 // lost by staying to fight, so those keep their own order.
 function attackerTask(st){
  if(st?.escapeFlight||st?.kind==='escape'||st?.kind==='wagerRace'||flight.autoMode==='dock')return null;
+ // Hasumi covers the withdrawal. Tracking the nearest cruiser here can
+ // keep the crossing off the plate for the entire passage window.
+ const fleet=p.mission?.expeditionState?.veilFleet;
+ if(fleet?.recalled||fleet?.rejoin)return null;
  const foes=world.filter(e=>!e.dead&&radioThreat(e)&&dist(e.pos,flight.pos)<1500);
  if(!foes.length)return null;
  const current=foes.includes(target())?target():null,struck=simTime-(flight.lastHit??-Infinity)<12;
@@ -170,12 +175,24 @@ function flightOrderTask(task,e,st,order){
  // The raiders can wait. Leaving Alder’s radius for too long loses the convoy.
  const alder=st?.barrera&&p.mission.passage?.convoyOrders&&p.mission.passage.outside&&passageShip('lead');
  if(alder&&!isHostile(alder))return {...task,...joinTask(alder)};
+ // The sight marker can project through the gallery. Keep the climb
+ // order until there is a clear shot, including while Go To is active.
+ if(e?.cedarGenerator&&galleryFeedHidden(archPort(),e)){
+  if(order.control)return {...task,state:'act',action:offeredAction(order.control),progress:taskRange(e)};
+  if(flight.auto===e.id&&flight.autoMode==='goto')
+   return {...task,state:'wait',action:{verb:'Climbing above',object:'the rim',command:''},progress:'Wait for a clear shot'};
+ }
  // Don't direct fire at someone offering to surrender. Their escorts
  // can keep firing even after a live capsule starts to lose oxygen.
  const custody=p.mission?.arrest;
  if(order.control&&(e?.arrestPod&&custody?.phase==='pod'||
    e?.arrestRole==='subject'&&custody?.phase==='contact'&&(custody.offered||order.control.key==='KeyP')))
   return {...task,state:'act',action:offeredAction(order.control),progress:taskRange(e)};
+ // The Briar Front keeps replacing interceptors outside the Wager.
+ // Keep the plotted route on the plate unless the pilot chooses a fight.
+ if(!st&&p.wagerCourse&&order.control?.action?.startsWith('wagercoursehelm:')&&
+    !(target()&&radioThreat(target())))
+  return {...task,state:'act',action:offeredAction(order.control),progress:e?taskRange(e):''};
  const combat=taskFoe(e)&&dist(e.pos,flight.pos)<3000?hostileTask(e):(!order.control||target()&&radioThreat(target())||simTime-(flight.lastHit??-Infinity)<12)&&attackerTask(st);
  if(combat)return {...task,...combat};
  const engaged=e&&flight.auto===e.id,orderText=(order.text||'')+' '+(order.hint||'');

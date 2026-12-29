@@ -393,6 +393,12 @@ test('a broken screen releases the return order and exposes the solo passage win
  const run=screenFlight();
  run("separate9(4300);const staleReturn=helmButton().dataset.action;hurt(expeditionShip('line1'),1e6);updateVeilFleet(battle9,6.1);doAction(staleReturn)");
  assert.ok(run("!fleet9.rejoin&&fleet9.recalled&&obj()===kesselPortal()&&!flight.auto"));
+ run(`const pursuer=cruiser9();pursuer.pos=V.add(flight.pos,[0,0,300]);focusId=pursuer.id;
+  flight.lastHit=simTime;helmButton()`);
+ assert.ok(run('radioThreat(pursuer)'));
+ assert.match(run('currentTask().action.press'),/^kesselhelm:KeyN\//);
+ run('tapHelm();helmButton()');
+ assert.match(run('currentTask().action.press'),/^kesselhelm:F3\//);
  run("fleet9.heard.push('border');updateVeilFleet(battle9,1)");
  assert.match(run('brief()'),/Passage closes in 124 s/);
  run('resume()');

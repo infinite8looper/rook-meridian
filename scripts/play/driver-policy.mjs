@@ -55,10 +55,21 @@ export async function flightPolicy(ctx, s) {
     if(r.leg==='archEscape'&&['start','contact'].includes(r.phase))return input.hold([],f.keys);
     return navigate(ctx,s);
   }
-  if(ctx.opt['cedar-feeds']){
+  if(ctx.opt['cedar-feeds']||s.p?.channel?.leg==='archAttack'&&['siege','berth'].includes(s.p.channel.phase)){
     const r=s.p.channel;
     if(!r)return input.hold([],f.keys);
     if(r.phase==='siege'){
+      // A lead pip is visible through the mountain. Obey the exposed
+      // target or climbing order before taking the guns back.
+      const plate=s.plate;
+      if(plate?.shown&&/^(Climb(?:ing)? above the rim|Select exposed generator)/i.test(plate.verb+' '+plate.object)){
+        await leaveCombat(ctx,s);
+        await replenishEscort(ctx,s);
+        if(f.mouseFlight)return input.tap('Space','release helm to clear the rim');
+        if(plate.cap==='N'&&every(st,'lastN',900))return input.tap('KeyN','select exposed generator');
+        if(plate.cap==='F2'&&f.auto!==f.objective&&every(st,'lastClimb',1200))return input.tap('F2','climb above the rim');
+        return;
+      }
       const targets=s.contacts.filter(c=>c.hostile&&c.mission&&c.name.endsWith(' shield generator'));
       if(targets.length&&targets.some(c=>c.id===f.objective))return fight(ctx,s,targets);
     }
@@ -362,9 +373,9 @@ export async function flightPolicy(ctx, s) {
     if(!s.p.inbound?.deployed)return input.hold([],f.keys);
     return navigate(ctx,s);
   }
-  if(ctx.opt['veil-fleet']){
+  if(ctx.opt['veil-fleet']||s.p?.veil?.recalled){
     const r=s.p.veil;
-    if(!r?.formed||r.waiting)return input.hold([],f.keys);
+    if(!r||r.waiting||!r.formed&&!r.recalled)return input.hold([],f.keys);
     if(r.engaged&&!r.recalled){
       const ships=s.contacts.filter(c=>c.mission&&c.hostile);
       if(ships.length)return fight(ctx,s,ships);
@@ -506,7 +517,7 @@ export async function flightPolicy(ctx, s) {
     return navigate(ctx,s);
   }
   if(ctx.opt['founders-heat']&&s.p?.heat)return flyFoundersHeat(ctx,s);
-  if(ctx.opt['hollis-visit']){
+  if(ctx.opt['hollis-visit']||(!s.m&&s.p?.wager?.course&&f.objective!=null)){
     if(s.p.wager?.playing)return;
     await replenishEscort(ctx,s);
     if(f.mouseFlight)return input.tap('Space','release helm for the Wager route');
@@ -1189,7 +1200,7 @@ async function navigate(ctx, s) {
   if((ctx.opt['prison-inbound']||ctx.opt['carrier-return'])&&contact.kind==='station'&&s.p.dispatchWing.phase==='berth')desired='dock';
   if(ctx.opt['badlands-watch']&&contact.kind==='station'&&s.p.dispatchWing.phase==='berth')desired='dock';
   if(ctx.opt['night-ferry']&&s.p.ferry.phase==='berth')desired='dock';
-  if(contact.kind==='station'&&(ctx.opt['cedar-feeds']&&s.p.channel.phase==='berth'||ctx.opt['amber-rest']&&s.p.press.phase==='berth'))desired='dock';
+  if(contact.kind==='station'&&((ctx.opt['cedar-feeds']||s.p?.channel?.leg==='archAttack')&&s.p.channel.phase==='berth'||ctx.opt['amber-rest']&&s.p.press.phase==='berth'))desired='dock';
   if((ctx.opt['azure-crossing']||ctx.opt['eisenmark-ring']||ctx.opt['juniper-ring']&&contact.d<2500)&&contact.kind==='planet')desired='dock';
   if(contact.kind==='planet'&&(ctx.opt['juniper-recovery']&&s.p.juniper.phase==='berth'||ctx.opt['ridge-defense']&&s.p.defense.phase==='berth'))desired='dock';
   if(ctx.opt['spire-arrival']&&contact.kind==='station'&&s.p.spire.permit)desired='dock';
@@ -1372,7 +1383,8 @@ async function deskControl(ctx,s,action,task){
     // The item preview captures wheel events for zoom. Scroll from the
     // lower margin beside the price and quantity controls.
     // The posting list consumes wheel events separately from the board.
-    await input.move(task==='letters'?panel.x+panel.w*.47:panel.x,panel.y+panel.h*.42);
+    const column=task==='letters'?.47:action.startsWith('supply:')?.31:0;
+    await input.move(panel.x+panel.w*column,panel.y+panel.h*.42);
     const y=task==='letters'&&list?list.y:target.y;
     await input.wheel(Math.sign(y-panel.y)*Math.min(panel.h*.76,Math.abs(y-panel.y)));
     await sleep(350);return;

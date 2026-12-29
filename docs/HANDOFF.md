@@ -6,6 +6,14 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 ## December 29 · Both campaigns and whole-game review
 
+### December 29, 08:43 EST · The Wager, Cedar and the Veil
+
+- Published 30683746 to main and dev. Run 52487789160 failed two exact garment digests on Intel. Used both Node architectures to compare the same 419 parts. The largest difference was 5.69e-14 mm. Pinned both byte streams. Both local architecture checks passed. Track [52529425883](https://github.com/infinite8looper/rook-meridian/actions/runs/52529425883).
+- In /private/tmp/rook-dec29, late6c–i took the Wager, won the race and reached Quill’s departure. late10b crossed with Hasumi after the plate stopped insisting on cruiser combat. late9f escaped a wedged save from late9c, shot the last generator, entered the gallery and left with the folio. The climb test now checks the mission order beneath the broadcast. The other 56 boretest cases passed. Flights continue.
+- Opus flagged the missing inner shutter. Checked iceBefore, iceFixed and iceGL and both sides of both ports with scripts/play/ice-shutters.mjs. Cadiz and Ronneburg shutters have thickness. Diagnostics for missing front faces on the doors now read zero.
+- Jeremy reports missing shading and sky in the opening seconds, fighters crossing the ship, confusing story and weak acting. Prioritize a cold launch, moving hull clearance, context and delivery before promoting this build. No optional bakery takes installed.
+- Disk check at 08:42, 98 GiB available. Dry run zero. Removed retired pbrim, redundant Node archive and two byte-identical measurement dumps. Preserved checkpoints, active builds, cache and review evidence.
+
 ### December 29, 04:06 EST · Both pilots home
 
 - Published [e11ea373](https://github.com/infinite8looper/rook-meridian/commit/e11ea373b80d798629a434a5c75793037cf19227) to main. Its tree matches 54941167 on dev and retains the production recording fixes and published capture hashes. At 04:07 EST [run 52487789160](https://github.com/infinite8looper/rook-meridian/actions/runs/52487789160) was validating. Check it before assuming the live site has changed. The earlier run 51820013730 succeeded. The working branch expansion/beams-and-discoveries includes the release. Leave Jeremy’s three deleted blank lines below, notes, local cast targets and Claude worktrees alone.

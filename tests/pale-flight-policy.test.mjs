@@ -644,6 +644,17 @@ test('the Cedar pilot plots through Orders and lets the helm turn at each shaft 
  assert.deepEqual(actions,['deckpage:orders','archroute']);
 });
 
+test('the campaign pilot lets the helm climb above the rim before firing at a blocked feed',async()=>{
+ const {ctx,actions}=controls('cedar-feeds');
+ ctx.opt={};
+ const s={f:{focus:23,objective:23},p:{channel:{leg:'archAttack',phase:'siege'}},m:{kind:'expedition'},
+  plate:{shown:true,cap:'F2',verb:'Climb',object:'above the rim'},contacts:[],buttons:[]};
+ await flightPolicy(ctx,s);
+ s.f.auto=23;Object.assign(s.plate,{cap:'',verb:'Climbing above',object:'the rim'});
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2']);
+});
+
 test('the Cedar pilot ignores closer fighters for the marked feed and requests clearance when the curtain drops',async()=>{
  const {ctx,actions}=controls('cedar-feeds');
  ctx.ledger={event(){}};ctx.input.hold=ctx.input.move=()=>{};
