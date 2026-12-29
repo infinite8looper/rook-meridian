@@ -355,6 +355,21 @@ test('a crossing between chapters is flown as the plate offers it, along the lan
  assert.deepEqual(actions,['Enter']);
 });
 
+test('a signal the plate offers in a fight is sent before the guards are chased',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};ctx.input.move=()=>{};ctx.ledger={event(){},anomaly(){}};
+ const guard={id:9,kind:'enemy',name:'Yard guard',hostile:true,mission:true,d:400,local:[0,0,400],x:.5,y:.5,z:400,health:200,maxHealth:200};
+ const lamps={id:3,kind:'beacon',name:'Scaffold warning lamps',mission:true,d:208,r:10};
+ const s={p:{hull:400,shield:90,bots:5,bats:5},maxHull:400,maxShield:100,m:{kind:'expedition',source:'story',index:7,step:2},
+  f:{objective:3,focus:3,keys:[],mouseFlight:true,speed:0,throttle:0},buttons:[],contacts:[guard,lamps],
+  plate:{shown:true,cap:'O',verb:'Warn the crew',object:''}};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyO']);
+ s.f.focus=9;s.plate={shown:true,cap:'F2'};ctx.state.signalKey=0;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyO','KeyN']);
+});
+
 test('Amber Crossing approaches both rendezvous fixes and waits for the Greyhaven clearance before docking',async()=>{
  const {ctx,actions}=controls('amber-crossing');
  ctx.input.hold=()=>{};ctx.ledger={event(){}};

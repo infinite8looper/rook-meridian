@@ -916,6 +916,16 @@ export async function flightPolicy(ctx, s) {
     if (ward.d > 330) st.rejoin = true; else if (ward.d < 140) st.rejoin = false;
     if (st.rejoin || !nearest || nearest.d > 520) { if (fighting && st.rejoin && every(st, 'rejoinLog', 15000)) { say('convoy leash · breaking off to rejoin', ward.name, Math.round(ward.d) + ' m'); ledger.event(s, 'rejoin', 'broke off combat to rejoin ' + ward.name + ' at ' + Math.round(ward.d) + ' m'); } fighting = false; }
   } else st.rejoin = false;
+  // A signal the order asks for can end the fight. Once the plate has offered
+  // it, send it from inside its range before turning back to the guards.
+  if(fighting&&s.m){
+    if(s.plate?.shown&&s.plate.cap==='O'&&f.objective!=null)st.signal=f.objective;
+    const mark=st.signal===f.objective&&s.contacts.find(c=>c.id===st.signal&&c.kind==='beacon');
+    if(mark&&mark.d<640){
+      if(!every(st,'signalKey',500))return;
+      return input.tap(f.focus===mark.id?'KeyO':'KeyN',f.focus===mark.id?s.plate?.verb||'signal':'select the signal');
+    }
+  }
   if (fighting) { await fight(ctx, s, hostiles); return; }
   await leaveCombat(ctx, s);
   if (await loot(ctx, s)) return;
@@ -2231,9 +2241,11 @@ export async function dockedPolicy(ctx, s) {
     }
     if(s.dom.tab==='outfit'&&st.outbound){
       const wanted=st.outbound;
-      if(bank>wanted.bank){st.outbound=null;return deskControl(ctx,s,'dock:'+wanted.tab,'outbound');}
+      const swap=s.buttons.find(b=>b.action==='fit:swap');
+      if(bank>wanted.bank||wanted.swapped&&!swap){st.outbound=null;return deskControl(ctx,s,'dock:'+wanted.tab,'outbound');}
       if(!s.buttons.some(b=>b.action==='pickware:'+wanted.index&&b.cls.includes('active')))
         throw Error('The recommended gun was not selected');
+      if(swap&&!swap.disabled){wanted.swapped=true;return deskControl(ctx,s,'fit:swap','outbound')}
       if(s.buttons.some(b=>b.action==='fit:add'&&!b.disabled))return deskControl(ctx,s,'fit:add','outbound');
       if(wanted.bought||!s.buttons.some(b=>b.action==='transact'&&/Buy to locker/.test(b.label)))
         throw Error('No open socket for the suggested gun');
