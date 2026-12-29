@@ -103,3 +103,31 @@ test('the canteen is solid, and Canvas can tell which way every face points',()=
   assert.equal(wrong,0,name+' has faces wound away from their light');
  }
 });
+
+test('Kade frees her cuff, touches the paper and follows the ridge before withdrawing',()=>{
+ const run=canteen(),scene=run('captainTalk'),view=scene.open(...run('captainLines.chart'));
+ const V=run('V'),world=run('mountToWorld'),cast=run('motorCast'),device={castRig:true,mesh(){}};
+ const trace=[];
+ for(let frame=0;frame<=94;frame++){
+  view.clock=view.turnAge=view.lineAge=frame/20;
+  const {cast:people,camera}=scene.party(view,true),kade=people.find(a=>a.role==='kade');
+  kade.eye=camera.eye;cast.draw(kade,view.clock,device);
+  const {frames,xyz,handPoints}=kade.fitted,axes=V.basis(kade.yaw),pads=[[],[]];
+  let low;
+  for(let i=0;i<handPoints.length;i+=24){
+   const j=handPoints[i],right=xyz[j]>0;
+   const q=world(at(frames[right?10:4],xyz.subarray(j,j+3)),kade.pos,axes,1);
+   pads[+right].push(q);
+   if(right&&(!low||q[1]<low[1]))low=q;
+  }
+  let clearance=Infinity;
+  for(const p of pads[0])for(const q of pads[1])
+   clearance=Math.min(clearance,(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2);
+  assert.ok(clearance>.006**2,'hands cross at '+view.lineAge);
+  if(frame===20||frame===51){
+   assert.ok(low[0]<-14.48&&low[1]>=.780&&low[1]<.80,'fingers off the paper at '+view.lineAge);
+   trace.push(low[2]);
+  }
+ }
+ assert.ok(trace[1]-trace[0]>.08);
+});

@@ -1064,7 +1064,7 @@ async function fight(ctx, s, hostiles) {
   const convoy=ctx.opt['sable-escort']&&s.p.passage==='fight-4'&&marked;
   // R prioritizes marked ships over nearby unmarked contacts. Keep the
   // bomber lock instead of requesting the same target on every tick.
-  const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
+  const relief=s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
   const pilotTarget = (ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['home-gate']||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['silver-contract']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:
     convoy||defend||s.m?.kind==='boardWarrant'&&marked?marked:

@@ -48,7 +48,7 @@ const captainTalk=(()=>{
   strider:{eye:[-15.52,1.31,20.86],aim:[-14.40,1.05,19.05],fov:.46},
   pin:{eye:[-15.50,1.42,20.84],aim:[-14.34,.93,19.30],fov:.54},
   stand:{eye:[-16.30,1.40,21.45],aim:[-14.66,1.30,19.08],fov:.56},
-  chart:{eye:[-16.10,1.52,20.62],aim:[-14.10,.93,19.62],fov:.58}
+  chart:{eye:[-15.79,1.235,20.36],aim:[-14.17,.956,20.20],fov:.69}
  };
  const waiting=cues[said(offer)];
  function gaze(name){
@@ -109,17 +109,46 @@ const captainTalk=(()=>{
   if(view.from&&view.turnAge<.6)play={...mix(view.from,play,smooth(view.turnAge,0,.6)),...(cue.risen?{strider:play.strider}:{})};
   view.play=play;
   const cast=[...(cue.alone?[]:['rook']),'kade'].map(role=>pilot(role,view,play[role]));
+  if(cue.shot==='chart'){
+   // Raise the left hand off the cuff first. The right hand swings round
+   // the elbow, touches the ridge and follows it while she gives the bearing.
+   const t=view.lineAge,kade=cast.find(a=>a.role==='kade'),[left,right]=kade.marks.arms;
+   const clear=smooth(t,0,.42)*(1-smooth(t,4.06,4.55));
+   const reach=smooth(t,.32,.99)*(1-smooth(t,3.28,4.06)),trace=smooth(t,1.02,2.55);
+   const over=Math.sin(Math.PI*reach);
+   right.aim+=reach*(1.98+.15*trace);
+   right.pitch-=reach*.24;
+   right.roll-=reach*.31;
+   right.wrist=V.mix(right.wrist,[-14.465,.840,20.078+.092*trace],reach);
+   right.wrist[1]+=.061*over;
+   right.elbow=V.mix(right.elbow,[-14.19,.837,20.078],reach);
+   kade.pad=right.wrist;
+   left.lift=.085*Math.sin(Math.PI*clear)-.014*clear;
+   left.pitch+=.71*clear;
+   left.roll-=.51*clear;
+   left.wrist=V.mix(left.wrist,[-14.285,.844,19.496],clear);
+  }
   if(!cue.gone)cast.push(captain(view,play.strider));
   // The commissioning pin rides on his open fingers.
   let pin=null;const sir=cast.find(a=>a.role==='strider');
   if(sir&&play.strider.give>.55){const {wrist,fingers,palm}=sir.hands(-1),f=V.unit(fingers),n=V.unit(V.sub(palm,V.mul(f,V.dot(palm,f))));pin={pos:V.add(wrist,V.add(V.mul(f,.074),V.mul(n,.030))),basis:[V.cross(n,f),n,f]}}
-  return {cast,pin,shot:shotFor(view),camera:cameraFor(view,still,view.card&&renderer.canvas?.clientHeight<=500?beside(shots[shotFor(view)]):shots[shotFor(view)])};
+  const shot=shotFor(view),short=renderer.canvas?.clientHeight<=500,frame=shots[shot];
+  // Leave the bottom quarter clear for the route action on a phone.
+  const framing=short&&shot==='chart'?{...frame,aim:[-14.17,.854,20.20],fov:.86}:
+   short&&view.card?beside(frame):frame;
+  return {cast,pin,shot,camera:cameraFor(view,still,framing)};
  }
  function render(view,dt){
   step(view,dt);
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),r=renderer,cue=cueOf(view),{eye}=stage.camera;
+  const arms=stage.cast.find(a=>a.role==='kade').marks.arms;
+  const [left,right]=arms.map(arm=>arm.wrist);
+  const palms=stage.shot==='chart'?[
+   [left[0],left[2],.10,.12,clamp(.50-4*arms[0].lift,.15,.58)],
+   [right[0],right[2],.12,.13,clamp(.6-4*(right[1]-.818),.2,.6)]
+  ]:[[-14.34,19.70,.13,.12,.6],[-14.22,19.90,.10,.14,.5]];
   copperCanteen.render(stage.camera,view.clock,{dusk:true,cleared:true,seated:cue.alone?['kade','guest']:['rook','kade','guest'],empty:cue.alone?['rook']:[],
-   tableSpots:[[-14.06,20.50,.10,.16,.6],[-14.20,20.72,.09,.16,.6],[-14.34,19.70,.13,.12,.6],[-14.22,19.90,.10,.14,.5],...(cue.risen||cue.gone?[]:[[-14.52,19.44,.065,.085,.6*(1-clamp(view.play.strider.give,0,1))],[-14.28,19.44,.065,.085,.6]])],dress(){
+   tableSpots:[[-14.06,20.50,.10,.16,.6],[-14.20,20.72,.09,.16,.6],...palms,...(cue.risen||cue.gone?[]:[[-14.52,19.44,.065,.085,.6*(1-clamp(view.play.strider.give,0,1))],[-14.28,19.44,.065,.085,.6]])],dress(){
     for(const a of stage.cast){a.eye=eye;motorCast.draw(a,view.clock,r)}
     for(const who of company.slice(0,r.gl?3:2)){const a=diner(who,view.clock);if(a.fitted){a.eye=eye;motorCast.draw(a,view.clock,r)}}
     if(stage.pin)r.mesh('commissioning pin',()=>Landmarks.copperCanteen().pin,stage.pin.pos,1,stage.pin.basis,27);
