@@ -57,7 +57,7 @@ The functions in `taskSources` are asked in turn. Each reads live flight and mis
 
 **Blocked actions** When a key press changes nothing, the game's own reason replaces the goal line for its usual 2.6 seconds. When the command works, the order itself changes and the confirmation is not repeated. Unrelated news, such as loose ore, waits until nothing is being asked.
 
-**Controls** The keycap follows the last input used: keyboard, controller or touch. On touch it reads TAP or HOLD and the plate is the button. Holding it fires, as J does. The game has no key remapping. If it is added, `taskCommands` is the only place the plate reads keys from.
+**Controls** The keycap follows the last input used: keyboard, controller or touch. On touch it reads TAP or HOLD and the plate is the button. Holding it fires, as J does. Options → Edit keys swaps bindings, and `taskCommands` resolves them through `pilotKey`.
 
 **Speech** Calls keep the centre screen. The plate is separate, so a long call cannot cover the task.
 
@@ -100,7 +100,11 @@ Steps that only ask the pilot to listen say “No key needed”.
 
 **Stations** [port-guide.js](../src/port-guide.js) puts the task and the next step in the station header. Pages already mark one button as the next step, and Enter already pressed it. That button now shows the key. When a page has no such button, the header offers Launch, the concourse or Dispatch. Buttons at the shop counters are not presented as the task.
 
-**Scenes** Next shows Enter and Skip shows Esc. Skip docking and Skip launch show Enter. On touch no key is shown.
+**Scenes** Next shows Enter and Skip shows Esc. Skip docking and Skip launch show Enter. On touch no key is shown, and the station order reads TAP.
+
+**Notices on touch** `flightHint` swaps a key for the name of its switch under Controls, so “B to tractor” reads “Tractor all”. Initials such as M. Fenn are left alone. The flight manual opens on a touch edition when the last input was a finger.
+
+**Open control page** The projection stops at the page, and at the order plate once the page has lifted it. Contact names and pitch marks keep off the plate in the forward seat. On a desktop the Ship and Target readers stand on the dash below the plate.
 
 **Markers** In the outside view a target that falls under the overhead console is treated as out of view. Its arrow, name and range are drawn below the console.
 

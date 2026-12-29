@@ -60,10 +60,34 @@ async function pilotLayout(){
 }
 globalThis.navigator?.keyboard?.addEventListener?.('layoutchange',pilotLayout);
 pilotLayout();
+// A phone has no keys. Name the switch under Controls that does the same job.
+const touchSwitches={F2:'Go To',F3:'Dock',F4:'Formation',F5:'Change view',Tab:'Boost',Space:'Mouse flight',Esc:'Free flight',
+ KeyJ:'Fire',KeyB:'Tractor all',KeyU:'Turret view'};
+function touchHint(text){
+ return text.replace(/Shift ?\+ ?N or (?=Controls)/g,'').replace(/Shift ?\+ ?N(?= →)/g,'N').replace(/Shift ?\+ ?B(?: to tractor)?(?![\w’'-])/g,'Tractor target')
+  .replace(/(?<![\w’'-])B to tractor(?! \w)/g,'Tractor all').replace(/\bF3 to dock\b/g,'Dock').replace(/\bF4 (?:join|hold)s formation\b/g,'Tap Formation').replace(/\((?:F[2-5]|[A-Z]) (?=within )/g,'(')
+  .replace(/ ?\((?:F[2-5]|Tab|Space|Esc|[A-Z])(?: \/ [A-Z])?\)/g,'')
+  .replace(/(?<![\w’'–-])(F[2-5]|Tab|Space|Esc|[A-Z])(?![\w’'–-])/g,(token,_,i,line)=>{
+   const before=line.slice(0,i),after=line.slice(i+token.length);
+   if(token.length===1){
+    const asked=/(?:→ ?|\b(?:then|press|hold|holding|tap|with) )$/i.test(before);
+    if(!asked&&!(/(?:^|· |\. |\(| or )$/.test(before)&&/^(?: (?:to|then|or|for|within|selects|targets|collects|joins|returns) | ?[→·]|$)/.test(after)))return token;
+    if(writtenInitial(before,after)&&!asked)return token;
+   }else if((token==='Space'||token==='Tab')&&!/(?:press|tap|hold|holding) $/i.test(before)&&!/^ (?:to|toggles) /.test(after))return token;
+   return touchSwitches[token]||touchSwitches['Key'+token]||pilotBindings['Key'+token]||token;
+  });
+}
+// The M in “M. Fenn” and the G in “G.47” are not keys.
+function writtenInitial(before,after){
+ return /^\. ?[A-Z\d]/.test(after)&&!/(?:→|\+|\b(?:then|press|hold|tap|with)) ?$/i.test(before)||/(?<![\w’'-])[A-Z]\.$/.test(before);
+}
 function flightHint(text,keysOnly=false){
- if(!text||!prefs.flightKeys&&!pilotLabels.size)return text;
+ if(!text)return text;
+ if(!keysOnly&&taskInput()==='touch')return touchHint(text);
+ if(!prefs.flightKeys&&!pilotLabels.size)return text;
  // Replace in one pass so swapping N and J cannot relabel a cue twice.
- return text.replace(/(?<![\w’'-])(F[2345]|Tab|Space|[A-Z])(?![\w’'-])/g,(token,_,i)=>{
+ return text.replace(/(?<![\w’'–-])(F[2345]|Tab|Space|[A-Z])(?![\w’'–-])/g,(token,_,i)=>{
+  if(!keysOnly&&token.length===1&&writtenInitial(text.slice(0,i),text.slice(i+1)))return token;
   if(!keysOnly&&token.length===1&&/\b(?:flight|plan|pad|gate|bay|dock|sector|group|wing|fleet|route|level|ring|tower|platform|deck|hangar|class|station|team|type|mark|channel) $/i.test(text.slice(0,i)))return token;
   if(!keysOnly&&token==='Space'&&!/^(?:toggles|to |for )/.test(text.slice(i+6))&&!/(?:press|tap|hold) $/i.test(text.slice(0,i)))return token;
   if(!keysOnly&&token.length===1&&(/^[AI]$/.test(token)||/\d\s*$/.test(text.slice(0,i)))&&
@@ -84,7 +108,7 @@ function captureFlightKey(e){
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return true;
  if(e.code!=='Escape'){
   if(!swapPilotKey(waiting.dataset.awaitKey,e.code)){
-   notify('Choose a letter, F2–F5, Tab or Space');return true;
+   notify('Choose a letter, F2–F5, Tab or Space',2600,true);return true;
   }
   cfg();
  }
@@ -109,7 +133,7 @@ function keyFlight(code,e){
   findTarget(code==='KeyR',e.shiftKey?-1:code==='KeyR'?0:1);break;
  case 'Semicolon':case 'Quote':cycleTargetFitting(code==='Semicolon'?-1:1);break;
  case 'Period':findTarget(true,1);break;case 'Delete':clearFlightTarget();break;case 'KeyQ':secondary();break;case 'KeyB':if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight')}collect(!!e.shiftKey);break;case 'KeyE':interact();break;case 'F2':pilotCommand('goto');break;case 'F3':pilotCommand('dock');break;case 'F4':pilotCommand('wing');break;case 'KeyC':pilotCommand('cruise');break;case 'KeyW':if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight');pilotCommand('cruise')}break;
- case 'Enter':case 'NumpadEnter':followOrder();break;case 'KeyG':useSupply('bot');break;case 'KeyF':useSupply('bat');break;case 'KeyH':useSupply('mine');break;case 'KeyY':useSupply('cm');break;case 'KeyO':scanTarget();break;case 'KeyP':hail();break;case 'BracketRight':flashPilotSignal();break;case 'Space':pilotCommand('mouse');break;case 'KeyZ':flight.engineKill=!flight.engineKill;flight.cruise=false;flight.charge=0;flight.auto=null;notify(flight.engineKill?'Engines cut · inertial drift':'Engines engaged');break;case 'KeyU':flight.rearLook=false;if(flight.view==='turret'){flight.view=prefs.pilotView;flight.cam=null;notify(flight.view==='cockpit'?'Cockpit view':'Chase view')}else if(ship().turrets){flight.view='turret';flight.turretYaw=Math.PI;flight.turretPitch=0;flight.cam=null;notify('Turret view · mouse turns guns · U returns to flight')}else notify('This hull has no turret hardpoints');break;case 'F5':changeView();break;
+ case 'Enter':case 'NumpadEnter':followOrder();break;case 'KeyG':useSupply('bot');break;case 'KeyF':useSupply('bat');break;case 'KeyH':useSupply('mine');break;case 'KeyY':useSupply('cm');break;case 'KeyO':scanTarget();break;case 'KeyP':hail();break;case 'BracketRight':flashPilotSignal();break;case 'Space':pilotCommand('mouse');break;case 'KeyZ':flight.engineKill=!flight.engineKill;flight.cruise=false;flight.charge=0;flight.auto=null;notify(flight.engineKill?'Engines cut · inertial drift':'Engines engaged');break;case 'KeyU':flight.rearLook=false;if(flight.view==='turret'){flight.view=prefs.pilotView;flight.cam=null;notify(flight.view==='cockpit'?'Cockpit view':'Chase view')}else if(ship().turrets){flight.view='turret';flight.turretYaw=Math.PI;flight.turretPitch=0;flight.cam=null;notify(taskInput()==='touch'?'Turret view · drag to turn the guns · tap Turret view to return':'Turret view · mouse turns guns · U returns to flight')}else notify('This hull has no turret hardpoints');break;case 'F5':changeView();break;
  default:if(/^Numpad[0-9]$/.test(code)||keys.has('Backquote')&&/^Digit[0-9]$/.test(code)){const mount=triggerNumber(code);if(mount!==null)firePrimary(mount);break}
  if(/^Digit[1-9]$/.test(code))toggleWeapon((e.shiftKey?'t':'')+(Number(code.slice(-1))-1));}
 

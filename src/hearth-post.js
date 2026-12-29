@@ -296,7 +296,7 @@ function postcardPage(){
   }else{
    line=haroLines.packed;
    caption=c.ships?'Take the stamped card to Bess at Hearth.':
-    'Optional postmark · In Controls → Nav, select Foundry and use Scan (O) within 700 m of the surface. Then select Hearth.';
+    flightHint('Optional postmark · In Controls → Nav, select Foundry and use Scan (O) within 700 m of the surface. Then select Hearth.');
    plot('Manhattan');
   }
  }else return;
