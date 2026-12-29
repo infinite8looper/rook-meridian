@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 611003,
+  "record": {
+    "key": "Ora Linn\nThese little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down.",
+    "line": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down.",
+    "speaker": "Ora Linn",
+    "text": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Ora Linn",
+      "slot": 1148216383,
+      "direction": "A Scottish woman in her late forties. Warm, deep and clearly feminine alto with a lively Scottish accent. Relaxed, unhurried and level, a quiet smile in the voice, each sentence settling downward at the end."
+    },
+    "scene": "second-part",
+    "audition_seed": 611003
+  }
+}

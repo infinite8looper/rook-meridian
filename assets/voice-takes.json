@@ -37735,5 +37735,440 @@
     "reference_text": "I\u2019ve got a wedding cake in the cold store and two people with the same claim number.",
     "fade_tail_seconds": 0.01,
     "pad_tail_seconds": 0.1
+  },
+  "02bb63d624e3670f69b5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 45835223,
+    "speaker": "Basil Lent",
+    "text": "You\u2019ll find her name beside yours on the next shift sheet.",
+    "reference_sha256": "506c013943224f5f41b1ce53fb6f19ed5f8155780bd36e58cc7cac7778c4dd9f",
+    "reference_text": "Leave that bit of toast. I\u2019m using the crumbs to find the draught under the door."
+  },
+  "0606a7c38004d3ef378a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 101099459,
+    "speaker": "Kit Avra",
+    "text": "The night shuttle rang up for a copy of the words. I didn\u2019t know there were words.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "06a3ea98e2d5b77572f6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 111405721,
+    "speaker": "Basil Lent",
+    "text": "Leave that bit of toast. I\u2019m using the crumbs to find the draught under the door.",
+    "reference_sha256": "506c013943224f5f41b1ce53fb6f19ed5f8155780bd36e58cc7cac7778c4dd9f",
+    "reference_text": "Leave that bit of toast. I\u2019m using the crumbs to find the draught under the door."
+  },
+  "0cc47907a4494ec2f3f5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 214202631,
+    "speaker": "Pell Dain",
+    "text": "I still remember how some of them took their eggs.",
+    "reference_sha256": "bea2e820ffa687290351c8f0dff5ec67d9bcdc18a4dec2a934607122c70b3427",
+    "reference_text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too."
+  },
+  "0f06fa24a2c09efea843.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 252115493,
+    "speaker": "Basil Lent",
+    "text": "I train the new signal crews. Want an introduction to the yard superintendent?",
+    "reference_sha256": "506c013943224f5f41b1ce53fb6f19ed5f8155780bd36e58cc7cac7778c4dd9f",
+    "reference_text": "Leave that bit of toast. I\u2019m using the crumbs to find the draught under the door."
+  },
+  "1d66506fcde39b8a9196.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 493244529,
+    "speaker": "Eben Hale",
+    "text": "I thought she\u2019d take the knock out. She put one of her own in right after it.",
+    "reference_sha256": "473da554476f636de248c89e5af481647c42d314e987140b41e60de5b262f2be",
+    "reference_text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line."
+  },
+  "25983be2a5ce80f190a0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 630733796,
+    "speaker": "Dora Hest",
+    "text": "I\u2019m holding the mail car for your call. How much longer do you reckon?",
+    "reference_sha256": "dcea8e18954cd6182b2310c31a22c49ba072a1e967bafaf41a52e7a0d810f27a",
+    "reference_text": "My old dog still goes round the luggage racks every morning. He retired three years ago."
+  },
+  "2ee07ff4d4401389c625.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 786464756,
+    "speaker": "Basil Lent",
+    "text": "The lift operator up at Verdant Reach can hear a loose wire through his boots. I wish I could get him down here.",
+    "reference_sha256": "506c013943224f5f41b1ce53fb6f19ed5f8155780bd36e58cc7cac7778c4dd9f",
+    "reference_text": "Leave that bit of toast. I\u2019m using the crumbs to find the draught under the door."
+  },
+  "328510e7587f3b70751f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 847581415,
+    "speaker": "Kit Avra",
+    "text": "They play it between decks now. I can tell which floor the cage is on by the bit of the tune coming up the shaft.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "3559704ac9d2e49e2aa2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 895053898,
+    "speaker": "Pell Dain",
+    "text": "The station master left his clock five minutes fast for thirty years. He retired on a Tuesday and missed his train on Wednesday.",
+    "reference_sha256": "bea2e820ffa687290351c8f0dff5ec67d9bcdc18a4dec2a934607122c70b3427",
+    "reference_text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too."
+  },
+  "36cc06757cb4de2a2be0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 919340661,
+    "speaker": "Leda Vale",
+    "text": "There\u2019s one bunk on the upper deck with a little hollow in the wall. A cellist paid the carpenter to make it.",
+    "reference_sha256": "561156e75bb4853e81dc6a7f613e9670d2f8de7a4ec1be492bdc77b6dcf04e9e",
+    "reference_text": "I used to wake the whole car trying to get the corner of a sheet over a mattress. Watch. One hand."
+  },
+  "40aa3c210a12252c61fd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1084898339,
+    "speaker": "Pell Dain",
+    "text": "The office wants a time for your return. I left that box blank.",
+    "reference_sha256": "bea2e820ffa687290351c8f0dff5ec67d9bcdc18a4dec2a934607122c70b3427",
+    "reference_text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too."
+  },
+  "61613f0fff465ea39480.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1633763089,
+    "speaker": "Leda Vale",
+    "text": "We shut the blinds on the descent. Last year a boy counted all the towns on the night side and kept everybody up.",
+    "reference_sha256": "561156e75bb4853e81dc6a7f613e9670d2f8de7a4ec1be492bdc77b6dcf04e9e",
+    "reference_text": "I used to wake the whole car trying to get the corner of a sheet over a mattress. Watch. One hand."
+  },
+  "6bde654dcecc4ed130e8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1809737037,
+    "speaker": "Kit Avra",
+    "text": "Eben promised the band he\u2019d come back with an instrument. Nessa keeps his little accordion under the tea urn at Quiet Reach.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "6cf553073fbdf08e8978.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1828016904,
+    "speaker": "Dora Hest",
+    "text": "We\u2019ll keep the post here overnight. Can you give me a hand with the bags?",
+    "reference_sha256": "dcea8e18954cd6182b2310c31a22c49ba072a1e967bafaf41a52e7a0d810f27a",
+    "reference_text": "My old dog still goes round the luggage racks every morning. He retired three years ago."
+  },
+  "6f9e856b7899e0d29ae0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1872659820,
+    "speaker": "Ora Linn",
+    "text": "The back row did the high part. You should have seen Talla\u2019s face.",
+    "reference_sha256": "4ed0e76a84d0c492c94f07793af5042e6a58e604f321ca345300811cedab0f60",
+    "reference_text": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down."
+  },
+  "74ffa35f88f6b7fa596d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1962910560,
+    "speaker": "Ora Linn",
+    "text": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down.",
+    "reference_sha256": "4ed0e76a84d0c492c94f07793af5042e6a58e604f321ca345300811cedab0f60",
+    "reference_text": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down."
+  },
+  "7f90320accad2efe5639.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2140156426,
+    "speaker": "Dora Hest",
+    "text": "There\u2019s a shelf at lost property with a hat from every company on the line. They take it to the schools on career day.",
+    "reference_sha256": "dcea8e18954cd6182b2310c31a22c49ba072a1e967bafaf41a52e7a0d810f27a",
+    "reference_text": "My old dog still goes round the luggage racks every morning. He retired three years ago."
+  },
+  "835c7130d9008ab2317c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2203873584,
+    "speaker": "Leda Vale",
+    "text": "I kept your window seat. Someone\u2019s put a little vase of peas on the sill.",
+    "reference_sha256": "561156e75bb4853e81dc6a7f613e9670d2f8de7a4ec1be492bdc77b6dcf04e9e",
+    "reference_text": "I used to wake the whole car trying to get the corner of a sheet over a mattress. Watch. One hand."
+  },
+  "8dbd5e1aa2a9c21afaf2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2377997851,
+    "speaker": "Kit Avra",
+    "text": "I\u2019m going to need a tune for after supper. Nessa keeps a little accordion at the tea urn on Quiet Reach. Ask her about Eben.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "8dfbad2a813e9fa5f014.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2382081323,
+    "speaker": "Ora Linn",
+    "text": "Talla counts everyone twice when she brings a school party up. Once on the ramp, once when the windows fill up with noses.",
+    "reference_sha256": "4ed0e76a84d0c492c94f07793af5042e6a58e604f321ca345300811cedab0f60",
+    "reference_text": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down."
+  },
+  "8e43df6e2695b1cf18ed.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2386812783,
+    "speaker": "Ora Linn",
+    "text": "We could hear the stamping from the shuttle. I thought a coupling had gone.",
+    "reference_sha256": "4ed0e76a84d0c492c94f07793af5042e6a58e604f321ca345300811cedab0f60",
+    "reference_text": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down."
+  },
+  "91c08e8ca25a89d6ca88.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2445315726,
+    "speaker": "Pell Dain",
+    "text": "I\u2019ve put a fresh sheet in the machine. Take your time telling me what happened.",
+    "reference_sha256": "bea2e820ffa687290351c8f0dff5ec67d9bcdc18a4dec2a934607122c70b3427",
+    "reference_text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too."
+  },
+  "9877b9b6a317f56439d5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2557983160,
+    "speaker": "Ora Linn",
+    "text": "The night crew get the back row on the early shuttle. I\u2019ve seen three generations of the same family asleep in that row.",
+    "reference_sha256": "4ed0e76a84d0c492c94f07793af5042e6a58e604f321ca345300811cedab0f60",
+    "reference_text": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down."
+  },
+  "9ceb7b55719d2699a4b2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2632678229,
+    "speaker": "Talla Saye",
+    "text": "I can count a whole car without losing my place in the song.",
+    "reference_sha256": "e2e21389cf58642b2302823d84c2264fc7cd31ac637e49f18a679af834ab157e",
+    "reference_text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall."
+  },
+  "9e49ef042e3d1d3465d3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2655645445,
+    "speaker": "Pell Dain",
+    "text": "See the girl in the ticket booth? She gave us the lead. I made sure she got paid.",
+    "reference_sha256": "bea2e820ffa687290351c8f0dff5ec67d9bcdc18a4dec2a934607122c70b3427",
+    "reference_text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too.",
+    "fade_tail_seconds": 0.01,
+    "pad_tail_seconds": 0.1
+  },
+  "9e62ae96e101fac53ad9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2657267352,
+    "speaker": "Ora Linn",
+    "text": "I cut the cuffs off in the end. Now I catch my watch strap.",
+    "reference_sha256": "4ed0e76a84d0c492c94f07793af5042e6a58e604f321ca345300811cedab0f60",
+    "reference_text": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down."
+  },
+  "a722a3b3c1b42c14447a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2804065205,
+    "speaker": "Kit Avra",
+    "text": "I\u2019ve wound it back to the little knock at the start. Take the spool down to Nessa at Quiet Reach.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "a95e911f38dad87fffb1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2841547040,
+    "speaker": "Leda Vale",
+    "text": "I\u2019ve got a spare landing circular for Verdant Reach. There\u2019s a freight sheet folded inside.",
+    "reference_sha256": "561156e75bb4853e81dc6a7f613e9670d2f8de7a4ec1be492bdc77b6dcf04e9e",
+    "reference_text": "I used to wake the whole car trying to get the corner of a sheet over a mattress. Watch. One hand."
+  },
+  "aa7c922b3d24407d71c5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2860290604,
+    "speaker": "Dora Hest",
+    "text": "My old dog still goes round the luggage racks every morning. He retired three years ago.",
+    "reference_sha256": "dcea8e18954cd6182b2310c31a22c49ba072a1e967bafaf41a52e7a0d810f27a",
+    "reference_text": "My old dog still goes round the luggage racks every morning. He retired three years ago."
+  },
+  "ad9b61b683c98e279d44.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2912641463,
+    "speaker": "Leda Vale",
+    "text": "I used to wake the whole car trying to get the corner of a sheet over a mattress. Watch. One hand.",
+    "reference_sha256": "561156e75bb4853e81dc6a7f613e9670d2f8de7a4ec1be492bdc77b6dcf04e9e",
+    "reference_text": "I used to wake the whole car trying to get the corner of a sheet over a mattress. Watch. One hand."
+  },
+  "c58ef48ce819eccfb51d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3314480270,
+    "speaker": "Leda Vale",
+    "text": "The ink runs if it gets wet. I\u2019ve slipped it into a menu cover for you.",
+    "reference_sha256": "561156e75bb4853e81dc6a7f613e9670d2f8de7a4ec1be492bdc77b6dcf04e9e",
+    "reference_text": "I used to wake the whole car trying to get the corner of a sheet over a mattress. Watch. One hand."
+  },
+  "ca412b246289a9b8d00e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3393268518,
+    "speaker": "Dora Hest",
+    "text": "I let the car go. My son was driving it. That\u2019s why I stayed on past the change of shift.",
+    "reference_sha256": "dcea8e18954cd6182b2310c31a22c49ba072a1e967bafaf41a52e7a0d810f27a",
+    "reference_text": "My old dog still goes round the luggage racks every morning. He retired three years ago."
+  },
+  "cdd3d9b7a489e97857a5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3453213113,
+    "speaker": "Kit Avra",
+    "text": "There\u2019s a tune they used to play while they washed up. Nessa at Quiet Reach has the little accordion. We\u2019ve room to play it now the door shuts.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "cdf5d5a13030ce79af2f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3455440290,
+    "speaker": "Basil Lent",
+    "text": "The brushes on the uphill line wear down on one side. We turn them round and put them on the downhill line.",
+    "reference_sha256": "506c013943224f5f41b1ce53fb6f19ed5f8155780bd36e58cc7cac7778c4dd9f",
+    "reference_text": "Leave that bit of toast. I\u2019m using the crumbs to find the draught under the door."
+  },
+  "d26bd2624aa27f8e2285.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3530281571,
+    "speaker": "Kit Avra",
+    "text": "I\u2019ve put a copy on the night shuttle. I\u2019d give a week\u2019s tips to hear Talla sing it all the way down.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "d37c540a90dcc74ad9fa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3548140554,
+    "speaker": "Basil Lent",
+    "text": "I found the draught. It comes through the keyhole when the cars pull out.",
+    "reference_sha256": "506c013943224f5f41b1ce53fb6f19ed5f8155780bd36e58cc7cac7778c4dd9f",
+    "reference_text": "Leave that bit of toast. I\u2019m using the crumbs to find the draught under the door."
+  },
+  "d7af8a4b3bb3fe8daff6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3618605644,
+    "speaker": "Talla Saye",
+    "text": "The lift doors open on the last beat. He spent a week getting that right.",
+    "reference_sha256": "e2e21389cf58642b2302823d84c2264fc7cd31ac637e49f18a679af834ab157e",
+    "reference_text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall."
+  },
+  "daf33470fa02cbaaa467.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3673371760,
+    "speaker": "Dora Hest",
+    "text": "The drivers heard before I did. Tell me first next time.",
+    "reference_sha256": "dcea8e18954cd6182b2310c31a22c49ba072a1e967bafaf41a52e7a0d810f27a",
+    "reference_text": "My old dog still goes round the luggage racks every morning. He retired three years ago.",
+    "fade_tail_seconds": 0.01,
+    "pad_tail_seconds": 0.1
+  },
+  "e9cd822de56780f41968.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3922559534,
+    "speaker": "Dora Hest",
+    "text": "He found a whole roast chicken yesterday. We\u2019re discussing his pension.",
+    "reference_sha256": "dcea8e18954cd6182b2310c31a22c49ba072a1e967bafaf41a52e7a0d810f27a",
+    "reference_text": "My old dog still goes round the luggage racks every morning. He retired three years ago."
+  },
+  "eb4914af0703773f3d30.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3947435184,
+    "speaker": "Pell Dain",
+    "text": "I tore up the carbon. The top copy had already gone upstairs.",
+    "reference_sha256": "bea2e820ffa687290351c8f0dff5ec67d9bcdc18a4dec2a934607122c70b3427",
+    "reference_text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too."
+  },
+  "f0a9b5e0fa7150b72ab4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4037653987,
+    "speaker": "Kit Avra",
+    "text": "Eben\u2019s got the box on his knee. He can keep time with the lift or play it slow enough for Talla to sing on the shuttle. Which take shall I keep?",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way.",
+    "trim_tail_seconds": 0.41
+  },
+  "f80cdd83fd8fe327dbdd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4161592708,
+    "speaker": "Pell Dain",
+    "text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too.",
+    "reference_sha256": "bea2e820ffa687290351c8f0dff5ec67d9bcdc18a4dec2a934607122c70b3427",
+    "reference_text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too."
   }
 }
