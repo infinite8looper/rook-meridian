@@ -37215,5 +37215,525 @@
     "text": "Eli put a drawing of my face on the lid. Turn it upside down and it\u2019s his. I\u2019ve half a mind to make him shave.",
     "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
     "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "0472beec6c25b9abb0c7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 74628844,
+    "speaker": "Suli Kern",
+    "text": "They were marrying each other. I had to give them both a slice.",
+    "reference_sha256": "9a3206ee9ee006e71898de36f4415cdd6566633f1e7f4f7978810752a6151366",
+    "reference_text": "I\u2019ve got a wedding cake in the cold store and two people with the same claim number."
+  },
+  "07eebc693c62875cd682.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 133086313,
+    "speaker": "Pia Rill",
+    "text": "At Cedar I\u2019d have to catch the pallet off a moving tug. Uli says I\u2019d hate it for about a week. I keep dreaming about the second week.",
+    "reference_sha256": "e4fbd6094ce4fe20b7e2a5e8a7c1881e33f431d7fcc087df02f4153de9ac1704",
+    "reference_text": "Come up and have a look. If you stand just here, you can see the whole run of the cable."
+  },
+  "0d91aaf9de8a90821dc4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 227650297,
+    "speaker": "Mei Baird",
+    "text": "They know your call sign now. They\u2019ll still want a look at your cables.",
+    "reference_sha256": "ec11650ed2897dd789b1d1fc082a02d304f4fed1526233ea54ffb8503a7b028e",
+    "reference_text": "The end of the cable goes in my bag. I take it to the mill so they can see where it wore through."
+  },
+  "0da587325dff8db5dc70.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 228951859,
+    "speaker": "Iri Tan",
+    "text": "A loaded transport waits outside the door for its escort. That\u2019s when I get close enough to read the hold.",
+    "reference_sha256": "2493773cf0bd9771e0dedb80969536613e323a5e6ced9a22ef912a6692fc9639",
+    "reference_text": "I used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself.",
+    "fade_tail_seconds": 0.01,
+    "pad_tail_seconds": 0.1
+  },
+  "0e0bfb08214ef0897ce7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 235666185,
+    "speaker": "Mo Rill",
+    "text": "My daughter can put a pallet through that hatch with an inch to spare. I\u2019m the examiner. They took one look at our surnames and sent the form back.",
+    "reference_sha256": "c5861330bd85b757895949b552718c0fd3aedfec0dc9a407b738a26b6bbb8d4c",
+    "reference_text": "That hook by the door is for coats. The one above the table takes a quarter of a ton. Please don\u2019t mix them up."
+  },
+  "0e6a57e690a962f3ece2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 241850342,
+    "speaker": "Mei Baird",
+    "text": "The end of the cable goes in my bag. I take it to the mill so they can see where it wore through.",
+    "reference_sha256": "ec11650ed2897dd789b1d1fc082a02d304f4fed1526233ea54ffb8503a7b028e",
+    "reference_text": "The end of the cable goes in my bag. I take it to the mill so they can see where it wore through."
+  },
+  "0ee58bd828414b577056.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 249924568,
+    "speaker": "Pia Rill",
+    "text": "Here I\u2019d get the high lift and a class of six on Fridays. I\u2019ve been saving my mistakes in a little book. Enough in there to keep them busy till winter.",
+    "reference_sha256": "e4fbd6094ce4fe20b7e2a5e8a7c1881e33f431d7fcc087df02f4153de9ac1704",
+    "reference_text": "Come up and have a look. If you stand just here, you can see the whole run of the cable."
+  },
+  "1cc1455ef53383e2490d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 482428256,
+    "speaker": "Mo Rill",
+    "text": "I can sign for what came off the ship. For what Pia put on, we need somebody at the other end. Uli used to examine me. He\u2019ll do it.",
+    "reference_sha256": "c5861330bd85b757895949b552718c0fd3aedfec0dc9a407b738a26b6bbb8d4c",
+    "reference_text": "That hook by the door is for coats. The one above the table takes a quarter of a ton. Please don\u2019t mix them up."
+  },
+  "1f12ae12a88d6d99ad72.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 521317908,
+    "speaker": "Uli Sorn",
+    "text": "I\u2019ll send her my old chalks. When you see her, ask her to leave a little space on the board for the quiet ones.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "2388b5b7112c11818dfc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 596161976,
+    "speaker": "Cal Moss",
+    "text": "Every Tuesday I issue six pairs of gloves. Every Wednesday I get eleven left ones back.",
+    "reference_sha256": "207bf8927b164cf8d3109601c65fb6dc11af7d6c894e60312ab2e58d21b62e70",
+    "reference_text": "Every Tuesday I issue six pairs of gloves. Every Wednesday I get eleven left ones back."
+  },
+  "2411377778e7172139ec.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 605108088,
+    "speaker": "Orin Dey",
+    "text": "Over at Cedar you can watch the water go straight from the freight tanks into the cooling loop.",
+    "reference_sha256": "77780ed54c335852e8cd26d81cd838bab435fa7309220ac3788789af42955c68",
+    "reference_text": "I take water out and bring the empties home. Some days the empties make more noise than the engines."
+  },
+  "2549c50d7d28d6c909cf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 625591566,
+    "speaker": "Pia Rill",
+    "text": "I was fourteen when Dad let me run the empty hook. The first thing I picked up was his hat. I could hear him laughing all the way up the shaft.",
+    "reference_sha256": "e4fbd6094ce4fe20b7e2a5e8a7c1881e33f431d7fcc087df02f4153de9ac1704",
+    "reference_text": "Come up and have a look. If you stand just here, you can see the whole run of the cable."
+  },
+  "293a18d982fbe39b902f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 691673306,
+    "speaker": "Mo Rill",
+    "text": "We\u2019ve put a little notice on the big one. People still hang their coats on it.",
+    "reference_sha256": "c5861330bd85b757895949b552718c0fd3aedfec0dc9a407b738a26b6bbb8d4c",
+    "reference_text": "That hook by the door is for coats. The one above the table takes a quarter of a ton. Please don\u2019t mix them up."
+  },
+  "29875a49157a2c2ffefa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 696736330,
+    "speaker": "Mei Baird",
+    "text": "A bit of white wool tied to a stay tells me more about the fans than that whole row of gauges.",
+    "reference_sha256": "ec11650ed2897dd789b1d1fc082a02d304f4fed1526233ea54ffb8503a7b028e",
+    "reference_text": "The end of the cable goes in my bag. I take it to the mill so they can see where it wore through.",
+    "fade_tail_seconds": 0.01,
+    "pad_tail_seconds": 0.1
+  },
+  "2b38eb9627ab767606ac.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 725150616,
+    "speaker": "Uli Sorn",
+    "text": "I\u2019d best clear her a locker. There\u2019s one with a pair of boots still in it. I\u2019ll take them home tonight.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "2fa0cea45e60ff294ccd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 799067813,
+    "speaker": "Iri Tan",
+    "text": "They sent the relief out. Sit down before you fall down.",
+    "reference_sha256": "2493773cf0bd9771e0dedb80969536613e323a5e6ced9a22ef912a6692fc9639",
+    "reference_text": "I used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself."
+  },
+  "313a8d9c0468d6e2ec13.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 825920924,
+    "speaker": "Mei Baird",
+    "text": "They play the shift bell over the old hoist phone. If it rings twice, somebody\u2019s still in the cage.",
+    "reference_sha256": "ec11650ed2897dd789b1d1fc082a02d304f4fed1526233ea54ffb8503a7b028e",
+    "reference_text": "The end of the cable goes in my bag. I take it to the mill so they can see where it wore through."
+  },
+  "38e3e9a3db9f8bb62bce.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 954460579,
+    "speaker": "Pia Rill",
+    "text": "You got the line open in time. I let the youngest one bring your bags in.",
+    "reference_sha256": "e4fbd6094ce4fe20b7e2a5e8a7c1881e33f431d7fcc087df02f4153de9ac1704",
+    "reference_text": "Come up and have a look. If you stand just here, you can see the whole run of the cable."
+  },
+  "4461b1248a8d50b24159.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1147253030,
+    "speaker": "Mo Rill",
+    "text": "She brought her things up to my office. I went down for a coffee. When I got back my desk was facing the window. I\u2019ve wanted it there for years.",
+    "reference_sha256": "c5861330bd85b757895949b552718c0fd3aedfec0dc9a407b738a26b6bbb8d4c",
+    "reference_text": "That hook by the door is for coats. The one above the table takes a quarter of a ton. Please don\u2019t mix them up."
+  },
+  "47f527d48469316935b9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1207248854,
+    "speaker": "Iri Tan",
+    "text": "I wrote the time down twice. The second time I remembered to stop the clock.",
+    "reference_sha256": "2493773cf0bd9771e0dedb80969536613e323a5e6ced9a22ef912a6692fc9639",
+    "reference_text": "I used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself."
+  },
+  "4c6e2acf58f83e4ca1cc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1282288337,
+    "speaker": "Orin Dey",
+    "text": "Keep that one. I\u2019ll get another from the drivers.",
+    "reference_sha256": "77780ed54c335852e8cd26d81cd838bab435fa7309220ac3788789af42955c68",
+    "reference_text": "I take water out and bring the empties home. Some days the empties make more noise than the engines."
+  },
+  "58e24530b66476d8110f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1491223856,
+    "speaker": "Cal Moss",
+    "text": "There\u2019s your mark. Pick your gloves up on Tuesday.",
+    "reference_sha256": "207bf8927b164cf8d3109601c65fb6dc11af7d6c894e60312ab2e58d21b62e70",
+    "reference_text": "Every Tuesday I issue six pairs of gloves. Every Wednesday I get eleven left ones back."
+  },
+  "5a57a0ef96a606b274a4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1515692272,
+    "speaker": "Pia Rill",
+    "text": "One of the six has already got my hat. I told her I\u2019d pass her if she could put it back.",
+    "reference_sha256": "e4fbd6094ce4fe20b7e2a5e8a7c1881e33f431d7fcc087df02f4153de9ac1704",
+    "reference_text": "Come up and have a look. If you stand just here, you can see the whole run of the cable."
+  },
+  "5b07b1d49e9e6a8b4417.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1527230932,
+    "speaker": "Cal Moss",
+    "text": "I take the roll for the Guild. I can get you a hearing if you put up the bond.",
+    "reference_sha256": "207bf8927b164cf8d3109601c65fb6dc11af7d6c894e60312ab2e58d21b62e70",
+    "reference_text": "Every Tuesday I issue six pairs of gloves. Every Wednesday I get eleven left ones back.",
+    "fade_tail_seconds": 0.01,
+    "pad_tail_seconds": 0.1
+  },
+  "624ebdb084ffdfb832ca.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1649327536,
+    "speaker": "Cal Moss",
+    "text": "I\u2019ve started issuing them on a string.",
+    "reference_sha256": "207bf8927b164cf8d3109601c65fb6dc11af7d6c894e60312ab2e58d21b62e70",
+    "reference_text": "Every Tuesday I issue six pairs of gloves. Every Wednesday I get eleven left ones back."
+  },
+  "6b9d341507511a1811d0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1805464598,
+    "speaker": "Suli Kern",
+    "text": "I\u2019ve got the rates for Verdant Reach. I marked the goods they can take cold.",
+    "reference_sha256": "9a3206ee9ee006e71898de36f4415cdd6566633f1e7f4f7978810752a6151366",
+    "reference_text": "I\u2019ve got a wedding cake in the cold store and two people with the same claim number."
+  },
+  "7312b788aeed69114863.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1930606474,
+    "speaker": "Mo Rill",
+    "text": "You\u2019ll get her on the hoist phone. Give it a minute. She has to take her gloves off to press the little button.",
+    "reference_sha256": "c5861330bd85b757895949b552718c0fd3aedfec0dc9a407b738a26b6bbb8d4c",
+    "reference_text": "That hook by the door is for coats. The one above the table takes a quarter of a ton. Please don\u2019t mix them up."
+  },
+  "73a1157ab8fc0bb34093.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1939936636,
+    "speaker": "Mo Rill",
+    "text": "She rang from the spindle shop to ask how to turn on the heat. I let her look for the switch for a bit before I told her to start a lathe.",
+    "reference_sha256": "c5861330bd85b757895949b552718c0fd3aedfec0dc9a407b738a26b6bbb8d4c",
+    "reference_text": "That hook by the door is for coats. The one above the table takes a quarter of a ton. Please don\u2019t mix them up."
+  },
+  "7527c5f6d5e9fb0db928.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1965540854,
+    "speaker": "Mei Baird",
+    "text": "They sent it back polished. It\u2019s a paperweight now.",
+    "reference_sha256": "ec11650ed2897dd789b1d1fc082a02d304f4fed1526233ea54ffb8503a7b028e",
+    "reference_text": "The end of the cable goes in my bag. I take it to the mill so they can see where it wore through."
+  },
+  "7cd2282218cbfba619c8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2094147618,
+    "speaker": "Iri Tan",
+    "text": "I\u2019d already told the desk you were on your way. I had to go myself.",
+    "reference_sha256": "2493773cf0bd9771e0dedb80969536613e323a5e6ced9a22ef912a6692fc9639",
+    "reference_text": "I used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself."
+  },
+  "838bc3783417ccd81b4a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2206974840,
+    "speaker": "Mo Rill",
+    "text": "That hook by the door is for coats. The one above the table takes a quarter of a ton. Please don\u2019t mix them up.",
+    "reference_sha256": "c5861330bd85b757895949b552718c0fd3aedfec0dc9a407b738a26b6bbb8d4c",
+    "reference_text": "That hook by the door is for coats. The one above the table takes a quarter of a ton. Please don\u2019t mix them up."
+  },
+  "84f854e726bf3030a43c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2230867177,
+    "speaker": "Uli Sorn",
+    "text": "The ship came in loaded and left loaded. She only ran the hook for one of those jobs. Which load am I signing for?",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "990b4e8b92f164e2c230.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2567655052,
+    "speaker": "Pia Rill",
+    "text": "I missed the first pallet by a whole arm\u2019s length. The tug came round again. The pilot held his coffee up to the glass and waited till I caught it.",
+    "reference_sha256": "e4fbd6094ce4fe20b7e2a5e8a7c1881e33f431d7fcc087df02f4153de9ac1704",
+    "reference_text": "Come up and have a look. If you stand just here, you can see the whole run of the cable."
+  },
+  "a858026d456450af3394.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2824340079,
+    "speaker": "Mei Baird",
+    "text": "Our yard takes a reference from any inspector. I can send one in with your fee.",
+    "reference_sha256": "ec11650ed2897dd789b1d1fc082a02d304f4fed1526233ea54ffb8503a7b028e",
+    "reference_text": "The end of the cable goes in my bag. I take it to the mill so they can see where it wore through."
+  },
+  "a9ea2051407752b52a7b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2850693202,
+    "speaker": "Iri Tan",
+    "text": "Keep your receiver on. I\u2019m working the desk until you get back.",
+    "reference_sha256": "2493773cf0bd9771e0dedb80969536613e323a5e6ced9a22ef912a6692fc9639",
+    "reference_text": "I used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself."
+  },
+  "b38f15ada59c9cb8c447.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3012498862,
+    "speaker": "Iri Tan",
+    "text": "The Aster boats leave a receiver on in the canteen. You can hear their pilots call for the loading gang.",
+    "reference_sha256": "2493773cf0bd9771e0dedb80969536613e323a5e6ced9a22ef912a6692fc9639",
+    "reference_text": "I used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself."
+  },
+  "b394cc862458066ee64a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3012873352,
+    "speaker": "Pia Rill",
+    "text": "Hands off the little blue lever. It rings the bell in the canteen.",
+    "reference_sha256": "e4fbd6094ce4fe20b7e2a5e8a7c1881e33f431d7fcc087df02f4153de9ac1704",
+    "reference_text": "Come up and have a look. If you stand just here, you can see the whole run of the cable."
+  },
+  "b8faef7c63741baf04a2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3103453054,
+    "speaker": "Uli Sorn",
+    "text": "That\u2019s my mark on the bottom. She\u2019s passed. They\u2019ll pay her fare to either post. You\u2019ve seen both yards. Where would you send a good pair of hands?",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "be925b594d152cca064d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3197262682,
+    "speaker": "Suli Kern",
+    "text": "I\u2019ve got a wedding cake in the cold store and two people with the same claim number.",
+    "reference_sha256": "9a3206ee9ee006e71898de36f4415cdd6566633f1e7f4f7978810752a6151366",
+    "reference_text": "I\u2019ve got a wedding cake in the cold store and two people with the same claim number.",
+    "fade_tail_seconds": 0.01,
+    "pad_tail_seconds": 0.1
+  },
+  "c37155d84808e407fe22.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3278984665,
+    "speaker": "Orin Dey",
+    "text": "I take water out and bring the empties home. Some days the empties make more noise than the engines.",
+    "reference_sha256": "77780ed54c335852e8cd26d81cd838bab435fa7309220ac3788789af42955c68",
+    "reference_text": "I take water out and bring the empties home. Some days the empties make more noise than the engines."
+  },
+  "cad3a564aeefded84b12.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3402868070,
+    "speaker": "Orin Dey",
+    "text": "I keep a copy of the prices at Cedar Anchor. Want to see what the motor shop buys?",
+    "reference_sha256": "77780ed54c335852e8cd26d81cd838bab435fa7309220ac3788789af42955c68",
+    "reference_text": "I take water out and bring the empties home. Some days the empties make more noise than the engines."
+  },
+  "cef8049e16c684251249.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3472360608,
+    "speaker": "Pia Rill",
+    "text": "Come up and have a look. If you stand just here, you can see the whole run of the cable.",
+    "reference_sha256": "e4fbd6094ce4fe20b7e2a5e8a7c1881e33f431d7fcc087df02f4153de9ac1704",
+    "reference_text": "Come up and have a look. If you stand just here, you can see the whole run of the cable."
+  },
+  "d4e423929e32110b15ef.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3571721107,
+    "speaker": "Iri Tan",
+    "text": "I lent the glasses to the cook. She likes to know how many are coming.",
+    "reference_sha256": "2493773cf0bd9771e0dedb80969536613e323a5e6ced9a22ef912a6692fc9639",
+    "reference_text": "I used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself."
+  },
+  "d61f25f93d8f0eaf32ed.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3592365563,
+    "speaker": "Pia Rill",
+    "text": "Come inside. There\u2019s no sense both of us watching that red lamp.",
+    "reference_sha256": "e4fbd6094ce4fe20b7e2a5e8a7c1881e33f431d7fcc087df02f4153de9ac1704",
+    "reference_text": "Come up and have a look. If you stand just here, you can see the whole run of the cable."
+  },
+  "d76c8ab8b01373fedac3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3614214840,
+    "speaker": "Orin Dey",
+    "text": "I turned the empties upside down. Half a bath in the bottom of my hold.",
+    "reference_sha256": "77780ed54c335852e8cd26d81cd838bab435fa7309220ac3788789af42955c68",
+    "reference_text": "I take water out and bring the empties home. Some days the empties make more noise than the engines."
+  },
+  "df91c48b180e5103b580.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3750872204,
+    "speaker": "Pia Rill",
+    "text": "I\u2019ve moved the lesson indoors till you give us the all clear.",
+    "reference_sha256": "e4fbd6094ce4fe20b7e2a5e8a7c1881e33f431d7fcc087df02f4153de9ac1704",
+    "reference_text": "Come up and have a look. If you stand just here, you can see the whole run of the cable."
+  },
+  "e02bfcfb39553b02792b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3760979196,
+    "speaker": "Iri Tan",
+    "text": "I used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself.",
+    "reference_sha256": "2493773cf0bd9771e0dedb80969536613e323a5e6ced9a22ef912a6692fc9639",
+    "reference_text": "I used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself."
+  },
+  "e68439c276e263619731.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3867425220,
+    "speaker": "Suli Kern",
+    "text": "The red pencil smudges. Wait a moment before you fold it.",
+    "reference_sha256": "9a3206ee9ee006e71898de36f4415cdd6566633f1e7f4f7978810752a6151366",
+    "reference_text": "I\u2019ve got a wedding cake in the cold store and two people with the same claim number."
+  },
+  "f128380ca9540eb3d547.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4045944844,
+    "speaker": "Cal Moss",
+    "text": "The office signs for what actually came off the ship. Keep the scan. You can claim for the difference.",
+    "reference_sha256": "207bf8927b164cf8d3109601c65fb6dc11af7d6c894e60312ab2e58d21b62e70",
+    "reference_text": "Every Tuesday I issue six pairs of gloves. Every Wednesday I get eleven left ones back."
+  },
+  "f98c40d2744cdc938dfe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4186718418,
+    "speaker": "Pia Rill",
+    "text": "I had to let the next shift go. A call would have helped.",
+    "reference_sha256": "e4fbd6094ce4fe20b7e2a5e8a7c1881e33f431d7fcc087df02f4153de9ac1704",
+    "reference_text": "Come up and have a look. If you stand just here, you can see the whole run of the cable."
+  },
+  "ff47e95c2bf8ece15b36.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4282902878,
+    "speaker": "Suli Kern",
+    "text": "The last cake went out on a passenger tug. They had to buy a seat for it.",
+    "reference_sha256": "9a3206ee9ee006e71898de36f4415cdd6566633f1e7f4f7978810752a6151366",
+    "reference_text": "I\u2019ve got a wedding cake in the cold store and two people with the same claim number.",
+    "fade_tail_seconds": 0.01,
+    "pad_tail_seconds": 0.1
   }
 }

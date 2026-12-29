@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 611002,
+  "record": {
+    "key": "Mei Baird\nThe end of the cable goes in my bag. I take it to the mill so they can see where it wore through.",
+    "line": "The end of the cable goes in my bag. I take it to the mill so they can see where it wore through.",
+    "speaker": "Mei Baird",
+    "text": "The end of the cable goes in my bag. I take it to the mill so they can see where it wore through.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Mei Baird",
+      "slot": 2168797293,
+      "direction": "A middle aged Canadian woman. Low husky conversational register, precise and amused."
+    },
+    "scene": "lift-test",
+    "audition_seed": 611002
+  }
+}

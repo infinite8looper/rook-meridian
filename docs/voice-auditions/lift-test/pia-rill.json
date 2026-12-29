@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 611001,
+  "record": {
+    "key": "Pia Rill\nCome up and have a look. If you stand just here, you can see the whole run of the cable.",
+    "line": "Come up and have a look. If you stand just here, you can see the whole run of the cable.",
+    "speaker": "Pia Rill",
+    "text": "Come up and have a look. If you stand just here, you can see the whole run of the cable.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Pia Rill",
+      "slot": 3493606863,
+      "direction": "A young Welsh woman, a clear lilting mezzo with a slight catch when she laughs. A confident operator with a private worry about leaving home."
+    },
+    "scene": "lift-test",
+    "audition_seed": 611001
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 611001,
+  "record": {
+    "key": "Orin Dey\nI take water out and bring the empties home. Some days the empties make more noise than the engines.",
+    "line": "I take water out and bring the empties home. Some days the empties make more noise than the engines.",
+    "speaker": "Orin Dey",
+    "text": "I take water out and bring the empties home. Some days the empties make more noise than the engines.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Orin Dey",
+      "slot": 1447937600,
+      "direction": "Man in his early thirties, gentle Irish tenor. Calm and slightly sleepy after a long haul."
+    },
+    "scene": "lift-test",
+    "audition_seed": 611001
+  }
+}

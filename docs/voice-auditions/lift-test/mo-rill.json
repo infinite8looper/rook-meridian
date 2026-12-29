@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 611003,
+  "record": {
+    "key": "Mo Rill\nThat hook by the door is for coats. The one above the table takes a quarter of a ton. Please don\u2019t mix them up.",
+    "line": "That hook by the door is for coats. The one above the table takes a quarter of a ton. Please don\u2019t mix them up.",
+    "speaker": "Mo Rill",
+    "text": "That hook by the door is for coats. The one above the table takes a quarter of a ton. Please don\u2019t mix them up.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Mo Rill",
+      "slot": 2828242357,
+      "direction": "A retired dock examiner in his early sixties. A weathered, quiet Welsh bass with a soft laugh. Patient and proud of his daughter."
+    },
+    "scene": "lift-test",
+    "audition_seed": 611003
+  }
+}
