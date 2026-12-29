@@ -172,7 +172,7 @@ function consoleMarkup(page,command=''){
  if(page==='Nav'&&swimMailAvailable())controls=button('Freight mail','console:School','receiver-open')+controls;
  if(page==='Nav'&&cartReaderAvailable())controls=button('Cart slip','console:Cart','receiver-open')+controls;
  if(page==='Nav'&&larchReaderAvailable())controls=button('Larch tally','console:Larch','receiver-open')+controls;
- if(page==='Ship')controls+=button('Sensor returns','console:Returns')+button('Target schematic','console:Target')+flightPanelSwitch('target')+flightPanelSwitch('status');
+ if(page==='Ship')controls+=button('My ship','inspectship:self')+button('Sensor returns','console:Returns')+button('Target schematic','console:Target')+flightPanelSwitch('target')+flightPanelSwitch('status');
  if(page==='Nav'&&['shadow','listen'].includes(p.mission?.border?.phase))controls+=button(flight.autoMode==='trail'?'Release trail':'Trail at 900 m','flightcmd:trail','receiver-open');
  if(page==='Nav'&&contractCourseTarget())controls+=button(contractCourseLabel(),'flightcmd:intercept','receiver-open');
  if(page==='Nav'&&p.mission?.courier?.variant===2&&step()?.kind==='courierCheck'&&p.mission.system===p.system)controls+=button('Transmit witness seal','courierseal','receiver-open');

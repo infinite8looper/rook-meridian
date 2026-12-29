@@ -6,6 +6,12 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 ## December 29 · Both campaigns and whole-game review
 
+### December 29, 09:23 EST · Flight controls and inspections
+
+Options → Edit keys swaps physical flight bindings. The HUD, cockpit and instructions resolve the active keys. Ship and Target on the instrument strip open a rotatable live model with selectable hardware, figures and tracking. The four meters stay up independently of the Orders tab. The projector draws above the instructions. In isolated Chrome the new `scripts/play/hud-systems.mjs` exercised real rebinding, steering the model, selecting hardware, both ship readers and the chase view at 1080×676 WebGL and 667×375 Canvas. See `/private/tmp/rook-dec29/hud{3,4}`. Further red-team checks underway.
+
+The browser pilots have covered chapters 6–10 including Sundial on starter guns, Glass Heron recovery and escort, and the return to Night Ferry. The driver now uses the displayed Go To command for a passage at the receiver fence. Chapter 11 is outbound. At the chapter 12 generators a refitted Lintel cleared three in 140 seconds while the starter Waylark struggled even after 16 minutes. Check the existing torpedo advice on deck before release. Disk pass at 09:22 found 107 GiB free, no eligible PNGs. Removed five retired local browser builds (cedar, veil, deck, visible, pass) after checking running pilots. Retain builds supporting tests, checkpoints and evidence.
+
 ### December 29, 09:00 EST · Haven and Sundial
 
 - Jeremy saw an unshaded opening and fighters flying through the tower. Cold profile with a delayed sky reproduced the white station against black. The campaign page primes three maps. The clock and resumed radio wait behind a title card. The three escorts now keep parallel courses past the end of the station. Tests sweep the meshes through the hub, bridges, districts and glass and check separation every 1/60 second. Compare havenBefore2, havenGL and the latest havenCanvas under /private/tmp/rook-dec29. Rerun scripts/play/haven-launch.mjs on both paths for visual review after further edits.

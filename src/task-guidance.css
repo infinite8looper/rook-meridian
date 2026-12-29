@@ -132,3 +132,62 @@ button[data-key-hidden]::after{visibility:hidden}
  .outbound-briefing .outbound-fit .small{grid-column:1/-1;font-size:12px;margin-top:6px}
  .outbound-briefing .outbound-fit button{min-height:40px}
 }
+
+.binding-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(242px,100%),1fr));gap:6px}
+.binding-grid button{display:flex;justify-content:space-between;align-items:center;padding:9px 14px}
+.binding-grid kbd{margin-left:8px}
+.binding-grid [data-await-key]{color:#ffd593;border-color:currentColor}
+#ui.flight>.flight-strip{position:absolute;z-index:12;top:max(4px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:stretch;visibility:visible;background:#061318ee;color:#d3e6e8;box-shadow:0 2px 8px #0006;border:1px solid #618085aa;border-radius:5px;font:600 clamp(10px,1vw,14px)/1.25 ui-monospace,monospace;text-transform:uppercase;pointer-events:none}
+#ui.flight>.flight-strip[data-canopy=false]{top:auto;bottom:max(3px,env(safe-area-inset-bottom))}
+.flight-strip>span{--ink:#88e9d2;position:relative;display:flex;align-items:center;gap:.4em;padding:.48em .58em;background:linear-gradient(to right,var(--ink) var(--reading),#21363a var(--reading)) left 50% bottom 2px/calc(100% - 1.2em) 2px no-repeat}
+.flight-strip>span:nth-child(3){--ink:#91d7ff}
+.flight-strip>span:nth-child(4){--ink:#d2dde2}
+.flight-strip>span:nth-child(5){--ink:#ffd090}
+.flight-strip>span.critical{--ink:#ff8569}
+.flight-strip b{color:var(--ink);min-width:4ch;text-align:right}
+.flight-strip small{font:inherit;font-size:.87em;color:#cadcde}
+#ui .flight-strip .strip-scope{pointer-events:auto;color:#aee8ed;border:none;background:#15313a;padding:.45em .8em;min-width:0;min-height:0;font:inherit;text-transform:uppercase}
+#ui .flight-strip .strip-scope:disabled{color:#82969a;background:transparent}
+#ui .flight-strip .strip-scope:enabled:hover{background:#26505c}
+#ui .status-plot canvas{pointer-events:auto;cursor:grab}
+#ui .status-pins{pointer-events:none}
+#ui .status-pin{pointer-events:auto}
+#ui .ship-reader{position:absolute;z-index:15;inset:0;margin:auto;width:min(850px,92%);height:min(486px,calc(100% - 92px));pointer-events:auto;background:#091720f7;color:#e5f1ef;display:grid;grid-template-columns:1fr minmax(220px,32%);grid-template-rows:auto minmax(0,1fr);border:1px solid #689494;border-radius:7px;overflow:hidden;box-shadow:0 16px 60px #000b;font:500 14px/1.3 system-ui,sans-serif}
+#ui .ship-reader header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid #34505b}
+.ship-reader header span{flex:1;overflow:hidden}
+.ship-reader header b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ship-reader small{color:#92c8cb;font:600 11px/1.25 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+#ui .ship-reader button{font:inherit;min-height:0;padding:6px 9px;letter-spacing:0;text-transform:none;background:#15313b;border:1px solid #40626c;border-radius:3px;color:#cfe8e6}
+#ui .ship-reader button:is(:hover,[aria-pressed=true]){background:#174249;border-color:#7ee1d4;color:#acfff0}
+.scope-view{position:relative;min-width:0;overflow:hidden;background:linear-gradient(#80ffff0b 1px,transparent 1px),linear-gradient(90deg,#80ffff0b 1px,transparent 1px),radial-gradient(#18313d,#071219 75%);background-size:32px 32px,32px 32px,100% 100%}
+.scope-view canvas,.scope-view svg{position:absolute;inset:0;width:100%;height:calc(100% - 24px);cursor:grab}
+.scope-view canvas:active{cursor:grabbing}
+.scope-view svg{pointer-events:none;stroke:#94e4d8aa;stroke-width:1}
+.scope-view small{position:absolute;bottom:6px;left:0;width:100%;text-align:center}
+#ui .ship-reader .scope-pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;padding:0}
+#ui .ship-reader .scope-pin[hidden]{display:none}
+.ship-reader aside{padding:12px;overflow-y:auto;border-left:1px solid #36535d;overscroll-behavior:contain}
+.scope-keys{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.scope-info{border-top:1px solid #31505b;padding-top:10px}
+.scope-info b{display:block;font-size:16px;color:#ffc989;margin-bottom:8px}
+.scope-info div{display:flex;justify-content:space-between;gap:5px;padding:3px 0;color:#b2c6cf}
+.scope-info strong{color:#d8f3f1;font-family:ui-monospace,monospace}
+@media(max-width:760px),(max-height:490px){
+ #ui .ship-reader{width:96%;grid-template-columns:1fr minmax(187px,35%);font-size:12px;height:calc(100% - 68px)}
+ #ui .ship-reader header{padding:4px 8px}
+ #ui .ship-reader header b{font-size:15px}
+ #ui .ship-reader button{padding:4px 6px}
+ .ship-reader aside{padding:6px}
+ .scope-keys{margin-bottom:6px}
+ .ship-reader small{font-size:9px}
+}
+@media(max-width:560px){
+ .flight-strip>span{display:grid;gap:0;text-align:center;padding:.35em}
+ #ui .flight-strip .strip-scope{padding:.3em}
+ #ui .ship-reader{grid-template-columns:1fr;grid-template-rows:auto 49% minmax(0,1fr)}
+}
+/* Leave the bottom row for the gauges when the maneuver bank is below the canopy. */
+@media(max-height:540px){
+ #ui.flight[data-rear-deck=outside]>.maneuvers{bottom:calc(32px + env(safe-area-inset-bottom))}
+ #ui.flight[data-rear-deck]>.tele,#ui.flight[data-rear-deck]>.external-instruments>.targetpanel{bottom:calc(32px + env(safe-area-inset-bottom))}
+}

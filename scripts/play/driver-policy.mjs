@@ -1226,6 +1226,8 @@ async function navigate(ctx, s) {
   else if (!contact.hostile && SHIP.includes(contact.kind) && s.m?.kind!=='boardWarrant') desired = 'wing';
   if(ctx.opt['lighter-escort']&&contact.kind==='station'&&s.p.lift.phase==='berth')desired='dock';
   if(ctx.opt['ward-outbound']&&s.p.dispatchWing.phase==='run')desired='goto';
+  // The order is to follow the cleared course, not to jump yet.
+  if(s.plate?.shown&&s.plate.cap==='F2'&&f.focus===id&&f.objective===id&&PASSAGE.includes(contact.kind))desired='goto';
   if(ctx.opt['cedar-west']){
     if(s.p.west.phase==='rendezvous')desired='goto';
     if(contact.kind==='station')desired='dock';

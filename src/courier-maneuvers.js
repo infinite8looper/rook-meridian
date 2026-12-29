@@ -164,7 +164,7 @@ function updateCourierManeuvers(deck,readings,compact,width,height){
   rail.keys=courierManeuverSwitches.map(control=>{
    const key=document.createElement('button');key.type='button';key.dataset.action='hud'+control.id;
    key.style.left=(control.x-x)/w*100+'%';key.setAttribute('aria-label',control.label);
-   key.setAttribute('aria-keyshortcuts',control.key);key.title=control.label+' ('+control.key+')';
+   key.setAttribute('aria-keyshortcuts',pilotKey(control.key));key.title=control.label+' ('+pilotKey(control.key)+')';
    fitCockpitSwitch(key);rail.appendChild(key);return key;
   });
   deck.stage.appendChild(rail);deck.courierLevers=rail;
@@ -179,7 +179,7 @@ function updateCourierManeuvers(deck,readings,compact,width,height){
   if(key.commandLabel!==label){
    key.commandLabel=label;
    const control=courierManeuverSwitches[i];
-   key.setAttribute('aria-label',label);key.title=label+' ('+control.key+')';
+   key.setAttribute('aria-label',label);key.title=label+' ('+pilotKey(control.key)+')';
   }
   if(key.selected!==selected){key.selected=selected;key.setAttribute('aria-pressed',String(selected))}
  });

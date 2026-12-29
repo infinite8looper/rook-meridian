@@ -466,7 +466,8 @@ function receiverActive(){
 function operateDeckInstrument(id){
  const deck=ui.deck;
  if(mode!=='flight'||flight.view!=='cockpit'||!deck?.fit||flight.consolePage||radio?.time>0||lookingBack())return;
- const action=id==='radar'?'contacts':id==='hull'?'Ship':id==='role'?deckRoleAction(deck.fit.role)[0]:null;
+ if(id==='hull'){showSchematic(flight);return}
+ const action=id==='radar'?'contacts':id==='role'?deckRoleAction(deck.fit.role)[0]:null;
  if(action==='contacts'||action==='cargo')openPage(action);
  else if(action)setConsolePage(action);
 }
@@ -586,7 +587,7 @@ function updateFighterRotors(deck,fit,compact,width,height,state){
   for(const rotor of fighterRotors){
    for(let j=0;j<2;j++){
     const key=document.createElement('button');key.type='button';key.dataset.action='flightcmd:'+rotor.commands[j];
-    key.setAttribute('aria-keyshortcuts',rotor.shortcuts[j]);fitCockpitSwitch(key);
+    key.setAttribute('aria-keyshortcuts',flightHint(rotor.shortcuts[j],true));fitCockpitSwitch(key);
     panel.keys.push(key);panel.appendChild(key);
    }
   }
@@ -606,7 +607,7 @@ function updateFighterRotors(deck,fit,compact,width,height,state){
   panel.readings=state;
   for(let n=0;n<4;n++){
    const i=n>>1,key=panel.keys[n],rotor=fighterRotors[i];
-   key.title=(n%2?'Next ':'Previous ')+rotor.name.toLowerCase()+' · '+state.readings[i]+' ('+rotor.shortcuts[n%2]+')';
+   key.title=(n%2?'Next ':'Previous ')+rotor.name.toLowerCase()+' · '+state.readings[i]+' ('+flightHint(rotor.shortcuts[n%2],true)+')';
    key.setAttribute('aria-label',key.title);
   }
  }

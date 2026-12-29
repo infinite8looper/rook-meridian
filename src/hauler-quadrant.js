@@ -106,8 +106,9 @@ function updateHaulerDrive(deck,fit,box,portrait){
  if(!deck.drive){
   const rail=document.createElement('div');rail.className='hauler-drive';rail.held=new Set();
   rail.setAttribute('role','group');rail.setAttribute('aria-label','Hauler propulsion quadrant');
-  const specs=[['Reverse','KeyX','X'],['Afterburner','Tab','Tab'],['Engine cut','KeyZ','Z']];
-  rail.levers=specs.map(([label,code,shortcut])=>{
+  const specs=[['Reverse','KeyX'],['Afterburner','Tab'],['Engine cut','KeyZ']];
+  rail.levers=specs.map(([label,code])=>{
+   const shortcut=pilotKey(code);
    const key=document.createElement('button');key.type='button';key.className='hauler-lever';
    key.title=label+' ('+shortcut+')';key.setAttribute('aria-label',label);key.setAttribute('aria-keyshortcuts',shortcut);
    key.dataset.action=(code==='KeyZ'?'flightcmd:':'flighthold:')+code;

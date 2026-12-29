@@ -21,6 +21,7 @@ const taskCommands={
  wing:{code:'F4',key:'F4',pad:'LB + →',mode:'wing'},
  interact:{code:'KeyE',key:'E',pad:'A'},
  tractor:{code:'KeyB',key:'B',pad:'B'},
+ single:{code:'KeyB',modifier:'Shift+',action:'flightcmd:tractorone'},
  scan:{code:'KeyO',key:'O'},
  hail:{code:'KeyP',key:'P'},
  hostile:{code:'KeyR',key:'R',pad:'Y'},
@@ -36,13 +37,12 @@ const taskCommands={
  right:{key:'D',hold:true,action:'flighthold:KeyD'},
  fire:{key:'J',pad:'RT',hold:true,action:'flighthold:KeyJ'},
  mousefire:{key:'Right mouse',pad:'RT',hold:true},
- behind:{key:'V',hold:true,action:'flightcmd:rear'},
+ behind:{key:'V',pad:'LB + L3',hold:true,action:'flightcmd:rear'},
  forward:{key:'V',release:true,action:'taskforward'}
 };
 const taskUrgency={danger:3,act:2,hold:1,wait:0,idle:0};
 
-// Name the control the pilot is using. There is no key remapping in the game.
-// If it is added, taskCommands is the only place the plate reads keys from.
+// Resolve the current device and keyboard layout when painting a prompt.
 function taskInput(){
  if(padActive&&stick.active)return 'pad';
  const last=ui.dataset?.taskTouch;
@@ -55,9 +55,13 @@ function taskControl(action,input=taskInput()){
  const press=action.press||row.action||(row.code?'flightcmd:'+row.code:null);
  // The Look back switch latches the rear seat. V only answers while it is held.
  const latched=row.release&&!keys.has('KeyV');
- const cap=input==='touch'||latched?(press?(press.startsWith('flighthold')?'HOLD':'TAP'):''):
-  (row.hold?'HOLD ':row.release?'RELEASE ':'')+(input==='pad'&&row.pad||row.key);
- return {...row,cap,press};
+ const code=row.code||row.action?.match(/^flighthold:(Key[A-Z])$/)?.[1]||(['behind','forward'].includes(action.command)?'KeyV':null);
+ const key=code?(row.modifier||'')+pilotKey(code):row.key;
+ const pad=row.pad||({lift:'RS ↑',lower:'RS ↓',left:'RS ←',right:'RS →'})[action.command]||
+  (press&&!row.hold&&!row.release?'LB + L3':null);
+ const cap=input==='pad'&&action.command==='behind'?pad:input==='touch'||latched?(press?(press.startsWith('flighthold')?'HOLD':'TAP'):''):
+  (row.hold?'HOLD ':row.release?'RELEASE ':'')+(input==='pad'&&pad||key);
+ return {...row,key,cap,press};
 }
 
 // Hazards the pilot can end with one control. They interrupt any task.
@@ -311,7 +315,7 @@ function updateTaskGuidance(){
  const shown=sent&&Date.now()<sent.until&&(!forward||radio?.time>0)&&(sent.source==='refusal'||sent.source==='news'&&taskUrgency[task.state]<2);
  const notice=shown?sent.text:null;
  fitOrderPlate(plate,{cap:control?.cap||'',verb:task.action.verb,object:DisplayNames.text(task.action.object||''),short:task.action.short&&DisplayNames.text(task.action.short),
-  goal:DisplayNames.text(notice||(done?'Done: '+done.replace(/ · \d+ (remaining|left)$/,''):task.goal)),progress:notice?'':DisplayNames.text(task.progress||'')});
+  goal:flightHint(DisplayNames.text(notice||(done?'Done: '+done.replace(/ · \d+ (remaining|left)$/,''):task.goal))),progress:notice?'':flightHint(DisplayNames.text(task.progress||''))});
  const press=control?.press||'';
  if(parts.button.dataset.action!==press)parts.button.dataset.action=press;
  if(parts.button.disabled!==!press)parts.button.disabled=!press;
@@ -355,12 +359,15 @@ function reserveRearConsoles(occupied){
 // mask would cost a full-window pass.
 function thinRearProjection(){
  if(ui.dataset.rearDeck!=='behind'||!projectorLayer||projectorLayer.hidden)return;
+ // Keep the order plate below the projection. Other panels still mask
+ // decorative lines, so their instrument readings stay legible.
+ const panels=(ui.rearBoxes||[]).slice(1);
  const g=projectorLayer.getContext('2d'),scale=projectorLayer.width/ui.clientWidth;
  if(!Number.isFinite(scale))return;
  g.save();g.setTransform(scale,0,0,scale,0,0);g.globalCompositeOperation='destination-out';g.fillStyle='#000c';
- for(const r of ui.rearBoxes||[])g.fillRect(r.left,r.top,r.width,r.height);
+ for(const r of panels)g.fillRect(r.left,r.top,r.width,r.height);
  g.fillStyle='#000';
- for(const r of ui.rearBoxes||[])g.fillRect(r.left+7,r.top+5,Math.max(0,r.width-14),Math.max(0,r.height-10));
+ for(const r of panels)g.fillRect(r.left+7,r.top+5,Math.max(0,r.width-14),Math.max(0,r.height-10));
  g.restore();
 }
 // Outside, a marker under the overhead console counts as out of view, and its
@@ -411,6 +418,6 @@ document.addEventListener('pointerdown',e=>{
 },true);
 document.addEventListener('keydown',e=>{
  if(e.repeat)return;
- if(refusable.has(e.code))taskPressedAt=Date.now();
+ if(refusable.has(pilotLogical(e.code)))taskPressedAt=Date.now();
  if(ui?.dataset)ui.dataset.taskTouch='false';
 },true);

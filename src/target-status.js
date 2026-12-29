@@ -238,9 +238,9 @@ function targetStatusPage(){
 
 // Use the flight renderer’s mesh submissions, including articulated fittings,
 // but project them into a fixed reference frame aligned with the target hull.
-function statusGeometry(e,projection){
- const axes=e.ringBattery?.basis||V.basis(e.yaw,e.pitch,e.roll),center=e.ringBattery?.origin||e.pos;
- const view=projection==='Plan'?[[1,0,0],[0,0,1],[0,-1,0]]:projection==='Profile'?[[0,0,1],[0,1,0],[-1,0,0]]:lookAt([.96,1.22,-1.38],[0,0,0]).basis;
+function statusGeometry(e,projection,fittings=null){
+ const axes=e===flight?flight.direction:e.ringBattery?.basis||V.basis(e.yaw,e.pitch,e.roll),center=e.ringBattery?.origin||e.pos;
+ const view=Array.isArray(projection)?projection:projection==='Plan'?[[1,0,0],[0,0,1],[0,-1,0]]:projection==='Profile'?[[0,0,1],[0,1,0],[-1,0,0]]:lookAt([.96,1.22,-1.38],[0,0,0]).basis;
  const camera={eye:V.add(center,[1,2,-3]),basis:view};
  const project=point=>{
   const rel=V.sub(point,center),local=axes.map(axis=>V.dot(axis,rel));
@@ -248,9 +248,11 @@ function statusGeometry(e,projection){
  };
  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,field=false;
  const faces=[];
- const collector={cam:camera,cache:new Map(),sphere:renderer.sphere,glow(){},beam(){},field(){field=true},
+ let fitting;
+ const collector={fitting(label,mount){fitting={label,mount}},cam:camera,cache:new Map(),sphere:renderer.sphere,glow(){},beam(){},field(){field=true},
   mesh(key,build,at,size=1,basis=V.basis()){
    const mesh=renderer.cache.get(key)?.m||(typeof build==='function'?build():build);if(!mesh?.p?.length)return;
+   if(fitting&&fittings){fittings.push({...fitting,anchor:at});fitting=null}
    const origin=project(at),vectors=(basis||V.basis()).map(axis=>view.map(v=>size*V.dot(v,axes.map(a=>V.dot(a,axis)))));
    const points=mesh.p;
    for(let j=0;j<points.length;j+=9){
@@ -264,14 +266,19 @@ function statusGeometry(e,projection){
     faces.push({tri,depth:(tri[0][2]+tri[1][2]+tri[2][2])/3,light});
    }
   }};
- if(e.ringBattery)renderPlanetRing(e,berthFrame(e),collector,worldClock);
+ if(e===flight){
+  const hull=ship();
+  collector.mesh('pilot-hull',()=>shipMesh(hull.model,hull.livery),flight.pos,pilotHullScale,flight.direction);
+  visitPlayerEquipment(flight,collector);
+ }else if(e.ringBattery)renderPlanetRing(e,berthFrame(e),collector,worldClock);
  else drawContact(e,collector,camera,worldClock);
  faces.sort((a,b)=>b.depth-a.depth);
  return {faces,project,minX,maxX,minY,maxY,field};
 }
 function paintTargetStatus(host,e,projection,mounts){
  const canvas=host.querySelector('canvas'),g=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
- const frame=statusGeometry(e,projection),compact=host.classList.contains('compact');
+ const frame=statusGeometry(e,host.rotation||projection),compact=host.classList.contains('compact');
+ bindSchematicPlot(host,e,projection);
  g.clearRect(0,0,w,h);const pins=host.querySelector('.status-pins');pins.innerHTML='';
  if(!frame.faces.length){
   g.strokeStyle='#80cec2';g.lineWidth=2;

@@ -9,7 +9,7 @@ const pilotControls=[
 ];
 function maneuverStrip(){
  return '<div class="maneuvers" role="group" aria-label="Flight modes">'+pilotControls.map(([id,label,key,,help])=>
-  '<button type="button" data-action="hud'+id+'" data-mode="'+id+'" title="'+esc(help)+'" aria-label="'+esc(label)+'" aria-pressed="false"><i class="flight-glyph" aria-hidden="true"></i><span>'+label+'</span><kbd>'+key+'</kbd></button>').join('')+'</div>'+
+  '<button type="button" data-action="hud'+id+'" data-mode="'+id+'" title="'+esc(help)+'" aria-label="'+esc(label)+'" aria-pressed="false"><i class="flight-glyph" aria-hidden="true"></i><span>'+label+'</span><kbd>'+esc(flightHint(key,true))+'</kbd></button>').join('')+'</div>'+
   '<div id="laneRelease" hidden><div><small>Lane disrupted · Manual flight</small><strong></strong></div>'+
   '<button data-action="resumecourse">Replot</button><button data-action="dropcourse" aria-label="Dismiss interrupted route">×</button></div>';
 }
@@ -163,7 +163,7 @@ function updateManeuverStrip(){
    const hint=breaking?'Break formation and keep the target':pilotControls[i][4];
    if(button.title!==hint)button.title=hint;
   }
-  const shortcut=stick.active&&pad?pad:key,kbd=button.querySelector('kbd');if(kbd.textContent!==shortcut)kbd.textContent=shortcut;
+  const shortcut=stick.active&&pad?pad:flightHint(key,true),kbd=button.querySelector('kbd');if(kbd.textContent!==shortcut)kbd.textContent=shortcut;
  }
 }
 function pilotCommand(id){

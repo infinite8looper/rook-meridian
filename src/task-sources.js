@@ -44,7 +44,7 @@ function contactTask(e,hint=''){
  if(engaged&&flight.autoMode==='formation')return say('wait','Hold formation','with '+name,'',displayDistance(dist(flight.pos,e.pos))+' apart');
  if(e.kind==='salvage'){
   if(e.tractor)return say('wait','Hold steady','while the tractor reels it in','','');
-  if(inTractorRange(e))return say('act','Tractor',name,keysWanted.includes('E')?'interact':'tractor','In range');
+  if(inTractorRange(e))return say('act','Tractor',name,keysWanted.includes('E')?'interact':/Shift\+B/.test(hint)?'single':'tractor','In range');
   if(engaged)return say('wait','Hold course','on autopilot','',taskArrival(e));
   return say('act','Approach',name,keysWanted.includes('E')?'interact':'goto',taskRange(e));
  }

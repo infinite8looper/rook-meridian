@@ -16,6 +16,83 @@ function missionTarget(){
  if(s?.colonyRescue&&s.phase==='fight'&&p.system===p.mission.system&&queueColonyMark(s))return;
  let e=obj()||secondCopyGuide()?.goal||routeTarget()||yardBellTarget()||ivoryTarget()||chalkTarget()||pumpGuidance()?.target||clockMark();if(e){focusId=e.id;notify(e.name)}else notify('No active mission waypoint')}
 function changeView(){flight.rearLook=false;flight.view=flight.view==='chase'?'cockpit':'chase';prefs.pilotView=flight.view;cfg();flight.cam=null;notify(flight.view==='cockpit'?'Cockpit view':'Chase view')}
+// Simulation and console actions use logical codes. Only physical keyboard
+// events pass through this mapping. Swapping keeps every control reachable.
+const pilotBindings={
+ KeyW:'Throttle up',KeyS:'Throttle down',KeyX:'Reverse',KeyC:'Cruise',KeyZ:'Engine kill',
+ KeyA:'Strafe left',KeyD:'Strafe right',KeyI:'Lift',KeyK:'Descend',KeyV:'Look back',KeyU:'Turret',
+ KeyJ:'Fire guns',KeyQ:'Launcher',KeyH:'Mine',KeyY:'Decoy',KeyF:'Shield battery',KeyG:'Nanobots',
+ KeyN:'Objective',KeyR:'Nearest hostile',KeyT:'Next contact',KeyO:'Scan',KeyP:'Hail',KeyE:'Interact',
+ KeyB:'Tractor',KeyL:'Contacts',KeyM:'Nav map',F2:'Go to / Track',F3:'Dock / Jump',F4:'Formation',F5:'Change view',
+ Tab:'Boost',Space:'Mouse flight'
+};
+const pilotLabels=new Map(),physicalPresses=new Map();
+function pilotPhysical(code){
+ const key=prefs.flightKeys?.[code];
+ return Object.hasOwn(pilotBindings,key)?key:code;
+}
+function pilotLogical(code){
+ if(!prefs.flightKeys||!Object.hasOwn(pilotBindings,code))return code;
+ return Object.keys(pilotBindings).find(k=>pilotPhysical(k)===code)||code;
+}
+function pilotKey(code){
+ const key=pilotPhysical(code);
+ return pilotLabels.get(key)||key.replace(/^Key/,'');
+}
+function swapPilotKey(logical,physical){
+ if(!Object.hasOwn(pilotBindings,logical)||!Object.hasOwn(pilotBindings,physical))return false;
+ const other=pilotLogical(physical),old=pilotPhysical(logical);
+ prefs.flightKeys={...prefs.flightKeys,[logical]:physical,[other]:old};
+ for(const key of [logical,other])if(prefs.flightKeys[key]===key)delete prefs.flightKeys[key];
+ return true;
+}
+async function pilotLayout(){
+ try{
+  const map=await navigator.keyboard?.getLayoutMap?.();
+  if(!map)return;
+  pilotLabels.clear();
+  for(const code of Object.keys(pilotBindings)){
+   const glyph=map.get(code);
+   if(code.startsWith('Key')&&glyph?.length===1)pilotLabels.set(code,glyph.toUpperCase());
+  }
+  if(mode==='menu'&&page==='bindings')bindingsPage();
+ }catch{} // The embedded build may not have keyboard layout permission.
+}
+globalThis.navigator?.keyboard?.addEventListener?.('layoutchange',pilotLayout);
+pilotLayout();
+function flightHint(text,keysOnly=false){
+ if(!text||!prefs.flightKeys&&!pilotLabels.size)return text;
+ // Replace in one pass so swapping N and J cannot relabel a cue twice.
+ return text.replace(/(?<![\w’'-])(F[2345]|Tab|Space|[A-Z])(?![\w’'-])/g,(token,_,i)=>{
+  if(!keysOnly&&token==='Space'&&!/^(?:toggles|to |for )/.test(text.slice(i+6))&&!/(?:press|tap|hold) $/i.test(text.slice(0,i)))return token;
+  if(!keysOnly&&token.length===1&&(/^[AI]$/.test(token)||/\d\s*$/.test(text.slice(0,i)))&&
+     !/[(+→/[]\s*$|\b(press|hold|tap|release) $/i.test(text.slice(0,i))&&!/^[)\]/→]|^ to /.test(text.slice(i+1)))return token;
+  return pilotKey(token.length===1?'Key'+token:token);
+ });
+}
+function bindingsPage(){
+ const body='<p>Choose a flight control and press its new key. If that key is in use, the two controls swap. Esc cancels.</p>'+
+  '<div class="binding-grid">'+Object.entries(pilotBindings).map(([code,label])=>
+   '<button type="button" data-action="bind:'+code+'">'+label+'<kbd>'+esc(pilotKey(code))+'</kbd></button>').join('')+'</div>';
+ shell('Options','Flight keys',body,button('Restore default keys','defaultkeys','smallBtn'));
+}
+function captureFlightKey(e){
+ const waiting=ui.querySelector('[data-await-key]');
+ if(!waiting)return false;
+ e.preventDefault();
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return true;
+ if(e.code!=='Escape'){
+  if(!swapPilotKey(waiting.dataset.awaitKey,e.code)){
+   notify('Choose a letter, F2–F5, Tab or Space');return true;
+  }
+  cfg();
+ }
+ for(const btn of ui.querySelectorAll('[data-action^="bind:"]')){
+  btn.querySelector('kbd').textContent=pilotKey(btn.dataset.action.slice(5));
+  delete btn.dataset.awaitKey;
+ }
+ return true;
+}
 function keyFlight(code,e){
  if(activeSphereFilm()){if(code==='F1')openPage('pause');else if(code==='Escape'||code==='Enter')leaveFlightBroadcast();return}
  if((code==='F7'||code==='F8')&&p.policeWatch?.order?.phase==='demand'){e.preventDefault?.();respondPoliceOrder(code==='F7'?'drop':'decline');return}
@@ -36,7 +113,17 @@ function keyFlight(code,e){
  if(/^Digit[1-9]$/.test(code))toggleWeapon((e.shiftKey?'t':'')+(Number(code.slice(-1))-1));}
 
 }
-document.addEventListener('keydown',e=>{if(turningPhone||$('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button,.targetpanel button,.gear button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
+document.addEventListener('keydown',e=>{
+ if(mode==='menu'&&page==='bindings'&&captureFlightKey(e))return;
+ if(turningPhone||$('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button,.targetpanel button,.gear button,.ship-reader button,.flight-strip button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
+ if(mode==='flight'&&e.code==='Escape'&&ui.querySelector('.ship-reader')){
+  e.preventDefault();if(!e.repeat)closeSchematic();return;
+ }
+ if(mode==='flight'){
+  code=pilotLogical(e.code);
+  if(!e.repeat)physicalPresses.set(e.code,code);
+  if(code!==e.code)e.preventDefault();
+ }
  // Tab moves between broadcast controls. A focused button handles Enter or
  // Space itself, while an unfocused Enter keeps the finale's skip shortcut.
  if(mode==='flight'&&(code==='Tab'||['Enter','Space'].includes(code)&&e.target?.closest?.('.flight-broadcast button'))&&flightBroadcastName())return;
@@ -48,9 +135,10 @@ document.addEventListener('keydown',e=>{if(turningPhone||$('#aboutDialog[open]')
  else if(code==='Escape'){e.preventDefault();if(!e.repeat)back()}else if(['ArrowDown','ArrowRight','ArrowLeft','ArrowUp'].includes(code)){e.preventDefault();moveMenu(['ArrowUp','ArrowLeft'].includes(code)?-1:1)}else if(code==='Enter'&&!items().includes(document.activeElement)){e.preventDefault();focusedClick()}
 });
 document.addEventListener('keyup',e=>{
- keys.delete(e.code);
+ const code=physicalPresses.get(e.code)||e.code;
+ physicalPresses.delete(e.code);keys.delete(code);
  // A release and new press can both arrive between physics ticks.
- if(e.code==='KeyJ'&&flight)flight.trackedBurst=false;
+ if(code==='KeyJ'&&flight)flight.trackedBurst=false;
 });
 let flightPointer=null,mousePointer=false;
 const flightControl='button,a,input,select,textarea,summary,[role="button"]';
@@ -78,7 +166,7 @@ $('#gate-free-flight').addEventListener('click',()=>{
 ui.addEventListener('pointerdown',e=>{
  AudioDeck.unlock();
  if(mode!=='flight'||activeSphereFilm()||!(e.buttons&3))return;
- if(e.target.closest('.flight-console')||e.button!==2&&e.target.closest(flightControl))return;
+ if(e.target.closest('.flight-console,.ship-reader,.flight-strip,.status-plot')||e.button!==2&&e.target.closest(flightControl))return;
  if(e.pointerType==='touch'&&e.target.closest('.deck-terminal,.deck-center,.deck-keys,.gear,.targetpanel,.hudtop,.tele,.obj,.maneuvers,.touch-helm,.comms,.flight-broadcast'))return;
  if(flightPointer!==null){
   if(e.pointerType==='touch'&&touchPress&&!flight.pickingContact&&!secondTouch&&windshieldAt(e)){
@@ -119,7 +207,7 @@ addEventListener('pointermove',e=>{
    mouse.steer=touchPress.drag&&!tiltActive();
   }else readFlightButtons(e.buttons);
  }else{
-  if(e.pointerType==='touch'||!ui.contains(e.target)||e.target.closest('.flight-console'))return;
+  if(e.pointerType==='touch'||!ui.contains(e.target)||e.target.closest('.flight-console,.ship-reader,.flight-strip,.status-plot'))return;
   flight.consoleSight=false;
   wasTouchAim=false;pointFlightMouse(e);
  }
@@ -146,8 +234,8 @@ addEventListener('pointerout',e=>{
  if(e.pointerId===flightPointer&&!e.relatedTarget&&!ui.hasPointerCapture(e.pointerId))resetFlightPointer();
 });
 ui.addEventListener('contextmenu',e=>e.preventDefault());
-ui.addEventListener('wheel',e=>{if(mode==='flight'&&!activeSphereFilm()&&!e.target.closest('.gear,.deck-glass,.deck-center')){e.preventDefault();adjustPilotThrottle(flight.throttle-Math.sign(e.deltaY)*.2)}},{passive:false});
-function releaseInputs(){centerMotionHelm();keys.clear();resetFlightPointer();Object.assign(stick,{x:0,y:0,strafe:0,lift:0,throttle:0,fire:false,boost:false})}
+ui.addEventListener('wheel',e=>{if(mode==='flight'&&!activeSphereFilm()&&!e.target.closest('.gear,.deck-glass,.deck-center,.ship-reader,.status-plot')){e.preventDefault();adjustPilotThrottle(flight.throttle-Math.sign(e.deltaY)*.2)}},{passive:false});
+function releaseInputs(){physicalPresses.clear();centerMotionHelm();keys.clear();resetFlightPointer();Object.assign(stick,{x:0,y:0,strafe:0,lift:0,throttle:0,fire:false,boost:false})}
 // The phone's own motion prompt takes focus. It answers a tap in the cockpit.
 function windowBlurred(){releaseInputs();if(mode==='flight'&&!document.hidden&&motionHelm.mode!=='requesting')openPage('pause')}
 addEventListener('blur',windowBlurred);
