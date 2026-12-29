@@ -6,6 +6,17 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 ## December 29 · Both campaigns and whole-game review
 
+### December 29, 14:11 EST · Claude's final pass, in progress
+
+- Base 7ea61062. Everything below is on `dev` and `expansion/beams-and-discoveries`, not on `main`.
+- **Release:** run 52529425883 (30683746) is still capturing. Run 52543732141 (7ea61062) will fail validation: `tests/game-board-contracts.test.mjs` still expected the old Ship page. 79e5c125 corrects the expectation. The next push to `main` replaces that run.
+- **Merged:** the rescue boat is framed before Rook's first line and place titles show only on arrival (425a7377); the weighhouse window is clear of the post (2f8a2a29); phone, gauge and rear-view fixes (f06aedf6); remapped keys, damaged key maps and touch wording in cards (38b4a871); story continuity (c3fa2ba4); 49 repainted pictures of Kade and Rook (e7fc5f2b), prompts in `docs/reference/lead-continuity.json`.
+- **Story names now fixed:** the patrol that kills Milo is Red One; Shear One is only Krell's wingman. Alder is "she". Kade is Commander.
+- **Not merged:** `final-voices` (all 3,744 catalogued lines have a clip at a685ffb0; five late lines and two retakes in progress) and `final-flight` (single-save Choir playthrough, in chapter 3; fixes for underequipped pilots, stray fire and the shell's approach).
+- **Tests:** the full Node 22 suite on 7ea61062 gave 6,173 passes, 375 skips and 3 failures: the outdated expectation above and two 60-second timeouts under heavy load, both of which pass alone. Related tests pass on each merge. The full suite and both campaign walkthroughs have not run on the merged result.
+- **Still to do:** merge the two branches, run the full suite and the browser suites (capture-production, live-stills, flight-review, browser-smoke), look at the changed scenes at desktop and phone sizes in both renderers, then push to `main`.
+- **Needs a person:** nobody has listened to the new recordings. Tilt steering and an edge-swipe Back during a drag need the Android phone.
+
 ### December 29, 09:40 EST · Both campaign ledgers and HUD release
 
 - touchRelease completed all 161 order restores in 218 seconds at 667 × 375, no browser errors or warnings. All 87 flight starts used touch cues and showed all four instruments.
