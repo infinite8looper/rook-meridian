@@ -112,3 +112,22 @@ test('an older save resumes the evening on its line, or keeps it as already hear
   assert.ok(r("p.wardHeard&&!wardVisitAvailable()"));
  }
 });
+test('a pilot who signed broke can take the carrier back, earn a refit and sign again',()=>{
+ const r=briefing();
+ r("p.credits=0;to('offer');lairAction('sign');to('aboard');lairAction('next');stationPage('concourse')");
+ assert.equal(r('p.system'),'Omicron Beta');
+ assert.match(mess(r),/Go back to New York and earn a refit/);
+ r("doAction('lairstanddown')");
+ assert.ok(r("!p.mission&&p.system==='New York'&&p.port===ferryName&&world.some(e=>e.name===ferryName)"));
+ assert.equal(r("reopen();p.system"),'New York');
+ assert.ok(r("!p.mission&&lairCarrierSystem()==='New York'"));
+ // The invitation stands, and a single dealer Lance beats the clock.
+ r("p.credits=1490;const lance=U.guns.findIndex(g=>g.name==='Violet Lance I');stationPage('outfit');doAction('armtab:guns');doAction('stock:dealer');doAction('pickware:'+lance);doAction('transact');doAction('fit:add')");
+ assert.equal(r('p.credits'),0);
+ assert.equal(r('plasmaFirepower(forwardGunTrial(),plasmaLoadout())'),'');
+ r("doAction('dock:lair');to('offer');lairAction('sign');to('aboard');lairAction('next')");
+ assert.ok(r("p.system==='Omicron Beta'&&p.mission.step===1"));
+ // Nothing to go back for once the bank can finish the job.
+ assert.doesNotMatch(mess(r),/earn a refit/);
+ assert.equal(r('standDownPlasma()'),false);
+});

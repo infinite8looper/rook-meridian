@@ -551,7 +551,7 @@ function lairAction(action){
   delete p.messCue;
   // The carrier carries the docked pilot to the isolated lair pocket.
   if(p.lairServicePaid||p.wardOrder?.charges?.length)m.clerkPaid=true;
-  delete p.lairDeferred;delete p.lairServicePaid;m.lairChart=2;m.plasmaRocks=2;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
+  delete p.lairDeferred;delete p.lairServicePaid;m.ferryBerth=p.system;m.lairChart=2;m.plasmaRocks=2;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
   if(!p.visited.includes(p.system))p.visited.push(p.system);
   routeEnd=null;spawnLocal();log('Night Ferry · engines secured in the plasma cloud.');
  }else{
@@ -857,7 +857,25 @@ function plasmaDeckNote(){
   '<p>'+esc(kit.note)+'. Use guns between shots. With 50 Starbreakers, budget 16 per generator and keep two in reserve.</p>'+
   (!kit.fitted||kit.missing?button(esc(kit.label),'plasmaKit','smallBtn'):'')+
   button('Visit equipment dealer','armtab:guns','smallBtn')+button('Repair & resupply','service','smallBtn')+
+  (warning?button('Go back to '+esc(m.ferryBerth||'New York')+' and earn a refit','lairstanddown','smallBtn'):'')+
   (p.wardOrder?.guarantee?button(p.wardOrder.charges?.length?'Read the order and receipt':'Read the old work order','wardOrder','smallBtn'):'')+'</article>';
+}
+// The pocket has one way out, and a restart returns the credits carried at
+// launch. A pilot who signed without the guns or the money to beat the clock
+// can take the carrier back to its berth and sign again after a contract.
+function standDownPlasma(){
+ const m=p.mission;
+ if(mode!=='station'||!m?.lairRevision||!inLairPocket()||p.port!==ferryName||m.cellTaken)return false;
+ if(!plasmaFirepower(forwardGunTrial(),plasmaLoadout()))return false;
+ const berth=m.ferryBerth||'New York';
+ if(m.clerkPaid)p.lairServicePaid=true;
+ p.mission=null;p.lairDeferred=true;p.lairBookmark='messRefit';
+ delete p.messCue;delete p.lairVisit;
+ objectiveId=null;focusId=null;routeEnd=null;AudioDeck.stopVoice();
+ p.system=berth;p.port=ferryName;p.loc=null;stationFerry(berth);spawnLocal();
+ log('Night Ferry · Back at '+berth+'. Ward will hold the work order until I have the guns for it.');
+ stationPage('concourse');save();
+ return true;
 }
 function restartLairRaid(fromRecorder=false){
  if(fromRecorder&&(mode!=='dead'||page!=='loss'||!lairDeckRecord()))return;
