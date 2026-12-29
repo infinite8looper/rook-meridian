@@ -165,8 +165,8 @@ const hearthSpeech={
   "envelope": "###Xbbbbbb`\\]`b^][G###FK#C4#1T,#K>ISRJEDA=4###-Q6##BV$JRR7#J9X]ZZTAYUU1OZJ#:N)5K0:HH>C=(######JB##IF;3###?#5HNLJ7?<#<>#A<../(##"
  },
  "Petra Ilan\nThe last time I came through this port, the departures board had one name on it. Tonight it’s full. It’s a pleasure to meet you, Mr. Rook.": {
-  "seconds": 9.44,
-  "envelope": "#######?bT]WP##.ZbUZ]X+,^XPF#7QXX=bO###?RE=(#########+ZKK3#I]T'#=SH;$%7TRTND*0@G=*/7UOB>?GF?585/.(#################FWbb^M####7W>###Rb_<-############-bC#a.3bb2BbU)2EN\\J#1<<3.%##,B*#4769)####"
+  "seconds": 9.41,
+  "envelope": "#5bY_bbV(##+\\_\\[YI##]\\XA##^bb\\?W2##*OG4/##############R0]6*0VC$L[3#@YKI+*=O;;6ERUW[ZTLMOPIF;9746.############*@`][bb;####EG###IYA,#############bJ#G;##7]L#YZF####6bbbF#CRKL>##HHAF<##########"
  },
  "Elias Rook\nElias is fine. Ward, order another round. I’ll pick up the tab.": {
   "seconds": 4.24,

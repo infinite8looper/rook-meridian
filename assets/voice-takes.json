@@ -13176,13 +13176,13 @@
   },
   "cb180e2f37b2257f88a0.mp3": {
     "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3407351343,
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 291201,
+    "device": "gpu",
     "speaker": "Petra Ilan",
-    "text": "The last time I came through this port, the departures board had one name on it. Tonight it\u2019s full. It\u2019s a pleasure to meet you, Mr. Rook.",
-    "reference_sha256": "e02edd0bf595db25aa7ce63b863385e963cbaa22676a809362d99286ed33234a",
-    "reference_text": "The last time I came through this port, the departures board had one name on it. Tonight it\u2019s full. It\u2019s a pleasure to meet you, Mr. Rook."
+    "direction": "Female speaker, woman in her late forties. Speak English in a warm, mature contralto, softly amused and reflective. A civilian diplomat meeting someone she respects. Quietly delighted on the word full, warm on the greeting. Measured conversational pace.",
+    "text": "The last time I came through this port, the departures board had one name on it. Tonight it’s full. It’s a pleasure to meet you, Mr. Rook."
   },
   "97689a3f9e08680000ae.mp3": {
     "engine": "qwen3-tts",

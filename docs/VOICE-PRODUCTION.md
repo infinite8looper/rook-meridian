@@ -1,5 +1,19 @@
 # Voice production
 
+## Petra at the arrivals bar
+
+The December 29 take uses the original words. The [new audition](voice-auditions/supporting-cast/petra-ilan.mp3) is the uncut synthetic voice and the [installed performance](../assets/voices/cb180e2f37b2257f88a0.mp3) shortens two pauses to fit the handshake. The aligned word “pleasure” begins 7.37 seconds into Petra’s line. The introduction starts at 7 s in the 22 s delegation film. Rook answers at 17 s.
+
+Rebuild with the VoiceDesign environment below. Keep the WAV for the edit. The model revision is in `assets/voice-takes.json`. This take used Metal.
+
+```sh
+direction=$(jq -r .record.profile.direction docs/voice-auditions/supporting-cast/petra-ilan.json)
+python scripts/audition-voices.py --speaker 'Petra Ilan' --direction "$direction" --seed 291201 --output "$work"
+ffmpeg -i "$work/petra-ilan.wav" -af "atrim=end=10.33,asetnsamples=n=240:p=0,aselect='not(between(t,5.22,5.74)+between(t,7.34,7.72))',asetpts=N/SR/TB,loudnorm=I=-18:TP=-2:LRA=7" -b:a 128k "$work/cb180e2f37b2257f88a0.mp3"
+```
+
+After installing a take, regenerate the mouth motion with `python scripts/align-hearth-booth.py reunionPhones` and `node scripts/sample-speech-motion.mjs`. Run the delegation test and watch the film through Rook’s reply.
+
 ## Copper Reach bulletin and customs
 
 The bulletin now reminds Rook that Silas could barely walk at Hearth. Kade asks for the time and words of their encounter. Ward refers to a patrol. Three replacement Qwen3 takes reuse the cast’s synthetic references. Use docs/voice-auditions for Rook and Ward, its kade-natural directory for Kade, CPU mode and seed offsets 0, 17 and 17 for Rook, Kade and Ward respectively. Recipes are in assets/voice-takes.json.
