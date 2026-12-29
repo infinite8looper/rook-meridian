@@ -688,8 +688,14 @@ async function preparePreview(scene){
   }
   if(!vollCameraActive()||!Object.values(s.salvo||{}).some(shot=>!shot.hit))throw Error('Missing tracked torpedoes');
   if(scene.kind==='margravineBreakup'){
+   let fired=false;
    for(let n=0;n<1500;n++){
     updateFlight(1/30);
+    // Once Voll hands over the helm, let the actual hull fires silence
+    // the batteries and trigger the abandon call before the breakup.
+    if(!fired&&gunDeckStage(flag)&&!vollCameraActive()){
+     hurt(flag,1e6,1e6,'laser');fired=true;
+    }
     if(s.margravineRun.fuseAt!=null&&s.age-s.margravineRun.fuseAt>=12.05)break;
    }
    if(s.margravineRun.fuseAt==null||!expeditionShip('flag')||s.margravineRun.cue<16)throw Error('Missing Margravine hull separation');

@@ -21,7 +21,9 @@ for(const [chapter,system] of [[6,'Cambridge'],[8,'Kyushu']])test('each system o
  const route=JSON.parse(run('JSON.stringify(chartedPath(p.system,p.mission.system))')).slice(1,-1);
  assert.deepEqual(route,JSON.parse(run('JSON.stringify(Object.keys(legs))')));
  for(const system of route){
-  run(`said.length=0;arrive('${system}');fly(75)`);
+  run(`said.length=0;arrive('${system}')`);
+  // Keep the same 750 flight updates within the per-evaluation VM budget.
+  for(let i=0;i<5;i++)run('fly(15)');
   assert.equal(run('JSON.stringify(said)'),run(`JSON.stringify(legs['${system}'])`),system);
   // The exchange never plays a second time in the same system.
   run(`said.length=0;fly(20)`);
