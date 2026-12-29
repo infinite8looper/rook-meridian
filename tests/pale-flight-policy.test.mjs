@@ -1037,8 +1037,8 @@ test('the wall pilot respects the manual flight restriction and waits for airloc
  await flightPolicy(ctx,s);assert.deepEqual(actions,['KeyC','F3']);
 });
 
-test('the wall pilot climbs out of the well even after finishing a pass inverted',async()=>{
- const {ctx,actions}=controls('outer-wall');
+for(const mode of ['outer-wall','campaign'])test(mode+' pilot climbs out of the well even after finishing a pass inverted',async()=>{
+ const {ctx,actions}=controls(mode);
  ctx.input.hold=keys=>actions.push(keys.join('+'));
  const s={p:{wall:{course:true,marked:true,up:[0,-1,0]}},m:{kind:'expedition'},buttons:[],
   f:{objective:21,pos:[-768,-406,975]},contacts:[{id:21,hostile:true,d:2000,local:[0,0,2000]}]};
@@ -1049,8 +1049,8 @@ test('the wall pilot climbs out of the well even after finishing a pass inverted
  assert.deepEqual(actions,['KeyK+KeyS','KeyD+KeyS','KeyX+KeyS','KeyW']);
 });
 
-test('the city pilot keeps moving while Kade reads the perimeter and releases the helm for the film',async()=>{
- const {ctx,actions}=controls('choir-city');ctx.ledger={event(){}};
+for(const mode of ['choir-city','campaign'])test(mode+' pilot keeps moving while Kade reads the perimeter and releases the helm for the film',async()=>{
+ const {ctx,actions}=controls(mode);ctx.ledger={event(){}};
  ctx.input.hold=keys=>actions.push(keys.join('+'));
  const s={now:0,p:{city:{bearing:true,near:true,phase:'start'}},m:{kind:'expedition'},f:{auto:33,objective:33},buttons:[],contacts:[]};
  await flightPolicy(ctx,s);s.f.auto=null;await flightPolicy(ctx,s);

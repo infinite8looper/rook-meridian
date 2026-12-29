@@ -106,7 +106,7 @@ export async function flightPolicy(ctx, s) {
     if(!a||a.waiting||!['approach','berth'].includes(a.phase))return input.hold([],f.keys);
     return navigate(ctx,s);
   }
-  if(ctx.opt['choir-city']){
+  if(ctx.opt['choir-city']||s.p?.city){
     const a=s.p.city;
     if(!a||!a.bearing||a.opened){
       await leaveCombat(ctx,s);return input.hold([],f.keys);
@@ -125,7 +125,7 @@ export async function flightPolicy(ctx, s) {
     }
     return navigate(ctx,s);
   }
-  if(ctx.opt['outer-wall']){
+  if(ctx.opt['outer-wall']||s.p?.wall?.course){
     const a=s.p.wall;
     await replenishEscort(ctx,s);
     if(!a||!a.course||a.lock||a.docking)return input.hold([],f.keys);
@@ -1067,7 +1067,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['home-gate']||s.p.sortie?.marked||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['silver-contract']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:
+  const pilotTarget = (s.p.city||s.p.wall?.marked||ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['home-gate']||s.p.sortie?.marked||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['silver-contract']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:
     convoy||defend||s.m?.kind==='boardWarrant'&&marked?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -1128,7 +1128,7 @@ async function fight(ctx, s, hostiles) {
     keys.push(blocked.local[0] > direction[0] * along(blocked) ? 'KeyA' : 'KeyD');
     if (every(st, 'blockedLog', 8000)) say('sliding to clear', blocked.name, 'before firing');
   }
-  const lance=(ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['ridge-defense']||ctx.opt['shell-feeds']||ctx.opt['juniper-recovery'])&&s.p.fittings?.primary[0]===172;
+  const lance=(s.p.city||s.p.wall||ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['ridge-defense']||ctx.opt['shell-feeds']||ctx.opt['juniper-recovery'])&&s.p.fittings?.primary[0]===172;
   if(lance){
     if(f.energy<28)st.chargeLance=true;
     if(f.energy>=80)st.chargeLance=false;
@@ -1148,11 +1148,9 @@ async function fight(ctx, s, hostiles) {
   // ordinary damage response reverses twice in the 4.6-second warning.
   if (!blocked && s.p.sortie?.marked && focus===marked && focus.d<1100) {
     keys.push('KeyD');
-  } else
-  // In the Spire's crossing patrols, start a corkscrew on contact.
-  // Stagger the two axes so the ship never stops for both reversals.
-  if (!blocked && ((ctx.opt['spire-contract']||ctx.opt['silver-contract']) && hostiles.length>1 && focus.d<900 ||
-       ctx.opt['outer-wall']&&s.p.wall?.marked&&focus.d<1100)) {
+  } else if (!blocked && ((ctx.opt['spire-contract']||ctx.opt['silver-contract']) && hostiles.length>1 && focus.d<900 ||
+       s.p.wall?.marked&&focus.d<1100)) {
+    // Stagger the two axes so the ship never stops for both reversals.
     const beat=Math.floor((Date.now()-st.combat.since)/720)%4;
     keys.push(beat<2?'KeyA':'KeyD',beat===1||beat===2?'KeyI':'KeyK');
   } else if (!blocked && f.lastHitAgo < 2.5) keys.push(Math.floor(Date.now() / 1700) % 2 ? 'KeyA' : 'KeyD'); // under fire: slide
