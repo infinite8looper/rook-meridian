@@ -26,3 +26,20 @@ test('Bellwether apron plates and guide lights stay inside the berth collision e
  assert.ok(result.lights[0]>=4);
  assert.equal(result.lights[0],result.lights[1]);
 });
+
+test('nothing on the station stands in front of the weighhouse window over the freight berth',()=>{
+ const run=game();
+ const near=run(`(()=>{
+  const m=Landmarks.bellOreWorks(),eye=bellWindowEyes.berth,h=Math.tan(.52);
+  let closest=Infinity;
+  for(const subject of [[0,-.01,1.43],[0,.1,1.9],[-.2,-.05,1.6]]){
+   const b=lookAt(eye,subject,1.04).basis;
+   for(let i=-10;i<=10;i++)for(let j=-6;j<=6;j++){
+    const ray=V.unit(V.add(b[2],V.add(V.mul(b[0],i/10*h*1.6),V.mul(b[1],j/6*h))));
+    closest=Math.min(closest,meshContact(m,eye,ray,9)?.distance??Infinity);
+   }
+  }
+  return closest;
+ })()`);
+ assert.ok(near>.25,'closest structure '+near);
+});

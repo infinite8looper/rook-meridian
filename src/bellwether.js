@@ -115,6 +115,8 @@ function bellLines(room){
  ['hello','boast','shrug',...(p.mission.lostWatch?.includes(0)?['lostPike']:p.mission.lostWatch?.length===1?['lostWing']:[]),...(p.mission.lostWatch?.length>1?['losses']:[]),'anger','missing','silence','forgive','marks','ink','mine','knock','inquire','refuse','warn','leave','next'];
 }
 const bellWindowViews={hoist:'Ore hoist',channel:'Channel light',berth:'Freight berth'};
+// Station-scale positions. The berth window stands clear of the canopy post.
+const bellWindowEyes={hoist:[.815,.455,1.19],channel:[.555,.445,1.06],berth:[.35,.50,1.45]};
 function showBellWindow(view){
  const port=bellPort();if(!port||p.port!==port.name||!Object.hasOwn(bellWindowViews,view))return;
  delete flight.weighhouseCamera;
@@ -126,7 +128,7 @@ function renderBellWindow(){
  if(!port||!Object.hasOwn(bellWindowViews,view))return;
  const rot=V.basis(port.yaw,port.pitch,port.roll);
  const stationPoint=v=>mountToWorld(v,port.pos,rot,port.scale);
- const eye=stationPoint(view==='hoist'?[.815,.455,1.19]:view==='berth'?[.51,.50,1.335]:[.555,.445,1.06]);
+ const eye=stationPoint(bellWindowEyes[view]);
  let subject=bellLamp;
  if(view==='hoist'){
   const hoist=bellHoistPose(port,rot,1);
