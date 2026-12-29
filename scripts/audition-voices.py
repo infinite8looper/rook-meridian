@@ -17,18 +17,24 @@ def main():
     parser.add_argument('--limit', type=int, default=4)
     parser.add_argument('--speaker', action='append', help='Repeat for each canonical character to audition')
     parser.add_argument('--direction', help='Override performance direction for the selected character')
+    parser.add_argument('--line', help='Audition one exact catalog line for the selected character')
     parser.add_argument('--seed', type=int, help='Explicit seed for repeatable alternate casting')
     parser.add_argument('--cpu', action='store_true', help='Use MLX CPU when the Metal compiler is unavailable')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
     if args.direction and len(args.speaker or []) != 1:
         parser.error('--direction requires exactly one --speaker')
+    if args.line and len(args.speaker or []) != 1:
+        parser.error('--line requires exactly one --speaker')
     catalog = json.loads((ROOT/'assets/voice-catalog.json').read_text())
     cast = (args.speaker or ['Elias Rook', 'Nami Kade', 'Ellis Ward', 'Ship computer'])[:max(0,args.limit)]
     records=[]
     for speaker in cast:
         matches=[r for r in catalog if r['profile']['id']==speaker]
         if not matches: raise SystemExit('Unknown character: '+speaker)
+        if args.line:
+            matches=[r for r in matches if r['line']==args.line]
+            if not matches: raise SystemExit('That line is not in the catalog for '+speaker)
         records.append(next((r for r in matches if len(r['text'])>=40),max(matches,key=lambda r:len(r['text']))))
     for record in records:
         if args.direction:
