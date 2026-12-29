@@ -127,3 +127,22 @@ test('the vent approach steers around an intercepting patrol while ordinary cros
  assert.ok(run('!conflict().yield&&!!conflict().center'));
  assert.ok(run("vessel.kind='traffic';conflict().yield"));
 });
+
+test('Go To backs out of a roofed slot along the way in, clears the crest and reaches the generator',()=>{
+ const run=launch();
+ // A chase from generator 2 in Chrome slid under this overhang and pressed on
+ // its roof for a minute, 1.9 km from the last generator, with the clock running.
+ run(`watch().foldAt=1;cellPhase('feeds');buildLairFlight();world=world.filter(e=>!isHostile(e)||e.lairFeed);
+  const f=flight,feed=expeditionShip('feed2'),s=watch();s.shellTrail=undefined;
+  const way=[[-23,250,1087],[-23,138,1087],[-7,139,1077],[-8,143,1036],[-11,147,996],[-8,152,937],[-8,157,881],[-7,161,837],[-8,167,775],[-10,173,717],[-12,176,677],[-15,180,638],[-19,183,600],[-23,186,563]];
+  f.auto=null;f.vel=[0,0,0];
+  for(let i=1;i<way.length;i++)for(let k=1;k<=4;k++){f.pos=lairOffset(V.mix(way[i-1],way[i],k/4));recordShellTrail(.2)}
+  const under=!!lairSurface(f.pos,[0,1,0],345),roofed=s.shellRoof,length=s.shellTrail.length;
+  focusId=feed.id;maneuver('goto',feed);let seconds=0,crest=-Infinity;
+  while(seconds<45&&dist(f.pos,feed.pos)>650){p.shield=maxShield();p.hull=maxHull();updateFlight(1/30);seconds+=1/30;crest=Math.max(crest,f.pos[1]-lairCenter[1])}`);
+ assert.ok(run('under&&roofed&&length>8'));
+ assert.ok(run('crest>345&&dist(f.pos,feed.pos)<=650&&!s.shellRoof'));
+ // A save made there before the way in was kept gets lifted over the ribs.
+ run(`f.auto=null;f.pos=lairOffset(way.at(-1));f.vel=[0,0,0];delete s.shellTrail;delete s.shellCheck;updateFlight(1/30)`);
+ assert.ok(run('f.pos[1]-lairCenter[1]>345'));
+});

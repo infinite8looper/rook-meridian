@@ -1029,7 +1029,54 @@ function lairSealActive(lower=false){
  if(r)return shellBatteryAwake(r)&&(r.shieldsDown==null||r.clock-r.shieldsDown<(lower?15:5));
  return !lower&&['start','approach','feeds'].includes(p.mission?.expeditionState?.phase||'start');
 }
+// The ridges overhang long slots in the top of the shell. A pilot chasing a
+// fighter can slide into one, where climbing straight out only presses the
+// ship against the roof. Remember the way in from the last open sky.
+function shellSky(pos){
+ const height=lairCenter[1]+345-pos[1];
+ return height<=0||!sweepHullSphere(Landmarks.choirLair(true),lairCenter,V.sub(lairCenter,[0,height,0]),V.basis(0),1,pos,8);
+}
+function recordShellTrail(dt){
+ const s=p.mission.expeditionState?.plasmaWatch;if(!s)return;
+ const at=V.sub(flight.pos,lairCenter);
+ if(Math.hypot(at[0],at[2])>1700||at[1]<0||at[1]>=345){delete s.shellTrail;s.shellRoof=false;return}
+ s.shellCheck=(s.shellCheck||0)-dt;
+ if(s.shellCheck>0)return;
+ s.shellCheck=.15;
+ const mark=at.map(Math.round);
+ s.shellRoof=!shellSky(flight.pos);
+ // The track starts above the crest, so the way out ends clear of the ribs.
+ if(!s.shellRoof){s.shellTrail=[[mark[0],350,mark[2]],mark];return}
+ const trail=s.shellTrail;
+ if(!trail){
+  // An older save under the roof has no way in to retrace.
+  flight.pos=lairOffset([at[0],350,at[2]]);flight.vel=[0,0,0];s.shellRoof=false;return true;
+ }
+ if(dist(trail.at(-1),at)<18)return;
+ // Doubling back shortens the route instead of adding a second lap.
+ const back=trail.findIndex((q,i)=>i&&dist(q,at)<18);
+ if(back>0)trail.length=back+1;else if(trail.length<240)trail.push(mark);
+}
+function shellRetreat(){
+ const s=p.mission?.expeditionState?.plasmaWatch,trail=s?.shellTrail;
+ return s?.shellRoof&&trail&&inLairPocket()&&!inLairCore()?lairOffset(trail.at(-1)):null;
+}
+// The slots are barely wider than the ship, so an autopilot turning toward
+// the way out keeps catching a rib. Draw back along the ship's own track.
+function backOutOfShell(from,dt){
+ const s=p.mission.expeditionState.plasmaWatch,trail=s.shellTrail;
+ let pos=from,room=90*dt;
+ while(room>0){
+  const goal=lairOffset(trail.at(-1)),gap=dist(pos,goal);
+  if(gap>room){pos=V.add(pos,V.mul(V.unit(V.sub(goal,pos)),room));break}
+  pos=goal;room-=gap;
+  if(trail.length<2){s.shellRoof=false;break}
+  trail.pop();
+ }
+ flight.pos=pos;flight.vel=V.mul(V.sub(pos,from),1/dt);
+}
 function lairFeedDetour(target,pos,axis,distance){
+ const retreat=shellRetreat();if(retreat)return retreat;
  if(!target.lairFeed)return null;
  const at=V.sub(pos,lairCenter),goal=V.sub(target.pos,lairCenter);
  const bearing=Math.atan2(at[0],at[2]),turn=normAngle(Math.atan2(goal[0],goal[2])-bearing);
@@ -1051,6 +1098,8 @@ function sweepLairHull(from,to,dt=0){
  }
  if(!inLairPocket()||dist(from,lairCenter)>lairExtent()+dist(from,to)+10)return;
  if(p.mission.lairChart){
+  if(dt&&flight.auto!=null&&shellRetreat()){backOutOfShell(from,dt);return}
+  if(dt&&recordShellTrail(dt))return;
   const at=V.sub(from,lairCenter),radius=Math.hypot(at[0],at[2]);
   if(radius>265&&radius<1600&&at[1]>0&&at[1]<330){
    const hull=Landmarks.choirLair(true),basis=V.basis(0);
