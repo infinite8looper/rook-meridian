@@ -37115,5 +37115,105 @@
     "text": "I\u2019m on the panel that hears appeals on freight rates. I\u2019ll ask for a second look at your record.",
     "reference_sha256": "f5fba3630987adc66f21e208947d6710276a8c6d51be49deede2155ce0a4e3b0",
     "reference_text": "My cab\u2019s the green one under the clock. If it starts moving, shout. I\u2019ve left the dog in it."
+  },
+  "276de970f0589fdc63b7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 661514608,
+    "speaker": "Eli Verret",
+    "text": "I was Kit\u2019s pot boy when that oven came in. The two of us rode up in the lift with it. She sent me back down for a screwdriver. I came back with my own apron.",
+    "reference_sha256": "2cc78802dd6de1417daa0a2a601cc6c7789d9e73e5154c8dbfe6bb7b86d7a3e2",
+    "reference_text": "I was Kit\u2019s pot boy when that oven came in. The two of us rode up in the lift with it. She sent me back down for a screwdriver. I came back with my own apron."
+  },
+  "42f145c497761eb3c38a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1123108294,
+    "speaker": "Kit Avra",
+    "text": "The watch came down in order of seniority. Oldest first. Then every last one of them stood aside for the new girl.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "4b1a47f31dcf4f20a641.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1260013556,
+    "speaker": "Eli Verret",
+    "text": "The lining fits. I tried a batch while it was still warm. Take Kit the parts for her rolling rack, will you? I\u2019ve put a roll in the top drawer.",
+    "reference_sha256": "2cc78802dd6de1417daa0a2a601cc6c7789d9e73e5154c8dbfe6bb7b86d7a3e2",
+    "reference_text": "I was Kit\u2019s pot boy when that oven came in. The two of us rode up in the lift with it. She sent me back down for a screwdriver. I came back with my own apron."
+  },
+  "9dd1bbc82d8fb3ba5296.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2647768009,
+    "speaker": "Kit Avra",
+    "text": "You ever try to cut a loaf into thirteen equal slices? I used to give the heel to whoever came off watch last. Then I caught the whole shift waiting on the stairs. They all wanted the heel.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "aaf3b05d4633c9d22f79.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2868097119,
+    "speaker": "Kit Avra",
+    "text": "We used to lift the trays together. I\u2019d call out one, two, three, and Eli would lift on two. I\u2019m getting a rack on wheels this time.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "b0d9e7fc9f78b59e13c9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2967070716,
+    "speaker": "Kit Avra",
+    "text": "I can give the first trays to the night watch or put them up in tins for the ships. If I sell them, I can keep you a place in the bake every time you land.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "b3f978515aaf05b759ad.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3019470931,
+    "speaker": "Kit Avra",
+    "text": "Eli still has my little oven in the watch house. Six sheets for the lining, and he can teach the night watch to bake rolls. A heel each, whichever way you cut it.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "c1ba8564ef0319de78fd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3250226534,
+    "speaker": "Eli Verret",
+    "text": "If anyone asks, I drew her first. The beard was a happy accident.",
+    "reference_sha256": "2cc78802dd6de1417daa0a2a601cc6c7789d9e73e5154c8dbfe6bb7b86d7a3e2",
+    "reference_text": "I was Kit\u2019s pot boy when that oven came in. The two of us rode up in the lift with it. She sent me back down for a screwdriver. I came back with my own apron."
+  },
+  "cfd4de6017a88db00662.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3486834274,
+    "speaker": "Eli Verret",
+    "text": "We left one roll by the clock for the relief. There was a clean plate there this morning and somebody had wound the clock.",
+    "reference_sha256": "2cc78802dd6de1417daa0a2a601cc6c7789d9e73e5154c8dbfe6bb7b86d7a3e2",
+    "reference_text": "I was Kit\u2019s pot boy when that oven came in. The two of us rode up in the lift with it. She sent me back down for a screwdriver. I came back with my own apron."
+  },
+  "e14f885416ee116acd45.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3780085844,
+    "speaker": "Kit Avra",
+    "text": "Eli put a drawing of my face on the lid. Turn it upside down and it\u2019s his. I\u2019ve half a mind to make him shave.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
   }
 }
