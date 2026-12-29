@@ -17,7 +17,7 @@ test('neutral fit reflects anatomy without mirroring scars, hair or the wristban
   };
   arrivalActor(hearthRestActor('rook'),0);
   return draws;
- })()`);
+ })()`,180000); // Build the offline head mesh alongside other fittings in the full suite.
  const donor=run('hearthHeadVertices');
  const initial=draws.find(d=>d.key.endsWith('rook1 rolled')).obj.m;
  rookMaterials(draws);

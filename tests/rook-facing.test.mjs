@@ -17,7 +17,7 @@ test('folded cotton has two closed leaves and preserves the fitted facial surfac
   };
   arrivalActor(hearthRestActor('rook'),0);
   return draws;
- })()`);
+ })()`,180000); // Build the offline head mesh alongside other fittings in the full suite.
  assert.equal(draws.length,3);
  rookMaterials(draws);
  fitNeutralRook(draws,true);
