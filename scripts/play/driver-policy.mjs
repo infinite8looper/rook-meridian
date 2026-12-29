@@ -1229,6 +1229,9 @@ async function navigate(ctx, s) {
   if(ctx.opt['ward-outbound']&&s.p.dispatchWing.phase==='run')desired='goto';
   // The order is to follow the cleared course, not to jump yet.
   if(s.plate?.shown&&s.plate.cap==='F2'&&f.focus===id&&f.objective===id&&PASSAGE.includes(contact.kind))desired='goto';
+  // The F2 line goes away once the autopilot has it. Stay on that course
+  // until the plate asks for the gate itself. Each new command restarts the cruise charge.
+  if(PASSAGE.includes(contact.kind)&&f.maneuver==='goto'&&f.auto===id&&s.plate?.cap!=='F3')desired='goto';
   if(ctx.opt['cedar-west']){
     if(s.p.west.phase==='rendezvous')desired='goto';
     if(contact.kind==='station')desired='dock';

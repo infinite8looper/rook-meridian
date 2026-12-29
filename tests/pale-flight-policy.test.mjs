@@ -320,6 +320,19 @@ test('Wick escape after a reload approaches the survey hole before requesting pa
  assert.deepEqual(actions,['F2']);
 });
 
+test('the approach to a gate keeps one course after the F2 line clears, then takes the F3 clearance',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={p:{},m:{kind:'crossing'},f:{objective:3,focus:3},buttons:[],
+  contacts:[{id:3,kind:'gate',name:'Jump gate',d:21818,r:60}],plate:{shown:true,cap:'F2'}};
+ await flightPolicy(ctx,s);
+ Object.assign(s.f,{auto:3,maneuver:'goto'});s.plate={shown:true,cap:''};
+ for(let i=0;i<3;i++){ctx.state.lastNav=0;await flightPolicy(ctx,s)}
+ assert.deepEqual(actions,['F2']);
+ s.plate.cap='F3';ctx.state.lastNav=0;await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2','F3']);
+});
+
 test('Amber Crossing approaches both rendezvous fixes and waits for the Greyhaven clearance before docking',async()=>{
  const {ctx,actions}=controls('amber-crossing');
  ctx.input.hold=()=>{};ctx.ledger={event(){}};
