@@ -156,7 +156,7 @@ async function startMotionHelm(quiet=false){
  motionHelm.mode='requesting';updateTouchControls();
  try{
   if(source.requestPermission&&await source.requestPermission()!=='granted'){
-   disableMotionHelm();if(!quiet)notify('Motion access declined · drag to steer. To tilt, allow motion sensors for this site in the browser.',6000);return false;
+   disableMotionHelm();if(!quiet)notify('Tilt blocked · drag to steer, or allow motion in site settings',6000);return false;
   }
   centerMotionHelm();motionHelm.mode='waiting';updateTouchControls();
   addEventListener('devicemotion',readHelmMotion);

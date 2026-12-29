@@ -151,7 +151,7 @@ button[data-key-hidden]::after{visibility:hidden}
 .flight-strip>span:nth-child(4){--ink:#d2dde2}
 .flight-strip>span:nth-child(5){--ink:#ffd090}
 .flight-strip>span.critical{--ink:#ff8569}
-.flight-strip b{color:var(--ink);min-width:4ch;text-align:right}
+.flight-strip b{text-transform:none;color:var(--ink);min-width:4ch;text-align:right}
 .flight-strip small{font:inherit;font-size:.87em;color:#cadcde}
 #ui .flight-strip .strip-scope{pointer-events:auto;color:#aee8ed;border:none;background:#15313a;padding:.45em .8em;min-width:0;min-height:0;font:inherit;text-transform:uppercase}
 #ui .flight-strip .strip-scope:disabled{color:#82969a;background:transparent}
@@ -198,6 +198,15 @@ button[data-key-hidden]::after{visibility:hidden}
  #ui.flight[data-rear-deck=outside]>.maneuvers{bottom:calc(32px + env(safe-area-inset-bottom))}
  #ui.flight[data-rear-deck]>.tele,#ui.flight[data-rear-deck]>.external-instruments>.targetpanel{bottom:calc(32px + env(safe-area-inset-bottom))}
 }
+/* The lower sill carries the threat range and the way forward. Stand the gauges
+   on the switch rail above it. */
+@media(max-height:540px){#ui.flight[data-rear-deck=behind]>.flight-strip{bottom:calc(var(--aft-sill,60px) + 56px)}}
+/* A phone keeps :hover on the last thing touched. */
+@media(hover:none){#ui .order-action:hover:enabled{background:none}}
+/* The station's order reads like the flight plate, and all of it answers a tap. */
+#ui[data-task-touch=true] .port-order{position:relative}
+#ui[data-task-touch=true] .port-order>button:enabled::before{content:'TAP';margin-right:.6em;padding:.1em .45em .14em;border-radius:3px;font:700 .8em/1.1 var(--mono);color:#231605;background:linear-gradient(#ffe2ac,#ffcb7c 60%);box-shadow:0 1px 0 #7d5526}
+#ui[data-task-touch=true] .port-order>button:enabled::after{content:'';position:absolute;inset:-5px}
 /* An empty target screen has nothing to frame on a phone. */
 @media(max-height:540px){#ui.flight[data-rear-deck]>.external-instruments>.targetpanel:has(#sensortarget:empty){display:none}}
 #ui .flight-strip .strip-pause{display:none}

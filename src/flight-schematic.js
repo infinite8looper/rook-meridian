@@ -34,7 +34,10 @@ function updateFlightStrip(){
  const e=target(),available=mode==='flight'&&!flightBroadcastName();
  strip.firstElementChild.disabled=!available;
  strip.children[stripChannels.length+1].disabled=!available||!sensorVisible(e);
- strip.dataset.canopy=String(flight.view==='cockpit'&&!lookingBack()&&available);
+ const pause=strip.children[stripChannels.length+2];
+ if(pause)pause.disabled=!available;
+ // Port control flies from the same seat. The gauges stay where they were.
+ strip.dataset.canopy=String(flight.view==='cockpit'&&!lookingBack()&&!flightBroadcastName());
  const reader=ui.querySelector('.ship-reader');
  if(!reader)return;
  const subject=reader.subject;

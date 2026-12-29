@@ -2330,7 +2330,7 @@ function paintAftSeat(w,h,frame){
  g.save();g.translate(x,py);g.rotate(roll);g.scale(scale,scale);
  g.fillStyle='#101a1de6';g.fillRect(-67,-11,134,21);
  g.fillStyle=warning.active?'#ff996e':fit.accent;g.fillRect(-63,-6,2,12);
- deckText(g,warning.active&&!warning.acknowledged?'AFT  /  [  ACKNOWLEDGE':'AFT  /  '+ship().name.toUpperCase(),-55,-1,8,'#c2d6d1','left',112);
+ deckText(g,warning.active&&!warning.acknowledged?taskInput()==='touch'?'AFT  /  TAP TO ACKNOWLEDGE':'AFT  /  [  ACKNOWLEDGE':'AFT  /  '+ship().name.toUpperCase(),-55,-1,8,'#c2d6d1','left',112);
  let state=pilotSpeedReading()+' m/s  ·  NO LOCK';
  if(contact)state=(risk?'THREAT  ':'CONTACT  ')+displayDistance(dist(flight.pos,pilotSightFix(contact)));
  if(sternMonitor()&&!warning.active){
