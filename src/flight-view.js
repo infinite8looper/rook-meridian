@@ -962,7 +962,8 @@ function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.
  }
  if(shake>0)c.eye=V.add(c.eye,[Math.sin(simTime*80)*shake*.6,Math.cos(simTime*91)*shake*.6,0]);return c}
 function playScene(frames,chapter,done,resume){if(!frames?.length){done();return}mode='cine';page='';cinema={frames,index:Math.min(frames.length-1,resume?.index||0),age:resume?.age||0,shotAge:resume?.age||0,shotIndex:0,deckAge:resume?.deckAge||0,title:chapter.title,number:chapter.number||0,location:chapter.location||p.system,chapter};sceneDone=done;resetFlightPointer();setBackdrop('');showCine();const first=frames[cinema.index];if(first.inProgress){cinema.age=5.4;return}if(first.line&&!chapter.preparing&&(!(chapter.haven||chapter.hearthArrival)||cinema.age<first.seconds))AudioDeck.speak(first.line,first.speaker,chapter.haven||chapter.hearthArrival?cinema.age:0)}
-function advanceScene(skip=false,age=0){if(mode!=='cine')return;AudioDeck.stopVoice();if(skip||cinema.index+1>=cinema.frames.length){cinema=null;let d=sceneDone;sceneDone=null;d();return}const previous=cinema.frames[cinema.index].shot;cinema.index++;cinema.age=age;
+// The Haven title card waits for its maps. Next there would drop unheard calls.
+function advanceScene(skip=false,age=0){if(mode!=='cine'||!skip&&cinema.chapter?.preparing)return;AudioDeck.stopVoice();if(skip||cinema.index+1>=cinema.frames.length){cinema=null;let d=sceneDone;sceneDone=null;d();return}const previous=cinema.frames[cinema.index].shot;cinema.index++;cinema.age=age;
  const changed=previous!==cinema.frames[cinema.index].shot;if(changed){cinema.shotAge=0;cinema.shotIndex=cinema.index}
  if(p.homewardDebrief&&cinema.chapter===ClassicStory[0]){
   Object.assign(p.homewardDebrief,{index:cinema.index,shotAge:cinema.shotAge});save()

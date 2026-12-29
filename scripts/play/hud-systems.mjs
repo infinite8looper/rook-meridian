@@ -86,6 +86,17 @@ export default async function hudSystems(play){
  await play.waitFor("!!ui.querySelector('.ship-reader .scope-info strong')");
  assert.equal(await play.evaluate("ui.querySelector('.ship-reader').pose().key"),mount);
  await play.shot('direct');
+ // Lose the reader mid-drag, then reopen it and turn the model again.
+ const middle=async()=>{const r=await play.evaluate("ui.querySelector('.scope-view canvas').getBoundingClientRect().toJSON()");return [r.x+r.width/2,r.y+r.height/2]};
+ const readerYaw=()=>play.evaluate("ui.querySelector('.ship-reader').pose().yaw");
+ let [cx,cy]=await middle();
+ await play.touchDown(cx,cy);await play.touchMove(cx+30,cy);
+ await play.stage(()=>closeSchematic());
+ await play.touchMove(cx+40,cy);await play.touchUp();
+ await play.stage(()=>{showSchematic(flight);updateHUD()});
+ [cx,cy]=await middle();const held=await readerYaw();
+ await play.touchDrag(cx,cy,cx+60,cy,{steps:6,ms:200});
+ assert.notEqual(await readerYaw(),held);
  await play.clickSelector('.scope-close',touch);
  await play.tap('Backspace');await play.wait(200);await play.shot('fold');await visible();
 }

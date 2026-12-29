@@ -65,6 +65,12 @@ function flightHint(text,keysOnly=false){
  // Replace in one pass so swapping N and J cannot relabel a cue twice.
  return text.replace(/(?<![\w’'-])(F[2345]|Tab|Space|[A-Z])(?![\w’'-])/g,(token,_,i)=>{
   if(!keysOnly&&token.length===1&&/\b(?:flight|plan|pad|gate|bay|dock|sector|group|wing|fleet|route|level|ring|tower|platform|deck|hangar|class|station|team|type|mark|channel) $/i.test(text.slice(0,i)))return token;
+  // “Suncannon B” and “Night Ferry O” are names. “A borrowed suit” is a title.
+  if(!keysOnly&&token.length===1){
+   const word=text.slice(0,i).match(/(?<![\w’'])([A-Z][\w’']+) $/)?.[1];
+   if(word&&!/^(?:press|hold|tap|release|use|select|then|or|and)$/i.test(word))return token;
+  }
+  if(!keysOnly&&/^[AI]$/.test(token)&&/→ $/.test(text.slice(0,i))&&/^ (?!to |then |or )[a-z]/.test(text.slice(i+1)))return token;
   if(!keysOnly&&token==='Space'&&!/^(?:toggles|to |for )/.test(text.slice(i+6))&&!/(?:press|tap|hold) $/i.test(text.slice(0,i)))return token;
   if(!keysOnly&&token.length===1&&(/^[AI]$/.test(token)||/\d\s*$/.test(text.slice(0,i)))&&
      !/[(+→/[]\s*$|\b(press|hold|tap|release) $/i.test(text.slice(0,i))&&!/^[)\]/→]|^ to /.test(text.slice(i+1)))return token;
@@ -84,7 +90,7 @@ function captureFlightKey(e){
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return true;
  if(e.code!=='Escape'){
   if(!swapPilotKey(waiting.dataset.awaitKey,e.code)){
-   notify('Choose a letter, F2–F5, Tab or Space');return true;
+   notify('Choose a letter, F2–F5, Tab or Space',2600,true);return true;
   }
   cfg();
  }
@@ -125,7 +131,9 @@ document.addEventListener('keydown',e=>{
  if(mode==='flight'&&(code==='Tab'||['Enter','Space'].includes(code)&&e.target?.closest?.('.flight-broadcast button'))&&flightBroadcastName())return;
  if(mode==='flight'){
   code=pilotLogical(e.code);
-  if(!e.repeat)physicalPresses.set(e.code,code);
+  // A key held through a menu or a launch first reaches the helm as a
+  // repeat. Remember it too, or its release leaves the control engaged.
+  if(!e.repeat||!physicalPresses.has(e.code))physicalPresses.set(e.code,code);
   if(code!==e.code)e.preventDefault();
  }
  if(code==='Backspace'&&mode==='menu'&&['map','contacts','targetstatus','cargo','log','notebook','recorder'].includes(page)&&stack.includes('flight')){

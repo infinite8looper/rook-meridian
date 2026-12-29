@@ -50,3 +50,14 @@ test('cold opening waits for sky and both materials, including a mid-call reload
  run('textures.add(havenMaterials[2]);updateHavenOpening(.2,false);updateHavenOpening(.1,false)');
  assert.ok(run("havenElapsed()===10.1&&calls.length===1&&calls[0][1]==='Nell Armitage'&&Math.abs(calls[0][2]-1.08)<.001"));
 });
+
+test('Next on the loading card cannot drop unheard calls, while Skip still leaves',()=>{
+ const {run}=game({startFree:false});
+ run(`p=newPilot('classic');p.havenOpening={at:0};spawnLocal();
+  renderer.tex=()=>null;beginHavenOpening();advanceScene();advanceScene()`);
+ assert.ok(run('cinema.chapter.preparing&&cinema.index===0&&havenElapsed()===0'));
+ run('renderer.tex=()=>true;updateHavenOpening(.1,false);advanceScene()');
+ assert.equal(run('cinema.index'),1);
+ run('cinema.chapter.preparing=true;advanceScene(true)');
+ assert.ok(run('!p.havenOpening&&!cinema?.chapter?.haven'));
+});
