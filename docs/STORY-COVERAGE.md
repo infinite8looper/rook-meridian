@@ -9,6 +9,7 @@ node scripts/play/story-coverage.mjs
 node scripts/play/story-coverage.mjs --walkthrough
 node scripts/play/story-coverage.mjs --ledger "$choir/ledger" --ledger "$register/ledger" --json
 node --test tests/story-coverage.test.mjs
+ROOK_REGISTER_FINISH="$register/checkpoints/last.json" node scripts/play-driver.mjs --scenario scripts/play/register-home.mjs --max-seconds 900 --output "$review/return"
 ```
 
 ## What the checks establish
@@ -21,6 +22,12 @@ The December 29 inventory covers 121 orders and 46 landings in The Hollow Choir,
 - Script cues cover only scene introductions and outros. Missing mappings appear in JSON. Broken references to mapped clips fail the check. Use [voice coverage](../scripts/audit-voice-coverage.mjs) for a separate dialogue inventory and listen through overlaps, interrupted lines and save restores.
 - The optional [walkthrough](../tests/game-campaign-walkthrough.test.mjs) drives both campaigns through the runtime mission handlers. It checks chapter increments, completed step totals, rewards and the cleared mission. It advances scenes, supplies credits, bypasses incoming damage and moves the ship directly in parts of the flight. At Juniper Beacon it runs the apron animation through the latch closure before trying Continue. An evacuation action that leaves the same step and line active now reports the room and line instead of retrying indefinitely. A pass applies to the two scripted paths.
 - The Chrome driver records the campaign slot. Older runs use the saved command line and default to classic. Both campaigns reuse the same step numbers, so the audit checks the slot before matching orders and rejects conflicting evidence. A matched row has the current story key, step kind and order text. Jobs and unfinished rows do not count. A dynamic or revised order can differ from the base text. Inspect `changed`, `unfinished` and `unobserved` in the JSON alongside the run’s anomalies and exceptions. A missing ledger is shown as a dash. No version or visual approval is inferred from matches. Keep the build revision with the run and recapture after edits.
+
+## Return to Hearth
+
+Use the last command above with a pilot who just filed the Register and a new review directory. It uses a temporary browser profile, opens Dispatch, checks the survey and hearing notice, sets a course for Hearth, reloads the pilot, launches and uses the helm to cross and land. It branches the arrival save before signing the receipt. Each choice must survive another reload, with no second chance to sign. A completed pilot already at Hearth with an unsigned receipt starts at the branch point. See the [reunion painting and its sources](reference/second-register/two-drinks.json).
+
+The December 29 Register browser run finished with all 40 orders matched and three deaths. The pilot stayed in the Waylark despite Kade's advice at Kyushu. A repeat of chapter 13 from the approach checkpoint with the driver following the gate marker under fire from local shipping reached the filing with 61 hull and no deaths. Both landing receipts were checked separately. The chapter result does not measure combat with the recommended refit.
 
 ## Remaining review for every chapter
 

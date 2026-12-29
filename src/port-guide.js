@@ -26,6 +26,8 @@ function portTask(next=portStep()){
  const offer=st?null:nextStoryStep(),goal=st?taskGoalText(st.text):earningGoal()||(offer?taskGoalText(offer.text):'No current mission');
  // A counter's own button buys or fits something. It is not the task.
  const counterTab=['market','ships','outfit','news'].includes(lastPortTab)&&!expeditionRoom();
+ if(lastPortTab==='bar'&&!p.mission&&valeRoundAvailable()&&valeRoundHome()&&!valeRoundMemory())
+  return {goal:'Two drinks',label:'Choose who keeps the copy',press:null};
  if(next&&!counterTab)return {goal,label:portStepName(next),press:next.dataset.action,marked:true};
  // Launch leads to his questions while they are still unanswered.
  if(wardOnPad()&&!p.wardReply)return {goal,label:'Answer Ward before launch',press:'launch'};
@@ -54,8 +56,13 @@ function updatePortGuide(){
  if(mode!=='station'&&mode!=='menu')return;
  const next=portStep(),focused=document.activeElement,held=focused&&focused!==document.body&&items().includes(focused);
  for(const b of ui.querySelectorAll('button[data-key]'))if(b!==next)markKey(b,'');
- // Enter answers a focused control first, so only then does the key move.
- if(!held||focused===next)markKey(next,confirm);else markKey(next,'');
+ // Enter answers a focused control first. Reserve the keycap's width so
+ // pressing a neighbouring button cannot move it before pointer-up.
+ markKey(next,confirm);
+ if(next){
+  if(confirm&&held&&focused!==next)next.dataset.keyHidden='';
+  else delete next.dataset.keyHidden;
+ }
  const head=ui.querySelector('.panel>.viewhead'),task=mode==='station'&&head&&!head.querySelector('.launch-order,.window-order')?portTask(next):null;
  let strip=ui.querySelector('.port-order');
  if(!task){strip?.remove();return}

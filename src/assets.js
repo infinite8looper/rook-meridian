@@ -1,4 +1,5 @@
 globalThis.SIRIUS_ART={
+  "art/hearth-second-shift.webp": "assets/art/hearth-second-shift.webp",
   "art/marta-yarrow.webp": "assets/art/marta-yarrow.webp",
   "art/sable-pool.webp": "assets/art/sable-pool.webp",
   "art/newgate-spikes.webp": "assets/art/newgate-spikes.webp",

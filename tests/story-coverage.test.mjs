@@ -15,6 +15,7 @@ test('both campaigns stage their orders, berths and principal room assets in the
   }
  }
  const classic=chapters.filter(c=>c.slot==='classic');
+ assert.ok(chapters.find(c=>c.slot==='register'&&c.number===13).artwork.some(a=>a.art==='art/hearth-second-shift.webp'&&a.cover>0));
  for(const chapter of chapters){
   for(const plate of chapter.artwork){
    if(plate.cover!=null)assert.ok(plate.cover<=1,chapter.title+' needs a larger source for '+plate.art);

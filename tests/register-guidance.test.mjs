@@ -53,7 +53,11 @@ test('the invitation follows the final filing and stays out of other flights',()
   spawnLocal();stationPage('dispatch')`);
  assert.doesNotMatch(run("ui.innerHTML"),/Two drinks/);
  run("p.chapter=13;stationPage('dispatch')");
+ assert.match(run("ui.innerHTML"),/Two drinks.*Set course for Hearth/);
+ run("routeEnd='Colorado';stationPage('dispatch')");
  assert.match(run("ui.innerHTML"),/Two drinks.*After launch.*pilot log/);
+ assert.doesNotMatch(run("ui.innerHTML"),/valeround:plot/);
+ run("routeEnd=null");
  run("doAction('dock:bar');doAction('valeround:keep')");
  assert.equal(run('p.valeRound'),undefined);
  run("p.port=null;enterFlight();openPage('log');const leg=valeRoundLeg()");
@@ -81,6 +85,9 @@ test('both copies of the Hearth bar slip close the debt exactly once and survive
   assert.ok(run("!p.valeRound&&ui.innerHTML.includes('Meet Vale in the bar')"));
   run("doAction('dock:bar')");
   assert.match(run('ui.innerHTML'),/Vale’s wife.*SECOND SHIFT.*Give Nell the copy.*Keep the copy/);
+  assert.match(run("valeRoundCard('bar')"),/hearth-second-shift\.webp/);
+  assert.equal(run('portTask(null).label'),'Choose who keeps the copy');
+  assert.equal(run('portTask(null).press'),null);
   run("doAction('valeround:"+choice+"');doAction('valeround:give');doAction('valeround:keep')");
   assert.ok(run("p.credits===before&&!p.mission&&p.log.filter(t=>t.startsWith('Two drinks ·')).length===1"));
   run("startPilot('register');openPage('log')");
@@ -191,6 +198,7 @@ test('Vale’s optional Dispatch route survives a reload, selects Hearth and yie
   p.system='Alaska';p.port='Juneau Shipyard';p.visited.push(p.system);
   spawnLocal();stationPage('dispatch')`);
  assert.ok(run("ui.innerHTML.includes('valeround:plot')&&!p.valeCourse&&!routeEnd"));
+ assert.match(run('ui.innerHTML'),/Set a course here, then launch/);
  run("doAction('valeround:plot');save();startPilot('register')");
  assert.ok(run("routeEnd==='New York'&&p.launchTarget===routeTarget().name&&!p.mission"));
  run("cancelMailCourses();routeEnd='Colorado';stationPage('dispatch');doAction('valeround:plot')");

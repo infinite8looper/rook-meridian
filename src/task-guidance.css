@@ -108,6 +108,7 @@
 /* ---- in port and between scenes ---- */
 button[data-key]:not(:disabled)::after{content:attr(data-key);display:inline-block;margin-left:.7em;padding:.1em .45em .14em;border-radius:3px;font:700 .8em/1.1 var(--mono);color:#231605;background:linear-gradient(#ffe2ac,#ffcb7c 60%);box-shadow:0 1px 0 #7d5526}
 .primary[data-key]::after{color:#ffe2ac;background:#33240f;box-shadow:inset 0 0 0 1px #0004}
+button[data-key-hidden]::after{visibility:hidden}
 .viewhead>.port-order{flex:0 1 460px;min-width:0;margin-left:auto;box-sizing:border-box;display:grid;gap:3px;padding:7px 12px 8px;color:#f2ebdc;border:9px solid #20282b;
  border-image:url("../assets/art/task-bezel-fighter.webp") 26 28/9px stretch;background:linear-gradient(172deg,#17262a,#081214 45%) padding-box;box-shadow:0 3px 9px #0008}
 .port-order>span{font:12.5px/1.25 var(--sans);color:#b9c8c6}

@@ -100,7 +100,7 @@ function warningInvitation(tab){
   const moon=step().willardMeeting==='moon',bar=p.mission.warningRoom==='bar';
   const label=warningErrand();
   if(p.mission.willardRevision>=4&&(bar||moon)){
-    if(tab!=='bar')return button(moon?'Visit the terraformers’ canteen':'Visit the arrivals bar','dock:bar','act');
+    if(tab!=='bar')return button(moon?'Visit the terraformers’ canteen':'Visit the arrivals bar','dock:bar','act primary');
     return '<article class="leftcard section"><h2>'+esc(moon?'Nami Kade':'Olin Marr · Bartender')+'</h2>'+button(label,'warning:open','act primary')+'</article>';
   }
   return '<article class="leftcard section"><span class="eyebrow">Kade’s rendezvous</span><h2>'+label+'</h2>'+button(moon?'Meet Kade':bar?'Ask the bartender':'Speak to Lonner','warning:open','act primary')+'</article>';

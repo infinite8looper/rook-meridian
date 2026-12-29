@@ -903,7 +903,7 @@ function valeRoundLeg(){
 function yarrowHearingCard(){
  return '<article class="leftcard section"><span class="eyebrow">Frostline · Notice of hearing</span><h3>Twenty-eight claims reopened</h3>'+
   '<p>Every claim Marta Yarrow settled on the Second Shift convoy is open again. The ships are home, so the auction cannot cover her bond. Twenty-eight claimants will sit across the table from her.</p>'+
-  '<p>Her husband came home with the convoy. At the hearing, Ada asked him who lent Marta the money for the bond. He turned the ledger around and signed his own name on the line marked “Lender”. Ada wrote it in both books.</p></article>';
+  '<p>Her husband came home with the convoy. When Ada took his statement, she asked who lent Marta the money for the bond. He turned the ledger around and signed his own name on the line marked “Lender”. Ada wrote it in both books.</p></article>';
 }
 function valeRoundCard(tab){
  if(!valeRoundAvailable())return '';
@@ -913,23 +913,24 @@ function valeRoundCard(tab){
 }
 function valeRoundReceipt(tab){
  const memory=valeRoundMemory(),here=valeRoundHome();
+ const table=copy=>tab!=='bar'?copy:'<div class="vale-table section"><img src="'+Art.url('art/hearth-second-shift.webp')+'" width="1672" height="941" alt="Nell writes on the slip beside Kojo Vale and his wife. Rook and Kade share the booth.">'+copy+'</div>';
  if(memory){
   if(tab!=='log'&&!(tab==='bar'&&here))return '';
-  return '<article class="leftcard section"><span class="eyebrow">Hearth · Bar receipt</span><h3>Paid in full</h3><p>'+memory+'</p></article>';
+  return table('<article class="leftcard section"><span class="eyebrow">Hearth · Bar receipt</span><h3>Paid in full</h3><p>'+memory+'</p></article>');
  }
  if(tab==='bar'&&here&&!p.mission){
-  return '<article class="leftcard section"><span class="eyebrow">Hearth · Arrivals bar</span><h2>Two drinks</h2>'+
+  return table('<article class="leftcard section"><div class="vale-story"><span class="eyebrow">Hearth · Arrivals bar</span><h2>Two drinks</h2>'+
    '<p>Vale’s wife pulls up a chair for me. Kade has the bar slip pinned under her thumb. Two drinks on her tab, two on Vale’s. Nell brings a pot of tea and five cups.</p>'+
    '<p>There’s a blank for the name of the party. Vale prints <strong>SECOND SHIFT</strong>. Nell turns the slip over and starts a list in pencil. She leaves the last line for me.</p>'+
-   '<p class="small">Sign your name. There’s one carbon copy.</p><div class="actions">'+
-   button('Give Nell the copy','valeround:give','act primary')+button('Keep the copy','valeround:keep')+'</div></article>';
+   '<p class="small">Sign your name. There’s one carbon copy.</p></div><div class="actions">'+
+   button('Give Nell the copy','valeround:give','act')+button('Keep the copy','valeround:keep')+'</div></article>');
  }
  if(tab!=='log'&&tab!=='dispatch'&&!(here&&tab==='concourse'))return '';
  const leg=tab==='log'&&valeRoundLeg();
  const plot=tab==='dispatch'&&p.port&&!here&&!p.mission&&!routeEnd&&!p.launchTarget&&
   (p.system==='New York'||chartedPath(p.system,'New York').length>1);
  const hint=p.mission?'Finish your current contract first.':here?'Join them in the bar.':
-  p.valeCourse?'Follow the plotted course to Hearth.':
+  p.valeCourse?'Follow the plotted course to Hearth.':plot?'Set a course here, then launch when you’re ready.':
   p.port?'After launch, open the pilot log for directions.':leg?'Use the chart to fly the next leg. Open the log again after crossing.':'Check the local chart for a passage and landing clearance.';
  const control=here&&!p.mission&&tab!=='log'?button('Meet Vale in the bar','dock:bar'):
   plot?button('Set course for Hearth','valeround:plot'):leg?button('Chart '+DisplayNames.text(leg.name),'valeround:chart/'+leg.id):'';

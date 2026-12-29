@@ -27,6 +27,11 @@ test('Lonner, the bartender and Kade are named the same way on the step, the car
  assert.ok(card.includes('<h2>'+goal+'</h2>')&&card.includes('>Speak to Lonner<')&&!card.includes('Continue'));
  run("p.mission.warningRoom='bar'");[text,goal,card]=all();
  assert.equal(goal,'Ask the bartender about Kade');assert.equal(text,goal+'.');assert.ok(card.includes(goal));
+ run('p.mission.willardRevision=7');
+ assert.match(all()[2],/act primary.*Visit the arrivals bar/);
+ run("Object.assign(p,{system:'California',port:'California Minor'});Object.assign(p.mission,{step:2,system:'California'})");
+ assert.match(all()[2],/act primary.*Visit the terraformers’ canteen/);
+ run("Object.assign(p,{system:'New York',port:'Manhattan'});Object.assign(p.mission,{step:0,system:'New York'})");
  // In flight the step is still the landing.
  run('p.port=null');assert.match(run('step().text'),/^Return to the Hearth arrivals bar/);
 });
@@ -62,4 +67,19 @@ test('scene keys follow the input in use, and a phone shows none',()=>{
  assert.equal(shown('keyboard'),'Enter/Esc');
  assert.equal(shown('pad'),'A/B');
  assert.equal(shown('touch'),'/');
+});
+
+test('focus hides the primary keycap without moving the button under the pointer',()=>{
+ const {run}=game({startFree:false});
+ const states=run(`(()=>{
+  mode='menu';
+  const next={dataset:{},closest:()=>null},other={dataset:{}};
+  ui.querySelector=()=>null;
+  ui.querySelectorAll=s=>s.startsWith('button.primary')?[next]:[next,other];
+  return [document.body,other,next].map(el=>{
+   document.activeElement=el;updatePortGuide();
+   return [next.dataset.key,'keyHidden' in next.dataset].join('/');
+  }).join(' ');
+ })()`);
+ assert.equal(states,'Enter/false Enter/true Enter/false');
 });

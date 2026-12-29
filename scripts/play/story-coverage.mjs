@@ -174,7 +174,7 @@ export function auditStory({ledger}={}){
     for(const art of plates[number]||[])images.add('art/'+art+'.webp');
     if(number===1)roles.push(...Object.keys(cast.revisions));
     if(number===4)roles.push('lookout');
-   }
+   }else if(slot==='register'&&number===13)images.add('art/hearth-second-shift.webp');
    const steps=c.steps.map((s,i)=>{
     const system=s.system||c.system;
     try{for(const message of stage(slot,index,i,previous))issue('step '+i+' '+message)}
