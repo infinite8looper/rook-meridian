@@ -26,6 +26,14 @@ test('every raider of the opening ambush falls to a starter gun in one good pass
  assert.ok(run('times.every(t=>t>8&&t<17)'),run('times.join()'));
 });
 
+test('a save from the old ambush restores no more hull than its raiders now have, and keeps their wounds',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');p.mission={source:'story',index:0,step:3,n:0};
+  const whole=fitFoundryRogue([0,0,300],0),hurtOne=fitFoundryRogue([0,0,300],1);
+  restoreFoundryRogue(whole,{health:285,shield:90,pos:[1,2,3]});restoreFoundryRogue(hurtOne,{health:40,shield:0});`);
+ assert.ok(run('whole.health===whole.maxHealth&&whole.shield===60&&whole.pos[2]===3&&hurtOne.health===40&&hurtOne.shield===0'));
+});
+
 test('the Register\'s wings grow with the story and the finale is the longest',()=>{
  const {run}=game();run(setup);
  const work=run(`[[0,1],[1,1],[3,1],[5,2],[6,0],[8,1],[9,1],[10,2],[11,1],[12,0]].map(([c,s])=>registerWing(c,s))`);

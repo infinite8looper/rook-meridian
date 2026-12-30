@@ -122,6 +122,14 @@ function fitFoundryRogue(pos,slot,role='convoy'){
   return enemy;
 }
 
+// Saves from before the convoy's raiders lost their extra armour hold more hull
+// and shield than these ships have.
+function restoreFoundryRogue(rogue,saved){
+  const {health,shield}=rogue;
+  Object.assign(rogue,saved);
+  rogue.health=Math.min(rogue.health,health);rogue.shield=Math.min(rogue.shield,shield);
+}
+
 // MSN01a_Liberty_Rogue uses the M01B gun block. Each trigger pulse can
 // discharge all three mounted guns, subject to their refire and capacitor.
 function fireFoundryBurst(rogue,axis,aimPoint,victim,dt){
@@ -141,7 +149,7 @@ function buildFoundryAmbush(leader){
     const saved=state.ambush[slot];if(saved?.lost)continue;
     const rogue=fitFoundryRogue(V.add(leader.pos,offset),slot);
     rogue.ambushSlot=slot;rogue.yaw=Math.atan2(-offset[0],-offset[2]);
-    if(saved)Object.assign(rogue,saved);
+    if(saved)restoreFoundryRogue(rogue,saved);
     ships.push(rogue);
   }
   return nearest(ships);
@@ -507,7 +515,7 @@ function deployFoundryPursuit(state,from,to){
     const pos=saved?.pos||V.add(flight.pos,[Math.sin(angle)*distance,0,Math.cos(angle)*distance]);
     const rogue=fitFoundryRogue(pos,slot);
     rogue.pursuer=slot;rogue.yaw=angle+Math.PI;
-    if(saved)Object.assign(rogue,saved);
+    if(saved)restoreFoundryRogue(rogue,saved);
   }
   state.deployed=to;
 }
