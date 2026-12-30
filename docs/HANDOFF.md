@@ -8,6 +8,7 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 ### December 30, 00:30 EST · Story, tasks and difficulty pass, complete
 
+- **Live:** a0714e0b, Pages run 52692707341, bundle 522b784cb63fe7b0, checked December 30, 07:32.
 - **Everything from the 22:10 entry is merged**, along with the task prompts (`flow-tasks`), the story battles (`balance-authored`) and the ship, gun and shield suggestion between chapters (`src/register-refit.js`).
 - **Task prompts:** the order plate says why a key is refused, stops asking for a finished Go To, and gives advice for a hull under 30% with no nanobots. That advice names the port the order already leads to. Old saves no longer stall at the 4.4 survey gate or the 6.2 race grid. On a phone, a two-line order grows upward and leaves the speaker's name clear.
 - **Story battles:** opening ambush eased (hull 285 to 152 on Pilot), Verdant Reach and the Bellwether Mine last longer, chapter 7, 8 and 13 fighters firmer, chapter 12 relief is three ships after four losses (Ace keeps the old rate), the Register's later wings and escorts scaled to their chapters, and story warships leave batteries and nanobots. The chapter 11 escape also retries from the Frostline gate (`prisonGateCheckpoint`).
