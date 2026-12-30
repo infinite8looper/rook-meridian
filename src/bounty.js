@@ -223,7 +223,7 @@ function spawnBountyWing(st,s,group=s.relief?'reserve':'first'){
   // saves may have no record at all for a retired seat.
   if(formed&&s.relief&&!later&&!saved)continue;
   const slot=i-first,pos=V.add(anchor,formed?terminalFighterSeat(slot):[(slot%2?1:-1)*(125+135*slot),80*slot,110*slot]);
-  const spec=st.terminalTargets?.[i]||{enemyName:prefix+' '+(i+1),model:saved?.model};
+  const target=st.terminalTargets?.[i],spec=target?{...target,posted:true}:{enemyName:prefix+' '+(i+1),model:saved?.model};
   // The Navy support wing shares makeEnemy. Only the marked flights
   // and their reserves get the veteran contract's reinforcement.
   const e=makeEnemy(pos,true,i,p.mission.def.veteranPatrol?{...spec,veteranPatrol:true}:spec);
@@ -236,13 +236,14 @@ function spawnBountyWing(st,s,group=s.relief?'reserve':'first'){
    e.perimeterGun={...gun,refire:1/gun.rate,range:perimeterRange(level)};
    e.maxHealth=e.health=Math.round(e.health*clamp(1.25+level*.08,2,2.65));
    e.shield=Math.round(e.shield*3);
+   if(st.fortified)fortifyPlatform(e,terminalPlatformSeconds(level));
   }else if(i===0&&e.structure&&p.mission.def.patrolCall?.mail){
    e.sortingOffice=true;
    e.vesselClass='Converted sorting office';
    // The two reinforced decks take longer to clear than the free-standing
    // platform. Snapshot restoration below preserves previously earned damage.
    e.maxHealth=e.health*=5;
-  }
+  }else if(i===0&&e.structure&&st.fortified)fortifyPlatform(e,terminalPlatformSeconds(p.mission.def.difficultyLevel));
   e.passSlot=i;e.bountyLeg=st.leg;e.bountySlot=i;
   e.bountyRegistry=JSON.stringify([s.registry??'legacy',p.mission.def.bountySeed,st.leg,i]);
   if(formed&&!saved){
