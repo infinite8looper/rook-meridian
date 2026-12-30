@@ -88,3 +88,34 @@ test('a story warship the pilot brings down leaves one refit of repair stock, an
  assert.equal(run("sink('defectors/fighter1',{model:15,maxHealth:145})"),'');
  assert.equal(run("p.mission.index=12;sink('sphere/flag',flag)"),'bats6,bots6');
 });
+
+test('story fighters of chapters 7 and 8 stand up to the later bank, and keep their hull and wounds across a save',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');p.chapter=6;p.system='Omega-3';
+  p.mission={source:'story',index:6,step:5,n:0,system:p.system,expeditionState:{phase:'fleet',age:0,lost:[],ships:{}}};
+  const state=p.mission.expeditionState;expeditionState=()=>state;
+  const armed=expeditionActor('wingA','Test wing',15,[0,0,300],200,true),big=expeditionActor('flagA','Test flag',36,[0,0,900],300,true,{capital:true}),
+   friend=expeditionActor('friendA','Friend',6,[0,90,0],300);
+  const fresh=[armed.maxHealth,armed.health,big.maxHealth,friend.maxHealth].join();
+  state.ships.wingA={health:80,storyArmor:armed.storyArmor,maxHealth:armed.maxHealth};armed.dead=true;world=[];
+  const again=expeditionActor('wingA','Test wing',15,[0,0,300],200,true),restored=again.health+'/'+again.maxHealth;
+  state.ships.wingB={health:200};const old=expeditionActor('wingB','Test wing',15,[0,0,300],200,true),older=old.health+'/'+old.maxHealth;
+  p.mission.index=5;const early=expeditionActor('wingC','Test wing',15,[0,0,300],200,true).maxHealth;`);
+ assert.equal(run('fresh'),'320,320,300,300');
+ assert.equal(run('restored'),'80/320');
+ assert.equal(run('older'),'200/200','a fighter from an older save keeps the hull it was met with');
+ assert.equal(run('early'),200);
+});
+
+test('shooting back at the shell brings three relief ships at a time on Pilot, and five on Ace',()=>{
+ for(const [difficulty,losses,ships] of [['Pilot',4,3],['Ace',2,5]]){
+  const {run}=game();
+  run(`prefs.difficulty='${difficulty}';p=newPilot('classic');p.chapter=11;p.system='Omicron Beta';
+   p.mission={source:'story',index:11,step:1,n:0,system:p.system,expeditionState:{phase:'feeds',age:0,lost:[],ships:{},plasmaWatch:{revealAt:0,clock:9}}};
+   const state=p.mission.expeditionState;expeditionState=()=>state;world=[];
+   const relief=()=>world.filter(e=>e.plasmaReserve).length;
+   const lose=n=>{for(let i=0;i<n;i++)state.lost.push('shell-U-watch'+i+'-0');reinforcePlasmaSector({plasmaGuard:'U'},state)};`);
+  run(`lose(${losses-1})`);assert.equal(run('relief()'),0,difficulty);
+  run('lose(1)');assert.equal(run('relief()'),ships,difficulty);
+ }
+});

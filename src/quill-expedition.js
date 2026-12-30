@@ -679,7 +679,7 @@ function snapshotExpedition(){
  if(s.wickAssault?.formation&&mode==='flight')s.wickAssault.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.escapeCollar?.formation&&mode==='flight')s.escapeCollar.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
- for(const e of ships)s.ships[e.expeditionRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
+ for(const e of ships)s.ships[e.expeditionRole]={...storyCombatCondition(e),...(e.storyArmor?{storyArmor:e.storyArmor,maxHealth:e.maxHealth}:{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
   ...(e.plasmaEscort?npcDriveSnapshot(e):{}),
   ...(s.vigilAmbush&&e.pass?{pass:e.pass.slice()}:{}),
   ...(e.forgeScorch?{forgeScorch:e.forgeScorch}:{}),
@@ -824,10 +824,19 @@ function resumeExpeditionLane(){
   assignExpeditionLane(state,e);
  }
 }
+// Hull these fighters were drawn with suits a chapter 5 gun bank. Chapters 7 and
+// 8 and the first battle over Juniper meet a bank two or three classes on.
+function storyFighterArmor(s){
+ if(s.leg==='juniperDefense')return 1.5;
+ return [6,7].includes(p.mission.index)?1.6:1;
+}
 function expeditionActor(role,name,model,pos,hull,foe=false,options={}){
  const s=expeditionState(),live=expeditionShip(role);if(live||s.lost.includes(role))return live;
+ // Ships already met keep the hull they were saved with.
+ const armor=foe&&hull<=400&&!options.capital&&!options.structure&&!s.ships[role]?storyFighterArmor(s):1;
  const e=add(foe?'enemy':'traffic',name,pos,{mission:true,expeditionRole:role,expeditionFoe:foe,model,health:hull,maxHealth:hull,shield:foe?65:150,scale:3,r:8,gunIndex:foe?5:6,
   cloak:0,faction:foe?'Rheinland Military':'Bretonia Police',fire:2,t0:role.length,...options,...s.ships[role]});
+ if(armor>1&&e.maxHealth===hull){e.health=Math.min(hull,e.health)*armor;e.maxHealth=hull*armor;e.storyArmor=armor}
  if(e.lane)restoreEscortLane(e,e.lane);
  return e;
 }

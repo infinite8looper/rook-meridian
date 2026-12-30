@@ -6,6 +6,9 @@ const shellPatrolFixes={
  S:[[-1662,0,-3675],[-2937,0,621],[750,0,19]]
 };
 const shellReserveLosses={U:[2,5,9],D:[2,5,9],S:[2,4,7,11]};
+// Five more ships for every two shot down gave a pilot under fire from thirty
+// nothing for fighting back. Only Ace still sends relief at that rate.
+const shellPilotReserveLosses={U:[4,9],D:[4,9],S:[4,10]};
 const shellSectors={U:'Crown',D:'Keel',S:'Rim',J:'Passage'};
 const shellPlatforms=[
  [-3225,-125,-1199,10,-90,0],[-3225,125,-1199,-170,85,0],
@@ -72,7 +75,7 @@ function plasmaFormation(s,sector,group,reserve){
  const fix=intercept?passageInterceptFixes[group]:reserve&&!returning?[-1375,upper?2000:-2000,-1235]:shellPatrolFixes[sector][group];
  const formation=surveyFormation(fix,[0,0,1,0],plasmaPoint);
  const slots=[[0,0,0],[-50,10,63],[50,10,63],[-85,-20,125],[85,-20,125]];
- const n=reserve||returning?5:belt?4:3,zone=group%3,gun=U.guns.findIndex(g=>g.name==='Ghost Current');
+ const n=returning||reserve&&prefs.difficulty==='Ace'?5:reserve?3:belt?4:3,zone=group%3,gun=U.guns.findIndex(g=>g.name==='Ghost Current');
  for(let i=0;i<n;i++){
   const role='shell-'+sector+'-'+(returning?'return':reserve?'reserve':'watch')+group+'-'+i,heavy=(reserve||returning)&&i===0;
   const name=shellSectors[sector]+' '+(reserve?'relief ':'watch ')+(group+1)+' · '+(heavy?'gunboat':i+1);
@@ -97,7 +100,7 @@ function buildShellDefense(s){
 function reinforcePlasmaSector(e,s){
  const sector=e.plasmaGuard,r=s.plasmaWatch;
  if(r.exitAt!=null)return;
- r.reserves??={};const wave=r.reserves[sector]||0,threshold=shellReserveLosses[sector][wave];
+ r.reserves??={};const wave=r.reserves[sector]||0,threshold=(prefs.difficulty==='Ace'?shellReserveLosses:shellPilotReserveLosses)[sector][wave];
  if(!threshold||s.lost.filter(role=>role.startsWith('shell-'+sector+'-')).length<threshold)return;
  r.reserves[sector]=wave+1;plasmaFormation(s,sector,wave,true);
 }

@@ -12,7 +12,7 @@
 // outright, so these are plausible openings and not the end of a flown approach.
 // A fight is won when its step or phase moves on, or no hostile ship within
 // 5 km has been left for four seconds. --only=2.8 selects a chapter index and
-// step, or give a whole key. --bank and --hz work as in regional-duels.mjs. --json lists
+// step, or give a whole key. --below=1 flies one planned ship earlier. --bank and --hz work as in regional-duels.mjs. --json lists
 // every run. --starter, --pause and --first are as there. --decoys drops one each
 // time the order plate asks for it.
 //
@@ -39,7 +39,7 @@ import {parseArgs} from 'node:util';
 import {repoRoot,walkthroughSource} from './seed-chapter.mjs';
 import {manualGame,starterCode,pilotGrades,summarize,summaryHeader} from './manual-pilot.mjs';
 
-const {values,positionals}=parseArgs({allowPositionals:true,options:{capture:{type:'string'},campaign:{type:'string',default:'classic'},collect:{type:'string'},battle:{type:'boolean'},supplies:{type:'boolean'},passes:{type:'string'},clip:{type:'boolean'},approach:{type:'boolean'},breakoff:{type:'string'},decoys:{type:'boolean',default:false},fights:{type:'string'},pilot:{type:'string',default:'typical'},
+const {values,positionals}=parseArgs({allowPositionals:true,options:{capture:{type:'string'},campaign:{type:'string',default:'classic'},collect:{type:'string'},battle:{type:'boolean'},supplies:{type:'boolean'},below:{type:'string',default:'0'},passes:{type:'string'},clip:{type:'boolean'},approach:{type:'boolean'},breakoff:{type:'string'},decoys:{type:'boolean',default:false},fights:{type:'string'},pilot:{type:'string',default:'typical'},
  runs:{type:'string',default:'8'},hz:{type:'string',default:'30'},limit:{type:'string',default:'240'},bank:{type:'string',default:'mixed'},only:{type:'string'},starter:{type:'boolean'},pause:{type:'string',default:'0'},first:{type:'string',default:'0'},json:{type:'boolean'}}});
 const phaseCode=`
 function fightPhase(){
@@ -141,7 +141,7 @@ function fly(key,i){
  return {fight:key,run:i,...JSON.parse(run(phaseCode+rosterCode+`
   mountViewer=renderPortVista=()=>{};ui.querySelector=()=>null;
   Math.random=seeded('story ${i}');startPilot('${slot}');renderer.cam=null;
-  const fit=expectedCombatFit({mission:true});${values.starter?starterCode:`fitBenchmark(fit,'${values.bank}');`}shieldHitPause=${Number(values.pause)};
+  const plan=expectedCombatFit({mission:true}),fit=progressionFits[Math.max(0,progressionFits.indexOf(plan)-${Number(values.below)})];${values.starter?starterCode:`fitBenchmark(fit,'${values.bank}');`}shieldHitPause=${Number(values.pause)};
   p.hull=maxHull();p.shield=maxShield();flight.energy=100;if(${!!values.supplies})p.bots=p.bats=ship().repairCapacity;
   const begin=fightKey(),opening=fightFoes(5000),pilot=manualPilot('${i}',${JSON.stringify({...pilotGrades[values.pilot],decoys:values.decoys,supplies:values.supplies,passes:Number(values.passes)||0,breakoff:Number(values.breakoff)||0})},${hz});
   const battle=${!!values.battle},stage=()=>battle?p.mission?.index+'.'+p.mission?.step:fightKey(),first=stage(),calm=battle?8:4,chapter=p.chapter,stock=[p.bats,p.bots];
