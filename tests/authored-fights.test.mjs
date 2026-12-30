@@ -119,3 +119,16 @@ test('shooting back at the shell brings three relief ships at a time on Pilot, a
   run('lose(1)');assert.equal(run('relief()'),ships,difficulty);
  }
 });
+
+test('Verdant Reach outlasts the time an ordinary pilot needs for its two strikers',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');p.chapter=1;p.system='Colorado';p.port=null;p.ashbyClearance=p.reachWorks=true;
+  p.mission={source:'story',index:1,step:2,n:0,system:p.system,ashbyRevision:5};spawnLocal();enterFlight();
+  const s=p.mission.customs,port=watchPort();setWatchPhase('relief');
+  flight.pos=V.add(port.pos,[9500,0,0]);updateCustoms(.1);flight.pos=V.add(port.pos,[2400,0,0]);updateCustoms(.1);
+  const raiders=()=>world.filter(e=>e.watchRaider&&!e.dead),strikers=raiders().filter(e=>e.stationStriker),guards=raiders().filter(e=>!e.stationStriker);
+  const base=e=>hullForModel(e.model).hull,light=strikers.every(e=>Math.abs(e.maxHealth/base(e)-.6)<.01),full=guards.every(e=>e.maxHealth===base(e));
+  s.hull=300;hitWatchPort(port,10,strikers[0],false,reachLeakPoint(port,0));const share=(300-s.hull)/10;`);
+ assert.ok(run('strikers.length===2&&guards.length===4&&light&&full'));
+ assert.ok(run('share>.2&&share<.35'),'a striker takes a quarter to a third of its gun damage out of the station');
+});

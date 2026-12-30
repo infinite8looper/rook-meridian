@@ -112,11 +112,15 @@ function buildReachRaid(){
   for(let i=0;i<reachRaidPositions.length;i++){
     const [x,y,z]=reachRaidPositions[i],pos=V.add(watchSurveyPoint(x,z),[0,y,0]);
     const model=i%3===2?28:27,hull=hullForModel(model),difficulty=prefs.difficulty==='Ace'?1.35:prefs.difficulty==='Cadet'?.68:1;
+    // The two strikers are the ones to stop in time, so they are the light pair.
+    const frame=difficulty*(i<2?.6:1);
     const direction=V.unit(V.sub(port.pos,pos));
-    spawnWatchShip('raider'+i,'enemy','Reach raider '+['One','Two','Three','Four','Five','Six'][i],model,pos,{
+    const raider=spawnWatchShip('raider'+i,'enemy','Reach raider '+['One','Two','Three','Four','Five','Six'][i],model,pos,{
       watchRaider:true,stationStriker:i<2,passSlot:i,t0:i*1.8,yaw:Math.atan2(direction[0],direction[2]),
-      health:hull.hull*difficulty,maxHealth:hull.hull*difficulty,shield:hull.shield*difficulty,gunIndex:0,gunSlots:i<2?3:2,turretSlots:0,fitClass:2
+      health:hull.hull*frame,maxHealth:hull.hull*frame,shield:hull.shield*frame,gunIndex:0,gunSlots:i<2?3:2,turretSlots:0,fitClass:2
     });
+    // A save from before the strikers were lightened holds more than they carry.
+    if(raider){raider.health=Math.min(raider.health,raider.maxHealth);raider.shield=Math.min(raider.shield,hull.shield*frame)}
   }
   return reachDefenseTarget()||port;
 }
