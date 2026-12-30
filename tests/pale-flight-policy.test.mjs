@@ -1348,6 +1348,22 @@ test('the campaign pilot stays with Kade instead of firing into the Hearth cordo
  assert.deepEqual(actions,['KeyN','F4']);
 });
 
+test('the campaign pilot takes the open gate when the ships left are out of scanner range',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=ctx.input.move=()=>{};ctx.ledger={event(){}};ctx.W=1280;ctx.H=720;
+ const gate={id:1,kind:'gate',name:'Alaska jump gate',d:900,mission:true};
+ const post={id:2,kind:'enemy',name:'Frostline gate platform 1',d:1400,hostile:true,mission:true};
+ const s={p:{hull:100,shield:90},maxHull:100,maxShield:90,m:{kind:'expedition',source:'story',index:10,step:5},
+  f:{objective:1,focus:1,keys:[],throttle:0,lastHitAgo:60},dom:{},buttons:[],contacts:[gate,post],
+  plate:{shown:true,cap:'F3',verb:'Cross',object:'to Frostline'}};
+ for(let i=0;i<6;i++){ctx.state.lastR=0;await flightPolicy(ctx,s)}
+ assert.deepEqual(actions,['KeyR','KeyR','KeyR','F3']);
+ // Coming under fire puts the fight first again.
+ s.f.lastHitAgo=1;ctx.state.lastR=0;actions.length=0;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyR']);
+});
+
 test('the university pilot checks stock, buys once, fits the gun and returns to Dispatch',async()=>{
  const {ctx,actions}=controls('campaign');ctx.ledger={event(){}};
  const b=(action,label=action,disabled=false)=>({action,label,cls:'active',hit:true,disabled});

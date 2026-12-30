@@ -892,6 +892,7 @@ export async function flightPolicy(ctx, s) {
   for (const c of turned) alliedContacts.add(contactKey(c));
   const hostiles = s.contacts.filter(c => c.hostile && !resisting(c) && !alliedContacts.has(contactKey(c))), nearest = hostiles[0];
   let fighting = nearest && (nearest.d < 900 || nearest.mission && nearest.d < 1500 || f.lastHitAgo < 5 && nearest.d < 1900 || st.combat && nearest.d < 2600);
+  if(fighting&&st.scopeClearUntil>Date.now()&&f.lastHitAgo>=5&&!hostiles.some(c=>c.id===f.focus))fighting=false;
   // Convoy discipline: on an escort leg the transports leave through the lane with whoever is in
   // formation, so stay on a short leash and only fight what comes to the convoy.
   const ward = s.contacts.find(c => c.id === f.objective);
@@ -1114,6 +1115,10 @@ async function fight(ctx, s, hostiles) {
     if(f.mouseFlight)await input.move(W/2,H/2);
     if (every(st, 'lastR', 600)){
       st.lastNearestFocus=focus?.id;st.lastNearestAt=s.now;
+      // R answers "Sensors clear" when the ships still about are out of
+      // scanner range. After three empty scans, get on with the order.
+      st.emptyScans=focus?0:(st.emptyScans||0)+1;
+      if(st.emptyScans>=3){st.emptyScans=0;st.scopeClearUntil=Date.now()+15000;say('nothing on the scope · back to the order')}
       await input.tap('KeyR', 'nearest hostile');
     }
     return;
