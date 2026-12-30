@@ -2255,6 +2255,25 @@ export async function dockedPolicy(ctx, s) {
     return deskControl(ctx,s,action,'hearth');
   }
   if(opt['fenn-visit']&&(s.mode==='station'||s.page==='map'))return visitNell(ctx,s);
+  // Take the ship named on the refit note when this yard sells it. A course to
+  // another yard is left to the caller.
+  const refit=s.buttons.find(b=>/^storyrefit:ship\//.test(b.action||'')&&/^See /.test(b.label||''));
+  if(st.refit||s.mode==='station'&&!s.m&&refit&&['dispatch','concourse'].includes(s.dom.tab)){
+    if(refit&&['dispatch','concourse'].includes(s.dom.tab)){
+      st.refit={index:Number(refit.action.split('/')[1]),tab:s.dom.tab};
+      return deskControl(ctx,s,refit.action,'refit');
+    }
+    if(s.page==='shipExchange')return deskControl(ctx,s,'exchangecomplete','refit');
+    if(s.p?.ship===st.refit.index){
+      const tab=st.refit.tab;
+      if(s.dom.tab!==tab)return deskControl(ctx,s,'dock:'+tab,'refit');
+      delete st.refit;return dockedPolicy(ctx,s);
+    }
+    if(s.mode!=='station'||s.dom.tab!=='ships')throw Error('The refit note did not open the yard');
+    if(!s.buttons.some(b=>b.action==='pickware:'+st.refit.index&&b.cls.includes('active')))
+      throw Error('The recommended ship was not selected');
+    return deskControl(ctx,s,'transact','refit');
+  }
   // Follow the outbound fitting advice once per empty socket. Verify the
   // highlighted gun and the advertised action before spending pilot funds.
   const ferryOrder=s.p?.chapter===12&&s.m?.step===5||s.p?.chapter===11&&s.m?.source==='story'&&s.m.step===1;

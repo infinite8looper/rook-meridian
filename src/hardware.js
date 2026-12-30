@@ -139,11 +139,11 @@ function installShield(id,buy,copy,replaceFailed=false){
  if(restriction){notify(restriction);return false}
  const locker=shieldLocker();
  if(buy){
-  const owned=(p.hardwareOwned??={}).shield??=[];
+  const worth=pilotWorth(),owned=(p.hardwareOwned??={}).shield??=[];
   if(owned.includes(id)){const spares=p.hardwareSpares??={};spares[id]=(spares[id]||0)+1}
   else owned.push(id);
   payServiceDesk(spec.price,spec.name);
-  copy={id,key:locker.next++,wear:0};locker.paid.push(copy);
+  copy={id,key:locker.next++,wear:0};locker.paid.push(copy);refitKeepsTarget(worth);
  }else{
   const units=shieldCaseList().filter(c=>c.id===id);
   copy??=units.sort((a,b)=>a.wear-b.wear)[0];
