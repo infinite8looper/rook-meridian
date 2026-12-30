@@ -1415,6 +1415,25 @@ test('the campaign pilot mends worn guns and scrolls down for shield batteries b
  assert.equal(actions.at(-1),'launch');
 });
 
+test('the campaign pilot buys the ship on the refit note and returns to the desk that named it',async()=>{
+ const {ctx,actions}=controls('campaign');ctx.ledger={event(){}};
+ const b=(action,label=action,cls='active')=>({action,label,cls,hit:true,disabled:false});
+ const p={chapter:8,ship:0,port:'Kyoto Base',fittings:{primary:[0,0,170]}};
+ async function visit(tab,page,...buttons){
+  const s={mode:page==='shipExchange'?'menu':'station',page,p,dom:{tab,text:'Kyoto'},buttons};
+  for(let i=0;i<2;i++){ctx.state.pageSince=ctx.state.deskAction=0;const n=actions.length;await dockedPolicy(ctx,s);if(actions.length>n)return}
+ }
+ await visit('dispatch','station',b('storyrefit:ship/56','See Lintel in the yard'),b('refitlater'));
+ await assert.rejects(visit('ships','station',b('pickware:56','Lintel',''),b('transact')),/not selected/);
+ await visit('ships','station',b('pickware:56','Lintel'),b('transact'));
+ await visit('ships','shipExchange',b('exchangecomplete'));
+ p.ship=56;
+ await visit('ships','station',b('dock:dispatch'));
+ assert.deepEqual(actions,['storyrefit:ship/56','transact','exchangecomplete','dock:dispatch']);
+ await visit('dispatch','station',b('launch'));
+ assert.equal(ctx.state.refit,undefined);
+});
+
 test('the university pilot checks stock, buys once, fits the gun and returns to Dispatch',async()=>{
  const {ctx,actions}=controls('campaign');ctx.ledger={event(){}};
  const b=(action,label=action,disabled=false)=>({action,label,cls:'active',hit:true,disabled});

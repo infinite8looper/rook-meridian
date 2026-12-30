@@ -230,13 +230,16 @@ function outboundGunCheck(hangar=false){
 // The loaner leaves Hearth with one gun and two empty mounts. The hangar card
 // names one that fits whenever the bank trails the current chapter's orders.
 function outboundGunNote(hangar=false){
+ // With every mount filled, a better hull comes first. See register-refit.js.
+ const refit=hangar?storyRefitNote():'';if(refit)return refit;
  const offer=outboundGunCheck(hangar);
- if(!offer)return '';
+ if(!offer||hangar&&refitQuiet())return '';
  const {index,gun,owned,slot,old}=offer;
  const label=owned?'See '+gun.name+' in your locker':'Inspect '+gun.name+' · '+num(gun.price)+' cr';
  return '<div class="actions outbound-fit">'+button(label,(hangar?'hangargun:':'checkgun:')+index,'smallBtn')+
   '<span class="small">'+(old==null?'Empty mount '+(slot+1)+' · '+(owned?'Choose Add to bank':'Buy to locker, then Add to bank'):
-   'Mount '+(slot+1)+' has '+U.guns[old].name+' · '+(owned?'Choose Replace':'Buy to locker, then Replace'))+'</span></div>';
+   'Mount '+(slot+1)+' has '+U.guns[old].name+' · '+(owned?'Choose Replace':'Buy to locker, then Replace'))+'</span>'+
+  (hangar?button('Not now','refitlater','smallBtn'):'')+'</div>';
 }
 function inspectOutboundGun(index,hangar=false){
  const offer=mode==='station'&&outboundGunCheck(hangar);
@@ -664,7 +667,7 @@ function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=ware
  case 'sellware':if(type==='gun'){const used=mountedGuns().filter(i=>i===idx).length;if((stocks[idx]||0)<=used)return true;p.credits+=spareGunPrice(idx,used);removeGunCopy(idx,used)}else if(type==='launcher'){const copy=spareLauncherCopy(idx);if(copy<0)return true;p.credits+=launcherResale(copy);removeLauncherCopy(copy)}break;
  case 'transact':if(!o)return true;if(!held&&!dealerStock(type).includes(idx))return true;if(type==='goods'){if(!tradeCommodity(idx,counter.qty,held))return true}
  else if(type==='ship'){beginHullExchange(idx);return true}
- else if(type==='gun'){if(held||o.missionLoot)return true;if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}const cost=o.price;if(p.credits<cost)return true;payServiceDesk(cost,o.name);stocks[idx]=(stocks[idx]||0)+1;if(!p.gunOwned.includes(idx))p.gunOwned.push(idx);log('Bought · '+o.name)}
+ else if(type==='gun'){if(held||o.missionLoot)return true;if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}const cost=o.price;if(p.credits<cost)return true;const worth=pilotWorth();payServiceDesk(cost,o.name);stocks[idx]=(stocks[idx]||0)+1;if(!p.gunOwned.includes(idx))p.gunOwned.push(idx);refitKeepsTarget(worth);log('Bought · '+o.name)}
  else{if(!p.launcherOwned.includes(idx)){if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}if(p.credits<o.price)return true;payServiceDesk(o.price,o.name);p.launcherOwned.push(idx)}equipLauncherCopy(idx)}break;
  default:return false}
  save();sound('select');refreshCounter();return true

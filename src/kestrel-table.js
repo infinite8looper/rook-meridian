@@ -79,6 +79,7 @@ function cancelKestrelCourse(){
  delete s.departureTarget;
 }
 function cancelMailCourses(){
+ delete p.refitCourse;
  if(p.valeCourse){
   if(p.launchTarget===p.valeCourse)delete p.launchTarget;
   if(routeEnd==='New York')routeEnd=null;
