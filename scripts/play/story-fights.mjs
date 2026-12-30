@@ -26,7 +26,9 @@
 // repair stock and spends it late, as a person does: a battery with the shield
 // under 30% and nanobots with the hull under 60%. --passes=450 makes runs of that
 // many metres at capital ships instead of circling them. --breakoff=5 flies straight out for
-// three seconds after five of circling without a hit. --clip leaves out the
+// three seconds after five of circling without a hit. --approach skips the flying between fights: with
+// nobody hostile about, the pilot is put 900 m short of the objective, and the save
+// may be from before the fight. --clip leaves out the
 // contact of one hull with another, which takes most of the time beside a station,
 // so ships can pass through it. Shots still strike. --json then lists every enemy
 // met, with its guns and its arrival time, the friends lost and the stock used.
@@ -36,7 +38,7 @@ import {parseArgs} from 'node:util';
 import {repoRoot,walkthroughSource} from './seed-chapter.mjs';
 import {manualGame,starterCode,pilotGrades,summarize,summaryHeader} from './manual-pilot.mjs';
 
-const {values,positionals}=parseArgs({allowPositionals:true,options:{capture:{type:'string'},campaign:{type:'string',default:'classic'},collect:{type:'string'},battle:{type:'boolean'},supplies:{type:'boolean'},passes:{type:'string'},clip:{type:'boolean'},breakoff:{type:'string'},decoys:{type:'boolean',default:false},fights:{type:'string'},pilot:{type:'string',default:'typical'},
+const {values,positionals}=parseArgs({allowPositionals:true,options:{capture:{type:'string'},campaign:{type:'string',default:'classic'},collect:{type:'string'},battle:{type:'boolean'},supplies:{type:'boolean'},passes:{type:'string'},clip:{type:'boolean'},approach:{type:'boolean'},breakoff:{type:'string'},decoys:{type:'boolean',default:false},fights:{type:'string'},pilot:{type:'string',default:'typical'},
  runs:{type:'string',default:'8'},hz:{type:'string',default:'30'},limit:{type:'string',default:'240'},bank:{type:'string',default:'mixed'},only:{type:'string'},starter:{type:'boolean'},pause:{type:'string',default:'0'},first:{type:'string',default:'0'},json:{type:'boolean'}}});
 const phaseCode=`
 function fightPhase(){
@@ -69,7 +71,7 @@ function collectFights(roots,out){
     const {run}=manualGame({storage:new Map([['sirius.pilot.3.'+values.campaign,JSON.stringify(row.pilot)]]),startFree:false});
     const seen=JSON.parse(run(phaseCode+`mountViewer=renderPortVista=()=>{};ui.querySelector=()=>null;startPilot('${values.campaign}');
      var foes=mode==='flight'?fightFoes(5000):[];JSON.stringify({key:fightKey(),foes:foes.length,names:[...new Set(foes.map(e=>e.name))],range:Math.round(Math.min(...foes.map(e=>dist(e.pos,flight.pos)))),hull:p.hull/maxHull()})`));
-    if(seen.foes&&(!best||seen.foes>best.foes))best={...seen,file:row.file,pilot:row.pilot};
+    if((seen.foes||values.approach)&&(!best||seen.foes>best.foes))best={...seen,file:row.file,pilot:row.pilot};
    }catch(error){console.error(key+'\t'+row.file+'\t'+error.message)}
   }
   if(!best)continue;
@@ -141,13 +143,17 @@ function fly(key,i){
   const fit=expectedCombatFit({mission:true});${values.starter?starterCode:`fitBenchmark(fit,'${values.bank}');`}shieldHitPause=${Number(values.pause)};
   p.hull=maxHull();p.shield=maxShield();flight.energy=100;if(${!!values.supplies})p.bots=p.bats=ship().repairCapacity;
   const begin=fightKey(),opening=fightFoes(5000),pilot=manualPilot('${i}',${JSON.stringify({...pilotGrades[values.pilot],decoys:values.decoys,supplies:values.supplies,passes:Number(values.passes)||0,breakoff:Number(values.breakoff)||0})},${hz});
-  const battle=${!!values.battle},stage=()=>battle?p.mission?.index+'.'+p.mission?.step:fightKey(),first=stage(),calm=battle?8:4,stock=[p.bats,p.bots];
+  const battle=${!!values.battle},stage=()=>battle?p.mission?.index+'.'+p.mission?.step:fightKey(),first=stage(),calm=battle?8:4,chapter=p.chapter,stock=[p.bats,p.bots];
   if(${!!values.clip})sweepHullMesh=()=>null;
-  let quiet=0;
+  let quiet=0,hops=0;
   while(mode==='flight'&&p.hull>0&&stage()===first&&quiet<calm&&pilot.stats.seconds<${limit}){
    takeRoster(pilot.stats.seconds);pilot.fly();quiet=fightFoes(5000).length?0:quiet+1/${hz};
+   if(${!!values.approach}&&hops<12&&(quiet>=3||!hops&&!met.size)){
+    const goal=obj();hops++;quiet=0;
+    if(goal&&dist(goal.pos,flight.pos)>1000)flight.pos=V.add(goal.pos,V.mul(V.unit(V.sub(flight.pos,goal.pos)),900));
+   }
   }
-  const s=pilot.stats,lost=mode==='dead'||p.hull<=0||!p.mission;
+  const s=pilot.stats,lost=mode==='dead'||p.hull<=0||!p.mission&&p.chapter===chapter;
   JSON.stringify({begin,end:fightKey(),mode,foes:opening.length,killed:opening.filter(e=>e.dead).length,left:fightFoes(5000).length,
    outcome:lost?'lost':mode!=='flight'||stage()!==first||quiet>=calm?'won':'timeout',seconds:s.seconds,shield:100*s.lowShield/maxShield(),hull:100*p.hull/maxHull(),ship:ship().name,
    enemies:[...met.values()].map(({e,...row})=>({...row,dead:!!e.dead})),friends:[...friends.values()].map(({e,...row})=>({...row,dead:!!e.dead||e.health<=0,left:Math.round(e.health)})),batteries:stock[0]-p.bats,nanobots:stock[1]-p.bots,
