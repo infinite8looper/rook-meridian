@@ -9,7 +9,7 @@ const versions=[{foundryRevision:6},{ashbyRevision:9},{willardRevision:3},{depar
  {krellRevision:3},{yardRevision:1},{archRevision:1},{kesselRevision:1},{rescueRevision:1},{lairRevision:1},
  {evacRevision:2,sphereRevision:1,orbitChart:1}];
 
-function pilot(){
+export function pilot(){
  const {run,context,updateFlightHud}=game({startFree:false});context.refreshHud=updateFlightHud;
  run(`var notices=[];notify=t=>{notices.push(String(t))};
   var chapters=${JSON.stringify(versions)};

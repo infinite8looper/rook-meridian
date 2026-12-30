@@ -200,7 +200,8 @@ function trialGuide(){
   if(target()!==goal)return offer(title,hint,'KeyN','Select gate '+(s.passed+1));
   if(s.missed===s.passed&&frameReturn(s,goal))
    return flight.cruise||flight.charge?offer(title,hint,'KeyC','Cancel cruise'):offer(title,hint);
-  if(!flight.cruise&&!flight.charge&&!(p.cruiseDisabled>0))
+  // Cruise needs room. The last stretch to a gate is flown on the throttle.
+  if(!flight.cruise&&!flight.charge&&!(p.cruiseDisabled>0)&&dist(flight.pos,goal.pos)>1200)
    return offer(title,'Steer through the marked gate · Cruise (C)','KeyC','Engage cruise');
  }
  return offer(title,hint);

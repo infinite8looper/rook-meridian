@@ -761,7 +761,7 @@ function lairOrders(){
    const gap=Math.ceil(dist(flight.pos,feed.pos)),integrity=Math.ceil(100*feed.health/feed.maxHealth);
    const cue=target()!==feed?'N to select':gap>gun().range?(flight.auto===feed.id?'Closing · '+gap+' m':'F2 to approach'):
     'Strafe and fire · '+integrity+'% hull'+(U.secondaries[p.secondary]?.kind==='torpedo'&&p.missiles?' · Q torpedo':'');
-   return [left+' of 3 live · '+cue,countdown+' · '+DisplayNames.text(feed.name)];
+   return ['Destroy the shield generators · '+left+' of 3 left',countdown+' · '+DisplayNames.text(feed.name)+' · '+cue];
   }
   if(s.phase==='core'){
    const cell=lairObjective();

@@ -27,7 +27,7 @@ function eisenmarkInspectionOrders(s){
  if(s.phase==='start')return ['Meet Marta outside the receiving ring.','Monitor Tin Kettle on the freight frequency.'];
  if(transit?.lane)return ['Ride with Marta to relay 46.','Wait for Salt Wren to check the manifest.'];
  if(transit&&transit.e===kesselPortal())return ['Crossing to Forge Vale.','Tin Kettle has clearance.'];
- if(s.phase==='lane')return ['Couple to the outbound gate line with Marta.','Relay 40 · N → F3 · waterworks gate'];
+ if(s.phase==='lane')return ['Take the outbound gate line with Marta.','Relay 40 · N → F3 · waterworks gate'];
  if(s.phase==='open')return ['Take the gate with Tin Kettle.','Both transponders cleared · N → F3'];
  return [r.hailed?'Hold for the manifest check.':'Fly to the waterworks gate with Tin Kettle.',r.hailed?'Salt Wren · freight inspection':'Approach from relay 46 · N → F2'];
 }

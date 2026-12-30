@@ -35,6 +35,8 @@ const taskCommands={
  lower:{key:'K',hold:true,action:'flighthold:KeyK'},
  left:{key:'A',hold:true,action:'flighthold:KeyA'},
  right:{key:'D',hold:true,action:'flighthold:KeyD'},
+ ahead:{key:'W',pad:'LS ↑',hold:true,action:'flighthold:KeyW'},
+ back:{key:'X',hold:true,action:'flighthold:KeyX'},
  fire:{key:'J',pad:'RT',hold:true,action:'flighthold:KeyJ'},
  mousefire:{key:'Right mouse',pad:'RT',hold:true},
  behind:{key:'V',pad:'LB + L3',hold:true,action:'flightcmd:rear'},

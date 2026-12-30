@@ -71,7 +71,11 @@ function restoreFlightDock(saved){
  if(heldDockOrder()?.target?.name!==saved.name)flight[saved.key]=prior;
 }
 function currentManeuver(hold=heldDockOrder()){
- if(flight.sequence||p.mission?.expeditionState?.outerFlight?.lock||p.mission?.expeditionState?.outerFlight?.dockRequested||hold)return 'dock';
+ const s=p.mission?.expeditionState,outer=s?.outerFlight;
+ // A reload drops the approach course but keeps the request. Dock must then
+ // resume the approach. It must not cancel an order the helm is not flying.
+ const cleared=outer?.dockRequested&&(s.phase!=='cross'||outerLockTarget(getE(flight.auto)));
+ if(flight.sequence||outer?.lock||cleared||hold)return 'dock';
  if(transit)return transit.formation?'wing':'dock';
  const ship=flight.auto!=null&&getE(flight.auto);if(!ship)return 'manual';
  if(flight.autoMode==='formation')return 'wing';
@@ -179,7 +183,7 @@ function pilotCommand(id){
  else if(id==='manual'||state.selected&&(transit||selectedManeuverTarget(id,selection,hold)))manualFlight();
  else maneuver(id==='wing'?'formation':id==='goto'&&canTrackContact(selection)?'track':id,selection);
  // Remember a refused berth so the plate stops asking for it.
- if(id==='dock'&&mode==='flight'&&!state.selected&&selection&&flight.auto!==selection.id&&!flight.sequence&&!transit&&!flight.dockingWait&&!heldDockOrder())
+ if(id==='dock'&&mode==='flight'&&!state.selected&&selection&&flight.auto!==selection.id&&!flight.sequence&&!transit&&!flight.dockingWait&&!heldDockOrder()&&currentManeuver()!=='dock')
   flight.dockRefused={id:selection.id,at:simTime};
  if(mode==='flight')updateManeuverStrip();
 }

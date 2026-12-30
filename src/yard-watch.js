@@ -26,7 +26,7 @@ function watchNext(s){
  if(p.yardPromise==='roll')return r.shortRoll?
   ['Sweep radiator','Scan the north radiator for the missing apprentice.','11 / 12 · ONE MISSING']:
   ['Read time clock','Compare the time clock with Sumi’s paper roll.','NIGHT ROLL · 12 KEYS'];
- if(r.firstFlash==null)return ['Warn the crew','Trigger both long flashes at the scaffold lamps.','SCAFFOLD · WARN CREW'];
+ if(r.firstFlash==null)return ['Warn the crew','Warn the yard crew. Scan the scaffold lamps.','SCAFFOLD · WARN CREW'];
  return [null,'Warning in progress. Cover the pressure bridge.',watchPulseAge(s)<watchPulse?'LAMP 1 · SENDING':'LAMP 2 · QUEUED'];
 }
 function watchOrders(s){

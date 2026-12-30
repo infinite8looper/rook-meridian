@@ -115,7 +115,7 @@ function updateEisenmarkApproach(s,dt){
 }
 function eisenmarkOrders(s){
  const approach=s.eisenmarkApproach;
- const instruction=s.phase==='start'?'Hold the inbound heading.':approach.cleared?'Land at the Eisenmark receiving ring.':'Couple to relay 50 on the capital-bound side.';
+ const instruction=s.phase==='start'?'Hold the inbound heading.':approach.cleared?'Land at the Eisenmark receiving ring.':'Take relay 50 on the capital-bound side.';
  const detail=approach.deployed?'Receiving window · '+Math.max(0,Math.ceil(185-approach.elapsed))+' s':'Waiting for the capital approach frequency.';
  if(transit?.lane)return ['Ride the inbound lane to Eisenmark.',detail];
  return [instruction,approach.deployed?detail+' · N → F3':detail];

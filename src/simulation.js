@@ -1355,7 +1355,13 @@ function consoleBearingReady(axis,desired,range,heldContact){
  if(!heldContact||heldContact.trackedGun!=null||alignment<.999||touchShot)return false;
  return (1-alignment*alignment)*range*range<=(heldContact.r*.5)**2;
 }
-function firePrimary(singleMount=null,settled=false,heldContact=null){if(flight.cruise||flight.charge>0||warp||transit)return;const timers=flight.gunTimers||(flight.gunTimers=[]),frame=fireFrame(),hull=ship();const firedSounds=new Set();
+// Weapons are locked in cruise. The sight says so, or a held trigger reads as
+// a broken gun.
+function cruiseHoldsFire(){
+ if(!(flight.cruise||flight.charge>0))return false;
+ flight.cruiseShotAt=simTime;return true;
+}
+function firePrimary(singleMount=null,settled=false,heldContact=null){if(warp||transit||cruiseHoldsFire())return;const timers=flight.gunTimers||(flight.gunTimers=[]),frame=fireFrame(),hull=ship();const firedSounds=new Set();
  // A tracked bank can be full but waiting for a firing solution. Report
  // what held the shot using the same per-muzzle checks as the weapon.
  let trackingWait=null;
@@ -1380,7 +1386,7 @@ function firePrimary(singleMount=null,settled=false,heldContact=null){if(flight.
  if(firedSounds.size)flight.gunWait=null;
  else if(heldContact&&trackingWait)flight.gunWait={at:simTime,id:heldContact.id,text:trackingWait};
  if(firedSounds.size){for(const kind of firedSounds)sound(kind==='plasma'?'plasma':'laser',{kind,voices:firedSounds.size});wagerWeaponDischarge()}return firedSounds.size>0}
-function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.charge>0||flight.missileCD>0)return;if(!U.secondaries[p.secondary]){notify('No launcher fitted');return}if(!p.missiles){notify('Missile rack empty');return}const spec=U.secondaries[p.secondary],t=missileTarget(),status=missileReadiness(t);if(status!=='MISSILE READY'){notify(status);return}
+function secondary(){if(mode!=='flight'||warp||transit||cruiseHoldsFire()||flight.missileCD>0)return;if(!U.secondaries[p.secondary]){notify('No launcher fitted');return}if(!p.missiles){notify('Missile rack empty');return}const spec=U.secondaries[p.secondary],t=missileTarget(),status=missileReadiness(t);if(status!=='MISSILE READY'){notify(status);return}
  const launchPosition=missileLaunchPosition(),slot=(flight.rackNext||0)%missileRackCapacity(),reload=secondaryRefire(spec);
  flight.rackShot={slot,time:simTime,secondary:p.secondary,reload};flight.rackNext=(slot+1)%missileRackCapacity();
  p.missiles--;wagerWeaponDischarge();flight.missileCD=reload;
@@ -1747,7 +1753,8 @@ function scanTarget(){
  if(t.havenSection){inspectHavenSection(t);return}if(t.alborada){if(dist(flight.pos,t.pos)<=t.r+700)inspectAlborada(t);else notify('Approach the colony ship to survey it.');return}if(t.recoveryLog){readRecoveryLog(t);return}if(t.surveyFix){notify('Fly within 1.2 km of the carrier intersection to acquire the buoy.');return}if(t.surveySite){operateSurvey(t);return}if(t.kind==='beacon'||t.kind==='wreck'){interact(t);return}if(hasShipManifest(t)){if(scanShip(t))sound('scan');return}if(dist(t.pos,flight.pos)>700+t.r){notify('Scan range · 700 m');return}sound('scan');if(t.kind==='rock'&&t.ore===0){notify(t.name+' · no recoverable ore');return}if(t.recoveryCase!==undefined&&t.criticalId){observeContact(t,'Seal inspection');notify(recoveryItem(step())+' · archive seal '+t.criticalId+' · bonded locker');save();return}say(t.kind==='enemy'?'Hostile transponder. Shield strength '+Math.ceil(t.shield||0)+'.':t.kind==='traffic'?'Manifest shows '+U.goods[hash(t.name)%U.goods.length].name+'.':t.kind==='rock'?'Mineral seam detected. Break the rock with your guns and tractor the fragments.':t.name+' · transponder authenticated.','Scanner')}
 function hail(){const e=target();
  if(e?.wick){notify('Wick Sound · automatic beacon only');return}
- if(!e||postHail(e)||(e.kind==='station'&&requestRiftWatch(e))||hailRiftLine(e)||hailFoundryTender(e)||hailFreightCrew(e)||hailWalkerRig(e)||hailFurnaceWatch(e)||hailBorder(e)||hailArrest(e)||readWarrantLead(e,'hail')||hailStrike(e)||hailCourier(e)||hailBoardEscort(e)||hailRecovery(e))return;if(silentPrison(e)){notify('No response from the prison');return;}const destination=e.kind==='traffic'&&!isHostile(e)&&getE(e.routeDestination);if(destination){const origin=getE(e.routePrevious);say((e.routeWait?'Holding near ':'En route to ')+destination.name+'.'+(origin?' Departed '+origin.name+'.':''),e.name);return}const role=isHostile(e)?(e.faction||localProfile.rival):e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,isHostile(e)?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
+ if(!e){notify('Select a ship or port to hail');return}
+ if(postHail(e)||(e.kind==='station'&&requestRiftWatch(e))||hailRiftLine(e)||hailFoundryTender(e)||hailFreightCrew(e)||hailWalkerRig(e)||hailFurnaceWatch(e)||hailBorder(e)||hailArrest(e)||readWarrantLead(e,'hail')||hailStrike(e)||hailCourier(e)||hailBoardEscort(e)||hailRecovery(e))return;if(silentPrison(e)){notify('No response from the prison');return;}const destination=e.kind==='traffic'&&!isHostile(e)&&getE(e.routeDestination);if(destination){const origin=getE(e.routePrevious);say((e.routeWait?'Holding near ':'En route to ')+destination.name+'.'+(origin?' Departed '+origin.name+'.':''),e.name);return}const role=isHostile(e)?(e.faction||localProfile.rival):e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,isHostile(e)?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
 // Steer the free-flight frame about its own axes. Euler angles are retained
 // for saves, instruments and scripted approaches; they do not limit a turn.
 function pilotAimError(frame,delta){
@@ -1821,7 +1828,7 @@ function updateFlight(dt){
  if(f.view==='turret'&&mouse.inside){f.turretYaw=(f.turretYaw||0)+mouse.x*dt*1.8;f.turretPitch=clamp((f.turretPitch||0)-mouse.y*dt*1.4,-1.3,1.3)}
  if(f.view!=='turret'&&(f.mouseFlight&&!wasTouchAim||mouse.steer)&&mouse.inside&&!stick.active){const curve=a=>Math.sign(a)*Math.pow(Math.max(0,(Math.abs(a)-.055)/.945),1.2);yawInput+=curve(mouse.x)*1.25;pitchInput-=curve(mouse.y)*1.25}
  if(prefs.invert)pitchInput=-pitchInput;
- const throttleDelta=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0)+(stick.throttle||0);
+ const throttleDelta=(pilotHeld('KeyW')?1:0)-(keys.has('KeyS')?1:0)+(stick.throttle||0);
  if(Math.abs(throttleDelta)>.001)adjustPilotThrottle(f.throttle+throttleDelta*dt);
  let strafe=(pilotHeld('KeyD')?1:0)-(pilotHeld('KeyA')?1:0)+stick.strafe,lift=(pilotHeld('KeyI')?1:0)-(pilotHeld('KeyK')?1:0)+stick.lift;
  if(f.engineKill&&(Math.abs(strafe)>.001||Math.abs(lift)>.001))f.engineKill=false;

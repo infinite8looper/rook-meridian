@@ -132,7 +132,7 @@ function veilFightOrders(s){
   const e=obj(),tracking=e&&flight.auto===e.id&&flight.autoMode==='track';
   const action=!e||target()!==e?'N to select':dist(flight.pos,e.pos)<=gun().range?'In range · Aim and fire':tracking?'Closing on target':'F2 to track';
   return ['Break the screen · Hasumi '+gap+' / 6 km',
-   (r.screenLosses||0)+'/8 fighters, '+cruisers+'/4 cruisers or 1 battleship · '+action+' · Recall via log'];
+   (r.screenLosses||0)+'/8 fighters, '+cruisers+'/4 cruisers or 1 battleship · '+action];
  }
  if(waitingForVeilStrike(r))return ['Hold at the clearing.','Wait for Hasumi’s signal to attack.'];
  return ['Lead the strike wing through Veil-13.','N → F2 to reach the clearing, or form on Hasumi.'];

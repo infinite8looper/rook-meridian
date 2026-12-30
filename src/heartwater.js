@@ -113,9 +113,9 @@ function heartwaterOrders(s){
  if(!r.weapons)return [r.close?'Hold near Glass Heron.':'Close on the cradle with Onda.','Listen to the wing identify the escorts.'];
  const active=expeditionHostiles(),guns=active.filter(q=>q.yardBattery).length;
  const tally=Math.min(6,s.lost.filter(role=>/^escort[0-7]$/.test(role)).length);
- const clock=r.remaining==null?'':' · '+Math.ceil(r.remaining)+'s pressure reserve';
+ const clock=r.remaining==null?'':' · '+Math.ceil(r.remaining)+' s of crew air';
  const pods=yardPodOrders();
- const detail=[guns+(guns===1?' battery':' batteries')+' · '+tally+'/6 guards driven off'+clock,pods].filter(Boolean).join(' · ');
+ const detail=[guns+(guns===1?' yard battery left · ':' yard batteries left · ')+tally+'/6 guards driven off'+clock,pods].filter(Boolean).join(' · ');
  if(s.phase==='watch')return [watchOrders(s),detail];
  if(s.phase==='release')return ['Cover Glass Heron as she clears the cradle.',pods||'Sumi has the helm.'];
  if(guns&&behindHeartwaterYard(obj()))return ['Shipyard blocks the marked battery. Rise above the gantry or go below it.',detail];
