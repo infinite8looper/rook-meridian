@@ -7,7 +7,9 @@ function equipmentCanister(index,position,wear=0){
 // A destroyed ship can leave one of each kind of gun it carried. Nothing is recoverable
 // until the pilot is worth twice the figure for the gun's class. A second gun of the same
 // kind counts once the pilot is worth three times that figure.
-const weaponDropWorth=[0,5000,8000,11000,25396,52183,105206,211397,378331,646965,646965];
+// The figures for classes 5 to 9 follow Meridian's prices: a class has to come loose
+// for a pilot who has reached the systems where it is carried. Choir weapons stay rare.
+const weaponDropWorth=[0,5000,8000,11000,25396,45000,75000,110000,140000,170000,646965];
 function weaponDropChance(gun,carried=1,worth=pilotWorth()){
  const figure=weaponDropWorth[gun?.tier]||0;
  if(!gun||gun.npcOnly||!figure||worth<=figure)return 0;
