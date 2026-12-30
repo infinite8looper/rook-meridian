@@ -48,7 +48,7 @@ test('all six terminal objectives use the original eligible source zone, issuer 
     const site=dispatchReachableSites(j.employer).find(q=>q.id===j.terminalZone.id);
     const group=dispatchLocalRivals(site,j.employer);
     if(!site||!(group.length?group:dispatchRivals(j.employer,system)).includes(j.targetFaction))throw Error('Wrong enemy');
-    if(j.reward!==terminalReward(j.difficulty)||j.difficultyLevel!==terminalDifficultyLevel(j.difficulty)||j.rankRequired!==1)throw Error('Wrong offer');
+    if(j.reward!==terminalReward(j.difficulty,j.terminalType)||j.difficultyLevel!==terminalDifficultyLevel(j.difficulty)||j.rankRequired!==1)throw Error('Wrong offer');
     if(j.steps.some(st=>st.system!==system))throw Error('Wrong objective system');
     if(j.terminalType==='installation'&&(j.difficulty<Math.fround(.351002)||site.type==='field'))throw Error('Invalid installation');
     found[j.terminalType]=j;

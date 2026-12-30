@@ -16,7 +16,7 @@ test('a personal offer uses the individual misn range and shares reserved object
  run(`const posted=terminalJobs(),region=dispatchReachableSites(hunter.faction),signed=offer();
  const otherHunter={...hunter,id:'ew0401_bounty_001_f',name:'Hunter Sela Ward',misn:[2.30961,3.16163]};`);
  assert.ok(run("signed.difficulty>=Math.fround(hunter.misn[0])&&signed.difficulty<=Math.fround(hunter.misn[1])&&signed.employer===hunter.faction"));
- assert.ok(run("signed.reward===terminalReward(signed.difficulty)&&signed.barPatron.base===p.port&&signed.barPatron.id===hunter.id"));
+ assert.ok(run("signed.reward===terminalReward(signed.difficulty,signed.terminalType)&&signed.barPatron.base===p.port&&signed.barPatron.id===hunter.id"));
  assert.ok(run("!posted.some(j=>j.terminalZone.id===signed.terminalZone.id)&&JSON.stringify(terminalJobs())===JSON.stringify(posted)"));
  assert.equal(run("offer(otherHunter,'other',region.map(s=>s.id))"),null);
  assert.ok(run(`Array.from({length:30},(_,i)=>offer(otherHunter,'different/'+i)).filter(Boolean).some(j=>j.barPatron.id===otherHunter.id&&j.difficulty<=Math.fround(3.16163)&&j.difficulty>=Math.fround(2.30961))`));
