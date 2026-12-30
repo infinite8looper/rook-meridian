@@ -171,6 +171,9 @@ test('the plate shows the way over the rim while the aperture closes, whoever is
  assert.match(run('plate()'),/Climb clear of the rim/);
  run('focusId=obj().id');
  assert.match(run('plate()'),/Climb clear of the rim/);
+ // The same clock is still running on the way back to the passage.
+ run("s.phase='open';selectExpedition();focusId=guard.id");
+ assert.match(run('plate()'),/Select.*passage/i);
 });
 test('the pilot log can play recorded and buffered radio calls after loading an older pilot',()=>{
  const run=game(true);run(`p=newPilot('classic');delete p.transmissions;let played;AudioDeck.unlock=()=>{};AudioDeck.speak=(line,speaker)=>{played=[speaker,line]};

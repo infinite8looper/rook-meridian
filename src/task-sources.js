@@ -135,7 +135,7 @@ function attackerTask(st){
    rescue?.prisonReturn?.heard.includes('carrierInvitation'))return null;
  // With the generators down, the aperture is closing and the shell sends relief
  // for every ship lost. The way in, and later out, comes first.
- if(step()?.lair&&['climb','lip','throat','rise','clear'].includes(rescue?.phase))return null;
+ if(step()?.lair&&['climb','lip','throat','rise','coreExit','keel','clear','open'].includes(rescue?.phase))return null;
  // The blockading cruisers hold their line for Night Ferry's guns. Once
  // beaten, they are not worth another round.
  const foes=world.filter(e=>!e.dead&&radioThreat(e)&&dist(e.pos,flight.pos)<1500&&!(e.recoveryCapital&&e.health<=1));
