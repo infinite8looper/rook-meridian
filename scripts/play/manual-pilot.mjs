@@ -22,7 +22,7 @@ function manualPilot(seed,grade,hz){
  const random=seeded('hand '+seed),dt=1/hz,history=[];
  const normal=()=>Math.sqrt(-2*Math.log(Math.max(1e-9,random())))*Math.cos(2*Math.PI*random());
  const drift=.45,keep=Math.exp(-dt/drift),kick=grade.error*Math.sqrt(1-keep*keep);
- let ex=grade.error*normal(),ey=grade.error*normal(),lostAt=0,askedAt=0,extending=false,cutRun=0,spell=0,spellHits=0;
+ let ex=grade.error*normal(),ey=grade.error*normal(),lostAt=0,askedAt=0,repairAt=0,dryFor=0,dryHits=0,away=0,extending=false,cutRun=0,spell=0,spellHits=0;
  const stats={decoys:0,shots:0,hits:0,cuts:0,firing:0,spells:0,dry:0,longestCut:0,lowShield:p.shield,lowEnergy:flight.energy,seconds:0};
  const fired=markMountFired;markMountFired=(actor,...args)=>{if(actor===flight)stats.shots++;return fired(actor,...args)};
  const landed=hurt;hurt=function(e,damage,shieldDamage,kind,credit=true){if(credit&&e.kind==='enemy')stats.hits++;return landed.apply(this,arguments)};
@@ -68,13 +68,27 @@ function manualPilot(seed,grade,hz){
    askedAt=currentTask()?.action.command==='decoy'?askedAt+dt:0;
    if(askedAt>=grade.delay+.4){askedAt=0;const had=p.cm;keyFlight('KeyY',{});stats.decoys+=had-p.cm}
   }
+  // Late, one press at a time, and only while there is something to repair.
+  if(grade.supplies){
+   const low=p.shield<.3*maxShield()&&p.bats>0?'KeyF':p.hull<.6*maxHull()&&p.bots>0?'KeyG':null;
+   repairAt=low?repairAt+dt:0;
+   if(repairAt>=grade.delay+.6){repairAt=0;keyFlight(low,{})}
+  }
   history.push(look());
   if(history.length>Math.max(1,Math.round(grade.delay*hz)))history.shift();
   const seen=inView(history[0]);
   ex=ex*keep+kick*normal();ey=ey*keep+kick*normal();
   let x=0,y=0;mouse.fire=false;
-  const way=passPoint(seen);
-  if(way){
+  // Two ships turning inside each other can circle for good. After that many
+  // seconds of it a person flies straight out for three, then comes back round.
+  if(grade.breakoff){
+   if(stats.hits!==dryHits||!seen||seen.range>220){dryHits=stats.hits;dryFor=0}else dryFor+=dt;
+   if(dryFor>=grade.breakoff){dryFor=0;away=3;stats.breaks=(stats.breaks||0)+1}
+   away=Math.max(0,away-dt);
+  }
+  const way=away?null:passPoint(seen);
+  if(away)held('KeyW');
+  else if(way){
    const v=fireFrame().project(way),n=Math.hypot(v.x*2-1,v.y*2-1)||1;
    if(v.z>0){x=v.x*2-1;y=v.y*2-1}else{x=(v.x*2-1)/n;y=(v.y*2-1)/n}
    held('KeyW');
