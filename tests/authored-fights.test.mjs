@@ -132,3 +132,10 @@ test('Verdant Reach outlasts the time an ordinary pilot needs for its two strike
  assert.ok(run('strikers.length===2&&guards.length===4&&light&&full'));
  assert.ok(run('share>.2&&share<.35'),'a striker takes a quarter to a third of its gun damage out of the station');
 });
+
+test('the Bellwether Mine has half as much hull again on Pilot as on Ace',()=>{
+ const {run}=game();
+ for(const [difficulty,hull] of [['Cadet',2700],['Pilot',2700],['Ace',1800]]){
+  run(`prefs.difficulty='${difficulty}'`);assert.equal(run('mineFrameHull()'),hull,difficulty);
+ }
+});

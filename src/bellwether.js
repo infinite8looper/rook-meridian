@@ -260,7 +260,7 @@ function addBellMine(){
  const axis=V.unit(V.sub((world.find(e=>e.inshore)?.pos||bellLamp),bellPosition));
  const concourseNotice=p.quillReturned?'The skips are running again. Follow the yellow rail up to the weighhouse for the hoist, the channel light and the freight berth.':
   'The weighhouse overlooks the ore hoist. From the far window you can see the channel light that guides ships through the spoil heaps.';
- return add('station','Bellwether Mine',bellPosition.slice(),{bellStation:true,concourseNotice,scale:90,r:98,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),health:1800,maxHealth:1800,shield:190});
+ return add('station','Bellwether Mine',bellPosition.slice(),{bellStation:true,concourseNotice,scale:90,r:98,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),health:mineFrameHull(),maxHealth:mineFrameHull(),shield:190});
 }
 function bellHoistPose(port,rot,side,time=worldClock){
  const phase=time*.21+(side>0?.4:Math.PI),travel=.76+.89*Math.sin(phase);
@@ -718,6 +718,9 @@ function bellOpponent(e){
  if(e.bellSlot%3===1)return world.filter(q=>!q.dead&&!q.docked&&q.bellRole&&!q.bellFoe&&q.bellRole!=='quill'&&dist(q.pos,e.pos)<850).sort(nearestAt)[0]||null;
  return null;
 }
+// Five attackers can break an 1,800 point frame in about 70 seconds, sooner
+// than a pilot with loose aim clears them. Ace keeps that margin.
+function mineFrameHull(){return prefs.difficulty==='Ace'?1800:2700}
 function mineHullFloor(e){
  if(e.bellFoe&&p.mission?.bellFlight?.surveyConvoy&&e.cloak>=.99)return e.maxHealth;
  if(!p.bellSurvey||bellLeg()!=='station'||!e.bellRole&&!e.bellStation)return 0;

@@ -285,10 +285,10 @@ test('Bellwether station damage and cleared mining charges survive reload and a 
  hitBellStation(bellPort(),350,350,'explosive',false);
  const previous=bellPort().health,charge=world.find(e=>e.bellCharge);detonateBellCharge(charge);
  p=JSON.parse(JSON.stringify(p));spawnLocal(true);`);
- assert.ok(run('previous<1800&&previous>0&&bellPort().health===previous'));
+ assert.ok(run('previous<2700&&previous>0&&bellPort().health===previous'));
  assert.equal(run('world.some(e=>e.bellCharge&&e.chargeId===charge.chargeId)'),false);
  run("hurt(bellShip('battle-0'),1e5);const kills=p.kills;hitBellStation(bellPort(),1e5,1e5,'explosive',false)");
- assert.equal(run('bellFoes().length'),6);assert.equal(run('bellPort().health'),1800);
+ assert.equal(run('bellFoes().length'),6);assert.equal(run('bellPort().health'),2700);
  run("hurt(bellShip('battle-0'),1e5)");assert.equal(run('p.kills'),run('kills'));
 });
 
