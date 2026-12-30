@@ -1,4 +1,13 @@
 'use strict';
+// Set against the ship planned for each chapter. Plain regional hulls made the
+// two and three ships of the early chapters outlast the five of the finale.
+const registerWingArmor=[1,.85,1,.75,1,1,1.6,1,1.5,1.9,2,1.9,2.4];
+function armorRegisterWing(e){
+ const m=p.mission;
+ if(p.slot!=='register'||m?.source!=='story'||step()?.kind!=='kill')return;
+ const gain=registerWingArmor[m.index]||1;
+ e.maxHealth=e.health=Math.round(e.health*gain);e.shield=Math.round(e.shield*gain);
+}
 // A recording and an interception belong to the approach they happened
 // on. Reconstructing the traffic around a saved pilot must not reset them.
 function claimsFight(m){

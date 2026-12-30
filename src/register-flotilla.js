@@ -155,7 +155,8 @@ function musterRegister(lead){
   const shift=berth.id?offset(berth,side):[0,0,0];
   add('traffic','Reception · '+String(berth.id+1).padStart(2,'0'),V.add(pos,shift),{
    registerHull:berth.id,mission:true,model:7,scale:5.2,r:13,yaw,pitch,owner:'Independent',
-   health:70,maxHealth:70,shield:30,...m.receptionHulls?.[berth.id],
+   // One stray shot from the pilot's own bank must not undo the crossing.
+   health:350,maxHealth:350,shield:80,...m.receptionHulls?.[berth.id],
    registerGuide:lead?.id,registerSlot:shift
   });
  }
@@ -195,6 +196,7 @@ function deployRegisterLead(lead,state){
  const saved=state.crossing;
  if(saved){
   Object.assign(lead,saved.lead);
+  if(lead.maxHealth!==state.maxHealth){lead.health*=state.maxHealth/lead.maxHealth;lead.maxHealth=state.maxHealth}
   lead.axis=V.basis(lead.yaw,lead.pitch)[2];
   lead.registerAxis=saved.side;
   for(const {slot,actor} of saved.local){

@@ -1,5 +1,13 @@
 'use strict';
-function escortState(){const m=p.mission;if(!m)return {health:150,progress:0};const key=m.step+':'+m.n;if(m.escortState?.key!==key)m.escortState={key,health:150,progress:0};return m.escortState}
+// The Register's raiders carry each chapter's own guns, up to six times what
+// they had over Colorado. The ship they are after is built to last about as long.
+const registerEscortHull={8:450,10:900,11:450,12:950};
+function escortHull(){const m=p.mission;return p.slot==='register'&&m?.source==='story'&&registerEscortHull[m.index]||150}
+function escortState(){const m=p.mission;if(!m)return {health:150,maxHealth:150,progress:0};const key=m.step+':'+m.n,hull=escortHull();
+ if(m.escortState?.key!==key)m.escortState={key,health:hull,maxHealth:hull,progress:0};
+ // Older saves counted every hull out of 150.
+ else if(m.escortState.maxHealth!==hull){m.escortState.health*=hull/(m.escortState.maxHealth||150);m.escortState.maxHealth=hull}
+ return m.escortState}
 function rememberEscort(e){if(!e.mission||step()?.kind!=='escort')return;Object.assign(escortState(),{health:e.health,progress:e.progress})}
 function damageEscort(e,damage,shieldDamage=damage,kind,player=false,mount=null,point=null,projectile=null){
  if(!e||e.dead||e.docked||!world.includes(e))return false;

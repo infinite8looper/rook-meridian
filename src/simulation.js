@@ -391,6 +391,7 @@ function makeEnemy(pos,mission=false,i=0,spec=null){
   const choices=localCombatGuns(e,hull);e.gunIndex=choices[(hash(e.name)+i)%choices.length];
  }else{
   fitRegionalFighter(e,hull,difficulty,i);
+  if(mission&&!contract)armorRegisterWing(e);
   // A reinforced flight keeps the posted hull models. Fit both
   // named models and the generated reserves to the same contract.
   const regular=(!mission||contract)&&spec?.model==null;
@@ -538,7 +539,7 @@ function buildStage(announce=true,freshWorld=false){
  if(st.kind==='escort'&&!convoy&&!st.barrera){
   const savedEscort=escortState();
   e=add('escort',st.targetName||'Convoy leader',forwardPoint(155,4,0),{r:13,scale:5.2,model:7,
-   yaw:flight.yaw,pitch:flight.pitch,mission:true,health:savedEscort.health,maxHealth:150,progress:savedEscort.progress});
+   yaw:flight.yaw,pitch:flight.pitch,mission:true,health:savedEscort.health,maxHealth:savedEscort.maxHealth,progress:savedEscort.progress});
   e.axis=V.basis(e.yaw,e.pitch)[2];
   if(p.slot==='register'&&m.source==='story'&&m.index===6)e.sendaTender=true;
   if(fareLeg(m))positionReliefFreighter(m,e,savedEscort.progress);

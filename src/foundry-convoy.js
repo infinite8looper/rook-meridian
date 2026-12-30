@@ -112,9 +112,11 @@ function fitFoundryRogue(pos,slot,role='convoy'){
   const model=Models.names.indexOf('Bloodhound'),enemy=makeEnemy(pos,true,slot,{model,enemyName:prisonWing?'Rogue raider':'Liberty Rogue'});
   const gun=U.guns.findIndex(g=>g.registry==='Azrael'),nose=U.guns.findIndex(g=>g.registry==='Drail');
   const difficulty=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
-  const leader=prisonWing&&slot%4===0,health=285*difficulty*(role==='convoy'?1:.53365);
+  // A new pilot has one starter gun. The convoy's raiders once had nearly twice
+  // the hull of the others, and six of them took over four minutes of safe chasing.
+  const leader=prisonWing&&slot%4===0,health=285*difficulty*.53365;
   Object.assign(enemy,{faction:'Liberty Rogues',gunIndex:gun,gunSlots:3,gunLoadout:[gun,gun,defender||prisonWing&&!leader?gun:nose],turretSlots:0,
-    shieldType:'graviton',health,maxHealth:health,shield:90*difficulty,
+    shieldType:'graviton',health,maxHealth:health,shield:60*difficulty,
     cmStock:20,missileStock:0,disruptorStock:0,foundryPass:slot});
   if(leader||scout||defender)enemy.turretLoadout=[U.guns.findIndex(g=>g.registry===(scout?'Badariel Turret':'Zaphiel Turret'))];
   return enemy;
