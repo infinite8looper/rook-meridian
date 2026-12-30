@@ -230,13 +230,16 @@ function outboundGunCheck(hangar=false){
 // The loaner leaves Hearth with one gun and two empty mounts. The hangar card
 // names one that fits whenever the bank trails the current chapter's orders.
 function outboundGunNote(hangar=false){
+ // With every mount filled, a better hull comes first. See register-refit.js.
+ const refit=hangar?storyRefitNote():'';if(refit)return refit;
  const offer=outboundGunCheck(hangar);
- if(!offer)return '';
+ if(!offer||hangar&&refitQuiet())return '';
  const {index,gun,owned,slot,old}=offer;
  const label=owned?'See '+gun.name+' in your locker':'Inspect '+gun.name+' · '+num(gun.price)+' cr';
  return '<div class="actions outbound-fit">'+button(label,(hangar?'hangargun:':'checkgun:')+index,'smallBtn')+
   '<span class="small">'+(old==null?'Empty mount '+(slot+1)+' · '+(owned?'Choose Add to bank':'Buy to locker, then Add to bank'):
-   'Mount '+(slot+1)+' has '+U.guns[old].name+' · '+(owned?'Choose Replace':'Buy to locker, then Replace'))+'</span></div>';
+   'Mount '+(slot+1)+' has '+U.guns[old].name+' · '+(owned?'Choose Replace':'Buy to locker, then Replace'))+'</span>'+
+  (hangar?button('Not now','refitlater','smallBtn'):'')+'</div>';
 }
 function inspectOutboundGun(index,hangar=false){
  const offer=mode==='station'&&outboundGunCheck(hangar);

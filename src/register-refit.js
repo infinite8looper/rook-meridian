@@ -52,3 +52,96 @@ function registerRefitAction(key){
  doAction(type==='ship'?'dock:ships':'dock:outfit');
  doAction('stock:dealer');doAction('pickware:'+index);
 }
+
+// The Hollow Choir is sized for a pilot who changes ships as the money comes
+// in. Name one purchase at a time: a gun for an empty mount (the gun note in
+// dealer.js), the hull, better guns, then a shield. It is advice, and a pilot can wave it off until
+// the next chapter.
+const refitReach=4;
+function refitQuiet(){return p.refitQuiet===p.chapter}
+function storyFit(ahead=0){return progressionFits[Math.min(storyFitSteps[Math.min(p.chapter,storyFitSteps.length-1)]-1+ahead,progressionFits.length-1)]}
+function shipShield(hull){return (ShieldMarkets.kit(hull)?.shieldPoints??hull.shield)*(1+.26*p.up.shield)}
+// The nearest yard on the pilot's own chart that would let him land and sell
+// him this hull.
+function refitYard(index){
+ const need=marketRequirements('ship',U.ships[index]);
+ return systems.flatMap(system=>{
+  const jumps=chartedPath(p.system,system.name).length;
+  if(!jumps||jumps>refitReach)return [];
+  return (system.ports||[]).filter(port=>{
+   if(port.name===p.port&&system.name===p.system||!Regions.dealer(system,port)?.ships?.includes(index))return false;
+   const standing=factionStanding(port.owner||system.house);
+   return standing>-20&&standing>=need.standing&&pilotRank()>=need.rank;
+  }).map(port=>({system:system.name,port:port.name,jumps:jumps-1}));
+ }).sort((a,b)=>a.jumps-b.jumps)[0]||null;
+}
+function storyRefitOffer(){
+ if(p?.slot!=='classic'||!p.port||p.mission||p.recruitment||p.chapter>=Story.length||refitQuiet())return null;
+ // An empty mount is the cheapest thing to put right, and its gun moves to the
+ // next hull. The gun note speaks first.
+ if(nextGunSocket(p.mounts||[p.gun])<ship().mounts&&(outboundGunCheck(true)||outboundGunCheck()))return null;
+ const plan=storyFit(),mine=hullWorth(ship());
+ if(mine<.95*hullWorth(plan.hull)){
+  // Half the balance at most goes on the hull, so there is money for guns.
+  const suits=index=>{const hull=U.ships[index];return /fighter/i.test(hull.role)&&hullWorth(hull)>1.3*mine&&shipCost(index)<=p.credits/2};
+  const planned=U.ships.indexOf(plan.hull),here=index=>standardDealerStock('ship').includes(index)&&!marketRestriction('ship',U.ships[index]);
+  // A yard on the way may already sell the ship the following chapters plan for.
+  for(const hull of [storyFit(1).hull,plan.hull]){
+   const index=U.ships.indexOf(hull);
+   if(suits(index)&&here(index))return {kind:'ship',index,hull};
+  }
+  const yard=suits(planned)&&refitYard(planned);
+  if(yard)return {kind:'ship',index:planned,hull:plan.hull,yard};
+  // Otherwise the cheapest stand-in on this counter that meets the plan, or the
+  // nearest below it. Bigger hulls that outrun the plan are left to the pilot.
+  const worth=i=>hullWorth(U.ships[i]),stock=standardDealerStock('ship').filter(i=>suits(i)&&here(i)&&worth(i)<=1.1*hullWorth(storyFit(1).hull));
+  const index=stock.filter(i=>worth(i)>=.95*hullWorth(plan.hull)).sort((a,b)=>shipCost(a)-shipCost(b))[0]??stock.sort((a,b)=>worth(b)-worth(a))[0];
+  if(index!=null)return {kind:'ship',index,hull:U.ships[index]};
+ }
+ if(outboundGunCheck(true))return null;
+ if(maxShield()<.8*plan.shield){
+  const spec=Hardware.shield.filter(o=>o.family&&hardwareFits(o)&&localHardwareOffer('shield',o)&&!marketRestriction('shield',o)&&
+    o.price<=p.credits/2&&shieldStrength(o)>1.25*maxShield()).sort((a,b)=>shieldStrength(b)-shieldStrength(a))[0];
+  if(spec)return {kind:'shield',spec};
+ }
+ return null;
+}
+function storyRefitNote(){
+ const offer=storyRefitOffer();if(!offer)return '';
+ const {kind,index,hull,yard,spec}=offer,from=(name,a,b)=>name+' '+num(Math.round(b))+' (yours '+num(Math.round(a))+')';
+ let label,text;
+ if(kind==='ship'){
+  const mine=ship(),name=DisplayNames.text(hull.name),gains=[from('Hull',mine.hull,hull.hull),from('shield',maxShield(),shipShield(hull))];
+  if(hull.mounts>mine.mounts)gains.push(from('gun mounts',mine.mounts,hull.mounts));
+  if(hull.weaponClass>mine.weaponClass)gains.push('takes heavier guns, up to class '+hull.weaponClass);
+  if(hull.cargo<mine.cargo)gains.push('smaller hold, '+from('cargo',mine.cargo,hull.cargo));
+  label=yard?'Plot a course to '+DisplayNames.text(yard.port):'See '+name+' in the yard';
+  text='<b>'+esc(name)+' · '+num(shipCost(index))+' cr after trade-in.</b> '+esc(gains.join(', '))+'.'+
+   (yard?' Sold at '+esc(DisplayNames.text(yard.port))+', '+esc(DisplayNames.text(yard.system))+(yard.jumps?', '+yard.jumps+(yard.jumps===1?' jump':' jumps')+' away':'')+'.':'');
+ }else{
+  label='See shields';
+  text='<b>'+esc(spec.name)+' · '+num(spec.price)+' cr.</b> '+esc(from('Shield',maxShield(),shieldStrength(spec)))+'.';
+ }
+ const plotted=yard&&(p.refitCourse?.port===yard.port&&routeEnd===yard.system||p.launchTarget===yard.port);
+ return '<div class="story-refit" data-story-refit><p class="small">Worth buying before the next chapter</p><p>'+text+'</p><div class="actions">'+
+  (plotted?'<span class="small">Course plotted. Launch when you’re ready.</span>':button(label,'storyrefit:'+(kind==='ship'?'ship/'+index:'shield'),'smallBtn'))+button('Not now','refitlater','smallBtn')+'</div></div>';
+}
+function dismissRefit(){p.refitQuiet=p.chapter;save();stationPage(lastPortTab)}
+function storyRefitAction(key){
+ const offer=mode==='station'&&storyRefitOffer();
+ if(!offer||key!==(offer.kind==='ship'?'ship/'+offer.index:'shield'))return;
+ if(offer.kind==='shield'){doAction('armtab:hardware');return}
+ if(!offer.yard){doAction('dock:ships');doAction('stock:dealer');doAction('pickware:'+offer.index);return}
+ const {system,port}=offer.yard;
+ cancelMailCourses();
+ if(system===p.system){routeEnd=null;p.launchTarget=port}
+ else{routeEnd=system;p.refitCourse={system,port};const e=routeTarget();if(e)focusId=e.id}
+ save();notify('Course plotted · '+DisplayNames.text(port)+', '+DisplayNames.text(system));stationPage(lastPortTab);
+}
+// The route ends at the system. Leave the yard selected for the last leg.
+function refitArrival(system){
+ const course=p.refitCourse;if(course?.system!==system)return;
+ delete p.refitCourse;
+ const port=!p.mission&&world.find(e=>e.name===course.port&&['station','planet'].includes(e.kind));
+ if(port)focusId=port.id;
+}
