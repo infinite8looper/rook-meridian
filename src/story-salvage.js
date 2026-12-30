@@ -23,12 +23,19 @@ function storySalvageReceipts(mission){
  return mission.phantomReceipts=receipts;
 }
 
+// A story warship is the hard part of its battle, and several of those orders
+// pay nothing. Its repair lockers always leave enough to refit after the fight.
+function dropFlagshipStores(e){
+ if(!e.capital||!(e.maxHealth>=1000))return [];
+ const count=clamp(Math.ceil((p.mission.index+1)/2),2,6);
+ return ['bots','bats'].map((stock,i)=>repairSupplyCanister(stock,count,V.add(e.pos,[i?26:-26,12,-22])));
+}
 function dropStorySalvage(e,family,role,combatLoot=true){
  const receipts=storySalvageReceipts(p.mission),key=family+'/'+role;
  const earned=!receipts.includes(key)&&playerEarnedPhantomLoot(e);
  if(earned){
   receipts.push(key);
-  if(combatLoot){dropShipEquipment(e);dropPhantomLoot(e)}
+  if(combatLoot){dropShipEquipment(e);dropPhantomLoot(e);dropFlagshipStores(e)}
  }
  // These three encounters have always assigned a cargo hold when the pilot scans or destroys the ship.
  // Other named ships release their assigned stores, including a manifest scanned in an older save.

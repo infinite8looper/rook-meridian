@@ -64,3 +64,19 @@ test('a pilot with ordinary aim brings the reception across without starting ove
   assert.equal(end.ships,28,result);assert.equal(end.resets,0,result);assert.equal(end.step,2,result);
  }
 });
+
+test('a story warship the pilot brings down leaves one refit of repair stock, and its escorts do not',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');p.chapter=4;p.mission={source:'story',index:4,step:7,n:0};Math.random=()=>.999;
+  const pods=()=>world.filter(e=>e.repairSupply&&!e.dead).map(e=>e.repairSupply+e.amount).sort().join();
+  function sink(role,options,gunner='player'){
+   world=[];const e=add('enemy',role,[0,0,300],{mission:true,model:36,faction:'Rheinland Military',damageContributors:new Map([[gunner,900]]),...options});
+   dropStorySalvage(e,'expedition',role);return pods();
+  }
+  const flag={capital:true,health:0,maxHealth:4200};`);
+ assert.equal(run("sink('defectors/flag',flag)"),'bats3,bots3');
+ assert.equal(run("sink('defectors/flag',flag)"),'','a retry does not pay twice');
+ assert.equal(run("sink('defectors/other',flag,'ally')"),'','a warship the wing sank');
+ assert.equal(run("sink('defectors/fighter1',{model:15,maxHealth:145})"),'');
+ assert.equal(run("p.mission.index=12;sink('sphere/flag',flag)"),'bats6,bots6');
+});

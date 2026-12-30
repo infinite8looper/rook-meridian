@@ -1,7 +1,7 @@
 'use strict';
 // Set against the ship planned for each chapter. Plain regional hulls made the
 // two and three ships of the early chapters outlast the five of the finale.
-const registerWingArmor=[1,.85,1,.75,1,1,1.6,1,1.5,1.9,2,1.9,2.4];
+const registerWingArmor=[1,.85,1,.75,1,1,2.3,1,2.4,1.9,2,1.9,2.4];
 function armorRegisterWing(e){
  const m=p.mission;
  if(p.slot!=='register'||m?.source!=='story'||step()?.kind!=='kill')return;
