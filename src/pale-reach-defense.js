@@ -2,7 +2,7 @@
 
 const defenseCalls={
  entry:['Strider','Greyfin to all hands. Break formation. Put our cruisers between the gunboats and the station. Rook, you have the smaller ships.'],
- guard:['Lane control','The Bellwether is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.'],
+ guard:['Lane control','The Undaunted is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.'],
  guns:['Kade','Those gunboats are crossing inside the cruiser batteries. Get on their tails. I’ll keep the fighters off you.'],
  firstGunboat:['Kade','One gunboat down. Watch her wreck, Rook. The others are still firing.'],
  bomberFlight:['Strider','Three contacts on the far scope. Torpedo bombers, coming straight for Greyfin. Rook, get out to them before they release.'],
@@ -15,7 +15,7 @@ const defenseCalls={
  gate:['Kade','Strider, thank you. Rook, I’ll land here and get the lab staff out myself. Find me on Hearth once you’ve had time to get some work.'],
  kadeLost:['Strider','Kade? Answer me. All escorts, mark her last position. I’m going back for her.'],
  flagshipLost:['Kade','Strider, do you read? Rook, I just lost the bridge signal. Nobody’s answering.'],
- guardDown:['Strider','Bellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.'],
+ guardDown:['Strider','Undaunted, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.'],
  cruiserDown:['Kade','One of Strider’s cruisers just went dark. I see escape pods. Keep the firing lane clear of them.'],
  lastEscort:['Kade','Greyfin is the last cruiser on my board. Rook, stay with her.'],
  transferFull:['Kade','Rook, I’ve sent the remaining three thousand. Both cruisers and the guard ship checked in. That’s every hull on the relief order.'],
@@ -64,7 +64,7 @@ function defenseShip(role,name,model,offset,options){
 function buildStationGuard(){
  const surveyed=p.mission.passage?.stationOrders;
  const offset=surveyed?[1454,54,-334]:[-220,65,115];
- const guard=defenseShip('guard','CNS Bellwether · station guard',36,offset,{capital:true,vesselClass:'Station guard battleship',gunIndex:reliefGunIndex(),scale:25,r:55,health:720,shield:0,passSlot:0});
+ const guard=defenseShip('guard','CNS Undaunted · station guard',36,offset,{capital:true,vesselClass:'Station guard battleship',gunIndex:reliefGunIndex(),scale:25,r:55,health:720,shield:0,passSlot:0});
  if(!p.port&&(step()?.kind==='cruiserRun'||step()?.stationDefense)){
   const d=defenseState();ignitePaleGuard(guard,d.ships.guard?.burn,d.flagOnScene?5:0);
  }
@@ -272,7 +272,7 @@ function rememberDefenseTorpedoes(state){
  }
 }
 function addDefenseTorpedo(t,afterRelief=false){
- const victim=t.victim==='station'?'Pale Reach':t.victim==='guard'?'Bellwether':
+ const victim=t.victim==='station'?'Pale Reach':t.victim==='guard'?'Undaunted':
   cruiserNames.find((_,i)=>t.victim==='cruiser'+i);
  return add('torpedo',victim?'Torpedo → '+victim:'Incoming heavy torpedo',t.pos.slice(),{mission:!afterRelief,paleRepairTorpedo:afterRelief,torpedoSerial:t.serial,victimRole:t.victim,
   vel:t.vel?.slice()||[0,0,0],yaw:t.yaw||0,pitch:t.pitch||0,r:3.4,scale:1.4,health:1,maxHealth:1});
@@ -643,7 +643,7 @@ function updateDefense(dt){
     if(e===kade&&dist(e.pos,port.pos)<port.r+240)startNpcPortVisit(e,port);
    }
    p.reliefSurvivors=['cruiser0','cruiser1','cruiser2'].filter(role=>!s.lost.includes(role));
-   p.researchRescue=casualties?'casualties':'all hulls';log('Pale Reach relief · '+(casualties?'Rescue cutters are searching for the missing crews.':'The three cruisers and the Bellwether survived.'));
+   p.researchRescue=casualties?'casualties':'all hulls';log('Pale Reach relief · '+(casualties?'Rescue cutters are searching for the missing crews.':'The three cruisers and the Undaunted survived.'));
    const queued=flight.berthQueued;flight.berthQueued=false;progressStage();
    if(queued){maneuver('dock',port);save()}
   }

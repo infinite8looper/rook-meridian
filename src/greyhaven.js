@@ -408,7 +408,7 @@ function tobinPantryCard(){
  const order=p.quayBreakfast;
  if(order?.reply){
    if(order.read||p.mission)return '';
-   return '<article class="leftcard section"><span class="eyebrow">Private post · Tobin Vale</span><h2>Eight breakfasts</h2><p>'+esc(order.reply)+'</p>'+
+   return '<article class="leftcard section"><span class="eyebrow">Private post · Tobin Hobbs</span><h2>Eight breakfasts</h2><p>'+esc(order.reply)+'</p>'+
     button('Keep in Greyhaven notes','pantry:file','act')+'</article>';
  }
  if(!atTobinPantry())return '';
@@ -447,7 +447,7 @@ function receiveTobinPost(port){
   order.choice==='baker'?'Found the receipt. Six credits a head and you forgot the one doing the washing up.':
   'All eight ate. One of them stayed to help me wash up.';
  order.reply=first+' The two from the lamps have sorted my screws. Where did you put the little magnet we used to mix them up again?';
- log('Private post · Tobin Vale · '+order.reply);
+ log('Private post · Tobin Hobbs · '+order.reply);
 }
 
 const greyhavenSurrenderFix=[37875,87,7730],greyhavenHomeApproach=[7890,25,56125];

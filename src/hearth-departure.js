@@ -3,7 +3,7 @@
 const departureTalk={
   ledger:[
     ['Kade','Look at the date on that sheet. I asked Records where Strider took the Greyfin after the relief. This is what they sent back.'],
-    ['Elias Rook','Lost with all hands. Five years ago. Nami, we had supper with him yesterday.'],
+    ['Elias Rook','Lost with all hands. Five years ago. Nami, we sat at a table with him.'],
     ['Kade','I went to ask Ashby who arranged his shipment. There was fresh paint on his cell door. The guards let me search it myself. Nobody on duty remembered taking a prisoner.'],
     ['Elias Rook','You waited on the receiving deck until somebody signed. What happened to your copy?'],
     ['Kade','It was paper. They can clear the entry from a machine. They still have to come and get the paper from me.'],
@@ -175,7 +175,7 @@ function paleWorkLink(offers,postings){
  const flight=postings.findIndex(job=>job.patrolCall?.ward);
  if(flight<0)return '';
  const job=postings[flight];
- return '<p>Mina and Jori are booked on '+esc(job.patrolCall.ship)+'. The ferry has two conflicting clearances.</p>'+
+ return '<p>Agnes and Jori are booked on '+esc(job.patrolCall.ship)+'. The ferry has two conflicting clearances.</p>'+
   button('Review ferry patrol · '+num(job.reward)+' cr','reviewferry:'+flight,'act');
 }
 function departureDispatch(workLink=''){

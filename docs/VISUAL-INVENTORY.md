@@ -150,7 +150,7 @@ The free-flight sample has 174 station contacts. Groups use the first body draw 
 | hull 36 | 13 | 13 | Slate Reach Command |
 | badlands-repair-rock | 1 | 1 | Lantern Reach Station |
 | pale-reach-asteroid | 1 | 1 | Pale Reach Station |
-| prison-ward | 1 | 1 | Juniper Harbor Station |
+| prison-ward | 1 | 1 | Thornwall Station |
 | golden harbor custody | 1 | 1 | Golden Harbor Station |
 | slate-freight-works | 1 | 1 | Slate Landing Station |
 | quiet-night-office | 1 | 1 | Quiet Landing Shipyard |

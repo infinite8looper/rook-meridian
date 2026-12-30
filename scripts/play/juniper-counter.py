@@ -54,7 +54,7 @@ def branch(page, base, save, folder, choice):
         if cue:
             assert row["cue"] == cue and row["subtitle"] == row["text"], row
             if row["speaker"] == "Bartender":
-                assert row["caption"] == "Anja · Relay operator", row
+                assert row["caption"] == "Ingrid · Relay operator", row
         if row.get("wire"):
             assert saved["krellWire"] == choice == row["wire"]
         if row["step"] == 5:

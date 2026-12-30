@@ -296,7 +296,7 @@ The two conversations use still paintings. The hinged chart and mine are rendere
 
 * [Listen to the sentries](http://127.0.0.1:9222/print248/review-starts.html?start=ice-sentries). Wait for Kade’s order. [Join the fight](http://127.0.0.1:9222/print248/review-starts.html?start=ice-trials) and use **N** and **F2** to track the next fighter. Hold **J** in range with aim assist on. [Cover Kade](http://127.0.0.1:9222/print248/review-starts.html?start=ice-codes) until the lock releases.
 * [Approach the gate](http://127.0.0.1:9222/print248/review-starts.html?start=ice-hold), [start mid-crossing](http://127.0.0.1:9222/print248/review-starts.html?start=ice-cross) or [look around at the exit](http://127.0.0.1:9222/print248/review-starts.html?start=ice-exit). Kade should come through to port, Ward to starboard. Wait for the captain’s call.
-* [Follow the beacons](http://127.0.0.1:9222/print248/review-starts.html?start=ice-approach) through the ice to Juniper Harbor Station. The light pattern runs toward the prison. Select a light for its name and range. Use **N** to recover the mission target.
+* [Follow the beacons](http://127.0.0.1:9222/print248/review-starts.html?start=ice-approach) through the ice to Thornwall Station. The light pattern runs toward the prison. Select a light for its name and range. Use **N** to recover the mission target.
 * [Wait in the landing queue](http://127.0.0.1:9222/print248/review-starts.html?start=ice-queue). Let Kade go through first. [Start on the concourse](http://127.0.0.1:9222/print248/review-starts.html?start=ice-ward) and choose **Enter the infirmary**.
 
 ## The visitors’ door and the return to Night Ferry

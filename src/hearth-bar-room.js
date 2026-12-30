@@ -90,7 +90,7 @@ function hearthBottlePaper(){
      g.fillText(s<0?'HEARTH':'BATCH   0'+(7+i),center,-57);
      g.font='12px Georgia,serif';
      ['East landing • Night shift','Bottled at the old quay','Return glass to the bar'].forEach((t,j)=>g.fillText(t,center,-24+j*16,158));
-     g.font='italic 21px Georgia,serif';g.fillText('O. Marr',center,60);
+     g.font='italic 21px Georgia,serif';g.fillText('O. Pruett',center,60);
    }
    g.scale(hearthPrintScale(slot),1);
    g.fillStyle=gold;

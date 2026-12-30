@@ -24,6 +24,7 @@ const barreraRadio={
  expired:['Kade','Control gave our slot away. I’ll file another departure from Copper Reach.'],
  cargo:['Kade','One ship has the sample cases. The other has the instruments to read them. If the manifest gets out, both become targets.'],
  silence:['Kade','Once we leave the border lights, we’re on our own frequency. Let the captains do the talking.'],
+ patrol:['Strider','California patrol to incoming convoy. I\'ll keep a channel open for you.'],
  hail:['Kade','Border control, this is the research escort. Two fighters, both transponders on your board.'],
  locate:['Lane control','Your two transports are holding beyond the last ring. Their running lights are white.'],
  find:['Kade','Alder is on your scanner. Head for the white light on the lead transport.'],
@@ -175,7 +176,7 @@ function enterBorderLane(entry){
  const s=passageState();
  if(!s.boarded){
   if(entry!==borderEntry())return;
-  passageCall('cargo','silence');s.boarded=true;
+  passageCall('cargo','silence','patrol');s.boarded=true;
  }
  objectiveId=getE(borderEntry().mate).id;
  if(!target()||target()===entry)focusId=objectiveId;

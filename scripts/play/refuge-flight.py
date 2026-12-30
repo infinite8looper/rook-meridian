@@ -1,4 +1,4 @@
-"""Fly from Anja's reply through the Sundial ambush to Verdant Gate in muted Chrome.
+"""Fly from Ingrid's reply through the Sundial ambush to Verdant Gate in muted Chrome.
 
 uv run --with playwright python scripts/play/refuge-flight.py SITE continued.json OUT
 Start with either message from juniper-counter.py or a later saved flight.

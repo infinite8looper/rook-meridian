@@ -109,7 +109,7 @@ const krellTalk={
  hollowClear:['Kade','Long Measure has the first berth. Rook, you’re cleared straight in behind him. I’ll keep Senet company out here.'],
  station:['Rowan Quill','Juniper Hollow used to relay messages for survey crews. Its operator got a letter to my father the winter he was dying. She’ll know where to send this one.'],
  counter:['Bartender','Rowan Quill. You used to send everything collect. Has a professorship finally taught you to buy a stamp?'],
- wire:['Rowan Quill','I still have the receipt for that last message to Dad, Anja. It’s the only bit of his last week I know the exact time of. I need your set again.'],
+ wire:['Rowan Quill','I still have the receipt for that last message to Dad, Ingrid. It’s the only bit of his last week I know the exact time of. I need your set again.'],
  word:['Bartender','Krell left a standing call for you. Say one thing his people will know came from you. No names over the wire.'],
  brass:['Rowan Quill','Tell him the passenger brought the photograph back. Both corners have gone soft from riding in my coat.'],
  brass2:['Bartender','Two soft corners. There. His people will meet your ships on the outer edge of the field.'],
@@ -128,7 +128,7 @@ const krellTalk={
  fieldShadow:['Mara Senet','Hold that bearing. I’ve got the same outline on my return. It’s moving across the stars.'],
  fleetWindow:['Rowan Quill','Mara, there are people in those windows. A man just walked past one. How long have they been sitting here watching us?'],
  fleetHold:['Kade','Everyone stay on this frequency. Rook, let them ask the first question.'],
- fleetBoard:['Sundial captain','Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard.'],
+ fleetBoard:['Sundial captain','Transport Long Measure, this is Captain Moritz of the Sundial. Stop your engines. My medical officer is coming aboard.'],
  fleetSick:['Kade','I have both transport captains on the line. Neither of them called for a doctor.'],
  fleetLatch:['Elias Rook','Their launch clamps are still shut, Nami. Whatever they’re about to send us, it isn’t a doctor.'],
  shearCall:['Shear One','Long Measure, I have the two soft corners of your photograph. My flight has you in sight.'],
@@ -218,7 +218,7 @@ const krellTalk={
  signedPhoto:['Elias Rook','He trusted you with a photograph that went halfway round the frontier. I think he’d trust you to put his name on that parcel.'],
  signedInk:['Elias Rook','Ask Mara to sign for it. You have her handwriting on the transmission card. Right to left, remember?'],
  parcel:['Bartender','There’s a packet going to Verdant Gate tonight. I’ll send it in the mailbag. He can decide for himself when he wants to hear it.'],
- message:['Rowan Quill','Anja sent me the spool. I kept thinking Dad would have something dreadful to say. He wanted to know if I’d ever fixed the latch on my kitchen window.'],
+ message:['Rowan Quill','Ingrid sent me the spool. I kept thinking Dad would have something dreadful to say. He wanted to know if I’d ever fixed the latch on my kitchen window.'],
  latch:['Mara Senet','Took him three evenings to play it. This morning he borrowed my screwdriver. I’ve never seen him get through a job so fast.'],
  familyList:['Mara Senet','Krell gave me the names you asked him for. I’ve written three letters. Would you sit with me while I sign the last one?'],
  familyCrew:['Mara Senet','I found the woman who kept the tug pilots fed while they hid here. She had the last address I needed. I’ve written the letters. I still have one to sign.'],
@@ -233,7 +233,7 @@ const krellRooms={
  refuge:{place:'Verdant Gate',title:'The landing line',art:'krell-hangar',button:'Approach the colonel’s guard'},
  archive:{place:'Verdant Gate',title:'Krell’s chart room',art:'krell-chart-room',button:'Join the scientists and Krell'},
  workshopVisit:{place:'Greyhaven',title:'The second shelf',art:'tobin-workshop',button:'Take a cup back to Tobin'},
- relayVisit:{place:'Juniper Hollow',title:'The unsent spool',art:'juniper-radio',button:'Ask Anja about Quill’s father'},
+ relayVisit:{place:'Juniper Hollow',title:'The unsent spool',art:'juniper-radio',button:'Ask Ingrid about Quill’s father'},
  spoolVisit:{place:'Verdant Gate',title:'A voice on the spool',art:'krell-chart-room',button:'Ask Rowan about the parcel'},
  archiveVisit:{place:'Verdant Gate',title:'The last letter',art:'krell-chart-room',button:'Visit Senet and Quill'},
  ferry:{place:'Azure Coast',title:'The ferry bar',art:'hasumi-ferry',button:'Meet Lord Hasumi'}
@@ -285,11 +285,11 @@ function krellFarewellBrief(opening=false){
 }
 function krellRelayBrief(opening=false){
  const key=krellLines('relay')[p.mission.krellLine||0];
- if(!opening&&lastPortTab!=='krell')return 'Concourse → Ask the operator for Krell. Quill knows Anja at the ship-to-shore counter.';
+ if(!opening&&lastPortTab!=='krell')return 'Concourse → Ask the operator for Krell. Quill knows Ingrid at the ship-to-shore counter.';
  if(key==='word')return 'Krell will recognize either the photograph or the stone reading.';
  if(key==='stir')return ship().repairCapacity>p.bats?'Return to port for Kade’s spare shield batteries.':'Return to port. Your shield batteries are fully stocked.';
- if(p.krellWire)return (p.krellWire==='ink'?'Senet gave Anja her reading.':'Quill described the photograph.')+' Hear Anja’s reply.';
- return 'Quill knows Anja. Ask her for a private line to Krell.';
+ if(p.krellWire)return (p.krellWire==='ink'?'Senet gave Ingrid her reading.':'Quill described the photograph.')+' Hear Ingrid’s reply.';
+ return 'Quill knows Ingrid. Ask her for a private line to Krell.';
 }
 function verdantBrief(room,opening=false){
  if(!p.port){
@@ -321,11 +321,11 @@ function krellDepartureBrief(st){
  if(st.expedition==='coastRun'&&p.port&&p.krellShelter)return 'Quill and Senet have both keys to the chart room. Launch with Kade to find Hasumi at Azure Coast. Shear One will show you the way.';
  if(st.krellRoom==='relay'){
   if(krellRoom())return krellRelayBrief();
-  if(mode==='approach'||flight?.autoMode==='dock'&&getE(flight.auto)?.name===st.targetName)return 'Docking at Juniper Hollow. Meet Anja at the ship-to-shore counter.';
-  return 'Quill has the first berth. Dock (F3) at Juniper Hollow to meet Anja at the ship-to-shore counter.';
+  if(mode==='approach'||flight?.autoMode==='dock'&&getE(flight.auto)?.name===st.targetName)return 'Docking at Juniper Hollow. Meet Ingrid at the ship-to-shore counter.';
+  return 'Quill has the first berth. Dock (F3) at Juniper Hollow to meet Ingrid at the ship-to-shore counter.';
  }
  if(st.expedition==='fleetRun'){
-  if(p.port)return (p.krellWire==='ink'?'Anja sent Senet’s reading.':'Anja sent word about the photograph.')+' Launch to meet Krell’s people at the edge of the field.';
+  if(p.port)return (p.krellWire==='ink'?'Ingrid sent Senet’s reading.':'Ingrid sent word about the photograph.')+' Launch to meet Krell’s people at the edge of the field.';
   return krellOrders().join(' ');
  }
  if(st.expedition==='coastRun'||st.expedition==='coastLane'){
@@ -399,7 +399,7 @@ function showKrellRoom(visit=false){
   buttons=act('Collect '+count+(count===1?' shield battery':' shield batteries')+' and return to port','next',true);
  }
  if(key==='choice')buttons=act('Ask about the missing people','names',true)+act('Ask about the pilots who helped','debt');
- const caption=actor==='Bartender'?'Anja · Relay operator':actor;
+ const caption=actor==='Bartender'?'Ingrid · Relay operator':actor;
  // Kade and Quill are still at the counter through the offer, including
  // when Rook returns from errands. Cut to Tobin only when Rook turns to him.
  const reunion=room==='farewell'&&['decide','address','offer'].includes(key);
@@ -451,7 +451,7 @@ function krellRoomAction(action){
   if(i+1<keys.length){(p.krellVisitLines??={})[room]=i+1;showKrellRoom(true);return}
   if(p.krellVisitLines)delete p.krellVisitLines[room];(p.krellVisits??={})[room]=true;
   if(room==='archiveVisit'&&p.krellVisits.relayVisit)p.krellVisits.spoolVisit=true;
-  log(({spoolVisit:'Verdant Gate · Rowan played his father’s last message.',workshopVisit:'Greyhaven · Rook and Tobin put the new cup on the second shelf.',relayVisit:'Juniper Hollow · Anja sent Quill his father’s recording.',archiveVisit:'Verdant Gate · Senet signed the last letter to the missing surveyors’ families.'})[room]);
+  log(({spoolVisit:'Verdant Gate · Rowan played his father’s last message.',workshopVisit:'Greyhaven · Rook and Tobin put the new cup on the second shelf.',relayVisit:'Juniper Hollow · Ingrid sent Quill his father’s recording.',archiveVisit:'Verdant Gate · Senet signed the last letter to the missing surveyors’ families.'})[room]);
   AudioDeck.stopVoice();stationPage('concourse');save();return;
  }
  if(i+1<keys.length){if(m)m.krellLine=i+1;else p.krellBookmark=i+1;showKrellRoom();return}
@@ -467,7 +467,7 @@ function krellRoomAction(action){
   }
   if(p.bellPost&&!p.bellPost.forwarded){
    p.bellPost.forwarded=true;
-   log('Juniper Hollow · Anja put the replies from Bellwether under the counter for me.');
+   log('Juniper Hollow · Ingrid put the replies from Bellwether under the counter for me.');
   }
  }
  if(room==='archive'){p.krellShelter=true;log('Verdant Gate · Krell gave the scientists both keys to the chart room.')}

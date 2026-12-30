@@ -52,7 +52,7 @@ const wayfarerTalk={
  price:['Kade','Look at the new warrant. A million credits for a piece of stone and the people who touched it. We need to find Quill.'],
  routes:['Mair Bell','You can have the Greyhaven and Scholar’s Reach fixes. Browse the racks, mend what you can, then come up on my channel outside.'],
  twoFixes:['Kade','Rook, check the two fixes I just sent. The one below the ice goes to Greyhaven. The other will put me within reach of Quill.'],
- newPrice:['Kade','The desk had a copy of our warrant. A million credits now. They’ve arrested people who only handled the shipping papers.'],
+ newPrice:['Kade','I read the rest of that warrant at the traffic desk. They’ve arrested people who only handled the shipping papers.'],
  papers:['Elias Rook','Then we’d better learn what that stone is before they start knocking on doors back home.'],
  scramble:['Mair Bell','I’ve got four of them above the hoist. Clear the collar. Dispatch, get our intercept boats out one at a time.'],
  challenge:['Directorate examiner','Lantern control, shut down your batteries and release the two fugitives. Your collar is under my guns.'],
@@ -85,7 +85,7 @@ const wayfarerTalk={
  gift:['Tobin','For three days, Elias. Buy another ship if you want to change your silhouette. Or fix the one you love. Your money, your call.'],
  ledger:['Elias Rook','His name was Van Esch. I brought the station log out. Forty names on the first page, then his signature every day for eleven years.'],
  name:['Elias Rook','Doctor Van Esch. I never asked his first name. I thought we’d go back for those coats.'],
- call:['Kade','Rook, I made it. No sign of Quill yet. And yes, I remembered what I promised.']
+ call:['Kade','Rook, still no sign of Quill. I’ve got no news, and I’m calling anyway. I remembered what I promised.']
 };
 
 const surveyPositions={'New York|Magellan':[-52600,920,-56400],'Magellan|New York':[-25600,400,-29200],'Magellan|Leeds':[13100,-490,21700],'Magellan|Manchester':[-8900,520,10800]};

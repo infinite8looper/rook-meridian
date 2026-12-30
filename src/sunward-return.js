@@ -23,7 +23,7 @@ const returnCalls={
  muster:['Kade','Strider’s ships are holding beyond the moon. I have their assembly point. Form up there.'],
  wardOpen:['Ward','Nami? Ellis. Can you hear me on this number?'],
  wardReply:['Kade','Ellis, yes. Did you find him?'],
- confirm:['Ward','Nami, it’s Ellis. I found your commander in the custody ledger. Treason. Four senior officers were struck from the duty list the same hour.'],
+ confirm:['Ward','I found his entry in the custody ledger. Four senior officers were struck from the duty list the same hour. Nobody has signed the order.'],
  crossBorder:['Kade','Three Directorate fighters attacked us inside the border, Ellis. No markings. Nobody at the lab knew they were here.'],
  wardAlarm:['Ward','Inside Concord space? Who let them through?'],
  callBack:['Kade','We’re coming up on Strider now. I’ll call you from Pale Reach, Ellis.'],

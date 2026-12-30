@@ -127,7 +127,7 @@ const archTalk={
  doubt:['Elias Rook','When was the last time you saw him and knew who you were talking to?'],
  ranks:['Hasumi','The appointment books tell the story. Admirals. Ministers. First their staff are sent away, then they reverse a policy they defended for years. Nobody who has seen the change itself has come back to testify. Until you.'],
  before:['Kade','How long have you known? You sat across the table from me at the ferry and let me talk about museum records.'],
- expedition:['Hasumi','Two months ago a survey crew on an uncharted world stopped answering. Then the Directorate replaced three ministers in a week. The Vigil was formed to keep the Choir from reaching the other colonies.'],
+ expedition:['Hasumi','The month before Haven, a survey crew on an uncharted world stopped answering. Then the Directorate replaced three ministers in a week. The Vigil was formed to keep the Choir from reaching the other colonies.'],
  isar:['Hasumi','When the admiral brought the Isar to Waystation Nine we believed the Choir would get a seat at the summit. We ordered the attack.'],
  witness:['Elias Rook','I was there. I saw the cruiser turn to clear the station. There were people at those windows who never even knew you existed.'],
  answer:['Hasumi','At my son’s wedding he complained about the rice. I keep going back to that and trying to decide. I don’t know.'],
