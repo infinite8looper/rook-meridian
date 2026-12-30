@@ -39,10 +39,17 @@ export function phaseReader(){
  return {run,context,open(row){context.savedPilot=row.save;run('openSave(savedPilot)');return JSON.parse(run('JSON.stringify(pressPlate())'))}};
 }
 const orderKey=(ch,step,text)=>[ch-1,step-1,text.replace(/[0-9][0-9.,]*/g,'8')].join('/');
-// Save the pilot's file the first time each order is on the plate.
+// Save the pilot's file the first time each order is on the plate. A missile takes
+// the plate over, so a save made with one inbound gives way to the next clear one.
 function watchOrders(run,rows,seen){
  const context=run('globalThis');
- context.keepPhase=json=>rows.push(JSON.parse(json));context.freshPhase=key=>!seen.has(key)&&!!seen.add(key);
+ const chased=new Map();
+ context.keepPhase=(json,key,inbound)=>{
+  const row=JSON.parse(json);
+  if(chased.has(key))Object.assign(chased.get(key),row);else rows.push(row);
+  if(inbound)chased.set(key,row);else chased.delete(key);
+ };
+ context.freshPhase=(key,inbound)=>inbound?!seen.has(key)&&!chased.has(key):!seen.has(key)&&!!seen.add(key);
  run(`{let busy=false,last='',n=0;
   const look=()=>{
    if(busy||mode!=='flight'||!p?.mission)return;busy=true;
@@ -51,8 +58,9 @@ function watchOrders(run,rows,seen){
     if(quick===last&&++n%6)return;last=quick;
     refreshHud();if(flightBroadcastName())return;
     const text=DisplayNames.text(flight.order?.text||'');
-    if(!freshPhase([p.chapter,p.mission.step,text.replace(/[0-9][0-9.,]*/g,'8')].join('/')))return;
-    save();keepPhase(JSON.stringify({ch:p.chapter+1,step:p.mission.step+1,text,save:localStorage.getItem(slotKey(p.slot))}));
+    const key=[p.chapter,p.mission.step,text.replace(/[0-9][0-9.,]*/g,'8')].join('/'),inbound=!!homingMissile();
+    if(!freshPhase(key,inbound))return;
+    save();keepPhase(JSON.stringify({ch:p.chapter+1,step:p.mission.step+1,text,save:localStorage.getItem(slotKey(p.slot))}),key,inbound);
    }finally{busy=false}
   };
   {const shipped=updateRadio;updateRadio=function(){const r=shipped.apply(this,arguments);look();return r}}
