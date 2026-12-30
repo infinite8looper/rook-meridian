@@ -566,6 +566,10 @@ function drawDefenseBattery(e,r,t,cut=null){
 }
 function holdResearchBerth(port){
  if(!step()?.stationDefense||port!==defenseStation())return false;
+ // The fight starts near the station. A ship parked out here would wait forever.
+ if(defenseState()?.phase==='inbound'){
+  maneuver('goto',port);notify('Berth closed under fire · Flying in to help the station');return true;
+ }
  flight.berthQueued=true;flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
  notify(step().kind==='standDown'?'Rescue cutters have priority · clearance request queued':'Berth closed under fire · clearance request queued');return true;
 }
@@ -699,7 +703,7 @@ function defenseOrders(){
   return ['Hold for the damage report.','Listen to the rescue crews. No key needed.'];
  }
  if(earlyGreyfinMeeting())return returnOrders();
- if(d.phase==='inbound')return ['Answer the Pale Reach distress call.',sunwardFlight().squadron?'Fly within 3 km of the station.':'Fly within 1.2 km of the station.'];
+ if(d.phase==='inbound')return ['Answer the Pale Reach distress call.',sunwardFlight().squadron?'Objective (N) → Go To (F2) · Fly within 3 km of the station.':'Objective (N) → Go To (F2) · Fly within 1.2 km of the station.'];
  const foes=defenseHostiles(),bombers=foes.filter(e=>e.bombRun).length,s=p.mission.sunwardFlight;
  const armor=d.hull>0?'Outer armor '+Math.ceil(d.hull/1200*100)+'%':'Outer armor gone · pressure hull intact';
  const condition=s?.squadron?.stationAssault?armor:'Pressure hull '+Math.ceil(d.hull/900*100)+'%';

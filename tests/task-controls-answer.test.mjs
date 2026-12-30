@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {pilot} from '../scripts/play/task-census.mjs';
 import test from 'node:test';
 import {phases,phaseReader} from '../scripts/play/task-phases.mjs';
 
@@ -28,4 +29,22 @@ test('a port that refuses the pilot names the way out before the approach',()=>{
  run('for(const k of Object.keys(p.rep||{}))p.rep[k]=-100;p.rep[portOwner(port)]=-100');
  assert.ok(run('!dockingAllowed(port)'));
  assert.equal(run("var t=contactTask(port);[t.action.verb,t.action.object].join(' ')"),'Find a broker at a neutral port');
+});
+
+test('a berth request on the way to the Pale Reach fight flies the ship in instead of parking it',()=>{
+ const run=pilot();
+ run("p=newPilot('classic');{const st=ClassicStory[2].steps.findIndex(s=>s.kind==='stationDefense');p.mission=null;fly('classic',2,st,0)}");
+ assert.equal(run("p.mission.defense.phase"),'inbound');
+ assert.match(run('refreshHud();flight.order.hint'),/Go To \(F2\)/);
+ run("notices=[];manualFlight();flight.berthQueued=false;focusId=defenseStation().id;maneuver('dock',defenseStation())");
+ assert.match(run("notices.at(-1)"),/Berth closed under fire/);
+ assert.equal(run("flight.autoMode+' '+!!heldDockOrder()"),'goto false');
+ run("for(let i=0;i<2400&&p.mission.defense?.phase==='inbound';i++)updateFlight(.1)");
+ assert.notEqual(run("p.mission.defense?.phase"),'inbound','the approach reaches the fight');
+ // Between waves there is nothing to press, and a queued berth never hides the bombers.
+ run("for(const e of defenseHostiles())hurt(e,1e6,1e6,'pulse',false);flight.lastHit=-99;manualFlight();flight.pos=V.add(defenseStation().pos,[0,900,0]);refreshHud()");
+ if(run("step().kind==='stationDefense'&&!defenseHostiles().length"))assert.match(run("currentTask().action.verb+' '+currentTask().action.object"),/Watch for the attackers/);
+ run("flight.berthQueued=true;p.mission.defense.age=59;for(let i=0;i<900&&!defenseHostiles().length;i++)updateFlight(.1);refreshHud()");
+ assert.ok(run("defenseHostiles().length>0"),'a second wave arrives');
+ assert.doesNotMatch(run("currentTask().action.object"),/clearance/);
 });

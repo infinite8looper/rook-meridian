@@ -17,7 +17,7 @@ var shortenLeg=()=>{
 };
 var obey=(seconds,patience)=>{
  const D=x=>DisplayNames.text(x||''),log=[],start=p.mission?.step,index=p.mission?.source+p.mission?.index;
- let last='',since=0,clock=0,pressed=-9,end='time';
+ let last='',since=0,clock=0,pressed=-9,end='time',chased=null,nearest=0;
  for(let i=0;i<seconds*10;i++){
   if(!p.mission||p.mission.step!==start||p.mission.source+p.mission.index!==index){end='done';break}
   if(mode==='cine'){advanceScene(true);continue}
@@ -30,6 +30,9 @@ var obey=(seconds,patience)=>{
    const line=t?[D(t.goal),'('+t.state+')',D([t.action.verb,t.action.object].filter(Boolean).join(' ')),'['+(control?.cap||'')+']'].join(' '):'NO TASK';
    if(line.replace(/[0-9][0-9.,]*/g,'8')!==last.replace(/[0-9][0-9.,]*/g,'8')){log.push(clock.toFixed(0)+' s '+line+' · '+D(t?.progress)+' | '+D(flight.order?.hint));since=clock;pressed=-9}
    last=line;
+   // A long chase or lane is progress while the distance falls.
+   const lead=getE(flight.auto),gap=lead?dist(lead.pos,flight.pos):0;
+   if(lead&&(lead.id!==chased||gap<nearest-400)){chased=lead.id;nearest=gap;since=clock}
    if(clock-since>patience){end='stuck on '+line;break}
    keys.clear();
    if(press&&t.state!=='wait'&&t.state!=='idle'){

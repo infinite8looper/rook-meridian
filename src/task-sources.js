@@ -100,7 +100,7 @@ function contactTask(e,hint=''){
  const escort=['traffic','escort','racer'].includes(e.kind);
  if(escort){
   const wing=(!keysWanted.includes('F2')||keysWanted.includes('F4'))&&/F4|formation|\b(?:wing|join|cover|escort|protect|stay with)\b/i.test(hint+' '+(flight.order?.text||''))&&helmOffers('wing',e);
-  if(engaged)return say('wait',wing&&flight.autoMode!=='formation'?'Closing on':'Follow',name,'',displayDistance(dist(flight.pos,e.pos))+' apart');
+  if(engaged)return say('wait',wing&&dist(flight.pos,e.pos)>600?'Closing on':'Follow',name,'',displayDistance(dist(flight.pos,e.pos))+' apart');
   if(wing)return say('act','Join formation','with '+name,'wing',taskRange(e));
   if(keysWanted.includes('P')&&dist(e.pos,flight.pos)<1600)return say('act','Hail',name,'hail','In range');
  }
@@ -204,7 +204,9 @@ function transitTask(){
  if(transit)return say('In transit',transit.lane?'on the trade lane':'','','');
  if(warp)return say('Jumping','to '+DisplayNames.text(warp.destination||warp.e?.destination||'the next system'));
  const hold=heldDockOrder();
- if(hold?.target)return say('Hold course','for clearance at '+contactName(hold.target));
+ // A queued berth must not cover the next wave of an attack on the station.
+ const besieged=step()?.kind==='stationDefense'&&defenseState()?.phase==='battle';
+ if(hold?.target&&!besieged)return say('Hold course','for clearance at '+contactName(hold.target));
  if(p.mission?.expeditionState?.outerFlight?.lock)return say('Hold course','into the airlock');
  if(flight.dockingWait)return say('Hold course','until a berth is clear');
  return null;
@@ -293,7 +295,7 @@ function flightOrderTask(task,e,st,order){
  if(flight.localCourse&&flight.auto!=null&&getE(flight.auto)&&flight.auto!==e?.id)
   return {...task,state:'wait',action:{verb:'Hold course',object:'along the plotted route',command:''},progress:taskArrival(getE(flight.auto))};
  // A fight whose ships are still under cloak. The marker is only the place.
- if(/^(?:Break|Repel) the\b/.test(said)&&e&&!isFlightVessel(e)&&!taskFoe(e)&&!flight.auto&&dist(e.pos,flight.pos)<2500||!e&&/^(?:Keep|Protect|Defend|Cover|Repel|Break)\b/.test(said))
+ if((/^(?:Break|Repel) the\b/.test(said)||st?.kind==='stationDefense'&&/^Protect the station/.test(said))&&e&&!isFlightVessel(e)&&!taskFoe(e)&&!flight.auto&&dist(e.pos,flight.pos)<2500||!e&&/^(?:Keep|Protect|Defend|Cover|Repel|Break)\b/.test(said))
   return {...task,state:'wait',action:{verb:'Watch for',object:'the attackers',command:''},progress:'No target on the sensors'};
  const contact=e&&contactTask(e,order.hint||'');
  if(contact)return {...task,...contact};
