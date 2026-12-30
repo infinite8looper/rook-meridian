@@ -15,6 +15,12 @@ var shortenLeg=()=>{
  for(const w of world)if(!w.dead&&!isHostile(w)&&w.vel&&dist(w.pos,flight.pos)<2500&&(w.expeditionRole||w.mission||w.kind==='escort'))w.pos=V.add(w.pos,moved);
  flight.pos=at;
 };
+// Guns first, as a real shot at her deck would land.
+var shoot=e=>{
+ const mount=e.gunDeck&&gunDeckStage(e)&&deckGunMounts(e).find(m=>m.key===e.trackedGun);
+ if(mount){if(e.gunsInView!==false)hitNpcFitting(e,mount,npcFittingStrength(mount)*.12+20,e.pos,true)}
+ else hurt(e,(e.maxHealth||e.hull||300)*.12+20);
+};
 var obey=(seconds,patience)=>{
  const D=x=>DisplayNames.text(x||''),log=[],start=p.mission?.step,index=p.mission?.source+p.mission?.index;
  let last='',since=0,clock=0,pressed=-9,end='time',chased=null,nearest=0;
@@ -36,7 +42,7 @@ var obey=(seconds,patience)=>{
    if(clock-since>patience){end='stuck on '+line;break}
    keys.clear();
    if(press&&t.state!=='wait'&&t.state!=='idle'){
-    if(press==='flighthold:KeyJ'){const e=target();if(e&&isHostile(e)&&dist(e.pos,flight.pos)<=gun().range*1.1)hurt(e,(e.maxHealth||e.hull||300)*.12+20);else if(e?.disposalCase!=null)damageDisposalCase(e,400,true)}
+    if(press==='flighthold:KeyJ'){const e=target();if(e&&isHostile(e)&&dist(e.pos,flight.pos)<=gun().range*1.1)shoot(e);else if(e?.disposalCase!=null)damageDisposalCase(e,400,true)}
     else if(press.startsWith('flighthold'))keys.add(press.split(':')[1]);
     else if(clock-pressed>6){doAction(press);pressed=clock}
    }
@@ -58,8 +64,12 @@ export function followContract(run,n,{seconds=700,patience=120}={}){
  while(rows.at(-1).end==='done'&&run('!!p.mission')&&rows.length<9);
  return rows;
 }
-export function followStory(run,slot,chapter,step,{seconds=700,patience=120}={}){
- run(`p=newPilot('${slot}');fly('${slot}',${chapter},${step},0)`);
+// The longest escort and autopilot legs in the story hold one correct order for
+// up to 285 seconds.
+export function followStory(run,slot,chapter,step,{seconds=900,patience=320}={}){
+ run(`p=newPilot('${slot}');fly('${slot}',${chapter},${step},0);
+  // Signing on opens the apron scene. A seeded step skips the signature.
+  if(step()?.briefing==='departure')p.mission.departure??={room:'ledger',line:0}`);
  return {id:slot[0]+(chapter+1)+'/'+(step+1),...JSON.parse(run(`obey(${seconds},${patience})`,600000))};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

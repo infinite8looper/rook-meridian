@@ -114,8 +114,8 @@ function contactTask(e,hint=''){
  // Go To ends beside its contact. Asking for it again there does nothing.
  const beside=dist(flight.pos,e.pos),there=flight.arrived?.id===e.id&&dist(flight.arrived.pos,flight.pos)<60&&V.len(flight.vel)<12;
  // Neither key does anything here, so say what is in the way.
- if(there)return {...say('wait','Hold position','near '+name,''),...(barred&&(shut||refused&&flight.dockRefused.why)?{goal:shut||flight.dockRefused.why}:{})};
- if(e.kind==='waypoint'&&beside<(e.r||0)+110&&V.len(flight.vel)<12)return say('wait','Hold position','near '+name,'');
+ if(there)return {...say('wait','Hold position','near '+name,'',orderTally()),...(barred&&(shut||refused&&flight.dockRefused.why)?{goal:shut||flight.dockRefused.why}:{})};
+ if(e.kind==='waypoint'&&beside<(e.r||0)+110&&V.len(flight.vel)<12)return say('wait','Hold position','near '+name,'',orderTally());
  if(helmOffers('goto',e))return say('act',canFollowContact(e)&&beside<600?'Follow':'Go to',name,'goto',taskRange(e));
  return null;
 }
@@ -182,6 +182,8 @@ function hostileTask(e,nearest=false){
  // The outer wall blocks Go To. The pilot has to fly there by hand.
  return !(e.cloak>=.99)&&outerSphereActive()?say('hold','Fly to','ahead'):say('wait','Watch for','');
 }
+// A count in the order is the only thing that moves while the pilot waits.
+function orderTally(){return /^\d+ of \d+ \D{1,34}$/.test(flight.order?.hint||'')?flight.order.hint:''}
 // Orders to leave that a fight, or a detour, would lose.
 function timedExit(st=step()){
  if(st?.escapeFlight||st?.kind==='escape'||st?.kind==='wagerRace')return true;

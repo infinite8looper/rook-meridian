@@ -34,3 +34,13 @@ test('a failing hull with no nanobots gets advice that fits the moment, and a ti
  const timed=JSON.parse(run("JSON.stringify(hullAdvice({goal:'Leave'},.2))"));
  assert.deepEqual(timed,{progress:'Hull 20%, no nanobots'});
 });
+
+test('waiting at the evacuation rendezvous shows how many boats are through',()=>{
+ run(`p=newPilot('classic');fly('classic',10,8,0);rescuePhase('blockade','net');spawnLocal();updateFlight(.05);
+  for(let i=0;i<40&&!obj()?.name.startsWith('Evacuation boat');i++){for(const e of world.filter(isHostile))hurt(e,1e6);updateFlight(.1)}
+  flight.pos=obj().pos.slice();flight.vel=[0,0,0];manualFlight();focusId=obj().id;flight.lastHit=-99`);
+ run('p.mission.expeditionState.evacuated=[0]');
+ const seen=plate();
+ assert.match(seen.verb+' '+seen.object,/^Hold position near Evacuation boat rendezvous/);
+ assert.equal(seen.progress,'1 of 3 evacuation boats through');
+});

@@ -55,9 +55,15 @@ function shippedScripts() {
 export function game({ storage = new Map(), spoken = null, startFree = true } = {}) {
   const nodes = new Map(), noop = () => {}, pen = new Proxy({}, { get: (_,key) => key==='createLinearGradient'||key==='createRadialGradient' ? () => ({addColorStop:noop}) : noop, set: () => true });
   function node() {
-    const attributes = new Map();
-    return { style: { setProperty: noop }, classList: { add: noop, remove: noop, contains: () => false, toggle: noop }, dataset: {}, innerHTML: '', textContent: '',
-      clientWidth: 1280, clientHeight: 800, width: 1280, height: 800, isConnected: true, addEventListener: noop, appendChild: noop,
+    const attributes = new Map(), children = [];
+    // A live list keeps its rows between frames, so rows are really held here.
+    const insertBefore = (row, next) => {
+      row?.remove?.(); const at = children.indexOf(next); children.splice(at < 0 ? children.length : at, 0, row);
+      if (row) row.remove = () => { const i = children.indexOf(row); if (i >= 0) children.splice(i, 1); };
+      return row;
+    };
+    return { style: { setProperty: noop }, classList: { add: noop, remove: noop, contains: () => false, toggle: noop }, dataset: {}, children, get lastChild() { return children.at(-1) ?? null; }, insertBefore, innerHTML: '', textContent: '',
+      clientWidth: 1280, clientHeight: 800, width: 1280, height: 800, isConnected: true, addEventListener: noop, appendChild: row => insertBefore(row, null),
       setAttribute: (key,value) => { attributes.set(key,String(value)); },
       getAttribute: key => attributes.get(key) ?? null, removeAttribute: key => { attributes.delete(key); },
       querySelector: selector => selector === '[data-helm-throttle]' ? {nextElementSibling:node()} : node(), querySelectorAll: () => [], getContext: () => pen, remove: noop, focus: noop, scrollTop: 0 };
