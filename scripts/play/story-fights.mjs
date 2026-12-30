@@ -30,7 +30,8 @@
 // nobody hostile about, the pilot is put 900 m short of the objective, and the save
 // may be from before the fight. --clip leaves out the
 // contact of one hull with another, which takes most of the time beside a station,
-// so ships can pass through it. Shots still strike. --json then lists every enemy
+// so ships can pass through it, and any rock or passing ship over 6 km away. Shots
+// still strike. --json then lists every enemy
 // met, with its guns and its arrival time, the friends lost and the stock used.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -144,7 +145,11 @@ function fly(key,i){
   p.hull=maxHull();p.shield=maxShield();flight.energy=100;if(${!!values.supplies})p.bots=p.bats=ship().repairCapacity;
   const begin=fightKey(),opening=fightFoes(5000),pilot=manualPilot('${i}',${JSON.stringify({...pilotGrades[values.pilot],decoys:values.decoys,supplies:values.supplies,passes:Number(values.passes)||0,breakoff:Number(values.breakoff)||0})},${hz});
   const battle=${!!values.battle},stage=()=>battle?p.mission?.index+'.'+p.mission?.step:fightKey(),first=stage(),calm=battle?8:4,chapter=p.chapter,stock=[p.bats,p.bots];
-  if(${!!values.clip})sweepHullMesh=()=>null;
+  if(${!!values.clip}){
+   sweepHullMesh=()=>null;
+   // Rocks, wreckage and passing traffic beyond gun range of the whole battle.
+   world=world.filter(e=>e.mission||e.kind==='enemy'||!['rock','traffic','salvage'].includes(e.kind)||dist(e.pos,flight.pos)<6000);
+  }
   let quiet=0,hops=0;
   while(mode==='flight'&&p.hull>0&&stage()===first&&quiet<calm&&pilot.stats.seconds<${limit}){
    takeRoster(pilot.stats.seconds);pilot.fly();quiet=fightFoes(5000).length?0:quiet+1/${hz};
