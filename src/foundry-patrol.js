@@ -92,7 +92,7 @@ function patrolHint(st){
  if(st.kind==='statement'||st.kind==='relief'){
   const report=st.kind==='statement',ship=patrolActor(report?'kestrel':'cinder');
   if(!ship||dist(flight.pos,ship.pos)>900)return 'Close to 900 m · Objective (N) → Go To (F2)';
-  return report?'Hold within 900 m · Kestrel Four is sending her last fix':'Hold within 900 m · Wait for Cinder’s damage report';
+  return report?'Hold within 900 m · Kestrel Four is sending her last fix · No key needed':'Hold within 900 m · Wait for Cinder’s damage report · No key needed';
  }
  return '';
 }

@@ -118,7 +118,7 @@ test('a first watched loss before Kade locates the lock skips her assignment and
  run("reload();center()");
  assert.ok(run("obj()?.feedIndex!=null&&obj().feedIndex!==2"));
  assert.ok(run("r().earlyStrike&&r().centre&&!r().feedsMarked&&lines().includes('outerOne')&&!lines().includes('outerLock')&&!lines().includes('outerAssign')"));
- assert.equal(run('sphereOrders()[1]'),'1 / 4 generators disabled');
+ assert.equal(run('sphereOrders()[1]'),'1 / 4 generators disabled · All four open the sphere');
  run(`ward().health=.1*ward().maxHealth;p.hull=31;const kade=expeditionShip('kade');kade.health=.6*kade.maxHealth;
   const foe=expeditionShip('outer0-0');foe.health=73;
   lose(1);const topped=kade.health===kade.maxHealth&&foe.health===73&&p.hull===31;reload();`);

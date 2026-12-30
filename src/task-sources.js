@@ -99,7 +99,7 @@ function contactTask(e,hint=''){
  if(keysWanted.includes('O')&&inInspectionRange(e))return say('act','Scan',name,'scan','In range');
  const escort=['traffic','escort','racer'].includes(e.kind);
  if(escort){
-  const wing=/F4|formation|\b(?:wing|join|cover|escort|protect|stay with)\b/i.test(hint+' '+(flight.order?.text||''))&&helmOffers('wing',e);
+  const wing=(!keysWanted.includes('F2')||keysWanted.includes('F4'))&&/F4|formation|\b(?:wing|join|cover|escort|protect|stay with)\b/i.test(hint+' '+(flight.order?.text||''))&&helmOffers('wing',e);
   if(engaged)return say('wait',wing&&flight.autoMode!=='formation'?'Closing on':'Follow',name,'',displayDistance(dist(flight.pos,e.pos))+' apart');
   if(wing)return say('act','Join formation','with '+name,'wing',taskRange(e));
   if(keysWanted.includes('P')&&dist(e.pos,flight.pos)<1600)return say('act','Hail',name,'hail','In range');
@@ -226,7 +226,7 @@ function missionGoal(text){
  const said=plateGoals.find(([order])=>order.test(text));
  if(said)return text.replace(...said);
  if(step()?.sphere&&s?.phase==='feeds')
-  return (s.innerFlight?'Activate the hypergate: ':'Open the sphere: ')+text[0].toLowerCase()+text.slice(1);
+  return (s.innerFlight?'Drop the city shield: ':'Open the sphere: ')+text[0].toLowerCase()+text.slice(1).replace(/\. N to select\.?$/,'');
  return text;
 }
 function missionFlightTask(){

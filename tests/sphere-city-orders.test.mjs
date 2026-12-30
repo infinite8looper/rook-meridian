@@ -46,7 +46,7 @@ test('crossing the city perimeter arms a one-minute timer, then Kade gives five 
  assert.ok(run("waiting.includes('Stay mobile')&&waiting.includes('Ward')&&contact===expeditionShip('ward').name&&!r().heard.includes('innerFive')"));
  run(`until(()=>expeditionState().phase==='feeds');const kept=target()===expeditionShip('ward');
   fire(4);tick(.02);reload();`);
- assert.ok(run("kept&&marks().length===4&&!marks().includes(4)&&sphereOrders()[1]==='1 / 2 disabled'"));
+ assert.ok(run("kept&&marks().length===4&&!marks().includes(4)&&sphereOrders()[1]==='1 / 2 broken · Two drop the city shield'"));
  run("focusId=expeditionShip('ward').id;const assigned=obj().innerCrystal;fire(assigned);tick(.02);const keptAtOpening=target()===expeditionShip('ward');reload()");
  assert.ok(run("keptAtOpening&&target()===expeditionShip('ward')&&!marks().length&&r().opened!=null&&expeditionState().phase==='commit'"));
 });

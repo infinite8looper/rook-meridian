@@ -148,7 +148,7 @@ Run `scripts/play/hud-systems.mjs` through the play driver to swap controls, dra
 
 `tests/task-phases-early.test.mjs` and `tests/task-phases-late.test.mjs` open 298 saves, one for each order the campaign walkthrough meets, and compare the plate with the order (`scripts/play/task-phase-rules.mjs`). `node scripts/play/task-phases.mjs` prints them. After adding or rewording story steps, `node scripts/play/task-phases.mjs record` plays the campaign again and rewrites `tests/task-phases.json.br`.
 
-`tests/task-follow.test.mjs` finishes three contracts and the depot attack by doing only what the plate says. `node scripts/play/task-follow.mjs jobs`, `register` or `classic` does the same for everything else and prints each order. It starts each step fresh, so a step that needs someone rescued earlier, such as Cinder 19 in 1/9, can wait forever there. `tests/task-controls-answer.test.mjs` checks that refused keys give a reason.
+`tests/task-follow.test.mjs` finishes three contracts and the depot attack by doing only what the plate says. `node scripts/play/task-follow.mjs jobs`, `register` or `classic` does the same for everything else and prints each order. It starts each step fresh, so a step that needs someone rescued earlier, such as Cinder 19 in 1/9, can wait forever there. `tests/task-controls-answer.test.mjs` checks that refused keys give a reason. `tests/task-purpose.test.mjs` checks that waiting steps say no key is needed and that the Choir targets say what breaking them does.
 
 `tests/task-guidance.test.mjs` covers the Choir fight, danger, missiles, input types, refusals, mining and free flight. `tests/port-guide.test.mjs` covers the station header and scene keys.
 

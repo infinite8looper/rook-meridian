@@ -60,7 +60,7 @@
         action("dock", "Meet Kade and Ward at the Hearth arrivals bar.", "Kade — Ward has the customs key. I’ll meet you downstairs at the Hearth bar.", {system:"New York",targetName:"Manhattan",briefing:"ashby"}),
         action("crossing", "Take Ward through the Colorado jump gate.", "Ward — I’ll take your wing. Fly us out to the Colorado gate and I’ll call the controller when we get there.", {system:"New York",destination:"Colorado"}),
         action("scan", "Take the customs watch and investigate the arriving convoy.", "Ward — Read the papers first. Plenty of honest pilots get nervous when a patrol pulls alongside.", {targetName:"Suspect transport",bondedManifest:true}),
-        action("hunt", "Follow the tagged cargo and bring Ashby in alive.", "Ward — Pueblo tagged their ship. Ashby's running the Silverton field in a Lurcher."),
+        action("hunt", "Tail the tagged cargo ship without firing on it, then bring Ashby in alive.", "Ward — Pueblo tagged their ship. Ashby's running the Silverton field in a Lurcher."),
         action("salvage", "Tractor in Ashby's escape pod.", "Ward — His ship's gone. We've got a live transmitter on the pod. Bring him aboard.", {count:1,targetName:"Ashby's pod",livePod:true}),
         action("crossing", "Carry the prisoner to the Meridian gate.", "Ward — His beacon is steady in your hold. Set course for the Meridian gate. Kade still wants us at Hearth.", {system:"Colorado",destination:"New York",custodyCrossing:true}),
         action("custody", "Escort the prisoner to the receiving ship.", "Kade — Change of berth, Rook. The prisoner transport never showed at Hearth. My team is on the battleship at Slate Reach. Bring Ashby here.", {system:"New York"}),
@@ -231,8 +231,8 @@
         action("expedition","Escort the scientists to Night Ferry.","",{system:"Omicron Minor",expedition:"juniperLift",evac:true}),
         action("dock","Report to the carrier’s flight deck.","",{system:"Omicron Minor",targetName:"Battleship Night Ferry",carrier:true,evacRoom:"briefing"}),
         action("expedition","Lead Alpha flight to the home gate.","",{system:"Omicron Minor",expedition:"choirIngress",evac:true}),
-        action("expedition","Open the sphere and take Alpha through its shielded entrance.","",{system:"Omicron Major",expedition:"sphereBarrier",sphere:true}),
-        action("expedition","Reach the Choir city and activate its hypergate.","",{system:"Omicron Major",expedition:"sphereCity",sphere:true}),
+        action("expedition","Destroy four generators to open the sphere, then lead Alpha through the airlock.","",{system:"Omicron Major",expedition:"sphereBarrier",sphere:true}),
+        action("expedition","Break two power crystals to drop the city shield, then reach the hypergate.","",{system:"Omicron Major",expedition:"sphereCity",sphere:true}),
         action("dock","Meet Kade and Ward at the Hearth arrivals bar.","",{system:"New York",targetName:"Manhattan",evacRoom:"home"})
       ], [])
   ];

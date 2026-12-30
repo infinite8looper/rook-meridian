@@ -416,7 +416,7 @@ function sphereOrders(){
   if(r.lock)return ['Entering the airlock.','Automatic alignment and descent.'];
   if(s.phase==='cross')return [r.lock||r.dockRequested&&outerLockTarget(getE(flight.auto))?'Approaching the outer airlock.':'Dock at the outer airlock. N → F3.',outerObjective(s)?.name];
   if(r.cutAt!=null)return [r.dockRequested?'Docking clearance received.':'Request docking at the airlock. N → F3.','Entrance shield draining'];
-  if(r.feedsMarked||r.earlyStrike)return [flight.autoMode==='formation'&&flight.auto!=null?'Break formation. Fly manually to the marked generators.':sphereAttackCue(false),lost+' / 4 generators disabled'];
+  if(r.feedsMarked||r.earlyStrike)return [flight.autoMode==='formation'&&flight.auto!=null?'Break formation. Fly manually to the marked generators.':sphereAttackCue(false),lost+' / 4 generators disabled · All four open the sphere'];
   if(r.centre)return ['Cover Kade at the airlock.',flight.autoMode==='formation'&&flight.auto!=null?
    'Break formation and keep moving.':'Stay mobile until she marks the generators.'];
   const paired=flight.autoMode==='formation'&&flight.auto===expeditionShip('kade')?.id;

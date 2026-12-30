@@ -696,7 +696,7 @@ function defenseOrders(){
   if(incoming)return [incoming===1?'One bomber still closing on the fleet.':incoming+' bombers closing on the fleet.',
    'Optional · cover the cruisers. Nearest hostile (R) → Track (F2).'];
   if(wave.length)return ['The bombers are withdrawing.','Optional · intercept them or hold near Greyfin.'];
-  return ['Hold for the damage report.','Monitor Strider and the station rescue channel.'];
+  return ['Hold for the damage report.','Listen to the rescue crews. No key needed.'];
  }
  if(earlyGreyfinMeeting())return returnOrders();
  if(d.phase==='inbound')return ['Answer the Pale Reach distress call.',sunwardFlight().squadron?'Fly within 3 km of the station.':'Fly within 1.2 km of the station.'];

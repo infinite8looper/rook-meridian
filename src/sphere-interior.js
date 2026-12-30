@@ -253,8 +253,8 @@ function innerOrders(s){
   if(s.phase==='feeds'||r.first&&r.briefingCancelled)return [r.first?'Break one more power crystal.':'Break any two of the five marked crystals.','Take manual control and change height to dodge fire.'];
   return ['Circling the perimeter while Ward draws off the patrol.','Take manual control to break away.'];
  }
- if(s.phase==='feeds')return [sphereAttackCue(true),innerSupplyLosses(s)+' / 2 disabled'];
- if(r.first&&r.briefingCancelled)return ['Break one more city power crystal.','1 / 2 disabled'];
+ if(s.phase==='feeds')return [sphereAttackCue(true),innerSupplyLosses(s)+' / 2 broken · Two drop the city shield'];
+ if(r.first&&r.briefingCancelled)return ['Break one more city power crystal.','1 / 2 broken · Two drop the city shield'];
  if(r.near!=null&&r.bearing)return ['Stay mobile while Ward draws off the patrol.',r.marked?'Watch for Kade’s five marks.':'Change height above the perimeter.'];
  return [r.bearing?'Fly to Ward’s coordinates. N → F2 to approach the city.':'Listen to the flight over the receiving lock.',innerObjective(s)?.name||''];
 }
