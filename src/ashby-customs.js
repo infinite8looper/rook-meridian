@@ -397,7 +397,10 @@ function hitWatchPort(e,damage,source,explosive,point){
   const factor=source?.stationStriker?1:explosive?.65:.22;
   const exposed=reachWingAtStation()&&point&&reachLeaks.some((_,i)=>dist(point,reachLeakPoint(e,i))<(explosive?55:26));
   const armor=reachWingAtStation()&&point?(exposed?.90:explosive?.40:.14):1;
-  s.hull=Math.max(0,s.hull-damage*factor*armor);
+  // At full rate two raiders emptied the station in under a minute, less than a
+  // starter bank needs for one of them.
+  const pace=reachWingAtStation()?.5:1;
+  s.hull=Math.max(0,s.hull-damage*factor*armor*pace);
   e.reachDamage=1-s.hull/360;
   if(s.hull)return;
   for(const q of world)if(q.watchRaider){delete s.ships[q.watchRole];q.dead=true}

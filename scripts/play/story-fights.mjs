@@ -12,7 +12,7 @@
 // outright, so these are plausible openings and not the end of a flown approach.
 // A fight is won when its step or phase moves on, or no hostile ship within
 // 5 km has been left for four seconds. --only=2.8 selects a chapter index and
-// step. --bank and --hz work as in regional-duels.mjs. --json lists
+// step, or give a whole key. --bank and --hz work as in regional-duels.mjs. --json lists
 // every run. --starter, --pause and --first are as there. --decoys drops one each
 // time the order plate asks for it.
 //
@@ -165,7 +165,7 @@ function fly(key,i){
    cut:100*s.cuts/Math.max(1,s.firing),decoys:s.decoys,longestCut:s.longestCut,energy:s.lowEnergy,shots:s.shots,hit:100*s.hits/Math.max(1,s.shots),missed:100*s.dry/Math.max(1,s.spells)})`,600000))};
 }
 if(!values.json)console.log(summaryHeader);
-for(const key of Object.keys(saves).filter(k=>!values.only||k.startsWith(values.only+' '))){
+for(const key of Object.keys(saves).filter(k=>!values.only||k===values.only||k.startsWith(values.only+' '))){
  const rows=Array.from({length:runs},(_,i)=>fly(key,i+Number(values.first)));
  if(values.json)for(const row of rows)console.log(JSON.stringify(row));else console.log(summarize(key,rows));
 }
