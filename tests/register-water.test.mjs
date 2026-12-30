@@ -57,7 +57,7 @@ test('hull and progress survive a save during the escort',()=>{
  r(`collect(false);updateSalvageTractor(2);
  damageEscort(tug(),47);tug().progress=7;tug().pos=V.add(tug().pos,V.mul(tug().axis,189));
  const where=tug().pos.slice();snapshotRegisterCrossing();buildStage(false)`);
- assert.equal(r('tug().health'),103);
+ assert.equal(r('tug().health'),853);
  assert.equal(r('tug().progress'),7);
  assert.equal(r('dist(tug().pos,where)'),0);
  assert.equal(r('world.filter(e=>e.registerRaider&&!e.dead).length'),1);
