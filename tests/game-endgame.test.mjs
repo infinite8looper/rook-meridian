@@ -147,10 +147,10 @@ test('the plasma shell wakes by proximity, calls reserves by sector and restores
  assert.ok(run("s.phase==='approach'&&r.revealAt==null&&!isHostile(battery())"));
  run("flight.pos=lairOffset([0,2600,0]);updatePlasmaApproach(s,1.1);r.clock+=3;guards().forEach(e=>movePlasmaDefense(e,s,.05));");
  assert.ok(run("s.phase==='feeds'&&lairSealActive()&&lairSealActive(true)&&isHostile(battery())&&isHostile(first)&&first.cloak===0"));
- run("const role=first.expeditionRole;hurt(first,1e5);hurt(guards().find(e=>e.plasmaGuard==='U'),1e5);const reinforcement=expeditionShip('shell-U-reserve0-0');");
- assert.ok(run("r.reserves.U===1&&!r.reserves.D&&!r.reserves.S&&reinforcement.plasmaGunboat&&guards().filter(e=>e.plasmaReserve).length===5"));
+ run("const role=first.expeditionRole;hurt(first,1e5);const crown=()=>hurt(guards().find(e=>e.plasmaGuard==='U'),1e5);crown();const early=r.reserves?.U||0;crown();crown();const reinforcement=expeditionShip('shell-U-reserve0-0');");
+ assert.ok(run("early===0&&r.reserves.U===1&&!r.reserves.D&&!r.reserves.S&&reinforcement.plasmaGunboat&&guards().filter(e=>e.plasmaReserve).length===3"));
  run("reinforcement.health-=99;battery().batteryReload=[.25,1.2];battery().batteries=[[1,0,0],[0,0,1]];save();startPilot('classic')");
- assert.ok(run("!expeditionShip(role)&&guards().filter(e=>e.plasmaReserve).length===5&&expeditionShip('shell-U-reserve0-0').health===1551&&battery().batteryReload[1]===1.2&&battery().batteries[0][0]===1"));
+ assert.ok(run("!expeditionShip(role)&&guards().filter(e=>e.plasmaReserve).length===3&&expeditionShip('shell-U-reserve0-0').health===1551&&battery().batteryReload[1]===1.2&&battery().batteries[0][0]===1"));
  run("lairFoes('feed').forEach(e=>hurt(e,1e5));updateLairFlight(.05);updateLairFlight(5.1)");
  assert.ok(run("lairState().phase==='climb'&&!lairSealActive()&&lairSealActive(true)"));
  run("updateLairFlight(10)");assert.equal(run("lairSealActive(true)"),false);
