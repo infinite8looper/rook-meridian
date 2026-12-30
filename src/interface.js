@@ -1050,7 +1050,9 @@ function deathPage(){
  page='loss';shell('Meridian flight recorder',frostlineRecallFailure[failure]||'Ship lost on the return from Frostline',button('Retry from the receiving gate','respawn','act primary'));return
  }if(p.mission?.expeditionState?.prisonCheckpoint){
  const failure=p.mission.expeditionState.prisonEscape?.recallFailed;
- page='loss';shell('Prison flight recorder',frostlineRecallFailure[failure]||'Ship lost during the prison escape',button('Retry the prison escape','respawn','act primary'));return
+ page='loss';shell('Prison flight recorder',frostlineRecallFailure[failure]||'Ship lost during the prison escape',p.mission.expeditionState.prisonGateCheckpoint?
+  button('Retry from the Frostline gate','respawn','act primary')+button('Retry the whole prison escape','retryprison'):
+  button('Retry the prison escape','respawn','act primary'));return
  }if(p.mission?.expeditionState?.frostlineCheckpoint){
  const s=p.mission.expeditionState,reason=s.prisonArrival?.recallFailed||s.vigilArray?.recallFailed;
  const title=s.prisonArrival?'Ship lost on the prison approach':'Ship lost on the approach to the restricted gate';
@@ -1587,7 +1589,7 @@ function doAction(action){if(!action)return;
  if(a==='commission'){showCommissionBrief(Number(k));return}
  if(a==='lairdeck'){restartLairRaid(true);return}
  if(a==='lairstanddown'){standDownPlasma();return}
- if(a==='retryashbypod'){retryAshbyRecovery();return}if(a==='retrysphere'){retrySphereProgress();return}if(a==='retrygallery'){retryGalleryFlight();return}if(a==='respawn'){respawn();return}if(a==='refreshjobs'){inspectedPosting=0;boardSeed++;if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;save()}stationPage('dispatch');return}if(a==='job'){const offer=jobs()[+k];if(offer)startMission('job',0,offer);return}if(a==='abandon'){if(abandonContract())stationPage('dispatch');return}
+ if(a==='retryashbypod'){retryAshbyRecovery();return}if(a==='retryprison'){retryExpeditionFlight('prisonCheckpoint');return}if(a==='retrysphere'){retrySphereProgress();return}if(a==='retrygallery'){retryGalleryFlight();return}if(a==='respawn'){respawn();return}if(a==='refreshjobs'){inspectedPosting=0;boardSeed++;if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;save()}stationPage('dispatch');return}if(a==='job'){const offer=jobs()[+k];if(offer)startMission('job',0,offer);return}if(a==='abandon'){if(abandonContract())stationPage('dispatch');return}
  if(a==='charterstory'||a==='acceptstory'){const d=allStory()[p.chapter];if(!d||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda())return;if(a==='charterstory'&&!d.steps[0]?.briefing&&!returningToOnda()){p.system=d.system;p.port=null;p.loc=null;if(!p.visited.includes(d.system))p.visited.push(d.system);spawnLocal()}
   startMission('story',p.chapter);
   if(mode==='station'&&lastPortTab==='dispatch'&&plottedInvitation(true)){

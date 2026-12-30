@@ -158,3 +158,23 @@ test('the plate keeps the way home in view while the return order is being timed
  run('focusId=hunter.id');
  assert.match(run('JSON.stringify(plate())'),/Select.*Meridian/);
 });
+
+test('a loss at the Frostline gate retries from the gate with a sound ship, and the launch stays on offer',()=>{
+ const run=prisonLaunch();
+ run(`const mark0=s.prisonCheckpoint.loc.pos.slice(),g_stock=p.bots;
+ Object.assign(r,{clock:120,warnedAt:1,warningEnded:2,uncloakedAt:3,secondPair:true,contacts:[64000,0,20000]});
+ for(const key of ['wakeLights','wardGunboat','holdWakes'])if(!r.heard.includes(key))r.heard.push(key);
+ s.phase='run';p.hull=9;p.shield=0;p.bots=0;flight.pos=V.add(gate().pos,[0,0,-7000]);greyfin().pos=V.add(gate().pos,[0,0,-6500]);
+ const g_at=flight.pos.slice();updatePrisonBreakout(s,.05);
+ const g_kept=s.phase==='blockade'&&!!s.prisonGateCheckpoint&&!s.prisonGateCheckpoint.mission.expeditionState.prisonCheckpoint&&p.hull===9;
+ mode='dead';deathPage();
+ const g_offered=ui.innerHTML.includes('Retry from the Frostline gate')&&ui.innerHTML.includes('data-action="retryprison"');
+ save();doAction('slot:classic');const g_reopened=mode==='dead'||mode==='flight';mode='dead';
+ doAction('respawn');s=expeditionState();r=s.prisonEscape;
+ const g_near1=dist(flight.pos,g_at)<60,g_back=mode==='flight'&&s.phase==='blockade'&&g_near1&&p.hull===maxHull()&&p.bots===g_stock&&!!s.prisonCheckpoint&&!!s.prisonGateCheckpoint;
+ for(let i=0;i<40;i++)updateRescueFlight(.1);const g_runs=expeditionState().phase==='blockade'&&!!greyfin();
+ mode='dead';doAction('respawn');const g_again=dist(flight.pos,g_at)<60;
+ mode='dead';deathPage();doAction('retryprison');
+ const g_whole=mode==='flight'&&dist(flight.pos,mark0)<.01&&!expeditionState().prisonGateCheckpoint&&!!expeditionState().prisonCheckpoint;`);
+ for(const key of ['g_kept','g_offered','g_reopened','g_back','g_runs','g_again','g_whole'])assert.ok(run(key),key);
+});

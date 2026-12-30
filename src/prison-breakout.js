@@ -40,6 +40,25 @@ function recordPrisonDeparture(){
  point.mission.expeditionState.prisonEscape.helm={vel:[0,0,0],throttle:0,charge:0,cruise:false};
  s.prisonCheckpoint=point;savePrisonLaunchRecord(point);save();
 }
+// The blockade and the open gate are ten minutes past the launch. Keep a
+// second retry there, with the launch still on offer behind it.
+function recordPrisonGate(s){
+ if(!s.prisonCheckpoint)return;
+ save();
+ const launch=s.prisonCheckpoint;
+ const point=JSON.parse(JSON.stringify(p,(key,value)=>key==='prisonCheckpoint'||key==='prisonGateCheckpoint'?undefined:value));
+ const r=point.mission.expeditionState.prisonEscape;
+ delete r.recall;delete r.recallFailed;
+ // A pilot who arrived nearly dead still gets a ship that can finish the run.
+ point.hull=maxHull();point.shield=maxShield();
+ for(const stock of ['bots','bats','missiles'])if(launch[stock]>=0)point[stock]=Math.max(point[stock]||0,launch[stock]);
+ s.prisonGateCheckpoint=point;save();
+}
+function retryPrisonGate(){
+ const launch=p.mission.expeditionState.prisonCheckpoint;
+ retryExpeditionFlight('prisonGateCheckpoint');
+ p.mission.expeditionState.prisonCheckpoint=launch;save();
+}
 function updatePrisonBreakout(s,dt){
  const r=s.prisonEscape;r.clock+=dt;
  if(r.secondPair&&!expeditionShips().some(e=>e.prisonContact!=null)){
@@ -67,7 +86,7 @@ function updatePrisonBreakout(s,dt){
   queueFlightOrders(r,'wardContact','blue','insideScreen','holdWakes');save();
  }
  if(range<8000&&r.heard.includes('holdWakes')){
-  r.blockedAt=r.clock;queueFlightOrders(r,'gateSilhouette','downriverBridge','guardDownriver','gateCrossfire');rescuePhase('blockade');return true;
+  r.blockedAt=r.clock;queueFlightOrders(r,'gateSilhouette','downriverBridge','guardDownriver','gateCrossfire');rescuePhase('blockade');recordPrisonGate(s);return true;
  }
  playPrisonEscapeOrders(r);return true;
 }
@@ -428,7 +447,7 @@ function updatePrisonGateBattle(s){
   p.striderFell=true;log('Frostline gate · Captain Strider stayed aboard the Greyfin.');save();
  }
  if(r.fuseAt!=null&&r.clock-r.fuseAt>=21)queueFlightOrders(r,'gap','gatePassage');
- if(s.phase!=='open'&&r.heard.includes('gatePassage'))rescuePhase('open');
+ if(s.phase!=='open'&&r.heard.includes('gatePassage')){rescuePhase('open');recordPrisonGate(s)}
  playPrisonEscapeOrders(r);
 }
 // Both pilots and the remote channel see the same strike. Determine it
