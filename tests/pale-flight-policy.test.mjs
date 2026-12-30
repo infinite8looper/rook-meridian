@@ -1348,20 +1348,42 @@ test('the campaign pilot stays with Kade instead of firing into the Hearth cordo
  assert.deepEqual(actions,['KeyN','F4']);
 });
 
-test('the campaign pilot takes the open gate when the ships left are out of scanner range',async()=>{
+function pursuitAt(objective,plate){
  const {ctx,actions}=controls('campaign');
  ctx.input.hold=ctx.input.move=()=>{};ctx.ledger={event(){}};ctx.W=1280;ctx.H=720;
- const gate={id:1,kind:'gate',name:'Alaska jump gate',d:900,mission:true};
  const post={id:2,kind:'enemy',name:'Frostline gate platform 1',d:1400,hostile:true,mission:true};
  const s={p:{hull:100,shield:90},maxHull:100,maxShield:90,m:{kind:'expedition',source:'story',index:10,step:5},
-  f:{objective:1,focus:1,keys:[],throttle:0,lastHitAgo:60},dom:{},buttons:[],contacts:[gate,post],
-  plate:{shown:true,cap:'F3',verb:'Cross',object:'to Frostline'}};
- for(let i=0;i<6;i++){ctx.state.lastR=0;await flightPolicy(ctx,s)}
- assert.deepEqual(actions,['KeyR','KeyR','KeyR','F3']);
+  f:{objective:1,focus:1,keys:[],throttle:0,lastHitAgo:60},dom:{},buttons:[],
+  contacts:[{id:1,d:900,mission:true,...objective},post],plate:{shown:true,...plate}};
+ return {ctx,actions,s,tick:()=>{ctx.state.lastR=0;return flightPolicy(ctx,s)}};
+}
+
+test('the campaign pilot goes back to the order when the ships left are out of scanner range',async()=>{
+ const {actions,s,tick}=pursuitAt({kind:'traffic',name:'Nami Kade'},{cap:'F2',verb:'Go to',object:'Nami Kade'});
+ for(let i=0;i<4;i++)await tick();
+ assert.deepEqual(actions,['KeyR','KeyR','KeyR','F4']);
  // Coming under fire puts the fight first again.
- s.f.lastHitAgo=1;ctx.state.lastR=0;actions.length=0;
- await flightPolicy(ctx,s);
+ s.f.lastHitAgo=1;actions.length=0;
+ await tick();
  assert.deepEqual(actions,['KeyR']);
+});
+
+test('the campaign pilot takes the crossing the plate puts ahead of a pursuit',async()=>{
+ const gate={kind:'gate',name:'Alaska jump gate'};
+ const {actions,s,tick}=pursuitAt(gate,{cap:'F3',verb:'Cross',object:'to Frostline'});
+ s.f.lastHitAgo=1;
+ await tick();
+ assert.deepEqual(actions,['F3']);
+ // With the pursuer locked, the gate has to be selected first.
+ const locked=pursuitAt(gate,{cap:'N',verb:'Select',object:'Frostline jump gate'});
+ locked.s.f.lastHitAgo=1;locked.s.f.focus=2;
+ await locked.tick();
+ assert.deepEqual(locked.actions,['KeyN']);
+ // Until the plate says so, the fight comes first.
+ const busy=pursuitAt(gate,{cap:'F2',verb:'Track',object:'Choir pursuit 1'});
+ busy.s.f.lastHitAgo=1;
+ await busy.tick();
+ assert.deepEqual(busy.actions,['KeyR']);
 });
 
 test('the university pilot checks stock, buys once, fits the gun and returns to Dispatch',async()=>{
