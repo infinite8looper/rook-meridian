@@ -16,7 +16,7 @@ const root=process.env.GAME_ROOT?path.resolve(process.env.GAME_ROOT):path.resolv
 // of cloud maps. The first view through a launch door can see them.
 export function cloudCard(path,pos,width,angle,flip,intensity,additive){
  if(path===gammaHalo&&additive===true)return;
- // The berth camera can see Bellwether burning during the relief watch.
+ // The berth camera can see the Undaunted burning during the relief watch.
  if(path==='art/fx-detonation.webp'&&additive===true&&width>=2.5&&width<=2.5+.53&&
     world.some(e=>!e.dead&&e.burnEpoch!==undefined&&(e.defenseRole==='guard'||e.paleRepairRole==='guard')))return;
  // Ship vents and the Golden Anchor canyon each use three procedural textures.

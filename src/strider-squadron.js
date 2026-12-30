@@ -279,7 +279,7 @@ function greyfinFreightReceipt(){
 }
 function paleWatchRows(){
  const {hulls,balance,deduction}=p.paleWatch;
- const names={cruiser0:'Greyfin',cruiser1:'Downriver',cruiser2:'Mercer',guard:'Bellwether',
+ const names={cruiser0:'Greyfin',cruiser1:'Downriver',cruiser2:'Mercer',guard:'Undaunted',
   screen0:striderPilots[0],screen1:striderPilots[1],screen2:striderPilots[2],kade:'Nami Kade'};
  const rows=Object.entries(names).filter(([role])=>Number.isFinite(hulls[role])).map(([role,name])=>{
   const hull=hulls[role];
@@ -319,8 +319,8 @@ function paleInfirmaryNote(){
  if(p.paleWatch.transfer)return '<p>Suit 16 · The local medics took the survivor off my hands. I never learned the name under the tape.</p>';
  const ferry=p.paleWatch.ferry,letter=archivedOltLetter();
  const family=oltLines['Mina Olt'].phone;
- return '<p>Infirmary · Jori Olt, recovered from '+esc(p.paleWatch.rescue)+' in suit 16. His sister Mina took the first watch.</p>'+
-  '<p>Mina · “'+esc(family)+'”</p>'+(prefs.voice?button('Listen to Mina’s call','olt:phone','smallBtn'):'')+
+ return '<p>Infirmary · Jori Olt, recovered from '+esc(p.paleWatch.rescue)+' in suit 16. His sister Agnes took the first watch.</p>'+
+  '<p>Agnes · “'+esc(family)+'”</p>'+(prefs.voice?button('Listen to Agnes’s call','olt:phone','smallBtn'):'')+
   (ferry?'<p>'+esc(ferry.ship)+' · '+esc(ferry.line)+'</p>':'')+
   (letter?'<details><summary>Jori Olt · Three taps, then wait</summary><p>'+esc(letter.join(' '))+'</p>'+
    (prefs.voice?button('Listen to Jori’s message','olt:mail','smallBtn'):'')+'</details>':'');

@@ -29,11 +29,17 @@ function terminalDifficultyLevel(d){
  return Math.max(1,Math.floor(level+.5));
 }
 
-function terminalReward(d){
+// Share of the table's fee by type, from the time each took two simulated pilots,
+// flights included, and the shield it cost them. A platform falls in seconds, and
+// a warrant needs one ship of its flight. A full patrol earns more than the table,
+// so that a mixed run of jobs still pays for the ship its region expects.
+const terminalPayShare={ships:1.2,installation:.5,leader:.65,return:.85,recover:.7,destroy:.85};
+
+function terminalReward(d,type){
  const i=terminalPayTable.findIndex(([key])=>key>d);
  if(i<=0)return 0;
  const [lo,money]=terminalPayTable[i-1],[hi,next]=terminalPayTable[i];
- const raw=Math.trunc(money+(d-lo)/(hi-lo)*(next-money));
+ const raw=Math.trunc((money+(d-lo)/(hi-lo)*(next-money))*(terminalPayShare[type]||1));
  return roundMissionCredits(raw);
 }
 // Intersect the faction's listed NPC ships with the class_fighter records in npcships.ini.
@@ -129,6 +135,15 @@ function terminalFormation(faction,difficulty,roll){
  return null;
 }
 
+// Every fighter on a new posting gets the regional refit, whatever its D-rank,
+// so an extra ship is simply extra danger for the same fee. A simulated pilot on
+// the mouse needs 50 to 80 s for each one, and lost to patrols of seven and more.
+// A flight or reserve is at most three strong. The late relief, which only a slow
+// pilot meets, is a pair.
+function terminalFlightCap(flight,most=3){
+ return flight&&flight.count>most?{...flight,count:most}:flight;
+}
+
 // The six implemented leaves of vignetteparams.ini have weights 20/5/5/20/20/20.
 // The paths within a leaf are also weighted. Leaf 198's type probabilities are
 // 1/2 named kill, 1/4 return the pilot, 1/8 destroy cargo, 1/8 tractor cargo.
@@ -169,9 +184,9 @@ function terminalOffer(plan,usedZones,search){
  if(!rivals.length)return null;
  const targetFaction=rivals[Math.floor(roll()*rivals.length)];
  const vignette=terminalVignette(difficulty,roll,zone.type),type=vignette.type;
- const fighter=terminalFormation(targetFaction,difficulty,roll);
+ const fighter=terminalFlightCap(terminalFormation(targetFaction,difficulty,roll));
  if(!fighter&&type!=='installation')return;
- const reward=terminalReward(difficulty);
+ const reward=terminalReward(difficulty,type);
  if(!reward)return null;
  const def={terminal:true,terminalType:type,slot,key,employer,issuer,origin,system,targetFaction,terminalFighter:fighter,terminalZone:{id:zone.id,pos:zone.pos.slice(),radius:zone.radius,type:zone.type},
   difficulty,difficultyLevel:terminalDifficultyLevel(difficulty),rankRequired:1,reward,backup:false,regionalFit:true};
@@ -179,7 +194,7 @@ function terminalOffer(plan,usedZones,search){
  if(zone.passage)def.terminalPassage={...zone.passage};
  let steps,title,brief,kind;
  if(type==='ships'||type==='installation'){
-  const platform=type==='installation',reserve=vignette.reserve?terminalFormation(targetFaction,difficulty,roll):null;
+  const platform=type==='installation',reserve=vignette.reserve?terminalFlightCap(terminalFormation(targetFaction,difficulty,roll)):null;
   const count=platform?1:fighter.count,site=platform?'Installation bearing':'Hostile flight bearing';
   const targets=[];
   if(platform)targets.push({enemyName:targetFaction+' weapons platform',targetType:'platform'});
@@ -199,7 +214,7 @@ function terminalOffer(plan,usedZones,search){
    // Both children of decision 298 are node 395. The backwards tree walk
    // consequently sets continuous_reenforcements on the 60-second ship branch.
    if(!platform&&vignette.backup[0]===60){
-    const late=terminalFormation(targetFaction,difficulty,roll);
+    const late=terminalFlightCap(terminalFormation(targetFaction,difficulty,roll),2);
     if(!late)return;
     stage.terminalLateFlight=late;
     for(let i=0;i<late.count;i++)targets.push({enemyName:targetFaction+' relief '+(i+1),model:late.model});
@@ -461,7 +476,15 @@ function terminalSiteFix(zone,system,signed=false){
 
 // Prior pilot slots can already contain a marked group inside an enlarged
 // world. Lift only the inaccessible saved actors and fixes, once.
+// Older pilots can hold a contract whose first lead was set inside a star's
+// heat. Nobody could reach it, so nothing there has happened yet.
+function moveScorchedLead(m){
+ const s=m.warrant||m.arrest||m.disposal||m.recovery;
+ if(m.step||!(s?.sites?.length>1)||!hazardZones.some(z=>z.star&&dist(s.sites[0],z.pos)<z.r))return;
+ s.sites[0]=terminalFlightSites(m.def,m.def.key,2)[0];
+}
 function restoreTerminalSite(m){
+ moveScorchedLead(m);
  const def=m.def,zone=def.terminalZone;
  if(zone.operationalPos)return;
  const fix=terminalSiteFix(zone,p.system,true);
@@ -485,7 +508,9 @@ function terminalFlightSites(def,seed,count){
  const at=chartJumpHolePoint(zone.operationalPos||terminalSiteFix(zone,p.system,true));
  if(count===1)return [at];
  const angle=seeded(seed+'/lead')()*Math.PI*2;
- const solids=world.filter(e=>!e.dead&&['planet','station','gate','rock','installation'].includes(e.kind));
+ // A star's heat reaches far past its disc. The autopilot won't enter it.
+ const solids=world.filter(e=>!e.dead&&['planet','station','gate','rock','installation'].includes(e.kind))
+  .concat(hazardZones.filter(z=>z.star));
  let first,best=-Infinity;
  for(let i=0;i<16;i++){
   const heading=angle+i*Math.PI/8;

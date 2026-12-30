@@ -3,7 +3,7 @@
 const yardTalk={
  invitation:['Kade','Elias, I found someone who knows where the museum cases went. Get to Slate Landing in Hoshin. Take the stairs below arrivals. I’ll save you a seat.'],
  bowl:['Elias Rook','Cold noodles. Last time you ordered me dinner it was because you needed me to do something in a hurry.'],
- brass:['Kade','I’m sorry they’re cold. Have some of mine. Hasumi tried to get us into the museum. The governor’s office sent his request back with his own family seal stamped on it.'],
+ brass:['Kade','I’m sorry they’re cold. Have some of mine. Hasumi asked the governor’s office to return the museum case. They sent his request back with his own family seal stamped on it.'],
  law:['Kade','He could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. He asked me to find another door.'],
  glove:['Onda','Sumi Hara keeps the night gate at Quiet Landing. She issued me this pass twenty years ago. I punched out one morning and never punched back in.'],
  name:['Elias Rook','It says Lieutenant Onda on the flight roster. Nobody put a rank beside your name on that card.'],
@@ -123,7 +123,7 @@ const yardTalk={
  choiceEnd:['Elias Rook','Where do you want the inspection slip to go?'],
  lend:['Elias Rook','Take it to Hasumi. He can use the original if anybody asks him to prove the signature.'],
  copy:['Kade','I’ll send him a rubbing of the berth code. There’s no reason to put a worker’s name in the governor’s filing cabinet.'],
- rest:['Onda','My people are on the way to the Arch. Take paying work while they look. When the scouts return, I’ll meet you here.'],
+ rest:['Onda','My people will follow that berth code. Take paying work while they look. When the scouts return, I’ll meet you here.'],
  bench:['Sumi Hara','Mind the wet paint. I’m putting the night shift back on this board. Everybody gets their own peg for a coat.'],
  homeBoth:['Sumi Hara','Masu’s got her elbow in a sling. She came in this morning to make sure I hung her peg higher than Iri’s. He moved it down again for her good arm.'],
  homeMasu:['Sumi Hara','Masu left Iri’s peg beside hers. She asked me not to give it to anybody this week. I can give her a week.'],
@@ -144,7 +144,7 @@ const yardTalk={
  punchPhoto:['Elias Rook','I pulled a time punch out of the wreck at Quiet Landing. Here, look at the fifth tooth in the scan. Somebody took a file to it.'],
  punchAnswer:['Sumi Hara','That was mine. My little girl was always sick on payday. With that tooth off I could clock in late after the clinic and still get the whole shift. I used it for half the yard.'],
  punchCopy:['Elias Rook','I’ll leave you the picture. If she ever asks where you went when the clinic doors closed, you can show her.'],
- next:['Onda','Rook, the scouts have come back to Brass Spire. I know where Takase took the case. Come to the station when you’re ready.']
+ next:['Onda','Rook, the scouts have come back to Brass Spire. I know where Takase took the Folio. Come to the station when you’re ready.']
 };
 
 const yardRooms={

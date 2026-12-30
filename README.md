@@ -440,7 +440,7 @@ The view cuts to the pod’s return gauge. Watch the needle rise as the seal equ
 
 [Watch the receiving deck sequence](https://infinite8looper.github.io/rook-meridian/previews/slate-receiving-walk.mp4?capture=02b64961dc827b6e) · [Watch the six-second gauge check aboard Slate Reach Command](https://infinite8looper.github.io/rook-meridian/previews/slate-valve-check.mp4?capture=cbabf3a553ff75c5).
 
-During the Frostline rescue, Kade docks first at Juniper Harbor. Select the prison and press **F3** while her fighter is on final approach. Your ship waits for the corridor, flies through the circular pressure lock and enters the visitors’ ward. After the extraction, you launch through the same lock.
+During the Frostline rescue, Kade docks first at Thornwall. Select the prison and press **F3** while her fighter is on final approach. Your ship waits for the corridor, flies through the circular pressure lock and enters the visitors’ ward. After the extraction, you launch through the same lock.
 
 ![A pressure lock on the prisoner handoff route](https://infinite8looper.github.io/rook-meridian/previews/slate-bay-three.webp?capture=29f21b3ef77de3fd)
 
@@ -1384,11 +1384,11 @@ The relief boat reaches Hearth’s eastern apron. Doctor Ilyan asks who can sign
 | --- | --- |
 | ![Rook and Doctor Ilyan at the admissions reader](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-admission.webp?capture=d43cdece42d3fc3a) | ![Doctor Ilyan tells Rook how to ask after Silas Lonner](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-departure.webp?capture=1cd4dab310807dd9) |
 
-Inside the arrivals bar, Olin Marr points out Kade at the last booth and slides Rook’s change back across the counter. Advance the conversation to join her. The window overlooks the same ward doors the rescue team used.
+Inside the arrivals bar, Olin Pruett points out Kade at the last booth and slides Rook’s change back across the counter. Advance the conversation to join her. The window overlooks the same ward doors the rescue team used.
 
-| Entering from the apron | Olin Marr’s counter |
+| Entering from the apron | Olin Pruett’s counter |
 | --- | --- |
-| ![The Hearth bar from its street door](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-entrance.webp?capture=617fc31b6f990c10) | ![Olin Marr leaning on the bar beside Rook](https://infinite8looper.github.io/rook-meridian/previews/hearth-working-counter.webp?capture=47304f4726263531) |
+| ![The Hearth bar from its street door](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-entrance.webp?capture=617fc31b6f990c10) | ![Olin Pruett leaning on the bar beside Rook](https://infinite8looper.github.io/rook-meridian/previews/hearth-working-counter.webp?capture=47304f4726263531) |
 
 | Crossing to Kade | The window table |
 | --- | --- |

@@ -1,9 +1,9 @@
 'use strict';
 
 const courierJobs=[
- {item:'Signed weighbill',sender:'Voss',recipient:'Merrit Fenn',brief:'A shift lost its pay when a tug filed two copies of the same load. Bring the original weighbill across the border and reconcile it with the freight relay.'},
- {item:'Theatre roster',sender:'Night ward cooperative',recipient:'Orla Pike',brief:'A surgical team needs the relief roster before its launch sails. Meet the medical tender in formation for a time stamp, then take the roster to the receiving hospital.'},
- {item:'Sealed deposition',sender:'Merrit Fenn',recipient:'Voss',brief:'A witness has agreed to testify if the original deposition travels under seal. Find the accredited launch by its spoken countersign before presenting the pouch at the receiving port.'}
+ {item:'Signed weighbill',sender:'Tolliver Renwick',recipient:'Jonah Garrick',brief:'A shift lost its pay when a tug filed two copies of the same load. Bring the original weighbill across the border and reconcile it with the freight relay.'},
+ {item:'Theatre roster',sender:'Night ward cooperative',recipient:'Dilys Roe',brief:'A surgical team needs the relief roster before its launch sails. Meet the medical tender in formation for a time stamp, then take the roster to the receiving hospital.'},
+ {item:'Sealed deposition',sender:'Jonah Garrick',recipient:'Tolliver Renwick',brief:'A witness has agreed to testify if the original deposition travels under seal. Find the accredited launch by its spoken countersign before presenting the pouch at the receiving port.'}
 ];
 const courierTalk={
  load:['Lane control','Your packet is on the loading tender. Hail the crew for release and tractor the sealed case aboard.'],

@@ -209,3 +209,19 @@ test('the carrier cloak holds for three seconds, sounds once and unrolls over fi
  assert.ok(run("initial===1&&quiet&&Math.abs(half-.5)<.03&&Math.abs(half-resumed)<.00001&&end===0"));
  assert.ok(run("calls.length===1&&dist(calls[0],laneRoutePort(ferryName).pos)<.01"));
 });
+
+test('the plate offers Night Ferry over the blockade once Kade has called everyone aboard',()=>{
+ const run=recoveryFlight();
+ run(`waitFor('homePursuit');flight.pos=V.add(mouth,[0,900,0]);waitFor('askIvers');
+ const cruiser=expeditionShip('helmstead'),beside=()=>{flight.pos=V.add(cruiser.pos,[0,500,0]);focusId=cruiser.id;flight.lastHit=simTime;flight.auto=flight.autoMode=null};
+ const plate=()=>{const a=currentTask()?.action;return a?a.verb+' '+a.object:''};beside();`);
+ // While the wing is held at the mouth, the cruiser is a fair target.
+ assert.match(run('plate()'),/Track|Fire on|Closing on/);
+ // She stays in the line for the story after her guns are beaten. Do not send
+ // the pilot after a hull that will not go down.
+ run('cruiser.health=1');
+ assert.doesNotMatch(run('plate()'),/Helmstead/);
+ run("cruiser.health=2000;waitFor('carrierBerth');tick();beside()");
+ assert.match(run('plate()'),/Night Ferry/);
+ assert.doesNotMatch(run('plate()'),/Track|Target|Helmstead/);
+});

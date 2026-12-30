@@ -235,7 +235,7 @@ test('courier Orders respect the release clamps, tow, lane route and receiving d
  run("tap();const dest=escortOrigin(step().targetName);near(dest)");
  assert.equal(run("helm().key"),'F3');
  run("dockAt(dest)");
- assert.match(run('assignmentText()'),/Call Merrit Fenn/);
+ assert.match(run('assignmentText()'),/Call Jonah Garrick/);
  run("doAction('courierdesk:call')");
  assert.ok(run("assignmentText().includes(state().counterfoil)"));
 });
@@ -865,4 +865,42 @@ test('payroll evidence can come from a planetary desk and the numbered exhibit u
  assert.ok(run("!counter.spin&&view.mode===35&&view.desk&&view.mesh.p.every(Number.isFinite)&&view.mesh.p.length===view.mesh.n.length&&view.mesh===Landmarks.payTokens()"));
  run('releaseNotebookOrbit()');
  assert.ok(run('[counter.heading,counter.tilt,counter.zoom,counter.spin].every((n,i)=>n===before[i])'));
+});
+
+test('the Low Water job waits for Voss in chapter 5, the desk keeps its slots and an accepted job survives',()=>{
+ const run=game();
+ const found=run(`(()=>{p=newPilot('classic');p.recruitment=null;p.rank=10;
+  // The same desk on the same day, with and without the rule.
+  const rule=boardVariant;
+  let early=0,late=0,short=0,changed=0;
+  for(const [system,port] of [['Leeds','Stokes Mining Station'],['Leeds','Leeds'],['Magellan','Freeport 4']])for(let c=0;c<60;c++){
+   Object.assign(p,{system,port,contracts:c,mission:null});spawnLocal();
+   p.chapter=4;const before=jobs();boardVariant=(k,seed)=>seed%3;const after=jobs();boardVariant=rule;
+   p.chapter=5;const met=jobs(),pump=list=>list.filter(o=>o.steps[0].kind==='freightRecovery'&&o.steps[0].variant===2).length;
+   early+=pump(before);late+=pump(met);if(before.length!==after.length)short++;
+   before.forEach((o,i)=>{if(!pump([after[i]])&&JSON.stringify(o)!==JSON.stringify(after[i]))changed++});
+  }
+  return {early,late,short,changed};})()`);
+ assert.equal(found.early,0);assert.ok(found.late>0);assert.equal(found.short,0);assert.equal(found.changed,0);
+ // A job taken before this rule keeps its own caller and hull.
+ run(`p.chapter=3;p.mission={recovery:{},def:{steps:[recoveryStep(2,2,'saved')]},step:0};p=Registry.pilot(JSON.parse(JSON.stringify(p)))`);
+ assert.ok(run("p.mission.def.steps[0].variant===2&&recoveryBrief(p.mission.def.steps[0]).startsWith(recoveryGoods[2].brief)"));
+});
+test('a terminal contract never sets its first lead inside a star, and a saved one is moved out',()=>{
+ const {run}=pilotGame();
+ run(`p=newPilot('free');const heat=pos=>Math.min(...hazardZones.filter(z=>z.star).map(z=>dist(pos,z.pos)-z.r));
+ const visit=system=>{p.system=system;p.port=null;p.mission=null;spawnLocal()};`);
+ for(const system of ['Kyushu','Hudson','Omega-3']){
+  run(`visit(${JSON.stringify(system)})`);
+  assert.ok(run(`(()=>{let checked=0;for(const zone of dispatchObjectiveSites(p.system)){
+   if(!terminalSiteFix(zone,p.system))continue;
+   for(let k=0;k<3;k++){checked++;if(terminalFlightSites({terminalZone:zone},zone.id+k,2).some(at=>heat(at)<0))return false}
+  }return checked>30})()`),system);
+ }
+ run(`visit('Kyushu');const zone=dispatchObjectiveSites('Kyushu').find(z=>z.id==='zone_ku03_destroy_vignette_25');
+ const sun=hazardZones.find(z=>z.name==='Harbour companion'),at=terminalSiteFix(zone,'Kyushu',true);
+ const held=step=>({step,def:{key:'held',terminalZone:{...zone,operationalPos:at}},arrest:{phase:'lead',sites:[V.add(sun.pos,[0,0,8000]),at.slice()]}});
+ const early=held(0),late=held(1);restoreTerminalSite(early);restoreTerminalSite(late)`);
+ assert.ok(run("heat(early.arrest.sites[0])>0&&JSON.stringify(early.arrest.sites[1])===JSON.stringify(at)"));
+ assert.ok(run("heat(late.arrest.sites[0])<0"));
 });

@@ -172,7 +172,7 @@ const havenCarSlips=[
 function lastCarPost(){
  const id=lastCarEvidence(),file=p.lastCar;
  if(!id||p.mission||(file?.sent?(!file.reply||file.read):file?.later))return '';
- const title=file?.reply?'Private post · Tobin Vale':'Optional · Haven Seven';
+ const title=file?.reply?'Private post · Tobin Hobbs':'Optional · Haven Seven';
  const line=file?.reply||(file?.matched?
   'You found the waybill for Lift 04. Kez’s sister and the lift crews both want his brake log. Who gets the original? — Tobin':
   'One of Mara’s students used to sort freight claims. She found three waybills in the salvage register under the same number. Help me pick out the last car Kez brought down. — Tobin');
@@ -207,7 +207,7 @@ function recordLastCar(){
 }
 function lastCarContents(){
  const ticket=carriesKezTicket(),file=p.lastCar;
- const head='<span class="eyebrow">Tobin Vale · Salvage register</span><h3>The last car</h3>';
+ const head='<span class="eyebrow">Tobin Hobbs · Salvage register</span><h3>The last car</h3>';
  if(file?.matched){
   if(notebookChoice!==JSON.stringify(['artifact',lastCarLog.id]))return head+
    '<p>I matched the last waybill. Tobin sent a copy of the brake log with it.</p>'+button('Read the brake log','lastcar:copy','smallBtn');
@@ -302,7 +302,7 @@ function deliverLastCar(port){
  file.reply=file.sent==='family'?
   'His sister unfolded the sheet and held her thumb against his. “He used to do that on my school reports,” she said. The crews are looking for the two passengers to back up the scan.':
   'They struck “abandoned post” from the register this morning. His sister pinned the copy beside the kettle. I gave her your address. She wants to know who sat with him on the shuttle.';
- log('The last car · Tobin Vale · '+file.reply);
+ log('The last car · Tobin Hobbs · '+file.reply);
 }
 
 // An oil-marked flyleaf from the lift ledger. Render at reading resolution

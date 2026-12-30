@@ -21,9 +21,9 @@ const strikeTalk={
 };
 const strikeSites=['Keel pumping station','Fallow armored depot','Tally signal archive'];
 const strikeBriefs=[
- 'The raiders have bolted guns around a working pump. Its last shift is waiting aboard Merrit Fenn’s launch. Free them and cover their escape.',
+ 'The raiders have bolted guns around a working pump. Its last shift is waiting aboard Jonah Garrick’s launch. Free them and cover their escape.',
  'A fortified freight depot is supplying attacks on the lane. Break its gun screen, protect the demolition flight through its torpedo run and clear the surviving fighters.',
- 'Voss needs the archive that logged the first attacks. Silence the gun platforms, recover the original recorder and return it to this port. Reserve one unit of cargo space.'
+ 'Tolliver Renwick needs the archive that logged the first attacks. Silence the gun platforms, recover the original recorder and return it to this port. Reserve one unit of cargo space.'
 ];
 function strikeCall(key){const [speaker,line]=strikeTalk[key];say(line,speaker,2)}
 function strikeSteps(variant,issuer,system,seed){
@@ -249,11 +249,11 @@ function strikeRegister(){
  const entries=[[0,'Distress call from the watch'],[2,'Route office acknowledged receipt'],[13,'First impact recorded']];
  return '<section class="courier-waybill"><header><span class="eyebrow">Tally signal archive · original</span></header><h3>Flight recorder register</h3><dl>'+entries.map(([offset,label])=>{
   const min=(start+offset)%1440;return '<dt>'+String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0')+'</dt><dd>'+label+'</dd>';
- }).join('')+'</dl><p>Deliver to Voss at '+esc(st.issuer)+' Dispatch.</p></section>';
+ }).join('')+'</dl><p>Deliver to Tolliver Renwick at '+esc(st.issuer)+' Dispatch.</p></section>';
 }
 function strikeReceipt(){
  if(mode!=='station'||!strikeReceiptReady())return;
- log('Voss signed for the Tally register · route office acknowledged the distress call eleven minutes before impact.');
+ log('Tolliver Renwick signed for the Tally register · route office acknowledged the distress call eleven minutes before impact.');
  progressStage();strikeCall('receipt');
 }
 function strikeLoss(e){
@@ -345,7 +345,7 @@ function strikeGuide(){
  const select=(title,label,hint)=>offer(title,hint||'N to select '+label+'.','KeyN','Select '+label);
  if(st.kind==='dock'&&s.book){
   const name=DisplayNames.text(st.targetName);
-  if(strikeReceiptReady())return offer('File the original with Voss.','Visit Dispatch for the signed receipt.');
+  if(strikeReceiptReady())return offer('File the original with Tolliver Renwick.','Visit Dispatch for the signed receipt.');
   const title='Deliver the recorder to '+name+'.';
   if(!goal||p.port)return offer(title,'Launch and return to the issuing port.');
   if(tracking&&(flight.autoMode==='dock'||dist(navigationPoint(goal),flight.pos)>3200))return offer(title,'Visit Dispatch after landing.');

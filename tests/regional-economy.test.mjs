@@ -94,11 +94,16 @@ test('wings between the first gate and the Edge hold back, and fast fields meet 
  run(`const times=route.map(name=>{const step=visit(name),fit=patrolBenchmark(name),donor=shipyardFrame(fit.hull);
   // Some guns rate a hull apart from a field, in the yard's own hull units.
   const plate=donor.retailHull?donor.hull/donor.retailHull:.15;
-  const sweep=Array.from({length:6},(_,i)=>{entityId=9000+i;const e=makeEnemy([0,0,400]),mounts=npcWeaponMounts(e),gain=pilotDamageGain()*pilotIncomingFireScale({who:'enemy'});
+  const sweep=Array.from({length:6},(_,i)=>{entityId=9000+i;return makeEnemy([0,0,400])}).map(e=>{const mounts=npcWeaponMounts(e),gain=pilotDamageGain()*pilotIncomingFireScale({who:'enemy'});
    const drain=field=>mounts.reduce((sum,m)=>{const g=U.guns[m.index];return sum+gain*g.rate*npcSalvoDamage(e,g,mounts.length)*(field?(g.shieldDamage||g.damage)/g.damage:g.munitionHull>0?g.munitionHull/g.damage*plate:1)},0);
    return fit.shield/drain(true)+fit.hull.hull/drain(false)});
   return [step,name,Math.min(...sweep),Math.max(...sweep)]});`);
+ // One ship alone presses harder, and keeps to its wing's pace once it has had one.
+ run(`visit('Dublin');const only=makeEnemy([0,0,400]),g=U.guns[npcWeaponMounts(only)[0].index],hit=()=>npcSalvoDamage(only,g,1);
+ const single=hit(),mate=makeEnemy([0,0,500]),paired=hit();mate.dead=true;const widowed=hit();`);
+ assert.ok(run('single')>2*run('paired'));assert.equal(run('widowed'),run('paired'));
  for(const [step,name,least,most] of run('times')){
+  if(step===5)assert.ok(least>=15.9,name+' '+least.toFixed(1)+' s');
   if(step>1&&step<5)assert.ok(least>=27.9,name+' '+least.toFixed(1)+' s');
   if(step>6)assert.ok(least>=7.5&&most<16,name+' '+least.toFixed(1)+' to '+most.toFixed(1)+' s');
  }
@@ -150,4 +155,61 @@ test('story pay and the waits between chapters cover the ship each chapter plans
   assert.ok(spare>=0,'chapter '+number+' step '+step+' is short by '+-spare);
   assert.ok(jobsNeeded<=5,'chapter '+number+' waits for '+jobsNeeded.toFixed(1)+' jobs');
  }
+});
+
+test('a new patrol posts at most three to a flight in every region, and an old order keeps its numbers',()=>{
+ const {run}=game();run(tour);
+ run(`const patrols=[];
+ for(const name of route){
+  const step=visit(name);
+  for(const {job} of postings(terminalJobs))if(job.terminalType==='ships'){
+   const st=job.steps[0],late=st.terminalLateFlight?.count||0;
+   patrols.push([step,name,st.wing,st.reserve,late,st.terminalTargets.length]);
+  }
+ }
+ visit('Colorado');const post=postings(terminalJobs,8).find(q=>q.job.terminalType==='ships'&&q.job.steps[0].wing===3),model=post.job.steps[0].terminalTargets[0].model;
+ const old=JSON.parse(JSON.stringify(post.job));
+ old.steps[0].wing=7;old.steps[0].terminalTargets=Array.from({length:7+old.steps[0].reserve},(_,i)=>({enemyName:'Signed '+i,model}));
+ sign({port:post.port,job:old});world=world.filter(e=>!e.mission);spawnBountyWing(old.steps[0],p.mission.bounty,'first');
+ const flown=world.filter(e=>e.bountySlot!=null).length;`);
+ const patrols=run('patrols');
+ assert.ok(patrols.filter(q=>q[0]<4).length>80&&patrols.filter(q=>q[0]>3).length>80);
+ for(const [step,name,wing,reserve,late,targets] of patrols){
+  assert.ok(wing<=3&&reserve<=3&&late<=2,name+' '+[wing,reserve,late]);
+  // The radio and the contact list read these same counts.
+  assert.equal(targets,wing+reserve+late,name);
+ }
+ assert.equal(run('flown'),7);
+});
+
+test('the gun lead follows a turning contract fighter as it does a raider, and a story fight keeps the straight one',()=>{
+ const {run}=game();run(tour);
+ run(`visit('Colorado');p.port=null;mode='flight';flight.pos=[0,0,0];
+ const foe=makeEnemy([0,0,200],true,0);focusId=foe.id;
+ function bend(){
+  const v=100,a=2/30;foe.pos=[0,0,200];foe.vel=[v,0,0];
+  observeFighterTurn(foe,[v*Math.cos(a),0,-v*Math.sin(a)],1/30);
+  return dist(aimSolution(foe,600,flight.pos,false),intercept(foe,600,flight.pos));
+ }
+ p.mission=null;const free=bend();
+ p.mission={source:'job'};const unmarked=bend();foe.bountyLeg=0;const contract=bend();
+ p.mission={source:'story'};const story=bend();p.mission=null;`);
+ assert.ok(run('free')>8);assert.ok(Math.abs(run('contract')-run('free'))<1e-6);
+ assert.equal(run('story'),0);assert.equal(run('unmarked'),0);
+});
+
+test('a terminal job pays for the fight it asks for, and a signed fee is untouched',()=>{
+ const {run}=game();run(tour);
+ run(`const pay={};
+ for(const name of route){visit(name);for(const {job} of postings(terminalJobs,2))(pay[job.terminalType]??=[]).push([name,job.reward,terminalReward(job.difficulty)])}
+ visit('Omicron Gamma');const strike=postings(terminalJobs,8).find(q=>q.job.terminalType==='installation').job;
+ const signed={...JSON.parse(JSON.stringify(strike)),reward:145000};
+ p.mission={source:'job',system:p.system,step:0,n:0,def:signed};save();p=JSON.parse(JSON.stringify(p));const kept=p.mission.def.reward;p.mission=null;`);
+ const pay=run('pay'),share={ships:1.2,installation:.5,leader:.65,return:.85,recover:.7,destroy:.85};
+ assert.deepEqual(Object.keys(pay).sort(),Object.keys(share).sort());
+ // Both fees are rounded, to 500 cr above 10,000 and 1,000 above 50,000.
+ for(const [type,rows] of Object.entries(pay))for(const [name,reward,full] of rows)
+  assert.ok(Math.abs(reward-full*share[type])<=(full>40000?1000:500),type+' '+name+' '+reward+' of '+full);
+ assert.ok(Math.max(...pay.installation.map(r=>r[1]))<=.45*Math.max(...pay.ships.map(r=>r[1])));
+ assert.equal(run('kept'),145000);
 });

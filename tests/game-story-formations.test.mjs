@@ -1675,7 +1675,7 @@ for(const choice of ['baker','hold','tobin'])test('Greyhaven breakfast · '+choi
  doAction('pantry:file');save();startPilot('classic');
  const note=notebookNote({type:'planet',texture:'greyhaven'});
  const filed=p.quayBreakfast.read&&!ui.innerHTML.includes('pantry:file')&&note.includes(letter)&&note.includes(order.note);
- const once=p.log.filter(line=>line.includes('Private post · Tobin Vale')).length===1;`);
+ const once=p.log.filter(line=>line.includes('Private post · Tobin Hobbs')).length===1;`);
  for(const key of ['guarded','reserved','offered','same','!early','visible','filed','once'])assert.ok(run(key),key);
  assert.equal(run('p.credits'),choice==='baker'?52:100);
  assert.equal(run("p.cargo['Food Rations']"),choice==='hold'?0:1);

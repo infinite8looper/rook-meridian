@@ -129,7 +129,7 @@
         frame(rika, "I've sent you the recording, Captain.", "signal")
       ]),
     chapter(7, "The Third Vale", "New Tokyo", "New Tokyo customs orbit",
-      "Kojo recognizes two names on the launch papers. His own, and his sister’s. A third Vale signed in pencil. Get the customs tender through safely and its pilot will tell us where the launch went.", 11500,
+      "New Tokyo customs sent over the launch’s crossing papers. Kojo recognizes two names on them. His own, and his sister’s. A third Vale signed in pencil. Get the customs tender through safely and its pilot will tell us where the launch went.", 11500,
       [
         frame(rika, "The tender's pilot is my brother. We haven't spoken in nine years.", "planet"),
         frame(pilot, "How did you get him to answer?", "ship"),

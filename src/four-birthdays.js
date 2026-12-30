@@ -16,7 +16,7 @@ function birthdayJob(){
  if(!birthdayAvailable()||p.port!=='Leeds')return null;
  return {title:'Four birthdays',kind:'Registered post',employer:portOwner(p.port),system:p.system,
   rankRequired:8,reward:2100,birthdays:true,
-  brief:'Els Linn · “Remember the boy who swept the lab? His name’s Pip Orr. The list you found puts him at '+birthdayCounter+'. Take these four cards to Dispatch. He’s moved so often they’ll need the redirections. Keep the seals intact.”',
+  brief:'Els Venn · “Remember the boy who swept the lab? His name’s Pip Orr. The list you found puts him at '+birthdayCounter+'. Take these four cards to Dispatch. He’s moved so often they’ll need the redirections. Keep the seals intact.”',
   steps:[{kind:'dock',system:p.system,targetName:birthdayCounter,birthdayHandoff:true,
    text:'Carry Pip’s four sealed cards to '+birthdayCounter+'. Hand the cards to Dispatch before his ferry leaves.'}]};
 }
@@ -110,7 +110,7 @@ function birthdayNote(){
 }
 function birthdayReturn(){
  if(!carryingReply()||p.port!=='Leeds')return '';
- return '<article class="leftcard section"><span class="eyebrow">Els Linn · Crew mail</span><p>“Did you catch him before he sailed?”</p>'+
+ return '<article class="leftcard section"><span class="eyebrow">Els Venn · Crew mail</span><p>“Did you catch him before he sailed?”</p>'+
   button('Give Els the reply','postreply','act primary')+'</article>';
 }
 function postBirthdayReply(){

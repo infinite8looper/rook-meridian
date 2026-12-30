@@ -8,7 +8,7 @@ const criticalFreight = [
  ['Red-tag service motes','Two hospital cleaning crews have already opened boxes from this lot. Their forewoman kept the third seal for identification.'],
  ['Boarding arms consignment','A dock steward recognized the arms missing from a station under evacuation. The crates still bear its old crest.'],
  ['Blackglass quarantine stock','A quarantine officer signed a disposal certificate. Someone used her retired seal to sell the same lot twice.'],
- ['Choir resonators','Dock Seven rang like a bell each time the tender passed. A rigger matched the sound to the missing Choir exhibits.'],
+ ['Choir resonators','Dock Seven rang like a bell each time the tender passed. A rigger matched the sound to the missing museum exhibits.'],
  ['Stolen transplant chests','The receiving hospital found the donors’ tags in an empty chest. Its ethics officer has impounded the whole shipment.'],
  ['Mirror Ward specimen bank','The Mirror Ward closed before these specimens had consent records. A night porter saw a buyer take its last vault.'],
  ['Yellow-bell restricted canisters','A customs dog and its handler were taken off duty after the inspection. The carrier left before the second watch arrived.'],

@@ -825,6 +825,11 @@ function updateTargetPanel(){
 // change between observed velocities, without reading the NPC's destination.
 // The sample expires with the velocity it describes, including on reload.
 let observedTurn;
+// Free flight and contracts, whose targets fly the same circuits. Authored
+// story battles keep the straight lead they were balanced with.
+function leadsTurns(e){
+ return !p.mission||p.mission.source==='job'&&e.bountyLeg!=null;
+}
 function observeFighterTurn(e,previous,dt){
  observedTurn=null;
  if(!previous||!(dt>0)||V.len(previous)<1||V.len(e.vel)<1)return;
@@ -835,7 +840,7 @@ function observeFighterTurn(e,previous,dt){
 }
 function fighterLead(e,speed,origin){
  const direct=intercept(e,speed,origin),turn=observedTurn;
- if(!direct||!turn||e.vel!==turn.velocity||e.id!==focusId||p.mission)return direct;
+ if(!direct||!turn||e.vel!==turn.velocity||e.id!==focusId||!leadsTurns(e))return direct;
  let t=dist(direct,origin)/speed;
  if(t>.65)return direct;
  // Integrate the observed turn over the round's flight, then recheck

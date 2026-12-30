@@ -11,7 +11,7 @@ const evacuationTalk={
  wing:['Nami Kade','I can hold the approach for you. It has to be your ship at the lock. That cell has been listening to your engine since the lair.'],
  docket:['President Ivers','This is my seal. If a ship from home challenges your flight, give them the number under it. I signed the same one for the pilots on the ridge.'],
  padWind:['Nami Kade','There’s a glider tied beside the fuel bowser. The children here take it up to measure the wind. Somebody brought it back and tied a proper knot, even today.'],
- pump:['Elias Rook','There was a little blue one just like that at Freeport. Leave the knot. If they come back they’ll know where to look.'],
+ pump:['Elias Rook','There was a little blue one just like that at Haven. Leave the knot. If they come back they’ll know where to look.'],
  glass:['Mara Senet','The cell can ask for that door to open. I’m building a carrier for it. Elias, I need the engine signature from the ship that took it out of the lair.'],
  hull:['Orrel','You can take a Jackal Crown from our stores or keep your own ship. The yard has my requisition. Either way, the decision to take that key through is yours.'],
  sign:['Elias Rook','Put my name down. I want to see what happens when somebody knocks from this side.'],
@@ -174,7 +174,8 @@ function hearthReunionLog(){
  if(p.slot!=='classic'||(!p.pardonGranted&&p.chapter<13))return '';
  const lines=[
   'I put my Solitary Star on the table. Kade kept hers pinned to her coat. Ivers signed both pardons. Ward asked the barman for an envelope. He slid it across to me when he saw me trying to fold mine.',
-  'Hasumi went home to help open the ports again. Tobin is out of the service. I can send his next letter straight to the shop. There’s still no word from von Kessel. I’ve seen him get out of worse places.',
+  'Hasumi went home to help open the ports again. Tobin is out of the service. I can send his next letter straight to the shop. Otto von Kessel left the gate watch as soon as Orrel would let him. He has a book of names to take home.',
+  'Quill and Senet want to go back to Golden Anchor, with permits this time. They’ve asked me for a price to fly the crew. I told them to bring gloves.',
   'The last Choir ships went through the gate. Orrel left people on watch there.'
  ];
  lines.push(...ferryWatchNotes());
