@@ -107,11 +107,14 @@ function contactTask(e,hint=''){
  if(engaged)return say('wait','Hold course','on autopilot','',taskArrival(e));
  const closed=closedPortTask(e);
  if(closed)return closed;
- const barred=step()?.kind==='crossing'&&!p.mission.gateCleared||flight.dockRefused?.id===e.id&&simTime-flight.dockRefused.at<20;
+ const shut=concordGateRestriction(e),refused=flight.dockRefused?.id===e.id&&simTime-flight.dockRefused.at<20;
+ const barred=!!shut||step()?.kind==='crossing'&&!p.mission.gateCleared||refused;
  // An order to approach first names Go To. Dock would only be refused.
  if(!barred&&!(keysWanted.includes('F2')&&!keysWanted.includes('F3')&&helmOffers('goto',e))&&helmOffers('dock',e))return say('act',['gate','hole','lane'].includes(e.kind)?'Take':'Dock at',name,'dock',taskRange(e));
  // Go To ends beside its contact. Asking for it again there does nothing.
- const beside=dist(flight.pos,e.pos);
+ const beside=dist(flight.pos,e.pos),there=flight.arrived?.id===e.id&&dist(flight.arrived.pos,flight.pos)<60&&V.len(flight.vel)<12;
+ // Neither key does anything here, so say what is in the way.
+ if(there)return {...say('wait','Hold position','near '+name,''),...(barred&&(shut||refused&&flight.dockRefused.why)?{goal:shut||flight.dockRefused.why}:{})};
  if(e.kind==='waypoint'&&beside<(e.r||0)+110&&V.len(flight.vel)<12)return say('wait','Hold position','near '+name,'');
  if(helmOffers('goto',e))return say('act',canFollowContact(e)&&beside<600?'Follow':'Go to',name,'goto',taskRange(e));
  return null;
@@ -179,22 +182,25 @@ function hostileTask(e,nearest=false){
  // The outer wall blocks Go To. The pilot has to fly there by hand.
  return !(e.cloak>=.99)&&outerSphereActive()?say('hold','Fly to','ahead'):say('wait','Watch for','');
 }
+// Orders to leave that a fight, or a detour, would lose.
+function timedExit(st=step()){
+ if(st?.escapeFlight||st?.kind==='escape'||st?.kind==='wagerRace')return true;
+ // Hasumi covers the withdrawal. Tracking the nearest cruiser here can
+ // keep the crossing off the plate for the entire passage window.
+ const rescue=p.mission?.expeditionState,fleet=rescue?.veilFleet;
+ if(fleet?.recalled||fleet?.rejoin)return true;
+ // The last order at each end of Frostline is to leave, and it is timed. More
+ // ships keep coming, so do not let them take the way out off the plate.
+ if((rescue?.vigilArray||rescue?.prisonEscape)&&rescue.phase==='open'||
+   rescue?.prisonReturn?.heard.includes('carrierInvitation'))return true;
+ // With the generators down, the aperture is closing and the shell sends relief
+ // for every ship lost. The way in, and later out, comes first.
+ return !!st?.lair&&['climb','lip','throat','rise','coreExit','keel','clear','open'].includes(rescue?.phase);
+}
 // The nearest attacker, or the one the order needs first. Some steps are
 // lost by staying to fight, so those keep their own order.
 function attackerTask(st){
- if(st?.escapeFlight||st?.kind==='escape'||st?.kind==='wagerRace'||flight.autoMode==='dock')return null;
- // Hasumi covers the withdrawal. Tracking the nearest cruiser here can
- // keep the crossing off the plate for the entire passage window.
- const fleet=p.mission?.expeditionState?.veilFleet;
- if(fleet?.recalled||fleet?.rejoin)return null;
- // The last order at each end of Frostline is to leave, and it is timed. More
- // ships keep coming, so do not let them take the way out off the plate.
- const rescue=p.mission?.expeditionState;
- if((rescue?.vigilArray||rescue?.prisonEscape)&&rescue.phase==='open'||
-   rescue?.prisonReturn?.heard.includes('carrierInvitation'))return null;
- // With the generators down, the aperture is closing and the shell sends relief
- // for every ship lost. The way in, and later out, comes first.
- if(step()?.lair&&['climb','lip','throat','rise','coreExit','keel','clear','open'].includes(rescue?.phase))return null;
+ if(flight.autoMode==='dock'||timedExit(st))return null;
  // The blockading cruisers hold their line for Night Ferry's guns. Once
  // beaten, they are not worth another round.
  // Nobody is asked to turn and fight a battleship that neither the order nor

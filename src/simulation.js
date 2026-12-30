@@ -1953,7 +1953,7 @@ function updateFlight(dt){
  else if(approach&&!avoid&&d<5500)berthUp=approach.up;
   const frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0)),[yd,pd]=pilotAimError(frame,to);
   yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;
-  if(stationary)stop=auto.archRoute||auto.lairFix?5:auto.r+56;if(stationary&&auto.wagerGrid&&surveyedWagerStart())stop=34;if(stationary&&auto.witnessFix)stop=12;if(dock&&f.dockingWait===auto.id)stop=fieldRange(auto)-5;
+  if(stationary)stop=auto.archRoute||auto.lairFix?5:auto.r+56;if(stationary&&auto.wagerGrid)stop=34;if(stationary&&auto.witnessFix)stop=12;if(dock&&f.dockingWait===auto.id)stop=fieldRange(auto)-5;
   if(stationary&&(auto.claimWreck||auto.unreadSeal||auto.acousticArray||auto.routeRecorder||auto.exchangeRelay||auto.auctionShell&&!auto.bidCase))stop=fieldRange(auto)-12;
   if(stationary&&auto.riftSpike)stop=riftMineTriggerRadius(auto)+pilotModelRadius()+56;
   if(port||auto.oreAid)stop=stationary?6:0;
@@ -2079,7 +2079,7 @@ function updateFlight(dt){
   }
   if((gridAim||arriving&&holding)&&V.dot(frame[2],to)<.999995*aimD){
    desiredSpeed=0;f.throttle=0;f.cruise=false;f.charge=0;
-  }else if(galleryReady&&stationary&&!following&&d<stop+18&&(!avoid||atWreck)){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
+  }else if(galleryReady&&stationary&&!following&&d<stop+18&&(!avoid||atWreck)){f.arrived={id:auto.id,pos:f.pos.slice()};f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
   if(avoid&&!f.orbitalDetour){
    const thrust=smoothStep(clamp((V.dot(frame[2],to)/Math.max(1,aimD)-.27)/.64,0,1));
    desiredSpeed=f.trafficHold?0:Math.min(170,Math.max(desiredSpeed,Math.min(aimD,fullDrive)))*thrust;

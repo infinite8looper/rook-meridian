@@ -145,7 +145,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
    if(!e.recoveryWait){e.driveOut=false;e.name='Merrit Fenn · recovery clearance'}
    return true;
  }
- const ports=flightActors().filter(o=>!o.dead&&(!isGasRefinery(o)||veil19MinerAdmits(o,e.mooring))&&!o.uninhabited&&!o.gasGiant&&['station','planet','gate'].includes(o.kind));
+ const ports=flightActors().filter(o=>(o.kind==='station'||o.kind==='planet'||o.kind==='gate')&&!o.dead&&(!isGasRefinery(o)||veil19MinerAdmits(o,e.mooring))&&!o.uninhabited&&!o.gasGiant);
  if(!assignedPort&&ports.length<2)return false;
  let destination=assignedPort||getE(e.routeDestination);
  if(!destination&&e.riftLine){

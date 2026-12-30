@@ -9,7 +9,7 @@ function flightSceneIndex(){
  const actors=[],groups=[];
  let group;
  for(const e of world){
-  if(e.kind!=='rock'||!(e.outerRockCell||e.mantleCell)||!e.fieldRock){
+  if(e.kind!=='rock'||!(e.outerRockCell||e.mantleCell||e.wagerTailings)||!e.fieldRock){
    actors.push(e);group=null;continue;
   }
   if(!group||group.rocks.length>=12){

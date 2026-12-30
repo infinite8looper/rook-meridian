@@ -172,7 +172,7 @@ function updateManeuverStrip(){
 }
 function pilotCommand(id){
  if(mode!=='flight')return;
- const hold=heldDockOrder(),active=currentManeuver(hold),selection=target(),state=pilotControlState(id,selection,active,hold);
+ const hold=heldDockOrder(),active=currentManeuver(hold),selection=target(),state=pilotControlState(id,selection,active,hold),noticed=flight.deckNotice;
  if(!state.available){
   if(id==='cruise'&&p.cruiseDisabled&&!transit)toggleCruise();
   else if(!transitHasHelm())notify(id==='wing'?passageRefusal(selection)||'Select a friendly ship to join formation.':id==='dock'?'Select a port, gate or lane to dock.':id==='goto'?'Select a contact first.':'Flight control unavailable');
@@ -182,9 +182,9 @@ function pilotCommand(id){
  else if(id==='cruise')toggleCruise();
  else if(id==='manual'||state.selected&&(transit||selectedManeuverTarget(id,selection,hold)))manualFlight();
  else maneuver(id==='wing'?'formation':id==='goto'&&canTrackContact(selection)?'track':id,selection);
- // Remember a refused berth so the plate stops asking for it.
+ // Remember a refused berth, and why, so the plate stops asking for it.
  if(id==='dock'&&mode==='flight'&&!state.selected&&selection&&flight.auto!==selection.id&&!flight.sequence&&!transit&&!flight.dockingWait&&!heldDockOrder()&&currentManeuver()!=='dock')
-  flight.dockRefused={id:selection.id,at:simTime};
+  flight.dockRefused={id:selection.id,at:simTime,why:flight.deckNotice!==noticed?flight.deckNotice?.text:''};
  if(mode==='flight')updateManeuverStrip();
 }
 function drawSteeringCue(g,w,h){
