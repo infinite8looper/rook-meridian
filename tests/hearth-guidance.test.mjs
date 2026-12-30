@@ -200,7 +200,7 @@ test('the arrivals host uses his own recording and gestures on its clock',()=>{
  run(`doAction('hearth:next');
  const [host,greeting]=hearthMeetings.bar[0],marrKey=VoiceBank.key(greeting,host);
  const hostAt=time=>hearthBarParty('counter',5,host,greeting,time,5).cast.find(a=>a.role==='bartender');`);
- assert.match(screen(run),/Olin Marr · Bartender/);
+ assert.match(screen(run),/Olin Pruett · Bartender/);
  assert.equal(run('hearthBarVisit.speaker'),'Olin Marr');
  assert.equal(run("VoiceBank.profile(host).id"),'Olin Marr');
  assert.ok(run("VoiceBank.clips[marrKey]&&!VoiceBank.clips[VoiceBank.key(greeting,'Bartender')]"));

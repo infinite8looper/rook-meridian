@@ -19,8 +19,10 @@ function regionalCombatProfile(region=localProfile||trainingMarket){
 // rank. The same fit can cover several chapters without a market break.
 const progressionFits=[
  ['Waylark','Writ Mk I'],['Waylark','Writ Mk II'],
+ // The Lance bought for the Needlefish moves to the Velite with its owner. No
+ // class 5 gun on the route matches its output.
  ['Nightjar','Writ Mk III'],['Needlefish','Violet Lance IV','Hooktooth'],
- ['Velite','Tuned Hooktooth'],['Lurcher','Longwatch Lance'],
+ ['Velite','Violet Lance IV','Tuned Hooktooth'],['Lurcher','Longwatch Lance'],
  ['Lintel','Violet Lance VII','Windrow Mk III'],
  // First independent expeditions. Both returns reached Hearth at rank 20
  // with ~210k. Price a complete, legal mixed bank at the home yard, with
@@ -38,7 +40,7 @@ const progressionFits=[
  // A purchased ship carries its yard generator. Expansion hulls with no
  // listed kit use their own field, just as hullShieldKit does at launch.
  const shield=ShieldMarkets.kit(hull)?.shieldPoints??hull.shield;
- return {hull,shield,weapon,standard,homeRefit:oppositionTier!=null,tier:oppositionTier??Math.min(hull.weaponClass,weapon.tier),
+ return {hull,shield,weapon,standard,homeRefit:oppositionTier!=null,tier:oppositionTier??Math.min(hull.weaponClass,Math.max(weapon.tier,standard.tier)),
   armorDps:output(weapon)+(hull.mounts-1)*output(standard),
   shieldDps:field(weapon)+(hull.mounts-1)*field(standard)};
 });
@@ -63,6 +65,37 @@ const veteranPatrolStep=4;
 function patrolBenchmark(system){
  return progressionFits[regionalFitSteps.get(system)-1];
 }
+// Board commissions and raider bounties by the same order of first visits, so
+// work beyond the home systems keeps up with the ships flying there. Combat
+// carries the whole premium. Surveys, courier runs and time trials carry less.
+const regionalPay={
+ combat:[1,1.1,1.5,1.8,2.4,3,3.8,5.5,8,10],
+ peaceful:[1,1.05,1.25,1.4,1.7,2,2.4,3.2,4.5,5.5]
+};
+function regionalPayScale(system,peaceful=false){
+ return regionalPay[peaceful?'peaceful':'combat'][(regionalFitSteps.get(system)||1)-1];
+}
+// Contract emplacements are armoured for seconds of steady hits from the
+// region's planned bank, a quarter of them on the field. The order carries the
+// revision, so platforms signed for earlier keep the hull they were posted with.
+function fortifyPlatform(e,seconds){
+ const fit=patrolBenchmark(p.system);if(!fit)return;
+ const work=seconds*(prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1);
+ e.maxHealth=e.health=Math.round(Math.max(e.health,.75*work*fit.armorDps));
+ e.shield=Math.round(Math.max(e.shield,.25*work*fit.shieldDps));
+ const gun=e.perimeterGun;if(!gun)return;
+ // Four carriages all finding their mark would open the planned ship in ten
+ // seconds. The deck masks some of them and a strafing pilot dodges the rest.
+ const damage=Math.max(gun.damage,(fit.hull.hull+fit.shield)/(10*.78*.39*4*gun.rate));
+ Object.assign(gun,{damage,shieldDamage:damage*(gun.shieldDamage||gun.damage)/gun.damage});
+}
+// Raiders and patrols pay by where they fly. A ship that belongs to a story
+// order or a contract keeps the flat fee, because the order has its own pay.
+function raiderBounty(e){
+ const fee=85+p.chapter*12;
+ return e.kind==='enemy'&&!e.mission?Math.round(fee*regionalPayScale(p.system)):fee;
+}
+function terminalPlatformSeconds(level){return clamp(6+.8*(level-8),6,28)}
 function expectedCombatFit(e){
  if(e.veteranPatrol)return progressionFits[veteranPatrolStep-1];
  const chapter=p.mission?.index??p.chapter;
@@ -164,8 +197,17 @@ function equipRegionalRaider(e,difficulty){
 // Twelve seconds and a .6 s pause killed 14 of 32 simulated pilots with poor
 // aim once a second raider arrived. Sixteen and .9 killed two of the same 32.
 const loneRaiderSeconds=16;
+// The same measure for wings and contract flights that meet a fast field.
+const quickPatrolSeconds=10;
+// And the least time one ship of an early wing needs.
+const earlyPatrolSeconds=[28,16];
 function loneRaider(e){
  return !!e.ambientRaider&&!e.mission&&!p.mission&&prefs.difficulty==='Pilot';
+}
+// A ship met with others about, or on a contract, keeps its wing discipline after
+// the rest are gone. The last one never hits harder than it did in company.
+function fliesInWing(e){
+ return e.inWing||=!!p.mission||world.some(q=>q!==e&&q.kind==='enemy'&&!q.dead);
 }
 function npcSalvoDamage(e,weapon,count){
  if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e)||e.foundryPass!==undefined||e.prisonBatteries||sphereInterceptor(e)||e.frontierSlot!=null)return weapon.damage;
@@ -189,16 +231,26 @@ function npcSalvoDamage(e,weapon,count){
  // limit for legacy pilots and long, scripted waves with allied escorts.
  const patrol=!e.mission||p.mission?.source==='job';
  const field=patrol?fit.shield:Math.min(fit.shield,fit.hull.shield);
- const protection=(fit.hull.hull+field)/Math.max(hullFactor,shieldFactor);
+ // The Lintel and the expedition hulls recharge more than three times as fast
+ // as a yard's own generator. Between passes that repaired everything a patrol
+ // built for the slower field could do. Arm patrols there for what it restores.
+ const quick=patrol&&(ShieldMarkets.kit(fit.hull)||shieldFallback).regen>.05;
+ const restored=quick?field*8*shieldFallback.regen:0;
+ const protection=(fit.hull.hull+field+restored)/Math.max(hullFactor,shieldFactor);
  const pilotGain=.78*.39; // pilotDamageGain × pilotIncomingFireScale, independent of current preference
  const rate=pilotGain*count*weapon.rate;
- const ceiling=protection/(8*rate);
+ // From Colorado to the Edge the wings fly agile fighters against a pilot with
+ // a small, slow field. Three of them cost simulated pilots more hull there
+ // than any wing further out, so together they hold back. One alone does not.
+ // Kusari's inner systems come halfway back.
+ const early=patrol&&!e.veteranPatrol&&!loneRaider(e)&&fit.tier>1&&fit.tier<6&&fliesInWing(e);
+ const ceiling=protection/((early?earlyPatrolSeconds[fit.tier<5?0:1]:8)*rate);
  // A lightly armed patrol gets at most a quarter more output. Avoid
  // boosting authored encounters or changing the damage of friendly guns.
  // A lone raider keeps its guns on the pilot for only a fraction of
  // each circuit, while the field recharges throughout. Set its armament by
  // the region's planned refit so that one ship is still worth fighting.
- const service=loneRaider(e)?protection/(loneRaiderSeconds*rate):patrol?Math.min(damage*1.25,protection/(24*rate)):0;
+ const service=loneRaider(e)&&!quick?protection/(loneRaiderSeconds*rate):quick?protection/(quickPatrolSeconds*rate):patrol?Math.min(damage*1.25,protection/(24*rate)):0;
  return Math.min(ceiling,Math.max(damage,service));
 }
 function npcWeaponMounts(e,includeDestroyed=false){

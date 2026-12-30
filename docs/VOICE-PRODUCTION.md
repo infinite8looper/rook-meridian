@@ -147,9 +147,9 @@ The university cast has [15 night class recordings](voice-review.html?scene=nigh
 
 Run `node scripts/voice-catalog.cjs`, then use `scripts/record-qwen.py --speaker "Ruth Denby" --scene seventh-paper --references docs/voice-auditions/night-class --limit 20 --output /tmp/rook-ruth-paper` in the MLX voice environment. For guests, substitute their names, the university-bar reference directory and separate output paths. Check assets/voice-takes.json for the selected seeds. The recording pass used offline Qwen3 TTS Base with the existing cast. Local transcription flagged ambiguous words. Alternate seeds and four revised lines reduced mismatches. Similar-sounding words like ferry and fairy remain a listening check. Review tone, timing and the bar mix by ear before signing off.
 
-## Mina and Jori Olt
+## Agnes and Jori Olt
 
-[Listen to the eight recordings](voice-review.html?scene=borrowed-suit). The two independently designed Qwen3 voices use the prompts, model and seed in [borrowed-suit](voice-auditions/borrowed-suit/). The shared seed is 40556. The second takes of Mina’s call and Jori’s turned-back ferry line kept their endings. The other six use the first take. Keep the final “it” on the line about Jori’s foot. The catalog now contains 3,344 clips.
+[Listen to the eight recordings](voice-review.html?scene=borrowed-suit). The two independently designed Qwen3 voices use the prompts, model and seed in [borrowed-suit](voice-auditions/borrowed-suit/). The shared seed is 40556. The second takes of Agnes’s call and Jori’s turned-back ferry line kept their endings. The other six use the first take. Keep the final “it” on the line about Jori’s foot. The catalog now contains 3,344 clips.
 
 In [the flight check](BROWSER-QA.md#a-borrowed-suit) compare the field scan with the signal on the landing apron. The same six valve times drive the pressure sounds and the trace. Check the pause after the third puff at ordinary music volume. Listen for the family call after returning from the rescue and the appropriate opening at Hearth. The automated runs check playback clocks with Chrome muted. Listen on physical speakers before signing off on the mix.
 
@@ -468,9 +468,9 @@ The Greenwater equipment release adds 13 prerecorded ship-computer recovery repo
 
 ## Greyhaven departure and homecomings
 
-Krell’s Refuge has 95 prerecorded exchanges, including alternate answers and optional return visits. The reference voices cover Rook, Kade, Tobin, Quill, Senet, Anja (the relay operator, recorded as Bartender), Krell, Hasumi, Shear One and the Directorate examiner. The installed catalog contains 881 recordings across 42 identities. Rook and Kade use the conversational references from the Greyhaven reunion. The browser plays the delivered MP3s.
+Krell’s Refuge has 95 prerecorded exchanges, including alternate answers and optional return visits. The reference voices cover Rook, Kade, Tobin, Quill, Senet, Ingrid (the relay operator, recorded as Bartender), Krell, Hasumi, Shear One and the Directorate examiner. The installed catalog contains 881 recordings across 42 identities. Rook and Kade use the conversational references from the Greyhaven reunion. The browser plays the delivered MP3s.
 
-For a listening pass, compare Tobin’s two blockade replies, Quill asking Anja about the message to his father, and Quill’s account after the spool reaches Verdant Gate. Search their lines on the [installed voice review page](voice-review.html).
+For a listening pass, compare Tobin’s two blockade replies, Quill asking Ingrid about the message to his father, and Quill’s account after the spool reaches Verdant Gate. Search their lines on the [installed voice review page](voice-review.html).
 
 ## Quiet Landing night shift
 
@@ -595,3 +595,13 @@ Seven corrected lines, three new story lines and three radio calls for the Azure
 Three calls from the print flight still said “Ena” after the script changed to “Rika”. They were recorded again from the same Ira Voigt and Anja Reiss references. `tests/voice-production.test.mjs` now fails when an installed recording no longer matches its line.
 
 Nobody has listened to these sixteen clips yet. They were checked by transcription, loudness and pace against other lines by the same speaker. Three transcription models read the new passport take as “Crown League”.
+
+## Story flow retakes
+
+Twenty-four lines were re-recorded on December 29 because the old words contradicted another scene, repeated news or named someone too early. `docs/STORY-REVIEW.md` lists the corrections. Each uses the reference already used by the rest of that character's lines, seed offset zero and no edits. Whisper small and base were run on all of them. The relay operator is called Ingrid because takes with the first choice of name, Signe, were transcribed as “Sydney”.
+
+Strider's “Sunward patrol to incoming convoy” kept its clip. It moved from the end of the canteen conversation to the radio in the border lane.
+
+Four more followed the same day for changed names: Lane control and Strider (the guard ship Undaunted), Tobin (Tobin Hobbs) and the Sundial's captain (Moritz). Olin Pruett's recordings are still filed under “Olin Marr”, and Agnes Olt's under “Mina Olt”. Jori Olt's four lines that name his sister were re-recorded too.
+
+Nobody has listened to these clips yet.

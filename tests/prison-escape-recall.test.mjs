@@ -141,3 +141,20 @@ test('an older Greyfin warning resumes under its own counter or retires after th
  radio=null;at=null;updateRescueFlight(.01);const obsolete=!r.recall&&!r.calls.includes('gateRecall')&&!r.orderRecording&&at===null;`);
  assert.ok(run('promoted&&obsolete'));
 });
+
+test('the plate keeps the way home in view while the return order is being timed',()=>{
+ const run=prisonLaunch();
+ run(`rescuePhase('open');r.heard.push('gatePassage');near(gate(),1500);
+ const hunter=expeditionHostiles().find(e=>isFlightVessel(e)&&isHostile(e));hunter.cloak=0;
+ hunter.pos=V.add(flight.pos,[0,0,500]);focusId=gate().id;
+ const plate=()=>{const a=currentTask()?.action;return a&&{verb:a.verb,object:a.object,command:a.command}};`);
+ assert.ok(run('radioThreat(hunter)'),'a pursuer is close enough to fight');
+ for(const hit of ['-Infinity','simTime']){
+  run('flight.lastHit='+hit);
+  assert.doesNotMatch(run('JSON.stringify(plate())'),/Track|Target/);
+  assert.match(run('JSON.stringify(plate())'),/Meridian/);
+ }
+ // A pilot who has locked the pursuer is told how to get the gate back.
+ run('focusId=hunter.id');
+ assert.match(run('JSON.stringify(plate())'),/Select.*Meridian/);
+});

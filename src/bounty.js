@@ -223,7 +223,7 @@ function spawnBountyWing(st,s,group=s.relief?'reserve':'first'){
   // saves may have no record at all for a retired seat.
   if(formed&&s.relief&&!later&&!saved)continue;
   const slot=i-first,pos=V.add(anchor,formed?terminalFighterSeat(slot):[(slot%2?1:-1)*(125+135*slot),80*slot,110*slot]);
-  const spec=st.terminalTargets?.[i]||{enemyName:prefix+' '+(i+1),model:saved?.model};
+  const target=st.terminalTargets?.[i],spec=target?{...target,posted:true}:{enemyName:prefix+' '+(i+1),model:saved?.model};
   // The Navy support wing shares makeEnemy. Only the marked flights
   // and their reserves get the veteran contract's reinforcement.
   const e=makeEnemy(pos,true,i,p.mission.def.veteranPatrol?{...spec,veteranPatrol:true}:spec);
@@ -236,13 +236,14 @@ function spawnBountyWing(st,s,group=s.relief?'reserve':'first'){
    e.perimeterGun={...gun,refire:1/gun.rate,range:perimeterRange(level)};
    e.maxHealth=e.health=Math.round(e.health*clamp(1.25+level*.08,2,2.65));
    e.shield=Math.round(e.shield*3);
+   if(st.fortified)fortifyPlatform(e,terminalPlatformSeconds(level));
   }else if(i===0&&e.structure&&p.mission.def.patrolCall?.mail){
    e.sortingOffice=true;
    e.vesselClass='Converted sorting office';
    // The two reinforced decks take longer to clear than the free-standing
    // platform. Snapshot restoration below preserves previously earned damage.
    e.maxHealth=e.health*=5;
-  }
+  }else if(i===0&&e.structure&&st.fortified)fortifyPlatform(e,terminalPlatformSeconds(p.mission.def.difficultyLevel));
   e.passSlot=i;e.bountyLeg=st.leg;e.bountySlot=i;
   e.bountyRegistry=JSON.stringify([s.registry??'legacy',p.mission.def.bountySeed,st.leg,i]);
   if(formed&&!saved){
@@ -296,7 +297,7 @@ function updateBounty(dt){
  if(fix)fix.dead=true;
  s.active=true;const lead=spawnBountyWing(st,s);objectiveId=focusId=lead.id;
  const call=p.mission.def.patrolCall;
- if(call?.mail)notify('Els Linn · Scan the platform (O) within '+displayDistance(cargoScannerRange)+' before it goes down',9000);
+ if(call?.mail)notify('Els Venn · Scan the platform (O) within '+displayDistance(cargoScannerRange)+' before it goes down',9000);
  else if(call?.spire)notify(bountyOrders().join(' · '),6500);
  else if(call)notify(call.ship+' · Scan (O) within '+displayDistance(cargoScannerRange)+' to warn the crew',9000);
  else if(p.mission.def.terminalType==='installation')notify(bountyOrders().join(' · '),5000);
@@ -415,7 +416,7 @@ function briefLocalPatrol(job,index,seed,crewIndex=0){
   ['Thin Blue','A glassworks tug has a tow order for an occupied cabin. The demolition crew is already waiting.','The tug pulled the empty cabin. The family next door watched from their kitchen.','The tow was called off. The crew spent the night chalking numbers on the doors.']
  ];
  const [ship,...opening]=ward?
-  ['Morning Rounds','The hospital ferry has two clearances in the same hand. Mina Olt is taking Jori home on her.','Mina called from home. “Dad set a place for you. I told him you were still up there.”','The ferry turned back. Mina gave her chair to a night nurse and slept on the floor beside Jori.']:
+  ['Morning Rounds','The hospital ferry has two clearances in the same hand. Agnes Olt is taking Jori home on her.','Agnes called from home. “Dad set a place for you. I told him you were still up there.”','The ferry turned back. Agnes gave her chair to a night nurse and slept on the floor beside Jori.']:
   routes[(hash(seed)+index)%routes.length];
  // Receipts stay at the hiring port. Crews can meet Rook anywhere,
  // including before anyone has carried their letter to the notebook.
@@ -565,7 +566,7 @@ function briefDeadLetters(jobs){
  const job=local.sort((a,b)=>b.reward-a.reward)[0];
  if(!job)return;
  job.title='Dead letters';
- job.brief='Els Linn · “That platform used to sort the post. I’ve got a drawer full of letters for Beckford with nowhere to send them. Can you scan its forwarding list before it goes?” '+job.brief;
+ job.brief='Els Venn · “That platform used to sort the post. I’ve got a drawer full of letters for Beckford with nowhere to send them. Can you scan its forwarding list before it goes?” '+job.brief;
  job.patrolCall={ship:'Dead letters',mail:true,
   early:'Els called. “I found a forwarding address for the boy who swept the lab. His mum’s been sending him a birthday card every year. There are four here.”',
   late:'Els bought a box of envelopes. She’s sending the letters back with a note in each one to say where she looked.'};
@@ -630,7 +631,7 @@ function interceptPatrolCall(e){
   if(s.warned)return false;
   s.warned=true;
   log('Dead letters · Sent the sorting office’s forwarding list to Els.');
-  notify('Forwarding list sent · Els Linn acknowledged',5000);
+  notify('Forwarding list sent · Els Venn acknowledged',5000);
   save();return true;
  }
  if(s.relief&&!s.warned)return false;

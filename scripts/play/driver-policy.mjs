@@ -516,7 +516,8 @@ export async function flightPolicy(ctx, s) {
     if(f.mouseFlight)return input.tap('Space','release the helm for Bellwether');
     return navigate(ctx,s);
   }
-  if(ctx.opt['founders-heat']&&s.p?.heat)return flyFoundersHeat(ctx,s);
+  // The campaign's own race needs the same helm as the separate heat.
+  if((ctx.opt['founders-heat']||s.m?.kind==='wagerRace')&&s.p?.heat)return flyFoundersHeat(ctx,s);
   if(ctx.opt['hollis-visit']||(!s.m&&s.p?.wager?.course&&f.objective!=null)){
     if(s.p.wager?.playing)return;
     await replenishEscort(ctx,s);
@@ -891,6 +892,7 @@ export async function flightPolicy(ctx, s) {
   for (const c of turned) alliedContacts.add(contactKey(c));
   const hostiles = s.contacts.filter(c => c.hostile && !resisting(c) && !alliedContacts.has(contactKey(c))), nearest = hostiles[0];
   let fighting = nearest && (nearest.d < 900 || nearest.mission && nearest.d < 1500 || f.lastHitAgo < 5 && nearest.d < 1900 || st.combat && nearest.d < 2600);
+  if(fighting&&st.scopeClearUntil>Date.now()&&f.lastHitAgo>=5&&!hostiles.some(c=>c.id===f.focus))fighting=false;
   // Convoy discipline: on an escort leg the transports leave through the lane with whoever is in
   // formation, so stay on a short leash and only fight what comes to the convoy.
   const ward = s.contacts.find(c => c.id === f.objective);
@@ -899,6 +901,15 @@ export async function flightPolicy(ctx, s) {
   if(fighting && PASSAGE.includes((ward??s.contacts.find(c=>c.id===address))?.kind) &&
     hostiles.every(c=>c.kind==='traffic'&&!c.mission)){
     await leaveCombat(ctx,s);
+    return navigate(ctx,s);
+  }
+  // When the plate puts a crossing, a berth or a marked course ahead of the
+  // ships in pursuit, leave.
+  if(fighting&&s.m&&[...PASSAGE,...PORT,'waypoint'].includes(ward?.kind)&&(f.auto===ward.id&&f.autoMode==='dock'||s.plate?.shown&&
+    (s.plate.cap==='F3'||s.plate.cap==='N'&&s.plate.verb==='Select'&&f.focus!==ward.id||
+      s.plate.cap==='F2'&&!/^(Track|Target|Close|Fire|Keep)/.test(s.plate.verb||'')||f.auto===ward.id&&s.plate.verb==='Hold course'))){
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight){if(every(st,'lastSpace',700))await input.tap('Space','release the helm for the crossing');return}
     return navigate(ctx,s);
   }
   if(ctx.opt['sable-escort']&&s.p.passage==='fight-4'&&ward?.hostile&&ward.mission){
@@ -915,6 +926,16 @@ export async function flightPolicy(ctx, s) {
     if (ward.d > 330) st.rejoin = true; else if (ward.d < 140) st.rejoin = false;
     if (st.rejoin || !nearest || nearest.d > 520) { if (fighting && st.rejoin && every(st, 'rejoinLog', 15000)) { say('convoy leash · breaking off to rejoin', ward.name, Math.round(ward.d) + ' m'); ledger.event(s, 'rejoin', 'broke off combat to rejoin ' + ward.name + ' at ' + Math.round(ward.d) + ' m'); } fighting = false; }
   } else st.rejoin = false;
+  // A signal the order asks for can end the fight. Once the plate has offered
+  // it, send it from inside its range before turning back to the guards.
+  if(fighting&&s.m){
+    if(s.plate?.shown&&s.plate.cap==='O'&&f.objective!=null)st.signal=f.objective;
+    const mark=st.signal===f.objective&&s.contacts.find(c=>c.id===st.signal&&c.kind==='beacon');
+    if(mark&&mark.d<640){
+      if(!every(st,'signalKey',500))return;
+      return input.tap(f.focus===mark.id?'KeyO':'KeyN',f.focus===mark.id?s.plate?.verb||'signal':'select the signal');
+    }
+  }
   if (fighting) { await fight(ctx, s, hostiles); return; }
   await leaveCombat(ctx, s);
   if (await loot(ctx, s)) return;
@@ -1103,6 +1124,10 @@ async function fight(ctx, s, hostiles) {
     if(f.mouseFlight)await input.move(W/2,H/2);
     if (every(st, 'lastR', 600)){
       st.lastNearestFocus=focus?.id;st.lastNearestAt=s.now;
+      // R answers "Sensors clear" when the ships still about are out of
+      // scanner range. After three empty scans, get on with the order.
+      st.emptyScans=focus?0:(st.emptyScans||0)+1;
+      if(st.emptyScans>=3){st.emptyScans=0;st.scopeClearUntil=Date.now()+15000;say('nothing on the scope · back to the order')}
       await input.tap('KeyR', 'nearest hostile');
     }
     return;
@@ -1197,6 +1222,13 @@ async function navigate(ctx, s) {
     if (key && every(st, 'plateKey', 2500)) await input.tap(key, s.plate.verb + ' ' + s.plate.object);
     return;
   }
+  // Between chapters the plate offers the whole crossing on Enter, by trade
+  // lane where that is quicker. Take it, then leave the plotted course alone.
+  if(!s.m&&f.localCourse&&f.auto!=null)return;
+  if(!s.m&&s.plate?.shown&&s.plate.cap==='Enter'&&!f.localCourse&&f.dockingWait==null){
+    if(every(st,'plateKey',2500))await input.tap('Enter',s.plate.verb+' '+s.plate.object);
+    return;
+  }
   if (id == null) return; // nothing marked: the story is talking, or there is nowhere to go yet
   const contact = s.contacts.find(c => c.id === id);
   if (f.focus !== id) { if (every(st, 'lastN', 1200)) await input.tap('KeyN', 'select mission objective'); return; }
@@ -1222,7 +1254,7 @@ async function navigate(ctx, s) {
   // Follow the visible helm instruction for the selected destination.
   if(PORT.includes(contact.kind)&&f.focus===id&&f.objective===id&&
      (s.plate?.shown&&s.plate.cap==='F3'||f.maneuver==='dock'&&f.auto===id))desired='dock';
-  const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
+  const raceReturn=(ctx.opt['founders-heat']||s.m?.kind==='wagerRace')&&s.p.heat?.phase==='won'&&s.p.heat.clear;
   if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (raceReturn || !s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
   else if (!contact.hostile && SHIP.includes(contact.kind) && s.m?.kind!=='boardWarrant') desired = 'wing';
   if(ctx.opt['lighter-escort']&&contact.kind==='station'&&s.p.lift.phase==='berth')desired='dock';
@@ -1271,6 +1303,19 @@ function shopChoice(s, find, tried) {
   return (s.p.hull < s.maxHull - .5 ? pick('supply:repair', 'repair hull') : null)
     || (s.p.bots < 5 ? pick('supply:bots', 'buy nanobots', 3) : null) || (s.p.bats < 5 ? pick('supply:bats', 'buy shield batteries', 3) : null)
     || (s.p.credits > 2500 ? pick('upgrade:reactor', 'buy a power plant upgrade') || pick('upgrade:shield', 'buy a shield upgrade') : null);
+}
+
+// The same counter continues below the fold. Scroll to what is short, and mend
+// worn guns and the projector when the whole bill is small change.
+function serviceStock(s){
+  if(!s.p||s.mode!=='station'||s.p.recruitment||!s.buttons.some(b=>b.action==='supply:bats'))return null;
+  const offered=a=>s.buttons.find(b=>b.action===a&&!b.disabled);
+  const cost=b=>Number(/([\d,]+) cr/.exec(b.label)?.[1].replaceAll(',',''));
+  const all=s.buttons.find(b=>b.action?.startsWith('allrepairs:')&&!b.disabled);
+  if(all&&cost(all)<=s.p.credits*.1)return all.action;
+  if(s.p.bats<5&&offered('supply:bats'))return 'supply:bats';
+  if(s.p.bots<5&&offered('supply:bots'))return 'supply:bots';
+  return null;
 }
 
 // Replay the independent interval from Lena's delivery. A weather survey
@@ -2213,7 +2258,7 @@ export async function dockedPolicy(ctx, s) {
   // Follow the outbound fitting advice once per empty socket. Verify the
   // highlighted gun and the advertised action before spending pilot funds.
   const ferryOrder=s.p?.chapter===12&&s.m?.step===5||s.p?.chapter===11&&s.m?.source==='story'&&s.m.step===1;
-  const hangar=s.buttons.find(b=>b.action?.startsWith('hangargun:')&&b.hit);
+  const hangar=s.buttons.find(b=>b.action?.startsWith('hangargun:'));
   if(s.mode==='station'&&s.p?.fittings&&(hangar||st.outbound||ferryOrder||!s.m&&[4,5].includes(s.p.chapter))){
     const offer=hangar??s.buttons.find(b=>b.action?.startsWith('checkgun:'));
     const bank=s.p.fittings.primary.filter(Number.isInteger).length;
@@ -2223,9 +2268,11 @@ export async function dockedPolicy(ctx, s) {
     }
     if(s.dom.tab==='outfit'&&st.outbound){
       const wanted=st.outbound;
-      if(bank>wanted.bank){st.outbound=null;return deskControl(ctx,s,'dock:'+wanted.tab,'outbound');}
+      const swap=s.buttons.find(b=>b.action==='fit:swap');
+      if(bank>wanted.bank||wanted.swapped&&!swap){st.outbound=null;return deskControl(ctx,s,'dock:'+wanted.tab,'outbound');}
       if(!s.buttons.some(b=>b.action==='pickware:'+wanted.index&&b.cls.includes('active')))
         throw Error('The recommended gun was not selected');
+      if(swap&&!swap.disabled){wanted.swapped=true;return deskControl(ctx,s,'fit:swap','outbound')}
       if(s.buttons.some(b=>b.action==='fit:add'&&!b.disabled))return deskControl(ctx,s,'fit:add','outbound');
       if(wanted.bought||!s.buttons.some(b=>b.action==='transact'&&/Buy to locker/.test(b.label)))
         throw Error('No open socket for the suggested gun');
@@ -2264,6 +2311,7 @@ export async function dockedPolicy(ctx, s) {
     else if (board && (s.p.earning || st.boardRead !== boardKey)) { st.boardRead = boardKey; choice = board; why = 'read the story card'; }
     else if (answers.length) { choice = answers.sort((a, b) => tried(a) - tried(b))[0]; why = 'first offered answer'; }
     else if (s.p && s.mode === 'station' && !s.p.recruitment && shopChoice(s, find, tried)) { [choice, why] = shopChoice(s, find, tried); }
+    else if (serviceStock(s) && (st.stockTries = st.stockPort === s.p.port ? st.stockTries + 1 : 1) <= 24) { st.stockPort = s.p.port; return deskControl(ctx, s, serviceStock(s), 'supplies'); }
     else if (needsService && find('service') && tried(find('service')) < 2) { choice = find('service'); why = 'open repairs and resupply before launch'; st.servicedPort = s.p.port + ':' + (s.m ? s.m.step : 'x'); }
     else if (find('launch') && tried(find('launch')) < 4) { choice = find('launch'); why = 'launch'; }
     else if (find('back') && tried(find('back')) < 3) { choice = find('back'); why = 'back'; }

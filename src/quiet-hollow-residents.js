@@ -137,7 +137,7 @@ function quietDraw(rows,weight,roll){
 function quietAssignOffer(person,roll,key){
  const own=factionStanding(person.faction),bribes=(person.bribes||[]).filter(f=>factionStanding(f)<brokerStanding);
  const stage=hearthRumorStage();
- const rumors=person.rumors.filter(([id,level,first=0,last=42])=>stage>=first&&stage<=last&&own>=level*20&&!p.residentHeard?.[id]&&person.rumorActive?.(id)!==false);
+ const rumors=person.rumors.filter(([id,level,first=0,last=42])=>stage>=first&&stage<=last&&own>=level*20&&!p.residentHeard?.[id]&&rumorStands(id)&&person.rumorActive?.(id)!==false);
  const rumorWeight=([,level,first=0,last=42])=>first>0&&last<42?64:(level+1)*5;
  const knowledge=(person.knowledge||(person.tip?[[252714,50000,2]]:[])).filter(([id,,level])=>own>=level*20&&!p.residentHeard?.[id]&&!residentReportKnown(id));
  const categories=[];

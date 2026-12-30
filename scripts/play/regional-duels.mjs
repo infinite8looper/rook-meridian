@@ -13,6 +13,8 @@
 // seconds if the first is still flying. --starter flies a new pilot's ship.
 // --pause=3 holds shield recharge for three seconds after a hit. --limit sets
 // the longest fight in seconds and --first the first seed, to split a batch.
+// --close keeps the pointer pilot inside the range of half the bank. Otherwise a
+// long Lance in the first socket has it fight beyond the reach of the other guns.
 import {parseArgs} from 'node:util';
 import {game} from './seed-chapter.mjs';
 import {manualGame,starterCode,pilotGrades,summarize,summaryHeader} from './manual-pilot.mjs';
@@ -20,7 +22,7 @@ import {manualGame,starterCode,pilotGrades,summarize,summaryHeader} from './manu
 const {values,positionals}=parseArgs({allowPositionals:true,options:{
  hz:{type:'string',default:'30'},bank:{type:'string',default:'mixed'},
  runs:{type:'string',default:'1'},reaction:{type:'string',default:'.85'},all:{type:'boolean'},wing:{type:'boolean'},
- pilot:{type:'string'},ambient:{type:'boolean'},starter:{type:'boolean'},pause:{type:'string',default:'0'},limit:{type:'string'},first:{type:'string',default:'0'},json:{type:'boolean'}
+ pilot:{type:'string'},close:{type:'boolean'},ambient:{type:'boolean'},starter:{type:'boolean'},pause:{type:'string',default:'0'},limit:{type:'string'},first:{type:'string',default:'0'},json:{type:'boolean'}
 }});
 const hz=Number(values.hz),runs=Number(values.runs),reactionSeconds=Number(values.reaction);
 if(!Number.isInteger(hz)||hz<10||hz>240||!Number.isInteger(runs)||runs<1||
@@ -49,7 +51,7 @@ function manualDuel(system,i){
    if(!isHostile(foe))throw Error('Missing hostile in '+p.system);
   }
   const alone=${!!values.ambient};if(alone)enemies[0].ambientRaider=true;
-  const pilot=manualPilot('${i}',${JSON.stringify(pilotGrades[values.pilot])},${hz}),won=()=>enemies.every(e=>e.dead);
+  const pilot=manualPilot('${i}',${JSON.stringify({...pilotGrades[values.pilot],bank:!!values.close})},${hz}),won=()=>enemies.every(e=>e.dead);
   while(!won()&&p.hull>0&&mode==='flight'&&pilot.stats.seconds<${Number(values.limit)||(values.wing?240:180)}){
    pilot.fly();
    // Free flight allows a second raider while the first is still about.

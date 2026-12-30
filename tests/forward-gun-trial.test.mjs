@@ -284,8 +284,29 @@ test('the first hangar names a gun the loaner can carry, and stops asking once t
  assert.ok(run("lockerGuns(ship(),p.mounts).includes(0)&&outboundGunCheck(true).index===offer.index"));
  assert.ok(run("p.credits=0;p.gunStock={0:1,[offer.index]:1};const spare=outboundGunCheck(true);spare.owned&&spare.index===offer.index"));
  run("p.credits=9000;p.mounts=[0,offer.index];p.mission={source:'story',index:0,step:0,n:0,system:p.system}");
- // Later orders ask more of the same three mounts. A full bank never nags.
+ // Later orders ask more of the same three mounts.
  assert.ok(run("p.mission.index=6;stationPage('concourse');ui.innerHTML.includes('Empty mount 3')"));
- assert.ok(run("p.mounts[2]=offer.index;p.mission.index=12;!outboundGunCheck(true)"));
+ // Onda's scouts and Hasumi's contact keep a pilot waiting on the same board.
+ run('const order=p.mission;p.heronSecured=p.metHasumi=true');
+ for(const [chapter,wait,panel] of [[8,'waitingForOnda',/scouts are away/],[7,'waitingForHasumi',/Hasumi is tracing/]]){
+  run("p.mission=null;p.chapter="+chapter+";p.mounts=[0];p.credits=9000;stationPage('dispatch')");
+  assert.ok(run(wait+'()'),wait);
+  assert.match(run('ui.innerHTML'),panel);assert.match(run('ui.innerHTML'),/hangargun:/);
+ }
+ run('p.mission=order;p.chapter=0');
+ // With all three taken and the bank still short, the card names the weakest
+ // gun to replace. The old one goes to the locker, and a full suitable bank
+ // hears no more about it.
+ run("p.mounts=[0,0,offer.index];p.gunStock={0:2,[offer.index]:1};p.credits=9000;p.mission.index=8;stationPage('concourse')");
+ assert.match(run('ui.innerHTML'),/Mount \d has Writ Mk I · Buy to locker, then Replace/);
+ for(const left of [1,0]){
+  run("stationPage('concourse');doAction('hangargun:'+offer.index);doAction('transact')");
+  assert.match(run('ui.innerHTML'),/Replace Writ Mk I/);
+  run("doAction('fit:swap')");
+  assert.equal(run("p.mounts.filter(i=>i===0).length"),left);
+  assert.match(run('ui.innerHTML'),/Return to the hangar/);
+ }
+ assert.ok(run("p.gunStock[0]===2&&p.gunStock[offer.index]===3&&p.mounts.every(i=>i===offer.index)"));
+ assert.ok(run("p.mission.index=12;!outboundGunCheck(true)"));
  assert.equal(run("p.mounts=[0];p.slot='register';outboundGunCheck(true)"),null);
 });

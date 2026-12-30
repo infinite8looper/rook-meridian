@@ -15,7 +15,7 @@ Once the repair order comes in, keep watch for a late attack. The final report w
 
 On Dispatch take the search for Suit 16. The pilot who owns it is standing at the rescue desk. The job is to find out who is wearing it.
 
-On the left instrument, follow **Orders** to each listening post. Scan within 420 m and stay in range until the reading finishes. After three bearings, fly to the fix, tractor the pod, and return to Pale Reach. Open Dispatch. Try filing the printed name first and listen to Mina. Cut the stitches and read the disc before reporting the survivor safe. Check for one 4,600-credit payment and Mina’s call after Continue. If you still need rank 7, scroll down to **Review ferry patrol**. Read the conflicting clearances for Morning Rounds, the hospital ferry taking Jori home. To warn the ferry, scan one of the first three ships before reinforcements arrive.
+On the left instrument, follow **Orders** to each listening post. Scan within 420 m and stay in range until the reading finishes. After three bearings, fly to the fix, tractor the pod, and return to Pale Reach. Open Dispatch. Try filing the printed name first and listen to Agnes. Cut the stitches and read the disc before reporting the survivor safe. Check for one 4,600-credit payment and Agnes’s call after Continue. If you still need rank 7, scroll down to **Review ferry patrol**. Read the conflicting clearances for Morning Rounds, the hospital ferry taking Jori home. To warn the ferry, scan one of the first three ships before reinforcements arrive.
 
 Continue to [Morning Rounds and the return to Hearth](MORNING-ROUNDS.md) to fly both outcomes and hear from Jori.
 

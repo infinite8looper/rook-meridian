@@ -214,7 +214,7 @@ function recoveryGuide(){
  const job=m.def.steps[0],ship=recoveryGoods[job.variant].hull;
  if(p.port){
   if(atFreightDesk()){
-   const caller=recoveryLogs[job.variant]?.[0];
+   const log=recoveryLogs[job.variant],caller=log&&transmissionCaption(...log);
    const call=caller&&!s.heardReply?'Call '+caller+' before signing to hear back, or ':'';
    return {title:'Receiving · '+ship,hint:'Dispatch → '+call+(call?'sign':'Sign')+' delivery for '+num(m.def.reward)+' cr.'};
   }
@@ -294,7 +294,7 @@ function freightDeskBody(){
   [...s.aboard].sort((a,b)=>a-b).map(i=>'<div class="equiprow"><b>Seal '+(i+1)+'</b><span>'+ (v===1?'Cold chain intact':'Serial matched')+'</span></div>').join('')+
   '<p class="small">'+(s.surrendered?'Pilgrim Six surrendered the cargo.':'Cases recovered from the carrier wreckage.')+'</p>'+
   (v===2&&!s.heardReply?'<p>Optional · Call Voss before signing to keep the pump-room line open.</p>':'')+
-  (st.criticalId?'<p>'+esc(criticalFreight[st.criticalId][1])+'</p>':s.heardReply?'<p>'+esc(speaker)+' · “'+esc(recoveryReplies[v])+'”</p>':'')+
+  (st.criticalId?'<p>'+esc(criticalFreight[st.criticalId][1])+'</p>':s.heardReply?'<p>'+esc(transmissionCaption(speaker,recoveryReplies[v]))+' · “'+esc(recoveryReplies[v])+'”</p>':'')+
   '<div class="actions">'+(speaker?button('Call '+speaker,'recoveryhandoff:call'):'')+button('Sign delivery · '+num(m.def.reward)+' cr','recoveryhandoff:deliver','act primary')+'</div></article>';
 }
 function freightHandoff(action){

@@ -127,7 +127,7 @@ for(const evidence of ['ticket','ladder'])for(const recipient of ['family','crew
   assert.equal(run("p.lastCar.sent"),recipient);
   assert.ok(run("!availablePortReports().some(r=>r.id==='fourth-lift')"));
   run("receiveTobinPost(pumpPort);const early=!!p.lastCar.reply;receiveTobinPost('Leeds');receiveTobinPost('Leeds');");
-  assert.ok(run("!early&&lastCarPost().includes('lastcar:file')&&p.log.filter(s=>s.includes('The last car · Tobin Vale')).length===1"));
+  assert.ok(run("!early&&lastCarPost().includes('lastcar:file')&&p.log.filter(s=>s.includes('The last car · Tobin Hobbs')).length===1"));
   assert.match(run("p.lastCar.reply"),recipient==='crew'?/abandoned post/:/school reports/);
   run("doAction('lastcar:file');startPilot('classic');notebookGroup='artifact';notebookChoice=copy;openPage('notebook')");
   assert.ok(run("!lastCarPost()&&p.lastCar.read&&lastCarContents().includes(p.lastCar.reply)&&p.credits===cashBefore&&p.storyWork.target===goalBefore&&!p.quillProof&&!p.mission"));

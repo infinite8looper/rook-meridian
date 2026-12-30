@@ -20,7 +20,7 @@ const portReports=[
     body:['The Concord security service has named Silas Lonner, a survivor of the loss of Haven Seven, as the man who used the name Orrel. A spokesman says Lonner died during an attempt to take him into custody.',
       'The announcement lists the charges against Orrel. It gives no time or place for the identification. A request for the surviving passengers to be interviewed together was referred to the officer who signed the announcement.']},
   {id:'hearth-warrant',chapter:4,desk:'Meridian Wire',place:'Hearth',title:'Two pilots named in Haven warrant',
-    body:['A flight officer and an independent pilot left the Hearth apron shortly before a patrol cordon closed the academy lane. The Navy named Nami Kade and Elias Rook in a warrant distributed to patrol and licensed recovery pilots.',
+    body:['A Concord Security commander and an independent pilot left the Hearth apron shortly before a patrol cordon closed the academy lane. The Navy named Nami Kade and Elias Rook in a warrant distributed to patrol and licensed recovery pilots.',
       'The notice lists murder, artifact trafficking and the destruction of Haven Seven. It omits the name of the mechanic who died at the foot of the boarding ladder.']},
   {id:'beckford',chapter:4,desk:'Greyhaven Harbour Chronicle',place:'Greyhaven',title:'One reader still subscribed to the Beckford weather sheet',
     body:['The Beckford receiver missed its noon report yesterday. The harbour office has kept the line open. A retired surveyor who used to take bearings off the collection booms says the numbers never varied much, but the man who signed them always spelled her name right.',
@@ -64,7 +64,7 @@ function availablePortReports(){
   if(p.noonCopy?.filed)reports.push({
     id:'last-watch',desk:'Greyhaven Harbour Office',place:'Corrections',title:'Beckford’s last watch ran three seconds short of noon',
     body:['The noon report entered in yesterday’s register was automatic. A hand transmission left Beckford at 11:59:57. The '+surveyNames[p.noonCopy.post].toLowerCase()+' recorded its arrival at '+p.noonCopy.stamp+'.',
-      'Els Linn brought in the time on the back of a bus ticket. We have amended the watch book. The ticket is here for collection. There are still two journeys on it.']
+      'Els Venn brought in the time on the back of a bus ticket. We have amended the watch book. The ticket is here for collection. There are still two journeys on it.']
   });
   if(fennClaimAvailable()&&p.fennClaim?.decision==='print')reports.push({
     id:'tow',desk:'Red Mesa Commercial',place:'Verdant Reach',title:'Port separates customs clearance from flight clearance',

@@ -68,7 +68,7 @@ test('the first rescue and patrol rumors circulate only at the corresponding sta
  p.mission={source:'story',index:0,step:6,landingBrief:'alder'};`);
  assert.deepEqual(JSON.parse(run('JSON.stringify(eligible())')),[393438]);
  run("p.chapter=1;p.mission=null;p.ashbyInvited=false;");
- assert.deepEqual(JSON.parse(run('JSON.stringify(eligible())')),[393438,393571,393572]);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(eligible())')),[393571,393572]);
  run("p.ashbyInvited=true");
  assert.deepEqual(JSON.parse(run('JSON.stringify(eligible())')),[393442,393571,393572]);
  run("p.chapter=2;p.mission=null;p.willardInvited=false;");

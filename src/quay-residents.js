@@ -253,8 +253,8 @@ function quayLampCard(deck){
  const act=(title,key)=>button(title,'quay:'+key,'act');
  let body;
  if(!t)body=deck?
-  '<p>Rook, we cut two white lenses for the timing crew. They mark the side of the amber ring you’ll turn towards next. Evi says you’ll see the bend sooner. I say you’ll fly into the lamps. Will you try them? — Sol</p>'+act('Fit the pair for Hollis’s race','fit'):
-  '<p>There’s a parcel from Evi and Sol on the landing deck of Battleship Wager in Greenwater. Try their lamps when you race Hollis. They’ll work in an open heat too.</p>';
+  '<p>Rook, we cut two white lenses for the timing crew. They mark the side of the amber ring you’ll turn towards next. Evi says you’ll see the bend sooner. I say you’ll fly into the lamps. Will you try them? — Sol</p>'+act('Fit the pair for the next race','fit'):
+  '<p>There’s a parcel from Evi and Sol on the landing deck of Battleship Wager in Greenwater. Try their lamps when you race at the Wager.</p>';
  else if(!t.trace)body='<p>Fly through the first three gates of one lap against Hollis. The twin whites show which way you’ll turn after the amber ring. Aim through the centre. Check your flight line here afterwards.</p>';
  else{
   const trace=t.trace.map((m,i)=>'<span>Gate '+(i+1)+' · '+(m===0?'centred':Math.abs(m)+' m '+(m>0?'towards':'away'))+'</span>').join('');

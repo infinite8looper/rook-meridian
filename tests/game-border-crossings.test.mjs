@@ -979,6 +979,19 @@ test('a shot aimed through Kade at the dig wing damages her without turning her 
  assert.ok(run('landed&&green&&ally.retaliating&&isHostile(ally)'));
 });
 
+test('a wing grazed by a wide round during the order stays friendly once it is released',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:4,system:'Omega-3',port:null,
+ mission:{source:'story',index:4,step:2,n:0,system:'Omega-3',quillRevision:1,universityOffer:true}});
+ spawnLocal();enterFlight();const s=expeditionState();s.digWing=true;expeditionPhase('fight');
+ const ally=expeditionShip('kade');ally.shield=0;hurt(ally,25,25,'laser',true,false);
+ const grazed=ally.aggressed&&ally.retaliating&&!isHostile(ally);
+ for(const enemy of expeditionHostiles())enemy.dead=true;
+ finishExpeditionLeg();`);
+ assert.ok(run("grazed&&ally.pastExpeditionRole==='kade'"));
+ assert.ok(run('isFriendly(ally)&&!isHostile(ally)'));
+});
+
 test('the Golden Anchor globe clears the primary and preserves the four physical collar sections',()=>{
  const run=game();
  run(`p=newPilot('free');p.system='Omega-3';spawnLocal();

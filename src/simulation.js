@@ -394,7 +394,10 @@ function makeEnemy(pos,mission=false,i=0,spec=null){
   // A reinforced flight keeps the posted hull models. Fit both
   // named models and the generated reserves to the same contract.
   const regular=(!mission||contract)&&spec?.model==null;
-  if(regular||e.veteranPatrol)equipRegionalRaider(e,difficulty);
+  // Terminal postings name the target's hull. Orders stamped with a regional
+  // fit give it the same refit as the ships the board sends out.
+  const def=contract&&p.mission.def,posted=def?.regionalFit&&!spec?.ally&&(spec?.posted||spec?.model!=null&&spec.model===def.terminalFighter?.model);
+  if(regular||posted||e.veteranPatrol)equipRegionalRaider(e,difficulty);
  }
  if(/nomad/i.test(e.name)){const alienGuns=U.guns.map((g,index)=>g.kind==='nomad'&&!g.npcOnly?index:-1).filter(index=>index>=0);e.gunIndex=alienGuns[i%alienGuns.length]}
  e.shieldType??=['graviton','molecular','positron'][hash(e.faction||e.name)%3];if(!mission&&hash(e.name+e.id)%3===0)e.laneTarget=world.find(q=>q.kind==='lane'&&dist(q.pos,e.pos)<650)?.id;e.maxHealth=e.health;e.yaw=flight.yaw+Math.PI;return e}
@@ -1579,7 +1582,7 @@ function destroyShip(e,playerCredit){
   if(playerCredit){
    p.kills++;
    if(!(p.mission?.def?.terminal&&e.mission&&e.kind==='enemy'&&e.faction===p.mission.def.targetFaction)){
-    const award=85+p.chapter*12;p.credits+=award;
+    const award=raiderBounty(e);p.credits+=award;
     if(p.freightBill&&!p.freightBill.destination)p.freightBill.awards+=award;
    }
   }

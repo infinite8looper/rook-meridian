@@ -71,7 +71,7 @@ const sphereTalk={
  where:['Elias Rook','And me? If I write home tonight, where do I put the return address?'],
  home:['Ellis Ward','Same bar where you borrowed the fare. Only this time you can pay for all three of us.'],
  bulletin:['Meridian Wire','Two weeks after the ceasefire, the first merchant convoy has reached Hearth under civilian colors. Passenger service resumes this evening. Several border districts remain without regular traffic.'],
- pardon:['Meridian Wire','President Ivers has signed full pardons for flight officer Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.'],
+ pardon:['Meridian Wire','President Ivers has signed full pardons for Commander Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.'],
  toast:['Olin Marr','Pilot. Same stool, same view. You’re still keeping that bit of change I gave you?'],
  change:['Elias Rook','I remember somebody telling me never to leave money on this counter. It seemed as good a piece of advice as any I heard that morning.'],
  window:['Nami Kade','I asked him about you after you went outside. He said you counted the coins twice and left the bigger one for a tip. I thought you must be either very rich or very new.'],

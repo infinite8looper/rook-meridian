@@ -116,7 +116,7 @@
         action("dock", "Dock at Beckford and speak to Doctor Van Esch.", "Kade — Beckford runs on a weak locator. It ought to be buried in the noise here.", {targetName:"Beckford Research Station",labMeeting:true}),
         action("outlaw", "Cover Kade at Beckford and escape through Van Esch’s survey gate.", "", {wayfarer:"siege"}),
         action("outlaw", "Make for Slate Anchor with Kade and repel the warrant wing.", "", {system:"Magellan",wayfarer:"hunters"}),
-        action("dock", "Follow Bell home and meet her at the repair press.", "", {system:"Magellan",targetName:"Mactan Base",refugeRoom:"lantern"}),
+        action("dock", "Follow Mair Bell home and meet her at the repair press.", "", {system:"Magellan",targetName:"Mactan Base",refugeRoom:"lantern"}),
         action("outlaw", "Defend Lantern Anchor, then take the Greyhaven jump hole.", "", {system:"Magellan",wayfarer:"raid"}),
         action("dock", "Land on Greyhaven and visit Tobin’s equipment shop.", "", {system:"Leeds",targetName:"Leeds",refugeRoom:"tobin"})
       ], []),

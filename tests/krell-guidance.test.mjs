@@ -75,7 +75,7 @@ test('the ice convoy exits the unfinished line, saves inside the hole and queues
   }
  });
  run("doAction('krell:ink');resume();doAction('dock:krell')");
- assert.match(run('brief()'),/Senet gave Anja/);
+ assert.match(run('brief()'),/Senet gave Ingrid/);
  run("doAction('krell:next');doAction('krell:next');doAction('krell:next');resume()");
  assert.ok(run("p.krellWire==='ink'&&p.juniperReceipt.batteries>0&&p.bats===ship().repairCapacity&&expeditionLeg()==='fleetRun'"));
  assert.match(run('brief()'),/Senet’s reading.*Launch/);

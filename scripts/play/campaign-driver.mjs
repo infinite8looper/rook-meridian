@@ -269,7 +269,7 @@ const READS = Object.freeze({
   gpu: `(()=>{try{const gl=renderer&&renderer.gl;if(!gl)return 'Canvas 2D fallback';const x=gl.getExtension('WEBGL_debug_renderer_info');return x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){return 'unknown: '+e.message}})()`,
   // Everything the driver knows about the game, read in one go.
   observe: `(()=>{
-   const o={now:performance.now(),frames:window.__drv?window.__drv.frames:0,mode,page,gameClock,simTime,hidden:document.hidden,focus:document.hasFocus()};
+   const o={now:performance.now(),frames:window.__drv?window.__drv.frames:0,software:!renderer?.gl,mode,page,gameClock,simTime,hidden:document.hidden,focus:document.hasFocus()};
    const V3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(a[0],a[1],a[2]);
    try{if(p){
      o.p={chapter:p.chapter,system:p.system,port:p.port,credits:p.credits,hull:p.hull,shield:p.shield,kills:p.kills,bots:p.bots,bats:p.bats,missiles:p.missiles,recruitment:p.recruitment?{...p.recruitment}:null,rank:p.rank||1,last:p.last,letter:p.kestrelTable?.delivery,invited:!!p.ashbyInvited,report:p.lastFieldReport?.title,post:p.hearthPost&&{early:p.hearthPost.early,arrived:p.hearthPost.arrived,lost:p.hearthPost.lost},cargo:Object.values(p.cargo||{}).reduce((a,b)=>a+b,0)};
@@ -2847,7 +2847,7 @@ async function main() {
     }
     if (tickStart - lastStatus > 30000) {
       lastStatus = tickStart;
-      say('status', 'ch' + chapter, 'mode', s.mode + (s.page ? '/' + s.page : ''), 'step', stepKey, s.m ? s.m.kind : '', '· fps', s.fps ? s.fps.toFixed(0) : '?', 'sim/wall', s.simRate ? s.simRate.toFixed(2) : '?',
+      say('status', 'ch' + chapter, 'mode', s.mode + (s.page ? '/' + s.page : ''), 'step', stepKey, s.m ? s.m.kind : '', '· fps', s.fps ? s.fps.toFixed(0) : '?', ...(s.software?['(WebGL lost, drawing in software)']:[]), 'sim/wall', s.simRate ? s.simRate.toFixed(2) : '?',
         s.p ? '· hull ' + Math.round(s.p.hull) + ' shield ' + Math.round(s.p.shield) + ' cr ' + s.p.credits : '', s.f ? '· ' + s.f.maneuver + (s.f.cruise ? '+cruise' : '') + ' v' + Math.round(s.f.speed) : '', objective ? '· obj ' + objective.name + ' ' + Math.round(objective.d) + 'm' : '', s.hostiles ? '· hostiles ' + s.hostiles : '');
     }
 

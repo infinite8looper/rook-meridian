@@ -148,7 +148,7 @@ try{
   await add(ice,'drift-passage','greyRun-blockade-orders-F3','Drift passage','Queue the jump from Orders. Check which way the ship faces after the tugs pass through.',(p,m)=>!p.port&&m.expeditionState?.phase==='blockade',null,6);
   await add(ice,'juniper-approach','relayRun-start-orders-F3','Juniper approach','Request docking. Watch the transports and the queue outside the relay.',(p,m)=>!p.port&&p.system==='Tau-29'&&m.step===3,null,6);
   await add(ice,'receiving','hail-hollowFirst','Juniper receiving gallery','Look for the two water tanks and the gallery lights while Quill goes in first.',(p,m)=>!p.port&&p.system==='Tau-29'&&m.step===3&&m.expeditionState?.hollowFlight?.waiting,null,6);
-  await add(ice,'juniper-relay','arrival','The relay counter','Find Anja on the concourse. Check the record left at the counter.',(p,m)=>p.port==='Shinkaku Station'&&m.step===4,null,6);
+  await add(ice,'juniper-relay','arrival','The relay counter','Find Ingrid on the concourse. Check the record left at the counter.',(p,m)=>p.port==='Shinkaku Station'&&m.step===4,null,6);
  }
  if(dial){
   const atFleet=(p,m)=>!p.port&&p.system==='Tau-29'&&m.step===5&&m.expeditionState?.phase==='fleet';

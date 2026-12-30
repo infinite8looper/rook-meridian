@@ -800,7 +800,8 @@
       "id": "Strider",
       "slot": 4077851801,
       "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Strider\nMy people saw cloaked ships. If the inquiry wants to hear something else, it'll have to find another captain.",
@@ -10151,10 +10152,10 @@
     }
   },
   {
-    "key": "Meridian Wire\nPresident Ivers has signed full pardons for flight officer Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.",
-    "line": "President Ivers has signed full pardons for flight officer Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.",
+    "key": "Meridian Wire\nPresident Ivers has signed full pardons for Commander Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.",
+    "line": "President Ivers has signed full pardons for Commander Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.",
     "speaker": "Meridian Wire",
-    "text": "President Ivers has signed full pardons for flight officer Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.",
+    "text": "President Ivers has signed full pardons for Commander Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.",
     "profile": {
       "names": [
         "Daniel"
@@ -10640,10 +10641,10 @@
     }
   },
   {
-    "key": "Elias Rook\nThere was a little blue one just like that at Freeport. Leave the knot. If they come back they’ll know where to look.",
-    "line": "There was a little blue one just like that at Freeport. Leave the knot. If they come back they’ll know where to look.",
+    "key": "Elias Rook\nThere was a little blue one just like that at Haven. Leave the knot. If they come back they’ll know where to look.",
+    "line": "There was a little blue one just like that at Haven. Leave the knot. If they come back they’ll know where to look.",
     "speaker": "Elias Rook",
-    "text": "There was a little blue one just like that at Freeport. Leave the knot. If they come back they’ll know where to look.",
+    "text": "There was a little blue one just like that at Haven. Leave the knot. If they come back they’ll know where to look.",
     "profile": {
       "names": [
         "Rishi",
@@ -12575,10 +12576,10 @@
     }
   },
   {
-    "key": "Kade\nMara left a message on the bench circuit. Listen to what happens when they try to wake the Folio.",
-    "line": "Mara left a message on the bench circuit. Listen to what happens when they try to wake the Folio.",
+    "key": "Kade\nMara and Rowan went ahead to the colony. They left a message on the bench circuit. Listen to what happens when they try to wake the Folio.",
+    "line": "Mara and Rowan went ahead to the colony. They left a message on the bench circuit. Listen to what happens when they try to wake the Folio.",
     "speaker": "Kade",
-    "text": "Mara left a message on the bench circuit. Listen to what happens when they try to wake the Folio.",
+    "text": "Mara and Rowan went ahead to the colony. They left a message on the bench circuit. Listen to what happens when they try to wake the Folio.",
     "profile": {
       "names": [
         "Samantha",
@@ -13444,10 +13445,10 @@
     }
   },
   {
-    "key": "von Kessel\nMiss Kade, excuse the lights. Anja used to say every pilot deserves to know who is shooting over his shoulder. Keep to my left.",
-    "line": "Miss Kade, excuse the lights. Anja used to say every pilot deserves to know who is shooting over his shoulder. Keep to my left.",
+    "key": "von Kessel\nMiss Kade, excuse the lights. Anja taught me that every pilot deserves to know who is shooting over his shoulder. Keep to my left.",
+    "line": "Miss Kade, excuse the lights. Anja taught me that every pilot deserves to know who is shooting over his shoulder. Keep to my left.",
     "speaker": "von Kessel",
-    "text": "Miss Kade, excuse the lights. Anja used to say every pilot deserves to know who is shooting over his shoulder. Keep to my left.",
+    "text": "Miss Kade, excuse the lights. Anja taught me that every pilot deserves to know who is shooting over his shoulder. Keep to my left.",
     "profile": {
       "names": [
         "Daniel"
@@ -14052,10 +14053,10 @@
     }
   },
   {
-    "key": "Orrel\nThere. Beyond the far gate. Elias, Nami, I want you to lead the flight when we’re ready. For tonight, keep the original in the lab with the people who learned to read it.",
-    "line": "There. Beyond the far gate. Elias, Nami, I want you to lead the flight when we’re ready. For tonight, keep the original in the lab with the people who learned to read it.",
+    "key": "Orrel\nThere. Beyond the far gate. That is where we have to take it. For tonight, keep the original in the lab with the people who learned to read it.",
+    "line": "There. Beyond the far gate. That is where we have to take it. For tonight, keep the original in the lab with the people who learned to read it.",
     "speaker": "Orrel",
-    "text": "There. Beyond the far gate. Elias, Nami, I want you to lead the flight when we’re ready. For tonight, keep the original in the lab with the people who learned to read it.",
+    "text": "There. Beyond the far gate. That is where we have to take it. For tonight, keep the original in the lab with the people who learned to read it.",
     "profile": {
       "names": [
         "Daniel"
@@ -15402,10 +15403,10 @@
     }
   },
   {
-    "key": "Kade\nSix heavy fighters behind the watch. See the white flash? I saw it over the receiving deck the night Hearth burned.",
-    "line": "Six heavy fighters behind the watch. See the white flash? I saw it over the receiving deck the night Hearth burned.",
+    "key": "Kade\nSix heavy fighters behind the watch. See the white flash? I saw it over the apron the night we ran from Hearth.",
+    "line": "Six heavy fighters behind the watch. See the white flash? I saw it over the apron the night we ran from Hearth.",
     "speaker": "Kade",
-    "text": "Six heavy fighters behind the watch. See the white flash? I saw it over the receiving deck the night Hearth burned.",
+    "text": "Six heavy fighters behind the watch. See the white flash? I saw it over the apron the night we ran from Hearth.",
     "profile": {
       "names": [
         "Samantha",
@@ -17279,10 +17280,10 @@
     }
   },
   {
-    "key": "Orrel\nSignal the helm. Set our course for Juniper Beacon. Tell Quill I have brought him the prison records and somebody who can actually read the minister’s handwriting.",
-    "line": "Signal the helm. Set our course for Juniper Beacon. Tell Quill I have brought him the prison records and somebody who can actually read the minister’s handwriting.",
+    "key": "Orrel\nSignal the helm. Set our course for the colony at Juniper Beacon. Tell Quill I have brought him the prison records and somebody who can actually read the minister’s handwriting.",
+    "line": "Signal the helm. Set our course for the colony at Juniper Beacon. Tell Quill I have brought him the prison records and somebody who can actually read the minister’s handwriting.",
     "speaker": "Orrel",
-    "text": "Signal the helm. Set our course for Juniper Beacon. Tell Quill I have brought him the prison records and somebody who can actually read the minister’s handwriting.",
+    "text": "Signal the helm. Set our course for the colony at Juniper Beacon. Tell Quill I have brought him the prison records and somebody who can actually read the minister’s handwriting.",
     "profile": {
       "names": [
         "Daniel"
@@ -17295,10 +17296,10 @@
     }
   },
   {
-    "key": "Kade\nYou remember what I said back at Hearth? Once the report’s stamped, that’s what happened. I’ve spent my whole working life believing that.",
-    "line": "You remember what I said back at Hearth? Once the report’s stamped, that’s what happened. I’ve spent my whole working life believing that.",
+    "key": "Kade\nYou remember the notice about Silas? Once a report’s stamped, that’s what happened. I spent my whole working life believing that.",
+    "line": "You remember the notice about Silas? Once a report’s stamped, that’s what happened. I spent my whole working life believing that.",
     "speaker": "Kade",
-    "text": "You remember what I said back at Hearth? Once the report’s stamped, that’s what happened. I’ve spent my whole working life believing that.",
+    "text": "You remember the notice about Silas? Once a report’s stamped, that’s what happened. I spent my whole working life believing that.",
     "profile": {
       "names": [
         "Samantha",
@@ -17312,10 +17313,10 @@
     }
   },
   {
-    "key": "Rook\nI remember. I also remember you carrying a laundry ticket across four borders because you thought the report was wrong.",
-    "line": "I remember. I also remember you carrying a laundry ticket across four borders because you thought the report was wrong.",
+    "key": "Rook\nI remember. I also remember you telling me to write down the time, because you thought the notice was wrong.",
+    "line": "I remember. I also remember you telling me to write down the time, because you thought the notice was wrong.",
     "speaker": "Rook",
-    "text": "I remember. I also remember you carrying a laundry ticket across four borders because you thought the report was wrong.",
+    "text": "I remember. I also remember you telling me to write down the time, because you thought the notice was wrong.",
     "profile": {
       "names": [
         "Rishi",
@@ -22385,10 +22386,10 @@
     }
   },
   {
-    "key": "Hasumi\nTwo months ago a survey crew on an uncharted world stopped answering. Then the Directorate replaced three ministers in a week. The Vigil was formed to keep the Choir from reaching the other colonies.",
-    "line": "Two months ago a survey crew on an uncharted world stopped answering. Then the Directorate replaced three ministers in a week. The Vigil was formed to keep the Choir from reaching the other colonies.",
+    "key": "Hasumi\nThe month before Haven, a survey crew on an uncharted world stopped answering. Then the Directorate replaced three ministers in a week. The Vigil was formed to keep the Choir from reaching the other colonies.",
+    "line": "The month before Haven, a survey crew on an uncharted world stopped answering. Then the Directorate replaced three ministers in a week. The Vigil was formed to keep the Choir from reaching the other colonies.",
     "speaker": "Hasumi",
-    "text": "Two months ago a survey crew on an uncharted world stopped answering. Then the Directorate replaced three ministers in a week. The Vigil was formed to keep the Choir from reaching the other colonies.",
+    "text": "The month before Haven, a survey crew on an uncharted world stopped answering. Then the Directorate replaced three ministers in a week. The Vigil was formed to keep the Choir from reaching the other colonies.",
     "profile": {
       "names": [
         "Rishi"
@@ -24583,10 +24584,10 @@
     }
   },
   {
-    "key": "Kade\nThe desk had a copy of our warrant. A million credits now. They’ve arrested people who only handled the shipping papers.",
-    "line": "The desk had a copy of our warrant. A million credits now. They’ve arrested people who only handled the shipping papers.",
+    "key": "Kade\nI read the rest of that warrant at the traffic desk. They’ve arrested people who only handled the shipping papers.",
+    "line": "I read the rest of that warrant at the traffic desk. They’ve arrested people who only handled the shipping papers.",
     "speaker": "Kade",
-    "text": "The desk had a copy of our warrant. A million credits now. They’ve arrested people who only handled the shipping papers.",
+    "text": "I read the rest of that warrant at the traffic desk. They’ve arrested people who only handled the shipping papers.",
     "profile": {
       "names": [
         "Samantha",
@@ -25136,10 +25137,10 @@
     }
   },
   {
-    "key": "Kade\nRook, I made it. No sign of Quill yet. And yes, I remembered what I promised.",
-    "line": "Rook, I made it. No sign of Quill yet. And yes, I remembered what I promised.",
+    "key": "Kade\nRook, still no sign of Quill. I’ve got no news, and I’m calling anyway. I remembered what I promised.",
+    "line": "Rook, still no sign of Quill. I’ve got no news, and I’m calling anyway. I remembered what I promised.",
     "speaker": "Kade",
-    "text": "Rook, I made it. No sign of Quill yet. And yes, I remembered what I promised.",
+    "text": "Rook, still no sign of Quill. I’ve got no news, and I’m calling anyway. I remembered what I promised.",
     "profile": {
       "names": [
         "Samantha",
@@ -26152,10 +26153,10 @@
     }
   },
   {
-    "key": "Kade\nI signed for some pretty strange equipment in the service. If we’d had that, I wouldn’t have lost a patrol at Beckford.",
-    "line": "I signed for some pretty strange equipment in the service. If we’d had that, I wouldn’t have lost a patrol at Beckford.",
+    "key": "Kade\nI signed for some pretty strange equipment in the service. If we’d had that at Beckford, the doctor might have got out with us.",
+    "line": "I signed for some pretty strange equipment in the service. If we’d had that at Beckford, the doctor might have got out with us.",
     "speaker": "Kade",
-    "text": "I signed for some pretty strange equipment in the service. If we’d had that, I wouldn’t have lost a patrol at Beckford.",
+    "text": "I signed for some pretty strange equipment in the service. If we’d had that at Beckford, the doctor might have got out with us.",
     "profile": {
       "names": [
         "Samantha",
@@ -27479,10 +27480,10 @@
     }
   },
   {
-    "key": "Mara Senet\nYou came all the way to my dig with a piece of carved stone. Did Quill ask you to find me?",
-    "line": "You came all the way to my dig with a piece of carved stone. Did Quill ask you to find me?",
+    "key": "Mara Senet\nYou came all the way to my dig with a piece of carved stone. Who sent you looking for Quill?",
+    "line": "You came all the way to my dig with a piece of carved stone. Who sent you looking for Quill?",
     "speaker": "Mara Senet",
-    "text": "You came all the way to my dig with a piece of carved stone. Did Quill ask you to find me?",
+    "text": "You came all the way to my dig with a piece of carved stone. Who sent you looking for Quill?",
     "profile": {
       "names": [
         "Moira",
@@ -27949,10 +27950,10 @@
     }
   },
   {
-    "key": "Hanne Voll\nI heard what my people did to those lifeboats. I want that on a Crown record before my old commander can say it never happened.",
-    "line": "I heard what my people did to those lifeboats. I want that on a Crown record before my old commander can say it never happened.",
+    "key": "Hanne Voll\nI saw what my people did to that survey station. I want that on a Crown record before my old commander can say it never happened.",
+    "line": "I saw what my people did to that survey station. I want that on a Crown record before my old commander can say it never happened.",
     "speaker": "Hanne Voll",
-    "text": "I heard what my people did to those lifeboats. I want that on a Crown record before my old commander can say it never happened.",
+    "text": "I saw what my people did to that survey station. I want that on a Crown record before my old commander can say it never happened.",
     "profile": {
       "names": [
         "Tessa"
@@ -28118,10 +28119,10 @@
     }
   },
   {
-    "key": "Tobin\nNami Kade. The voice off my receiver. Tobin Vale, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
-    "line": "Nami Kade. The voice off my receiver. Tobin Vale, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
+    "key": "Tobin\nNami Kade. The voice off my receiver. Tobin Hobbs, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
+    "line": "Nami Kade. The voice off my receiver. Tobin Hobbs, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
     "speaker": "Tobin",
-    "text": "Nami Kade. The voice off my receiver. Tobin Vale, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
+    "text": "Nami Kade. The voice off my receiver. Tobin Hobbs, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
     "profile": {
       "names": [
         "Samantha"
@@ -28392,10 +28393,10 @@
     }
   },
   {
-    "key": "Elias Rook\nTobin, this is Nami. That’s Doctor Senet. She needs a quiet place to work and we need to find an archaeologist who stopped writing home.",
-    "line": "Tobin, this is Nami. That’s Doctor Senet. She needs a quiet place to work and we need to find an archaeologist who stopped writing home.",
+    "key": "Elias Rook\nTobin, Doctor Senet needs a quiet place to work, and we need to find an archaeologist who stopped writing home.",
+    "line": "Tobin, Doctor Senet needs a quiet place to work, and we need to find an archaeologist who stopped writing home.",
     "speaker": "Elias Rook",
-    "text": "Tobin, this is Nami. That’s Doctor Senet. She needs a quiet place to work and we need to find an archaeologist who stopped writing home.",
+    "text": "Tobin, Doctor Senet needs a quiet place to work, and we need to find an archaeologist who stopped writing home.",
     "profile": {
       "names": [
         "Rishi",
@@ -33158,10 +33159,10 @@
     }
   },
   {
-    "key": "Rowan Quill\nI still have the receipt for that last message to Dad, Anja. It’s the only bit of his last week I know the exact time of. I need your set again.",
-    "line": "I still have the receipt for that last message to Dad, Anja. It’s the only bit of his last week I know the exact time of. I need your set again.",
+    "key": "Rowan Quill\nI still have the receipt for that last message to Dad, Ingrid. It’s the only bit of his last week I know the exact time of. I need your set again.",
+    "line": "I still have the receipt for that last message to Dad, Ingrid. It’s the only bit of his last week I know the exact time of. I need your set again.",
     "speaker": "Rowan Quill",
-    "text": "I still have the receipt for that last message to Dad, Anja. It’s the only bit of his last week I know the exact time of. I need your set again.",
+    "text": "I still have the receipt for that last message to Dad, Ingrid. It’s the only bit of his last week I know the exact time of. I need your set again.",
     "profile": {
       "names": [
         "Moira"
@@ -33472,10 +33473,10 @@
     }
   },
   {
-    "key": "Sundial captain\nTransport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard.",
-    "line": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "key": "Sundial captain\nTransport Long Measure, this is Captain Moritz of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "line": "Transport Long Measure, this is Captain Moritz of the Sundial. Stop your engines. My medical officer is coming aboard.",
     "speaker": "Sundial captain",
-    "text": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "text": "Transport Long Measure, this is Captain Moritz of the Sundial. Stop your engines. My medical officer is coming aboard.",
     "profile": {
       "names": [
         "Samantha"
@@ -34938,10 +34939,10 @@
     }
   },
   {
-    "key": "Rowan Quill\nAnja sent me the spool. I kept thinking Dad would have something dreadful to say. He wanted to know if I’d ever fixed the latch on my kitchen window.",
-    "line": "Anja sent me the spool. I kept thinking Dad would have something dreadful to say. He wanted to know if I’d ever fixed the latch on my kitchen window.",
+    "key": "Rowan Quill\nIngrid sent me the spool. I kept thinking Dad would have something dreadful to say. He wanted to know if I’d ever fixed the latch on my kitchen window.",
+    "line": "Ingrid sent me the spool. I kept thinking Dad would have something dreadful to say. He wanted to know if I’d ever fixed the latch on my kitchen window.",
     "speaker": "Rowan Quill",
-    "text": "Anja sent me the spool. I kept thinking Dad would have something dreadful to say. He wanted to know if I’d ever fixed the latch on my kitchen window.",
+    "text": "Ingrid sent me the spool. I kept thinking Dad would have something dreadful to say. He wanted to know if I’d ever fixed the latch on my kitchen window.",
     "profile": {
       "names": [
         "Moira"
@@ -35095,10 +35096,10 @@
     }
   },
   {
-    "key": "Kade\nI’m sorry they’re cold. Have some of mine. Hasumi tried to get us into the museum. The governor’s office sent his request back with his own family seal stamped on it.",
-    "line": "I’m sorry they’re cold. Have some of mine. Hasumi tried to get us into the museum. The governor’s office sent his request back with his own family seal stamped on it.",
+    "key": "Kade\nI’m sorry they’re cold. Have some of mine. Hasumi asked the governor’s office to return the museum case. They sent his request back with his own family seal stamped on it.",
+    "line": "I’m sorry they’re cold. Have some of mine. Hasumi asked the governor’s office to return the museum case. They sent his request back with his own family seal stamped on it.",
     "speaker": "Kade",
-    "text": "I’m sorry they’re cold. Have some of mine. Hasumi tried to get us into the museum. The governor’s office sent his request back with his own family seal stamped on it.",
+    "text": "I’m sorry they’re cold. Have some of mine. Hasumi asked the governor’s office to return the museum case. They sent his request back with his own family seal stamped on it.",
     "profile": {
       "names": [
         "Samantha",
@@ -37059,10 +37060,10 @@
     }
   },
   {
-    "key": "Onda\nMy people are on the way to the Arch. Take paying work while they look. When the scouts return, I’ll meet you here.",
-    "line": "My people are on the way to the Arch. Take paying work while they look. When the scouts return, I’ll meet you here.",
+    "key": "Onda\nMy people will follow that berth code. Take paying work while they look. When the scouts return, I’ll meet you here.",
+    "line": "My people will follow that berth code. Take paying work while they look. When the scouts return, I’ll meet you here.",
     "speaker": "Onda",
-    "text": "My people are on the way to the Arch. Take paying work while they look. When the scouts return, I’ll meet you here.",
+    "text": "My people will follow that berth code. Take paying work while they look. When the scouts return, I’ll meet you here.",
     "profile": {
       "names": [
         "Moira"
@@ -37407,10 +37408,10 @@
     }
   },
   {
-    "key": "Onda\nRook, the scouts have come back to Brass Spire. I know where Takase took the case. Come to the station when you’re ready.",
-    "line": "Rook, the scouts have come back to Brass Spire. I know where Takase took the case. Come to the station when you’re ready.",
+    "key": "Onda\nRook, the scouts have come back to Brass Spire. I know where Takase took the Folio. Come to the station when you’re ready.",
+    "line": "Rook, the scouts have come back to Brass Spire. I know where Takase took the Folio. Come to the station when you’re ready.",
     "speaker": "Onda",
-    "text": "Rook, the scouts have come back to Brass Spire. I know where Takase took the case. Come to the station when you’re ready.",
+    "text": "Rook, the scouts have come back to Brass Spire. I know where Takase took the Folio. Come to the station when you’re ready.",
     "profile": {
       "names": [
         "Moira"
@@ -37440,10 +37441,10 @@
     }
   },
   {
-    "key": "Elias Rook\nLost with all hands. Five years ago. Nami, we had supper with him yesterday.",
-    "line": "Lost with all hands. Five years ago. Nami, we had supper with him yesterday.",
+    "key": "Elias Rook\nLost with all hands. Five years ago. Nami, we sat at a table with him.",
+    "line": "Lost with all hands. Five years ago. Nami, we sat at a table with him.",
     "speaker": "Elias Rook",
-    "text": "Lost with all hands. Five years ago. Nami, we had supper with him yesterday.",
+    "text": "Lost with all hands. Five years ago. Nami, we sat at a table with him.",
     "profile": {
       "names": [
         "Rishi",
@@ -38026,10 +38027,10 @@
     }
   },
   {
-    "key": "Lane control\nThe Bellwether is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
-    "line": "The Bellwether is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
+    "key": "Lane control\nThe Undaunted is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
+    "line": "The Undaunted is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
     "speaker": "Lane control",
-    "text": "The Bellwether is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
+    "text": "The Undaunted is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
     "profile": {
       "names": [
         "Tessa"
@@ -38222,10 +38223,10 @@
     }
   },
   {
-    "key": "Strider\nBellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
-    "line": "Bellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
+    "key": "Strider\nUndaunted, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
+    "line": "Undaunted, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
     "speaker": "Strider",
-    "text": "Bellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
+    "text": "Undaunted, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
     "profile": {
       "names": [
         "Tessa"
@@ -38667,10 +38668,10 @@
     }
   },
   {
-    "key": "Ward\nNami, it’s Ellis. I found your commander in the custody ledger. Treason. Four senior officers were struck from the duty list the same hour.",
-    "line": "Nami, it’s Ellis. I found your commander in the custody ledger. Treason. Four senior officers were struck from the duty list the same hour.",
+    "key": "Ward\nI found his entry in the custody ledger. Four senior officers were struck from the duty list the same hour. Nobody has signed the order.",
+    "line": "I found his entry in the custody ledger. Four senior officers were struck from the duty list the same hour. Nobody has signed the order.",
     "speaker": "Ward",
-    "text": "Nami, it’s Ellis. I found your commander in the custody ledger. Treason. Four senior officers were struck from the duty list the same hour.",
+    "text": "I found his entry in the custody ledger. Four senior officers were struck from the duty list the same hour. Nobody has signed the order.",
     "profile": {
       "names": [
         "Daniel",
@@ -63206,10 +63207,10 @@
     "scene": "borrowed-suit"
   },
   {
-    "key": "Jori Olt\nMost receivers throw those little pressure drops away. Mina pulled my pattern from the suit. She says you can teach your cradle to listen for it.",
-    "line": "Most receivers throw those little pressure drops away. Mina pulled my pattern from the suit. She says you can teach your cradle to listen for it.",
+    "key": "Jori Olt\nMost receivers throw those little pressure drops away. Agnes pulled my pattern from the suit. She says you can teach your cradle to listen for it.",
+    "line": "Most receivers throw those little pressure drops away. Agnes pulled my pattern from the suit. She says you can teach your cradle to listen for it.",
     "speaker": "Jori Olt",
-    "text": "Most receivers throw those little pressure drops away. Mina pulled my pattern from the suit. She says you can teach your cradle to listen for it.",
+    "text": "Most receivers throw those little pressure drops away. Agnes pulled my pattern from the suit. She says you can teach your cradle to listen for it.",
     "profile": {
       "names": [
         "Tessa"
@@ -63223,10 +63224,10 @@
     "scene": "borrowed-suit"
   },
   {
-    "key": "Jori Olt\nMina brought my cuff back from the wash.",
-    "line": "Mina brought my cuff back from the wash.",
+    "key": "Jori Olt\nAgnes brought my cuff back from the wash.",
+    "line": "Agnes brought my cuff back from the wash.",
     "speaker": "Jori Olt",
-    "text": "Mina brought my cuff back from the wash.",
+    "text": "Agnes brought my cuff back from the wash.",
     "profile": {
       "names": [
         "Tessa"
@@ -63240,10 +63241,10 @@
     "scene": "borrowed-suit"
   },
   {
-    "key": "Jori Olt\nDad’s still got your plate on the table. Mina says I can have your pie.",
-    "line": "Dad’s still got your plate on the table. Mina says I can have your pie.",
+    "key": "Jori Olt\nDad’s still got your plate on the table. Agnes says I can have your pie.",
+    "line": "Dad’s still got your plate on the table. Agnes says I can have your pie.",
     "speaker": "Jori Olt",
-    "text": "Dad’s still got your plate on the table. Mina says I can have your pie.",
+    "text": "Dad’s still got your plate on the table. Agnes says I can have your pie.",
     "profile": {
       "names": [
         "Tessa"
@@ -63257,10 +63258,10 @@
     "scene": "borrowed-suit"
   },
   {
-    "key": "Jori Olt\nThey turned our ferry back. Mina’s asleep under my chair and I can’t feel my left foot. I think she’s lying on it.",
-    "line": "They turned our ferry back. Mina’s asleep under my chair and I can’t feel my left foot. I think she’s lying on it.",
+    "key": "Jori Olt\nThey turned our ferry back. Agnes is asleep under my chair and I can’t feel my left foot. I think she’s lying on it.",
+    "line": "They turned our ferry back. Agnes is asleep under my chair and I can’t feel my left foot. I think she’s lying on it.",
     "speaker": "Jori Olt",
-    "text": "They turned our ferry back. Mina’s asleep under my chair and I can’t feel my left foot. I think she’s lying on it.",
+    "text": "They turned our ferry back. Agnes is asleep under my chair and I can’t feel my left foot. I think she’s lying on it.",
     "profile": {
       "names": [
         "Tessa"

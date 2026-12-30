@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
-test('Anja signs the Juniper launch call and log while the original recording still plays and resumes',()=>{
+test('Ingrid signs the Juniper launch call and log while the original recording still plays and resumes',()=>{
  const {run,updateFlightHud}=game();
  run(`mode='flight';updateFlightConsole=()=>{};
   const [performer,reply]=krellTalk.sail,voice=VoiceBank.key(reply,performer);
@@ -12,10 +12,10 @@ test('Anja signs the Juniper launch call and log while the original recording st
   radio=null;playFlightOrders(order,krellTalk);rememberFlightOrderRecording();
   radio=null;playFlightOrders(order,krellTalk);`);
  updateFlightHud();
- assert.match(run("$('#comms').innerHTML"),/COMMS \/ Anja · Relay operator.*Juniper Hollow calling/);
+ assert.match(run("$('#comms').innerHTML"),/COMMS \/ Ingrid · Relay operator.*Juniper Hollow calling/);
  assert.ok(run("VoiceBank.clips[voice]&&plays[0][0]===voice&&plays[1][0]===voice&&plays[1][1]===2.25"));
  run("openPage('recorder')");
- assert.match(run('ui.innerHTML'),/Anja · Relay operator.*Juniper Hollow calling/);
+ assert.match(run('ui.innerHTML'),/Ingrid · Relay operator.*Juniper Hollow calling/);
  run("doAction('playcomm:'+(p.transmissions.length-1))");
  assert.ok(run('plays.length===3&&plays[2][0]===voice'));
  run("mode='flight';radio={time:4,speaker:'Bartender',line:'Welcome to the bar.'}");

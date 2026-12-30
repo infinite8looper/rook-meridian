@@ -67,7 +67,7 @@ function bellLossCaption(key){
  return names.length?'<div class="eyebrow">Lost on escort · '+names.map(e=>e.name).join(' · ')+'</div>':'';
 }
 // The shop has the crew's sealed envelopes. Rook can add a signed note
-// to each one before launch. Anja forwards the answers at Juniper Hollow.
+// to each one before launch. Ingrid forwards the answers at Juniper Hollow.
 const bellMail=[
  {to:'Edie Pike',address:'Lamp room · third shift',subject:'Orla Pike',
   lead:'Edie, I flew with your sister Orla. We lost her on the way to Greyhaven.',
@@ -232,7 +232,7 @@ function bellMailPanel(tab){
  if(tab==='concourse'){
   if(desk==='out'&&done||desk==='in'&&p.bellPost.read)return '';
   return '<article class="leftcard section bell-post"><div class="eyebrow">Long Measure · Private post</div><h2>'+
-   (desk==='in'?'Anja has mail from Bellwether':i===3?'Send word to the shift desk':'Before the landing list goes up')+
+   (desk==='in'?'Ingrid has mail from Bellwether':i===3?'Send word to the shift desk':'Before the landing list goes up')+
    '</h2>'+button(desk==='in'?'Collect replies':'Write to Bellwether','dock:dispatch','act')+'</article>';
  }
  if(tab!=='dispatch')return '';
