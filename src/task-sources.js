@@ -128,11 +128,14 @@ function attackerTask(st){
  // keep the crossing off the plate for the entire passage window.
  const fleet=p.mission?.expeditionState?.veilFleet;
  if(fleet?.recalled||fleet?.rejoin)return null;
- // The last order at the Frostline gates is to leave, and it is timed. More
- // ships keep coming, so do not let them take the crossing off the plate.
+ // The last order at each end of Frostline is to leave, and it is timed. More
+ // ships keep coming, so do not let them take the way out off the plate.
  const rescue=p.mission?.expeditionState;
- if((rescue?.vigilArray||rescue?.prisonEscape)&&rescue.phase==='open')return null;
- const foes=world.filter(e=>!e.dead&&radioThreat(e)&&dist(e.pos,flight.pos)<1500);
+ if((rescue?.vigilArray||rescue?.prisonEscape)&&rescue.phase==='open'||
+   rescue?.prisonReturn?.heard.includes('carrierInvitation'))return null;
+ // The blockading cruisers hold their line for Night Ferry's guns. Once
+ // beaten, they are not worth another round.
+ const foes=world.filter(e=>!e.dead&&radioThreat(e)&&dist(e.pos,flight.pos)<1500&&!(e.recoveryCapital&&e.health<=1));
  if(!foes.length)return null;
  const current=foes.includes(target())?target():null,struck=simTime-(flight.lastHit??-Infinity)<12;
  const fighting=current&&(flight.autoMode==='track'||struck||dist(current.pos,flight.pos)<900);

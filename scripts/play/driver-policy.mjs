@@ -903,8 +903,8 @@ export async function flightPolicy(ctx, s) {
     await leaveCombat(ctx,s);
     return navigate(ctx,s);
   }
-  // When the plate puts a crossing ahead of the ships in pursuit, leave.
-  if(fighting&&s.m&&PASSAGE.includes(ward?.kind)&&(f.auto===ward.id&&f.autoMode==='dock'||s.plate?.shown&&
+  // When the plate puts a crossing or a berth ahead of the ships in pursuit, leave.
+  if(fighting&&s.m&&(PASSAGE.includes(ward?.kind)||PORT.includes(ward?.kind))&&(f.auto===ward.id&&f.autoMode==='dock'||s.plate?.shown&&
     (s.plate.cap==='F3'||s.plate.cap==='N'&&s.plate.verb==='Select'&&f.focus!==ward.id))){
     await leaveCombat(ctx,s);
     if(f.mouseFlight){if(every(st,'lastSpace',700))await input.tap('Space','release the helm for the crossing');return}
