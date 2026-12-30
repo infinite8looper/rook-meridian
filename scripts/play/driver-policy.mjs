@@ -907,7 +907,7 @@ export async function flightPolicy(ctx, s) {
   // ships in pursuit, leave.
   if(fighting&&s.m&&[...PASSAGE,...PORT,'waypoint'].includes(ward?.kind)&&(f.auto===ward.id&&f.autoMode==='dock'||s.plate?.shown&&
     (s.plate.cap==='F3'||s.plate.cap==='N'&&s.plate.verb==='Select'&&f.focus!==ward.id||
-      ward.kind==='waypoint'&&(s.plate.cap==='F2'&&s.plate.verb==='Go to'||f.auto===ward.id&&s.plate.verb==='Hold course')))){
+      s.plate.cap==='F2'&&!/^(Track|Target|Close|Fire|Keep)/.test(s.plate.verb||'')||f.auto===ward.id&&s.plate.verb==='Hold course'))){
     await leaveCombat(ctx,s);
     if(f.mouseFlight){if(every(st,'lastSpace',700))await input.tap('Space','release the helm for the crossing');return}
     return navigate(ctx,s);
@@ -1303,6 +1303,19 @@ function shopChoice(s, find, tried) {
   return (s.p.hull < s.maxHull - .5 ? pick('supply:repair', 'repair hull') : null)
     || (s.p.bots < 5 ? pick('supply:bots', 'buy nanobots', 3) : null) || (s.p.bats < 5 ? pick('supply:bats', 'buy shield batteries', 3) : null)
     || (s.p.credits > 2500 ? pick('upgrade:reactor', 'buy a power plant upgrade') || pick('upgrade:shield', 'buy a shield upgrade') : null);
+}
+
+// The same counter continues below the fold. Scroll to what is short, and mend
+// worn guns and the projector when the whole bill is small change.
+function serviceStock(s){
+  if(!s.p||s.mode!=='station'||s.p.recruitment||!s.buttons.some(b=>b.action==='supply:bats'))return null;
+  const offered=a=>s.buttons.find(b=>b.action===a&&!b.disabled);
+  const cost=b=>Number(/([\d,]+) cr/.exec(b.label)?.[1].replaceAll(',',''));
+  const all=s.buttons.find(b=>b.action?.startsWith('allrepairs:')&&!b.disabled);
+  if(all&&cost(all)<=s.p.credits*.1)return all.action;
+  if(s.p.bats<5&&offered('supply:bats'))return 'supply:bats';
+  if(s.p.bots<5&&offered('supply:bots'))return 'supply:bots';
+  return null;
 }
 
 // Replay the independent interval from Lena's delivery. A weather survey
@@ -2298,6 +2311,7 @@ export async function dockedPolicy(ctx, s) {
     else if (board && (s.p.earning || st.boardRead !== boardKey)) { st.boardRead = boardKey; choice = board; why = 'read the story card'; }
     else if (answers.length) { choice = answers.sort((a, b) => tried(a) - tried(b))[0]; why = 'first offered answer'; }
     else if (s.p && s.mode === 'station' && !s.p.recruitment && shopChoice(s, find, tried)) { [choice, why] = shopChoice(s, find, tried); }
+    else if (serviceStock(s) && (st.stockTries = st.stockPort === s.p.port ? st.stockTries + 1 : 1) <= 24) { st.stockPort = s.p.port; return deskControl(ctx, s, serviceStock(s), 'supplies'); }
     else if (needsService && find('service') && tried(find('service')) < 2) { choice = find('service'); why = 'open repairs and resupply before launch'; st.servicedPort = s.p.port + ':' + (s.m ? s.m.step : 'x'); }
     else if (find('launch') && tried(find('launch')) < 4) { choice = find('launch'); why = 'launch'; }
     else if (find('back') && tried(find('back')) < 3) { choice = find('back'); why = 'back'; }

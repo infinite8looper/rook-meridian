@@ -1379,11 +1379,40 @@ test('the campaign pilot takes the crossing the plate puts ahead of a pursuit',a
  locked.s.f.lastHitAgo=1;locked.s.f.focus=2;
  await locked.tick();
  assert.deepEqual(locked.actions,['KeyN']);
+ // The raid names its own steps: "Reach passage", "Clear the lower lock".
+ for(const [kind,verb] of [['hole','Reach passage'],['waypoint','Clear the lower lock']]){
+  const out=pursuitAt({kind,name:'Folding passage'},{cap:'F2',verb,object:''});
+  out.s.f.lastHitAgo=1;
+  await out.tick();
+  assert.deepEqual(out.actions,['F2'],verb);
+ }
  // Until the plate says so, the fight comes first.
  const busy=pursuitAt(gate,{cap:'F2',verb:'Track',object:'Choir pursuit 1'});
  busy.s.f.lastHitAgo=1;
  await busy.tick();
  assert.deepEqual(busy.actions,['KeyR']);
+});
+
+test('the campaign pilot mends worn guns and scrolls down for shield batteries before launching',async()=>{
+ const {ctx,actions}=controls('campaign');ctx.ledger={event(){}};
+ let scrolled=0;ctx.input.move=()=>{};ctx.input.wheel=()=>{scrolled++};
+ const b=(action,label,hit=true,disabled=false)=>({action,label,cls:'active',hit,disabled,x:900,y:hit?300:900});
+ const p={chapter:11,port:'Battleship Night Ferry',hull:100,shield:90,bots:8,bats:0,credits:226048,fittings:{primary:[0]}};
+ async function look(...buttons){
+  ctx.state.pageSince=ctx.state.deskAction=0;
+  await dockedPolicy(ctx,{mode:'station',page:'station',p,m:{kind:'expedition',step:1},maxHull:100,maxShield:90,
+   dom:{tab:'outfit',text:'Equipment dealer'},panel:{x:660,y:450,w:1170,h:300},buttons:[b('launch','Launch'),b('service','Repairs'),...buttons]});
+ }
+ const repairs=b('allrepairs:1','Repair all \u00b7 3,668 cr'),hidden=b('supply:bats','Buy 10 \u00b7 850',false);
+ await look(repairs,hidden);await look(repairs,hidden);
+ assert.deepEqual(actions,['allrepairs:1']);
+ await look(hidden);
+ assert.ok(scrolled>0);
+ await look(b('supply:bats','Buy 10 \u00b7 850'));
+ assert.equal(actions.at(-1),'supply:bats');
+ p.bats=10;
+ await look();
+ assert.equal(actions.at(-1),'launch');
 });
 
 test('the university pilot checks stock, buys once, fits the gun and returns to Dispatch',async()=>{
