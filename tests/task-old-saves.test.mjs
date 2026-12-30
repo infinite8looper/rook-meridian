@@ -36,6 +36,16 @@ test('a failing hull with no nanobots gets advice that fits the moment, and a ti
  assert.deepEqual(timed,{progress:'Hull 20%, no nanobots'});
 });
 
+test('with a failing hull, an order to land names its own port for the repair',()=>{
+ run(`p=newPilot('classic');fly('classic',0,5,0);world=world.filter(e=>!isHostile(e));p.bots=0;p.hull=maxHull()*.2;flight.lastHit=-99;manualFlight();focusId=obj().id;
+  var foundry=obj(),other=nearest(world.filter(e=>e.kind==='station'&&e!==foundry&&dockingAllowed(e)));other.pos=V.add(flight.pos,[0,0,-300])`);
+ const seen=plate(),port=run('DisplayNames.text(foundry.name)');
+ assert.equal(seen.verb+' '+seen.object,'Dock at '+port);
+ assert.equal(seen.goal,'Hull 20%, no nanobots. Repair at '+port);
+ run("pilotCommand('dock')");
+ assert.equal(plate().goal,'Hull 20%, no nanobots. Repair at '+port);
+});
+
 test('waiting at the evacuation rendezvous shows how many boats are through',()=>{
  run(`p=newPilot('classic');fly('classic',10,8,0);rescuePhase('blockade','net');spawnLocal();updateFlight(.05);
   for(let i=0;i<40&&!obj()?.name.startsWith('Evacuation boat');i++){for(const e of world.filter(isHostile))hurt(e,1e6);updateFlight(.1)}

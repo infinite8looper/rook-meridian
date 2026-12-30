@@ -74,7 +74,9 @@ function hullAdvice(task,hull){
  const near=world.some(e=>radioThreat(e)&&dist(e.pos,flight.pos)<1500);
  if(near)return {goal:reading+', no nanobots. Break off and boost away'+(taskInput()==='keyboard'?' (Tab)':'')};
  const m=p.mission,bound=m&&(m.expeditionState||m.outlaw||m.escapeFlight||m.bellFlight||m.defense);
- const port=!bound&&nearest(world.filter(e=>['station','planet'].includes(e.kind)&&!e.gasGiant&&!e.uninhabited&&dockingAllowed(e)));
+ const repairs=e=>!!e&&['station','planet'].includes(e.kind)&&!e.gasGiant&&!e.uninhabited&&dockingAllowed(e);
+ // Never name a second port while the order already leads to one.
+ const port=!bound&&([getE(flight.auto),obj(),task.action?.command==='dock'&&target()].find(repairs)||nearest(world.filter(repairs)));
  return {goal:reading+', no nanobots. '+(port?'Repair at '+DisplayNames.text(port.name):'Go on, but stay clear of fights')};
 }
 // Hazards the pilot can end with one control. They interrupt any task.
@@ -424,9 +426,10 @@ function seatOrderPlate(frame,w=0,h=0){
  if(frame&&!frame.aft){
   const [l,r,t,b]=orderPlateSeats[frame.fit.frame],{width,height,left,top,roll}=frame;
   // A landscape phone paints the glareshield about twenty-five pixels high. Keep
-  // the lower edge on the metal and let the plate stand up to a readable size.
+  // the lower edge on the metal and let the plate stand up to a readable size. A second line
+  // also grows upward, clear of the speaker's name on the screen below.
   const wide=Math.max(232,(r-l)/700*width),two=ui.dataset.taskLines?9:0,risen=openConsoleTop(frame);
-  let tall=Math.max(44+two,(b-t)/394*height),y=top+height*b/394-tall/2+two/2;
+  let tall=Math.max(44+two,(b-t)/394*height),y=top+height*b/394-tall/2;
   // An open touch console rises over the glareshield. Stand on its upper edge,
   // so neither the order nor the console's tabs are covered.
   if(risen<y+tall/2){tall=44+two;y=risen-tall/2}

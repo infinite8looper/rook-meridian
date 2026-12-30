@@ -6,6 +6,17 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 ## December 29 · Both campaigns and whole-game review
 
+### December 30, 00:30 EST · Story, tasks and difficulty pass, complete
+
+- **Everything from the 22:10 entry is merged**, along with the task prompts (`flow-tasks`), the story battles (`balance-authored`) and the ship, gun and shield suggestion between chapters (`src/register-refit.js`).
+- **Task prompts:** the order plate says why a key is refused, stops asking for a finished Go To, and gives advice for a hull under 30% with no nanobots. That advice names the port the order already leads to. Old saves no longer stall at the 4.4 survey gate or the 6.2 race grid. On a phone, a two-line order grows upward and leaves the speaker's name clear.
+- **Story battles:** opening ambush eased (hull 285 to 152 on Pilot), Verdant Reach and the Bellwether Mine last longer, chapter 7, 8 and 13 fighters firmer, chapter 12 relief is three ships after four losses (Ace keeps the old rate), the Register's later wings and escorts scaled to their chapters, and story warships leave batteries and nanobots. The chapter 11 escape also retries from the Frostline gate (`prisonGateCheckpoint`).
+- **How it was measured:** 565 simulated flights in the ship planned for each step. `scripts/play/README.md` says how to repeat them. The simulated pilot does not follow orders to leave, dock or run. Nobody has flown the retuned fights in a browser; try 2.2, 12.1 and the 11.8 retry first.
+- **Left as it is:** 9.2 is the hardest story fight (shield down to 16-20%, no hull lost). The optional Choir patrol was not won within 200 s in six simulated flights. The wait before chapter 8 is the longest, at 4-6 average contracts.
+- **Tool limit:** `task-follow.mjs` starts each step fresh, so 1.9 waits there for a pilot who was never rescued. In the game 1.8 must be finished first.
+- **Checks:** `check.mjs`, the voice audit and all three browser smoke modes pass on the merge. The two small plate fixes came after the smoke runs. The full-suite result is recorded in the commit that follows this one.
+- **Disk pass:** about 96 GB free; `prune-flight-reviews.mjs` had nothing to remove. Merged worktrees were removed. Older worktrees with unsaved work were left alone.
+
 ### December 29, 22:10 EST · Story, tasks and difficulty pass, on dev
 
 - **Live:** 9f2bec10 deployed (run 52611847883, bundle e539e24ca2f6cdfd).
