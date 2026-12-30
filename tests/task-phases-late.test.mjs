@@ -14,7 +14,7 @@ test('late battles keep the order in front of the nearest target',()=>{
  assert.equal(plate('Evade the battleship'),'hold Keep moving to dodge fire [HOLD D]');
  assert.equal(plate('Identify the listening station'),'wait Hold fire and listen []');
  assert.equal(plate('Stay mobile while Ward draws'),'hold Keep moving to dodge fire [HOLD I]');
- assert.equal(plate('Generator 1'),'hold Fly to Entrance generator 1 [HOLD W]');
+ assert.equal(plate('Generator 1'),'hold Fly to Generator 1 [HOLD W]');
  assert.match(plate('Break off. Dock at Juniper Beacon'),/^act Land at Juniper Beacon \[F3\]/);
 });
 test('a sealed story port is not mistaken for one that refuses the pilot',()=>{

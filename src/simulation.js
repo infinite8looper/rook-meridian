@@ -1386,7 +1386,9 @@ function firePrimary(singleMount=null,settled=false,heldContact=null){if(warp||t
  if(firedSounds.size)flight.gunWait=null;
  else if(heldContact&&trackingWait)flight.gunWait={at:simTime,id:heldContact.id,text:trackingWait};
  if(firedSounds.size){for(const kind of firedSounds)sound(kind==='plasma'?'plasma':'laser',{kind,voices:firedSounds.size});wagerWeaponDischarge()}return firedSounds.size>0}
-function secondary(){if(mode!=='flight'||warp||transit||cruiseHoldsFire()||flight.missileCD>0)return;if(!U.secondaries[p.secondary]){notify('No launcher fitted');return}if(!p.missiles){notify('Missile rack empty');return}const spec=U.secondaries[p.secondary],t=missileTarget(),status=missileReadiness(t);if(status!=='MISSILE READY'){notify(status);return}
+// A lane or a jump flies the ship. Say so when a control has no effect there.
+function transitHasHelm(){return transit||warp?(notify(transit?.lane?'Trade lane has the helm · controls return at the exit':'Jump in progress · controls return on arrival'),true):false}
+function secondary(){if(mode!=='flight'||transitHasHelm()||cruiseHoldsFire()||flight.missileCD>0)return;if(!U.secondaries[p.secondary]){notify('No launcher fitted');return}if(!p.missiles){notify('Missile rack empty');return}const spec=U.secondaries[p.secondary],t=missileTarget(),status=missileReadiness(t);if(status!=='MISSILE READY'){notify(status);return}
  const launchPosition=missileLaunchPosition(),slot=(flight.rackNext||0)%missileRackCapacity(),reload=secondaryRefire(spec);
  flight.rackShot={slot,time:simTime,secondary:p.secondary,reload};flight.rackNext=(slot+1)%missileRackCapacity();
  p.missiles--;wagerWeaponDischarge();flight.missileCD=reload;
@@ -1754,7 +1756,7 @@ function scanTarget(){
 function hail(){const e=target();
  if(e?.wick){notify('Wick Sound · automatic beacon only');return}
  if(!e){notify('Select a ship or port to hail');return}
- if(postHail(e)||(e.kind==='station'&&requestRiftWatch(e))||hailRiftLine(e)||hailFoundryTender(e)||hailFreightCrew(e)||hailWalkerRig(e)||hailFurnaceWatch(e)||hailBorder(e)||hailArrest(e)||readWarrantLead(e,'hail')||hailStrike(e)||hailCourier(e)||hailBoardEscort(e)||hailRecovery(e))return;if(silentPrison(e)){notify('No response from the prison');return;}const destination=e.kind==='traffic'&&!isHostile(e)&&getE(e.routeDestination);if(destination){const origin=getE(e.routePrevious);say((e.routeWait?'Holding near ':'En route to ')+destination.name+'.'+(origin?' Departed '+origin.name+'.':''),e.name);return}const role=isHostile(e)?(e.faction||localProfile.rival):e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,isHostile(e)?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
+ if(postHail(e)||(e.kind==='station'&&requestRiftWatch(e))||hailRiftLine(e)||hailFoundryTender(e)||hailFreightCrew(e)||hailWalkerRig(e)||hailFurnaceWatch(e)||hailBorder(e)||hailArrest(e)||readWarrantLead(e,'hail')||hailStrike(e)||hailCourier(e)||hailBoardEscort(e)||hailRecovery(e))return;if(silentPrison(e)){notify('No response from the prison');return;}if(radio?.time>0&&radio.priority>0){notify('Channel busy · hail when the call ends');return}const destination=e.kind==='traffic'&&!isHostile(e)&&getE(e.routeDestination);if(destination){const origin=getE(e.routePrevious);say((e.routeWait?'Holding near ':'En route to ')+destination.name+'.'+(origin?' Departed '+origin.name+'.':''),e.name);return}const role=isHostile(e)?(e.faction||localProfile.rival):e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,isHostile(e)?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
 // Steer the free-flight frame about its own axes. Euler angles are retained
 // for saves, instruments and scripted approaches; they do not limit a turn.
 function pilotAimError(frame,delta){

@@ -31,7 +31,7 @@ function watchNext(s){
 }
 function watchOrders(s){
  const [action,line]=watchNext(s);
- return line+(action?' (O within 650 m)':'');
+ return action?line.replace(/\.$/,'')+' (O within 650 m)':line;
 }
 function watchSensor(s,locked,d){
  const label=watchNext(s)[0];

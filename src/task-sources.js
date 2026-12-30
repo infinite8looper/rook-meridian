@@ -18,7 +18,8 @@ const listenText=/^(?:Wait|Stand by|Monitor|Receive|Listen|Await)\b|^Hold (?!for
 const listenHint=/^Hold (?:within|near|position|here|for)\b|^(?:Wait for|Listen (?:to|for)|Monitor) /;
 const travelText=/^(?:Fly|Go|Take|Dock|Land|Head|Approach|Return|Rejoin|Regroup|Carry|Request|Meet|Cross|Cover|Protect|Defend|Close|Climb|Ride|Follow|Join|Lead)\b/;
 const taskGoalText=text=>String(text||'').replace(/\.$/,'');
-const contactName=e=>DisplayNames.text(e?.name||'');
+// “Entrance generator 1” is too long for the plate. The marker shows it whole.
+const contactName=e=>DisplayNames.text(e?.name||'').replace(/^Entrance generator/,'Generator');
 
 function taskRange(e){return displayDistance(dist(flight.pos,pilotSightFix(e)))+' to go'}
 function helmOffers(id,e){return pilotControlState(id,e,currentManeuver()).available}

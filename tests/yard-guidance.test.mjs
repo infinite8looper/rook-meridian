@@ -108,7 +108,7 @@ test('the service hall shields the far side and Orders sends a rescue beam only 
  assert.ok(run("behindHeartwaterYard(yardShip('battery0'))&&!behindHeartwaterYard(yardShip('battery1'))"));
  assert.equal(run('obj()?.expeditionRole'),'battery1');
  run("hurt(yardShip('battery1'),5000);updateYardFlight(.1)");
- assert.match(run("brief()"),/blocks the marked battery.*1 battery ·/);
+ assert.match(run("brief()"),/blocks the marked battery.*1 yard battery left ·/);
  run("const extra=add('salvage','Spare cargo',V.add(flight.pos,[0,0,40]),{good:U.goods[0].name,r:3,scale:1})");
  assert.equal(run('helmButton().textContent'),'Rescue both workers');
  run('const rescueButton=helmButton().dataset.action;tapHelm();doAction(rescueButton)');

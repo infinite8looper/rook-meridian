@@ -236,6 +236,7 @@ function orderPlate(){
 function followOrder(){
  const button=ui.orderPlate?.parts.button,press=button?.dataset.action;
  if(press&&!press.startsWith('flighthold'))button.click();
+ else if(currentTask()?.state==='wait')notify('Nothing to press yet · '+(flight.order?.hint||currentTask().goal));
 }
 function setTaskText(node,text){if(node.textContent!==text)node.textContent=text}
 // The order must be readable whole. Shorten the words the marker repeats, then

@@ -175,7 +175,7 @@ function pilotCommand(id){
  const hold=heldDockOrder(),active=currentManeuver(hold),selection=target(),state=pilotControlState(id,selection,active,hold);
  if(!state.available){
   if(id==='cruise'&&p.cruiseDisabled&&!transit)toggleCruise();
-  else if(!transit&&!warp)notify(id==='wing'?passageRefusal(selection)||'Select a friendly ship to join formation.':id==='dock'?'Select a port, gate or lane to dock.':id==='goto'?'Select a contact first.':'Flight control unavailable');
+  else if(!transitHasHelm())notify(id==='wing'?passageRefusal(selection)||'Select a friendly ship to join formation.':id==='dock'?'Select a port, gate or lane to dock.':id==='goto'?'Select a contact first.':'Flight control unavailable');
   return;
  }
  if(id==='mouse'){flight.mouseFlight=!flight.mouseFlight;notify(flight.mouseFlight?'Mouse flight enabled':'Free aim enabled')}

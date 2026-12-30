@@ -14,7 +14,7 @@ function heronEscortOrders(s){
  const pods=yardPodOrders();
  if(pods&&ship){
   const margin=Math.ceil(yardRescueMargin(ship));
-  return [margin>0?'Tractor the workers’ pods before Glass Heron leaves · '+margin+' m left.':'Keep the tractor on the pods.',pods];
+  return [margin>0?'Tractor both pods before Glass Heron leaves · '+margin+' m':'Keep the tractor on the pods.',pods];
  }
  if(s.phase==='intercept'){
   const n=expeditionHostiles().filter(e=>e.heronPursuer).length;

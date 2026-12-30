@@ -24,6 +24,8 @@ export function pilot(){
     if(step===3){p.juniperFerryChart=1;p.mission.liftChart=1}
     stationFerry(sys);
    }
+   // Ward hands over the gate code in the bar, before the wing launches.
+   if(slot==='classic'&&chapter===1&&step)p.ashbyClearance=true;
    // Kestrel Four is the pilot rescued on the step before.
    const rescued=story.steps[step].kind==='statement';
    if(rescued)p.mission.step--;
