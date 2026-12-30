@@ -1117,7 +1117,9 @@ test('leaving the Frostline ward saves a separate flight recorder and sends all 
  assert.equal(run("dist(cap().pos,first)>2000&&dist(cap().pos,at)<.01&&getE(flight.auto)===cap()&&s.prisonCheckpoint.missiles===stores"),true);
  run("for(let i=0;i<1350&&s.phase==='run';i++)ticks(1);");
  assert.equal(run("s.phase==='blockade'&&r.heard.slice(0,7).join(',')==='wardOutbound,wakeLights,wardGunboat,wardContact,blue,insideScreen,holdWakes'&&r.secondPair&&expeditionShips().filter(e=>e.prisonContact!=null&&!e.cloak).length===5&&!!expeditionShip('prisonGunboat')"),true);
- run("p.striderFell=true;p.missiles=0;mode='dead';respawn();s=expeditionState();r=s.prisonEscape;");
+ run("const gateStop=s.prisonGateCheckpoint.loc.pos.slice();p.striderFell=true;p.missiles=0;mode='dead';respawn();s=expeditionState();r=s.prisonEscape;");
+ assert.equal(run("mode==='flight'&&p.iversAboard&&!p.striderFell&&s.phase==='blockade'&&r.blockedAt!=null&&dist(flight.pos,gateStop)<.01&&p.missiles===stores&&!!s.prisonCheckpoint&&!s.prisonGateCheckpoint.mission.expeditionState.prisonGateCheckpoint&&!!expeditionShip('prisonGunboat')"),true);
+ run("p.striderFell=true;p.missiles=0;mode='dead';retryExpeditionFlight('prisonCheckpoint');s=expeditionState();r=s.prisonEscape;");
  assert.equal(run("mode==='flight'&&p.iversAboard&&p.wardRecorder==='Kade'&&!p.striderFell&&dist(flight.pos,[65165,0,15065])<.01&&p.missiles===stores&&!s.prisonCheckpoint.mission.expeditionState.prisonCheckpoint&&r.clock===0&&dist(cap().pos,first)<.01&&!expeditionShip('prisonGunboat')"),true);
  run("save();startPilot('classic');mode='dead';respawn();");assert.equal(run("dist(flight.pos,[65165,0,15065])<.01&&!!expeditionState().prisonCheckpoint"),true);
 });
