@@ -3,11 +3,14 @@
 // Story checkpoint (rankdiff.ini), raw mission strength, and the amount actually
 // offered are three different quantities. Free flight begins at Mission_End.
 const terminalStageStrength=[.082100,.112387,.205129,.351002,.480486,.657737,.657737,.900376,1.232525,1.232525,1.232525,1.232525,1.232525,38.983860];
+// The survey's fees climb to 247,065, over four times the dearest hull sold
+// here. From 8.11 up these level off, so a frontier job pays for part of
+// a refit and never for a whole ship with its guns.
 const terminalPayTable=[
  [0,1800],[.082100,2200],[.112380,2655],[.205130,3219],[.351000,3919],[.480490,4792],[.657740,5887],[.900380,7264],
  [1.232530,9001],[1.687200,11201],[2.309610,13994],[3.161630,17551],[4.327960,22093],[5.924540,27904],
- [8.110100,35356],[11.101920,44928],[15.197410,57246],[20.803740,73118],[28.478239,93597],[38.983860,120051],
- [53.365002,146192],[73.051361,190050],[100,247065]
+ [8.110100,32000],[11.101920,36000],[15.197410,40000],[20.803740,44000],[28.478239,48000],[38.983860,52000],
+ [53.365002,56000],[73.051361,60000],[100,64000]
 ].map(([difficulty,credits])=>[Math.fround(difficulty),credits]);
 
 function terminalDifficulty(plan){
@@ -171,7 +174,7 @@ function terminalOffer(plan,usedZones,search){
  const reward=terminalReward(difficulty);
  if(!reward)return null;
  const def={terminal:true,terminalType:type,slot,key,employer,issuer,origin,system,targetFaction,terminalFighter:fighter,terminalZone:{id:zone.id,pos:zone.pos.slice(),radius:zone.radius,type:zone.type},
-  difficulty,difficultyLevel:terminalDifficultyLevel(difficulty),rankRequired:1,reward,backup:false};
+  difficulty,difficultyLevel:terminalDifficultyLevel(difficulty),rankRequired:1,reward,backup:false,regionalFit:true};
  if(system===p.system)def.terminalZone.operationalPos=fix;
  if(zone.passage)def.terminalPassage={...zone.passage};
  let steps,title,brief,kind;
@@ -207,6 +210,7 @@ function terminalOffer(plan,usedZones,search){
   // Stamp the fit on the signed order. Existing pilots keep the installation
   // they originally saw, even when they resume with a damaged platform.
   if(platform&&def.difficultyLevel>=12)stage.perimeterWatch=true;
+  if(platform)stage.fortified=true;
   kind=platform?'Installation strike':'Combat patrol';
   title=platform?'Silence the weapons platform':'Intercept the hostile flight';
   brief=platform?'Follow the nav fix and destroy the '+targetFaction+' weapons platform.':'A '+targetFaction+' flight is operating in '+DisplayNames.text(system)+'. Fly to the marked sector and destroy the assigned ships.';
@@ -321,7 +325,7 @@ function spawnTerminalSupportGroup(st,s,group,formed){
   const side=slot%2?-1:1;
   const offset=formed?terminalFighterSeat(seat,faction):[side*(620+100*seat),160*(seat%3),-1050-group*240];
   const crew=p.mission.def.patrolCrew,name=crew?.name||faction+' support';
-  const pos=record?.pos||V.add(entry,offset),e=makeEnemy(pos.slice(),true,slot,{enemyName:name+' '+(crew?.numbers?.[slot]??slot+1),model:spec.model});
+  const pos=record?.pos||V.add(entry,offset),e=makeEnemy(pos.slice(),true,slot,{enemyName:name+' '+(crew?.numbers?.[slot]??slot+1),model:spec.model,ally:true});
   if(formed&&!record){
    const nose=terminalFlightOffset([0,0,-1]);
    e.yaw=Math.atan2(nose[0],nose[2]);

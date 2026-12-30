@@ -57,7 +57,7 @@ test('missing named campaign destination cannot be satisfied by an unrelated sta
 test('combat equipment salvage preserves weapon identity and excludes structures',()=>{const run=game();run(`world=[];p.credits=2e6;let e=makeEnemy([0,0,100]);e.gunIndex=U.guns.findIndex(g=>g.kind==='nomad');let pod=dropShipEquipment(e,0)`);assert.equal(run('pod.equipmentIndex===e.gunIndex'),true);assert.equal(run('dropShipEquipment(e,1)'),null);run('e.structure=true');assert.equal(run('dropShipEquipment(e,0)'),null);});
 test('a destroyed ship leaves each kind of mounted gun by the pilot’s worth and the gun’s class',()=>{
  const run=game();
- assert.equal(run('weaponDropWorth.join()'),'0,5000,8000,11000,25396,52183,105206,211397,378331,646965,646965');
+ assert.equal(run('weaponDropWorth.join()'),'0,5000,8000,11000,25396,45000,75000,110000,140000,170000,646965');
  // The 220 surveyed counter models by class: guns, then turrets.
  assert.equal(run("[false,true].map(turret=>[1,2,3,4,5,6,7,8,9].map(tier=>U.guns.filter(g=>GunMarkets.requirements(g)&&!!g.turret===turret&&g.tier===tier).length).join()).join(' ')"),'4,8,9,17,21,32,22,20,9 4,3,5,9,12,19,10,13,3');
  assert.equal(run("U.guns.find(g=>g.registry==='Heavy Flashpoint').tier"),8);
@@ -67,7 +67,7 @@ test('a destroyed ship leaves each kind of mounted gun by the pilot’s worth an
  assert.deepEqual([5000,9999,10000,14999,15000,5e6].map(worth=>chance('first',1,worth)),[0,0,.08,.08,.08,.08]);
  assert.deepEqual([9999,10000,14999,15000,5e6].map(worth=>chance('first',2,worth)),[0,.08,.08,.16,.16]);
  assert.equal(chance('first',5,5e6),.16);
- assert.deepEqual([210411,210412].map(worth=>chance('sixth',1,worth)),[0,.08]);
+ assert.deepEqual([149999,150000].map(worth=>chance('sixth',1,worth)),[0,.08]);
  assert.deepEqual([646965,1293929,1293930].map(worth=>chance('choir',1,worth)),[0,0,.1]);
  assert.deepEqual([1293929,1293930].map(worth=>chance('relic',1,worth)),[0,.25]);
  assert.equal(chance('drone',1,5e6),0);

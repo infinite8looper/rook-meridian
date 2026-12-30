@@ -1,0 +1,153 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+// The ports of a system at the chapter of an ordinary first visit.
+const tour=`
+ mountViewer=()=>{};renderPortVista=()=>{};
+ const firstChapter=[0,0,1,4,5,7,8,10,13,13,13];
+ const route=U.systems.map(s=>s.name).sort((a,b)=>regionalFitSteps.get(a)-regionalFitSteps.get(b));
+ const mid=list=>[...list].sort((a,b)=>a-b)[list.length>>1];
+ const refit=fit=>fit.hull.price+fit.weapon.price+(fit.hull.mounts-1)*fit.standard.price;
+ function visit(name){
+  const step=regionalFitSteps.get(name);
+  p=newPilot('classic');Object.assign(p,{system:name,chapter:firstChapter[step],rank:40,pardonGranted:true,dispatchRevision:1});
+  delete p.storyWork;for(const faction of campaignGroupNames)p.rep[faction]=Math.max(0,factionStanding(faction));
+  localProfile=Regions.profile(name);world=[];return step;
+ }
+ function ports(){return [...new Set([...(sys().ports||[]).map(q=>q.name),...campaignPortRecords().filter(q=>q.system===p.system).map(q=>q.name)])]}
+ function postings(list,visits=4){
+  const found=[];
+  for(const port of ports()){
+   p.port=port;spawnLocal();p.port=port;
+   for(let i=0;i<visits;i++){p.dispatchVisit=p.contracts=i;found.push(...list().filter(j=>j.system===p.system).map(job=>({port,job})))}
+  }
+  return found;
+ }
+ function sign({port,job}){
+  p.port=port;p.mission={source:'job',system:p.system,step:0,n:0,def:job,employer:job.employer,bounty:{sites:job.steps[0].kind==='bounty'?bountyLayout(job):null,ships:{},leg:0}};
+ }
+ const seconds=(e,fit)=>e.health/fit.armorDps+e.shield/fit.shieldDps;`;
+
+test('a terminal fight takes the planned ship as long in the home systems as on the frontier',()=>{
+ const {run}=game();run(tour);
+ run(`const flights=[],strikes=[];
+ for(const name of route){
+  const step=visit(name),fit=patrolBenchmark(name);let ships=0,platforms=0;
+  for(const post of postings(terminalJobs,2)){
+   const {job}=post,st=job.steps[0];if(job.terminalType==='ships'?ships>5:job.terminalType!=='installation'||platforms>3)continue;
+   sign(post);world=world.filter(e=>!e.mission);spawnBountyWing(st,p.mission.bounty);
+   const wing=world.filter(e=>e.bountySlot!=null);
+   if(job.terminalType==='ships'){ships++;flights.push(...wing.map(e=>[step,name,seconds(e,fit)]))}
+   else{platforms++;strikes.push([job.difficultyLevel,name,seconds(wing[0],fit),!!job.patrolCall?.mail])}
+   world=world.filter(e=>!e.mission);p.mission=null;
+  }
+ }`);
+ const flights=run('flights'),strikes=run('strikes');
+ assert.ok(flights.length>300&&strikes.length>30,flights.length+' ships, '+strikes.length+' platforms');
+ for(const [step,name,time] of flights)assert.ok(time>2.6&&time<5,'step '+step+' '+name+' '+time.toFixed(1)+' s');
+ for(const [level,name,time,mail] of strikes)if(!mail)assert.ok(time>5.9&&time<29,'level '+level+' '+name+' '+time.toFixed(1)+' s');
+ // A harder posting is a tougher emplacement.
+ const of=(lo,hi)=>strikes.filter(s=>!s[3]&&s[0]>=lo&&s[0]<hi).map(s=>s[2]);
+ assert.ok(Math.max(...of(8,12))<Math.min(...of(17,99)));
+});
+
+test('orders signed before the regional refit keep the ships and platform they were posted with',()=>{
+ const {run}=game();run(tour);
+ run(`function both(name,type){
+  visit(name);const post=postings(terminalJobs,8).find(q=>q.job.terminalType===type),fresh=post.job;
+  const old=JSON.parse(JSON.stringify(fresh));delete old.regionalFit;delete old.steps[0].fortified;
+  return [old,fresh].map(job=>{world=world.filter(e=>!e.mission);entityId=9000;sign({port:post.port,job});
+   spawnBountyWing(job.steps[0],p.mission.bounty);const e=world.find(q=>q.bountySlot===0);return e.health+e.shield});
+ }`);
+ const [oldShip,ship]=run("both('Omicron Gamma','ships')"),[oldPlatform,platform]=run("both('Omicron Gamma','installation')");
+ assert.ok(ship>1.5*oldShip,oldShip+' to '+ship);assert.ok(platform>10*oldPlatform,oldPlatform+' to '+platform);
+});
+
+test('pay rises with the route and no single posting buys the ship its region expects',()=>{
+ const {run}=game();run(tour);
+ run(`const pay=[],boards=[],trials=[];
+ for(const name of route){
+  const step=visit(name),found=postings(terminalJobs),cost=refit(patrolBenchmark(name));
+  if(found.length)pay.push([step,name,mid(found.map(q=>q.job.reward)),Math.max(...found.map(q=>q.job.reward)),cost]);
+  const combat=postings(jobs,6).filter(q=>['Bounty','Escort','Salvage'].includes(q.job.kind)).map(q=>q.job.reward);
+  if(combat.length)boards.push([step,name,mid(combat)]);
+  trials.push(...postings(jobs,6).filter(q=>q.job.kind==='Time trial').map(q=>[name,q.job.reward,q.job.steps[0].allowance]));
+ }`);
+ const pay=run('pay'),boards=run('boards'),mean=(rows,step)=>{const v=rows.filter(r=>r[0]===step).map(r=>r[2]);return v.reduce((a,b)=>a+b,0)/v.length};
+ for(let step=2;step<=10;step++)assert.ok(mean(boards,step)>mean(boards,step-1),'board, step '+step);
+ // Nobody shoots at a racer, so a trial's retainer stays below a bounty.
+ for(const [name,reward,purse] of run('trials'))assert.ok(reward-purse<=Math.min(...boards.filter(r=>r[1]===name).map(r=>r[2])),name+' trial '+reward);
+ // The Edge systems reached along with Bretonia's core post as well as its outer ones.
+ for(let step=2;step<=9;step++)assert.ok(mean(pay,step)>.9*mean(pay,step-1),'step '+step+' '+mean(pay,step-1)+' to '+mean(pay,step));
+ for(let step=3;step<=9;step++)assert.ok(mean(pay,step)>1.3*mean(pay,step-2),'step '+step);
+ for(const [step,name,middle,most,cost] of pay)if(step>3){
+  assert.ok(most<cost,name+' pays '+most+' toward '+cost);
+  assert.ok(cost/middle<=10,name+' needs '+(cost/middle).toFixed(1)+' ordinary jobs');
+ }
+ // The board is the steadier desk. It never outbids the terminal's bounties by much.
+ for(let step=4;step<=9;step++)assert.ok(mean(boards,step)<1.1*mean(pay,step)&&mean(boards,step)>.25*mean(pay,step),'step '+step+' board '+mean(boards,step)+' terminal '+mean(pay,step));
+});
+
+test('wings between the first gate and the Edge hold back, and fast fields meet heavier guns',()=>{
+ const {run}=game();run(tour);
+ run(`const times=route.map(name=>{const step=visit(name),fit=patrolBenchmark(name),donor=shipyardFrame(fit.hull);
+  // Some guns rate a hull apart from a field, in the yard's own hull units.
+  const plate=donor.retailHull?donor.hull/donor.retailHull:.15;
+  const sweep=Array.from({length:6},(_,i)=>{entityId=9000+i;const e=makeEnemy([0,0,400]),mounts=npcWeaponMounts(e),gain=pilotDamageGain()*pilotIncomingFireScale({who:'enemy'});
+   const drain=field=>mounts.reduce((sum,m)=>{const g=U.guns[m.index];return sum+gain*g.rate*npcSalvoDamage(e,g,mounts.length)*(field?(g.shieldDamage||g.damage)/g.damage:g.munitionHull>0?g.munitionHull/g.damage*plate:1)},0);
+   return fit.shield/drain(true)+fit.hull.hull/drain(false)});
+  return [step,name,Math.min(...sweep),Math.max(...sweep)]});`);
+ for(const [step,name,least,most] of run('times')){
+  if(step>1&&step<5)assert.ok(least>=27.9,name+' '+least.toFixed(1)+' s');
+  if(step>6)assert.ok(least>=7.5&&most<16,name+' '+least.toFixed(1)+' to '+most.toFixed(1)+' s');
+ }
+});
+
+test('a raider bounty follows the region and a contract’s own targets keep the flat fee',()=>{
+ const {run}=game();run(tour);
+ run(`const fees=route.map(name=>{const step=visit(name);const e=makeEnemy([0,0,400]);e.ambientRaider=true;
+  const before=p.credits;hurt(e,1e6,1e6,'laser');return [step,name,p.credits-before,85+p.chapter*12]});
+  visit('Omicron Gamma');p.mission={source:'job',def:{steps:[{kind:'escort'}]},step:0,system:p.system};
+  const convoy=raiderBounty(makeEnemy([0,0,400],true)),stray=raiderBounty(makeEnemy([0,0,400]));`);
+ const fees=run('fees');
+ for(const [step,name,paid,flat] of fees)assert.ok(step===1?paid===flat:paid>=flat,name+' '+paid);
+ for(let i=1;i<fees.length;i++)assert.ok(fees[i][2]>=fees[i-1][2],fees[i].join(' '));
+ assert.equal(run('convoy'),241);assert.equal(run('stray'),1928);
+});
+
+test('raiders leave guns a pilot of that stage can recover and mount',()=>{
+ const {run}=game();run(tour);
+ // Net worth on arrival, after the story pay and the earnings Kade waits for.
+ run(`const arrival=[0,10000,21500,44000,60000,107000,150000,215000,300000,400000,500000];
+ const finds=route.map(name=>{
+  const step=visit(name),fit=patrolBenchmark(name),classes=[];
+  for(let i=0;i<12;i++){entityId=9000+i;const e=makeEnemy([0,0,400]);
+   for(const {index} of npcWeaponMounts(e))if(weaponDropChance(U.guns[index],1,arrival[step]+1)>0)classes.push(U.guns[index].tier)}
+  return [step,name,classes.length?Math.max(...classes):0,fit.hull.weaponClass];
+ });`);
+ for(const [step,name,best,fits] of run('finds')){
+  // The scouts of the outer Omicrons and Unknown Gamma carry Choir guns. Those stay rare.
+  assert.ok(best>0,name+' leaves nothing');
+  assert.ok(best>=step-3||best>=5,name+' leaves class '+best+' at most');
+  assert.ok(best===10||best<=fits+1,name+' leaves class '+best+' for a class '+fits+' ship');
+ }
+});
+
+test('story pay and the waits between chapters cover the ship each chapter plans for',()=>{
+ const {run}=game();run(tour);
+ run(`const medians=[];for(const name of route){const step=visit(name),found=postings(terminalJobs,3).map(q=>q.job.reward);if(found.length)(medians[step]??=[]).push(mid(found))}
+ p=newPilot('classic');let worth=pilotWorth(),spent=0;const owned=new Set();
+ const ledger=ClassicStory.map((c,i)=>{
+  const wait=careerEarnings[i]||0,step=storyFitSteps[i],fit=progressionFits[step-1];
+  const jobsNeeded=wait/mid(medians[step]||medians[step-1]);
+  worth+=wait;const affordable=worth-spent-(owned.has(step)?0:refit(fit));
+  // A trade-in returns .62 of a hull and .6 of a gun.
+  if(!owned.has(step)){owned.add(step);spent+=.4*refit(fit)}
+  worth+=c.reward;return [c.number,step,affordable,jobsNeeded];
+ });`);
+ for(const [number,step,spare,jobsNeeded] of run('ledger')){
+  assert.ok(spare>=0,'chapter '+number+' step '+step+' is short by '+-spare);
+  assert.ok(jobsNeeded<=5,'chapter '+number+' waits for '+jobsNeeded.toFixed(1)+' jobs');
+ }
+});

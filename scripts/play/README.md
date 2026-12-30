@@ -225,3 +225,11 @@ does not establish the overall difficulty of a mission.
 Open `review.html` directly from the output directory after `campaign-driver.mjs` finishes. Each numbered frame opens its original WebP. The caption gives the chapter, elapsed time when capture was requested and game mode. Report the run directory, frame number and what should change. For a motion problem include the surrounding frames and the last checkpoint before the problem.
 
 The recorder builds this page only from successful captures during that run. A new run against current source or a fresh `--build` is required to see a code change. Keep one directory per run so older comparisons remain valid. These local review sheets are separate from the public gallery. See the [civilian crossing and escort flights](../../docs/CAMPAIGN-REBUILD.md#milos-clearance-and-the-weigh-house) for examples.
+
+### Measuring generated fights and pay
+
+These three run the simulation in Node, without a browser.
+
+- `regional-survey.mjs` prints two Markdown tables. The first has each system's raiders against the ship planned for a first visit. The second has the range of terminal and board pay.
+- `regional-duels.mjs` flies one raider or a wing of three in any system. Use `--pilot=typical` or `--pilot=loose` for a hand on the mouse and `--close` to keep the whole bank in reach.
+- `contract-fights.mjs` signs real terminal or board bounties and flies them, with `--pilot=track` or a pointer pilot. It reports wins, time, lowest shield, hull, repairs and net credits a minute.

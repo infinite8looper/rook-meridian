@@ -7,6 +7,8 @@
 //             (.05 is 22 px on a 900 px screen; aim assist closes the last .057)
 //   hand      time constant of the hand moving the pointer
 //   retarget  seconds to find and select another contact
+// A bank can mix guns of different range. By default the pilot fires and keeps
+// station by the first gun's. With bank set, by the range half the bank reaches.
 import {game} from './seed-chapter.mjs';
 
 export const pilotGrades={
@@ -27,6 +29,7 @@ function manualPilot(seed,grade,hz){
  const fired=markMountFired;markMountFired=(actor,...args)=>{if(actor===flight)stats.shots++;return fired(actor,...args)};
  const landed=hurt;hurt=function(e,damage,shieldDamage,kind,credit=true){if(credit&&e.kind==='enemy')stats.hits++;return landed.apply(this,arguments)};
  const held=code=>{for(const key of ['KeyW','KeyS'])if(key!==code)keys.delete(key);if(code)keys.add(code)};
+ const reach=()=>grade.bank?p.mounts.map(i=>U.guns[i].range).sort((a,b)=>a-b)[p.mounts.length-1>>1]:gun().range;
  if(flight.auto)manualFlight(false);
  Object.assign(mouse,{x:0,y:0,steer:true,inside:true,fire:false,firePressed:false});
  function look(){
@@ -97,10 +100,10 @@ function manualPilot(seed,grade,hz){
    if(seen.z>0){x=seen.x+ex/seen.aspect;y=seen.y+ey}
    else{const n=Math.hypot(seen.x,seen.y)||1;x=seen.x/n;y=seen.y/n}
    const visible=seen.z>0&&Math.abs(seen.x)<.95&&Math.abs(seen.y)<.95;
-   mouse.fire=visible&&seen.range<gun().range*1.05;
+   const near=reach();mouse.fire=visible&&seen.range<near*1.05;
    // Close at speed, ease off inside a third of the gun's reach and keep
    // way on. A person doesn't park in front of a fighter.
-   held(seen.range>gun().range*.6?'KeyW':seen.range<gun().range*.33&&flight.throttle>.35?'KeyS':flight.throttle<.35?'KeyW':null);
+   held(seen.range>near*.6?'KeyW':seen.range<near*.33&&flight.throttle>.35?'KeyS':flight.throttle<.35?'KeyW':null);
   }else held(null);
   const follow=1-Math.exp(-dt/grade.hand);
   mouse.x=clamp(mouse.x+(clamp(x,-1,1)-mouse.x)*follow,-1,1);

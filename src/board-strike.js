@@ -27,7 +27,7 @@ const strikeBriefs=[
 ];
 function strikeCall(key){const [speaker,line]=strikeTalk[key];say(line,speaker,2)}
 function strikeSteps(variant,issuer,system,seed){
- const steps=[{kind:'boardStrike',variant,issuer,system,seed,site:strikeSites[variant],text:'Read the listening buoy and locate '+strikeSites[variant]+'.',radio:strikeTalk.dispatch.join(' — ')}];
+ const steps=[{kind:'boardStrike',fortified:true,variant,issuer,system,seed,site:strikeSites[variant],text:'Read the listening buoy and locate '+strikeSites[variant]+'.',radio:strikeTalk.dispatch.join(' — ')}];
  const sites=contractFlightSites(issuer,seed,2),home=world.find(e=>e.name===issuer);
  if(sites&&home){
   steps[0].sites=sites;
@@ -70,7 +70,7 @@ function strikeFoe(role,name,offset,battery=false){
  const e=makeEnemy(V.add(s.sites[1],offset),true,battery?0:role==='lead'?1:2,
   {enemyName:name,targetType:battery?'platform':null,model:stored?.model});
  e.strikeRole=role;
- if(battery){e.maxHealth=e.health=Math.round(e.health*1.7);e.shield=Math.round(e.shield*1.5);e.yardBattery=true;e.scale=18;e.r=32;e.gunIndex=reliefGunIndex(true);e.yaw=role==='west'?2:-1}
+ if(battery){e.maxHealth=e.health=Math.round(e.health*1.7);e.shield=Math.round(e.shield*1.5);e.yardBattery=true;e.scale=18;e.r=32;e.gunIndex=reliefGunIndex(true);e.yaw=role==='west'?2:-1;if(step()?.fortified)fortifyPlatform(e,6)}
  if(stored)Object.assign(e,stored);
  return e;
 }

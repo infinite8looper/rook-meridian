@@ -20,7 +20,7 @@ function terminal(slot='classic',system='New York',port='Manhattan'){
 
 test('single-player stage bounds, 15-bit cosine roll, level and price are independent of wealth and settings',()=>{
  const {run}=terminal();
- for(const [d,expected] of [[0,1800],[.082100,2200],[.205130,3200],[.351000,3900],[.900380,7200],[38.983860,120000],[73.051361,190000]]){
+ for(const [d,expected] of [[0,1800],[.082100,2200],[.205130,3200],[.351000,3900],[.900380,7200],[38.983860,52000],[73.051361,60000]]){
   assert.equal(run('terminalReward(Math.fround('+d+'))'),expected);
  }
  assert.equal(run('JSON.stringify([.01,.0821,.90038,38.98386,99.9].map(terminalDifficultyLevel))'),'[1,1,13,37,43]');
@@ -101,10 +101,11 @@ test('a fitted weapons platform holds its published coordinates through combat a
  if(dist(chartCenter,globe.pos)<=globe.r+1500||dist(at,globe.pos)<=globe.r+1000||dist(at,chartCenter)>1000)throw Error('Unplayable encounter fix');
  const ordinary=makeEnemy(V.add(at,[0,0,300]),false,1),ordinaryFee=p.credits;
  ordinary.faction=posting.job.targetFaction;hurt(ordinary,100000,100000,'laser',true);
- if(!ordinary.dead||p.credits!==ordinaryFee+85+p.chapter*12)throw Error('Ordinary reward changed');
+ if(!ordinary.dead||p.credits!==ordinaryFee+8*(85+p.chapter*12))throw Error('Ordinary reward changed');
  const cash=p.credits,priorKills=p.kills,victim=platform();
  const spec=U.guns.find(g=>g.kind==='laser'&&!g.turret);
- for(let i=0;i<200&&!victim.dead;i++){
+ // One starter laser against an emplacement built for a full frontier bank.
+ for(let i=0;i<12000&&!victim.dead;i++){
   const from=V.add(victim.pos,[0,0,-80]);launchBolt(from,[0,0,1000],{who:'player',damage:spec.damage,shieldDamage:spec.shieldDamage,weaponKind:spec.kind,weaponIndex:U.guns.indexOf(spec),ttl:1});
   updateProjectile(bolts.at(-1),.12);
  }`);
