@@ -14,7 +14,8 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 - **How it was measured:** 565 simulated flights in the ship planned for each step. `scripts/play/README.md` says how to repeat them. The simulated pilot does not follow orders to leave, dock or run. Nobody has flown the retuned fights in a browser; try 2.2, 12.1 and the 11.8 retry first.
 - **Left as it is:** 9.2 is the hardest story fight (shield down to 16-20%, no hull lost). The optional Choir patrol was not won within 200 s in six simulated flights. The wait before chapter 8 is the longest, at 4-6 average contracts.
 - **Tool limit:** `task-follow.mjs` starts each step fresh, so 1.9 waits there for a pilot who was never rescued. In the game 1.8 must be finished first.
-- **Checks:** `check.mjs`, the voice audit and all three browser smoke modes pass on the merge. The two small plate fixes came after the smoke runs. The full-suite result is recorded in the commit that follows this one.
+- **Checks:** `check.mjs`, the voice audit and all three browser smoke modes pass on the merge. The two small plate fixes came after the smoke runs and were checked on phone-sized captures.
+- **Full suite on e0f50e72, Node 22:** 6,651 tests, 6,274 pass, 375 skipped, 2 failed. The chapter 9 conversation test hit its 60 s limit under load and passes alone. The Beckford order had been recorded with a missile in the air, so the plate rightly asked for a decoy; the recorder now waits for a clear moment and the earlier recording is back. After that fix and the merge of `main`, the 542 task and documentation tests ran with no failures. The whole suite was not repeated locally; the Pages run repeats it.
 - **Disk pass:** about 96 GB free; `prune-flight-reviews.mjs` had nothing to remove. Merged worktrees were removed. Older worktrees with unsaved work were left alone.
 
 ### December 29, 22:10 EST · Story, tasks and difficulty pass, on dev
