@@ -233,3 +233,15 @@ These three run the simulation in Node, without a browser.
 - `regional-survey.mjs` prints two Markdown tables. The first has each system's raiders against the ship planned for a first visit. The second has the range of terminal and board pay.
 - `regional-duels.mjs` flies one raider or a wing of three in any system. Use `--pilot=typical` or `--pilot=loose` for a hand on the mouse and `--close` to keep the whole bank in reach.
 - `contract-fights.mjs` signs real terminal or board bounties and flies them, with `--pilot=track` or a pointer pilot. It reports wins, time, lowest shield, hull, repairs and net credits a minute.
+
+### Measuring the story's own fights
+
+`story-fights.mjs` flies the authored battles in Node with a simulated pointer pilot. First capture the fights, one chapter per process so memory is released. Give `--campaign=register` for the second campaign, or `--collect=DIR,DIR` to take them from flown pilot saves.
+
+```sh
+node scripts/play/story-fights.mjs --capture=fights.json --campaign=register --only=6.
+node scripts/play/story-fights.mjs --fights=fights.json --battle --approach --supplies --decoys --clip \
+  --breakoff=1.5 --passes=450 --pilot=typical --runs=3 --hz=20 --limit=200 --only=6.0 --json
+```
+
+Each `--json` line holds one flight: result, time, lowest shield, hull, repairs used, and every enemy and friend with its hull and arrival time. A phase that ends by running away or by a scripted event can reach the time limit without being too hard, so check it against a flown game.
