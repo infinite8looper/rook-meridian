@@ -678,6 +678,7 @@ function purchaseShip(exchange=null){
  const quote=exchange||hullExchangeQuote(selectedShip,{});
  if(p.ship===selectedShip||hullExchangeProblem(quote,s))return;
  for(const line of quote.lines)if(line.sell)tradeCommodity(line.id,line.sell,true);
+ const worth=pilotWorth();
  exchangeShieldPackage();inventoryCounts();payServiceDesk(cost,'Hull exchange · '+s.name);p.hullSerial=(p.hullSerial||0)+1;
  preloadFlightDeck(s);
  if(hullListPrice(selectedShip)<s.price)p.discountedHull=selectedShip;else delete p.discountedHull;
@@ -690,7 +691,7 @@ function purchaseShip(exchange=null){
  p.gun=p.mounts[0];p.hull=maxHull();p.projectorIntegrity=1;p.shield=maxShield();p.shieldRecovery=0;if(p.slot==='classic'&&p.chapter===4&&p.tobinGift&&!p.warrantHullChanged){
  p.warrantHullChanged=true;if(factionStanding('Bounty Hunters Guild')<0)p.rep['Bounty Hunters Guild']=0;
  log('New hull registered · the Warrant Guild no longer recognizes my ship.');
- }log('Acquired · '+s.name);save();sound('reward');stationPage('ships')}
+ }refitKeepsTarget(worth);log('Acquired · '+s.name);save();sound('reward');stationPage('ships')}
 const upgrades={armor:['Armor plating','22% additional hull resilience',900],shield:['Shield generator','26% additional shield capacity',950],drive:['Drive tuning','13% additional engine speed',750],reactor:['Power plant','4 more energy units per second',850],hold:['Cargo expansion','6 extra units of cargo space',640]};
 function conditionMeter(label,value,max){
   const fraction=clamp(value/Math.max(1,max),0,1);

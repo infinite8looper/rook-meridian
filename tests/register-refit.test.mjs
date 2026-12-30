@@ -119,3 +119,15 @@ test('a ship sold elsewhere gets a course to its yard, and the yard is selected 
  assert.equal(run('getE(focusId)?.name'),yard.port);
  assert.equal(run('p.refitCourse'),undefined);
 });
+
+test('a refit during a wait leaves the earnings still to make unchanged',()=>{
+ const {run}=choir(8,'Chugoku','Kyoto Base',163921,15,"p.rep['Blood Dragons']=65;beginStoryInterval()");
+ const gap=()=>run('p.storyWork.target-pilotWorth()'),start=gap();
+ assert.ok(start>0);
+ const index=run('storyRefitOffer().index');
+ run(`doAction('storyrefit:ship/${index}');doAction('transact');doAction('exchangecomplete')`);
+ assert.equal(run('ship().name'),'Lintel');assert.equal(gap(),start);
+ run("stationPage('concourse');var pick=outboundGunCheck(true).index;doAction('hangargun:'+pick);doAction('transact');doAction('fit:add')");
+ assert.ok(run('p.mounts.includes(pick)'));assert.equal(gap(),start);
+ assert.ok(!run('p.storyWork.earned'));
+});

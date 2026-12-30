@@ -63,6 +63,12 @@ function beginStoryInterval(){
 function currentStoryWork(){
  return p?.slot==='classic'&&p.storyWork?.chapter===p.chapter?p.storyWork:null;
 }
+// A ship, gun or shield is worth less the moment it is bought. Take that loss
+// off the sum the story waits for, so a refit never costs extra contracts.
+function refitKeepsTarget(before){
+ const work=currentStoryWork(),loss=before-pilotWorth();
+ if(loss>0&&work?.target!=null&&!work.earned)work.target-=loss;
+}
 // Between chapters the story waits for a sum, so that sum is the current task.
 function earningGoal(){
  const work=currentStoryWork(),gap=!p?.mission&&work?.target!=null&&!work.earned?work.target-pilotWorth():0;
