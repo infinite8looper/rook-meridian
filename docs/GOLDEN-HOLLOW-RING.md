@@ -1,6 +1,6 @@
 # Golden Hollow’s planetary landing berths
 
-In Hollow Crown, select Golden Hollow and press F3. A fresh independent pilot normally receives the right-hand berth on approach. A civilian can use the other berth at the same time. The upper and lower leaves open on separate hinge pins over four seconds. Watch the pair assigned to your ship unfold, then follow the two approach marks to the port. Launch gives manual control back at the outer mark at 35 m/s. [Live chase view](https://infinite8looper.github.io/rook-meridian/previews/golden-hollow-landing-berths.webp?capture=e002109e8ddbe7a8) · [Live cockpit approach](https://infinite8looper.github.io/rook-meridian/previews/golden-hollow-docking-clearance.webp?capture=a6729acd9d5f8013)
+In Hollow Crown, select Golden Hollow and press F3. A fresh independent pilot normally receives the right-hand berth on approach. A civilian can use the other berth at the same time. The upper and lower leaves open on separate hinge pins over four seconds. Watch the pair assigned to your ship unfold, then follow the two approach marks to the port. Launch gives manual control back at the outer mark at 35 m/s. [Live chase view](https://infinite8looper.github.io/rook-meridian/previews/golden-hollow-landing-berths.webp?capture=168f3266a689d520) · [Live cockpit approach](https://infinite8looper.github.io/rook-meridian/previews/golden-hollow-docking-clearance.webp?capture=93f2037f9bbf2460)
 
 ## From the artwork to the mechanism
 

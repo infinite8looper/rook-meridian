@@ -60,7 +60,7 @@ Search by displayed name, port or faction. A chart button selects the local port
 
 Hearth, Foundry, Slate Reach Command, Cobalt Reach Station, Silver Reach Shipyard, Waystation Nine, Juniper Reach Station, Cedar Reach Station and Quiet Hollow Station have individual room populations. At Hearth, enter **Bar** from the station. During Rook’s first meeting, **Talk to other patrons** opens the floor and **Return to the arrivals bar** goes back to the same place in the conversation. In ordinary visits, five standing or seated patrons share the bar with Olin Pruett at the counter. Nine uniformed regulars can commission work. Freight pilots and trade agents can sell 23 directory reports for 300 to 5,000 credits. A sale can tell Rook about a port he has never visited.
 
-![The Hearth arrivals bar populated by the current game](https://infinite8looper.github.io/rook-meridian/previews/hearth-arrivals-residents.webp?capture=cc2bdba3121b3e50)
+![The Hearth arrivals bar populated by the current game](https://infinite8looper.github.io/rook-meridian/previews/hearth-arrivals-residents.webp?capture=916c74a626c297b6)
 
 ![A trader quotes the pilot for a report on a particular base](https://infinite8looper.github.io/rook-meridian/previews/hearth-base-information.webp?capture=def20f05a71b5cfc)
 
@@ -78,7 +78,7 @@ Foundry’s bar sits off the first convoy’s landing pad. Haro Lask tends the c
 
 ![Three named locals on the Foundry bar floor](https://infinite8looper.github.io/rook-meridian/previews/foundry-bar-residents.webp?capture=eb4cbf0015499212)
 
-![A Foundry engineer’s individual flight assignment](https://infinite8looper.github.io/rook-meridian/previews/foundry-foreman-contract.webp?capture=9ff1445fb7dc9183)
+![A Foundry engineer’s individual flight assignment](https://infinite8looper.github.io/rook-meridian/previews/foundry-foreman-contract.webp?capture=3f859de81a65cde2)
 
 Ward’s first convoy debrief takes place on the landing pad. The pilot can stop at the bar, reload a conversation, and return to Ward to give a reply before launching with his patrol. The mission and news desks in the bar preserve the room. The commodity, equipment and ship counters take the pilot out of it. [Original room and hotspots](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/UNIVERSE/SYSTEMS/LI01/BASES/ROOMS/li01_02_bar.ini) · [Original patrol transition](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/MISSIONS/M01B/m01b.ini#L960-L986)
 
