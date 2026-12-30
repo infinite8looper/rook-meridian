@@ -6,6 +6,16 @@ Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-fligh
 
 ## December 29 · Both campaigns and whole-game review
 
+### December 29, 22:10 EST · Story, tasks and difficulty pass, on dev
+
+- **Live:** 9f2bec10 deployed (run 52611847883, bundle e539e24ca2f6cdfd).
+- **Jeremy's request:** cohesive story, clear tasks, intuitive play, and difficulty matched to stage and place (enemy count and strength, importance, likely ship, salvage and pay). Keep sizing opposition by stage, never by the player's actual ship.
+- **Merged here and on `dev`, not on `main`:** the story read of both campaigns, side stories and bars (b39e442a, aead1009, 0755da05), with re-recorded lines and new names (Thornwall Station, CNS Undaunted, Ingrid, Moritz, Olin Pruett, Tobin Hobbs, Agnes Olt); regional fights, contracts, pay and salvage (balance-regional); the single-save playthrough fixes (final-flight).
+- **Checks:** 712 related tests, `check.mjs` and the voice audit pass on the merge. The full suite and browser smoke have not run on it: the Mac was short of disk, memory and battery. Run both before pushing to `main`.
+- **Playthrough:** one save finished all 13 Choir chapters over 17 legs and about 12 builds, in the starter Waylark with 222,092 cr unspent.
+- **In progress, local branches:** `flow-tasks` (order plate and prompts), `balance-authored` (story and optional battles, chapter 12 spike), `final-flight` (a ship and refit suggestion in the main campaign).
+- **Needs a person:** listening to the new recordings, and tilt steering on the Android phone.
+
 ### December 29, 15:04 EST · Claude's final pass, on main
 
 - **Tests on the merged result (a3e3d90c):** full Node 22 suite in three shards, 26 minutes: 6,202 passes, 0 failures, 375 skips. Both campaign walkthroughs, capture-production, live-stills and flight-review are in it. Later commits touch five files; their 77 related tests and `check.mjs` pass.
