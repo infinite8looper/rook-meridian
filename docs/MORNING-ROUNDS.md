@@ -1,6 +1,6 @@
 # Morning Rounds
 
-After [A borrowed suit](GREYFIN.md#a-borrowed-suit), Mina Olt has two clearances in the same hand. One puts her brother on a hospital ferry headed straight for an ambush. The patrol can clear the lane either way. What matters to Jori is when the warning gets through.
+After [A borrowed suit](GREYFIN.md#a-borrowed-suit), Agnes Olt has two clearances in the same hand. One puts her brother on a hospital ferry headed straight for an ambush. The patrol can clear the lane either way. What matters to Jori is when the warning gets through.
 
 ## Fly the patrol
 

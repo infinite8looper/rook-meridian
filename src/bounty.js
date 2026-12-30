@@ -415,7 +415,7 @@ function briefLocalPatrol(job,index,seed,crewIndex=0){
   ['Thin Blue','A glassworks tug has a tow order for an occupied cabin. The demolition crew is already waiting.','The tug pulled the empty cabin. The family next door watched from their kitchen.','The tow was called off. The crew spent the night chalking numbers on the doors.']
  ];
  const [ship,...opening]=ward?
-  ['Morning Rounds','The hospital ferry has two clearances in the same hand. Mina Olt is taking Jori home on her.','Mina called from home. “Dad set a place for you. I told him you were still up there.”','The ferry turned back. Mina gave her chair to a night nurse and slept on the floor beside Jori.']:
+  ['Morning Rounds','The hospital ferry has two clearances in the same hand. Agnes Olt is taking Jori home on her.','Agnes called from home. “Dad set a place for you. I told him you were still up there.”','The ferry turned back. Agnes gave her chair to a night nurse and slept on the floor beside Jori.']:
   routes[(hash(seed)+index)%routes.length];
  // Receipts stay at the hiring port. Crews can meet Rook anywhere,
  // including before anyone has carried their letter to the notebook.

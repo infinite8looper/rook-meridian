@@ -463,10 +463,10 @@ const oltLines={
  },
  'Jori Olt':{
   signal:'I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats.',
-  cradle:'Most receivers throw those little pressure drops away. Mina pulled my pattern from the suit. She says you can teach your cradle to listen for it.',
-  wash:'Mina brought my cuff back from the wash.',
-  pie:'Dad’s still got your plate on the table. Mina says I can have your pie.',
-  ferry:'They turned our ferry back. Mina’s asleep under my chair and I can’t feel my left foot. I think she’s lying on it.'
+  cradle:'Most receivers throw those little pressure drops away. Agnes pulled my pattern from the suit. She says you can teach your cradle to listen for it.',
+  wash:'Agnes brought my cuff back from the wash.',
+  pie:'Dad’s still got your plate on the table. Agnes says I can have your pie.',
+  ferry:'They turned our ferry back. Agnes is asleep under my chair and I can’t feel my left foot. I think she’s lying on it.'
  }
 };
 function paleSearchJob(){
@@ -490,11 +490,11 @@ function paleSearchDesk(){
  const mina=oltLines['Mina Olt'];
  return '<article class="leftcard section"><span class="eyebrow">Pale Reach / Infirmary</span><h2>A borrowed suit</h2>'+
   '<p>The medic rolls the stretcher through the double doors. The woman at the desk is picking stitches out of the collar.</p>'+
-  '<div class="equiprow"><b>Suit 16 · '+esc(def.paleSearch)+'</b><span>Issued to Mina Olt</span></div>'+
-  (s.checkedTag?'<p>Under Mina’s tape there’s a brass disc on a thread. “'+mina.disc+'”</p>':
-   '<p>The clerk has a notice ready to send to Mina’s family. She asks me for a knife.</p>')+
-  (s.badName?'<p role="status">Mina holds out her hand for the knife. “'+mina.name+'”</p>':'')+
-  (prefs.voice&&(s.badName||s.checkedTag)?button('Hear Mina again','surveyhandoff:listen','smallBtn'):'')+
+  '<div class="equiprow"><b>Suit 16 · '+esc(def.paleSearch)+'</b><span>Issued to Agnes Olt</span></div>'+
+  (s.checkedTag?'<p>Under Agnes’s tape there’s a brass disc on a thread. “'+mina.disc+'”</p>':
+   '<p>The clerk has a notice ready to send to Agnes’s family. She asks me for a knife.</p>')+
+  (s.badName?'<p role="status">Agnes holds out her hand for the knife. “'+mina.name+'”</p>':'')+
+  (prefs.voice&&(s.badName||s.checkedTag)?button('Hear Agnes again','surveyhandoff:listen','smallBtn'):'')+
   '<div class="actions">'+(s.checkedTag?button('Report Jori safe · '+num(def.reward)+' cr','surveyhandoff:jori','act primary'):
    button('Cut the stitches','surveyhandoff:tag')+button('File the printed name','surveyhandoff:mina'))+'</div></article>';
 }
@@ -506,9 +506,9 @@ function paleSearchHandoff(action){
  }
  if(action==='jori'&&s.checkedTag&&!p.paleWatch.rescue){
   p.paleWatch.rescue=def.paleSearch;
-  p.lastFieldReport={system:p.system,port:p.port,title:def.title,reward:def.reward,speaker:'Mina Olt, on the family line',
+  p.lastFieldReport={system:p.system,port:p.port,title:def.title,reward:def.reward,speaker:'Agnes Olt, on the family line',
    line:mina.phone};
-  log('Pale Reach · Jori Olt came home in his sister’s suit. Mina made the call herself.');
+  log('Pale Reach · Jori Olt came home in his sister’s suit. Agnes made the call herself.');
   const invited=p.ashbyInvited;
   progressStage();
   if(invited===p.ashbyInvited)AudioDeck.playConversation('Mina Olt',[mina.phone]);

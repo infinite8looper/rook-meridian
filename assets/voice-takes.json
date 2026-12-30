@@ -33826,46 +33826,6 @@
     "reference_sha256": "a398ac56e55d5781db1bc727ea77df142329e91f8073144c586c2584459a31b5",
     "reference_text": "I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats."
   },
-  "5669d56e6076bd71a83a.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1449776494,
-    "speaker": "Jori Olt",
-    "text": "Most receivers throw those little pressure drops away. Mina pulled my pattern from the suit. She says you can teach your cradle to listen for it.",
-    "reference_sha256": "a398ac56e55d5781db1bc727ea77df142329e91f8073144c586c2584459a31b5",
-    "reference_text": "I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats."
-  },
-  "720252372e0011543c15.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1912754743,
-    "speaker": "Jori Olt",
-    "text": "Mina brought my cuff back from the wash.",
-    "reference_sha256": "a398ac56e55d5781db1bc727ea77df142329e91f8073144c586c2584459a31b5",
-    "reference_text": "I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats."
-  },
-  "38904b1e927e701f20a6.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 948980510,
-    "speaker": "Jori Olt",
-    "text": "Dad\u2019s still got your plate on the table. Mina says I can have your pie.",
-    "reference_sha256": "a398ac56e55d5781db1bc727ea77df142329e91f8073144c586c2584459a31b5",
-    "reference_text": "I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats."
-  },
-  "cfd854925cbf0e540f84.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3487061139,
-    "speaker": "Jori Olt",
-    "text": "They turned our ferry back. Mina\u2019s asleep under my chair and I can\u2019t feel my left foot. I think she\u2019s lying on it.",
-    "reference_sha256": "a398ac56e55d5781db1bc727ea77df142329e91f8073144c586c2584459a31b5",
-    "reference_text": "I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats."
-  },
   "888e9dd05480d7f7fe0c.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -40308,5 +40268,45 @@
     "text": "Nami Kade. The voice off my receiver. Tobin Hobbs, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
     "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
     "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
+  },
+  "d17a16c00abbff9b0feb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3514439360,
+    "speaker": "Jori Olt",
+    "text": "Dad\u2019s still got your plate on the table. Agnes says I can have your pie.",
+    "reference_sha256": "a398ac56e55d5781db1bc727ea77df142329e91f8073144c586c2584459a31b5",
+    "reference_text": "I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats."
+  },
+  "29d3a4ea1e354e08268c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 701736170,
+    "speaker": "Jori Olt",
+    "text": "Agnes brought my cuff back from the wash.",
+    "reference_sha256": "a398ac56e55d5781db1bc727ea77df142329e91f8073144c586c2584459a31b5",
+    "reference_text": "I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats."
+  },
+  "0e15cfe5cf6a2bbeddf0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 236310501,
+    "speaker": "Jori Olt",
+    "text": "They turned our ferry back. Agnes is asleep under my chair and I can\u2019t feel my left foot. I think she\u2019s lying on it.",
+    "reference_sha256": "a398ac56e55d5781db1bc727ea77df142329e91f8073144c586c2584459a31b5",
+    "reference_text": "I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats."
+  },
+  "c63815d761873e99b684.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3325564375,
+    "speaker": "Jori Olt",
+    "text": "Most receivers throw those little pressure drops away. Agnes pulled my pattern from the suit. She says you can teach your cradle to listen for it.",
+    "reference_sha256": "a398ac56e55d5781db1bc727ea77df142329e91f8073144c586c2584459a31b5",
+    "reference_text": "I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats."
   }
 }

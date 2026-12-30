@@ -546,6 +546,13 @@ function stationPage(tab,receipt){
 function commissionResidents(port){
  return p.arrivalStandings&&dispatchVendorRows[port]?.[1]>0?dispatchEmployers(port):null;
 }
+// Voss answers the log on the Low Water job. In the campaign Kade introduces
+// him in chapter 5, so until then the desk posts another lost cargo instead.
+// An accepted job keeps the variant saved with its steps.
+function boardVariant(k,seed){
+ const i=seed%3;
+ return k===1&&i===2&&p.slot==='classic'&&p.chapter<5?Math.floor(seed/3)%2:i;
+}
 function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=['Bounty','Salvage','Escort','Courier','Survey','Recon sweep','Installation strike','Time trial','Assassination','Prisoner recovery','Contraband destruction','Border interdiction'];let picks=[[0,1,3,4,7][Math.floor(rand()*5)],0,0];picks[1]=(picks[0]+1+Math.floor(rand()*2))%kinds.length;picks[2]=Array.from({length:kinds.length},(_,i)=>i).filter(k=>!picks.slice(0,2).includes(k))[Math.floor(rand()*(kinds.length-2))];if(onMeridianPermit()){
  // Early warrants cover the home system. Keep representative local offers at every port.
  const local=[0,1,2,4,5,7];
@@ -560,8 +567,9 @@ function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=[
  const residents=commissionResidents(p.port),localSponsors=residents!==null;
  if(localSponsors&&!residents.length)return [];
  function posting(k,slot,shift=false){
- const boardKey=shift?'night-shift/'+k:[p.system,p.port,boardSeed,p.contracts,k,slot].join('/'),i=shift?2:hash(boardKey)%3;
+ const boardKey=shift?'night-shift/'+k:[p.system,p.port,boardSeed,p.contracts,k,slot].join('/');
  const sealed=!shift&&(k===1||k===10)&&(hash(boardKey+'/sealed')>>>16)%4===0;
+ const i=shift?2:boardVariant(sealed?-1:k,hash(boardKey));
  const dest=shift?(k===1?p.system:'Manchester'):(k===3||k>=8&&!(k===10&&i===0))?sys().links[Math.floor(rand()*sys().links.length)]||p.system:p.system,place=systemByName(dest);
  let employer=portOwner(p.port),targetFaction=Regions.profile(place).rival;
  if(localSponsors){

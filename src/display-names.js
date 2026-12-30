@@ -13,6 +13,8 @@ globalThis.DisplayNames=(()=>{
  map['Prison Station Mitchell']='Thornwall Station';map.Mitchell='Thornwall';
  // Olin's recordings and portrait keep their first name. He is no relation to Kez.
  map['Olin Marr']='Olin Pruett';
+ // Jori Olt's sister once shared a name with the girl from Haven.
+ map['Mina Olt']='Agnes Olt';
  // These can turn up long before Hasumi says who the Choir are.
  map['Choir Seed']='Twelve-Note Seed';map['Choir resonators']='Unlicensed resonators';map['Choir contact notebooks']='Interpreter’s contact notebooks';
  map['Omicron Beta Edge Nebula']='Gloaming Shelf';

@@ -175,7 +175,7 @@ function paleWorkLink(offers,postings){
  const flight=postings.findIndex(job=>job.patrolCall?.ward);
  if(flight<0)return '';
  const job=postings[flight];
- return '<p>Mina and Jori are booked on '+esc(job.patrolCall.ship)+'. The ferry has two conflicting clearances.</p>'+
+ return '<p>Agnes and Jori are booked on '+esc(job.patrolCall.ship)+'. The ferry has two conflicting clearances.</p>'+
   button('Review ferry patrol · '+num(job.reward)+' cr','reviewferry:'+flight,'act');
 }
 function departureDispatch(workLink=''){

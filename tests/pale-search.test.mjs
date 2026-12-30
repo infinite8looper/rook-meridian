@@ -40,8 +40,8 @@ for(const [lost,origin] of [[true,'Undaunted'],[false,'the lab']]){
   assert.ok(run("surveyDeskBody().includes('Jori Olt')&&p.credits===funds"));
   run("choose('jori');choose('jori');reload()");
   assert.equal(run('p.paleWatch.rescue'),origin);
-  assert.ok(run("surveyReceiptBody().includes('Dad?')&&surveyReceiptBody().includes('Mina Olt')"));
-  assert.ok(run("!p.mission&&p.credits===funds+4600&&p.contracts===1&&!jobs().some(j=>j.paleSearch)&&paleWatchLog().includes('Mina')"));
+  assert.ok(run("surveyReceiptBody().includes('Dad?')&&surveyReceiptBody().includes('Agnes Olt')"));
+  assert.ok(run("!p.mission&&p.credits===funds+4600&&p.contracts===1&&!jobs().some(j=>j.paleSearch)&&paleWatchLog().includes('Agnes')"));
  });
 }
 
@@ -54,7 +54,7 @@ test('diverting to local medics closes the search without learning the name or c
  assert.ok(run("dispatchBody().includes('forfeit fee')"));
  run("doAction('abandon');p.port='Willard Research Station';reload()");
  assert.ok(run("p.credits===funds&&!p.mission&&!p.contracts&&!paleSearchJob()"));
- assert.ok(run("paleWatchLog().includes('local medics')&&!/Mina|Jori|Balance paid/.test(paleWatchLog())&&!paleWatchEvidence()"));
+ assert.ok(run("paleWatchLog().includes('local medics')&&!/Agnes|Jori|Balance paid/.test(paleWatchLog())&&!paleWatchEvidence()"));
 });
 
 test('the distress pattern, identity and family line arrive in order and keep working after another receipt',()=>{

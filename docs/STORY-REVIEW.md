@@ -132,6 +132,7 @@ Finding 13 is fixed by renaming the prison. The four friendlier Junipers keep th
 | CNS Bellwether, the guard ship at Pale Reach | CNS Undaunted |
 | Olin Marr, bartender | Olin Pruett |
 | Tobin Vale, who shared a surname with Kojo Vale of The Second Register | Tobin Hobbs |
+| Mina Olt, sister of the rescued Jori | Agnes Olt |
 
 The mine keeps the name Bellwether, and Kez keeps Marr.
 
@@ -144,7 +145,7 @@ The Second Register and the side stories were read the same way. Corrections:
 - Hearth news about the admiral and Milo Rell stops once Rook has seen otherwise, and news of Ashby's arrest waits for the end of chapter 2.
 - Chapter 7 of The Second Register says who sent the launch papers.
 
-Still open: a Foundry regular can say the Broken Oath have “a fortified place somewhere close to Foundry” after Rook has destroyed the depot (`meridian-bar-survey.js`, report 393438).
+The Broken Oath hideout rumour at Foundry (report 393438) now ends when Rook destroys the depot, and the Low Water job waits for Voss's introduction in chapter 5.
 
 ## The sequence · The Hollow Choir, opening to chapter 6
 
