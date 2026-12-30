@@ -138,6 +138,7 @@ button[data-key-hidden]::after{visibility:hidden}
 }
 
 .story-refit{margin-top:10px;max-width:62ch}
+.leftcard>.story-refit{margin-top:0}
 .story-refit p{margin:0 0 4px}
 .story-refit .actions{align-items:center;gap:8px;margin-top:8px}
 @media(max-height:440px) and (orientation:landscape){.story-refit button{min-height:40px}}

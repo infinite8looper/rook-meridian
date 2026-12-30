@@ -123,7 +123,7 @@ function storyRefitNote(){
   text='<b>'+esc(spec.name)+' · '+num(spec.price)+' cr.</b> '+esc(from('Shield',maxShield(),shieldStrength(spec)))+'.';
  }
  const plotted=yard&&(p.refitCourse?.port===yard.port&&routeEnd===yard.system||p.launchTarget===yard.port);
- return '<div class="story-refit" data-story-refit><p class="small">Worth buying before the next chapter</p><p>'+text+'</p><div class="actions">'+
+ return '<div class="story-refit" data-story-refit><p class="small">Worth buying before the next call</p><p>'+text+'</p><div class="actions">'+
   (plotted?'<span class="small">Course plotted. Launch when you’re ready.</span>':button(label,'storyrefit:'+(kind==='ship'?'ship/'+index:'shield'),'smallBtn'))+button('Not now','refitlater','smallBtn')+'</div></div>';
 }
 function dismissRefit(){p.refitQuiet=p.chapter;save();stationPage(lastPortTab)}

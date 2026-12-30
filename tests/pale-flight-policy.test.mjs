@@ -1430,6 +1430,7 @@ test('the campaign pilot buys the ship on the refit note and returns to the desk
  p.ship=56;
  await visit('ships','station',b('dock:dispatch'));
  assert.deepEqual(actions,['storyrefit:ship/56','transact','exchangecomplete','dock:dispatch']);
+ await visit('dispatch','station',b('launch'));
  assert.equal(ctx.state.refit,undefined);
 });
 
