@@ -115,7 +115,16 @@ Gates total 107,700 cr in seven intervals (`progression.js:55`). Nothing here ar
 3. **Put a fight in the quiet half of chapter 7** (finding 5). *Smallest change:* a Directorate picket at the hole to Azure Coast in 7.10, with Shear One and Kade alongside. *Record:* two to four new radio lines, or none if it uses existing patrol calls. *Recommendation:* yes, after the combat balance work.
 4. **Pay off three threads** (findings 6, 8 and 9): Orrel's name, Yarrow's husband and hearing, and what the hypergate does. *Smallest change:* two lines on the carrier, a written hearing notice, one line in the last briefing. *Record:* three lines (Orrel, Rook, and Orrel or Ward). *Recommendation:* yes. Write the hearing as a log entry first.
 
-The remaining findings can wait for the next recording session.
+**Status, 29 December.** Findings 11, 14, 15, 16, 17, 18 and 19 are fixed, along with the low findings about Tobin, Ward's custody call, Kade's second arrival call, “yesterday” and “Freeport”. The quotes above keep the old wording. The same pass read the walkthrough's radio and dialogue in play order and corrected these points:
+
+- The relay operator at Juniper Hollow is Ingrid. She shared the name Anja with Anja Reiss, whom von Kessel mourns three chapters later.
+- The captain of the Sundial is Halder. “Captain Orel” sounded like Orrel, a man Rook has only heard named on the news by then.
+- Hearth never burned (`presidential-rescue.js`, `fenceGlass`), no patrol was lost at Beckford (`quill-expedition.js`, `cloakService`), and Voll fired on a survey station, not lifeboats (`homeFarewell`).
+- Senet asks who sent Rook after Quill. She already knew Quill was missing when she asked whether he had sent them.
+- Hasumi dates the lost survey crew to the month before Haven. “Two months ago” put it after the Vigil had already attacked the Isar.
+- The order to follow Mair Bell read “Follow Vale home”, because the bare surname Bell belongs to Kojo Vale in the display names.
+
+Finding 13 is still open. Orrel now calls Juniper Beacon a colony when he sets the course, but five places still share the name.
 
 ## The sequence · The Hollow Choir, opening to chapter 6
 
@@ -206,7 +215,7 @@ Quill, Senet, Kade and Rook are at Tobin's shop on Greyhaven. There is no earnin
 |7.2 greyRun|Launch|Greyhaven, Cobalt Crossing, Drift-31 gate|Quill in Long Measure, Senet in Dapple Mare, Kade|Directorate examiners demand the stone and name Rook|Fight two examiners, ride two lanes, fight 4 interceptors (survivors cloak after 2 losses), break the cruiser Registry's gate blockade. Tobin's tugs join|Tobin is seen safe. Optional repair berth|Gate to Drift-31|
 |7.3 iceRun|Arrival|Drift-31|Same|The battleship holds the Drift-29 gate. A dead lane leads round it|Lead the convoy along the unfinished lane, fight 2 gunboats, rally at the ice|none lasting|Hole to Drift-29|
 |7.4 relayRun|Arrival|Drift-29|Same|Approach talk|Escort to the station|none|Dock|
-|7.5 talk|Dock|Juniper Hollow Station bar|Bartender Anja, Quill, Kade, Senet|A signal must go to Krell in a form he will trust|Choose photograph or handwritten reading|`krellWire`; free batteries|7.6|
+|7.5 talk|Dock|Juniper Hollow Station bar|Bartender Ingrid, Quill, Kade, Senet|A signal must go to Krell in a form he will trust|Choose photograph or handwritten reading|`krellWire`; free batteries|7.6|
 |7.6 fleetRun|Launch|Drift-29 methane field|Shear flight joins|"There you are." A Directorate fleet blocks the hole|Main battle of the chapter, battleship and cruisers with Shear flight|none|Hole to Drift-23|
 |7.7 refugeRun|Arrival|Drift-23|Shear One, Kade, both transports|"Our transponders are still broadcasting the warrant"|Fly the approach, no fight|none|Dock|
 |7.8 talk, 6 lines|Dock|Verdant Gate Station|Krell, Shear One|Krell greets Quill|Listen|Refuge|7.9 at once|
@@ -214,7 +223,7 @@ Quill, Senet, Kade and Rook are at Tobin's shop on Greyhaven. There is no earnin
 |7.10 coastRun|Launch|Drift-23|Shear One, Kade|Krell has reached Hasumi|Follow the guide, then clear eight Directorate interceptors off the hole with Kade and Shear One|none|Hole to Azure Coast|
 |7.11 coastLane|Arrival|Azure Coast|Kade|Memories of her father|Two lanes, no fight|none|Dock|
 |7.12 talk, 5 lines|Dock|Ferry bar|Hasumi, Kade|Takase's seal took the museum case. "Give me time to reach my contact"|Listen|Directorate standing set to -80 (azure-coast.js:215), rank 13, paid|Gate|
-|Interlude|Net worth +36,000 cr since payment (progression.js:55)|Anywhere|none|Optional visits to Tobin, Anja, Verdant Gate|Earn|Rank 14|Kade radios the invitation|
+|Interlude|Net worth +36,000 cr since payment (progression.js:55)|Anywhere|none|Optional visits to Tobin, Ingrid, Verdant Gate|Earn|Rank 14|Kade radios the invitation|
 
 #### Chapter 8, The Glass Heron (13,200 cr)
 

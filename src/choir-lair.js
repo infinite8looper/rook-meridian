@@ -20,7 +20,7 @@ const lairTalk={
  messUnpaid:['Rook','Tell me again where you want me to put that cradle.'],
  messList:['Rook','I have one condition. If a man in a white coat asks me to lie down for a minute, one of you stays by the door.'],
  messReceipt:['Ward','I’ll put that on the back of the order. There’s room under my name.'],
- messBench:['Kade','Mara left a message on the bench circuit. Listen to what happens when they try to wake the Folio.'],
+ messBench:['Kade','Mara and Rowan went ahead to the colony. They left a message on the bench circuit. Listen to what happens when they try to wake the Folio.'],
  messSize:['Rook','She burned through a whole lab supply? What do I tell the man downstairs when he asks how big a clamp we need?'],
  messCradle:['Ward','Tell him to leave both jaws loose. We’ll close them with the tractor running. If you knock the cell out with a gun, there won’t be anything left to take home.'],
  messRoute:['Kade','Once we have it, fly straight to the colony. Senet wants to take it off your hands in person. We can still get supplies on the flight deck before we go.'],
@@ -71,7 +71,7 @@ const lairTalk={
  crossing:['Kade','Night Ferry, this is recovery flight. We have the cell. Give us a bearing to the colony, please. Night Ferry, do you read?'],
  jam:['Ward','The carrier isn’t answering. There’s a tone buried in every band. Nami, our six o’clock has just filled up.'],
  sight:['Kade','More inbound at twelve high. There’s a ship in among them with its running lights on.'],
- kessel:['von Kessel','Miss Kade, excuse the lights. Anja used to say every pilot deserves to know who is shooting over his shoulder. Keep to my left.'],
+ kessel:['von Kessel','Miss Kade, excuse the lights. Anja taught me that every pilot deserves to know who is shooting over his shoulder. Keep to my left.'],
  gunships:['Ward','Von Kessel has the heavy ships. There are fighters underneath them. Peel those off and keep the cradle clear.'],
  baronWing:['Ward','Otto? When I saw those running lights in the cloud I thought somebody had left a fishing boat out.'],
  baronRoom:['Kade','I can use a fishing boat. Can you get underneath the gunships? Their batteries can’t follow you that far down.'],
@@ -107,7 +107,7 @@ const lairTalk={
  supply:['Kade','And if we turned it on, the Choir would have to give up the power they’re drawing off the sleeping gates?'],
  risk:['Mara Senet','That’s the theory. We can measure what happens to the cell on this bench. What happens to everything living on the other end is a decision we have to make without measuring it first.'],
  lock:['President Ivers','A key needs a lock. Show us where this one goes.'],
- there:['Orrel','There. Beyond the far gate. Elias, Nami, I want you to lead the flight when we’re ready. For tonight, keep the original in the lab with the people who learned to read it.']
+ there:['Orrel','There. Beyond the far gate. That is where we have to take it. For tonight, keep the original in the lab with the people who learned to read it.']
 };
 const collapseWarnings=Array.from({length:9},(_,i)=>['Ship computer',(i+1===1?'One minute':(['','Two','Three','Four','Five','Six','Seven','Eight','Nine'][i]+' minutes'))+' to aperture collapse.']);
 collapseWarnings.forEach((line,i)=>lairTalk['minute'+(i+1)]=line);

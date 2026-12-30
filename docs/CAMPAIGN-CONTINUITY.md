@@ -124,7 +124,7 @@ The relief pilot had 28,269 cr, 32,445 cr of net worth and a 39,445 cr target. T
 
 | Moment | What changes | Action and verification |
 | --- | --- | --- |
-| Casualty roll → private plan | The roll lists Greyfin as lost five years ago. Rook spoke with Strider yesterday. Rook remembers either his civilian frequency or the signature on Strider’s orders. | Read the plan to trace the cruiser from Copper Reach. A proposed fee of 7,000 cr is distinct from the rank requirement already met. Declining leaves the contract slot free. Return to Kade by the ship. |
+| Casualty roll → private plan | The roll lists Greyfin as lost five years ago. Rook and Kade sat at a canteen table with him after that. Rook remembers either his civilian frequency or the signature on Strider’s orders. | Read the plan to trace the cruiser from Copper Reach. A proposed fee of 7,000 cr is distinct from the rank requirement already met. Declining leaves the contract slot free. Return to Kade by the ship. |
 | Kez → officer | Kez was on the rescue boat. The stone was hidden in his coat. Asking about the buyer yields half a tailor’s ticket. Asking how he found Rook yields the bent ladder rung. | After a detour use Concourse → Return to the ship. Stow the stone after the confrontation. The pilot log retains the chosen clue and explains why the trip to Sunward has to wait. |
 | Warrant → diversion | Kade knows someone in the badlands who can examine the stone. The Navy closes Juniper and the Resolute blocks the academy ring. | Go To the Juniper approach with Kade. The ring refuses coupling. Stay with her until Strider answers. Check which reply from the canteen he remembers. |
 
@@ -306,7 +306,7 @@ Follow Quill and let his rendezvous call finish on the surveyed route. Take the 
 
 The rehearsal flies the HUD with normal radio and navigation time. It supplies combat outcomes. Both promises lead to relief. The save check covers a coupled lane, a queued jump and an active crossing. A save half a second inside the gate used to restart the transit. Verify the actual battles and the timing of the reveal by ear.
 
-## Through the ice to Anja’s counter
+## Through the ice to Ingrid’s counter
 
 | Transition | Why the order changes | What the pilot does |
 | --- | --- | --- |
@@ -314,7 +314,7 @@ The rehearsal flies the HUD with normal radio and navigation time. It supplies c
 | Silent gate → construction line | The direct way to Drift-29 is blocked. Tobin knows which parts of the unfinished line have power. | Use Go To at bare frame A8. Wait for Tobin’s reading. Dock at coil A7 and give both research boats priority. Stay coupled through the last working light. |
 | Forced exit → ice rendezvous | Two gunboats follow Rook while the rest of the fleet is occupied at the gate. | Stay with Tobin until the transports get clear. Rejoin Quill in the ice. Wait for roll call. Take the jump hole he found. |
 | Drift-29 → receiving gallery | Quill used the station to contact his father. He wants to speak privately to Krell. | Wait for the station fix. Dock to request a place behind Long Measure. The queued approach releases once Quill lands. |
-| Concourse → methane field | Anja needs something Krell will recognize. Rook can rely on the photograph or Senet’s work on the stone. | Ask the operator for Krell. Choose the detail to transmit. Return to port for Kade’s battery delivery and launch for the reply. Check that Quill reports the chosen detail before the coordinates become available. |
+| Concourse → methane field | Ingrid needs something Krell will recognize. Rook can rely on the photograph or Senet’s work on the stone. | Ask the operator for Krell. Choose the detail to transmit. Return to port for Kade’s battery delivery and launch for the reply. Check that Quill reports the chosen detail before the coordinates become available. |
 
 The ice rehearsal supplies the two pursuer losses. A save 0.7 seconds inside the hole previously returned Rook to Drift-31 with no active crossing. The rehearsal reloads at that point and again in the station queue and at the choice of messages. Verify timing and difficulty in manual flight, including the escape with both gunboats still active.
 
@@ -322,10 +322,10 @@ The ice rehearsal supplies the two pursuer losses. A save 0.7 seconds inside the
 
 | What the pilot knows | What to do |
 | --- | --- |
-| Anja passed on a personal detail. Quill hears two taps. | Use Go To on the coordinates. Hold when Senet calls out movement. The first captain to answer is trying to board Quill. Wait for a second flight to repeat the detail. |
+| Ingrid passed on a personal detail. Quill hears two taps. | Use Go To on the coordinates. Hold when Senet calls out movement. The first captain to answer is trying to board Quill. Wait for a second flight to repeat the detail. |
 | Quill recognizes Shear. | Let the transports break away. The combat count begins when Shear hands control back. Use Objective to select a contact. When the count reaches zero, wait for Shear’s all clear. |
 | The scientists have gone on ahead. | Use Go To at the survey fix. Regroup before following Shear. Select the Drift-23 hole and Dock. An early request waits for clearance and both ships. During transit, stay aboard. |
-| Three lights mark the landing watch. | Dock at the rock. Quill’s Long Measure goes first. On the concourse, approach the guard. Quill carried the photograph even if Anja sent Senet’s reading. |
+| Three lights mark the landing watch. | Dock at the rock. Quill’s Long Measure goes first. On the concourse, approach the guard. Quill carried the photograph even if Ingrid sent Senet’s reading. |
 | Krell offers shelter. | Rejoin the scientists in the chart room. Ask about the missing people or the rescue pilots. After Quill identifies the Meridian Folio, Krell names the museum board member. Kade travels with Rook. Senet and Quill keep the keys. |
 
 The log used to repeat the survey marker’s name without explaining how to reach it and ask for clearance during the crossing. Check the controls, the paused log and a saved crossing. Test through `privatewire` with both messages. The thirteen follow-up starts use the field reading and rescue question. The rehearsal supplies hostile losses after `shearbreak`. A flight through combat under player control remains open.

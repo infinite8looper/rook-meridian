@@ -50,12 +50,12 @@ test('partial post only forwards what Rook actually wrote',()=>{
  assert.equal(run("bellMailPanel('dispatch')"),'');
 });
 
-for(const wire of ['brass','ink'])test('Anja signs the '+wire+' receipt and Kade fills the rack once, even without letters',()=>{
+for(const wire of ['brass','ink'])test('Ingrid signs the '+wire+' receipt and Kade fills the rack once, even without letters',()=>{
  const run=desk([]);
  run(`p.system='Tau-29';p.port='Shinkaku Station';p.mission.step=4;p.mission.system=p.system;
    const hollow=()=>notebookNote({hollowRelay:true}),refuge=()=>notebookNote({verdantGate:true});
    p.bats=ship().repairCapacity-2;showKrellRoom();`);
- assert.match(run('ui.innerHTML'),/Anja · Relay operator/);
+ assert.match(run('ui.innerHTML'),/Ingrid · Relay operator/);
  assert.doesNotMatch(run('hollow()'),/receipt|spool/);
  assert.doesNotMatch(run('refuge()'),/both keys|latch/);
  run(`krellRoomAction('next');krellRoomAction('next');krellRoomAction('${wire}');save();startPilot('classic');showKrellRoom();`);

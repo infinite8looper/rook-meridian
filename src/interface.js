@@ -831,7 +831,9 @@ function transmissionCaption(speaker,line){
  // wingman flies as Shear, so a new pilot never mistakes him for the patrol.
  if(speaker==='Shear One'&&!Object.values(krellTalk).some(call=>call[0]===speaker&&call[1]===line))
   return line===escapeRadio.arrest[1]?'Hearth control':'Red One';
- return speaker===krellTalk.sail[0]&&line===krellTalk.sail[1]?'Anja · Relay operator':speaker;
+ // A man at the Wager’s windows shares Kez Marr’s recorded voice. Kez is dead by then.
+ if(speaker==='Freeport survivor'&&Object.values(wagerTalk).some(call=>call[0]===speaker&&call[1]===line))return 'Gallery regular';
+ return speaker===krellTalk.sail[0]&&line===krellTalk.sail[1]?'Ingrid · Relay operator':speaker;
 }
 function recordTransmission(line,speaker){
  if(!p)return;

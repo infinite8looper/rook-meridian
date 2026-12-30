@@ -1620,7 +1620,7 @@ The chapter uses six illustrated interiors. Timing belongs to the player during 
 
 ## Chapter Seven · Krell’s Refuge
 
-### From the landing card to Anja's counter
+### From the landing card to Ingrid's counter
 
 Start with a pilot who actually brought the Long Measure home. Keep the flight’s real losses. Rook has spent the previous chapter counting people and recording what he saw. At Tobin’s bench he has to decide what to say to the people waiting at home. At the other end of the ice passage Quill can finally introduce him to the operator who once carried a letter to his own father.
 
@@ -1717,7 +1717,7 @@ Amber Hollow receives machinery from Bearing West and parts from Copper Kite. Ro
 
 The unfinished line also supplies a reason to revisit the Milk Run. In [The relief hand](POSTGAME-PORTS.md#the-relief-hand), Dessa recognises two returned flasks as evidence of an unlisted driver. Rook can follow a trail from the water rack to the third coupling, decide whether to pursue a second witness and read the family’s reply after settlement. The optional job preserves the existing wreck and leaves the chapter’s order and timing intact.
 
-The photograph and the shop key reappear in later dialogue. After the ferry meeting, the player can go back to Tobin, Anja at the relay, and the two scientists. Anja can send a voice spool to Quill. Visiting the scientists before sending it leaves a later visit available. Senet’s letter and Tobin’s Sunday dinners have different dialogue according to the pilot’s earlier answers.
+The photograph and the shop key reappear in later dialogue. After the ferry meeting, the player can go back to Tobin, Ingrid at the relay, and the two scientists. Ingrid can send a voice spool to Quill. Visiting the scientists before sending it leaves a later visit available. Senet’s letter and Tobin’s Sunday dinners have different dialogue according to the pilot’s earlier answers.
 
 The original sortie includes more radio traffic, longer character performances, and finer encounter scripting. The browser rooms use original illustrated scenes and player-paced recorded exchanges.
 

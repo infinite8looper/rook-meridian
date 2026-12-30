@@ -510,10 +510,10 @@ function observationNote(e){
   let note='From outside, you can see the dish turning above the sorting decks. The little amber windows belong to the receiving gallery.';
   if(p.juniperReceipt||p.krellWire&&(p.chapter>6||p.mission?.index===6&&p.mission.step>4)){
    note+=' Rowan still has the receipt for the last message he sent his father.';
-   note+=p.krellWire==='ink'?' Anja turned the card round for Mara. I watched her write the second line from right to left.':' Anja held Rowan’s photograph by the two good corners. The other two have worn soft against the lining of his coat.';
+   note+=p.krellWire==='ink'?' Ingrid turned the card round for Mara. I watched her write the second line from right to left.':' Ingrid held Rowan’s photograph by the two good corners. The other two have worn soft against the lining of his coat.';
    if(p.bellPost?.read)note+=' I tucked the post from Bellwether inside my copy.';
   }
-  if(p.krellVisits?.relayVisit)note+=' Anja kept his father’s answer dry all that time. I saw the spool go into the Verdant Gate bag tonight.';
+  if(p.krellVisits?.relayVisit)note+=' Ingrid kept his father’s answer dry all that time. I saw the spool go into the Verdant Gate bag tonight.';
   return note;
  }
  if(e.bellStation&&e.oreChart){

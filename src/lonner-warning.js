@@ -58,7 +58,7 @@ function warningDialogue(room){
     if(p.mission.willardRevision>=5){
       const phase=p.mission.canteenPhase,news=lines.findIndex(row=>row[2]);
       if(phase==='decline'||phase==='reoffer')return [canteenTalk[phase]];
-      if(phase==='accepted')return [canteenTalk.sign,canteenTalk.manifest,...lines.slice(news).filter(row=>!row[3])];
+      if(phase==='accepted')return [canteenTalk.sign,canteenTalk.manifest,...lines.slice(news).filter(row=>!row[3]&&row[0]!=='Strider')];
       return [...lines.slice(0,news),lines.find(row=>row[3])];
     }
     return lines;
@@ -155,7 +155,10 @@ function openWarningRoom(){
   if(!atWillardMeeting())return;
   const m=p.mission;
   const moon=step().willardMeeting==='moon',room=moon?'moon':m.warningRoom||'apron';
-  const lines=warningDialogue(room),i=m.warningLine||0,[speaker,line]=lines[i],bar=room==='bar';
+  const lines=warningDialogue(room);
+  // Strider's call used to end this table scene. A save parked on it resumes at Kade's last line.
+  if(m.warningLine>=lines.length)m.warningLine=lines.length-1;
+  const i=m.warningLine||0,[speaker,line]=lines[i],bar=room==='bar';
   const decision=moon&&m.willardRevision>=5,offer=decision&&m.canteenPhase==='offer';
   if(moon&&!offer&&lines[i][2])p.lonnerBulletin=true;
   mode='station';page='station';lastPortTab='warning';m.warningOpen=true;
