@@ -197,8 +197,9 @@ function attackerTask(st){
  if(step()?.lair&&['climb','lip','throat','rise','coreExit','keel','clear','open'].includes(rescue?.phase))return null;
  // The blockading cruisers hold their line for Night Ferry's guns. Once
  // beaten, they are not worth another round.
- // Nobody is asked to turn and fight a battleship the order does not name.
- const foes=world.filter(e=>!e.dead&&radioThreat(e)&&dist(e.pos,flight.pos)<1500&&(!e.capital||e===obj())&&!spentShip(e));
+ // Nobody is asked to turn and fight a battleship that neither the order nor
+ // the pilot has picked out.
+ const foes=world.filter(e=>!e.dead&&radioThreat(e)&&dist(e.pos,flight.pos)<1500&&(!e.capital||e===obj()||e===target())&&!spentShip(e));
  if(!foes.length)return null;
  const current=foes.includes(target())?target():null,struck=simTime-(flight.lastHit??-Infinity)<12;
  const fighting=current&&(flight.autoMode==='track'||struck||dist(current.pos,flight.pos)<900);

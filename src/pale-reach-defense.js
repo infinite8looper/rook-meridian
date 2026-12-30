@@ -567,7 +567,7 @@ function drawDefenseBattery(e,r,t,cut=null){
 function holdResearchBerth(port){
  if(!step()?.stationDefense||port!==defenseStation())return false;
  // The fight starts near the station. A ship parked out here would wait forever.
- if(defenseState()?.phase==='inbound'){
+ if(defenseState()?.phase==='inbound'&&dist(flight.pos,port.pos)>(p.mission.sunwardFlight?.squadron?3000:1200)){
   maneuver('goto',port);notify('Berth closed under fire · Flying in to help the station');return true;
  }
  flight.berthQueued=true;flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
