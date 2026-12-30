@@ -200,11 +200,16 @@ function outboundGunCheck(hangar=false){
  if(p.slot!=='classic'||!p.port)return null;
  const ferry=atFlightLine();
  if(!hangar&&!ferry&&(p.mission||(p.chapter===4?waitingForQuill()||canMeetVoss():p.chapter!==5||waitingForHollis()||atWager())))return null;
- const bank=p.mounts||[p.gun],slot=nextGunSocket(bank);
- if(slot>=ship().mounts)return null;
+ const bank=p.mounts||[p.gun],open=nextGunSocket(bank),swap=open>=ship().mounts;
+ if(swap&&!hangar&&!ferry)return null;
  const current=forwardGunTrial(bank,{}),chapter=p.mission?.source==='story'?p.mission.index:p.chapter;
  const expected=ferry||hangar?progressionFits[storyFitSteps[Math.min(chapter,storyFitSteps.length-1)]-1]:patrolBenchmark(p.chapter===4?'Cambridge':'Dublin');
  if(current.damage>=20*expected.armorDps)return null;
+ // With every mount taken, the gun that adds least gives up its place.
+ // Suggest that only for a clear gain, not at every slightly better counter.
+ const without=i=>forwardGunTrial(bank.map((gun,j)=>j===i?null:gun),{}).damage;
+ const slot=swap?bank.map((_,i)=>[without(i),i]).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0][1]:open;
+ const floor=swap?current.damage*1.25:current.damage;
  const spares=lockerGuns(ship(),bank);
  let best=null;
  for(const index of new Set([...spares,...dealerStock('gun')])){
@@ -213,12 +218,12 @@ function outboundGunCheck(hangar=false){
   if(!owned&&(gun.price>p.credits||marketRestriction('gun',gun)))continue;
   const trialBank=bank.slice();trialBank[slot]=index;
   const trial=forwardGunTrial(trialBank,{});
-  if(trial.limited||trial.range<current.range||trial.damage<=current.damage)continue;
+  if(trial.limited||trial.range<current.range||trial.damage<=floor)continue;
   // A salvaged spare is free, but two starter Writs would use up the last
   // mounts and still fall short. Reuse it when it is enough for the orders.
   const enough=owned&&trial.damage>=20*expected.armorDps;
   if(!best||enough&&!best.enough||enough===best.enough&&(trial.damage>best.trial.damage||trial.damage===best.trial.damage&&owned))
-   best={index,gun,trial,owned,slot,enough};
+   best={index,gun,trial,owned,slot,enough,old:swap?bank[slot]:null};
  }
  return best;
 }
@@ -227,15 +232,16 @@ function outboundGunCheck(hangar=false){
 function outboundGunNote(hangar=false){
  const offer=outboundGunCheck(hangar);
  if(!offer)return '';
- const {index,gun,owned,slot}=offer;
+ const {index,gun,owned,slot,old}=offer;
  const label=owned?'See '+gun.name+' in your locker':'Inspect '+gun.name+' · '+num(gun.price)+' cr';
  return '<div class="actions outbound-fit">'+button(label,(hangar?'hangargun:':'checkgun:')+index,'smallBtn')+
-  '<span class="small">Empty mount '+(slot+1)+' · '+(owned?'Choose Add to bank':'Buy to locker, then Add to bank')+'</span></div>';
+  '<span class="small">'+(old==null?'Empty mount '+(slot+1)+' · '+(owned?'Choose Add to bank':'Buy to locker, then Add to bank'):
+   'Mount '+(slot+1)+' has '+U.guns[old].name+' · '+(owned?'Choose Replace':'Buy to locker, then Replace'))+'</span></div>';
 }
 function inspectOutboundGun(index,hangar=false){
  const offer=mode==='station'&&outboundGunCheck(hangar);
  if(!offer||index!==offer.index)return;
- counter.outbound={index,slot:offer.slot,hangar:hangar&&lastPortTab!=='dispatch'};
+ counter.outbound={index,slot:offer.slot,old:offer.old,hangar:hangar&&lastPortTab!=='dispatch'};
  doAction('armtab:guns');
  doAction(offer.owned?'stock:hold':'stock:dealer');
  doAction('pickware:'+index);
@@ -464,9 +470,10 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  // On a Dispatch visit, Enter should offer to fit the paid spare before
  // buying another. Once it is fitted, point back to the plotted trip.
  const request=counter.outbound?.index===idx?counter.outbound:null;
- const fitted=request&&bank[request.slot]===idx,add=request&&!fitted&&spare>0&&nextGunSocket(bank)===request.slot;
+ const fitted=request&&bank[request.slot]===idx,add=request&&!fitted&&spare>0&&(request.old==null?nextGunSocket(bank)===request.slot:bank[request.slot]===request.old);
+ const swap=request&&request.old!=null&&bank[request.slot]===request.old?U.guns[request.old]:null;
  const swapPrimary=bank[0]===idx&&spare>0&&gunWear(idx,0)!==gunWear(idx,used);
- actions='<div class="actions">'+(!held?button('Buy to locker · '+num(cost)+' cr','transact',add||fitted?'act':'act primary','',cannot):'')+(g.turret?button('Mount turret','fit:turret','act','',locked||spare<1||nextGunSocket(p.turretMounts||[])>=(ship().turrets||0)):button(swapPrimary?'Swap primary with spare':bank[0]===idx?'Primary equipped':'Mount as primary','fit:primary','act','',locked||spare<1||(bank[0]===idx&&!swapPrimary))+button('Add to bank','fit:add',add?'act primary':'act','',locked||spare<1||nextGunSocket(bank)>=ship().mounts))+(held?button('Sell spare · '+num(spareGunPrice(idx,used))+' cr','sellware','smallBtn','',spare<=0):'')+(used&&(g.turret||bank.length>1)?button('Unmount one','unfit','smallBtn'):'')+'</div>';
+ actions='<div class="actions">'+(!held?button('Buy to locker · '+num(cost)+' cr','transact',add||fitted?'act':'act primary','',cannot):'')+(g.turret?button('Mount turret','fit:turret','act','',locked||spare<1||nextGunSocket(p.turretMounts||[])>=(ship().turrets||0)):button(swapPrimary?'Swap primary with spare':bank[0]===idx?'Primary equipped':'Mount as primary','fit:primary','act','',locked||spare<1||(bank[0]===idx&&!swapPrimary))+(swap?button('Replace '+swap.name,'fit:swap',add?'act primary':'act','',locked||spare<1):button('Add to bank','fit:add',add?'act primary':'act','',locked||spare<1||nextGunSocket(bank)>=ship().mounts)))+(held?button('Sell spare · '+num(spareGunPrice(idx,used))+' cr','sellware','smallBtn','',spare<=0):'')+(used&&(g.turret||bank.length>1)?button('Unmount one','unfit','smallBtn'):'')+'</div>';
  if(fitted)actions=(atFlightLine()?button('Return to flight orders','dock:concourse','act primary'):
   button(request.hangar?'Return to the hangar':'Return to Dispatch',request.hangar?'dock:concourse':'dock:dispatch','act primary'))+actions;
  notes='<p class="small">Owned '+stock+' · Mounted '+used+' · '+(g.turret?p.turretMounts||[]:bank).filter(Number.isInteger).length+' / '+(g.turret?(ship().turrets||0):ship().mounts)+(g.turret?' turret hardpoints':' gun hardpoints')+(spare>0&&gunWear(idx,used)>0?' · Next spare '+weaponIntegrity(gunWear(idx,used),gunConditionScale(idx))+'% integrity':'')+(locked?' · Requires a class '+g.tier+' hull.':'')+'</p>'
@@ -647,7 +654,10 @@ function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=ware
    if(type!=='gun'||!held||!p.port)return true;
    for(const i of lockerGuns(ship(),p.mounts||[p.gun]))refitBank(i,nextGunSocket(p.mounts||[p.gun]));
   }else if(o){
-   if(k==='turret')refitTurret(idx);else refitBank(idx,k==='primary'?0:nextGunSocket(p.mounts||[p.gun]));
+   if(k==='turret')refitTurret(idx);else if(k==='swap'){
+    const request=counter.outbound;
+    if(request?.index===idx&&request.old!=null&&p.mounts?.[request.slot]===request.old)refitBank(idx,request.slot);
+   }else refitBank(idx,k==='primary'?0:nextGunSocket(p.mounts||[p.gun]));
   }
   break;
  case 'unfit':{p.weaponStandby={};if(o?.turret){let n=(p.turretMounts||[]).lastIndexOf(idx);if(n>=0)p.turretMounts.splice(n,1);break}let bank=(p.mounts||[p.gun]).slice(),n=bank.lastIndexOf(idx);if(n<0||bank.length<=1)return true;bank.splice(n,1);p.mounts=bank;p.gun=bank.find(Number.isInteger)??0;break}

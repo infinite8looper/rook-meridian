@@ -996,6 +996,9 @@ function finishExpeditionLeg(arriving){
  }
  for(const e of expeditionShips()){
   if(e.expeditionFoe)continue;
+  // The wing flew the whole order as allies. A round that grazed one in the
+  // fight must not turn it on Rook once the order is done.
+  if(expeditionWingmate(e)){delete e.aggressed;delete e.retaliating}
   e.mission=false;if(!e.spireFreighter)e.pastExpeditionRole=e.expeditionRole;delete e.expeditionRole;
   const port=step().expedition==='ice'?laneRoutePort('Wick Sound Survey Station'):step().expedition==='field'?laneRoutePort('Sprague'):step().expedition==='homeward'?laneRoutePort('Leeds'):null;
   if(port){e.routeDestination=port.id;e.routeWait=0}

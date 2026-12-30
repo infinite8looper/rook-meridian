@@ -42,8 +42,8 @@ test('the pilot recovers a live prisoner before chasing escorts and stays on cou
  assert.deepEqual(actions,['KeyN','KeyE','KeyN']);
 });
 
-test('the Wager pilot boosts during charge, recovers a missed hoop and docks after clearance',async()=>{
- const {ctx,actions}=controls('founders-heat');
+for(const pilot of ['founders-heat','campaign'])test('the Wager pilot boosts during charge, recovers a missed hoop and docks after clearance · '+pilot,async()=>{
+ const {ctx,actions}=controls(pilot);
  ctx.ledger={event(){}};
  ctx.input.hold=keys=>{if(keys.length)actions.push(keys.join('+'))};
  ctx.input.move=()=>{};
@@ -342,6 +342,32 @@ test('a berth request made on the escort approach is left to stand until clearan
  s.f.heldDock=3;s.plate={shown:true,cap:''};
  for(let i=0;i<3;i++){ctx.state.lastNav=0;await flightPolicy(ctx,s)}
  assert.deepEqual(actions,['F3']);
+});
+
+test('a crossing between chapters is flown as the plate offers it, along the lanes',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={p:{},m:null,f:{objective:3,focus:3,route:3},buttons:[],
+  contacts:[{id:3,kind:'gate',name:'Jump gate',d:159579,r:60}],plate:{shown:true,cap:'Enter',verb:'Jump to',object:'Crownwell'}};
+ await flightPolicy(ctx,s);
+ Object.assign(s.f,{localCourse:true,auto:9,maneuver:'dock'});s.plate={shown:true,cap:''};
+ for(let i=0;i<3;i++){ctx.state.lastNav=ctx.state.plateKey=0;await flightPolicy(ctx,s)}
+ assert.deepEqual(actions,['Enter']);
+});
+
+test('a signal the plate offers in a fight is sent before the guards are chased',async()=>{
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=()=>{};ctx.input.move=()=>{};ctx.ledger={event(){},anomaly(){}};
+ const guard={id:9,kind:'enemy',name:'Yard guard',hostile:true,mission:true,d:400,local:[0,0,400],x:.5,y:.5,z:400,health:200,maxHealth:200};
+ const lamps={id:3,kind:'beacon',name:'Scaffold warning lamps',mission:true,d:208,r:10};
+ const s={p:{hull:400,shield:90,bots:5,bats:5},maxHull:400,maxShield:100,m:{kind:'expedition',source:'story',index:7,step:2},
+  f:{objective:3,focus:3,keys:[],mouseFlight:true,speed:0,throttle:0},buttons:[],contacts:[guard,lamps],
+  plate:{shown:true,cap:'O',verb:'Warn the crew',object:''}};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyO']);
+ s.f.focus=9;s.plate={shown:true,cap:'F2'};ctx.state.signalKey=0;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyO','KeyN']);
 });
 
 test('Amber Crossing approaches both rendezvous fixes and waits for the Greyhaven clearance before docking',async()=>{
@@ -1320,6 +1346,73 @@ test('the campaign pilot stays with Kade instead of firing into the Hearth cordo
  s.f.focus=1;
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['KeyN','F4']);
+});
+
+function pursuitAt(objective,plate){
+ const {ctx,actions}=controls('campaign');
+ ctx.input.hold=ctx.input.move=()=>{};ctx.ledger={event(){}};ctx.W=1280;ctx.H=720;
+ const post={id:2,kind:'enemy',name:'Frostline gate platform 1',d:1400,hostile:true,mission:true};
+ const s={p:{hull:100,shield:90},maxHull:100,maxShield:90,m:{kind:'expedition',source:'story',index:10,step:5},
+  f:{objective:1,focus:1,keys:[],throttle:0,lastHitAgo:60},dom:{},buttons:[],
+  contacts:[{id:1,d:900,mission:true,...objective},post],plate:{shown:true,...plate}};
+ return {ctx,actions,s,tick:()=>{ctx.state.lastR=0;return flightPolicy(ctx,s)}};
+}
+
+test('the campaign pilot goes back to the order when the ships left are out of scanner range',async()=>{
+ const {actions,s,tick}=pursuitAt({kind:'traffic',name:'Nami Kade'},{cap:'F2',verb:'Go to',object:'Nami Kade'});
+ for(let i=0;i<4;i++)await tick();
+ assert.deepEqual(actions,['KeyR','KeyR','KeyR','F4']);
+ // Coming under fire puts the fight first again.
+ s.f.lastHitAgo=1;actions.length=0;
+ await tick();
+ assert.deepEqual(actions,['KeyR']);
+});
+
+test('the campaign pilot takes the crossing the plate puts ahead of a pursuit',async()=>{
+ const gate={kind:'gate',name:'Alaska jump gate'};
+ const {actions,s,tick}=pursuitAt(gate,{cap:'F3',verb:'Cross',object:'to Frostline'});
+ s.f.lastHitAgo=1;
+ await tick();
+ assert.deepEqual(actions,['F3']);
+ // With the pursuer locked, the gate has to be selected first.
+ const locked=pursuitAt(gate,{cap:'N',verb:'Select',object:'Frostline jump gate'});
+ locked.s.f.lastHitAgo=1;locked.s.f.focus=2;
+ await locked.tick();
+ assert.deepEqual(locked.actions,['KeyN']);
+ // The raid names its own steps: "Reach passage", "Clear the lower lock".
+ for(const [kind,verb] of [['hole','Reach passage'],['waypoint','Clear the lower lock']]){
+  const out=pursuitAt({kind,name:'Folding passage'},{cap:'F2',verb,object:''});
+  out.s.f.lastHitAgo=1;
+  await out.tick();
+  assert.deepEqual(out.actions,['F2'],verb);
+ }
+ // Until the plate says so, the fight comes first.
+ const busy=pursuitAt(gate,{cap:'F2',verb:'Track',object:'Choir pursuit 1'});
+ busy.s.f.lastHitAgo=1;
+ await busy.tick();
+ assert.deepEqual(busy.actions,['KeyR']);
+});
+
+test('the campaign pilot mends worn guns and scrolls down for shield batteries before launching',async()=>{
+ const {ctx,actions}=controls('campaign');ctx.ledger={event(){}};
+ let scrolled=0;ctx.input.move=()=>{};ctx.input.wheel=()=>{scrolled++};
+ const b=(action,label,hit=true,disabled=false)=>({action,label,cls:'active',hit,disabled,x:900,y:hit?300:900});
+ const p={chapter:11,port:'Battleship Night Ferry',hull:100,shield:90,bots:8,bats:0,credits:226048,fittings:{primary:[0]}};
+ async function look(...buttons){
+  ctx.state.pageSince=ctx.state.deskAction=0;
+  await dockedPolicy(ctx,{mode:'station',page:'station',p,m:{kind:'expedition',step:1},maxHull:100,maxShield:90,
+   dom:{tab:'outfit',text:'Equipment dealer'},panel:{x:660,y:450,w:1170,h:300},buttons:[b('launch','Launch'),b('service','Repairs'),...buttons]});
+ }
+ const repairs=b('allrepairs:1','Repair all \u00b7 3,668 cr'),hidden=b('supply:bats','Buy 10 \u00b7 850',false);
+ await look(repairs,hidden);await look(repairs,hidden);
+ assert.deepEqual(actions,['allrepairs:1']);
+ await look(hidden);
+ assert.ok(scrolled>0);
+ await look(b('supply:bats','Buy 10 \u00b7 850'));
+ assert.equal(actions.at(-1),'supply:bats');
+ p.bats=10;
+ await look();
+ assert.equal(actions.at(-1),'launch');
 });
 
 test('the university pilot checks stock, buys once, fits the gun and returns to Dispatch',async()=>{
