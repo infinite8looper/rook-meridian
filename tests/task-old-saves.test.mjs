@@ -29,7 +29,8 @@ test('a failing hull with no nanobots gets advice that fits the moment, and a ti
  run("p=newPilot('classic');spawnLocal();enterFlight();world=world.filter(e=>!isHostile(e));p.mission=null;p.bots=0;p.hull=maxHull()*.2;flight.lastHit=-99");
  assert.match(plate().goal,/^Hull 20%, no nanobots\. Repair at /);
  run("add('enemy','Raider',V.add(flight.pos,[0,0,600]),{health:200,maxHealth:200,model:7,r:8})");
- assert.match(plate().goal,/Break off and boost away/);
+ assert.match(plate().goal,/Break off and boost away \(Tab\)$/);
+ assert.match(run("{const keyboard=taskInput;taskInput=()=>'touch';const goal=currentTask().goal;taskInput=keyboard;goal}"),/boost away$/);
  run("p.mission={source:'story',index:0,step:allStory()[0].steps.findIndex(s=>s.kind==='escape'),n:0,system:p.system}");
  const timed=JSON.parse(run("JSON.stringify(hullAdvice({goal:'Leave'},.2))"));
  assert.deepEqual(timed,{progress:'Hull 20%, no nanobots'});

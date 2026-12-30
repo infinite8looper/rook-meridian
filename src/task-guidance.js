@@ -72,7 +72,7 @@ function hullAdvice(task,hull){
  const reading='Hull '+Math.ceil(hull*100)+'%';
  if(timedExit()||/\b\d+ s\b/.test((flight.order?.text||'')+' '+(flight.order?.hint||'')))return {progress:reading+', no nanobots'};
  const near=world.some(e=>radioThreat(e)&&dist(e.pos,flight.pos)<1500);
- if(near)return {goal:reading+', no nanobots. Break off and boost away (Tab)'};
+ if(near)return {goal:reading+', no nanobots. Break off and boost away'+(taskInput()==='keyboard'?' (Tab)':'')};
  const m=p.mission,bound=m&&(m.expeditionState||m.outlaw||m.escapeFlight||m.bellFlight||m.defense);
  const port=!bound&&nearest(world.filter(e=>['station','planet'].includes(e.kind)&&!e.gasGiant&&!e.uninhabited&&dockingAllowed(e)));
  return {goal:reading+', no nanobots. '+(port?'Repair at '+DisplayNames.text(port.name):'Go on, but stay clear of fights')};
