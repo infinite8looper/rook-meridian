@@ -36,7 +36,7 @@ test('all three relief wings honor their live 500 or 1000 m sphere independently
  moveDefenseShip(escortGun,.1);moveDefenseShip(guardGun,.1);`);
  assert.ok(run('both&&dist(escortGun.pos,port.pos)<1200&&dist(guardGun.pos,guard.pos)<690'));
 });
-test('destroying Bellwether reassigns its group to the station without erasing its target, damage, or approach through Continue',()=>{
+test('destroying the Undaunted reassigns its group to the station without erasing its target, damage, or approach through Continue',()=>{
  const run=battle();
  run(`place(guard,port,1450);place(re,guard,450);place(kade,port,1950);re.yaw=-Math.PI/2;re.health=51;re.shield=9;
  let fallback=defenseVessel('gunboat0');place(fallback,port,1840);
@@ -48,7 +48,7 @@ test('destroying Bellwether reassigns its group to the station without erasing i
  run('let before=dist(re.pos,defenseStation().pos);updateFlight(.02)');
  assert.ok(run('dist(re.pos,defenseStation().pos)<before'));
 });
-test('a nearby player hit does not outrank Bellwether for its assigned attackers',()=>{
+test('a nearby player hit does not outrank the Undaunted for its assigned attackers',()=>{
  const run=battle();
  run(`place(re,guard,-300);place(flight,re,-55);hurt(re,1,1,'pulse',true);
  const aimed=[],salvo=fireCombatSalvo;fireCombatSalvo=(ship,point,target,dt)=>{

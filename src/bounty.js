@@ -296,7 +296,7 @@ function updateBounty(dt){
  if(fix)fix.dead=true;
  s.active=true;const lead=spawnBountyWing(st,s);objectiveId=focusId=lead.id;
  const call=p.mission.def.patrolCall;
- if(call?.mail)notify('Els Linn · Scan the platform (O) within '+displayDistance(cargoScannerRange)+' before it goes down',9000);
+ if(call?.mail)notify('Els Venn · Scan the platform (O) within '+displayDistance(cargoScannerRange)+' before it goes down',9000);
  else if(call?.spire)notify(bountyOrders().join(' · '),6500);
  else if(call)notify(call.ship+' · Scan (O) within '+displayDistance(cargoScannerRange)+' to warn the crew',9000);
  else if(p.mission.def.terminalType==='installation')notify(bountyOrders().join(' · '),5000);
@@ -565,7 +565,7 @@ function briefDeadLetters(jobs){
  const job=local.sort((a,b)=>b.reward-a.reward)[0];
  if(!job)return;
  job.title='Dead letters';
- job.brief='Els Linn · “That platform used to sort the post. I’ve got a drawer full of letters for Beckford with nowhere to send them. Can you scan its forwarding list before it goes?” '+job.brief;
+ job.brief='Els Venn · “That platform used to sort the post. I’ve got a drawer full of letters for Beckford with nowhere to send them. Can you scan its forwarding list before it goes?” '+job.brief;
  job.patrolCall={ship:'Dead letters',mail:true,
   early:'Els called. “I found a forwarding address for the boy who swept the lab. His mum’s been sending him a birthday card every year. There are four here.”',
   late:'Els bought a box of envelopes. She’s sending the letters back with a note in each one to say where she looked.'};
@@ -630,7 +630,7 @@ function interceptPatrolCall(e){
   if(s.warned)return false;
   s.warned=true;
   log('Dead letters · Sent the sorting office’s forwarding list to Els.');
-  notify('Forwarding list sent · Els Linn acknowledged',5000);
+  notify('Forwarding list sent · Els Venn acknowledged',5000);
   save();return true;
  }
  if(s.relief&&!s.warned)return false;

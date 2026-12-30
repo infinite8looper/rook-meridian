@@ -4612,16 +4612,6 @@
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
-  "edde0205c2a2062b0d1b.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3990749701,
-    "speaker": "Lane control",
-    "text": "The Bellwether is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
-    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
-    "reference_text": "Lane coupling confirmed. Maintain formation."
-  },
   "e1262801ebeab53f73ff.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -16302,16 +16292,6 @@
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
-  "8c0665ffbca4127a5e19.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2349229567,
-    "speaker": "Strider",
-    "text": "Bellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
-    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
-    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
-  },
   "e1f0b75fd37978fbbf22.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -17929,16 +17909,6 @@
     "seed": 3953452549,
     "speaker": "Tobin",
     "text": "You said you\u2019d be back after the university run. Every time that door rattled I set a second cup out. Where have you been, lad?",
-    "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
-    "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
-  },
-  "ce99a4a4b8e2a4873151.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3466175652,
-    "speaker": "Tobin",
-    "text": "Nami Kade. The voice off my receiver. Tobin Vale, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
     "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
     "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
   },
@@ -40069,16 +40039,6 @@
     "reference_sha256": "3cd24ee0a17fc61ab799a6bed60cb95f3b2809530071dbe13d3c5f1fb1246148",
     "reference_text": "The courier recognized the patrol call and broke off its meeting."
   },
-  "497023516ee82a4edba2.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1232085841,
-    "speaker": "Sundial captain",
-    "text": "Transport Long Measure, this is Captain Halder of the Sundial. Stop your engines. My medical officer is coming aboard.",
-    "reference_sha256": "03dece90a68a81d01eb256f03fe113cdbfe0f012e7799689ce7f042fbf3cf83e",
-    "reference_text": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard."
-  },
   "b43b2bb0d5965ce0be5c.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -40308,5 +40268,45 @@
     "text": "President Ivers has signed full pardons for Commander Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.",
     "reference_sha256": "07158d26246fdf2ae2d6931ab8a78958494b30986c1ec24c85b019848c25414c",
     "reference_text": "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth."
+  },
+  "4a18f3a90a5725b0decf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1243149225,
+    "speaker": "Lane control",
+    "text": "The Undaunted is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "4c27f706d280b5661f18.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1277687558,
+    "speaker": "Sundial captain",
+    "text": "Transport Long Measure, this is Captain Moritz of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "reference_sha256": "03dece90a68a81d01eb256f03fe113cdbfe0f012e7799689ce7f042fbf3cf83e",
+    "reference_text": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard."
+  },
+  "41faa855c76516f9b4a0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1106946133,
+    "speaker": "Strider",
+    "text": "Undaunted, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "bddefbefacbbc0b2ea94.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3185507311,
+    "speaker": "Tobin",
+    "text": "Nami Kade. The voice off my receiver. Tobin Hobbs, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
+    "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
+    "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
   }
 }

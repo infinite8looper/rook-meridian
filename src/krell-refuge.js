@@ -128,7 +128,7 @@ const krellTalk={
  fieldShadow:['Mara Senet','Hold that bearing. I’ve got the same outline on my return. It’s moving across the stars.'],
  fleetWindow:['Rowan Quill','Mara, there are people in those windows. A man just walked past one. How long have they been sitting here watching us?'],
  fleetHold:['Kade','Everyone stay on this frequency. Rook, let them ask the first question.'],
- fleetBoard:['Sundial captain','Transport Long Measure, this is Captain Halder of the Sundial. Stop your engines. My medical officer is coming aboard.'],
+ fleetBoard:['Sundial captain','Transport Long Measure, this is Captain Moritz of the Sundial. Stop your engines. My medical officer is coming aboard.'],
  fleetSick:['Kade','I have both transport captains on the line. Neither of them called for a doctor.'],
  fleetLatch:['Elias Rook','Their launch clamps are still shut, Nami. Whatever they’re about to send us, it isn’t a doctor.'],
  shearCall:['Shear One','Long Measure, I have the two soft corners of your photograph. My flight has you in sight.'],

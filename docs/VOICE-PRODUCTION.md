@@ -602,4 +602,6 @@ Twenty-four lines were re-recorded on December 29 because the old words contradi
 
 Strider's “Sunward patrol to incoming convoy” kept its clip. It moved from the end of the canteen conversation to the radio in the border lane.
 
+Four more followed the same day for changed names: Lane control and Strider (the guard ship Undaunted), Tobin (Tobin Hobbs) and the Sundial's captain (Moritz). Olin Pruett's recordings are still filed under “Olin Marr”.
+
 Nobody has listened to these clips yet.

@@ -533,7 +533,7 @@ async function preparePreview(scene){
   // Exterior inspection from the pilot's seat. The launch runs the actual
   // fuse schedule before positioning the camera at either side of the hull.
   for(let i=0;i<250;i++)updateFlight(1/30);
-  if(guard.dead||!(savedPaleGuardBurn(guard)?.age>=5)||guard.burnSockets?.length!==7)throw Error('Bellwether did not light its seven fitted emitters');
+  if(guard.dead||!(savedPaleGuardBurn(guard)?.age>=5)||guard.burnSockets?.length!==7)throw Error('The Undaunted did not light its seven fitted emitters');
   const from=scene.deck==='upper'?[76,70,98]:[-71,-67,88];
   flight.pos=mountToWorld(from,guard.pos,V.basis(guard.yaw,guard.pitch,guard.roll),1);
   flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=guard.id;

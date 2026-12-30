@@ -13,7 +13,7 @@ function search(lost){
  const choose=k=>doAction('surveyhandoff:'+k);`);
  return run;
 }
-for(const [lost,origin] of [[true,'Bellwether'],[false,'the lab']]){
+for(const [lost,origin] of [[true,'Undaunted'],[false,'the lab']]){
  test('a borrowed suit from '+origin+' survives Continue in the tractor beam and pays after identification',()=>{
   const run=search(lost);
   assert.equal(run("jobs()[0].paleSearch"),origin);

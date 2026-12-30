@@ -64,7 +64,7 @@ function availablePortReports(){
   if(p.noonCopy?.filed)reports.push({
     id:'last-watch',desk:'Greyhaven Harbour Office',place:'Corrections',title:'Beckford’s last watch ran three seconds short of noon',
     body:['The noon report entered in yesterday’s register was automatic. A hand transmission left Beckford at 11:59:57. The '+surveyNames[p.noonCopy.post].toLowerCase()+' recorded its arrival at '+p.noonCopy.stamp+'.',
-      'Els Linn brought in the time on the back of a bus ticket. We have amended the watch book. The ticket is here for collection. There are still two journeys on it.']
+      'Els Venn brought in the time on the back of a bus ticket. We have amended the watch book. The ticket is here for collection. There are still two journeys on it.']
   });
   if(fennClaimAvailable()&&p.fennClaim?.decision==='print')reports.push({
     id:'tow',desk:'Red Mesa Commercial',place:'Verdant Reach',title:'Port separates customs clearance from flight clearance',

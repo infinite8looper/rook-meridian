@@ -353,6 +353,9 @@ function cedarNotebookPrint(e){
   'width="1672" height="941" style="display:block;width:100%;height:auto;object-fit:contain">'+
   '<figcaption><p>Cedar Spire · Return valve by the steward’s desk. Look just below 08·14. The middle punch sits a little higher than the other two.</p></figcaption></figure>';
 }
+// A sighting can come before the story introduces the person who explains
+// it. Free flight and early visits keep to what Rook can see.
+function metInStory(chapter){return p.slot==='classic'&&p.chapter>=chapter}
 function observationNote(e){
  if(e.id===quayCheckId)return quayCheckNote(e);
  const beam=yardBellRecord(e);
@@ -463,16 +466,16 @@ function observationNote(e){
  if(e.havenSection)return havenNote(e);
  if(e.uninhabited){
   const dawn=e.system==='Omicron Alpha'&&dawnWorlds.find(w=>w.name===e.name);if(dawn)return dawn.note;
-  if(e.name==='Reed Crown')return 'A green storm front rolls past the night shift windows. Onda says the rings on the time cards are coffee. They look just like the swirls on this thing.';
+  if(e.name==='Reed Crown')return 'A green storm front rolls past the night shift windows.'+(metInStory(8)?' Onda says the rings on the time cards are coffee. They look just like the swirls on this thing.':'');
   if(e.name==='Glass Tern')return 'The little ice moon over the loading bay. Its reflection drifts across the tiles at the noodle counter every shift.';
   if(e.name==='Indigo Sound')return 'The yard pilots watch this blue giant from the northern line. Its storms are big enough to swallow the dock where they built my ship.';
  }
- if(e.gasGiant)return 'Kade calls it the tide clock. From the ferry lane, the planet’s shadow eats a wedge out of its ice rings. Her father taught her which side to watch.';
+ if(e.gasGiant)return p.metHasumi?'Kade calls it the tide clock. From the ferry lane, the planet’s shadow eats a wedge out of its ice rings. Her father taught her which side to watch.':'From the ferry lane, the planet’s shadow eats a wedge out of its ice rings.';
  if(e.name==='Blue Lantern'&&e.uninhabited)return 'A blue ice moon at the head of the southern line. In the sunlight you can see fractures running clear across the cap.';
  if(e.slateLanding)return 'That line of windows above arrivals is the concourse. You can hear the freight trolley pass under your feet while you wait for a bowl.';
  if(hasCedarPrint(e))return 'Onda showed me his father’s mark on the white tag. I kept the photograph for Sumi.';
  if(e.cedarRetreat&&p.cedarTagChoice)return 'Onda found his father’s mark on the receiving-deck valve. Third pipe past the desk. I promised myself I would remember the way.';
- if(e.cedarRetreat)return 'Onda remembered the old heating pipes. From the pilot seat they look like handrails, right up to the point where a whole fighter fits underneath one.';
+ if(e.cedarRetreat)return (metInStory(8)?'Onda remembered the old heating pipes. ':'Old heating pipes run along the rock. ')+'From the pilot seat they look like handrails, right up to the point where a whole fighter fits underneath one.';
  if(e.ironRig)return 'The cutting heads follow the darker seams in the ice. The separator cages turn under the railings. I could see the vapour bleed from the freight deck.';
  if(e.greyRig)return e.greyRig===2?'Two red lamps over the engines let me pick out the parked transfer hull. The yard is off its bow. It carries the same ten guns as the working excavator.':'The survey clock puts this cut 260 metres high. Two arms press the rock just below the bow. I could see the ore screens from the deck camera.';
  if(e.cedarRig)return e.walkerMineral==='Oxygen'?'Across the insulated cylinders there’s a row of narrow metal plates. The Guild pays well for water at this coupling.':e.cedarRig===5?'The route markings by the water plant carry the reclamation company’s insignia. Their ships go all the way to the planet.':'The Guild runs two melt skids round the same pair of tank banks. One bank hangs upside down above the other.';
@@ -491,10 +494,10 @@ function observationNote(e){
  if(e.rockPlatform==='ice'||e.iceBattery)return 'White fracture lines run between the steel anchors. I could see the second turret as soon as I dropped below the ice.';
  if(e.rockPlatform==='planetFrag')return 'One twin gun stands on the broad upper face. Below the mounting ring the stone tapers to a fractured point.';
  if(e.rockPlatform==='rock2')return 'One barrel pair stands on the high shoulder of the grey slab. The other follows traffic below the rock.';
- if(e.rockPlatform==='ore'||e.verdantBattery&&e.name.startsWith('Verdant lookout'))return 'One gun above the ore, one below. Shear knew the voice from the upper station before the operator identified herself.';
+ if(e.rockPlatform==='ore'||e.verdantBattery&&e.name.startsWith('Verdant lookout'))return 'One gun above the ore, one below.'+(metInStory(7)?' Shear knew the voice from the upper station before the operator identified herself.':'');
  if(e.shelfBattery)return 'A pair of metal collars set into living-looking stone. I watched one barrel turn while its neighbour kept covering the fold.';
  if(e.silverSpire)return 'You can find Yae’s window by following the ore cage to the top of the rails. When the lift stops, the whole station seems to go quiet.';
- if(e.badlandsQuay)return "Two doors cut into the same rock. The red lamps lead under the crane. I saw Strider watching from the machine shop.";
+ if(e.badlandsQuay)return "Two doors cut into the same rock. The red lamps lead under the crane."+(metInStory(11)?" I saw Strider watching from the machine shop.":"");
  if(e.amberRest)return "Two press halls in a cleft in the ironstone. The ink smells like home heating oil. They take the rollers in through the ship lock.";
  if(e.brassSpire)return 'The watchtower is easier to find than the doors. Three lamps mean someone ashore has put the kettle on. The galleries disappear straight into a cut in the basalt.';
  if(e.spireBattery)return 'Two gun crews share each marked passage. I could see the footing below the barrels before I could see the crew windows in the mist.';
@@ -537,7 +540,7 @@ function observationNote(e){
  if(e.arrayInstallation)return e.yardBattery?'Two gun mounts. When one turned toward Ellis I could see the other one still following me.':'The old scoops are stained brown. Someone ran a fresh cable up past them to a listening dish on the roof.';
  if(e.type==='installation')return e.result||'I took my bearing off the installation itself. The listening buoy is several kilometres back along the approach.';
  if(e.type==='capital')return 'I drew the profile from outside the hull. Its length makes the nearest gun a better range mark than the center of the contact.';
- if(e.choirGate)return 'Three ridges divide the gate mouth. The little lights travel along the green inner edge even when no ships are crossing. Night Ferry had to stay behind.';
+ if(e.choirGate)return 'Three ridges divide the gate mouth. The little lights travel along the green inner edge even when no ships are crossing.'+(metInStory(12)?' Night Ferry had to stay behind.':'');
  if(e.id==='greyhaven-tool-tin')return 'I scraped the gasket on our first engine rebuild. Tobin wrote my name on the work order anyway. The brass chits were still under my old parts tray when I came home.';
  if(e.id==='lantern-ejector-seat')return 'A runner can look straight to the eye and still be eighteen millimetres out. Kade held the clamp while Mair took the bend out of ours. Her hands knew when the ratchet would catch.';
  if(e.type==='consignment'&&e.criticalId){

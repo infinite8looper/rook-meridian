@@ -28119,10 +28119,10 @@
     }
   },
   {
-    "key": "Tobin\nNami Kade. The voice off my receiver. Tobin Vale, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
-    "line": "Nami Kade. The voice off my receiver. Tobin Vale, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
+    "key": "Tobin\nNami Kade. The voice off my receiver. Tobin Hobbs, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
+    "line": "Nami Kade. The voice off my receiver. Tobin Hobbs, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
     "speaker": "Tobin",
-    "text": "Nami Kade. The voice off my receiver. Tobin Vale, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
+    "text": "Nami Kade. The voice off my receiver. Tobin Hobbs, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.",
     "profile": {
       "names": [
         "Samantha"
@@ -33473,10 +33473,10 @@
     }
   },
   {
-    "key": "Sundial captain\nTransport Long Measure, this is Captain Halder of the Sundial. Stop your engines. My medical officer is coming aboard.",
-    "line": "Transport Long Measure, this is Captain Halder of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "key": "Sundial captain\nTransport Long Measure, this is Captain Moritz of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "line": "Transport Long Measure, this is Captain Moritz of the Sundial. Stop your engines. My medical officer is coming aboard.",
     "speaker": "Sundial captain",
-    "text": "Transport Long Measure, this is Captain Halder of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "text": "Transport Long Measure, this is Captain Moritz of the Sundial. Stop your engines. My medical officer is coming aboard.",
     "profile": {
       "names": [
         "Samantha"
@@ -38027,10 +38027,10 @@
     }
   },
   {
-    "key": "Lane control\nThe Bellwether is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
-    "line": "The Bellwether is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
+    "key": "Lane control\nThe Undaunted is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
+    "line": "The Undaunted is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
     "speaker": "Lane control",
-    "text": "The Bellwether is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
+    "text": "The Undaunted is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
     "profile": {
       "names": [
         "Tessa"
@@ -38223,10 +38223,10 @@
     }
   },
   {
-    "key": "Strider\nBellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
-    "line": "Bellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
+    "key": "Strider\nUndaunted, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
+    "line": "Undaunted, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
     "speaker": "Strider",
-    "text": "Bellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
+    "text": "Undaunted, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
     "profile": {
       "names": [
         "Tessa"

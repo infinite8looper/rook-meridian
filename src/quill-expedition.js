@@ -174,7 +174,7 @@ const quillTalk={
  surrender:['Hanne Voll','We’ll break here and surrender to the Crown watch. If somebody comes to ask about that log, you know who brought it. Good luck, Doctor.'],
  traffic:['Kade','Greyhaven control has us on the board. Take the marked lane back to the planet. I’d like to meet this man with the crooked shop door.'],
  shopWait:['Tobin','You said you’d be back after the university run. Every time that door rattled I set a second cup out. Where have you been, lad?'],
- shopKnight:['Tobin','Nami Kade. The voice off my receiver. Tobin Vale, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.'],
+ shopKnight:['Tobin','Nami Kade. The voice off my receiver. Tobin Hobbs, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.'],
  shopRaised:['Elias Rook','He gave me the bed over the shop when I was nine. Paid me to sort screws. Years later I found out he mixed them up again every night.'],
  shopTease:['Kade','He must have run out of screws. Is that when you started taking ships apart?'],
  shopClear:['Mara Senet','I watched the last worker get on the tram. Nobody left the apron behind them. I came round the long way, just in case.'],

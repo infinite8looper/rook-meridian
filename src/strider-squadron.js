@@ -279,7 +279,7 @@ function greyfinFreightReceipt(){
 }
 function paleWatchRows(){
  const {hulls,balance,deduction}=p.paleWatch;
- const names={cruiser0:'Greyfin',cruiser1:'Downriver',cruiser2:'Mercer',guard:'Bellwether',
+ const names={cruiser0:'Greyfin',cruiser1:'Downriver',cruiser2:'Mercer',guard:'Undaunted',
   screen0:striderPilots[0],screen1:striderPilots[1],screen2:striderPilots[2],kade:'Nami Kade'};
  const rows=Object.entries(names).filter(([role])=>Number.isFinite(hulls[role])).map(([role,name])=>{
   const hull=hulls[role];

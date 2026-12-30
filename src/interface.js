@@ -609,7 +609,7 @@ function canCharterToMission(){
   !(m.ashbyRevision||m.willardRevision||m.departureRevision||m.quillRevision||
     m.wagerRevision||m.krellRevision||m.yardRevision||m.archRevision||m.kesselRevision||m.rescueRevision||m.lairRevision||m.evacRevision);
 }
-function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDeskReady())return '<article class="leftcard">'+borderRegister()+button('File border inspection','borderreceipt','act primary')+'</article>';if(arrestDeskReady())return arrestDeskBody();if(warrantReceiptReady())return '<article class="leftcard">'+warrantDossier()+button('File dispatch drum','warrantreceipt','act primary')+'</article>';if(trialDeskReady())return trialDeskBody();if(strikeReceiptReady())return '<article class="leftcard">'+strikeRegister()+button('File original with Voss','strikereceipt','act primary')+'</article>';if(courierDeskReady())return courierDeskBody();if(atFreightDesk())return freightDeskBody();if(surveyDeskReady())return surveyDeskBody();if(p.mission){let d=currentDef();return '<article class="leftcard"><span class="eyebrow">Active assignment / '+esc(p.mission.system)+'</span><h2>'+esc(d.title)+'</h2><p>'+esc(assignmentText())+'</p>'+recoveryPrep(d,-1,'active')+'<div class="actions">'+button('Return to flight','launch','act primary')+(canCharterToMission()?button('Charter to mission system','transfer'):'')+(p.mission.source==='job'&&!p.mission.terminalClosing?button(p.mission.fieldSurvey?.survivor?'Leave survivor with local medics · forfeit fee':'Abandon contract','abandon'):'')+'</div></article>'}
+function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDeskReady())return '<article class="leftcard">'+borderRegister()+button('File border inspection','borderreceipt','act primary')+'</article>';if(arrestDeskReady())return arrestDeskBody();if(warrantReceiptReady())return '<article class="leftcard">'+warrantDossier()+button('File dispatch drum','warrantreceipt','act primary')+'</article>';if(trialDeskReady())return trialDeskBody();if(strikeReceiptReady())return '<article class="leftcard">'+strikeRegister()+button('File original with Tolliver Renwick','strikereceipt','act primary')+'</article>';if(courierDeskReady())return courierDeskBody();if(atFreightDesk())return freightDeskBody();if(surveyDeskReady())return surveyDeskBody();if(p.mission){let d=currentDef();return '<article class="leftcard"><span class="eyebrow">Active assignment / '+esc(p.mission.system)+'</span><h2>'+esc(d.title)+'</h2><p>'+esc(assignmentText())+'</p>'+recoveryPrep(d,-1,'active')+'<div class="actions">'+button('Return to flight','launch','act primary')+(canCharterToMission()?button('Charter to mission system','transfer'):'')+(p.mission.source==='job'&&!p.mission.terminalClosing?button(p.mission.fieldSurvey?.survivor?'Leave survivor with local medics · forfeit fee':'Abandon contract','abandon'):'')+'</div></article>'}
  let story=p.slot!=='free'?allStory()[p.chapter]:null,main=story?'<article class="leftcard section"><span class="eyebrow">Chapter '+story.number+' / '+esc(story.system)+'</span><h2>'+esc(story.title)+'</h2><p>'+esc(story.brief)+'</p><div class="actions">'+button(story.system===p.system?'Attend briefing':'Accept & plot route','acceptstory','act primary')+(story.system!==p.system?button('Rendezvous in '+story.system,'charterstory'):'')+'</div></article>':p.slot!=='free'?'<div class="leftcard section"><span class="eyebrow">Campaign complete</span><h2>Independent flight</h2><p>Keep your ship and explore the sector. Local employers choose crews based on rank and standing.</p></div>':'';
  if(story?.steps[0]?.briefing==='willard')main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Meet me at Hearth</h2><p>'+esc(story.steps[0].radio.split(' — ')[1])+'</p>'+button(p.port==='Manhattan'?'Go to the landing apron':'Plot the return to Hearth','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='willard'&&p.willardBookmark)main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Terraforming station</h2><p>Kade is waiting aboard California Minor.</p>'+button('Resume the rendezvous','acceptstory','act primary')+'</article>';
@@ -826,7 +826,19 @@ function barBody(){
 let recorderOffset=0,recorderLines;
 // The cockpit and recorder identify the caller. Keep the original performer
 // on the transmission so saved clip IDs and mid-sentence offsets still match.
+// The Dispatch desks borrow four performers from the main story. A new pilot
+// can take these jobs before meeting Voss, Fenn, Pike or Hollis, so the
+// contacts carry names of their own. Voss keeps his calls about the pump.
+const contractNames={Voss:'Tolliver Renwick','Merrit Fenn':'Jonah Garrick','Orla Pike':'Dilys Roe','Denny Hollis':'Costa Amery'};
+function contractCaller(speaker,line){
+ const name=contractNames[speaker];if(!name||line===arrestTalk.brass[1]||line===arrestTalk.drawer[1])return null;
+ const calls=[courierTalk,strikeTalk,borderTalk,arrestTalk,warrantTalk].flatMap(Object.values);
+ if(calls.some(call=>call[0]===speaker&&call[1]===line))return name;
+ if(speaker==='Merrit Fenn'&&Object.values(escortCalls).includes(line))return name;
+ return recoveryLogs.some((log,i)=>i<2&&log[0]===speaker&&(log[1]===line||recoveryReplies[i]===line))?name:null;
+}
 function transmissionCaption(speaker,line){
+ const caller=contractCaller(speaker,line);if(caller)return caller;
  // Krell's wingman and the Concord officers share a clip key. Only the
  // wingman flies as Shear, so a new pilot never mistakes him for the patrol.
  if(speaker==='Shear One'&&!Object.values(krellTalk).some(call=>call[0]===speaker&&call[1]===line))

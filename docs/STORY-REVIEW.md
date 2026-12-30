@@ -118,13 +118,33 @@ Gates total 107,700 cr in seven intervals (`progression.js:55`). Nothing here ar
 **Status, 29 December.** Findings 11, 14, 15, 16, 17, 18 and 19 are fixed, along with the low findings about Tobin, Ward's custody call, Kade's second arrival call, “yesterday” and “Freeport”. The quotes above keep the old wording. The same pass read the walkthrough's radio and dialogue in play order and corrected these points:
 
 - The relay operator at Juniper Hollow is Ingrid. She shared the name Anja with Anja Reiss, whom von Kessel mourns three chapters later.
-- The captain of the Sundial is Halder. “Captain Orel” sounded like Orrel, a man Rook has only heard named on the news by then.
+- The captain of the Sundial is Moritz. “Captain Orel” sounded like Orrel, a man Rook has only heard named on the news by then.
 - Hearth never burned (`presidential-rescue.js`, `fenceGlass`), no patrol was lost at Beckford (`quill-expedition.js`, `cloakService`), and Voll fired on a survey station, not lifeboats (`homeFarewell`).
 - Senet asks who sent Rook after Quill. She already knew Quill was missing when she asked whether he had sent them.
 - Hasumi dates the lost survey crew to the month before Haven. “Two months ago” put it after the Vigil had already attacked the Isar.
 - The order to follow Mair Bell read “Follow Vale home”, because the bare surname Bell belongs to Kojo Vale in the display names.
 
-Finding 13 is still open. Orrel now calls Juniper Beacon a colony when he sets the course, but five places still share the name.
+Finding 13 is fixed by renaming the prison. The four friendlier Junipers keep their names, and Orrel calls Juniper Beacon a colony when he sets the course. Shown names changed as follows. Internal keys, save fields and file names are the same as before.
+
+| Was | Now |
+|-|-|
+| Juniper Harbor Station, the prison | Thornwall Station |
+| CNS Bellwether, the guard ship at Pale Reach | CNS Undaunted |
+| Olin Marr, bartender | Olin Pruett |
+| Tobin Vale, who shared a surname with Kojo Vale of The Second Register | Tobin Hobbs |
+
+The mine keeps the name Bellwether, and Kez keeps Marr.
+
+The Second Register and the side stories were read the same way. Corrections:
+
+- Dispatch jobs borrowed Voss, Merrit Fenn, Orla Pike and Denny Hollis as stock callers, sometimes chapters before Rook meets them. Those contacts are now Tolliver Renwick, Jonah Garrick, Dilys Roe and Costa Amery (`contractNames` in `interface.js`). The clips are the same. Voss keeps his calls about the night pump.
+- Els Venn was called Els Linn in the letters that follow her noon signal.
+- The Choir's name is off the cargo and shop text that can appear before chapter 9.
+- Notebook sightings mention Onda, Shear, Strider and Night Ferry only after the campaign has introduced them.
+- Hearth news about the admiral and Milo Rell stops once Rook has seen otherwise, and news of Ashby's arrest waits for the end of chapter 2.
+- Chapter 7 of The Second Register says who sent the launch papers.
+
+Still open: a Foundry regular can say the Broken Oath have “a fortified place somewhere close to Foundry” after Rook has destroyed the depot (`meridian-bar-survey.js`, report 393438).
 
 ## The sequence · The Hollow Choir, opening to chapter 6
 
@@ -166,7 +186,7 @@ Finding 13 is still open. Orrel now calls Juniper Beacon a colony when he sets t
 | 3.6 patrol | Launch | Pale Reach | Kade, 3 Directorate fighters | Private channel: her commander has been arrested | Fly and fight | None | 3.7 |
 | 3.7 dock | Return | Copper Reach | Captain Strider, Kade | Strider's offer | Choose freedom or duty | `striderReply`, used in 4.2 | 3.8 |
 | 3.8 flight | Launch | Copper Reach space | CNS Greyfin, Ward by radio | Recall, then a mayday from Pale Reach | Form up, divert | None | 3.9 |
-| 3.9 defense | Arrival | Pale Reach | Greyfin, CNS Bellwether, Directorate force | Station under attack | Destroy gunboats, fighters, bombers | Capital losses recorded | 3.10 |
+| 3.9 defense | Arrival | Pale Reach | Greyfin, CNS Undaunted, Directorate force | Station under attack | Destroy gunboats, fighters, bombers | Capital losses recorded | 3.10 |
 | 3.10 report | Attack over | Pale Reach | Strider, Kade | Kade stays behind | Hear it | 3,000 cr, or 2,000 with capital losses | gap 3 |
 | gap 3 | Chapter end | Open | None | "Find me on Hearth once you've had time to get some work" | Earn 7,000 cr; optional side jobs | Rank unlock | 4.1 |
 | 4.1 talk | Dock at Hearth | Apron | Kade, Kez Marr, patrol officer | Greyfin was listed lost five years ago; Kez gives Rook the stone and is shot; Kade shoots the officer | Sign or decline; ask "ledger" or "buyer" | Stone; evidence = ladder or ticket | 4.2 |
@@ -176,7 +196,7 @@ Finding 13 is still open. Orrel now calls Juniper Beacon a colony when he sets t
 | 4.5 hunters | Escape | Badlands | Writ Seven, Mair Bell | Bounty wing; Bell offers shelter | Fight | Lantern Anchor known | 4.6 |
 | 4.6 dock | Fight over | Lantern Anchor | Press crew | Papers and price | Dock | None | 4.7 |
 | 4.7 raid | Launch | Lantern Anchor | 4 Directorate heavies | They want the artifact | Fight; split from Kade | Kade flies on alone | 4.8 |
-| 4.8 dock | Greyhaven ring | Greyhaven | Tobin Vale | Home; tell him or stay quiet | Dock | 25,000 cr from Tobin (chapter reward 0) | gap 4 |
+| 4.8 dock | Greyhaven ring | Greyhaven | Tobin Hobbs | Home; tell him or stay quiet | Dock | 25,000 cr from Tobin (chapter reward 0) | gap 4 |
 | gap 4 | Chapter end | Open | Kade by radio twice | "I made it", later the invitation | Earn 10,000 cr | Rank unlock | 5.1 |
 | 5.1 talk | Dock | Scholar's Reach bar | Kade, Voss | Voss flew Senet; Quill's rooms burnt | Join or defer; choose docket or flying | Senet is the lead | 5.2 |
 | 5.2 travel | Launch | Two lanes, border watch | Kade | Talk only | Fly | None | 5.3 |
@@ -278,7 +298,7 @@ Quill, Senet, Kade and Rook are at Tobin's shop on Greyhaven. There is no earnin
 |11.5 rescueShortcut|Launch|Meridian|Kade, Ward, Strider|The listening dish must go|Take the short passage|none|11.6|
 |11.6 rescueFence|Passage|Meridian|Strider's cruisers join|Dish, then the restricted gate|Destroy the dish and platforms, 6 fighters, follow marks through mines, cover Kade at the gate codes|none|Gate|
 |11.7 rescuePrison|Arrival|Frostline|Same|Nobody answers|Escort, no fight|none|Dock|
-|11.8 talk, 27 lines|Dock|Juniper Harbor Station, ward|Ivers, Vey, Kade, Ward|Vey is a host. Ivers is freed|Close the shutter|Ivers and the recorder aboard Kade's ship|11.9|
+|11.8 talk, 27 lines|Dock|Thornwall Station, ward|Ivers, Vey, Kade, Ward|Vey is a host. Ivers is freed|Close the shutter|Ivers and the recorder aboard Kade's ship|11.9|
 |11.9 rescueEscape|Launch|Frostline|Strider, Mira Rusk, 3 boats|Blockade at the gate|Protect the president, signal Linnet, pull Little May free. Strider rams|Strider and Mira die. Boats saved vary|Gate|
 |11.10 rescueHome|Arrival|Meridian|Kade, Ward, Ivers|Three cruisers. Night Ferry appears|Run to the carrier|none|Dock|
 |11.11 talk, 18 lines|Dock|Night Ferry|Ivers, Orrel, Kade, Ward|Ivers and Orrel meet. Course set for Juniper Beacon|Listen|Ward records to the scientists|Chapter 12 is open at once|

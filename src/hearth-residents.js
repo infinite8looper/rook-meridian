@@ -26,7 +26,7 @@ const hearthRumorById=new Map([
  [393462,1,0,13],[393463,1,0,13],[393464,1,0,13],[393466,1,0,13],[393573,1,5,8],
  [393574,1,7,8],[393575,1,7,7],[393576,1,7,7],[393577,1,7,8],[393578,1,7,7],
  [393579,1,7,8],[393580,1,7,8],[393581,1,7,8],[393582,1,7,9],[393583,1,7,9],
- [393584,1,7,9],[393586,1,8,9],[393587,1,9,10],[393588,1,9,10],[393589,1,10,10],
+ [393584,1,7,9],[393586,1,9,9],[393587,1,9,10],[393588,1,9,10],[393589,1,10,10],
  [393590,1,10,10],[393591,1,10,14],[393594,1,12,13],[393600,1,12,14],[393603,1,13,14],
  [393604,1,13,14],[393605,1,13,14],[393606,1,10,14],[393607,1,12,14],[393609,1,13,14],
  [393648,1,7,14],[393649,1,5,7]
@@ -144,6 +144,15 @@ function hearthRumorStage(){
  if(p.chapter===3)return m&&(m.step>0||!['ledger','reoffer','offer','decline'].includes(m.departure?.room))?14:m||p.departureInvited?13:12;
  // All remaining Hearth-specific story windows have ended.
  return 15;
+}
+// A few reports depend on what Rook has done, as well as how far he has got.
+function rumorStands(id){
+ if(p.slot!=='classic')return true;
+ const m=p.mission;
+ if(id===393427)return !(m?.step>1||['combat','search','lane'].includes(m?.isar?.phase)); // The admiral is still expected.
+ if(id===393590)return !p.sunwardWitness; // Milo was asking for Rook that morning.
+ if(id===393594)return p.sunwardWitness!=='saved'; // Milo's lighter was lost.
+ return true;
 }
 // Each source knowledge ID separately identifies a report, even where two
 // agents have different prices for the same base.

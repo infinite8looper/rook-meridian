@@ -143,10 +143,10 @@ Universe.goods.push({name:warClaim.name,base:warClaim.base,supply:[],demand:['Rh
 Universe.ships.push({...Universe.ships[6],frameIndex:6,name:'Morrowglass',registry:'Morrowglass',model:46,maker:'Juneau experimental works',role:'Gate interceptor',
  yards:['Juneau Shipyard','Buffalo Base'],hull:318,shield:235,speed:115,turn:1.74,cargo:19,mounts:4,turrets:0,weaponClass:8,
  repairCapacity:20,price:57800,livery:'#87729d',expansion:true,
- description:'A long instrument nose sits between two swept cooling vanes. Juneau built the first three around the Choir emitters recovered at the gate. The Badlands yard fits the same airframe with civilian sockets.'});
+ description:'A long instrument nose sits between two swept cooling vanes. Juneau built the first three around the emitters recovered in Texas. The Badlands yard fits the same airframe with civilian sockets.'});
 Universe.guns.push({name:'Afterimage',registry:'Afterimage',yards:['Juneau Shipyard','Buffalo Base'],kind:'nomad',tier:8,price:22300,
  damage:55,shieldDamage:32,energy:17,rate:2.3,range:1080,projectileSpeed:100000,color:'#b9a3ff',beam:true,beamWidth:.44,beamLife:.23,expansion:true,
- description:'A violet Choir beam fed through a human-built capacitor. The bright trace hangs in the eye after the emitter cuts off. It draws enough current to make sustained fire difficult.'});
+ description:'A violet beam of unknown origin, fed through a human-built capacitor. The bright trace hangs in the eye after the emitter cuts off. It draws enough current to make sustained fire difficult.'});
 const wardSpool={id:'frostline-ward-spool',name:'Ward Transfer Spool',system:'Alaska',pos:[-10250,-390,-27600],model:1,base:7200,
  lore:'The medical launch lost its drive in the ice. A nurse recorded the names of the six patients who shared the infirmary with President Ivers.'};
 Universe.artifacts.push(wardSpool);

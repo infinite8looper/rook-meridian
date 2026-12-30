@@ -235,7 +235,7 @@ test('courier Orders respect the release clamps, tow, lane route and receiving d
  run("tap();const dest=escortOrigin(step().targetName);near(dest)");
  assert.equal(run("helm().key"),'F3');
  run("dockAt(dest)");
- assert.match(run('assignmentText()'),/Call Merrit Fenn/);
+ assert.match(run('assignmentText()'),/Call Jonah Garrick/);
  run("doAction('courierdesk:call')");
  assert.ok(run("assignmentText().includes(state().counterfoil)"));
 });

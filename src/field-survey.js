@@ -473,7 +473,7 @@ function paleSearchJob(){
  if(!atPaleWatch()||p.paleWatch.rescue||p.mission)return null;
  const {hulls,copy}=p.paleWatch;
  const missing=['guard','cruiser1','cruiser2'].find(role=>hulls[role]===0);
- const origin=({guard:'Bellwether',cruiser1:'Downriver',cruiser2:'Mercer'})[missing]||'the lab';
+ const origin=({guard:'Undaunted',cruiser1:'Downriver',cruiser2:'Mercer'})[missing]||'the lab';
  const clue=copy==='yard'?'The freight crew found a pulse under the yard carrier.':
   copy==='control'?'Control marked a fourth pulse on my copy of the register.':'The rescue desk has one pulse it can’t account for.';
  const steps=[
