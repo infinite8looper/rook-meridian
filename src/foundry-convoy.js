@@ -776,7 +776,7 @@ function foundryHint(){
     jam:'Cover the transports as they approach the disabled ring',
     evade:'Cover Alder until she is within 2 km of the ring · F4 joins formation',couple:'Regroup at the ring · F4 joins formation',
     arrive:'Close to 480 m of the convoy at Foundry',report:'Wait for the cargo report'};
-  return (orders[state.phase]||'Protect the transports')+' · hull '+state.hulls.map(h=>h>0?Math.ceil(h/state.hullCapacity*100)+'%':'lost').join(' / ');
+  return (orders[state.phase]||'Protect the transports')+' · '+state.hulls.map((h,i)=>(['Alder','Rowan','Larch'][i]||'Freighter')+' '+(h>0?Math.ceil(h/state.hullCapacity*100)+'%':'lost')).join(' · ');
 }
 
 // Original M01a orders for the surviving transport formation and the one

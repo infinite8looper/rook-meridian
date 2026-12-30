@@ -35,6 +35,8 @@ const taskCommands={
  lower:{key:'K',hold:true,action:'flighthold:KeyK'},
  left:{key:'A',hold:true,action:'flighthold:KeyA'},
  right:{key:'D',hold:true,action:'flighthold:KeyD'},
+ ahead:{key:'W',pad:'LS ↑',hold:true,action:'flighthold:KeyW'},
+ back:{key:'X',hold:true,action:'flighthold:KeyX'},
  fire:{key:'J',pad:'RT',hold:true,action:'flighthold:KeyJ'},
  mousefire:{key:'Right mouse',pad:'RT',hold:true},
  behind:{key:'V',pad:'LB + L3',hold:true,action:'flightcmd:rear'},
@@ -64,6 +66,17 @@ function taskControl(action,input=taskInput()){
  return {...row,key,cap,press};
 }
 
+// Nothing aboard can mend the hull. Say what will help, and leave the action
+// alone: it is still the order. A timed order keeps its own line as well.
+function hullAdvice(task,hull){
+ const reading='Hull '+Math.ceil(hull*100)+'%';
+ if(timedExit()||/\b\d+ s\b/.test((flight.order?.text||'')+' '+(flight.order?.hint||'')))return {progress:reading+', no nanobots'};
+ const near=world.some(e=>radioThreat(e)&&dist(e.pos,flight.pos)<1500);
+ if(near)return {goal:reading+', no nanobots. Break off and boost away'+(taskInput()==='keyboard'?' (Tab)':'')};
+ const m=p.mission,bound=m&&(m.expeditionState||m.outlaw||m.escapeFlight||m.bellFlight||m.defense);
+ const port=!bound&&nearest(world.filter(e=>['station','planet'].includes(e.kind)&&!e.gasGiant&&!e.uninhabited&&dockingAllowed(e)));
+ return {goal:reading+', no nanobots. '+(port?'Repair at '+DisplayNames.text(port.name):'Go on, but stay clear of fights')};
+}
 // Hazards the pilot can end with one control. They interrupt any task.
 function hazardTask(){
  if(flight.sequence||transit||warp||mode!=='flight')return null;
@@ -175,7 +188,7 @@ function currentTask(){
  // With nothing aboard to end the damage, say so beside the task.
  if(!hazard&&mode==='flight'&&!flight.sequence&&task.state!=='danger'){
   const hull=p.hull/maxHull();
-  if(hull<.3)task={...task,progress:'Hull '+Math.ceil(hull*100)+'%, no nanobots'};
+  if(hull<.3)task={...task,...hullAdvice(task,hull)};
   else if(homingMissile())task={...task,progress:'No decoys left'};
   else if(simTime-(flight.missileClearAt??-Infinity)<3)task={...task,progress:'Missile clear'};
   else if(flight.energy<12&&task.state!=='hold')task={...task,progress:'Power '+Math.floor(flight.energy)+'%'};
@@ -234,6 +247,7 @@ function orderPlate(){
 function followOrder(){
  const button=ui.orderPlate?.parts.button,press=button?.dataset.action;
  if(press&&!press.startsWith('flighthold'))button.click();
+ else if(currentTask()?.state==='wait')notify('Nothing to press yet · '+(flight.order?.hint||currentTask().goal));
 }
 function setTaskText(node,text){if(node.textContent!==text)node.textContent=text}
 // The order must be readable whole. Shorten the words the marker repeats, then

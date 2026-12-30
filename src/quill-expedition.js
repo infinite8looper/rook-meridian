@@ -1699,14 +1699,14 @@ function expeditionOrders(){
  if(guidedExpedition(s)){
   const guide=quillRouteGuide(s,e);return [guide.title,guide.hint];
  }
- if(s.leg==='breakout')return [s.phase==='hole'?'Take the survey hole back to Scholar’s Reach.':'Protect Senet and clear the station attack.',s.phase==='hole'?'Couple to the marked jump hole.':expeditionHostiles().length+' hostile contacts'];
+ if(s.leg==='breakout')return [s.phase==='hole'?'Take the survey hole back to Scholar’s Reach.':'Protect Senet and clear the station attack.',s.phase==='hole'?'Objective (N) → Dock (F3)':expeditionHostiles().length+' hostile contacts'];
  const deck=s.leg==='defectors'&&gunDeckStage(expeditionShip('flag'));if(deck)return [deck.order,deck.detail];
  if(s.leg==='defectors'&&margravineAbandoned(s))return ['Get clear of the Margravine.','Her crew is abandoning ship.'];
  if(s.leg==='defectors')return [({start:'Head for the Amber Crossing lane.',hail:'Listen to the two Directorate pilots.',guide:'Follow Voll to the Greyhaven hole.',intercept:'Hold with Senet while Voll approaches the Margravine.',attack:'Cover the cloaked torpedo run.',battle:'Eliminate the battleship’s escorts.',hole:'Jump to Greyhaven with Senet.'})[s.phase],e?.name||'Stay with the freighter.'];
  if(s.homeFlight){
   if(s.phase==='orbit')return ['Hold for clearance.','Wait for Senet and Kade.'];
   if(!s.homeFlight.marked)return ['Rejoin the freighter at the survey hole.','Listen to Kade and Captain Voll.'];
-  return greyhavenRecoveryOrders(false)||[s.homeFlight.open?'Enter relay three for Greyhaven.':'Fly to relay three with Senet and Kade.',s.homeFlight.open?'Couple to the planet-bound side of the lane.':'Kade will clear the lane on approach.'];
+  return greyhavenRecoveryOrders(false)||[s.homeFlight.open?'Enter relay three for Greyhaven.':'Fly to relay three with Senet and Kade.',s.homeFlight.open?'Objective (N) → Dock (F3) · planet-bound side of the lane':'Kade will clear the lane on approach.'];
  }
  return ['Take the Greyhaven approach lane.',e?.name||'Stay with Senet and Kade.'];
 }

@@ -783,7 +783,7 @@ function serviceBody(){
   (worn?meter('Lowest fitted integrity · '+esc(worn.name),worn.integrity,100):'')+
   (!projectorOnline()?'<p class="holo-warning">Projector offline. Backup power keeps sights and labels working. Repair the primary for a clear, full-rate HUD.</p>':'')+
   billedService(serviceRepairPlan())+service('repair')+parts+'</div></section>'+
-  '<section class="bay-work"><span class="eyebrow">Flight reserves / cr</span>'+stock('bats')+stock('bots')+
+  '<section class="bay-work" id="flight-reserves"><span class="eyebrow">Flight reserves / cr</span>'+stock('bats')+stock('bots')+
   '<h2>Ammunition</h2>'+['missiles','mines','cm'].map(service).join('')+nullRoundCounter()+'</section>'+
   '<section class="bay-work"><span class="eyebrow">Ship systems / Upgrades</span>'+systems+
   '<div class="equiprow"><span>Forward mounts · '+sockets+' / '+hull.mounts+' fitted</span>'+button('Inspect bank','armtab:guns','smallBtn')+'</div>'+
@@ -1579,7 +1579,7 @@ function doAction(action){if(!action)return;
  }
  if(a==='about'||a==='references'){referencePage();return}if(['saves','cargo','campaigns','manual','options','map','contacts','log','addresses','notebook','recorder','pause','references','about'].includes(a)){openPage(a);return}
  if(a==='voicehome'){prefs.voice=!prefs.voice;cfg();showHome();if(prefs.voice)AudioDeck.speak('Voice channel ready.','Ship computer');return}if(a==='testvoice'){if(!prefs.voice){prefs.voice=true;cfg();optionsPage()}const sample=Object.keys(VoiceBank.clips).find(key=>key.startsWith('Ward\n'))||Object.keys(VoiceBank.clips)[0];if(sample){const split=sample.indexOf('\n');AudioDeck.speak(sample.slice(split+1),sample.slice(0,split))}else notify('No recorded dialogue available.');return}if(a==='full'){fullscreen();return}if(a==='back'){back();return}if(a==='home'){save();p=null;showHome();return}if(a==='musichome'){prefs.music=!prefs.music;cfg();showHome();return}if(a==='option'){changeOption(k);return}
- if(a==='next'||a==='skip'){advanceScene(a==='skip');return}if(a==='service'){armTab='upgrades';stationPage('outfit');return}if(a==='dock'){if(p.lairVisit==='visit'&&k!=='wardVisit'){delete p.lairVisit;AudioDeck.stopVoice()}if(lastPortTab!==k){counter.stock='dealer';counter.qty=1}stationPage(k);return}if(a==='launch'){launch();return}if(a==='export'){exportPilot();return}if(a==='restore'){restorePilot();return}
+ if(a==='next'||a==='skip'){advanceScene(a==='skip');return}if(a==='service'){armTab='upgrades';stationPage('outfit');if(!p.bats||!p.bots)ui.querySelector?.('#flight-reserves')?.scrollIntoView?.({block:'center'});return}if(a==='dock'){if(p.lairVisit==='visit'&&k!=='wardVisit'){delete p.lairVisit;AudioDeck.stopVoice()}if(lastPortTab!==k){counter.stock='dealer';counter.qty=1}stationPage(k);return}if(a==='launch'){launch();return}if(a==='export'){exportPilot();return}if(a==='restore'){restorePilot();return}
  if(a==='silverhull'){inspectSilverHull();return}
  if(a==='retryslatedock'){retrySlateApproach();return}
  if(terminalDeskAction(a,k))return;

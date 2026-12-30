@@ -668,7 +668,8 @@ function sweepFlightSolids(from,to,dt=0,probe=null,startBasis=null){
  const turning=startBasis?.some((v,i)=>dist(v,flight.direction[i])>turnThreshold);
  const pilotBound=route?probe.radius:Math.max(16,pilotModelRadius()+4,probe?.radius||0);
  let sweep=null,first=null,movingHit=null;
- for(const e of probe?.solids||world){
+ // The field index holds every rock by a wider bound than the one tested below.
+ for(const e of probe?.solids||nearbyFlightScene(from,travel+pilotBound)){
   if(e.dead||e===probe?.craft)continue;
   // Route sweeps share the flight collision surfaces, but encounter
   // moving vessels separately, in their relative frame.

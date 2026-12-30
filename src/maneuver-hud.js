@@ -71,7 +71,11 @@ function restoreFlightDock(saved){
  if(heldDockOrder()?.target?.name!==saved.name)flight[saved.key]=prior;
 }
 function currentManeuver(hold=heldDockOrder()){
- if(flight.sequence||p.mission?.expeditionState?.outerFlight?.lock||p.mission?.expeditionState?.outerFlight?.dockRequested||hold)return 'dock';
+ const s=p.mission?.expeditionState,outer=s?.outerFlight;
+ // A reload drops the approach course but keeps the request. Dock must then
+ // resume the approach. It must not cancel an order the helm is not flying.
+ const cleared=outer?.dockRequested&&(s.phase!=='cross'||outerLockTarget(getE(flight.auto)));
+ if(flight.sequence||outer?.lock||cleared||hold)return 'dock';
  if(transit)return transit.formation?'wing':'dock';
  const ship=flight.auto!=null&&getE(flight.auto);if(!ship)return 'manual';
  if(flight.autoMode==='formation')return 'wing';
@@ -168,19 +172,19 @@ function updateManeuverStrip(){
 }
 function pilotCommand(id){
  if(mode!=='flight')return;
- const hold=heldDockOrder(),active=currentManeuver(hold),selection=target(),state=pilotControlState(id,selection,active,hold);
+ const hold=heldDockOrder(),active=currentManeuver(hold),selection=target(),state=pilotControlState(id,selection,active,hold),noticed=flight.deckNotice;
  if(!state.available){
   if(id==='cruise'&&p.cruiseDisabled&&!transit)toggleCruise();
-  else if(!transit&&!warp)notify(id==='wing'?passageRefusal(selection)||'Select a friendly ship to join formation.':id==='dock'?'Select a port, gate or lane to dock.':id==='goto'?'Select a contact first.':'Flight control unavailable');
+  else if(!transitHasHelm())notify(id==='wing'?passageRefusal(selection)||'Select a friendly ship to join formation.':id==='dock'?'Select a port, gate or lane to dock.':id==='goto'?'Select a contact first.':'Flight control unavailable');
   return;
  }
  if(id==='mouse'){flight.mouseFlight=!flight.mouseFlight;notify(flight.mouseFlight?'Mouse flight enabled':'Free aim enabled')}
  else if(id==='cruise')toggleCruise();
  else if(id==='manual'||state.selected&&(transit||selectedManeuverTarget(id,selection,hold)))manualFlight();
  else maneuver(id==='wing'?'formation':id==='goto'&&canTrackContact(selection)?'track':id,selection);
- // Remember a refused berth so the plate stops asking for it.
- if(id==='dock'&&mode==='flight'&&!state.selected&&selection&&flight.auto!==selection.id&&!flight.sequence&&!transit&&!flight.dockingWait&&!heldDockOrder())
-  flight.dockRefused={id:selection.id,at:simTime};
+ // Remember a refused berth, and why, so the plate stops asking for it.
+ if(id==='dock'&&mode==='flight'&&!state.selected&&selection&&flight.auto!==selection.id&&!flight.sequence&&!transit&&!flight.dockingWait&&!heldDockOrder()&&currentManeuver()!=='dock')
+  flight.dockRefused={id:selection.id,at:simTime,why:flight.deckNotice!==noticed?flight.deckNotice?.text:''};
  if(mode==='flight')updateManeuverStrip();
 }
 function drawSteeringCue(g,w,h){

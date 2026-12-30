@@ -28,6 +28,23 @@ test('the field index keeps contacts in order and never discards a rock in reach
  assert.ok(run('world=[arrival];flightActors()===world&&!flightIndex'));
 });
 
+test('the Wager tailings leave the actor list, and the ship meets the same rock as with a full scan',()=>{
+ const {run}=game();
+ const hits=JSON.parse(run(`(()=>{p=newPilot('classic');spawnLocal();enterFlight();
+ const rocks=[];for(let i=0;i<140;i++)rocks.push(add('rock','Wager mine tailings',[9000+90*(i%14),700+90*(i/14|0),40*(i%3)],
+  {fieldRock:true,wagerTailings:true,model:i%12,r:26,scale:26,ore:1}));
+ const indexed=!flightActors().some(e=>e.wagerTailings),full=nearbyFlightScene,out=[];
+ for(const rock of rocks.filter((e,i)=>i%9===0)){
+  const fly=()=>{flight.pos=[rock.pos[0]+4,rock.pos[1]+6,rock.pos[2]];flight.vel=[0,0,-400];
+   const from=[flight.pos[0],flight.pos[1],rock.pos[2]+320];sweepFlightSolids(from,flight.pos,.1);return flight.pos.map(n=>+n.toFixed(6))};
+  const near=fly();nearbyFlightScene=()=>world;const all=fly();nearbyFlightScene=full;
+  out.push([near,all,near[2]-rock.pos[2]]);
+ }
+ return JSON.stringify({indexed,out})})()`));
+ assert.equal(hits.indexed,true);
+ for(const [near,all,short] of hits.out){assert.deepEqual(near,all);assert.ok(short>5,'stopped '+short+' m from the centre')}
+});
+
 test('busy free flight catches up without losing elapsed time or coarsening mission updates',()=>{
  const run=field();
  run(`mode='flight';p.mission=null;renderer={gl:{}};

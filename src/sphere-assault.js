@@ -344,7 +344,7 @@ function sphereObjective(){
  if(s.outerFlight)return outerObjective(s);
  if(s.phase==='start')return barrier?expeditionMark('Sphere approach',[0,190,-3600]):expeditionMark('City bearing',V.add(sphereCityOrigin,[0,490,-3800]));
  if(s.phase==='feeds')return nearest(expeditionShips().filter(e=>e.expeditionRole.startsWith('feed')))||expeditionShip('ward');
- if(s.phase==='cross')return s.aligned?expeditionMark('Lead Alpha through the well',[0,0,570]):expeditionMark('Entrance approach',[0,0,-690]);
+ if(s.phase==='cross')return s.aligned?expeditionMark('Far side of the well',[0,0,570]):expeditionMark('Entrance approach',[0,0,-690]);
  return expeditionMark('Hypergate coupling',sphereLock);
 }
 // The interference disables Go To. Name the actual helm control that
@@ -414,9 +414,9 @@ function sphereOrders(){
   const r=s.outerFlight;
   if(s.crossed)return ['Airlock clear.','Hold course for the city.'];
   if(r.lock)return ['Entering the airlock.','Automatic alignment and descent.'];
-  if(s.phase==='cross')return [r.dockRequested&&outerLockTarget(getE(flight.auto))?'Approaching the outer airlock.':'Dock at the outer airlock. N → F3.',outerObjective(s)?.name];
+  if(s.phase==='cross')return [r.lock||r.dockRequested&&outerLockTarget(getE(flight.auto))?'Approaching the outer airlock.':'Dock at the outer airlock. N → F3.',outerObjective(s)?.name];
   if(r.cutAt!=null)return [r.dockRequested?'Docking clearance received.':'Request docking at the airlock. N → F3.','Entrance shield draining'];
-  if(r.feedsMarked||r.earlyStrike)return [flight.autoMode==='formation'&&flight.auto!=null?'Break formation. Fly manually to the marked generators.':sphereAttackCue(false),lost+' / 4 generators disabled'];
+  if(r.feedsMarked||r.earlyStrike)return [flight.autoMode==='formation'&&flight.auto!=null?'Break formation. Fly manually to the marked generators.':sphereAttackCue(false),lost+' / 4 generators disabled · All four open the sphere'];
   if(r.centre)return ['Cover Kade at the airlock.',flight.autoMode==='formation'&&flight.auto!=null?
    'Break formation and keep moving.':'Stay mobile until she marks the generators.'];
   const paired=flight.autoMode==='formation'&&flight.auto===expeditionShip('kade')?.id;

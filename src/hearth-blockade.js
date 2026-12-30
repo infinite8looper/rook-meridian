@@ -785,7 +785,7 @@ function escapeOrders(){
   const hint=a.flank<2?'Optional · hit patrols near Larch '+pilot+'. Stay within 1.3 km for 5 s.':
    a.safe.length===2?'Larch Four and Five are clear.':!a.safe.length?'Both Larch escorts are down.':
    a.safe.includes(0)?'Larch Four is clear. Five is down.':'Larch Five is clear. Four is down.';
-  return [a.open?'Couple to the Cresset lane.':'Cross the academy approach with Kade.',hint];
+  return [a.open?'Take the Cresset lane.':'Cross the academy approach with Kade.',hint];
  }
  if(phase==='launch')return ['Approach Juniper with Kade.',s.pursuit?'Warrant issued · Stay with Kade and listen for a diversion.':'Objective (N) → Go To (F2) · Listen for Kade’s call.'];
  if(phase==='siege')return ['Survive the naval cordon.',p.hearthSurvey&&getE(flight.auto)===escapeShip('kade')&&flight.autoMode==='formation'?

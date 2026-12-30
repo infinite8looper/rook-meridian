@@ -1223,7 +1223,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const activeGun=$('#activeGun');if(activeGun){const primary=p.mounts?p.mounts.find(Number.isInteger):p.gun;const label=U.guns[primary]?.name||'No forward guns';if(activeGun.textContent!==label)activeGun.textContent=label}
  $('#missiles').textContent=(U.secondaries[p.secondary]?U.secondaries[p.secondary].name+' × '+p.missiles:'No launcher fitted')+'  /  BOTS '+p.bots+'  BAT '+p.bats;
  let text=off?'Reach '+p.mission.system:st?st.text:routeEnd?'Navigate to '+routeEnd:'Independent flight';
- let hint=off?'Autopilot follows the highlighted jump gate.':!st?'Open Contacts to select a destination.':st.patrol?patrolHint(st):st.convoy&&st.kind!=='kill'?foundryHint():st.kind==='meet'?wardBrief():st.kind==='incident'?isarHint():st.kind==='kill'?'R selects a hostile · hold fire to engage':st.kind==='contraband'?'Fire on marked caches · '+p.mission.n+' / '+st.count+' destroyed':st.kind==='salvage'?'B tractors nearby cargo · E approaches':st.kind==='race'?(p.mission.courierCourse&&!p.mission.n?'Cross the starting gate to start the clock':'Gate '+(p.mission.n+1)+' · '+Math.ceil(ringTime)+' seconds'):st.kind==='escort'?'E joins formation · stay within 500 m':st.kind==='scan'?'E approaches and scans the signal':'E engages docking autopilot';
+ let hint=off?'Autopilot follows the highlighted jump gate.':!st?'Open Contacts to select a destination.':st.patrol?patrolHint(st):st.convoy&&st.kind!=='kill'?foundryHint():st.kind==='meet'?wardBrief():st.kind==='incident'?isarHint():st.kind==='kill'?'Nearest hostile (R) → Track (F2) → hold J to fire':st.kind==='contraband'?'Fire on marked caches · '+p.mission.n+' / '+st.count+' destroyed':st.kind==='salvage'?'B tractors nearby cargo · E approaches':st.kind==='race'?(p.mission.courierCourse&&!p.mission.n?'Cross the starting gate to start the clock':'Gate '+(p.mission.n+1)+' · '+Math.ceil(ringTime)+' seconds'):st.kind==='escort'?'Objective (N) → Formation (F4) · stay within 500 m':st.kind==='scan'?'E approaches and scans the signal':'Objective (N) → Dock (F3)';
  if(st&&p.slot==='register'&&p.mission.source==='story')hint=off?'Objective (N) → Cross the marked gate (F3)':registerHint(st)||hint;
  const recorder=orderFlightGuide(),wreckGuide=recorder||wreckLeadGuide();
  if(wreckGuide){text=wreckGuide.title;hint=wreckGuide.hint}
@@ -1965,7 +1965,7 @@ function drawPursuitCue(g,color){
 // A burst should explain its own cutoff, even when the central screen
 // is showing orders. Avoid moving a warning over the lead pip or a call.
 function gunChargeReadout(craft,t){
- if(craft.cruise||craft.charge>0)return null;
+ if(craft.cruise||craft.charge>0)return t-(craft.cruiseShotAt??-Infinity)<1.2?{text:flightHint('C · LEAVE CRUISE TO FIRE'),color:'#ffcf87'}:null;
  const limited=t-(craft.gunLimitedAt??-Infinity)<.4;
  const wait=craft.gunWait;
  if(wait&&!limited&&t-wait.at<.18&&t-(craft.gunShotAt??-Infinity)>.38&&

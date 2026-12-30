@@ -408,7 +408,7 @@ function concordGateRestriction(e){
   if(step()?.custodyCrossing&&ashbyCrossing(e))return '';
   return 'Customs watch active · prisoner transfer clearance required';
  }
-  if(p?.slot==='classic'&&e?.kind==='gate'&&p.chapter<4&&!p.beckfordReferral&&
+  if(p?.slot==='classic'&&e?.kind==='gate'&&p.chapter<4&&!p.beckfordReferral&&!p.mission?.outlaw&&
     (p.system==='New York'&&e.destination==='Magellan'||p.system==='Magellan'&&e.destination==='New York'))return 'Survey gate offline · Beckford authorization required';
   if(!p||p.slot!=='classic'||e?.kind!=='gate'||sys().house!=='Liberty'||systemByName(e.destination)?.house!=='Liberty')return '';
   if(p.concordClearance||p.chapter>=2||p.visited.includes(e.destination)||e.destination===homeSys)return '';

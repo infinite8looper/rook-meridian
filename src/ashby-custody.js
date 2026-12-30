@@ -266,7 +266,7 @@ function custodyOrders(){
     if(s.phase==='contact')return ['Keep Ward in sight.','Unidentified ships are approaching the Juniper exit.'];
     if(s.phase==='ambush'){
       const cover=juniperCoverReading(),hull=cover?'Ward hull '+cover.hull+'% · ':'';
-      return ['Repel the prisoner rescue attempt.',hull+(cover?.pursuer?cover.pursuer.name+' is pursuing Ward.':'Clear the remaining ships at Juniper.')];
+      return ['Repel the prisoner rescue attempt.',hull+(cover?.pursuer?cover.pursuer.name+' is pursuing Ward.':world.some(e=>e.custodyRole&&!e.custodyAlly&&!e.dead)?'Clear the remaining ships at Juniper.':'Juniper is clear. Wait for Ward’s lane call.')];
     }
     const index=custodyCorridor(s);
     if(index!==null)return [index?'Take the naval lane to Slate Reach Command.':'Take the Juniper trade lane with Ward.',

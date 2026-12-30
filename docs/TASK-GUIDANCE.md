@@ -49,7 +49,7 @@ These come from reading the code and from sampled frames, not from playing each 
 
 The functions in `taskSources` are asked in turn. Each reads live flight and mission state and stores nothing.
 
-**Priority** Danger replaces the action and keeps the goal underneath. It is limited to hazards the pilot can end with one control: a hull or shield under 30% with supplies aboard, a homing missile with decoys aboard, and guns that have run out of charge while the trigger is held. With no supplies the task keeps the plate. While a missile is homing with no decoys aboard the plate says “No decoys left”, and for three seconds after the last one is gone it says “Missile clear”. The computer’s spoken warning keeps the center glass only while a missile is homing, and never takes it from somebody who is speaking.
+**Priority** Danger replaces the action and keeps the goal underneath. It is limited to hazards the pilot can end with one control: a hull or shield under 30% with supplies aboard, a homing missile with decoys aboard, and guns that have run out of charge while the trigger is held. With no supplies the task keeps the plate, and the goal line says what helps: under 30% hull it is “Break off and boost away (Tab)” with a hostile within 1,500 m, “Repair at” the nearest open port in free flight, or “Go on, but stay clear of fights” inside a story flight. A timed order keeps its own goal and shows only the hull reading. While a missile is homing with no decoys aboard the plate says “No decoys left”, and for three seconds after the last one is gone it says “Missile clear”. The computer’s spoken warning keeps the center glass only while a missile is homing, and never takes it from somebody who is speaking.
 
 **Completion** The next order appears at once. The line under it reads “Done:” and the finished goal for 1.8 seconds.
 
@@ -110,6 +110,29 @@ Steps that only ask the pilot to listen say “No key needed”.
 
 The earlier Orders helm button and red contact bar are gone. The plate carries every control they offered, except that Esc, not a second press, releases a track.
 
+### When the order and the scene disagree
+
+The words of the order win over the nearest contact.
+
+| The order | The plate |
+|-|-|
+| Wait, listen, stand by, hold at a place | `Hold position and listen`, until somebody hits Rook |
+| Hold fire, or wait for a signal to attack | `Hold fire and listen` |
+| Evade, stay mobile | `Keep moving to dodge fire`, with a strafe key |
+| Break away from or stay clear of a ship | `Get clear of` her: W, or X when she is ahead |
+| Stay with, follow or keep near someone | Join that ship's formation, then hold it |
+| An approach whose hint names only Go To | Go To, never Dock |
+| Freight under a destruction order | Scan an unread seal, then fire. Tractor only the protected case |
+| A timed race | `Steer through the marked gate`. Go To would stop short of it |
+| Cargo already on the beam, a survey scan running | Hold steady, with nothing to press |
+| A port that refuses this pilot | Find a broker, or choose another port |
+
+Chapter 8's yard signal stays on the plate until it is sent, whoever is nearby. A ship the story keeps afloat (`spentShip`) is not offered as a target once her hull can fall no further. Name a marker as a place, never as an instruction, because the plate puts “Go to” in front of it.
+
+In port, `missingStores` adds “No shield batteries or nanobots aboard” and a Restock button to the task strip when a story fight is within the next three steps. It never holds back Launch.
+
+A key that cannot act says why: helm keys in a trade lane, guns and missiles in cruise, a hail with nothing selected or during a call, and Enter while there is nothing to press.
+
 ## Flight keys and instruments
 
 Options → Edit keys swaps keyboard assignments. Keep logical codes in mission decisions and in the simulator. Resolve the physical control once when displaying it with `pilotKey`, `taskControl` or, for legacy directions, `flightHint`. Keyboard input uses the inverse mapping and remembers the held action until release. Touch and controller prompts follow the current input device.
@@ -118,14 +141,18 @@ The strip shows hull, shield state, throttle and gun power. The Ship and Target 
 
 ## Known limits
 
-- The census follows the opening of each step for a few seconds. It does not play each step to its end.
+- The census follows the opening of each step for a few seconds. It does not play each step to its end. `task-follow.mjs` does, but it aims for the pilot and ignores hits on Rook, so it tests orders and not difficulty.
 - A held trigger can still show the release cue at the sight while the plate gives the next order. The sight uses the current binding.
 
 ## Checking it
 
 Run `scripts/play/hud-systems.mjs` through the play driver to swap controls, drag the two models, check readings and cross sensor range. Set `ROOK_TOUCH=1 ROOK_PHONE=1` and pass `--canvas --width 667 --height 375` to use touch gestures and software rendering. Run the fit scenario below with `ROOK_SWAP=1` to check longer key names.
 
-`tests/task-census-early.test.mjs` and `tests/task-census-late.test.mjs` fly to every story step and one contract of each posted kind, follow the plate, and fail if a step has no task, names no control, or names one that does nothing. `node scripts/play/task-census.mjs` prints every row.
+`tests/task-census-early.test.mjs` and `tests/task-census-late.test.mjs` fly to every story step and one contract of each posted kind, follow the plate, and fail if a step has no task, names no control, or names one that does nothing. Once Go To has brought the ship to a contact, the plate does not ask for it again there. If the gate or berth is shut, the goal line gives the game’s own reason. While the pilot waits at a marker, a count in the order (“1 of 3 evacuation boats through”) is shown as the progress. `tests/task-old-saves.test.mjs` flies the race and the siege from the records older saves hold. `node scripts/play/task-census.mjs` prints every row.
+
+`tests/task-phases-early.test.mjs` and `tests/task-phases-late.test.mjs` open 319 saves, one for each order met in the campaign, and compare the plate with the order (`scripts/play/task-phase-rules.mjs`). `node scripts/play/task-phases.mjs` prints them. After adding or rewording story steps, `node scripts/play/task-phases.mjs record` plays the campaign again and rewrites `tests/task-phases.json.br`. The walkthrough settles some flights without flying them, so the script then flies those with the pilot from `task-follow.mjs` and keeps any earlier order the game still gives. `fill` runs only that second half.
+
+`tests/task-follow.test.mjs` finishes three contracts and the depot attack by doing only what the plate says. `node scripts/play/task-follow.mjs jobs`, `register` or `classic` does the same for everything else and prints each order. It starts each step fresh, so a step that needs someone rescued earlier, such as Cinder 19 in 1/9, can wait forever there. `tests/task-controls-answer.test.mjs` checks that refused keys give a reason. `tests/task-purpose.test.mjs` checks that waiting steps say no key is needed and that the Choir targets say what breaking them does.
 
 `tests/task-guidance.test.mjs` covers the Choir fight, danger, missiles, input types, refusals, mining and free flight. `tests/port-guide.test.mjs` covers the station header and scene keys.
 

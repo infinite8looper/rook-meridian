@@ -9,7 +9,7 @@ const versions=[{foundryRevision:6},{ashbyRevision:9},{willardRevision:3},{depar
  {krellRevision:3},{yardRevision:1},{archRevision:1},{kesselRevision:1},{rescueRevision:1},{lairRevision:1},
  {evacRevision:2,sphereRevision:1,orbitChart:1}];
 
-function pilot(){
+export function pilot(){
  const {run,context,updateFlightHud}=game({startFree:false});context.refreshHud=updateFlightHud;
  run(`var notices=[];notify=t=>{notices.push(String(t))};
   var chapters=${JSON.stringify(versions)};
@@ -24,6 +24,8 @@ function pilot(){
     if(step===3){p.juniperFerryChart=1;p.mission.liftChart=1}
     stationFerry(sys);
    }
+   // Ward hands over the gate code in the bar, before the wing launches.
+   if(slot==='classic'&&chapter===1&&step)p.ashbyClearance=true;
    // Kestrel Four is the pilot rescued on the step before.
    const rescued=story.steps[step].kind==='statement';
    if(rescued)p.mission.step--;
