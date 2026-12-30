@@ -41,7 +41,7 @@ function wantedKeys(hint){return (hint.match(orderHintKeys)||[]).map(k=>k==='Shi
 
 // A ship under inspection is an opponent the pilot must not shoot yet.
 function holdingFire(e){return !!e?.freightTruce&&!isHostile(e)}
-function taskFoe(e){return !!e&&(e.kind==='enemy'||isHostile(e))&&!holdingFire(e)}
+function taskFoe(e){return !!e&&(e.kind==='enemy'||isHostile(e))&&!holdingFire(e)&&!spentShip(e)}
 // A port that will not have this pilot says so before the approach, with the way
 // out. Dock would only be refused there.
 function closedPortTask(e){
@@ -198,7 +198,7 @@ function attackerTask(st){
  // The blockading cruisers hold their line for Night Ferry's guns. Once
  // beaten, they are not worth another round.
  // Nobody is asked to turn and fight a battleship the order does not name.
- const foes=world.filter(e=>!e.dead&&radioThreat(e)&&dist(e.pos,flight.pos)<1500&&(!e.capital||e===obj())&&!(e.recoveryCapital&&e.health<=1));
+ const foes=world.filter(e=>!e.dead&&radioThreat(e)&&dist(e.pos,flight.pos)<1500&&(!e.capital||e===obj())&&!spentShip(e));
  if(!foes.length)return null;
  const current=foes.includes(target())?target():null,struck=simTime-(flight.lastHit??-Infinity)<12;
  const fighting=current&&(flight.autoMode==='track'||struck||dist(current.pos,flight.pos)<900);
@@ -224,6 +224,7 @@ function transitTask(){
 // Join a live order to the reason for it where the Orders text leaves that out.
 // Orders whose own wording leaves out what the pilot is doing.
 const plateGoals=[
+ [/^Warn the yard crew first\..*$/,'Warn the crew so the boarding car can leave'],
  [/^Take up the customs watch$/,'Fly to Ward’s customs post'],
  [/^Hold at the customs post$/,'Wait at the customs post for Ward'],
  [/^Hold the inbound heading$/,'Fly toward Eisenmark until it calls'],
@@ -274,6 +275,8 @@ function flightOrderTask(task,e,st,order){
  if(!st&&p.wagerCourse&&order.control?.action?.startsWith('wagercoursehelm:')&&
     !(target()&&radioThreat(target())))
   return {...task,state:'act',action:offeredAction(order.control),progress:e?taskRange(e):''};
+ // The raid cannot go on until this signal is sent, so no guard replaces it.
+ if(e?.yardWatch&&order.control)return {...task,state:'act',action:offeredAction(order.control),progress:taskRange(e)};
  const said=order.text||'',hinted=order.hint||'',whole=said+' '+hinted,struck=simTime-(flight.lastHit??-Infinity)<12;
  const leaving=leavingOrder.test(said),holding=holdFireOrder.test(whole)||challengeOrder.test(said)&&!struck;
  const quiet=()=>({...task,state:'wait',action:{verb:holding?'Hold fire':'Hold position',object:'and listen',command:''},progress:'No key needed'});

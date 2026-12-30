@@ -127,6 +127,10 @@ The words of the order win over the nearest contact.
 | Cargo already on the beam, a survey scan running | Hold steady, with nothing to press |
 | A port that refuses this pilot | Find a broker, or choose another port |
 
+Chapter 8's yard signal stays on the plate until it is sent, whoever is nearby. A ship the story keeps afloat (`spentShip`) is not offered as a target once her hull can fall no further. Name a marker as a place, never as an instruction, because the plate puts “Go to” in front of it.
+
+In port, `missingStores` adds “No shield batteries or nanobots aboard” and a Restock button to the task strip when a story fight is within the next three steps. It never holds back Launch.
+
 A key that cannot act says why: helm keys in a trade lane, guns and missiles in cruise, a hail with nothing selected or during a call, and Enter while there is nothing to press.
 
 ## Flight keys and instruments

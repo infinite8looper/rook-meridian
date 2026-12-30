@@ -686,15 +686,15 @@ function lairObjective(){
  if(phase==='keel'){
   // The lift faces Kade, directly across the bow. Pass below her wing
   // before Ward calls the turn back toward the aperture.
-  if(p.mission.lairChart>=2)return lairMark('Keel clearance',[-2150,-3400,1800]);
+  if(p.mission.lairChart>=2)return lairMark('Open space below the keel',[-2150,-3400,1800]);
   return expeditionShip('kade');
  }
- if(phase==='climb')return expeditionMark('Climb clear of the rim',s.climb);
+ if(phase==='climb')return expeditionMark('Open space above the rim',s.climb);
  if(phase==='lip')return lairMark('Northern vent · approach light',[0,382,-12]);
  if(phase==='throat')return lairMark('Northern vent · inner lip',[0,127,10]);
  if(phase==='core')return world.find(q=>q.lairCell&&!q.dead);
- if(phase==='rise')return lairMark('Return through the throat',[0,158,-6]);
- if(phase==='clear')return lairMark('Clear of the lair',[0,390,20]);
+ if(phase==='rise')return lairMark('Northern vent · upper throat',[0,158,-6]);
+ if(phase==='clear')return lairMark('Open space outside the vent',[0,390,20]);
  return cellPortal();
 }
 function lairHelmControl(){

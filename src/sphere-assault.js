@@ -344,7 +344,7 @@ function sphereObjective(){
  if(s.outerFlight)return outerObjective(s);
  if(s.phase==='start')return barrier?expeditionMark('Sphere approach',[0,190,-3600]):expeditionMark('City bearing',V.add(sphereCityOrigin,[0,490,-3800]));
  if(s.phase==='feeds')return nearest(expeditionShips().filter(e=>e.expeditionRole.startsWith('feed')))||expeditionShip('ward');
- if(s.phase==='cross')return s.aligned?expeditionMark('Lead Alpha through the well',[0,0,570]):expeditionMark('Entrance approach',[0,0,-690]);
+ if(s.phase==='cross')return s.aligned?expeditionMark('Far side of the well',[0,0,570]):expeditionMark('Entrance approach',[0,0,-690]);
  return expeditionMark('Hypergate coupling',sphereLock);
 }
 // The interference disables Go To. Name the actual helm control that

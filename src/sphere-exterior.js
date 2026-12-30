@@ -270,7 +270,7 @@ function outerObjective(s){
  if(r.cutAt!=null||s.phase==='cross')return expeditionMark(s.aligned?'Enter the airlock':'Outer airlock · approach',s.aligned?[0,-440,0]:[0,330,0]);
  if(r.feedsMarked||r.earlyStrike)return nearest(expeditionShips().filter(e=>e.feedIndex!=null),flight.pos)||expeditionMark('Outer airlock · approach',[0,330,0]);
  if(r.wingsAt!=null)return r.course?expeditionShip('kade'):null;
- return r.course?expeditionMark('Approach beyond the ochre moon',outerMoonFix):null;
+ return r.course?expeditionMark('Far side of the ochre moon',outerMoonFix):null;
 }
 // The wall recirculates the pilot's fire. Feedback builds in one well
 // at a time and cools when the pilot has to break away. Integrate only

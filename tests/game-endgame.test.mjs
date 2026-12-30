@@ -168,9 +168,9 @@ test('the plate shows the way over the rim while the aperture closes, whoever is
  run("lairFoes('feed').forEach(e=>hurt(e,1e5));updateLairFlight(.05);updateLairFlight(5.1)");
  assert.equal(run('s.phase'),'climb');
  run('focusId=guard.id');
- assert.match(run('plate()'),/Climb clear of the rim/);
+ assert.match(run('plate()'),/Open space above the rim/);
  run('focusId=obj().id');
- assert.match(run('plate()'),/Climb clear of the rim/);
+ assert.match(run('plate()'),/Open space above the rim/);
  // The same clock is still running on the way back to the passage.
  run("s.phase='open';selectExpedition();focusId=guard.id");
  assert.match(run('plate()'),/Select.*passage/i);

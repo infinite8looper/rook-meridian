@@ -26,12 +26,12 @@ function watchNext(s){
  if(p.yardPromise==='roll')return r.shortRoll?
   ['Sweep radiator','Scan the north radiator for the missing apprentice.','11 / 12 · ONE MISSING']:
   ['Read time clock','Compare the time clock with Sumi’s paper roll.','NIGHT ROLL · 12 KEYS'];
- if(r.firstFlash==null)return ['Warn the crew','Warn the yard crew. Scan the scaffold lamps.','SCAFFOLD · WARN CREW'];
+ if(r.firstFlash==null)return ['Warn the crew','Warn the yard crew first. The boarding car waits for your signal while Onda takes fire.','SCAFFOLD · WARN CREW'];
  return [null,'Warning in progress. Cover the pressure bridge.',watchPulseAge(s)<watchPulse?'LAMP 1 · SENDING':'LAMP 2 · QUEUED'];
 }
 function watchOrders(s){
  const [action,line]=watchNext(s);
- return action?line.replace(/\.$/,'')+' (O within 650 m)':line;
+ return action?line+' Scan (O) within 650 m.':line;
 }
 function watchSensor(s,locked,d){
  const label=watchNext(s)[0];

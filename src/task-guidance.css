@@ -119,6 +119,10 @@ button[data-key-hidden]::after{visibility:hidden}
 .port-order>button{justify-self:start;max-width:100%;font:600 15px/1.3 var(--sans);color:#ffcb7c;text-align:left;background:none;border:0;padding:0;cursor:pointer}
 .port-order[data-quiet=true]>button{color:#cdd6cf}
 .port-order>button:disabled{color:#cdd6cf;cursor:default}
+.port-stores{display:flex;align-items:center;gap:10px;margin:0;font:12.5px/1.25 var(--sans);color:#ffb08a}
+.port-stores>button{font:600 13px/1.2 var(--sans);color:#ffcb7c;background:none;border:1px solid #7d6a48;border-radius:3px;padding:3px 9px;cursor:pointer;position:relative}
+.port-stores>button::after{content:'';position:absolute;inset:-9px -6px}
+.port-stores>button:focus-visible{outline:2px solid #ffcb7c;outline-offset:2px}
 .port-order>button:focus-visible{outline:2px solid #ffcb7c;outline-offset:3px}
 @media(max-width:900px),(max-height:540px){.viewhead>.port-order{flex-basis:300px;padding:2px 8px;border-width:5px;border-image-width:5px}.port-order>span{font-size:11px;line-height:1.15}.port-order>button{font-size:13px;line-height:1.15}}
 @media(max-width:560px){.viewhead:has(>.port-order){flex-wrap:wrap}.viewhead>.port-order{order:3;flex:1 0 100%}}

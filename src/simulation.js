@@ -1659,7 +1659,12 @@ function toggleCruise(){if(warp||transit||mode!=='flight')return;if(p.cruiseDisa
 function sensedHostiles(){
  return world.filter(e=>isHostile(e)&&!passageFreight(e)&&!(e.cloak>=.99)&&sensorVisible(e));
 }
+// Story ships whose hull can fall no further. Another round does nothing.
+function spentShip(e){
+ return !!e&&(!!e.recoveryCapital&&e.health<=1||!!e.prisonBlockship&&e.health<=e.maxHealth*.9+.5);
+}
 function nearestCombatTarget(contacts=sensedHostiles()){
+ contacts=contacts.filter(e=>!spentShip(e));
  // A short window to intercept. Preserve the mission designation for N
  // while the nearest-hostile control can acquire a round crossing our nose.
  const marked=nearest(contacts.filter(contactObjective));
@@ -1720,7 +1725,7 @@ function handOffLostTarget(lost,selected,oldObjective){
  if(p.mission)save();
 }
 function findTarget(enemyOnly=false,direction=enemyOnly?0:1){
- const contacts=enemyOnly?sensedHostiles():world.filter(e=>e.kind!=='rock'&&sensorVisible(e));
+ const contacts=enemyOnly?sensedHostiles().filter(e=>!spentShip(e)):world.filter(e=>e.kind!=='rock'&&sensorVisible(e));
  let selected;
  if(direction===0){
   // The wall and city mark stationary power sources as enemies. Give R

@@ -51,6 +51,14 @@ function portTask(next=portStep()){
  if(lastPortTab==='dispatch')return {goal,label:'Choose an assignment',press:null};
  return {goal,label:'See the work on offer at Dispatch',press:'dock:dispatch',quiet:true};
 }
+// Stores that a story fight ahead will need and the ship does not have. Advice
+// only: Launch is never held back.
+const quietSteps=['dock','meet','incident','scan','salvage','custody','witness','crossing','statement','relief','search','sweep','standDown','returnPatrol','wagerRace'];
+function missingStores(){
+ const m=p?.mission;if(m?.source!=='story'||!p.port||!ship().repairCapacity)return '';
+ if(!allStory()[m.index].steps.slice(m.step,m.step+3).some(st=>!quietSteps.includes(st.kind)))return '';
+ return [maxShield()&&!p.bats&&'shield batteries',!p.bots&&'nanobots'].filter(Boolean).join(' or ');
+}
 function markKey(button,key){
  if(!button)return;
  if(key?button.dataset.key!==key:button.dataset.key!==undefined){if(key)button.dataset.key=key;else delete button.dataset.key}
@@ -92,4 +100,12 @@ function updatePortGuide(){
  if(strip.go.disabled!==!press)strip.go.disabled=!press;
  markKey(strip.go,!next&&press&&!held?confirm:'');
  strip.dataset.quiet=String(!!task.quiet);
+ const short=missingStores(),shelf=lastPortTab==='outfit'&&armTab==='upgrades';
+ if(!short||shelf){strip.stores?.remove();strip.stores=null;return}
+ if(!strip.stores){
+  const note=document.createElement('p'),text=document.createElement('span'),go=document.createElement('button');
+  go.type='button';go.dataset.action='service';go.textContent='Restock';note.className='port-stores';
+  note.append(text,go);strip.append(note);strip.stores=note;note.text=text;
+ }
+ setTaskText(strip.stores.text,'No '+short+' aboard');
 }
