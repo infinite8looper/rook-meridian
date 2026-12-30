@@ -94,10 +94,14 @@ test('wings between the first gate and the Edge hold back, and fast fields meet 
  run(`const times=route.map(name=>{const step=visit(name),fit=patrolBenchmark(name),donor=shipyardFrame(fit.hull);
   // Some guns rate a hull apart from a field, in the yard's own hull units.
   const plate=donor.retailHull?donor.hull/donor.retailHull:.15;
-  const sweep=Array.from({length:6},(_,i)=>{entityId=9000+i;const e=makeEnemy([0,0,400]),mounts=npcWeaponMounts(e),gain=pilotDamageGain()*pilotIncomingFireScale({who:'enemy'});
+  const sweep=Array.from({length:6},(_,i)=>{entityId=9000+i;return makeEnemy([0,0,400])}).map(e=>{const mounts=npcWeaponMounts(e),gain=pilotDamageGain()*pilotIncomingFireScale({who:'enemy'});
    const drain=field=>mounts.reduce((sum,m)=>{const g=U.guns[m.index];return sum+gain*g.rate*npcSalvoDamage(e,g,mounts.length)*(field?(g.shieldDamage||g.damage)/g.damage:g.munitionHull>0?g.munitionHull/g.damage*plate:1)},0);
    return fit.shield/drain(true)+fit.hull.hull/drain(false)});
   return [step,name,Math.min(...sweep),Math.max(...sweep)]});`);
+ // One ship alone presses harder, and keeps to its wing's pace once it has had one.
+ run(`visit('Dublin');const only=makeEnemy([0,0,400]),g=U.guns[npcWeaponMounts(only)[0].index],hit=()=>npcSalvoDamage(only,g,1);
+ const single=hit(),mate=makeEnemy([0,0,500]),paired=hit();mate.dead=true;const widowed=hit();`);
+ assert.ok(run('single')>2*run('paired'));assert.equal(run('widowed'),run('paired'));
  for(const [step,name,least,most] of run('times')){
   if(step===5)assert.ok(least>=15.9,name+' '+least.toFixed(1)+' s');
   if(step>1&&step<5)assert.ok(least>=27.9,name+' '+least.toFixed(1)+' s');
@@ -203,9 +207,9 @@ test('a terminal job pays for the fight it asks for, and a signed fee is untouch
  p.mission={source:'job',system:p.system,step:0,n:0,def:signed};save();p=JSON.parse(JSON.stringify(p));const kept=p.mission.def.reward;p.mission=null;`);
  const pay=run('pay'),share={ships:1.2,installation:.5,leader:.65,return:.85,recover:.7,destroy:.85};
  assert.deepEqual(Object.keys(pay).sort(),Object.keys(share).sort());
- // Both fees are rounded, to 500 cr above 10,000.
+ // Both fees are rounded, to 500 cr above 10,000 and 1,000 above 50,000.
  for(const [type,rows] of Object.entries(pay))for(const [name,reward,full] of rows)
-  assert.ok(Math.abs(reward-full*share[type])<=500,type+' '+name+' '+reward+' of '+full);
+  assert.ok(Math.abs(reward-full*share[type])<=(full>40000?1000:500),type+' '+name+' '+reward+' of '+full);
  assert.ok(Math.max(...pay.installation.map(r=>r[1]))<=.45*Math.max(...pay.ships.map(r=>r[1])));
  assert.equal(run('kept'),145000);
 });

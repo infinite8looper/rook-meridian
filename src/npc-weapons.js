@@ -204,6 +204,11 @@ const earlyPatrolSeconds=[28,16];
 function loneRaider(e){
  return !!e.ambientRaider&&!e.mission&&!p.mission&&prefs.difficulty==='Pilot';
 }
+// A ship met with others about, or on a contract, keeps its wing discipline after
+// the rest are gone. The last one never hits harder than it did in company.
+function fliesInWing(e){
+ return e.inWing||=!!p.mission||world.some(q=>q!==e&&q.kind==='enemy'&&!q.dead);
+}
 function npcSalvoDamage(e,weapon,count){
  if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e)||e.foundryPass!==undefined||e.prisonBatteries||sphereInterceptor(e)||e.frontierSlot!=null)return weapon.damage;
  // Different guns retain their individual yield. Multiple mounts add firepower
@@ -238,7 +243,7 @@ function npcSalvoDamage(e,weapon,count){
  // a small, slow field. Three of them cost simulated pilots more hull there
  // than any wing further out, so together they hold back. One alone does not.
  // Kusari's inner systems come halfway back.
- const early=patrol&&!e.veteranPatrol&&!loneRaider(e)&&fit.tier>1&&fit.tier<6;
+ const early=patrol&&!e.veteranPatrol&&!loneRaider(e)&&fit.tier>1&&fit.tier<6&&fliesInWing(e);
  const ceiling=protection/((early?earlyPatrolSeconds[fit.tier<5?0:1]:8)*rate);
  // A lightly armed patrol gets at most a quarter more output. Avoid
  // boosting authored encounters or changing the damage of friendly guns.

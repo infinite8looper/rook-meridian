@@ -232,4 +232,4 @@ These three run the simulation in Node, without a browser.
 
 - `regional-survey.mjs` prints two Markdown tables. The first has each system's raiders against the ship planned for a first visit. The second has the range of terminal and board pay.
 - `regional-duels.mjs` flies one raider or a wing of three in any system. Use `--pilot=typical` or `--pilot=loose` for a hand on the mouse and `--close` to keep the whole bank in reach.
-- `contract-fights.mjs` signs real terminal or board bounties and flies them, with `--pilot=track` or a pointer pilot. It reports wins, time, lowest shield, hull, repairs and net credits a minute.
+- `contract-fights.mjs` signs real terminal or board bounties and flies them, with `--pilot=track` or a pointer pilot. `--kind=leader` and the other type names fly one sort of terminal job through its scans and pickups. It reports wins, time, lowest shield, hull, repairs and net credits a minute.
