@@ -155,6 +155,23 @@ test('the plasma shell wakes by proximity, calls reserves by sector and restores
  assert.ok(run("lairState().phase==='climb'&&!lairSealActive()&&lairSealActive(true)"));
  run("updateLairFlight(10)");assert.equal(run("lairSealActive(true)"),false);
 });
+test('the plate shows the way over the rim while the aperture closes, whoever is firing',()=>{
+ const run=game(true);
+ run(enterLair.replace('lairRevision:1','lairRevision:1,lairChart:1')+`
+  const s=lairState(),r=s.plasmaWatch;r.foldAt=0;r.clock=28;r.contactAt=26;r.heard.push('pulse','dropTop');s.phase='approach';
+  flight.pos=lairOffset([0,2600,0]);updatePlasmaApproach(s,1.1);r.clock+=3;
+  const guard=expeditionShips().find(e=>e.plasmaGuard);for(const e of expeditionShips())if(e.plasmaGuard)movePlasmaDefense(e,s,.05);
+  const plate=()=>{flight.auto=flight.autoMode=null;flight.lastHit=simTime;guard.pos=V.add(flight.pos,[0,300,0]);const a=currentTask()?.action;return a?a.verb+' '+a.object:''};
+  focusId=guard.id;`);
+ // While the generators stand, a fighter on our tail is worth turning on.
+ assert.match(run('plate()'),/Track|Fire on|Closing on/);
+ run("lairFoes('feed').forEach(e=>hurt(e,1e5));updateLairFlight(.05);updateLairFlight(5.1)");
+ assert.equal(run('s.phase'),'climb');
+ run('focusId=guard.id');
+ assert.match(run('plate()'),/Climb clear of the rim/);
+ run('focusId=obj().id');
+ assert.match(run('plate()'),/Climb clear of the rim/);
+});
 test('the pilot log can play recorded and buffered radio calls after loading an older pilot',()=>{
  const run=game(true);run(`p=newPilot('classic');delete p.transmissions;let played;AudioDeck.unlock=()=>{};AudioDeck.speak=(line,speaker)=>{played=[speaker,line]};
  const [speaker,line]=lairTalk.coreSignal;say(line,speaker,2);say(line,speaker,2);
