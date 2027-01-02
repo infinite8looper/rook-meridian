@@ -55,7 +55,7 @@ The last frame of a launch covered only part of a frame's travel, so the ship hu
 |-|-|
 | Docking, berth and launch at Manhattan, Newark, Fort Bush, Norfolk, Platte, Crete, Willard and Prison Mitchell | Clean approach lines, no intersection seen. No jump over the limits in `motion-spikes.mjs` for the pilot's ship. Buffalo, Nago and a hydrogen fuel extractor were recorded in the second round with a pilot they admit |
 | Jump gate and Texas hole | Continuous |
-| Two wingmen in formation | They keep 50 to 90 m from the pilot and bank with the turn. In a tight turn the inner ship slides at up to 34 degrees to its nose, because it holds its slot |
+| Two wingmen in formation | They keep 50 to 90 m from the pilot. They now share the pilot's bank; before, they turned flat. In a tight turn the inner ship slides at up to 34 degrees to its nose, because it holds its slot |
 | Formation on a freighter, through a lane | Spacing held. The pilot's ship enters the ring from the side as the freighter goes in |
 | Hearth apron | The carts stand still. The clinic shuttle is the only moving vehicle. It banked out of its turn on half the circuit, which is fixed |
 | Cargo pickup, glancing collision | Crate travels along the beam. The ship slides off the rock |
@@ -72,7 +72,8 @@ NPC ships still change speed at once at a lane ring, and when cruise is knocked 
 |-|-|-|
 | Haven escorts | Out of view when Traffic Control says "Look behind you" | All three are in the picture from the cut at 13.65 s, 44 px wide and growing, with wing lamps lit until they join |
 | NPC cruise | Full cruise speed in one frame, 1,118 m/s² | Four seconds to spool up, braking by distance. 171 m/s² at most, 285 on short legs. Arrival times within 0.3 s |
-| Docking from the side | Up to 364 m/s². At an extractor the ship darted across at 133 m/s and left the picture | 132 m/s² at most over 888 starts at every fixed berth. The extractor arc peaks at 54 m/s. The slowest starts take up to 5 s more |
+| Docking from the side | Up to 364 m/s². At an extractor the ship darted across at 133 m/s and left the picture | 132 m/s² at most over 888 starts at every fixed berth. The extractor arc peaks at 54 m/s. The slowest starts take up to 5 s more. The ship leans into the arc instead of crossing flat, and holds about 27 m/s to the berth where extractors and staged docks used to surge between 18 and 45 |
+| Extractor fuel lines | The four lines began in open space below the belly | They start in a manifold fixed to the hull |
 | Tool tin | Hasp stood out at 70 degrees | It drops and hangs. It overlaps the box by 1 mm at the pin, as before |
 | Beckford clamps | One pad 2.7 mm inside the stone | 0.8 mm at most, of which 0.6 mm is the gasket giving |
 
@@ -101,5 +102,6 @@ The opening film, a ship loss, the depot and the Beckford stage were also record
 
 ## Not checked
 
-- Motion was judged from frame sequences and telemetry. The video reviewer was out of quota.
+- The video reviewer watched three second-round films: the extractor docking, the wing and the Haven escorts. It then ran out of quota again. Its flat docking turn, surging approach, unbanked wingmen and floating strut were confirmed and fixed. Two claims were wrong: the escorts are level only at the instant their turn reverses, and no seam shows in the nebula. Its complaints about angular models at close range (the extractor, the Haven bay rings and the freighter's nose) are fair and were not addressed.
+- Gates, the jump hole, the battleship, Buffalo, Nago, the tin and the Beckford stage were judged from frames and telemetry only.
 - A real phone. The phone rows above are a phone-sized window on a desktop processor.
