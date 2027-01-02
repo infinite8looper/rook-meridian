@@ -83,7 +83,7 @@ def align(lines, name, path):
         if actual != words:
             raise ValueError((words, actual))
         digest = sha256(Path(clip).read_bytes()).hexdigest()
-        out += [f' "{clip}":{{hash:"{digest}",seconds:{len(samples)/32000:.5f},phones:[']
+        out += [f' "{clip}":{{hash:"{digest}",seconds:{len(samples)//4/8000:.5f},phones:[']
         for word in decoder.get_alignment():
             rows = ",".join(f'[{p.start},"{p.name}"]' for p in word if p.duration)
             if rows:

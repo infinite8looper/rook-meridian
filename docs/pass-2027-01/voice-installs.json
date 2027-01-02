@@ -805,5 +805,61 @@
   "margin": 0.54,
   "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
   "replaced_sha256": "c2250336b8a51f07f8b64dea862418fea970f33a8d80294678a3790c40deb434"
+ },
+ {
+  "clip": "295da181114f47758575.mp3",
+  "speaker": "Silas Lonner",
+  "text": "Under the bed. People look at the shoes before they pull the curtain. It bought me enough time to get down the service stairs.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 0.14,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "b7d5589ad73bf56ac87176e5465aed20a79cdffe3ae0d343817479e21a32fc08"
+ },
+ {
+  "clip": "8143dbc98266d85d7a2a.mp3",
+  "speaker": "Elias Rook",
+  "text": "Somebody from Haven was out on the apron. Did he come in through here? Gray coat, favoring one leg.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 0.2,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "779baac7a2f56b007e24e48192f28e1c88565c5365fbd017ed6963818140d03d"
+ },
+ {
+  "clip": "97236355d759190d02fe.mp3",
+  "speaker": "Elias Rook",
+  "text": "That your ship under the crane?",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 1.04,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "1ab9669c347e1b538f1585dccdcf6803c722ba5a6d90cd31f61d36c755330bc4"
+ },
+ {
+  "clip": "995f98aeb24c8a47bead.mp3",
+  "speaker": "Nami Kade",
+  "text": "What do you need first, Rook?",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 2.64,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "061b8be0a10df22d6058747982064e9f5efc579bf6c46da1b8c303db306717ad"
  }
 ]

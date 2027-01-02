@@ -30,7 +30,7 @@ window.castStudio=(()=>{
   counter:()=>{const [speaker,line]=hearthMeetings.bar[0];return [[speaker,line,(t,clock)=>counterTalk.render({speaker,line,lineAge:t,clock})]]},
   aisle:()=>[['','',(t,clock)=>barAisle.render({age:t,clock}),9]],
   booth:()=>talk(hearthMeetings.bar.slice(1),(a,b)=>windowBooth.open(a,b,hearthMeetings.bar,{clock:0})),
-  boothAsk:()=>talk(Object.values(hearthConcerns).flatMap(c=>c.ask&&c.answer?[['Elias Rook',c.ask],['Kade',c.answer]]:[]),(a,b)=>windowBooth.open(a,b,hearthMeetings.bar,{clock:0})),
+  boothAsk:()=>talk([hearthCounterLines.concern,...Object.values(hearthConcerns).flatMap(c=>c.ask&&c.answer?[['Elias Rook',c.ask],['Kade',c.answer]]:[])],(a,b)=>windowBooth.open(a,b,hearthMeetings.bar,{clock:0})),
   boothCase:()=>talk(ashbyRooms.bar,(a,b,l)=>windowBooth.open(a,b,l,{clock:0})),
   boothReunion:()=>talk(['toast','change','window','neither','wardBar','medal','glance'].map(k=>sphereTalk[k]),(a,b,l)=>windowBooth.open(a,b,l,{clock:0},true)),
   stairsPad:()=>talk(ashbyRooms.pad.filter(([,l])=>stairsTalk.cues[l]),(a,b)=>stairsTalk.open('pad',a,b,{clock:0})),
@@ -43,9 +43,9 @@ window.castStudio=(()=>{
   barReturn:()=>talk(Object.keys(barReturn.cues).map(line=>[whoSays(line),line]),(a,b)=>barReturn.open(a,b,{clock:0})),
   delegation:()=>talk(Object.keys(barDelegation.cues).map(line=>[whoSays(line),line]),(a,b)=>barDelegation.open(a,b,{clock:0})),
   // Kade hands over the key to the loaner. She and Rook lean on one bench.
-  pool:()=>{let at=0;return [...hearthMeetings.outfit,hearthCounterLines.offer].map(([speaker,line],i)=>{const from=at;at+=seconds(line,speaker)+.5;return [speaker,line,t=>{
+  pool:()=>{let at=0;const pass=hearthMeetings.outfit.length;let passStart;return [...hearthMeetings.outfit,['Kade',hearthConcerns.lonner.returnLine],hearthCounterLines.offer].map(([speaker,line],i)=>{const from=at;if(i===pass)passStart=from;at+=seconds(line,speaker)+.5;return [speaker,line,t=>{
    p.recruitment??={};p.hearthConcern='lonner';Object.assign(p.recruitment,{outfit:i,bayView:i<3?'bench':'pair'});
-   motorPoolVisit={speaker,line,age:t,clock:from+t,passStart:undefined};renderMotorPool(0);
+   motorPoolVisit={speaker,line,age:t,clock:from+t,passStart:i>=pass?passStart:undefined};renderMotorPool(0);
   }]})},
   // Before Kade is asked for a ship, the clerk sends Rook back to the bar.
   clerk:()=>[[...hearthCounterLines.waiting,t=>{
