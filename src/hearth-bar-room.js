@@ -1013,7 +1013,7 @@ function hearthApronTraffic(clock){
  const phase=(clock+11)*.021,cs=Math.cos(phase),sn=Math.sin(phase);
  const axis=V.unit([73*sn,4.5*sn,-128*cs]);
  return {pos:[137-73*cs,20.5-4.5*cs,68-128*sn],
-   basis:V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]),.13*sn)};
+   basis:V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]),.05+.08*sn*sn)};
 }
 // The table map resolves about a fingertip per cell. Gather each
 // patch of skin that approaches the oak once, instead of darkening

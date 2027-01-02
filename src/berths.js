@@ -622,7 +622,10 @@ function dockingRoute(port,craft){
  // The eased arc peaks at 1.5 times its average pace. Leave a long
  // arriving transport enough time to bring the stern around the gallery.
  const heavy=craft.kind==='traffic'&&craft.r>=30&&port.name===asterDeliveryPort(p.system);
- const arcTime=(stagedEntry?dist(arcStart,frame.exit)<.1:onAxis)?0:Math.max(heavy?2:1.1,
+ // A short sidestep at that pace would throw the pilot across the berth.
+ // Hold the peak push of the eased arc to 80 m/s2.
+ const sweep=V.len([Math.max(radius,stand)*angle,radius-stand]),easy=craft===flight?Math.sqrt(6*sweep/80):0;
+ const arcTime=(stagedEntry?dist(arcStart,frame.exit)<.1:onAxis)?0:Math.max(heavy?2:1.1,easy,
   Math.max(radius,stand)*angle/(frame.planet?140:heavy?56:76),Math.abs(radius-stand)/(heavy?42:58));
  const startFinal=stagedEntry?frame.exit:onAxis?arcStart:V.add(frame.origin,V.mul(axis,stand)),remaining=dist(startFinal,frame.inside);
  const lastTime=Math.max(1.55,remaining/(frame.planet?30:27));

@@ -84,7 +84,7 @@ async function portVisit(play,reel,system,port,view='chase'){
   flight.pos=from;const d=V.unit(V.sub(e.pos,from));flight.yaw=Math.atan2(d[0],d[2]);flight.pitch=Math.asin(d[1]);flight.direction=V.basis(flight.yaw,flight.pitch);
   flight.view='${view}';flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=e.id;
   // Rebel ports refuse a free pilot. Give this one a welcome.
-  if(e.faction)p.rep[e.faction]=60;window.__port=e})();true`);
+  for(const k of [e.faction,e.owner])if(k)p.rep[k]=60;if(isGasRefinery(e)){const fit=U.ships.findIndex(s=>veil19MinerAdmits(e,s.mooring));if(fit>=0)p.ship=fit}window.__port=e})();true`);
  await settle(play,3);
  await play.evaluate("stationTransition('dock',__port,()=>{window.__docked=true;p.port=__port.name;dockAt(__port)});true");
  await record(play,reel+'-dock',{seconds:45,until:"!!window.__docked"});
@@ -128,21 +128,51 @@ const reels={
    const e=world.filter(e=>e.kind==='lane'&&getE(e.mate)).sort((a,b)=>dist(getE(a.mate).pos,a.pos)-dist(getE(b.mate).pos,b.pos))[0],m=getE(e.mate);
    const axis=V.unit(V.sub(m.pos,e.pos)),b=V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]));
    flight.pos=mountToWorld([46,18,-230],e.pos,b,1);flight.yaw=Math.atan2(axis[0],axis[2])-.2;flight.pitch=Math.asin(axis[1]);flight.direction=V.basis(flight.yaw,flight.pitch);
-   flight.view='${process.env.VIEW||'chase'}';flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=e.id;window.__lane=e})();true`);
+   flight.view=prefs.pilotView='${process.env.VIEW||'chase'}';flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=e.id;window.__lane=e})();true`);
   await settle(play,2);
   await play.evaluate('interact(__lane);true');
   await record(play,'lane',{seconds:34,until:"window.__rode&&!transit&&(window.__out=(window.__out||0)+1)>60",each:"()=>{if(transit)window.__rode=true;else if(!window.__rode&&!flight.auto)interact(__lane)}"});
  },
  async gate(play){
   await play.evaluate(`p=newPilot('free');p.system='${process.env.SYSTEM||'New York'}';spawnLocal();enterFlight();(()=>{
-   const e=world.find(e=>e.kind==='gate');if(!e)throw Error('No gate');
+   const e=world.find(e=>e.kind==='${process.env.KIND||'gate'}');if(!e)throw Error('No such exit');
    const axis=V.unit(V.sub([0,0,0],e.pos)),side=V.basis(Math.atan2(axis[0],axis[2]))[0];
    flight.pos=V.add(e.pos,V.add(V.mul(axis,e.r+520),V.mul(side,120)));const d=V.unit(V.sub(e.pos,flight.pos));
    flight.yaw=Math.atan2(d[0],d[2]);flight.pitch=Math.asin(d[1]);flight.direction=V.basis(flight.yaw,flight.pitch);
-   flight.view='${process.env.VIEW||'chase'}';flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=e.id;window.__gate=e;window.__home=p.system})();true`);
+   flight.view=prefs.pilotView='${process.env.VIEW||'chase'}';flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=e.id;window.__gate=e;window.__home=p.system})();true`);
   await settle(play,2);
   await play.evaluate('interact(__gate);true');
   await record(play,'gate',{seconds:45,until:"p.system!==__home&&!transit&&!warp&&(window.__out=(window.__out||0)+1)>90"});
+ },
+ // Two real followers hold their slots on the pilot through a start, turns
+ // both ways, a climb and a stop. Seen from outside the formation.
+ async wing(play){
+  await play.evaluate(`p=newPilot('free');spawnLocal();enterFlight();(()=>{
+   flight.pos=[9000,6000,9000];flight.yaw=flight.pitch=flight.roll=0;flight.direction=V.basis(0,0);flight.vel=[0,0,0];flight.speed=flight.throttle=0;flight.view='chase';
+   const slots=[[-48,6,-52],[52,12,-64]],route=updateNpcRoute;
+   const lead=world.find(e=>e.kind==='traffic'&&!e.docked&&!e.npcPort&&!isHostile(e));
+   window.__wing=slots.map((slot,i)=>({...lead,id:9e6+i,name:'Wing '+(i+1),model:[5,1][i],scale:2.3,r:8,capital:false,reelSlot:slot,pos:V.add(flight.pos,slot),vel:[0,0,0],yaw:0,pitch:0,roll:0}));
+   world=world.filter(e=>dist(e.pos,flight.pos)>4000||e.kind!=='enemy').concat(__wing);
+   world=[...new Set(world)];
+   updateNpcRoute=(e,dt,port)=>{if(!e.reelSlot)return route(e,dt,port);followWingSlot(e,dt,e.reelSlot);return true};
+   chaseCam=()=>{const b=V.basis(flight.yaw*.6,0);return lookAt(V.add(flight.pos,V.add(V.mul(b[2],-120),V.add(V.mul(b[0],14),[0,24,0]))),V.add(flight.pos,V.mul(b[2],-20)),.9,[0,1,0])}})();true`);
+  await settle(play,1);
+  await record(play,'wing',{seconds:26,each:`(t)=>{flight.throttle=t<1?0:t<21?.9:0;Object.assign(stick,{x:t>4&&t<8?.7:t>10&&t<15?-.8:0,y:t>15&&t<18?.5:0})}`});
+ },
+ // Fly in formation on a convoy from the port traffic.
+ async convoy(play){
+  await play.evaluate(`p=newPilot('free');p.system='${process.env.SYSTEM||'New York'}';spawnLocal();enterFlight();(()=>{
+   const e=world.find(e=>e.kind==='traffic'&&/convoy|freight/i.test(e.name)&&!e.docked)||world.find(e=>e.kind==='traffic'&&!e.docked);
+   flight.pos=V.add(e.pos,[110,25,-160]);flight.yaw=e.yaw||0;flight.pitch=0;flight.direction=V.basis(flight.yaw,0);flight.vel=(e.vel||[0,0,0]).slice();flight.view='chase';
+   flight.auto=e.id;flight.autoMode='formation';focusId=e.id})();true`);
+  await settle(play,1);
+  await record(play,'convoy',{seconds:28});
+ },
+ // The Hearth arrival: boat landing, apron and its vehicles.
+ async apron(play){
+  await play.evaluate(`p=newPilot('classic');spawnLocal();beginHearthArrival();true`);
+  await settle(play,2);
+  await record(play,'apron',{seconds:+(process.env.REEL_TO||60),until:'!cinema?.chapter.hearthArrival'});
  },
  // Stand off a busy port and let its traffic come and go.
  async traffic(play){
@@ -162,7 +192,7 @@ const reels={
  },
  // Draw a loose crate aboard, then graze a rock at walking pace.
  async cargo(play){
-  await play.evaluate(`p=newPilot('free');p.system='New York';spawnLocal();enterFlight();flight.view='${process.env.VIEW||'chase'}';
+  await play.evaluate(`p=newPilot('free');p.system='New York';spawnLocal();enterFlight();flight.view=prefs.pilotView='${process.env.VIEW||'chase'}';
    flight.pos=[9000,4000,9000];flight.yaw=flight.pitch=flight.roll=0;flight.direction=V.basis(0,0);flight.vel=[0,0,0];flight.speed=flight.throttle=0;
    add('salvage','Loose cargo',[9024,4010,9090],{good:'Food Rations',r:3,scale:2,vel:[0,0,0],mass:1});true`);
   await settle(play,2);
