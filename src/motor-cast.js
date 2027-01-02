@@ -389,6 +389,12 @@ const motorCast=(()=>{
    }
    return {center,radius};
   });
+  // The lining of Marr's collar was exported cream, and showed as bright
+  // slivers between his neck and the gray shirt.
+  if(role==='marr')for(let i=0;i<finish.length;i++){
+   const j=3*i,y=xyz[j+1],light=(col[j]+col[j+1]+col[j+2])/3;
+   if(finish[i]===0&&y>1.40&&y<1.56&&light>.33&&col[j]>1.12*col[j+2])for(let k=0;k<3;k++)data.albedo[j+k]=col[j+k]=[.27,.265,.26][k];
+  }
   if(role!=='lookout'){expressions(data,materials);castFace.fit(data,role)}
   data.handPoints=Uint32Array.from(palm.keys()).filter(i=>palm[i]).map(i=>3*i);
   if(role==='rook'||role==='kade'){
@@ -860,7 +866,8 @@ const motorCast=(()=>{
       const dy=(xyz[j]-w[0])*hand[0][1]+(xyz[j+1]-w[1])*hand[1][1]+(xyz[j+2]-w[2])*hand[2][1];
       low=Math.min(low,dy);
      }
-     wrist[1]=benchY+.0008-low;
+     // A raised seat lifts the whole rig, and the table stays where it is.
+     wrist[1]=benchY+.0008-low-(target?.seat||0);
     }else if(active&&(press.anchors||target?.contactPad)){
      const anchor=target?.contactPad||V.mix(press.anchors[0],press.anchors[1],amount);
      wrist=V.sub(contact,mountToWorld(V.sub(anchor,w),[0,0,0],hand,1));
@@ -987,7 +994,7 @@ const motorCast=(()=>{
   // completes the remaining travel even if the pilot is looking down.
   const shut=Math.max(actor.closed||0,ease(blinkPhase,.524,.61)*(1-ease(blinkPhase,.638,.79)));
   const orbit=marks?.neck&&data.orbits?.[0];
-  const drape=Math.min(.9,(data.lidRest||0)*(orbit?.5:1)+(orbit?.42:.5)*lowerLids+(actor.heavy||0));
+  const drape=Math.min(.9,(data.lidRest||0)+(orbit?.42:.5)*lowerLids+(actor.heavy||0));
   const close=data.press||data.twist?(rook?.0078:.0097)*(drape+(1-drape)*shut):.011*shut;
   const {p,n}=mesh,{sqrt,abs}=Math;
   const speech=actor.speech,smile=actor.smile||0;

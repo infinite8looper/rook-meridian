@@ -11,8 +11,8 @@ const windowBooth=(()=>{
     {elbow:[-14.234001,.854347,20.895966],wrist:[-14.20649,.82047,20.61866],aim:-2.7599,pitch:-.0986,roll:-1.6118,clavicle:[.086531,.232067],swivel:.105}],
    feet:[[-14.18,ankle,20.52],[-14.16,ankle,20.84]]},
   kade:{phase:.26,support:.015,belt:[-13.871771,.726505,19.764953],chest:[-1.147234,-.826276,.099661],head:[-1.04025,-.252329,.216611],neck:[-.010666,.008593,-.001739],
-   arms:[{elbow:[-14.14439,.84896,19.563199],wrist:[-14.418,.84,19.600],aim:-.98,pitch:-.20,roll:.16,clavicle:[-.026799,.07832],swivel:-.166,rest:true,guard:[-.43,[0,1.269,.405],[0,.020,-.018]]},
-    {elbow:[-14.330924,.850827,20.014517],wrist:[-14.326477,.818,19.813084],aim:-3.12,pitch:-.065,roll:.05,clavicle:[.110816,.09058],swivel:.076,guard:[.17,[0,1.287,.344],[0,-.004,.010]]}],
+   arms:[{elbow:[-14.14439,.84896,19.563199],wrist:[-14.418,.84,19.600],aim:-.98,pitch:-.50,roll:.10,clavicle:[-.026799,.07832],swivel:-.166,rest:true,guard:[-.43,[0,1.269,.405],[0,.020,-.018]]},
+    {elbow:[-14.330924,.850827,20.014517],wrist:[-14.326477,.818,19.813084],aim:-3.12,pitch:-.26,roll:.05,rest:true,clavicle:[.110816,.09058],swivel:.076,guard:[.17,[0,1.287,.344],[0,-.004,.010]]}],
    feet:[[-14.17,ankle,19.62],[-14.19,ankle,19.93]]},
   ward:{phase:.63,belt:[-14.37,.655,18.93],chest:[-.10,-.56,.02],head:[.05,-.10,.03],neck:[0,0,0],
    arms:[{elbow:[-14.80,.88,19.14],wrist:[-14.735,.84,19.40],aim:.30,pitch:-.43,roll:.48,clavicle:[.12,.05],rest:true,lift:0},
@@ -125,7 +125,7 @@ const windowBooth=(()=>{
   // and her suit is bluer than her lips and teeth.
   const skinny=Uint8Array.from({length:xyz.length/3},(_,j)=>{const [x,y,z]=xyz.subarray(3*j,3*j+3),[r,,b]=albedo.subarray(3*j,3*j+3);return y>1.47&&Math.abs(x)<.115&&(y>1.56||r>.30&&r>1.7*b)||y>1.49&&Math.abs(x)<.07&&z>.03&&r>.9*b});
   for(let i=0;i<albedo.length;i++){
-   const v=i-i%3,k=i%3,y=xyz[v+1],hand=hands.has(v),head=skinny[v/3];
+   const v=i-i%3,k=i%3,y=xyz[v+1],hand=hands.has(v)||fitted.finish?.[v/3]===2&&y<1.25,head=skinny[v/3];
    // Sitting down, the legs are in the dark under the table.
    const tint=hand?skin:head?(y>1.62?hair:skin):!seated&&legs&&y<.92?legs:cloth,shade=seated&&!hand?.20+.80*smooth(y,.70,.98):1;
    albedo[i]=Math.min(1,albedo[i]*tint[k]*soft[k]*shade);
@@ -150,7 +150,9 @@ const windowBooth=(()=>{
   const kade=hearthSeated.cast()?.kade;
   if(!kade||lamped?.first===kade.first)return kade&&lamped;
   const {mesh}=kade,albedo=kade.albedo.slice();
-  for(const j of kade.handPoints){
+  // The bare forearm takes the same correction, or it ends in a ring at the wrist.
+  for(let i=0;i<kade.finish.length;i++){
+   const j=3*i;if(kade.finish[i]!==2||kade.xyz[j+1]>1.25)continue;
    const tint=kade.xyz[j]<0?[1.04,1.19,1.36]:[1.04,1.11,1.18];
    for(let k=0;k<3;k++)albedo[j+k]=Math.min(1,albedo[j+k]*tint[k]);
   }
@@ -208,7 +210,7 @@ const windowBooth=(()=>{
   return take?boothArticulation(take,view.lineAge,energy):{jaw:energy};
  }
  function actor(role,view,play){
-  const seat=seats[role],fitted=model(role),{belt,chest,neck}=seat,arms=seat.arms.map(arm=>({...arm}));
+  const seat=seats[role],fitted=model(role),{belt,chest,neck}=seat,arms=seat.arms.map(arm=>({...arm,seat:seat.support||0}));
   const t=view.clock,breath=Math.sin(t*1.47+seat.phase*9),drift=Math.sin(t*.61+seat.phase*17);
   const talking=roles[view.speaker]===role,mouth=talking?speech(view):null,[swing,tip,tilt]=castFace.posture(t,seat.phase);
   const pose={belt:belt.slice(),chest:V.add(chest,[.008*drift+.030*swing,.0045*breath+.016*tip+play.lean,.014*tilt]),neck,
@@ -220,7 +222,7 @@ const windowBooth=(()=>{
    a.speech=mouth;a.jaw=mouth.jaw;
   }
   if(role==='ward')wardReach(view,a,play);
-  else arms[1].contactPad=fitted.bones[1].w;
+  else if(!arms[1].rest)arms[1].contactPad=fitted.bones[1].w;
   a.pad=arms[1].pad||arms[1].wrist;
   return a;
  }
@@ -359,8 +361,31 @@ const windowBooth=(()=>{
   const elapsed=AudioDeck.recordedTime?.(clip(view));
   if(elapsed!=null)view.lineAge=elapsed;
  }
+ // The first conversation is painted. Each row is a picture, when it comes up,
+ // and the frame it drifts between as [zoom, pan, tilt] while the line plays.
+ const near=[[.97,.5,.1],[.90,.58,.05]],still=[[.93,.42,.1],[.97,.5,.1]];
+ const painted={
+  [desk]:[['pair',0,[[1,.5,.5],[.96,.45,.45]]],['rook-asks',2.5,near]],[band]:[['kade-guarded',0,[[.97,.5,.1],[.91,.5,.05]]]],
+  [pen]:[['rook-remembers',0,[[1,.5,.5],[.90,.6,.25]]]],[thumb]:[['kade-knows',0,[[.98,.5,.1],[.89,.48,.05]]]],[dressing]:[['rook-unsure',0,still]],[need]:[['kade-knows',0,[[.97,.5,.1],[.93,.5,.05]]]],
+  [lonner.ask]:[['rook-asks',0,near]],[lonner.answer]:[['kade-knows',0,[[.90,.5,.05],[.97,.5,.1]]]],
+  [ship.ask]:[['rook-unsure',0,near]],[ship.answer]:[['kade-recalls',0,[[.97,.5,.1],[.90,.5,.05]]]]
+ };
+ const paintingArt=name=>'art/booth-'+name+'.webp';
+ // The picture for this line, or nothing if it has none or has not arrived.
+ function plate(view){
+  const rows=windowBooth.painted&&!view.company&&painted[view.line];if(!rows)return null;
+  view.canvas??=rows.every(([name])=>Art.image(paintingArt(name)));if(!view.canvas)return null;
+  const [name,at,drift]=rows.findLast(([,from])=>view.lineAge>=from)||rows[0];
+  return {file:paintingArt(name),at,drift};
+ }
+ function renderPlate({file,at,drift:[from,to]},age){
+  const still=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const [surfaceZoom,surfacePan,surfaceTilt]=mix(from,to,still?0:smoothStep(clamp((age-at)/9,0,1)));
+  return renderer.storyFrame(file,{surfaceZoom,surfacePan,surfaceTilt});
+ }
  function render(view,dt){
   step(view,dt);
+  const picture=plate(view);if(picture)return renderPlate(picture,view.lineAge);
   if(!ready(view.company))return renderer.storyFrame(boothPainting.art());
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   boothPainting.render(stage.camera,view.clock,()=>dress(stage,view));
@@ -375,10 +400,11 @@ const windowBooth=(()=>{
  const pictures=()=>[hearthRain.horizon(),...art.map(name=>'art/'+name+'.webp')];
  function preload(company=true){
   boothPainting.preload();hearthSeated.preload();if(company){storyCast.preload('ward');Art.cache(SlateCase.art)}
+  else for(const rows of Object.values(painted))for(const [name] of rows)Art.cache(paintingArt(name));
   for(const name of pictures())Art.cache(name);
  }
  const ready=(company=true)=>boothPainting.ready()&&hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&pictures().every(name=>Art.image(name));
  // Other acted rooms share the clocks, the glances and the mouths.
  const acting={warm,smooth,swell,glance,mix,speech,step,roles,model,reactions,actor,facing};
- return {open,party,render,shots,preload,ready,cues,marks,seats,pinned,solitaryStar,acting};
+ return {open,party,render,plate,shots,preload,ready,cues,marks,seats,pinned,solitaryStar,acting,painted:true};
 })();

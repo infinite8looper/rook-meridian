@@ -9,7 +9,7 @@ const castFace=(()=>{
  // What each study needs to reach a face at rest. `raise` lifts the whole brow
  // and `knit` draws its inner ends down and together, so a negative value opens
  // a frown. `lid` is how far the upper lid settles over the iris.
- const rest={rook:{raise:.85,knit:-.42,lid:.02},kade:{raise:.12,knit:-.38,lid:.48},
+ const rest={rook:{raise:.85,knit:-.42,lid:.02},kade:{raise:.12,knit:-.38,lid:.26},
   ward:{raise:.1,knit:-.45,lid:0},doctor:{raise:.1,knit:-.5,lid:0},marr:{raise:.2,knit:-.6,lid:0},officer:{raise:.1,knit:-.3,lid:0},voss:{raise:.1,knit:-.3,lid:0}};
  // How much of a full raise and a full frown one point of the brow takes.
  // x runs from the eye to the temple and y up from the eye.

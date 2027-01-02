@@ -42,8 +42,8 @@ function observeHearth(record){
  if(!lastRender)lastRender=performance.now();
  const story=renderer.storyFrame.bind(renderer),mesh=renderer.mesh.bind(renderer);
  const sample={file:null,doors:0,glass:false};
- renderer.storyFrame=file=>{
-   const result=story(file),image=Art.image(file);
+ renderer.storyFrame=(file,move)=>{
+   const result=story(file,move),image=Art.image(file);
    if(!result||!image?.naturalWidth||!image.naturalHeight||(renderer.gl&&!renderer.images.has(file)))
      throw Error('Missing rendered Hearth artwork '+file);
    sample.file=file;
@@ -67,7 +67,7 @@ function observeHearth(record){
      const ready=live(...args);people=0;
      const result=render(...args);
      if(ready){
-       const [shot,count]=typeof file==='function'?file(result):[file,2];
+       const [shot,count]=typeof file==='function'?file(result,...args):[file,2];
        if(people!==count)throw Error('Hearth bar drew '+people+' of '+count+' people');
        sample.file=shot;record?.(shot);
      }
@@ -77,7 +77,8 @@ function observeHearth(record){
  table(barEntrance,()=>[barEntrance.art,4],()=>true);
  table(counterTalk,barCounter.art,()=>true);
  table(barAisle,({shot})=>shot==='walk'?[barAisle.art,3]:['live badge',1],()=>true);
- table(windowBooth,'live booth',view=>windowBooth.ready(view.company));
+ // The first conversation there is painted. Nobody is drawn over its pictures.
+ table(windowBooth,(_,view)=>{const plate=windowBooth.plate(view);return plate?[plate.file,0]:['live booth',2]},view=>windowBooth.ready(view.company));
  renderer.mesh=(key,...args)=>{
    if(typeof key==='string'){
      if((key.startsWith('arrival ')&&!key.startsWith('arrival supply '))||
@@ -149,8 +150,8 @@ export function verifyApron(samples){
 const barCuts=[
  [0,'entrance','art/hearth-entrance.webp','Arrivals bar'],[10,'counter','art/hearth-counter.webp','Olin Marr',0],
  [20,'aisle','art/hearth-aisle.webp','The last table'],[24,'aisle','live badge','The last table'],
- [28,'booth','live booth','Elias Rook',1],[36,'booth','live booth','Kade',2],
- [42,'booth',null,'Kade',2],[44,'booth','live booth','Kade',2]
+ [28,'booth','art/booth-pair.webp','Elias Rook',1],[550/18,'booth','art/booth-rook-asks.webp','Elias Rook',1],
+ [36,'booth','art/booth-kade-guarded.webp','Kade',2],[42,'booth',null,'Kade',2],[44,'booth','art/booth-kade-guarded.webp','Kade',2]
 ];
 
 export async function barFilm(evaluate){
@@ -178,7 +179,7 @@ export async function barFilm(evaluate){
  },async finish(){
    if(!await evaluate("barRecording.frames===828&&!p.recruitment.watchingWard&&hearthBarVisit.speaker==='Kade'"))
      throw Error('Incomplete bar visit');
-   return 'three timed voices, the live entrance, counter, walk and badge, both live booth shots and a live ward window';
+   return 'three timed voices, the live entrance, counter, walk and badge, three painted booth shots and a live ward window';
  }};
 }
 

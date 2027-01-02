@@ -14,12 +14,12 @@
  },
  "atlas": {
   "file": "assets/art/pub-rook-2.webp",
-  "sha256": "1a69c03cef2b9c191d474302c0cb4a1781a0b49c331f1a14df436582d458d768",
+  "sha256": "254712e4cc275a47b683af353d72ab62a87e0f728700455fb00f2c71351df28f",
   "made": "scripts/soften-seated-rook.py",
   "references": [
    {
     "file": "assets/art/seated-rook-2.webp",
-    "sha256": "10e7bc9032a9221968ba4f44fed8787656df6b0bdf44b1ae480a7cf005a885c5"
+    "sha256": "6f1f5b1354a94b9e21707afd92fdcd64014c0f00c1e0e42bc755eee449dcdfc3"
    }
   ]
  }

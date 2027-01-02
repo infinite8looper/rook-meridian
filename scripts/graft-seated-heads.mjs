@@ -48,17 +48,46 @@ function head(m){
  }
  return take;
 }
+// Both of Kade's seated thumbs were as thin as a pencil behind the nail, and
+// the right one hooked down through whatever her hand lay on. The joints were
+// read from the mesh. Fill them out and straighten the hook.
+const thumbs=[{side:-1,line:[[-.214,.842,.072],[-.220,.820,.103],[-.219,.797,.116]],fore:[[-.243,.806,.066],[-.262,.736,.071]],swell:1.3,lift:0},
+ {side:1,line:[[.216,.838,.088],[.216,.811,.106],[.204,.774,.092]],fore:[[.240,.795,.080],[.214,.735,.066]],swell:1.35,lift:.016}];
+function fleshThumbs(m){
+ const p=m.rest,ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ // The nearest place on a bent line: its distance, how far along and the spot.
+ const near=(q,line)=>{let best=[9];for(let i=0;i+1<line.length;i++){const a=line[i],d=line[i+1].map((v,k)=>v-a[k]),l=d[0]**2+d[1]**2+d[2]**2;
+  const t=Math.max(0,Math.min(1,d.reduce((n,v,k)=>n+v*(q[k]-a[k]),0)/l)),at=a.map((v,k)=>v+t*d[k]),gap=Math.hypot(...at.map((v,k)=>q[k]-v));if(gap<best[0])best=[gap,(i+t)/(line.length-1),at]}return best};
+ for(const {side,line,fore,swell,lift} of thumbs)for(let i=0;i<m.finish.length;i++){
+  const j=3*i,q=[p[j],p[j+1],p[j+2]];
+  if(m.finish[i]!==2||q[0]*side<.15||q[1]>.86)continue;
+  const [gap,u,at]=near(q,line),[other]=near(q,fore);
+  if(gap>.016||other<gap)continue;
+  const round=1+(swell-1)*ease(u/.35)*(1-.55*ease((u-.55)/.45));
+  for(let k=0;k<3;k++)p[j+k]=at[k]+(q[k]-at[k])*round;
+  p[j]+=side*lift*ease((u-.1)/.9);
+ }
+}
 const width={rest:3,expression:3,albedo:3,uv:2};
 const chunks=[];
 for(const role of ['rook','kade']){
  const file=readFileSync(motor.path(role));
  motor.install(role,new Uint8Array(file[0]===0x1f?gunzipSync(file):file));
  const seat=pair[role],stand=motor.standing(role);
+ if(role==='kade')fleshThumbs(seat);
  const gone=head(seat),come=head(stand),p=seat.xyz;
- // His seated skin is one piece from scalp to fingertips. Under the jacket
- // the two necks overlap, so neither leaves a hole at the collar.
- if(role==='rook')for(let i=0;i<gone.length;i++)if(gone[i])
-  gone[i]=+(p[3*i+1]>1.49||p[3*i+1]>1.34&&Math.abs(p[3*i])<.108);
+ // His seated skin is one piece from scalp to fingertips. The new neck brings
+ // its own collarbones. The old ones stay, drawn in by 12 mm beneath them, so
+ // that the edge of the new piece never opens onto the inside of the jacket.
+ if(role==='rook'){
+  const n=new Float32Array(p.length),ramp=(v,a,b)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
+  motor.accumulateNormals(seat,p,n);
+  for(let i=0,j=0;i<gone.length;i++,j+=3)if(gone[i]){
+   gone[i]=+(p[j+1]>1.50);
+   const l=Math.hypot(n[j],n[j+1],n[j+2])||1,sink=.012*ramp(p[j+1],1.29,1.33)*(1-ramp(Math.abs(p[j]),.135,.175));
+   for(let k=0;k<3;k++)seat.rest[j+k]-=sink*n[j+k]/l;
+  }
+ }
  const slot={seat:new Int32Array(gone.length).fill(-1),stand:new Int32Array(come.length).fill(-1)};
  const kept=[],added=[];
  // Whole triangles go, so a point stays while any triangle still needs it.

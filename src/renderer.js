@@ -3959,9 +3959,10 @@ class SpaceRenderer{
  // Leave the room clock, sound and interaction state with the caller.
  // Headless rig inspectors supply their own mesh collectors.
  get presentingStory(){return true}
- storyFrame(file){
+ // `move` carries surfaceZoom, surfacePan and surfaceTilt for a slow push.
+ storyFrame(file,move){
   this.fog=null;this.spaceDust=null;
-  const camera={eye:[0,0,0],basis:V.basis(),fov:1,surfacePan:.5,surfaceTilt:.45,closeupDetail:true};
+  const camera={eye:[0,0,0],basis:V.basis(),fov:1,surfacePan:.5,surfaceTilt:.45,closeupDetail:true,...move};
   // A single illustrated plate has no geometry cost. Keep lettering and
   // painted details at display resolution even on low flight settings.
   this.begin(camera,file,'#273b47',prefs.quality==='native'?'native':1);

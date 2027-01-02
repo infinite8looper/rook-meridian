@@ -75,7 +75,7 @@ const copperTalk=(()=>{
   return people;
  }
  function pilot(role,view,play){
-  const seat=seats[role],{belt,chest,neck,phase}=seat,arms=seat.arms.map(arm=>({...arm})),t=view.clock;
+  const seat=seats[role],{belt,chest,neck,phase}=seat,arms=seat.arms.map(arm=>({...arm,seat:seat.support||0})),t=view.clock;
   const breath=Math.sin(t*1.47+phase*9),drift=Math.sin(t*.61+phase*17),talking=names[view.speaker]===role,mouth=talking?speech(view):null;
   const a={role,fitted:model(role),feet:seat.feet,pos:[belt[0],top-contact+(seat.support||0),belt[2]],yaw:chest[0],restHands:true,bareHands:.86,grips:()=>[0,0,0],press:0,phase,
    marks:{belt:belt.slice(),chest:V.add(chest,[.008*drift,.0045*breath+play.lean,0]),neck,arms,
@@ -83,7 +83,7 @@ const copperTalk=(()=>{
    look:play.look,brow:play.brow,smile:play.smile*(talking?.7:1),jaw:0};
   if(role==='kade')arms[0].lift=play.hand;
   if(mouth){a.speech=mouth;a.jaw=mouth.jaw}
-  arms[1].contactPad=a.fitted?.bones[1].w;a.pad=arms[1].wrist;
+  if(!arms[1].rest)arms[1].contactPad=a.fitted?.bones[1].w;a.pad=arms[1].wrist;
   return a;
  }
  // The shift at the other tables, bent over its supper.
@@ -111,7 +111,7 @@ const copperTalk=(()=>{
  function render(view,dt){
   step(view,dt);
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),r=renderer;
-  copperCanteen.render(stage.camera,view.clock,{bulletin:view.line===wire||view.after,tableSpots:[[-14.06,20.50,.10,.16,.6],[-14.20,20.72,.09,.16,.6],[-14.34,19.70,.13,.12,.6],[-14.22,19.90,.10,.14,.5]],dress(){
+  copperCanteen.render(stage.camera,view.clock,{bulletin:view.line===wire||view.after,tableSpots:()=>[[-14.24,20.44,.06,.06,.6],...copperCanteen.handSpots(stage.cast)],dress(){
    boothPainting.mug(top-.780);
    for(const a of stage.cast){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}
    for(const who of company.slice(0,r.gl?3:2)){const a=diner(who,view.clock);if(a.fitted){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}}
