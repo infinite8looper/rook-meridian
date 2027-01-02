@@ -36,9 +36,15 @@ test('the earning interval says what happened and what the pilot is waiting for'
   const log=run('ui.innerHTML'),recap=run(`hollowRecaps[${chapter-1}]`);
   assert.equal(log.split(recap).length-1,1,`chapter ${chapter} recap appears once`);
   assert.match(recap,/call|Next:/,`chapter ${chapter} names the next step`);
-  run("p.port='Manhattan'");
-  assert.ok(run('dispatchBody()').includes(recap),`chapter ${chapter} dispatch`);
+  run("p.port='Manhattan';p.credits=1e7;p.rank=20");
+  // The next call has come, so the card no longer says that we wait for it.
+  const card=run('dispatchBody()'),kept=run('storyReason().lines[0]');
+  assert.ok(card.includes(kept),`chapter ${chapter} dispatch`);
+  assert.doesNotMatch(kept,/(’ll| will) call\b/,`chapter ${chapter} has been called`);
+  assert.ok(kept.split(' ').length>=20&&kept.split(/(?<=[.?!]) /).every(line=>recap.includes(line)),`chapter ${chapter} keeps the events`);
  }
+ run("p.chapter=5;p.senetSheltered=true;p.credits=0;p.rank=1");
+ assert.ok(run('waitingForHollis()')&&run('storyReason().lines[0]===hollowRecaps[4]'),'a pilot below the rank is still told to wait');
 });
 
 test('contracts and the free pilot keep their own briefs',()=>{

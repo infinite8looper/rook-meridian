@@ -1414,7 +1414,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  else if(task&&taskInput()!=='keyboard')hint=taskLine(task);
  else hint=flightHint(hint);
  text=flightHint(text);
- $('#objectivebox').innerHTML='<span class="minilabel'+(compactOrders?' compact-orders':'')+'">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>'+reasonNote();
+ $('#objectivebox').innerHTML='<span class="minilabel'+(compactOrders?' compact-orders':'')+'">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>'+reasonNote(p.mission||p.recruitment?'':'lead');
  const scan=$('#carrier-scan'),carrier=st?.barrera&&!off&&passageScanCandidate();
  if(scan){
   scan.hidden=!carrier;

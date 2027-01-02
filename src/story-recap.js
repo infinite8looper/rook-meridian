@@ -148,7 +148,10 @@ function storyReason(){
  }
  if(p.recruitment)return {key:'hollow/arrival',lines:['Haven Seven was destroyed with my ship in dock. I got Silas Lonner onto the rescue boat. He owes me for the last load, and he’s the only other person who knows about it. I need a ship, and somewhere the hospital can reach me.']};
  if(m)return {key:'hollow/'+m.index+'/'+hollowEntry(m.index,m.step)[0],lines:[hollowReason(m.index,m.step)].filter(Boolean)};
- return p.chapter?{key:'hollow/after/'+p.chapter,lines:[hollowRecaps[p.chapter-1]]}:null;
+ if(!p.chapter)return null;
+ // Once the call has come, the summary no longer says that we wait for it.
+ const waiting=awaitingAshby()||awaitingKade()||waitingForDeparture()||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda(),called=!waiting,lines=reasonSentences(hollowRecaps[p.chapter-1]).filter(line=>!called||!/(’ll| will) call\b/.test(line));
+ return {key:'hollow/after/'+p.chapter,lines:[lines.join(' ')]};
 }
 // A short screen shows the first sentence, then the buttons, then the rest.
 function reasonBelow(){return globalThis.innerHeight<=520}
@@ -157,8 +160,9 @@ function reasonNote(part){
  if(p?.slot==='register')return '';
  const reason=storyReason();
  if(!reason?.lines.length)return '';
- const lines=reasonSentences(reason.lines.join(' ')),rest=part==='rest';
- const text=(part==='lead'?lines.slice(0,1):rest?lines.slice(1):lines).join(' ');
+ // Between chapters the end of the summary says what comes next.
+ const lines=reasonSentences(reason.lines.join(' ')),rest=part==='rest',now=p.mission||p.recruitment;
+ const text=(!part?lines:now?rest?lines.slice(1):lines.slice(0,1):rest?lines.slice(0,-2):lines.slice(-2)).join(' ');
  return text?'<p class="story-reason">'+(rest?'':'<b>'+(p.mission||p.recruitment?'Why:':'So far:')+'</b> ')+esc(text)+'</p>':'';
 }
 // In flight the reason runs once as a caption where a radio call would be, a
