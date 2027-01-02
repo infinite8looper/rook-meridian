@@ -80,7 +80,8 @@ async function portVisit(play,reel,system,port,view='chase'){
   const from=V.add(b?b.exit:e.pos,V.add(V.mul(axis,b?220:e.r+500),V.mul(V.basis(Math.atan2(axis[0],axis[2]))[0],90)));
   flight.pos=from;const d=V.unit(V.sub(e.pos,from));flight.yaw=Math.atan2(d[0],d[2]);flight.pitch=Math.asin(d[1]);flight.direction=V.basis(flight.yaw,flight.pitch);
   flight.view='${view}';flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=e.id;
-  window.__port=e})();true`);
+  // Rebel ports refuse a free pilot. Give this one a welcome.
+  if(e.faction)p.rep[e.faction]=60;window.__port=e})();true`);
  await settle(play,3);
  await play.evaluate("stationTransition('dock',__port,()=>{window.__docked=true;p.port=__port.name;dockAt(__port)});true");
  await record(play,reel+'-dock',{seconds:45,until:"!!window.__docked"});
@@ -176,6 +177,23 @@ const reels={
   await settle(play,2);
   const seconds=await play.evaluate(`workshopVisits['${room}'].seconds`);
   await record(play,'shop-'+room,{seconds,each:`(t,i)=>workshopVisitInput('${room}',i,${fps})`});
+ },
+ // The Kiln strike on the Foundry freight depot, from its torpedo run.
+ async depot(play){
+  await play.evaluate(`p=newPilot('classic');spawnLocal();enterFlight();
+   p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);(()=>{
+   const s=p.mission.assault,r=s.rally,center=patrolAnchor(step());
+   flight.pos=obj().pos.slice();r.heard=3;r.age=36;updateDepotAssault(.01);r.wings.scoutBreak=true;updateDepotAssault(.01);
+   flight.pos=V.add(center,[0,0,-800]);updateDepotAssault(.01);
+   for(const slot of [0,1])hurt(world.find(e=>e.depotSlot===slot),1e6);
+   updateDepotAssault(.01);updateDepotAssault(7.01);window.__rally=r;window.__hold=setInterval(()=>{flight.hull=flight.shield=1e4;for(const e of world)if(e.depotFlight!==undefined)e.health=e.maxHealth||e.health},50)})();true`);
+  await settle(play,2);
+  // Run to the torpedo launch without recording.
+  for(let i=0;i<50&&!await play.evaluate('__rally.salvoAt!=null');i++)await settle(play,1);
+  // A hit on the pilot returns the view to the cockpit. Keep this one outside.
+  await play.evaluate('depotCameraActive=()=>true;true');
+  await record(play,'depot',{seconds:60,each:'()=>{flight.pos=V.add(patrolAnchor(step()),[640,180,-780]);flight.vel=[0,0,0];flight.speed=flight.throttle=0;flight.hull=flight.shield=1e4;for(const e of world)if(e.depotFlight!==undefined)e.health=e.maxHealth||e.health}',
+   until:"__rally.blastAt!=null&&__rally.age-__rally.blastAt>7"});
  }
 };
 for(const [reel,system,port] of (process.env.PORTS||'').split(';').filter(Boolean).map(x=>x.split(':')))

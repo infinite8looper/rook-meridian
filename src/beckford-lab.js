@@ -504,7 +504,7 @@ function advanceBeckfordBench(dt){
  const lit=view.light!==false,goal=view.target||0,current=view.position??0;
  // The stage is a heavy geared plate. It starts gently, turns at a hand
  // wheel's pace and slows into each stop.
- const left=goal-current,way=Math.sign(left),pace=Math.min((v.spin||0)+dt*34,14,Math.sqrt(2*22*Math.abs(left))+.35);
+ const left=goal-current,way=Math.sign(left),pace=Math.min((v.spin||0)+dt*70,30,Math.sqrt(2*60*Math.abs(left))+.6);
  const delta=left?way*Math.min(Math.abs(left),pace*dt):0,turn=delta===left?goal:current+delta;
  v.spin=turn===goal?0:pace;
  if(delta)view.position=turn;

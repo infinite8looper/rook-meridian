@@ -267,9 +267,9 @@ function drawDepotFires(r){
  if(!q?.surveyed||q.impactAt==null)return;
  const depot=world.find(e=>e.depot&&!e.dead),wreck=depot?null:world.find(e=>e.siteKey===depotWreckKey&&!e.dead);
  const gone=q.blastAt!=null?q.age-q.blastAt:-1,since=q.age-q.impactAt-3;
- if(!depot&&(!wreck||gone<0||gone>40))return;
+ if(!depot&&(!wreck||wreck.variant!==3||gone<0||gone>40))return;
  const halves={};
- if(wreck)visitStrikeCore(wreck,(key,_mesh,pos,basis)=>{halves[key.endsWith('-1')?-1:1]={pos,basis}});
+ if(wreck)visitStrikeCore(wreck,(key,_mesh,pos,basis)=>{halves[key==='depot-fragment--1'?-1:1]={pos,basis}});
  const scale=(depot||wreck).scale,t=q.age;
  for(const [n,[when,port,size]] of foundryDepotBursts.entries()){
   if(!size||since<when)continue;
@@ -277,12 +277,12 @@ function drawDepotFires(r){
   const side=port[0]<0?-1:1,half=halves[side];
   const at=half?mountToWorld([port[0]-side*.84,port[1],port[2]],half.pos,half.basis,scale):mountToWorld(port,depot.pos,V.basis(depot.yaw,depot.pitch,depot.roll),scale);
   const heat=smoothStep(clamp((since-when)/.8,0,1))*(gone>0?Math.exp(-gone*.11):.55+.45*clamp(since/9,0,1)),flick=.78+.22*Math.sin(t*11+n*2.3)*Math.sin(t*7.1+n);
-  r.glow(at,n%2?'#ff7f3c':'#ffb56c',scale*.24*heat*flick);
+  r.glow(at,n%2?'#ff7f3c':'#ffb56c',scale*.42*heat*flick);
   for(let k=0;k<5;k++){
    const old=(t*.36+k/5+n*.17)%1;if(old/.36>since-when)continue;
-   const out=V.unit([port[0]*.25,port[1]*.4+.25,port[2]||.3]),drift=V.mul(out,old*scale*.75);
-   if(old<.45)r.card('art/fx-detonation.webp',V.add(at,V.mul(drift,.5)),scale*(.15+.3*old),n+old,k%2?1:-1,(1-old/.45)*heat*flick,true);
-   r.card('vent-smoke/'+(n+k)%3,V.add(at,drift),scale*(.18+.55*old),n+old*.9,k%2?1:-1,.4*Math.sin(Math.PI*old)*heat);
+   const out=V.unit([port[0]*.5,port[1]*.4+.35,port[2]||.3]),drift=V.mul(out,(.16+old)*scale);
+   if(old<.45)r.card('art/fx-detonation.webp',V.add(at,V.mul(drift,.6)),scale*(.34+.5*old),n+old,k%2?1:-1,1.5*(1-old/.45)*heat*flick,true);
+   r.card('vent-smoke/'+(n+k)%3,V.add(at,drift),scale*(.3+.9*old),n+old*.9,k%2?1:-1,.6*Math.sin(Math.PI*old)*heat);
   }
  }
 }
