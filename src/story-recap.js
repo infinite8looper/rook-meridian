@@ -8,7 +8,7 @@ const hollowReasons=[
  [
   [1,'My ship and my savings burned with Haven Seven. Silas Lonner still owes me for the last load, and he is in the hospital here. Ward pays for an escort, and the ward can reach me through Kade while I fly it.'],
   [2,'A Directorate admiral is arriving on the Isar to talk peace. Ward’s job is to keep the approach clear until he’s aboard the station, and Ward is the man paying me.',()=>['approach','arrival'].includes(p.mission.isar?.phase||'approach')],
-  [3,'The Isar blew up beside Waystation Nine with a Directorate admiral aboard. Nobody knows who fired. Ward’s freighters are still carrying food and medicine to Foundry, and I get paid when they land.'],
+  [3,'The Isar blew up beside Waystation Nine with a Directorate admiral aboard. Nobody knows who fired. Ward’s convoy is still carrying food and medicine to Foundry, and I get paid when it lands.'],
   [7,'Ward knew the convoy would be hit. Somebody has been selling the schedules, and he let this one out to see who came. Now he wants to find where the raiders are based before they try again. He pays me when they’re finished, and I need it. Everything I had burned with Haven.'],
   [8,'The raiders have hit a prison ship while we were out looking for them. Thirty people are breathing off one mask line. They come first, then the search. The boat out of Haven wasn’t much better, and somebody came for me.'],
   [10,'The raiders wanted those prisoners badly, and fighters can’t carry them. Ward thinks they have a base close by. Three patrol pilots who went looking for it have stopped answering.'],

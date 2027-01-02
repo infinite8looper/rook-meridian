@@ -225,7 +225,7 @@ What was wrong with the "Rook / Why" captions, and what changed:
 - They ran between two waves of a fight, with the nearest raider 3.0 km away. The limit is now 5 km. They also stay off during a landing approach.
 - "The raiders wanted those prisoners badly" came 10 s after Ward had said so. A sentence that repeats a call from the last 90 s is left out.
 - The reason for waiting on the Isar appeared after the Isar had blown up. It now gives way to the next reason once the ship is lost.
-- "Ward's three freighters are still carrying food" appeared after Larch was lost. The number is gone.
+- "Ward's three freighters are still carrying food" appeared after Rowan and Larch were lost. It now says "Ward's convoy", which stays true with one ship left.
 
 Von Kessel isn't late. In the chapter 12 run Kade points out his ship at 547.0 s and he introduces himself at 552.1 s, with the fight still going on. In the second run the times were 2,477.1 s and 2,481.8 s. Ward and Kade answer him, and he explains the gunships' weak point at 581 s. His timing was not changed.
 
