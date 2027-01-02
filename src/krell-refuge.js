@@ -186,7 +186,7 @@ const krellTalk={
  list:['Krell','I have it. There are three names with no date against them. I’ll sit with her and go through it tonight.'],
  debt:['Elias Rook','Who drew the short straw outside that ship when you hauled us through? We never even learned their names.'],
  crew:['Krell','They volunteered. Sergeant Pell laid the first charge. The others are helping patch his ship. He’d appreciate someone remembering that part.'],
- book:['Rowan Quill','The instruction we’re missing is on vellum. The Meridian Folio. I saw the titanium case once in the coast museum. I never saw them open it.'],
+ book:['Rowan Quill','We can read where the stone points. What it’s for is written on vellum. The Meridian Folio. I saw the case once, in the coast museum. I never saw them open it.'],
  agent:['Krell','Lord Hasumi has a seat on the museum board. He can get you closer to that case than anyone in this room.'],
  go:['Elias Rook','I’ll take the request to him. Rowan stays with his instruments, and this time Mara knows where he is.'],
  together:['Kade','Make that two seats on the ferry. I haven’t been down to that coast since my father was alive.'],

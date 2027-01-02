@@ -138,7 +138,7 @@ const quillTalk={
  wickWing:['Kade','I see the cut on your chart. Elias, take my wing. We’ll keep Mara between us until she gets the mains back.'],
  wickQuestion:['Mara Senet','You came all the way to my dig with a piece of carved stone. Who sent you looking for Quill?'],
  wickWanted:['Kade','First our own patrols came after him. Then the bounty crews. At Golden Anchor those ships opened fire before anybody asked what we had.'],
- wickVoss:['Kade','We went to Quill’s lab first. There was broken glass on his desk. Voss was the only one who could still tell us where your dig was.'],
+ wickVoss:['Kade','I went to Quill’s lab first. There was broken glass on his desk. Voss was the only one who could still tell us where your dig was.'],
  wickMouth:['Mara Senet','There. Look past the ice, a little below my bow. The current opens toward Scholar’s Reach. I used to bring the empty survey boats through here.'],
  wickFirst:['Kade','I have the return on my glass. Elias, go through first. We’ll follow your drive wake.'],
  wickWarn:['Kade','Elias, you’re more than three kilometres off my wing. Bring it back. We still have people aboard that freighter.'],

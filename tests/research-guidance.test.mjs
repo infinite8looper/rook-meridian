@@ -98,7 +98,7 @@ test('an exhausted armor meter is distinct from losing Greyfin or breaching the 
 test('after relief, show the actual earnings gap and distinguish waiting, plotted and postponed dispatches',()=>{
  const run=research(5,'Willard Research Station');
  run("p.mission=null;p.chapter=3;beginStoryInterval();stationPage('concourse')");
- assert.match(run('independentBrief()'),/7,000 cr.*rank 7.*Greyfin/);
+ assert.match(run('independentBrief()'),/7,000 cr.*rank 7.*who sent Strider away/);
  run('p.credits+=6999;reload()');
  assert.match(run('independentBrief()'),/Earn 1 cr/);
  run("p.credits++;pilotRank();enterFlight();radio=null;updateDepartureInvitation(7)");

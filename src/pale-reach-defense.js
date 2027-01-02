@@ -12,7 +12,7 @@ const defenseCalls={
  losses:['Lane control','All hostile tracks clear. I still have people in suits outside. Leave the rescue channel free until we’ve counted them back in.'],
  sign:['Strider','You asked me who signs an order. My name is on the diversion. It stays there when I take this squadron home.'],
  civil:['Strider','Your civilian channel carried the first call that got through to us. Keep it. I know the number now.'],
- gate:['Kade','Strider, thank you. Rook, I’ll land here and get the lab staff out myself. Find me on Hearth once you’ve had time to get some work.'],
+ gate:['Kade','Strider, thank you. Rook, I’ll get the lab staff out. Then I’m going back to Hearth to find out who ordered those cruisers away from here. Meet me when I call.'],
  kadeLost:['Strider','Kade? Answer me. All escorts, mark her last position. I’m going back for her.'],
  flagshipLost:['Kade','Strider, do you read? Rook, I just lost the bridge signal. Nobody’s answering.'],
  guardDown:['Strider','Undaunted, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.'],

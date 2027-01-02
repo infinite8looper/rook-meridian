@@ -5,7 +5,7 @@ const rescueTalk={
  ashore:['Rook','I wanted to hear a ship creak without having to get up and see what was going to fall off. How long have we been under way?'],
  proof:['Orrel','This came in an hour ago. President Ivers signed for a clean shirt at a prison infirmary. Someone took the trouble to send us both halves of the laundry ticket.'],
  live:['Kade','That little loop below the name. She signs everything like that. I used to take the Monday patrol returns to her office.'],
- terms:['Orrel','I want you to bring her out alive. If someone else is living behind that signature, I cannot let them send her home to give orders. Do you understand what I am asking?'],
+ terms:['Orrel','She can stop this war. I want her out alive. But if something else is living behind that signature, I cannot let it go home and give orders. Do you understand what I am asking?'],
  question:['Rook','Who gets to decide which person is in there? I once spoke to a man under my ship and read he was dead in the same afternoon.'],
  promise:['Kade','I want to be the one who speaks to her. You can hold me to that when we find her.'],
  roster:['Orrel','The officer who got us the ticket runs a repair berth in the Badlands. Captain Strider will meet you inside.'],

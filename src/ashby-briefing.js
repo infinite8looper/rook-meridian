@@ -4,7 +4,7 @@ const ashbyRooms={
   bar:[
     ['Kade','Sit where you can see the door. Ward will be a minute. I went to see Lena this morning. She’s teaching the night nurse to play cribbage.'],
     ['Elias Rook','How much has the nurse lost?'],
-    ['Kade','Two breakfasts. Rook, a man named Ashby is moving artifacts across the border. His buyers know which freighters to wave through. I need somebody outside the patrol.'],
+    ['Kade','Two breakfasts. Rook, that depot you broke was storing artifacts for a man named Ashby. Somebody in uniform waves his freighters through. I need a pilot from outside the patrol to bring him in.'],
     ['Ward','Sorry I’m late. We had to get the customs key signed out in person. See this little nick in the case? Somebody tried to pry it open with a spoon.'],
     ['Kade','That key lets your scanner read bonded manifests. The tractor gets a rescue channel for live pods. Both settings are yours for this job.'],
     ['Elias Rook','If I bring him in, can I get past the other Concord gates? There’s a lot of freight I can’t bid on from here.'],
@@ -25,7 +25,7 @@ const ashbyRooms={
     ['Equipment clerk','Easy. Sit on the step a minute. I found you flat on your back. You’ve got a lump the size of a bearing.'],
     ['Elias Rook','There was a man here. A patient, in a gray coat. Did you see where he went?'],
     ['Equipment clerk','I saw a laundry cart go out and two men follow it. I didn’t see who got on. Here’s the paper you had in your hand.'],
-    ['Elias Rook','It’s the boarding list. There’s a mark by my name.']
+    ['Elias Rook','It’s the boarding list from the rescue boat. There’s a mark by my name. They’re looking for the people who got off Haven.']
   ]
 };
 const ashbyQuestions={
@@ -220,7 +220,7 @@ function ashbyBrief(){
  const scene=p.mission.ashby;
  if(!ashbyAtHearth())return 'Meet Kade and Ward at the Hearth arrivals bar.';
  if(!scene||scene.room==='bar')return 'Lena is Kestrel Four, the pilot you rescued. Meet Kade and Ward in the arrivals bar.';
- if(scene.room==='pad')return 'You have the customs key. Before you fly with Ward, return to the service stairs on the landing apron.';
+ if(scene.room==='pad')return 'You have the customs key. A man in a gray hospital coat is waiting for you on the service stairs by the landing apron. See him before you fly with Ward.';
  if(scene.room==='after')return 'Lonner slipped out of the ward with the shuttle manifest. Return to the service stairs and follow him.';
  return 'Lonner is missing. Talk to the equipment clerk on the service stairs, then send Kade the lead.';
 }

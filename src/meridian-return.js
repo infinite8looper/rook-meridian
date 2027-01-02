@@ -5,7 +5,7 @@ const homewardRadio={
   current:['Elias Rook','At Haven we had to declare anything that could hold a charge. Nobody ever asked me to meter a crate of stone. Who knew these pieces were live?'],
   ban:['Ward','The Navy knew enough to double the watch. A clerk at Hearth is drafting an order to take every piece off the market. My sister’s shop still has three on the shelf.'],
   name:['Kade','Soren, I have the cargo receipt on my desk. You can tell me who signed it when we land. I can keep the freight crews out of that room.'],
-  condition:['Ward','He asked for that before he let the ship go. Give him his own copy of the statement. He’s seen enough freight change hands without a receipt.'],
+  condition:['Ward','Ashby will talk, but he wants his own copy of the statement. See that he gets one. He’s seen enough freight change hands without a receipt.'],
   challenge:['Lane control','Vigilant to the pair coming off the Red Mesa gate. I read three life signs on two hulls. Identify yourselves.'],
   cleared:['Lane control','Gamma Six, your custody beacon checks out. The Juniper lane is clear. Vigilant will hold this side of the gate.'],
   lane:['Ward','There’s the first Juniper ring. I’m putting it on your flight display. Keep the pod beside the pressure bulkhead until the medic takes it.']

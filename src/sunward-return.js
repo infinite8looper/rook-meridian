@@ -9,7 +9,7 @@ const returnCalls={
  launch:['Kade','I’ll take you back by the short crossing. I have the moon on my scope. Come up on my private frequency.'],
  commander:['Kade','I tried to give my commander the convoy report. His desk says he was recalled to Hearth. The woman who drove him to the port says his hands were cuffed.'],
  missing:['Kade','I called the three people who sat beside me in training. Two numbers are disconnected. On the third, a man answered and asked where I was calling from.'],
- ward:['Elias Rook','What about Ward? I watched him leave the receiving deck. He meant to go back to Foundry.'],
+ ward:['Elias Rook','What about Ward? The last I heard, he was taking a convoy into Foundry.'],
  answer:['Kade','He made it. I asked him to find out who signed the order. He made me give him a number that wasn’t in the directory.'],
  contact:['Kade','Three heavy ships crossing our course. Directorate outlines. We’re a long way inside the border.'],
  hail:['Kade','Flight crossing Copper Reach, this is Nami Kade, Concord Security. Give me your registry and your destination.'],

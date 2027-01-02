@@ -121,9 +121,9 @@ function departureIntervalOrders(){
   const left=(work?.target??rankThresholds[6])-pilotWorth();
   if(left>0&&(work?.target!=null||p.rank<7)){
    const title='Earn '+num(left)+' cr more in net worth for pilot rank 7.';
-   if(atPaleWatch()&&!p.paleWatch.rescue&&commissionResidents(p.port)?.length!==0)return [title,'Kade is tracing Greyfin. Dispatch → A borrowed suit · optional rescue.'];
-   if(paleRescueLead())return [title,'Kade is tracing Greyfin. Pale Reach has an unclaimed suit signal.'];
-   return [title,'Kade is tracing Greyfin · take contracts, trade cargo or sell salvage.'];
+   if(atPaleWatch()&&!p.paleWatch.rescue&&commissionResidents(p.port)?.length!==0)return [title,'Kade is asking who sent Strider away. Dispatch → A borrowed suit · optional rescue.'];
+   if(paleRescueLead())return [title,'Kade is asking who sent Strider away. Pale Reach has an unclaimed suit signal.'];
+   return [title,'Kade is asking who sent Strider away · take contracts, trade cargo or sell salvage.'];
   }
  }
  const title=p.departureBookmark?'Return to Kade about her private flight plan.':'Meet Kade on the Hearth landing apron.';
@@ -179,7 +179,7 @@ function paleWorkLink(offers,postings){
   button('Review ferry patrol · '+num(job.reward)+' cr','reviewferry:'+flight,'act');
 }
 function departureDispatch(workLink=''){
- if(waitingForDeparture())return '<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is tracing the Greyfin</h2><p>Trade, sell salvage or fly a contract. Kade will call on a clear channel at pilot rank 7.</p><p>'+esc(progressionSummary())+'</p>'+workLink+'</article>';
+ if(waitingForDeparture())return '<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is asking who sent Strider away</h2><p>Trade, sell salvage or fly a contract. Kade will call on a clear channel at pilot rank 7.</p><p>'+esc(progressionSummary())+'</p>'+workLink+'</article>';
  const message=p.departureBookmark?'I still have the flight plan. Come back to the apron when you’re ready to trace Greyfin’s last berth with me.':ClassicStory[3].steps[0].radio.split(' — ')[1];
  return '<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Hearth landing apron</h2><p>'+esc(message)+'</p>'+button(p.port==='Manhattan'?'Meet Kade by the ship':'Plot a course to Hearth','acceptstory','act primary')+'</article>';
 }
