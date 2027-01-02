@@ -162,6 +162,12 @@ class Cast:
                 counts.setdefault(take['speaker'], {}).setdefault((digest, take.get('reference_text')), 0)
                 counts[take['speaker']][(digest, take.get('reference_text'))] += 1
         self.main = {speaker: max(c, key=c.get) for speaker, c in counts.items()}
+        # A new character has no takes yet: use the voice designed for them.
+        for card in (ROOT/'docs/voice-auditions').rglob('*.json'):
+            record, clip = load_json(card), card.with_suffix('.mp3')
+            record = record.get('record') if isinstance(record, dict) else None
+            if record and clip.exists():
+                self.main.setdefault(record['profile']['id'], (hashlib.sha256(clip.read_bytes()).hexdigest(), record['text']))
         self.paths = {}
         for paths in self.files.values():
             for path in paths:
