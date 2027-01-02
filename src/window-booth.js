@@ -42,9 +42,9 @@ const windowBooth=(()=>{
    nod:{kade:[[.1,.35,.5,.9,-.045],[4.2,4.5,4.8,5.2,-.05],[7.3,7.55,7.8,8.3,-.055]]},brow:{kade:[[.1,.4,1.3,2.0,.45],[5.6,6.0,6.6,7.2,-.5]],rook:[[4.4,4.9,6.4,7.4,-.45]]},hand:{kade:[[3.3,3.7,3.9,4.4,.022]]}},
   [log]:{shot:'kade',look:{kade:[[0,'rook'],[1.8,'table'],[2.4,'rook']],rook:[[0,'kade'],[3.0,'mug'],[3.8,'kade']]},
    nod:{kade:[[2.5,2.75,2.9,3.3,-.045],[3.6,3.9,4.1,4.6,-.05]],rook:[[4.2,4.5,4.7,5.2,.045]]},smile:{kade:[[3.4,4.1,5.2,6.4,.55]],rook:[[4.0,4.6,5.8,7.0,.5]]},brow:{kade:[[2.2,2.6,3.0,3.5,.4]],rook:[[2.6,3.0,3.6,4.2,.5]]},hand:{kade:[[2.5,2.8,3.0,3.5,.02]]}},
-  [late]:{shot:[['three',0],['ward',2.02]],look:{ward:[[0,'case'],[.55,'kade'],[2.1,'rook'],[4.9,'case'],[6.55,'rook'],[6.95,'case'],[8.05,'rook'],[9.05,'kade'],[9.9,'rook']],rook:[[0,'ward'],[5.5,'case'],[7.9,'ward']],kade:[[0,'ward'],[2.3,'case'],[4.0,'ward'],[6.0,'case'],[8.4,'ward']]},
-   nod:{ward:[[.55,.8,1.1,1.6,-.05],[3.5,3.8,4.2,4.8,-.04],[8.6,8.9,9.1,9.5,.045],[9.9,10.1,10.3,10.8,-.05]]},smile:{ward:[[.5,1.0,1.7,2.4,.35],[9.3,10.0,10.9,12.2,.55]],rook:[[9.7,10.3,11.4,12.8,.5]],kade:[[.9,1.4,2.2,3.0,.35],[9.9,10.4,11.4,12.6,.42]]},
-   brow:{ward:[[.5,.8,1.4,2.0,.6],[3.9,4.2,4.7,5.2,.5],[9.6,9.9,10.5,11.2,.8]],rook:[[9.5,9.9,10.6,11.4,.6]],kade:[[8.8,9.2,9.9,10.6,.5]]},lean:{ward:[[5.2,6.0,7.6,8.4,-.05]]},hand:{ward:[[3.45,3.75,4.2,4.7,.040]]},point:[[5.15,5.95],[7.75,8.5]],pry:[8.85,9.6]}
+  [late]:{shot:[['three',0],['ward',.95]],look:{ward:[[0,'case'],[.15,'kade'],[1.0,'rook'],[3.05,'case'],[5.15,'rook'],[5.9,'kade'],[6.55,'rook']],rook:[[0,'ward'],[3.5,'case'],[5.15,'ward']],kade:[[0,'ward'],[1.45,'case'],[2.6,'ward'],[3.8,'case'],[5.4,'ward']]},
+   nod:{ward:[[.1,.35,.6,1.1,-.05],[2.0,2.3,2.6,3.2,-.04],[5.45,5.75,5.9,6.3,.045],[6.6,6.8,7.0,7.5,-.05]]},smile:{ward:[[.05,.55,1.0,1.7,.35],[6.1,6.8,7.7,9.0,.55]],rook:[[6.5,7.1,8.2,9.6,.5]],kade:[[.45,.95,1.5,2.3,.35],[6.7,7.2,8.2,9.4,.42]]},
+   brow:{ward:[[.05,.35,.8,1.4,.6],[2.45,2.75,3.05,3.55,.5],[6.35,6.65,7.25,7.95,.8]],rook:[[6.3,6.7,7.4,8.2,.6]],kade:[[5.7,6.1,6.7,7.4,.5]]},lean:{ward:[[2.85,3.65,4.95,5.75,-.05]]},hand:{ward:[[1.95,2.25,2.45,2.95,.040]]},point:[[2.95,3.75],[4.95,5.7]],pry:[5.8,6.45]}
  };
  // Their first meeting. Both are strangers here, so the smiles wait.
  const [,desk,band,pen,thumb,dressing]=hearthMeetings.bar.map(line=>line[1]),need=hearthCounterLines.concern[1];
@@ -405,7 +405,7 @@ const windowBooth=(()=>{
  const wide=[[1,.5,.5],[.95,.5,.4]],away=[[.91,.5,.05],[.97,.5,.1]],alive=ashbyRooms.bar[6][1];
  const canvases={first:paintings('booth',painted),
   case:paintings('booth',{
-   [sit]:[['pair',0,wide],['kade-teases',3.5,near]],[laugh]:[['rook-amused',0,near]],[ashby]:[['kade-teases',0,away],['kade-briefs',1.28,near]],[late]:[['ward-arrives',0,[[1,.5,0],[.92,.5,0]]],['ward-nick',5.6,[[.86,.7,0],[.79,.66,0]]]],
+   [sit]:[['pair',0,wide],['kade-teases',3.5,near]],[laugh]:[['rook-amused',0,near]],[ashby]:[['kade-teases',0,away],['kade-briefs',1.28,near]],[late]:[['ward-arrives',0,[[1,.5,0],[.92,.5,0]]],['ward-nick',3.4,[[.86,.7,0],[.79,.66,0]]]],
    [pencil]:[['kade-recalls',0,near]],[log]:[['kade-recalls',0,near]],
    [alive]:[['kade-briefs',0,away],['kade-warns',4.2,near]]
   }),

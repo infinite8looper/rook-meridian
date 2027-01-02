@@ -60,7 +60,7 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){
  let nearest=guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel);
  const delta=V.sub(to,from),length=V.len(delta),axis=length>=1e-8?V.mul(delta,1/length):null;
  let best=nearest?nearest.fraction*length:length+1e-7;
- for(const e of nearbyFlightScene(from,length+1e-7)){
+ for(const e of nearbyFlightScene(from,length+1e-7,true)){
   // The Forge perimeter has hundreds of fixed hazards and slip members.
   // Match the radius in kesselFrameContact, including its three metres
   // of clearance. Keep moving vessels and special gate geometry below.
@@ -68,7 +68,7 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){
    const reach=e.r+3+best;
    if(Math.abs(e.pos[0]-from[0])>reach||Math.abs(e.pos[1]-from[1])>reach||Math.abs(e.pos[2]-from[2])>reach)continue;
   }else if((e.kind==='rock'||e.kind==='lane')&&!e.builtGate&&!e.choirGate){
-   const reach=Math.max(e.r||0,4*e.scale)+best;
+   const reach=(e.fieldRock?fieldRockReach*e.scale:Math.max(e.r||0,4*e.scale))+best;
    if(Math.abs(e.pos[0]-from[0])>reach||Math.abs(e.pos[1]-from[1])>reach||Math.abs(e.pos[2]-from[2])>reach)continue;
   }else if(volleyBounds){
    const radius=volleyBounds.get(e);

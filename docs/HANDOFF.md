@@ -4,6 +4,28 @@
 
 Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-flight-reviews.mjs` from the checkout. The default is a dry run. Review the candidates before using `--apply`. A zero count only covers eligible flight PNGs. Check for retired builds and agent scratch separately. Record the pass even when nothing is safe to remove. Count file sizes separately from free space on APFS, where identical copies may already share storage.
 
+## January 2 · Keys, story reasons, motion, faces and voices
+
+### January 2, 2027, 10:20 EST · First release of the January pass
+
+- **Jeremy's request:** natural motion and better models, a story that says why each task follows, regular keys instead of function keys on a Mac, and better voice direction.
+- **Branches:** `pass-2027-01` holds everything. It was merged from `keys-regular`, `story-causality`, `motion-cast`, `motion-flight` and `voice-acting`. Each has notes in `docs/pass-2027-01/`.
+- **Keys:** 1 Go To, 2 Dock or Jump, 3 Formation, 4 view, Enter follows the order on the plate, Option+1 to 9 (Alt elsewhere) switches weapons, 7 and 8 answer a cargo demand. F1 to F8 still work and saved remaps are kept. Story text still writes `(N) → Dock (F3)`; the renderer shows the real key.
+- **Story:** every Hollow Choir order has a reason (`src/story-recap.js`), shown in flight as "Rook / Why", in Orders, on Pause, Dispatch, the Mission desk and the log. 49 spoken lines are new or reworded, and 13 Second Register briefs are rewritten. No scene or fight was moved.
+- **Scenes:** seven conversations now use paintings (`assets/art/booth-*`, `captain-*`, `copper-*`, `pub-*`, `delegation-*`, `last-*`). Mouths do not move in them. Live models stay for arrivals, the stairs, the bar counter and the chart at the captains' table.
+- **Ships:** new Haven opening, tumbling wrecks, smoother cruise and docking, banked turns, a chase camera that keeps clear of beams.
+- **Found in play and fixed:** 1 fps beside the colony planet in 12.4, 750 pieces of glass checked by every shot at Juniper Beacon, and raiders that arrived without end at the start of Register 7.
+- **Voices:** new takes come from VoxCPM2 with a written direction for each line (`scripts/record-directed.py`). The old model took no direction. A new take replaces an old one only after winning two blind votes. `docs/pass-2027-01/voice-installs.json` lists each change. Nobody has listened to the 49 story lines yet.
+- **Full suite on 256f6898, Node 22:** 6,692 tests, 6,315 pass, 375 skipped, 2 failed. Both hit the 60 s script limit on a busy Mac (`jump-hole-approach`, `tidehaven-berth`) and use the same processor time as on 90160038, within about 5%. They now have 180 s, with unchanged checks, and pass. The small merges after that run (Ward's take, the Haven recorder) were covered by 188 related tests with no failures.
+- **Played on 256f6898:** chapter 1 from a new pilot with real keys in Chrome, 25 minutes, no deaths or retries, 55.7 fps on average. All 319 saved orders at 667x375 and every fourth at 1440x900 show no function key.
+- **Pages capture rehearsed on this Mac:** gallery 2, 3, 5, 8, 9 and 10 pass. The Haven film's recorder counted the old wreck and was fixed. Gallery 4, 6, 7, the crossing, audio and the apron parts were still running at the push.
+- **Browser smoke on the built site:** WebGL, Canvas and context recovery pass.
+- **Not checked:** a real phone, Windows or Linux keys, most chapters in real time.
+- **Voice judging is stuck:** agy refuses valid sound files. 46 opening lines are judged, 46 have one vote, 274 none. Recording of later lines is paused and can be resumed.
+- **Next:** voice votes for the opening through chapter 3, later chapters' voices, lanes that release a hands-off ship too close to a station, the 50-ship fight in 12.2.
+- **Questions for Jeremy:** should the story say whom Otto brought out earlier (12.4, 13.5)? May the ten old December worktrees with uncommitted edits be compared and removed?
+- **Disk pass, 08:57:** 32 GB free. Removed nine clean December worktrees (branches kept), finished captures, film passes and a test build. Kept the five working copies, the voice tools and the films cited in the notes.
+
 ## December 29 · Both campaigns and whole-game review
 
 ### December 30, 00:30 EST · Story, tasks and difficulty pass, complete

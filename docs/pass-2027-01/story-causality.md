@@ -255,6 +255,19 @@ Contact checks against 3,014 stations, planets, gates, lanes and large hulls in 
 
 With a pilot who needs 110 seconds for each raider, the release sends seven in ten minutes and leaves 4 seconds free of them, in all three save slots. Now it is three, with 190 seconds free. From the save where the driver was stuck for 12 minutes, it now beats one raider and flies on to the mission.
 
+## Round 5: the way back from the lair (12.2)
+
+The 8 frames a second were not in the raid itself, which ran at 37 to 60, but on the flight out with the cell, where 50 Choir ships are in play. The December 30 release is as slow.
+
+- The stones in the plasma field were not in the rock index either. They are now. The ten small drifting pieces are not, because they move.
+- A shot treated each rock as four to five times its real size before testing it. It now uses twice its scale. The largest of 10,005 field rocks, in every system, reaches 1.94.
+- The index was rebuilt on every step, because the list of objects was copied even when nothing had been destroyed.
+- The 12 gun platforms were tested in full for every shot. Each now has an outer bound, like the ships.
+
+Without a browser a step went from 25 ms to 12 ms. After 40 seconds the complete state is the same, byte for byte, in this fight and in the one over Juniper Beacon. In Chrome the CPU time per frame went from 60.8 ms (release) to 36.6 ms, of which the simulation took 45.5 and 16.0 ms. What is left is mostly cockpit and scene drawing.
+
+A ship resting against a detailed hull was left as it is. That check already uses a tree to skip distant faces, and its time goes into exact tests of triangles that are close to each other. On a less busy machine it took 3 to 6 ms on average and 20 ms at worst.
+
 ## Question for Jeremy
 
 **Whom did Otto von Kessel bring out before chapter 12?** In 12.4 Kade sees a path in the snow and asks how many people he brought through. He answers that he has a book of their names. In 13.5 Rook tells him, "Otto, you have people waiting in Amber Rest. You got them home once." Nothing shows that rescue or says when it happened, or whether both scenes mean the same people. Readers asked about it five times. Nothing was changed. Should the story say who they were (the lift crew from the Amber Rest print shop, for instance), or stay quiet about it?

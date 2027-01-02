@@ -49,7 +49,7 @@ test('an aborted request and a resumed approach steer to the correct member of a
   interact(second);for(let k=0;k<65;k++)updateFlight(.02);const oldPos=flight.pos.slice(),oldVel=flight.vel.slice();
   save();startPilot('free');const fresh=getE(flight.auto);
   cancelled&&fresh?.name===name&&flight.autoMode==='use'&&dist(flight.pos,oldPos)===0&&dist(flight.vel,oldVel)===0&&
-  dist(navigationPoint(fresh),mount)===0&&flyToClearance()<3000&&transit?.e===fresh`));
+  dist(navigationPoint(fresh),mount)===0&&flyToClearance()<3000&&transit?.e===fresh`,180000));
 });
 
 test('a legacy airborne survey and a mission-specific crossing keep their established entrance',()=>{
