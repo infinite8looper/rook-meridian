@@ -131,6 +131,10 @@ Last pass: Ward bringing the key and Orrel handing over the number are painted t
 longer seen. These five pictures keep faces, hands and props in the upper two thirds, clear of the caption on a phone.
 The recorders in `scripts/previews/haven.mjs` for `hearth-last-booth` and `hearth-border-delegation` counted live
 people and failed on paintings. They now check that the right paintings appear in order.
+The `hearth-window-table` still showed the live room, because its line began before the paintings had loaded. Fixed in
+`scripts/previews/setup.js`.
+Played in the real interface at 1440 by 900 and 667 by 375 in WebGL: the pub with both answers, the key, the number and
+the handshake. All seven conversations have now also been played on desktop Canvas.
 
 ## Still open
 
