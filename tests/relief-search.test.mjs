@@ -201,6 +201,6 @@ test('the capsule prompt names the moved tractor key',()=>{
  const prompt=()=>{glassText.length=0;drawSearchReceiver(960,540,glass,()=>true,[]);return glassText.join(' ')}`);
  assert.match(run('prompt()'),/TRACTOR \[B\]/);
  assert.match(run("swapPilotKey('KeyB','KeyG');prompt()"),/TRACTOR \[G\]/);
- assert.match(run('searchLog()'),/Use the tractor \(G\) within/);
+ assert.match(run('searchLog()'),/Use the tractor \[G\] within/);
  assert.match(run("ui.dataset.taskTouch='true';searchLog()"),/Use the tractor within/);
 });
