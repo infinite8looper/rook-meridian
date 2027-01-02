@@ -1083,6 +1083,8 @@ function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age
 function cinemaPortrait(speaker){
  const single={
   'Marta Yarrow':['marta-yarrow','cover','center'],
+  // Kojo Vale's niece. Nell Armitage, the freighter pilot, has her own name.
+  'Nell':['nell-vale','cover','center'],
   'Silas Lonner':['lonner-file','cover','center'],
   'Strider':['strider-captain','305% auto','64% 4%'],
   'Freeport survivor':['hearth-kez-arrival','360% auto','60% 24%']

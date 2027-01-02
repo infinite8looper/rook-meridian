@@ -13,5 +13,7 @@ test('every named campaign speaker has a portrait and the newswire keeps a plain
  assert.equal(portrait('Rook'),portrait('Elias Rook'));
  assert.equal(roles.filter(name=>name==='Marta Yarrow').length,7);
  assert.match(portrait('Marta Yarrow'),/marta-yarrow\.webp/);
+ assert.match(portrait('Nell'),/nell-vale\.webp/);
+ assert.equal(portrait('Nell Armitage'),null);
  assert.match(portrait('Freeport survivor'),/hearth-kez-arrival\.webp/);
 });
