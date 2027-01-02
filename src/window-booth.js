@@ -35,9 +35,9 @@ const windowBooth=(()=>{
    lean:{kade:[[.7,1.2,1.6,2.2,.035]]},hand:{kade:[[6.0,6.4,6.6,7.1,.026]]}},
   [laugh]:{shot:'rook',look:{rook:[[0,'mug'],[.42,'kade']],kade:[[0,'rook']]},nod:{rook:[[.7,.95,1.15,1.5,-.055]]},smile:{rook:[[0,.3,2.0,3.4,.5]],kade:[[.8,1.5,3,4.4,.5]]},
    brow:{rook:[[.5,.85,1.5,2.1,.75]]}},
-  [ashby]:{shot:'kade',look:{kade:[[0,'rook'],[1.02,'table'],[1.62,'rook'],[3.6,'window'],[4.35,'rook'],[7.05,'table'],[7.55,'rook']],rook:[[0,'kade'],[3.9,'table'],[4.7,'kade']]},
-   nod:{kade:[[.1,.32,.5,.9,.05],[2.2,2.45,2.6,3.0,-.05],[5.4,5.65,5.8,6.3,-.045],[7.5,7.8,8.0,8.5,-.06]],rook:[[2.6,2.9,3.0,3.4,-.03]]},smile:{kade:[[0,.05,.75,1.35,.62]],rook:[[0,.1,.9,1.6,.4]]},
-   brow:{kade:[[1.4,1.9,3.0,4.0,-.45],[4.9,5.4,6.7,7.3,-.35],[7.4,7.7,8.4,9.2,.35]],rook:[[2.4,2.8,3.6,4.8,-.4]]},lean:{kade:[[1.3,1.9,8.6,9.6,-.030]]},hand:{kade:[[5.7,6.15,6.4,6.9,.034],[7.9,8.1,8.3,8.8,.018]]}},
+  [ashby]:{shot:'kade',look:{kade:[[0,'rook'],[.85,'table'],[1.42,'rook'],[6.45,'window'],[7.25,'rook'],[7.75,'table'],[8.25,'rook']],rook:[[0,'kade'],[5.05,'table'],[5.85,'kade']]},
+   nod:{kade:[[.1,.32,.5,.9,.05],[4.15,4.4,4.55,4.95,-.05],[5.7,5.95,6.1,6.6,-.045],[7.95,8.25,8.45,8.95,-.06]],rook:[[4.55,4.85,4.95,5.35,-.03]]},smile:{kade:[[0,.05,.75,1.35,.62]],rook:[[0,.1,.9,1.6,.4]]},
+   brow:{kade:[[1.35,1.85,4.2,5.2,-.45],[5.3,5.8,7.3,7.9,-.35],[8.0,8.3,9.5,10.3,.35]],rook:[[4.4,4.8,6.0,7.2,-.4]]},lean:{kade:[[1.3,1.9,10.3,11.3,-.030]]},hand:{kade:[[6.35,6.8,7.05,7.55,.034],[8.8,9.0,9.2,9.7,.018]]}},
   [pencil]:{shot:'kade',look:{kade:[[0,'rook'],[1.9,'table'],[3.3,'rook'],[5.2,'window'],[6.2,'rook']],rook:[[0,'kade'],[4.3,'mug'],[6.4,'kade']]},
    nod:{kade:[[.1,.35,.5,.9,-.045],[4.2,4.5,4.8,5.2,-.05],[7.3,7.55,7.8,8.3,-.055]]},brow:{kade:[[.1,.4,1.3,2.0,.45],[5.6,6.0,6.6,7.2,-.5]],rook:[[4.4,4.9,6.4,7.4,-.45]]},hand:{kade:[[3.3,3.7,3.9,4.4,.022]]}},
   [log]:{shot:'kade',look:{kade:[[0,'rook'],[1.8,'table'],[2.4,'rook']],rook:[[0,'kade'],[3.0,'mug'],[3.8,'kade']]},
@@ -60,8 +60,8 @@ const windowBooth=(()=>{
    nod:{kade:[[.45,.7,.85,1.2,-.05],[3.65,3.95,4.15,4.6,-.05]],rook:[[1.8,2.1,2.2,2.7,-.03]]},brow:{kade:[[.1,.6,1.5,2.1,.35],[3.4,4.0,5.6,7,-.3]],rook:[[3.7,4.4,6,7.4,-.5]]},hand:{kade:[[3.5,3.85,4.3,4.9,.036]]}},
   [dressing]:{shot:'rook',look:{rook:[[0,'band'],[1.15,'mug'],[2.75,'kade'],[3.45,'mug']],kade:[[0,'rook'],[1.7,'mug'],[2.9,'rook']]},
    nod:{rook:[[.95,1.25,1.5,2.0,-.04],[3.0,3.3,3.5,4.1,-.055]],kade:[[3.6,3.95,4.2,4.8,-.04]]},brow:{rook:[[.2,.8,2.3,3.0,-.55],[2.7,3.0,3.3,3.9,.3]],kade:[[1.0,1.7,4,5.4,-.5]]}},
-  [need]:{shot:'pair',look:{kade:[[0,'mug'],[.22,'rook']],rook:[[0,'mug'],[.7,'kade']]},
-   nod:{kade:[[.25,.42,.55,.95,.045]]},brow:{kade:[[.1,.4,1.2,2.2,.55]],rook:[[.9,1.3,2.4,3.4,.3]]},lean:{kade:[[0,.6,2.8,3.8,-.03]]}},
+  [need]:{shot:'pair',look:{kade:[[0,'mug'],[.22,'rook']],rook:[[0,'mug'],[.85,'kade']]},
+   nod:{kade:[[.4,.57,.7,1.1,.045]]},brow:{kade:[[.1,.4,1.7,2.7,.55]],rook:[[1.2,1.6,2.9,3.9,.3]]},lean:{kade:[[0,.6,3.4,4.4,-.03]]}},
   [lonner.ask]:{shot:'rook',look:{rook:[[0,'band'],[.4,'kade']],kade:[[0,'rook']]},
    nod:{rook:[[.75,1.05,1.25,1.7,-.045]]},brow:{rook:[[.3,.75,1.5,2.3,.6]]}},
   [ship.ask]:{shot:'rook',look:{rook:[[0,'mug'],[.35,'kade'],[1.65,'window'],[2.7,'kade']],kade:[[0,'rook']]},
@@ -405,7 +405,7 @@ const windowBooth=(()=>{
  const wide=[[1,.5,.5],[.95,.5,.4]],away=[[.91,.5,.05],[.97,.5,.1]],alive=ashbyRooms.bar[6][1];
  const canvases={first:paintings('booth',painted),
   case:paintings('booth',{
-   [sit]:[['pair',0,wide],['kade-teases',3.5,near]],[laugh]:[['rook-amused',0,near]],[ashby]:[['kade-teases',0,away],['kade-briefs',1.34,near]],
+   [sit]:[['pair',0,wide],['kade-teases',3.5,near]],[laugh]:[['rook-amused',0,near]],[ashby]:[['kade-teases',0,away],['kade-briefs',1.28,near]],
    [pencil]:[['kade-recalls',0,near]],[log]:[['kade-recalls',0,near]],
    [alive]:[['kade-briefs',0,away],['kade-warns',4.2,near]]
   }),

@@ -33,15 +33,14 @@ const hearthMotorPhones={
   [474,"K"],[481,"AH"],[484,"D"],[488,"EH"],[501,"T"], // cadet
   [504,"SIL"], // <sil>
  ]},
- "assets/voices/97236355d759190d02fe.mp3":{hash:"1ab9669c347e1b538f1585dccdcf6803c722ba5a6d90cd31f61d36c755330bc4",seconds:2.08000,phones:[
-  [0,"SIL"], // <sil>
-  [51,"DH"],[58,"AH"],[64,"T"], // that(2)
-  [68,"Y"],[74,"UH"],[78,"R"], // your(2)
-  [83,"SH"],[100,"IH"],[108,"P"], // ship
-  [118,"AH"],[126,"N"],[130,"D"],[133,"ER"], // under
-  [139,"DH"],[143,"AH"], // the
-  [147,"K"],[159,"R"],[167,"EY"],[180,"N"], // crane
-  [195,"SIL"], // <sil>
+ "assets/voices/97236355d759190d02fe.mp3":{hash:"6b63408cf0898bee2adcffe94a3bded02e52c79caaec38737be43d3098d06ddc",seconds:1.80200,phones:[
+  [0,"DH"],[9,"AH"],[17,"T"], // that(2)
+  [21,"Y"],[32,"AO"],[37,"R"], // your
+  [44,"SH"],[58,"IH"],[67,"P"], // ship
+  [75,"AH"],[82,"N"],[85,"D"],[88,"ER"], // under
+  [92,"DH"],[99,"AH"], // the
+  [103,"K"],[114,"R"],[126,"EY"],[141,"N"], // crane
+  [159,"SIL"], // <sil>
  ]},
  "assets/voices/594c0591ddc3bf54ab05.mp3":{hash:"536994b656f76c47f5cc4c20b991e3db2ecb1cb53967b76122752fd873c48847",seconds:7.44000,phones:[
   [0,"SIL"], // <sil>
@@ -116,7 +115,7 @@ const hearthMotorPhones={
   [798,"T"],[801,"IH"], // to(2)
   [805,"G"],[814,"OW"], // go
  ]},
- "assets/voices/e1f14d6eeb7e4622efe5.mp3":{hash:"4b971940ecd722f0b4ab22caa2855501bffd8aa3cc9c71443d4be9608645a1ec",seconds:8.68206,phones:[
+ "assets/voices/e1f14d6eeb7e4622efe5.mp3":{hash:"4b971940ecd722f0b4ab22caa2855501bffd8aa3cc9c71443d4be9608645a1ec",seconds:8.68200,phones:[
   [0,"SIL"], // <sil>
   [5,"R"],[15,"EY"],[23,"D"],[27,"ER"],[39,"Z"], // raiders
   [49,"K"],[60,"IY"],[67,"P"], // keep

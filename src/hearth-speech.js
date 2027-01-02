@@ -881,8 +881,8 @@ const hearthSpeech={
   "envelope": "######bAVG29S[ZSVLXa[Wb\\RbW#JSNB##Yabba_PEZV>/;bVA##2NTUV2####;?=95+##########CP/##7a\\D/LFA,A:####LOA:5,,&##DJBB20AIEC6#"
  },
  "Elias Rook\nSomebody from Haven was out on the apron. Did he come in through here? Gray coat, favoring one leg.": {
-  "seconds": 5.6,
-  "envelope": "########DbbQOW:0OJJ]bCGHHJB#RWVKKGHGMRB#75/)##########NQI(X]Ya^S$L\\\\M`bb\\J1########;b^Y;,_b]1##^_BKXROWWKJT\\YP>#"
+  "seconds": 6.122,
+  "envelope": "##K\\b\\\\;E[MU^bOXWN?JSPSYTV\\]C(:3)############:?K*6ZbbbM*Vb\\R]^Y@#########/:YU_W,,O_]H-&###########_b]@QXZWW\\[_ZXUOG:/(#####"
  },
  "Olin Marr\nI saw a coat go by the kitchen window. I kept washing my glasses. Sometimes all a man wants is to get to the street.": {
   "seconds": 8.72,
@@ -949,8 +949,8 @@ const hearthSpeech={
   "envelope": "#############SVXXP]S0##########:@,@`\\=NQLZZT8#&'Mb[G9###########6@(#N\\>DHC9##0OS:#?7/#######Bbbba_X1##=bbZNC6###"
  },
  "Silas Lonner\nUnder the bed. People look at the shoes before they pull the curtain. It bought me enough time to get down the service stairs.": {
-  "seconds": 9.92,
-  "envelope": "#######=OVb]UbJ<R2#KEB@1)(##################:/Ubb%BaOJGb3+U,&G30030bbVIE4########(`A##(_bbb;TJ#123YO;D#+0/FK7'.84%#########`E##Y[]I#4VVSORQ=%+)<ACA?A8#####(O0LX5##EWQNOFF>B'##@I?*=/###)B411.*########"
+  "seconds": 7.252,
+  "envelope": "#GZXX_S[-ZZL@0-*################5V;FaMbI5L#;56::`O6+#4@#;ZH<<#:?bN41E@KQ2#*&#(#############bM%bbIAbbbW`H+2<OYMC3261bS#NURC=-#:]K.5'#5O?<:2%%######"
  },
  "Elias Rook\nYour wrist is bleeding. Give me the paper. I can hold that for you.": {
   "seconds": 4,
@@ -1037,8 +1037,8 @@ const hearthSpeech={
   "envelope": "######L]bbb\\##UN?#######P/bY##WC#BUU9ZD.I#SD#b`TG#D,CC##C(#QPJH<4####1@#%SPVK#BQOS`bTSJGKIGGC1?#9:A?0##"
  },
  "Elias Rook\nThat your ship under the crane?": {
-  "seconds": 2.08,
-  "envelope": "###########CC#9SC&'(bZ#*AX\\`HH)0bbb[a]A###"
+  "seconds": 1.802,
+  "envelope": "#/@9+@[bX/#ObF$aXNNGO#3W\\YTRRRK2#####"
  },
  "Kade\nMotor pool’s. Waylark, one serviceable gun, no clearance for a jump. I picked her because I know which mechanic put the engine back in.": {
   "seconds": 7.44,
@@ -1057,8 +1057,8 @@ const hearthSpeech={
   "envelope": "#######F]?9D#S:(0W]W8C\\DQD6ZV#=Wbb0BZ4bb1#CA8##########DUJbbR(AS6X,#K0*JT.CFDLID##LMA4,#####"
  },
  "Kade\nWhat do you need first, Rook?": {
-  "seconds": 1.2,
-  "envelope": "##4T(#Xb`bX%#GL?##;SS,##"
+  "seconds": 1.812,
+  "envelope": "##&/:##OW]baabG##<J4,####0?2$########"
  },
  "Kade\nRaiders keep hitting his convoys, and Ward wants a second pair of eyes. The Waylark is yours for the run. It pays, and the ward can reach you on my channel.": {
   "seconds": 8.682,

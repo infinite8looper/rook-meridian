@@ -2211,14 +2211,18 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "995f98aeb24c8a47bead.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2573179054,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "seed": 2573210730,
     "speaker": "Nami Kade",
     "text": "What do you need first, Rook?",
-    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
-    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+    "direction": "Kindness, close and quiet, lower pitch, slow with a soft round tone. Make a little space before his name.",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "judged": "win"
   },
   "07778bda283d0609e7d3.mp3": {
     "engine": "qwen3-tts",
@@ -3017,14 +3021,18 @@
     "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it."
   },
   "295da181114f47758575.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 694002049,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "3820081086700df80651737d17326a2c0d9dc2362446f0d30420b74ce36eb97c",
+    "seed": 694017887,
     "speaker": "Silas Lonner",
     "text": "Under the bed. People look at the shoes before they pull the curtain. It bought me enough time to get down the service stairs.",
-    "reference_sha256": "3820081086700df80651737d17326a2c0d9dc2362446f0d30420b74ce36eb97c",
-    "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it."
+    "direction": "Wariness. Low, quiet and dry with a quick, economical rhythm.",
+    "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it.",
+    "judged": "win"
   },
   "d85a0acfd35381131202.mp3": {
     "engine": "qwen3-tts",
@@ -3691,14 +3699,18 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "8143dbc98266d85d7a2a.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2168708041,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "seed": 2168731798,
     "speaker": "Elias Rook",
     "text": "Somebody from Haven was out on the apron. Did he come in through here? Gray coat, favoring one leg.",
-    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
-    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+    "direction": "Anxiety. Quiet and mid-low, quick, breath kept tight at the counter. Add the description in two short bursts after the question.",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "judged": "win"
   },
   "95fa40db546beaeba213.mp3": {
     "engine": "qwen3-tts",
@@ -36140,14 +36152,18 @@
     "reference_text": "I\u2019m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet."
   },
   "97236355d759190d02fe.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2535678806,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "seed": 2535726319,
     "speaker": "Elias Rook",
     "text": "That your ship under the crane?",
-    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
-    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+    "direction": "Interest, speaking up a little across the bay, middle pitch, quick and open. Put a small hopeful lift on 'your'.",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "judged": "win"
   },
   "e89b4150052f29baabc1.mp3": {
     "engine": "qwen3-tts",
