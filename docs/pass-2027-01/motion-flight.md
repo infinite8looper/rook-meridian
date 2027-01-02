@@ -62,8 +62,6 @@ The last frame of a launch covered only part of a frame's travel, so the ship hu
 | Copperfield and Ember Rest landings and launches (published films) | Gear comes down before contact and the hull settles. At Ember Rest the ship holds off beside the tower for several seconds |
 | Foundry rescue beacon, separator, valve gauge, projector ignition, Sable departure | No defect seen in eight frames from each published film. Not recorded again |
 
-Five trade lanes release the pilot at 60 m/s about 140 m short of a station or planet dead ahead: Manhattan to Detroit Munitions, both ends of Pueblo to Denver, and the two into Waterloo. With hands off the controls the ship bumps the station about a second and a half later. Changing it means changing the release throttle or moving the ring, so it was left.
-
 NPC ships still change speed at once at a lane ring, and when cruise is knocked out. In the Frostline recovery pursuit they reach cruise in about a second.
 
 ## Second round
@@ -95,6 +93,33 @@ NPC ships still change speed at once at a lane ring, and when cruise is knocked 
 
 The fight loses a ship every four seconds. Recorded one frame at a time on the quiet machine, the Canvas opening costs 28.5 ms against 27.4 ms. The 42.7 ms noted in the first round came from a machine at a load of 40 to 100. The heaviest stretch, 30 to 45 s, is cheaper than it was. The stretch after the breakup costs more, because the wreck stays in view.
 
+## Third round: lane exits
+
+A lane used to let go at 60 m/s with the throttle open, whatever lay ahead. Thirteen routes had something on that line within 2 km. They now slow the ship to 20 m/s inside the lane and release it with the throttle closed. It comes to rest 2 to 9 m further on, depending on its mass:
+
+- Manhattan to Detroit Munitions, and West Point to Cresset Relay
+- Pueblo to Denver, both ways
+- Leeds gate to Waterloo, Dublin gate to Waterloo, and Waterloo to Dublin gate
+- Blackwater to New London gate, Honshu gate to Shinagawa, Yukawa to Kansai, Hudson gate to Wetterstein
+- Stuttgart to Baden-Baden, both ways
+- Texas gate to Atka, where the ship flew into the planet's burning air
+
+The room is measured with the pilot's real hull against the real hulls ahead, each time a lane is boarded, so a moved station needs no list. Some rock fields are laid out only when the ship gets there. The lane looks again at release, and closes the throttle if rock has appeared. That happens on the inbound lane in Alaska. Every other lane keeps its speed, throttle and ride time.
+
+All 202 lanes, in both directions, were flown hands off for 30 s after release with passing ships removed. One contact remains. Near the Cambridge gate in Omega-3 a drifting pebble of ice 1.5 m in radius nudges the hull without damage. Beyond 30 s or 2 km nothing was checked.
+
+The docking collars at Haven have 24 sides instead of 12, and the hull of the fuel extractors 32 instead of 16 when seen from within 2.4 km. The freighter keeps its octagonal hull: it is the plated body shared with other ships, and its panels are fitted to the eight faces.
+
+Frames per second at 1280 by 720, before and after the rounding, on a machine at a load of 32 to 49:
+
+| Scene | Before | After |
+|-|-|-|
+| Opening film, Canvas, two runs each | 36.7, 36.3 | 36.0, 34.8 |
+| Extractor, Canvas | 58.9, 58.6 | 57.8 |
+| Both, WebGL | 60 | 60 |
+
+The second Canvas film run after the change had the highest load. A first version of the collars cost 3 frames a second, so the faces nobody can see were taken out. The Haven hub now has 2% more triangles than before.
+
 ## Tests
 
 `tests/motion-flight.test.mjs` is new. It covers the chase distance, the chase view behind a rock, banking, hull pieces and drive power. `tests/haven-opening.test.mjs` now sweeps the curved paths with real attitudes, because the old test assumed straight lines, and has two new tests for acceleration and for torpedo contact.
@@ -103,6 +128,6 @@ The opening film, a ship loss, the depot and the Beckford stage were also record
 
 ## Not checked
 
-- The video reviewer watched three second-round films: the extractor docking, the wing and the Haven escorts. It then ran out of quota again. Its flat docking turn, surging approach, unbanked wingmen and floating strut were confirmed and fixed. Two claims were wrong: the escorts are level only at the instant their turn reverses, and no seam shows in the nebula. Its complaints about angular models at close range (the extractor, the Haven bay rings and the freighter's nose) are fair and were not addressed.
+- The video reviewer watched three second-round films: the extractor docking, the wing and the Haven escorts. It then ran out of quota again. Its flat docking turn, surging approach, unbanked wingmen and floating strut were confirmed and fixed. Two claims were wrong: the escorts are level only at the instant their turn reverses, and no seam shows in the nebula. Its complaints about angular models at close range (the extractor, the Haven bay rings and the freighter's nose) are fair. The third round rounded the first two.
 - Gates, the jump hole, the battleship, Buffalo, Nago, the tin and the Beckford stage were judged from frames and telemetry only.
 - A real phone. The phone rows above are a phone-sized window on a desktop processor.

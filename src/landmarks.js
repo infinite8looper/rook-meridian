@@ -1047,10 +1047,11 @@
     for(let i=0;i<segments;i++)tri(m,lower[i],lower[(i+1)%segments],top,shade('#958c7c',.92+.12*rand()),0,[0,0,0]);
     return m;
   }
-  function havenPlate(m,face,offset,colour,butted=-1){
+  function havenPlate(m,face,offset,colour,butted=null){
     const other=face.map(pt=>add(pt,offset)),middle=midway(mean(face),mean(other));
-    // A plate butted against its neighbour needs no wall on that edge.
-    for(let i=0;i<face.length;i++)if(i!==butted){
+    // Plates fitted edge to edge over a backing need no wall on the edges
+    // named in butted, and no inner skin.
+    for(let i=0;i<face.length;i++)if(!butted?.includes(i)){
       const j=(i+1)%face.length;quad(m,face[i],face[j],other[j],other[i],colour,0,middle);
     }
     // A torn plate can fold along the diagonal. Its opposite skin still
@@ -1058,7 +1059,7 @@
     for(let i=1;i<face.length-1;i++){
       const inside=add(face[0],scale(offset,.5));
       tri(m,face[0],face[i],face[i+1],colour,0,inside);
-      tri(m,other[0],other[i],other[i+1],colour,0,inside);
+      if(!butted)tri(m,other[0],other[i],other[i+1],colour,0,inside);
     }
   }
   function havenPanelBox(m,pos,size,col,angle,tile){
@@ -1098,7 +1099,7 @@
           for(let k=1;k<rings.length;k++){
             const [d,r]=rings[k-1],[dn,rn]=rings[k];
             const plate=[face(a,d,r),face(b,d,r),face(b,dn,rn),face(a,dn,rn)];
-            havenPlate(m,plate,[0,0,-side*1.15],j%4===1?edge:hull,half?3:1);
+            havenPlate(m,plate,[0,0,-side*1.15],j%4===1?edge:hull,[half?3:1,...k>1?[0]:[],...k<rings.length-1?[2]:[]]);
           }
           if(j%4===0&&!half)tube(m,face(a,40,18),face(a,42,14),1.65,1.3,'#947f5c',8);
         }
