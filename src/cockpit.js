@@ -652,7 +652,7 @@ function updateFighterBanks(deck,fit,compact,width,height){
   button.textContent=key==null?'—':(turret?'T':'G')+number;
   button.title=label+(gun?' · '+gun.name+' · '+state+' ['+shortcut+']':' · empty');button.setAttribute('aria-label',button.title);
   button.setAttribute('aria-pressed',String(state==='armed'));button.disabled=!gun||locked;
-  if(gun){button.dataset.action='weapon:'+key;button.setAttribute('aria-keyshortcuts',shortcut)}
+  if(gun){button.dataset.action='weapon:'+key;button.setAttribute('aria-keyshortcuts','Alt+'+(i+1))}
   else{delete button.dataset.action;button.removeAttribute('aria-keyshortcuts')}
  }
 }

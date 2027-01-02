@@ -46,7 +46,7 @@ The table shows the defaults. In **Options → Edit keys**, choose a flight cont
 | Cockpit ↔ chase / rear view | 4 / hold V |
 | Minimize / expand target and weapon panels | Backspace closes open panels or reopens both. Tap each panel’s − / ＋ switch or use Controls → Ship to adjust it separately. |
 | Turret view (equipped hulls) | U; mouse rotates aim |
-| Arm or stand by a gun or turret | Shift+1–9 in the order of the Weapons list, or click the list |
+| Arm or stand by a gun or turret | Option+1–9 (Alt on Windows and Linux) in the order of the Weapons list, or click the list |
 | Fire one hardpoint | Hold Numpad 1–9 or 0. On a laptop, hold the backquote key and the matching number. |
 
 **Flying with the helm.** Select a moving friendly ship and press <kbd>1</kbd> to follow astern. Press <kbd>3</kbd> to take a formation slot. The green lamp means the order is active. Pressing the same control again releases it. To cross with a wing, join before the leader reaches the lane. On your own, select the ring and use <kbd>1</kbd> to line up or <kbd>2</kbd> to request passage and cross. Check the direction of the next relay before committing.

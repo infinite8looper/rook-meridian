@@ -190,7 +190,7 @@ real events by the scenarios above and the game state changed as stated.
 |O / P|Scan / hail the target||
 |]|Flash the signal lamp||
 |\\|Cockpit projector check||
-|1 to 9|Toggle a gun mount; Shift+1 to 9 toggles a turret mount||
+|Option+1 to 9|Toggle a hardpoint, guns first, then turrets (Alt outside macOS)||
 |Numpad 0 to 9, or backquote held + 0 to 9|Fire one hardpoint||
 
 Outside flight: arrow keys move between menu buttons, Enter chooses, Esc goes back; in a cinematic Enter or

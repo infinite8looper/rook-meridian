@@ -52,17 +52,23 @@ function pilotLogical(code){
  if(!prefs.flightKeys||!Object.hasOwn(pilotBindings,code))return code;
  return Object.keys(pilotBindings).find(k=>pilotPhysical(k)===code)||code;
 }
-// Shift with a digit sets a hardpoint and backquote with a digit fires one.
-// Neither chord may give the helm an order.
+// Option with a digit sets a hardpoint and backquote with a digit fires one.
+// Neither chord may give the helm an order. Shift is the afterburner, so a digit
+// pressed during a boost keeps its plain meaning.
 function flightKeyCode(e){
  const seat=Object.hasOwn(numberSeats,e.code)?numberSeats[e.code]:null;
  if(!seat)return pilotLogical(e.code);
- return e.shiftKey||keys.has('Backquote')?e.code:pilotLogical(seat);
+ return e.altKey||keys.has('Backquote')?e.code:pilotLogical(seat);
 }
 // The bare label, for keycaps, tables and aria-keyshortcuts.
 function pilotKey(code){
  const key=pilotPhysical(code);
  return seatLabels[key]||pilotLabels.get(key)||key.replace(/^Key/,'');
+}
+// The Alt key is printed Option on a Mac keyboard, including one paired with an iPad.
+function altKeyName(){
+ const nav=globalThis.navigator;
+ return /mac|iphone|ipad/i.test(nav?.userAgentData?.platform||nav?.platform||'')?'Option':'Alt';
 }
 // Running text and tooltips put a key in square brackets, so that “Dock [2]”
 // cannot be read as a count.
@@ -191,7 +197,7 @@ function escapeHelm(){
 }
 function keyFlight(code,e){
  if(activeSphereFilm()){if(code==='F1')openPage('pause');else if(code==='Escape'||code==='Enter')leaveFlightBroadcast();return}
- const chord=e.shiftKey||keys.has('Backquote'),answer=({F7:'drop',F8:'decline',...chord?{}:{Digit7:'drop',Digit8:'decline'}})[code];
+ const chord=e.altKey||keys.has('Backquote'),answer=({F7:'drop',F8:'decline',...chord?{}:{Digit7:'drop',Digit8:'decline'}})[code];
  if(answer&&p.policeWatch?.order?.phase==='demand'){e.preventDefault?.();respondPoliceOrder(answer);return}
  if(code==='Escape'&&flightBroadcastName()){leaveFlightBroadcast();return}
  switch(code){case 'Backspace':toggleFlightPanels('both');break;case 'BracketLeft':acknowledgeAftWarning();break;case 'Backslash':checkProjector();break;case 'Escape':escapeHelm();break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':
@@ -207,14 +213,13 @@ function keyFlight(code,e){
  case 'Period':findTarget(true,1);break;case 'Delete':clearFlightTarget();break;case 'KeyQ':secondary();break;case 'KeyB':if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight')}collect(!!e.shiftKey);break;case 'KeyE':interact();break;case 'F2':pilotCommand('goto');break;case 'F3':pilotCommand('dock');break;case 'F4':pilotCommand('wing');break;case 'KeyC':pilotCommand('cruise');break;case 'KeyW':if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight');pilotCommand('cruise')}break;
  case 'Enter':case 'NumpadEnter':followOrder();break;case 'KeyG':useSupply('bot');break;case 'KeyF':useSupply('bat');break;case 'KeyH':useSupply('mine');break;case 'KeyY':useSupply('cm');break;case 'KeyO':scanTarget();break;case 'KeyP':hail();break;case 'BracketRight':flashPilotSignal();break;case 'Space':pilotCommand('mouse');break;case 'KeyZ':flight.engineKill=!flight.engineKill;flight.cruise=false;flight.charge=0;flight.auto=null;notify(flight.engineKill?'Engines cut · inertial drift':'Engines engaged');break;case 'KeyU':flight.rearLook=false;if(flight.view==='turret'){flight.view=prefs.pilotView;flight.cam=null;notify(flight.view==='cockpit'?'Cockpit view':'Chase view')}else if(ship().turrets){flight.view='turret';flight.turretYaw=Math.PI;flight.turretPitch=0;flight.cam=null;notify(taskInput()==='touch'?'Turret view · drag to turn the guns · tap Turret view to return':'Turret view · mouse turns guns · U returns to flight')}else notify('This hull has no turret hardpoints');break;case 'F5':changeView();break;
  default:if(/^Numpad[0-9]$/.test(code)||keys.has('Backquote')&&/^Digit[0-9]$/.test(code)){const mount=triggerNumber(code);if(mount!==null)firePrimary(mount);break}
- if(e.shiftKey&&/^Digit[1-9]$/.test(code)){
-  keys.delete('ShiftLeft');keys.delete('ShiftRight');toggleWeapon(hardpointKey(Number(code.slice(-1))));
- }}
+ if(e.altKey&&/^Digit[1-9]$/.test(code))toggleWeapon(hardpointKey(Number(code.slice(-1))));
+ }
 
 }
 document.addEventListener('keydown',e=>{
  if(mode==='menu'&&page==='bindings'&&captureFlightKey(e))return;
- if(turningPhone||$('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button,.targetpanel button,.gear button,.ship-reader button,.flight-strip button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
+ if(turningPhone||$('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button,.targetpanel button,.gear button,.ship-reader button,.flight-strip button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey&&!(mode==='flight'&&/^Digit[1-9]$/.test(e.code)))return;let code=e.code;
  if(mode==='flight'&&e.code==='Escape'&&ui.querySelector('.ship-reader')){
   e.preventDefault();if(!e.repeat)closeSchematic();return;
  }
@@ -222,13 +227,13 @@ document.addEventListener('keydown',e=>{
  // Space itself, while an unfocused Enter keeps the finale's skip shortcut.
  if(mode==='flight'&&(code==='Tab'||['Enter','Space'].includes(code)&&e.target?.closest?.('.flight-broadcast button'))&&flightBroadcastName())return;
  if(mode==='flight'){
-  // A digit held past its Shift or backquote keeps the meaning it was pressed
+  // A digit held past its Option or backquote keeps the meaning it was pressed
   // with, so its repeats cannot engage a command that no release would clear.
   code=e.repeat&&physicalPresses.get(e.code)||flightKeyCode(e);
   // A key held through a menu or a launch first reaches the helm as a
   // repeat. Remember it too, or its release leaves the control engaged.
   if(!e.repeat||!physicalPresses.has(e.code))physicalPresses.set(e.code,code);
-  if(code!==e.code)e.preventDefault();
+  if(code!==e.code||e.altKey)e.preventDefault();
  }
  if(code==='Backspace'&&mode==='menu'&&['map','contacts','targetstatus','cargo','log','notebook','recorder'].includes(page)&&stack.includes('flight')){
   e.preventDefault();if(!e.repeat){stack.splice(stack.lastIndexOf('flight'));enterFlight(true,true);toggleFlightPanels('both')}return;

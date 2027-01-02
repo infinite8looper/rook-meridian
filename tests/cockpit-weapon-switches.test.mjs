@@ -21,7 +21,7 @@ test('fighter switches keep physical sockets across empty mounts, damage, standb
  run(`flight.throttle=.47;doAction(deck.bankKeys[2].dataset.action);paint();const resumed=deck.bankKeys[2].state;
   startPilot('free');paint(true);firePrimary();`);
  assert.ok(run("resumed==='standby'&&deck.bankKeys[2].state==='standby'&&weaponEnabled('0')&&!weaponEnabled('2')&&flight.mountFired[0]!==undefined&&flight.mountFired[2]===undefined"));
- run("keyFlight('Digit3',{shiftKey:true});paint();damagePilotGun(weaponMounts().find(m=>m.key==='2'),1e6,flight.pos);paint()");
+ run("keyFlight('Digit3',{altKey:true});paint();damagePilotGun(weaponMounts().find(m=>m.key==='2'),1e6,flight.pos);paint()");
  assert.ok(run("deck.bankKeys[2].disabled&&deck.bankKeys[2].state==='empty'&&deck.bankKeys[5].socket==='t0'"));
 });
 
