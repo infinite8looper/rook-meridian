@@ -208,6 +208,10 @@ The 20 most repeated, with the number of notes in the cluster:
 
 No scene was moved and no fight was changed.
 
+## Question for Jeremy
+
+**Whom did Otto von Kessel bring out before chapter 12?** In 12.4 Kade sees a path in the snow and asks how many people he brought through. He answers that he has a book of their names. In 13.5 Rook tells him, "Otto, you have people waiting in Amber Rest. You got them home once." Nothing shows that rescue or says when it happened, or whether both scenes mean the same people. Readers asked about it five times. Nothing was changed. Should the story say who they were (the lift crew from the Amber Rest print shop, for instance), or stay quiet about it?
+
 ## Waiting on recordings
 
 The 46 lines of round 1 are recorded. Three lines are marked `"round": 2` in `lines-to-record.json`: Kade's "Keep the stone", Nell's reply, and Kade's "An Iron Directorate warship", where the take says "A". Until the first is recorded, `tests/wayfarer-dialogue.test.mjs` fails and `scripts/audit-voice-coverage.mjs` exits 1.
