@@ -118,6 +118,11 @@ where somebody does something with the body.
 - To play one in the real interface: `TALK=captain node scripts/play-driver.mjs --scenario
   scripts/play/painted-talks.mjs --output DIR`. The header of the scenario lists the other options.
 
+Real play at 1280 by 720, base 90160038 and this branch in turn on the same busy machine, frames per second:
+the captains' table, its live standing line, the newswire and the booth reunion ran at 60 in both, three rounds each.
+The flight out of Copper Reach averaged 46.6 on base and 45.5 now over four rounds of 16 seconds, and single rounds
+ranged from 33 to 54, so no difference can be read from it.
+
 ## Still open
 
 - The cheek scratch and the wristband are still on Rook in the reunion months later, as in the older paintings.
