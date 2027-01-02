@@ -2482,6 +2482,8 @@ class SpaceRenderer{
    else if(mode==30||(mode==9&&em== -4.&&surfaceUV.x>=0.)){
     // Surveyed exterior scenery carries the overcast illumination measured in the painting.
     result=atlasReady>0.&&surfaceUV.x>=0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
+    // A small negative tag is a contact shadow on the painted surface.
+    if(mode==30&&em<0.&&em> -.99)result*=1.+em;
    }
    else if(mode==29){
     float r=length(loc.xz),a=atan(loc.z,loc.x);

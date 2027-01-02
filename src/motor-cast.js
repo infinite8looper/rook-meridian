@@ -998,10 +998,12 @@ const motorCast=(()=>{
   const close=data.press||data.twist?(rook?.0078:.0097)*(drape+(1-drape)*shut):.011*shut;
   const {p,n}=mesh,{sqrt,abs}=Math;
   const speech=actor.speech,smile=actor.smile||0;
+  // Lips meet when the jaw is at rest. A smile would otherwise part them.
+  const rested=(rook?.45+.9*smile:role==='kade'?.8+1.6*smile:.3+.6*smile)*(1-ease(actor.jaw||0,.01,.07));
   // Slot zero is unused by the bone palette. Keep the performance
   // controls in its first two rows and upload them with the joints.
   const acting=[smile,brow,speech?.spread||0,speech?.round||0,
-   speech?.press||0,speech?.bite||0,speech?.lipRaise||0,lip[0],2+knit,
+   Math.max(speech?.press||0,rested),speech?.bite||0,speech?.lipRaise||0,lip[0],2+knit,
    orbit?.center[1]||0,orbit?1/orbit.radius[1]:0,orbit?speech?.tongue||0:0];
   const open=jaw*.013;
   const lid=close+(1-shut)*smile*.0011;

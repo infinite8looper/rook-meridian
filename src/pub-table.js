@@ -117,7 +117,7 @@ const pubTable=(()=>{
    let shade=1;
    for(const [a,,b] of hands)shade*=1-.49*Math.exp(-((x-a)**2/.012+(z-b)**2/.004));
    shade*=1-.27*Math.exp(-((x-2.49)**2/.033+(z-.46)**2/.051));
-   m.c[j]=m.c[j+1]=m.c[j+2]=shade;
+   m.c[j]=m.c[j+1]=m.c[j+2]=shade;m.e[j/3]=shade-1;
   }
   return m;
  }
