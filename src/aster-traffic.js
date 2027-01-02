@@ -340,7 +340,7 @@ function approachAsterRing(e,target,dt,allowCruise=true){
  const delta=V.sub(target.pos,e.pos),gap=V.len(delta),dir=V.unit(delta);
  const avoid=npcSceneryDetour(e,target,dir,gap);
  advanceNpcCruise(e,dt,allowCruise&&!avoid&&gap>650);
- let pace=e.cruise?565:90;
+ let pace=npcCruisePace(e,90,565,dt,gap-650);
  for(const other of flightActors()){
   if(!other.asterTrade||other===e||other.dead||other.docked||other.fleeing||other.asterGroup!==e.asterGroup)continue;
   if(other.npcLane||other.asterLeg!==e.asterLeg)continue;

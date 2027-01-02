@@ -67,3 +67,20 @@ test('The idle drive burns low and spools with the throttle',()=>{
   for(let i=0;i<90;i++){worldClock+=1/60;pilotDrivePower()}return JSON.stringify({idle,first,full:pilotDrivePower()})})()`));
  assert.ok(q.idle<.25);assert.ok(q.first<.5);assert.ok(q.full>1.3);
 });
+
+test('Traffic gathers way into cruise and eases out of it without gaining time',()=>{
+ for(const leg of [9000,3500,2200]){
+  const q=JSON.parse(run(`(()=>{const fly=step=>{const e={cruise:false,cruiseCharge:0};let x=0,v=90,t=0,peak=0;
+   while(${leg}-x>30&&t<200){const dt=1/60,left=${leg}-x;advanceNpcCruise(e,dt,left>500);
+    const pace=Math.min(left*.8,step?(e.cruise?565:90):npcCruisePace(e,90,565,dt,left-500)),w=v+(pace-v)*(1-Math.exp(-dt*2.4));
+    if(left>120)peak=Math.max(peak,Math.abs(w-v)/dt);v=w;x+=v*dt;t+=dt}
+   return {t,peak}};return JSON.stringify({step:fly(true),ramp:fly(false)})})()`));
+  assert.ok(q.ramp.peak<300,`${leg} m leg pulls ${q.ramp.peak.toFixed(0)} m/s2`);
+  assert.ok(q.step.peak>1000);
+  assert.ok(Math.abs(q.ramp.t-q.step.t)<.35,`${leg} m leg takes ${q.ramp.t.toFixed(2)} s against ${q.step.t.toFixed(2)} s`);
+ }
+});
+
+test('A disrupted cruise drive drops out at once',()=>{
+ assert.equal(run(`(()=>{const e={cruise:true};npcCruisePace(e,90,565,1/60);disruptNpcCruise(e);return npcCruisePace(e,90,565,1/60)})()`),90);
+});

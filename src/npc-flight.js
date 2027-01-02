@@ -9,6 +9,30 @@ function advanceNpcCruise(e,dt,requested){
  e.cruiseCharge=(e.cruiseCharge||0)+available;
  if(e.cruiseCharge>=engineCruiseChargeTime){e.cruise=true;e.cruiseCharge=0}
 }
+// Drives take seconds to take up load and seconds to shed it. Each ramp is
+// centred on the instant the cruise switches: a ship starts to gather way in
+// the last of its charge, and eases off before the leg runs out. It gives
+// back what it gained, so a leg takes as long as it did when the speed
+// changed in one step. `left` is the distance to the cut. A drive which
+// is cut without warning, by a disruptor or an obstacle, still drops out.
+const npcCruiseRamp=4;
+function npcCruisePace(e,low,high,dt,left=Infinity){
+ // A ship which enters the scene under cruise is already at full drive.
+ let p=e.cruiseSpool??(e.cruise?1:0);
+ const charge=e.cruise?engineCruiseChargeTime:e.cruiseCharge||0;
+ if(!p&&charge&&!e.cruise){
+  // A short leg gets a shorter ramp, or it would brake before it has sped up.
+  const wait=engineCruiseChargeTime-charge;
+  e.cruiseRamp=clamp((left-low*wait)/high,.6,npcCruiseRamp);
+ }
+ const ramp=e.cruiseRamp||npcCruiseRamp;
+ if(e.cruise){
+  p=clamp(p+(left<high*ramp/2?-dt:dt)/ramp,0,1);
+ }else if(charge>0)p=Math.max(p-dt/ramp,.5-(engineCruiseChargeTime-charge)/ramp,0);
+ else p=p>.6?0:Math.max(0,p-dt/ramp);
+ e.cruiseSpool=p;
+ return low+(high-low)*smoothStep(p);
+}
 function ageNpcCruiseDisruptions(dt){
  for(const e of world){
   if(e.cruiseDisabled>0&&!e.warrantRole&&!e.arrestRole&&!e.evacTransport)
@@ -38,7 +62,7 @@ function updateNpcEscape(e,dt){
  if(obstacle){away=V.unit(V.add(away,V.mul(V.unit(V.sub(e.pos,obstacle.pos)),3)));e.cruise=false;e.cruiseCharge=0}
  const desired=Math.atan2(away[0],away[2]);e.yaw=normAngle(e.yaw+clamp(normAngle(desired-e.yaw),-dt*1.7,dt*1.7));const pitch=Math.atan2(away[1],Math.hypot(away[0],away[2]));e.pitch=(e.pitch||0)+(pitch-(e.pitch||0))*(1-Math.exp(-dt*2));e.roll*=Math.exp(-dt*3);
  advanceNpcCruise(e,dt,!obstacle);
- const pace=e.cruise?565:90;e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],pace),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
+ const pace=npcCruisePace(e,90,565,dt);e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],pace),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
  if(dist(e.pos,flight.pos)>6000){e.dead=true;if(focusId===e.id)focusId=null;notify(e.name+' escaped sensor range')}
  return true;
 }
@@ -53,7 +77,7 @@ function flyPatrolTerminal(e,target,dt){
  if(!hole&&distance<target.r+160&&startNpcPortVisit(e,target))return;
  const avoid=npcSceneryDetour(e,target,V.unit(delta),gap);
  advanceNpcCruise(e,dt,!avoid&&distance>850);
- steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,180)):goal,e.cruise?565:90,dt);
+ steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,180)):goal,npcCruisePace(e,90,565,dt,avoid?Infinity:distance-850),dt);
 }
 
 function npcSceneryDetour(e,destination,direction,distance){
@@ -232,7 +256,8 @@ function updateNpcRoute(e,dt,assignedPort=null){
  }
  const canCruise=!(e.cedarHaul?.window&&!e.cedarHaul.entered)&&cruiseRange&&(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
  advanceNpcCruise(e,dt,canCruise);
- let pace=forming&&escortGap>230?normal*.45:e.cruise?(inGlass?liftLeadSpeed:565):normal;
+ const drive=npcCruisePace(e,normal,inGlass?liftLeadSpeed:565,dt,clearance-500);
+ let pace=forming&&escortGap>230?normal*.45:drive;
  if(nearPort)pace=terminalTrafficSpeed(e,ports,pace,stationGap);
  const speed=e.trafficHold?0:Math.min(clearance*.8,pace)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
  const from=e.pos;
@@ -259,7 +284,7 @@ function npcCruiseGoalKey(goal){
 }
 function npcDriveSnapshot(e){
  const drive={};
- for(const key of ['fleeing','cruise','cruiseCharge','cruiseDisabled','cruiseGoal','longCruiseLeg','berthYawRate','berthPitchRate']){
+ for(const key of ['fleeing','cruise','cruiseCharge','cruiseDisabled','cruiseSpool','cruiseRamp','cruiseGoal','longCruiseLeg','berthYawRate','berthPitchRate']){
   if(e[key]!==undefined)drive[key]=e[key];
  }
  return drive;

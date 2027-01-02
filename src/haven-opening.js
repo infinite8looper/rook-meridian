@@ -32,13 +32,16 @@ function havenPacketPose(t){return flyPose(havenPacketPlace,t,{gravity:22,bank:.
 // into stations around the freighter. Each keeps its own line and timing.
 const havenPatrol=[[-38,12,-28],[36,15,-40],[4,32,-62]];
 const patrolPaths=[0,1,2].map(i=>splinePath([[300+i*12,104+i*9,470+i*70],[284+i*9,92+i*9,260+i*50],[262+i*7,78+i*9,60+i*26],[206+i*4,70+i*10,-110],[104,72+i*10,-250],[-8,92+i*10,-400],[-90,120,-640],[-140,130,-1000],[-160,140,-1600]]));
-const patrolRuns=[0,1,2].map(i=>speedCourse([[havenWatchLaunch-1,92],[16+i*.4,74],[19.5+i*.3,60],[24,62],[70,62]]));
+// They round the hub while Nell asks for company and are closing on her stern
+// when Traffic Control tells her to look back.
+const havenWatchLead=4.5;
+const patrolRuns=[0,1,2].map(i=>speedCourse([[havenWatchLaunch-1-havenWatchLead,92],[16+i*.4-havenWatchLead,74],[19.5+i*.3-havenWatchLead,60],[24-havenWatchLead,62],[70,62]]));
 function havenPatrolPlace(i,t){
  const route=patrolPaths[i].at(190-i*16+patrolRuns[i](t));
  const nose=havenPacketPlace(t+.5),near=havenPacketPlace(t-.5),yaw=Math.atan2(nose[0]-near[0],nose[2]-near[2]);
  const side=V.basis(yaw),[x,y,z]=havenPatrol[i];
  const slot=V.add(havenPacketPlace(t),V.add(V.mul(side[0],x+2.2*Math.sin(t*.61+i*2)),V.add([0,y+1.5*Math.sin(t*.47+i*1.4),0],V.mul(side[2],z))));
- const join=clamp((t-16.2-i*.4)/6.4,0,1);
+ const join=clamp((t+havenWatchLead-16.2-i*.4)/6.4,0,1);
  return V.mix(route,slot,join**3*(10-15*join+6*join*join));
 }
 function havenPatrolPose(i,t){return flyPose(t=>havenPatrolPlace(i,t),t,{gravity:24,bank:1.15})}
@@ -95,9 +98,10 @@ function havenCamera(t){
   return lookAt(eye,V.mix([30,10,15],V.add(packet,[12,-4,6]),q),.87-.05*q);
  }
  if(t<havenRadio[3].at){
-  // Ahead of the freighter, looking back past her bow at the station.
+  // Ahead of the freighter, looking back past her bow. The escorts are
+  // already closing over her quarter on the first word of the call.
   const packet=havenPacketPose(t),q=smoothRise(t,havenRadio[2].at,havenRadio[3].at),b=V.basis(packet.yaw,packet.pitch);
-  return lookAt(mountToWorld(V.mix([-15,1,50],[-25,10,64],q),packet.pos,b,1),mountToWorld(V.mix([3,5,-40],[1,-1,-30],q),packet.pos,b,1),.84);
+  return lookAt(mountToWorld(V.mix([34,-4,48],[-25,10,64],q),packet.pos,b,1),mountToWorld(V.mix([-50,20,-40],[1,-1,-30],q),packet.pos,b,1),.92-.08*q);
  }
  if(t<havenReveal){
   // The same view of the formation, then down to the keel of the station.
@@ -259,7 +263,7 @@ function renderHavenOpening(t){
    queueDriveJet(r,root,V.mul(packet.basis[0],-side),.5,Math.min(.9,Math.abs(puff)*.35),[.72,.86,1],t*9+z);
   }
  }
- if(t>=havenWatchLaunch-1&&t<havenReveal)for(const i of havenPatrol.keys()){
+ if(t>=havenWatchLaunch-1-havenWatchLead&&t<havenReveal)for(const i of havenPatrol.keys()){
   const pose=havenPatrolPose(i,t);
   drawShip(5,pose.pos,2.3,pose.basis,'#748990',drivePower(pose,.62,26),r);
  }

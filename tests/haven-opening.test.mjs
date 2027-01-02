@@ -17,14 +17,14 @@ test('the entire Haven departure clears solid geometry and the three escorts kee
   // The ships turn now. Sweep each short step of the real path, with the
   // attitude the hull has there.
   for(const [i,[index,size,pose]] of ships.entries()){
-   const from=i?havenWatchLaunch-1:0,step=.2;
+   const from=i?havenWatchLaunch-1-havenWatchLead:0,step=.2;
    for(let t=from;t<havenReveal;t+=step){
     const a=pose(t),b=pose(t+step);
     for(const [j,[mesh,pos,basis]] of obstacles.entries())
      if(sweepHullMesh(Models.ship(index),a.pos,b.pos,a.basis,size,mesh,pos,basis,1,true))bad.push([i,j,+t.toFixed(1)]);
    }
   }
-  for(let t=havenWatchLaunch-1;t<havenReveal;t+=1/60){
+  for(let t=havenWatchLaunch-1-havenWatchLead;t<havenReveal;t+=1/60){
    const points=ships.map(([,,pose])=>pose(t).pos);
    for(let i=1;i<points.length;i++)for(let j=0;j<i;j++)
     if(dist(points[i],points[j])<(j?13:36))return [[i,j,t]];
@@ -94,7 +94,7 @@ test('every craft in the opening accelerates, turns and banks within its means',
  const {run}=game({startFree:false});
  const worst=JSON.parse(run(`(()=>{
   const craft={packet:[havenPacketPose,0,havenReveal],boat:[havenBoatPose,havenEscape-1.4,havenOpeningEnd]};
-  for(const i of [0,1,2]){craft['patrol '+i]=[t=>havenPatrolPose(i,t),havenWatchLaunch-1,havenReveal];craft['raider '+i]=[t=>havenIntruderPose(i,t),havenReveal,havenBreak]}
+  for(const i of [0,1,2]){craft['patrol '+i]=[t=>havenPatrolPose(i,t),havenWatchLaunch-1-havenWatchLead,havenReveal];craft['raider '+i]=[t=>havenIntruderPose(i,t),havenReveal,havenBreak]}
   const out={},dt=.1;
   for(const [name,[pose,from,to]] of Object.entries(craft)){
    let push=0,turn=0,roll=0,a=pose(from),b=pose(from+dt);
@@ -135,4 +135,14 @@ test('the torpedoes end on the plating and the rescue boat clears the wreckage',
  })()`,120000));
  assert.deepEqual(result.ends,[true,true,true]);
  assert.ok(result.gap>0,'closest wreckage '+JSON.stringify(result));
+});
+
+test('All three escorts are in clear view for the whole of the call to look behind',()=>{
+ const {run}=game({startFree:false});
+ const call=JSON.parse(run('JSON.stringify(havenRadio[2])'));
+ for(let t=call.at;t<=call.at+call.seconds;t+=.2)for(const i of [0,1,2]){
+  const q=JSON.parse(run(`(()=>{const c=havenCamera(${t}),d=V.sub(havenPatrolPose(${i},${t}).pos,c.eye),[x,y,z]=c.basis.map(a=>V.dot(d,a)),f=1/Math.tan(c.fov/2),far=V.len(d);
+   return JSON.stringify({x:x/z*f*9/16,y:y/z*f,z,hidden:!!meshContact(Landmarks.havenHub(),c.eye,V.mul(d,1/far),far)})})()`));
+  assert.ok(q.z>0&&Math.abs(q.x)<.95&&Math.abs(q.y)<.8&&!q.hidden,`fighter ${i+1} at ${t.toFixed(1)} s: ${JSON.stringify(q)}`);
+ }
 });

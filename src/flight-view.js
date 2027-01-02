@@ -346,7 +346,10 @@ function npcDrivePower(e){
  }
  if(worksCarrier(e)&&!e.cruise)return normal*smoothStep(clamp(speed/20,0,1));
  if(e.backhaul&&!e.formedUp)return normal*smoothStep(clamp(speed/24,0,1));
- if(e.cruise)return 3.5;
+ if(e.cruise||e.cruiseSpool>0){
+  const idle=e.thrust??normal;
+  return e.cruiseSpool==null?3.5:idle+(3.5-idle)*smoothStep(e.cruiseSpool);
+ }
  if(e.passageRole==='lead'||e.passageRole==='wing')return clamp(speed/220,.12,1.4);
  return e.thrust??normal;
 }
