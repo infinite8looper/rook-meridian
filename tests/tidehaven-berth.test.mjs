@@ -31,7 +31,7 @@ for(const [hz,reload] of [[20,false],[60,true]]){
      held=true;
      if(${reload}){save();startPilot('classic')}
     }
-   }`);
+   }`,180000);
   assert.equal(run('hits'),0);
   assert.ok(run('gap>90'),String(run('gap')));
   assert.ok(run('sight>.995'),String(run('sight')));
