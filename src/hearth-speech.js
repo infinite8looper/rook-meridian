@@ -28,9 +28,9 @@ const hearthSpeech={
   "seconds": 4.561,
   "envelope": "###==GFNS,#6=##\\K^MRXYWT2/E[@##HP:0+############AbbT]E/G`[^T\\bZ&+4[EVT)#XEMZbR#:PSbJ########"
  },
- "Kade\nI kept Ashby’s docket open until a real person signed for him. His interview gave us a warehouse full of the same stones. Someone cleared the convoy before my office even filed for a route.": {
-  "seconds": 10.480125,
-  "envelope": "##US--\\b#,7QYY.#QT*#NZP2FT6-ID#LLMMB#7RXV<Qbb^+*@Q=#:I>#=DKJ2#D>3742/########\\2bbbbPHbb@LbVFE#UIB_]XFGPD)##9\\^aP.DC##ILG9##AHB<62############]T[^\\B)#K`bPOS&<Y\\VACXTM6N##QTJRJ2<EB#9<*##-F3JH#9JHH?##CE@8EA960####"
+ "Kade\nAshby talked before they moved me off his case. He gave us a warehouse full of carved stones. Someone had cleared them to travel before my office even filed for a route.": {
+  "seconds": 9.632,
+  "envelope": "#)1##=W'%2SI###HB##<[__TVZY[^W3#QZPKB#,4####LK8################IHXbbIU#JYG[Z\\S40HB+##=PN#*#3LQ2####KX`VA/##############ZbbbXLP###Pbb`&UY>@##9W[6^AN>#4WZ]QA#T^B#B?##KKTaA#,OTb^F##FWVARbbG#######"
  },
  "Elias Rook\nWho had the authority to do that?": {
   "seconds": 2.32,
@@ -52,9 +52,9 @@ const hearthSpeech={
   "seconds": 6,
   "envelope": "#####XV]^][E)##=Yb6P_bbb,)FTVZZU?3H7[VG^bN0P)DIIHMK;D<3-######C(Hb2#Yb`#IZ1HXVQ##5MMMOTVRB.#5FALTC4IH2%3C9#3#26845-(####"
  },
- "Kade\nWillard has the instruments to examine Ashby's cargo. Come with me. I'd like one person there whose report I can trust.": {
-  "seconds": 6.4,
-  "envelope": "##*EbbbaDN\\Q;#&8P/#F&JT8##ION3###K0#CKEI>7;<##5D*#*79,481+###(1bbbH#4L<2&##########@@TV11M[UV%E^M#J]`b_^JCV(KJ##DRHF#C=##A=4%###"
+ "Kade\nWillard has the instruments to tell us why anyone would kill for those stones. Come with me. I'd like one person there whose report I can trust.": {
+  "seconds": 8.432,
+  "envelope": "#$?\\WQYTA#-RG&K1KY9#KQOH6##E#4VUP/#MYR5=Zb`U\\URT###%bbP#HIRQ7##<WRE94&#################@bb_K#4?2)################SOLb['#Cbbb\\+)[T#G__`_ZI+NO#J5#&I^I6E<$II#%#HU2#########"
  },
  "Ward\nStay inside three klicks of the carrier until you land. Kade put an escort bonus on your docket. Buy me breakfast when I get back.": {
   "seconds": 8.16,
@@ -544,9 +544,9 @@ const hearthSpeech={
   "seconds": 6.8,
   "envelope": "#######6##bY4RC>R9VZS>&SI#LNUSbSRNbb9#=HL:HD?8%#######53B5$LMGIKD,,YUXIEZSSQW6########0,#PFA##VE8H8+LR#>9.##########K\\bLQbbASY=<;730####"
  },
- "Tobin\nNami Kade. The voice off my receiver. Tobin Vale, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.": {
+ "Tobin\nNami Kade. The voice off my receiver. Tobin Hobbs, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.": {
   "seconds": 7.6,
-  "envelope": "######.X`Rb?$?bZXE-&#########M:bbb1#Z_E#INOV7##b[:;0#########XbMaNGIZSMA+##########JF#B^bZW^RJWVM1RZP$#6NHLHOWV^QZKWMMB/Lb[\\FUG5A;D-<CMN)#KE##;IIB7NI1##"
+  "envelope": "####2WTQT)P`PD(########:[IbbQ#[Z69VPFK)#WS@94########KbA^OEXZO6########Q#<ba[U@L8######HaZ88`[J##7C8)####CCTbbW\\PVOKUL8^bbOYU>I@EP#MGNTC#MU3#3XDHD;B4&##"
  },
  "Elias Rook\nHe gave me the bed over the shop when I was nine. Paid me to sort screws. Years later I found out he mixed them up again every night.": {
   "seconds": 7.92,
@@ -608,9 +608,9 @@ const hearthSpeech={
   "seconds": 5.68,
   "envelope": "####5RX_bbY-##&JB#N3#VL(MbbbY:N_5T^J]X[RNPObRRQGLLJLSLVNOTNVMXTJG5$QM2###################)\\/-ZbbTFUFUYH##D&)UNI>*#"
  },
- "Elias Rook\nTobin, this is Nami. That’s Doctor Senet. She needs a quiet place to work and we need to find an archaeologist who stopped writing home.": {
-  "seconds": 7.28,
-  "envelope": "############_bbCXO3##A]*JR<bb_ZOOF0####)UQ###bU=#<B##MXKE6##########BVQQ6;A)*bb`Z),abA#8TJZQC#CLOWZYP2A#KSPIOMSP6#KOPPME+:5##92##QK@#5QMDD<1?@@7-#"
+ "Elias Rook\nTobin, Doctor Senet needs a quiet place to work, and we need to find an archaeologist who stopped writing home.": {
+  "seconds": 6.56,
+  "envelope": "#################`bbLQ8%#bb@#`>#Lb^YA)MS2:@##R`YN#/PR4#0NCNZU@##########&;KX_\\1R+#aab\\Q[F;RQ#2Sba`YN:(6.##-/##;QL6#3IK@>:-8A<4(#####"
  },
  "Mara Senet\nI can read part of this, with time. I still need Rowan Quill. Last time he disappeared for a field season he left his itinerary with a pilot out in Greenwater.": {
   "seconds": 10,
@@ -900,9 +900,9 @@ const hearthSpeech={
   "seconds": 4.96,
   "envelope": "#################?O5^bNS1]`1#ZbXM@5'########SI#J*#XbbbU##G:4?6'###############R.3\\YV^C.I=#/A=4+#####"
  },
- "Elias Rook\nMilo Rell sent his clearance. I heard the acknowledgment. They fired anyway. I’ve got the time and the flight numbers.": {
-  "seconds": 7.84,
-  "envelope": "##########H^__[[REbb[SE$#QY@D5#'%aaQF9+##############3E9YbLBUH#KURUPC#-D;(##########Kb@#)b]Z^TO[^]LBA:3(#############?C-bQ#J+%Yba__^UEF##;b^S,7DD?.8/########"
+ "Elias Rook\nMilo Rell was on the Haven boat with me. He sent his clearance and they fired anyway. That’s two of us now. I’ve got the time and the flight numbers.": {
+  "seconds": 9.682,
+  "envelope": "#FZVYTHLMTHOb\\\\XLLA8TVNJKJPV^AMMDP_R<=B0#6;94*################8J#4bbP>##89bb]OD*/@AE?##]ZSMK@MIC<==96%##############,SbN##(bbbG>H4#5K?:;6-################CU?RbR$9##?YVOKC:9##7W^N15>;72:5########"
  },
  "Elias Rook\nI got Milo Rell clear of three Navy ships. He’s carrying part of the Haven ledger. If we put his name in your report, they’ll be waiting when he lands.": {
   "seconds": 8.4,
@@ -920,9 +920,9 @@ const hearthSpeech={
   "seconds": 1.92,
   "envelope": "#############=X[bZ#@V-?]bb^E#2RZTH4####"
  },
- "Kade\nTwo breakfasts. Rook, a man named Ashby is moving artifacts across the border. His buyers know which freighters to wave through. I need somebody outside the patrol.": {
-  "seconds": 8.800125,
-  "envelope": "####`bTV@##>8##################9bbS(.IV]]b__^P;DJM<##DEN7.P^bF_M?CJS95F2#0,%<=+#3%4<91/-)##########5;##QVZbbW(O^aJb&###VbbbK##9J[b0##3QUJ3$#########:TaW###YXRa]_X[C#VW4:,,#%NS3#"
+ "Kade\nTwo breakfasts. Rook, that depot you broke was storing artifacts for a man named Ashby. Somebody in uniform waves his freighters through. I need a pilot from outside the patrol to bring him in.": {
+  "seconds": 10.672,
+  "envelope": "####YO)HM:##(>6############1HbS#%#N\\6-;VJ-_XHHJ'G][<#7G###UW\\XN3D^XR1;S?###.SRRWYZUWXUF/#KKD$##B:3&###########]b_^bbb[XbbbH#L[SNI_bbE#8J###[SFX<##=LG;+###########=V]bNT#,*U^X\\6#CJPV9#9RO7D(?##UaY.D-#XVURQVUL=1#####"
  },
  "Ward\nSorry I’m late. We had to get the customs key signed out in person. See this little nick in the case? Somebody tried to pry it open with a spoon.": {
   "seconds": 10.8,
@@ -980,9 +980,9 @@ const hearthSpeech={
   "seconds": 6.88,
   "envelope": "#######%KJ##`baZL\\WbbAT#-;E<##ELMLEA13?:##Jbbb_abR#;NMIMA9*#############>5@YW^,#@TBF9;FC=GD><61###########QbW#G(@_O/`DVJ>GCDGFE?0<GFD90###"
  },
- "Elias Rook\nIt’s the boarding list. There’s a mark by my name.": {
-  "seconds": 3.36,
-  "envelope": "################C`-#9^>NbbbWZRF=3&########FM?[X^ba8##XXSXWSUXZZRD6##"
+ "Elias Rook\nIt’s the boarding list from the rescue boat. There’s a mark by my name. They’re looking for the people who got off Haven.": {
+  "seconds": 9.182,
+  "envelope": "#)ST#####TVI?#\\bbbY^ZVSOLIG1###*##4\\^aZPHNYZC###4ED3*CFE=&#####################=YW:NZbbbb_N+#$#:UTSUNMJIHIGD=<81###################7Q]Xb_#Sbb=#VDX6#'W[09JF:LG2OWWRRRP:##2OQM68;:4)#####"
  },
  "Elias Rook\nWhich names did they recognize?": {
   "seconds": 2.32,
@@ -1060,9 +1060,9 @@ const hearthSpeech={
   "seconds": 1.2,
   "envelope": "##4T(#Xb`bX%#GL?##;SS,##"
  },
- "Kade\nWard wants a second pair of eyes. The Waylark is yours for the run, if you want the job.": {
-  "seconds": 4.321,
-  "envelope": "#5Zbb=Pb_F#;##VJ#SI#BOP@EMGB98###BJOab]]]Q#EB#6UYXI##A4L7LUTOF?8#######A3[Wb[1J08VSK:##"
+ "Kade\nRaiders keep hitting his convoys, and Ward wants a second pair of eyes. The Waylark is yours for the run. It pays, and the ward can reach you on my channel.": {
+  "seconds": 8.682,
+  "envelope": "#.Q]ZR[U,###G7#-ROYWR.#%FWWYBQRNHH4####,OXOEXba^T<?XS=#A'#;S-FT<##EJLB3?EIE95'#######GJbb_]bN#O=.J`b_\\@##JDO@KRF93.#######Q##,ObbZQB###;SWN>YbbX0#1SJHbW##COOMIDA8##KPK?4#####"
  },
  "Elias Rook\nCan you get word to Lonner?": {
   "seconds": 2,

@@ -273,13 +273,10 @@ const slateDeck=(()=>{
   return [from[0]+d*Math.sin(at),a[1]+(b[1]-a[1])*t,from[2]+d*Math.cos(at)];
  }
  function reach(at,wrist,fingers,palm,weight=1){return goldenReach(at.pos,at.yaw,wrist,fingers,palm,weight)}
- // Both palms cradle the open case until the custody form is signed.
- function casePose(held,clock){
-  const breath=.004*Math.sin(clock*1.3),up=goldenPlace(kade,[0,1.075+breath,.335]);
-  if(held)return {pos:up,basis:V.basis(kade.yaw+Math.PI,-.13)};
-  return {pos:[slateBench.pos[0]-.10,slateBench.top+.03,slateBench.pos[2]+.02],basis:V.basis(.42)};
- }
- function stage(frame,state,clock,t,deckAge,held){
+ // The open case lies on the bench beside her. In her hands it read as a
+ // keyboard hanging in the air.
+ const casePose=()=>({pos:[slateBench.pos[0]-.10,slateBench.top+.03,slateBench.pos[2]+.02],basis:V.basis(.42)});
+ function stage(frame,state,clock,t,deckAge){
   const sway=(phase,k=1)=>[.020*Math.sin(clock*.43+phase)*k,-.02+.008*Math.sin(clock*.61+phase*2),.011*Math.sin(clock*.37+phase)*k];
   const speaker=names[frame.speaker],pod=[0,1.25,state.z],people=[];
   const watch=sentry(state),far=state.leg?[watch.pos[0],1.66,watch.pos[2]]:pod;
@@ -291,15 +288,15 @@ const slateDeck=(()=>{
   const glance=smoothStep(clamp(Math.sin(clock*.37)*3-1.7,0,1));
   people.push({...rook,role:'rook',phase:.83,body:sway(2.3),hands:side=>side>0?right:null,
    look:following?turnTo(eyes.rook,pod,eyes.kade,speaker==='rook'?.35:glance):V.mix(eyes.kade,frame.deckKey==='guard'||frame.deckKey==='witness'?far:[5.2,1.5,5],speaker==='rook'?.12*glance:.35*glance)});
-  const settle=goldenHold('case',held?1:0,held?1:0,3.4),say=goldenHold('say',+(speaker==='kade'&&!held&&['ward','interview'].includes(frame.deckKey)&&t>.4&&t<4.6),0,3.6);
-  const hold=side=>reach(kade,[side*.128,1.030,.245],[-side*.36,.05,1],[-side*.42,.88,.05]);
-  const bench=reach(kade,[-.33,1.015,.30],[-.25,-.18,1],[0,-1,-.1]),talk=reach(kade,[.24,1.13,.34],[-.12,.14,1],[-.35,.88,.1]),low=reach(kade,[.235,1.0,.06],[-.55,-.45,.62],[-1,.1,-.2]);
+  const say=goldenHold('say',+(speaker==='kade'&&['ward','interview'].includes(frame.deckKey)&&t>.4&&t<4.6),0,3.6);
+  const talk=reach(kade,[.24,1.13,.34],[-.12,.14,1],[-.35,.88,.1]),low=reach(kade,[.235,1.0,.06],[-.55,-.45,.62],[-1,.1,-.2]);
   people.push({...kade,role:'kade',phase:.58,body:sway(1.1),hands:side=>{
-   const from=side<0?bench:low,out={weight:1};
-   for(const part of ['wrist','fingers','palm'])out[part]=V.mix(side<0?from[part]:V.mix(from[part],talk[part],say),hold(side)[part],settle);
+   if(side<0)return null;
+   const out={weight:1};
+   for(const part of ['wrist','fingers','palm'])out[part]=V.mix(low[part],talk[part],say);
    return out;
   },look:following?turnTo(eyes.kade,pod,eyes.rook,speaker==='kade'?.15:.45*glance):frame.deckKey==='posting'?V.mix(far,eyes.rook,smoothStep(clamp((t-2.4)/1.2,0,1))):
-   V.mix(eyes.rook,held?casePose(true,clock).pos:[1,1.4,9],speaker==='kade'?.16*glance:.42*glance)});
+   V.mix(eyes.rook,[1,1.4,9],speaker==='kade'?.16*glance:.42*glance)});
   const walking={along:state.on,distance:state.leg?21:13,strides:state.leg?30:18};
   if(state.z<31){
    const medic=[0,0,state.z-2.16],grip=side=>({wrist:[side*.313,1.158,state.z-1.752],fingers:[side*.04,-.34,.94],palm:[0,-.94,-.34],weight:1});
@@ -392,7 +389,7 @@ const slateDeck=(()=>{
   const age=Math.max(0,deckAge-(saved?.setupAt??deckAge)),t=AudioDeck.recordedTime?.(VoiceBank.key(frame.line,frame.speaker))??cinema.age;
   const phone=r.canvas?.clientHeight<=520,aspect=(r.canvas?.clientWidth||16)/(r.canvas?.clientHeight||9);
   goldenPace('slate/'+setup,deckAge,age);
-  const held=!saved?.caseAt&&!p.mission?.custodySigned,scene=stage(frame,state,deckAge,cinema.age,deckAge,held);
+  const scene=stage(frame,state,deckAge,cinema.age,deckAge);
   const camera=cameraFor(setup,age,phone,aspect),flicker=1+.010*Math.sin(deckAge*7.3)+.008*Math.sin(deckAge*11.7);
   r.fog=null;r.spaceDust=null;camera.enclosedWorkroom=camera.roomLamps=true;
   // The first and last lamps burn warm and the middle one is a cold work light.
@@ -425,7 +422,7 @@ const slateDeck=(()=>{
     if(motorCast.draw(actor,deckAge,r)&&actor.role==='kade'&&actor.fitted)patrolBadge.draw(actor,r,patrolBadge.strap);
    });
   }
-  const box=casePose(held,deckAge);
+  const box=casePose();
   for(const part of ['shell','lining','key','lid'])r.mesh('slate deck case '+part,()=>part==='key'?SlateCase.mesh(part):{...SlateCase.mesh(part),surfaceAtlas:'slate-case/steel'},box.pos,.0215,box.basis,27);
   if(state.z<31){
    const cart=[0,0,state.z];

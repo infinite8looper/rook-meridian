@@ -71,12 +71,30 @@ and keyed as a player would, on an M2 Max with the machine under heavy load.
 
 Eight stills from seven scenes were also drawn on the Canvas fallback and looked right.
 
+## Second round
+
+- Seated Rook and Kade now wear the heads, skin and hair of the standing pair. `scripts/graft-seated-heads.mjs`
+  and its Python companion build `handover-2.bin` from the old `handover-1.bin` (in git at 085e3841).
+- Rook's resting brow is level and his eyes are open and gray-blue. `heavy` on an actor lowers the lids for a
+  tired look. Resting lips meet, and a smile no longer parts them over the teeth.
+- The first booth conversation, including both questions, is seven paintings with a slow push
+  (`assets/art/booth-*.webp`). Setting `windowBooth.painted=false` plays the live version. Players who ask for
+  reduced motion get still frames. Later booth scenes stay live, with Kade's hair and jacket darkened to match.
+- Hands and forearms rest on the tables in the booth, the canteen and the pub, and Kade leans on the
+  newspaper. `copperCanteen.handSpots` puts the canteen shadows under the posed skin. The booth table and
+  Voss's map had shadows that only the Canvas renderer showed. A small negative tag on mode 30 now carries them.
+- At Slate the open case lies on the bench. Kade's hands are free.
+- On the stairs Rook's hand is on top of the rail, and his other arm hangs.
+- Marr's collar lining is gray.
+
+Drawing one 1280 by 720 frame, median of 40, same page and machine: captains' table 7.4 ms against 7.3 ms on
+base 90160038, booth reunion 6.6 against 6.6. The motor pool could not be compared in this page.
+The counter and two lines at the captains' table were filmed on the Canvas fallback and looked right.
+
 ## Still open
 
-- Motion was judged from consecutive frames and the readings above, with no outside viewer on the new films.
-- Cream slivers show inside Marr's collar, and a tone seam at Kade's right wrist when she is seated.
-- A thin dark slit remains under the near patron's arm in the bar, seen from behind.
-- At the pub table Kade's hand floats slightly above the newspaper.
+- Rook's hidden wrist bends about 49 degrees sideways behind his cup.
+- Live faces remain simpler than the paintings. Hair is made of flat tiles and shows it close up.
 - The scenes that a player sees only as paintings have no live people, and were left alone.
 
 ## Tests changed on purpose
@@ -84,3 +102,6 @@ Eight stills from seven scenes were also drawn on the Canvas fallback and looked
 `tests/motor-cast.test.mjs`: the expression row now carries the knit of the brow (`2+knit` in its ninth
 value), the copy of the vertex shader matches the new one, the jaw opening cap is lower (0.006 to 0.0078),
 and the blink check scans ten seconds.
+
+`scripts/previews/haven.mjs`, used by `tests/bar-recording.test.mjs`, now expects the paintings in the first
+booth conversation, with nobody drawn over them.

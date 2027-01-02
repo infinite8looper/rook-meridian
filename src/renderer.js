@@ -2482,6 +2482,8 @@ class SpaceRenderer{
    else if(mode==30||(mode==9&&em== -4.&&surfaceUV.x>=0.)){
     // Surveyed exterior scenery carries the overcast illumination measured in the painting.
     result=atlasReady>0.&&surfaceUV.x>=0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
+    // A small negative tag is a contact shadow on the painted surface.
+    if(mode==30&&em<0.&&em> -.99)result*=1.+em;
    }
    else if(mode==29){
     float r=length(loc.xz),a=atan(loc.z,loc.x);
@@ -3959,9 +3961,10 @@ class SpaceRenderer{
  // Leave the room clock, sound and interaction state with the caller.
  // Headless rig inspectors supply their own mesh collectors.
  get presentingStory(){return true}
- storyFrame(file){
+ // `move` carries surfaceZoom, surfacePan and surfaceTilt for a slow push.
+ storyFrame(file,move){
   this.fog=null;this.spaceDust=null;
-  const camera={eye:[0,0,0],basis:V.basis(),fov:1,surfacePan:.5,surfaceTilt:.45,closeupDetail:true};
+  const camera={eye:[0,0,0],basis:V.basis(),fov:1,surfacePan:.5,surfaceTilt:.45,closeupDetail:true,...move};
   // A single illustrated plate has no geometry cost. Keep lettering and
   // painted details at display resolution even on low flight settings.
   this.begin(camera,file,'#273b47',prefs.quality==='native'?'native':1);

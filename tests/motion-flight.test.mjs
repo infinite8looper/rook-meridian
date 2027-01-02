@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+const {run}=game({startFree:false});
+run(`p=newPilot('free');p.system='New York';spawnLocal();enterFlight();flight.view='chase'`);
+
+test('The chase camera holds its distance at lane and cruise speed',()=>{
+ const gaps=JSON.parse(run(`(()=>{const out={};
+  for(const speed of [60,300,2500]){
+   flight.pos=[0,0,0];flight.yaw=flight.pitch=flight.roll=0;flight.cam=null;flight.camFrom=null;
+   const list=[];for(let i=0;i<240;i++){flight.pos=V.add(flight.pos,[0,0,speed*Math.min(1,i/120)/60]);chaseCam(1/60);list.push(dist(flight.cam,flight.pos))}
+   out[speed]={most:Math.max(...list),step:Math.max(...list.slice(1).map((v,i)=>Math.abs(v-list[i])))};
+  }return JSON.stringify(out)})()`));
+ for(const [speed,q] of Object.entries(gaps)){
+  assert.ok(q.most<45,`${speed} m/s leaves the camera ${q.most.toFixed(1)} behind`);
+  assert.ok(q.step<1.2,`${speed} m/s moves the camera ${q.step.toFixed(2)} in one frame`);
+ }
+});
+
+test('The chase view closes in when a rock comes between it and the ship',()=>{
+ const q=JSON.parse(run(`(()=>{const keep=world,rock=world.find(e=>e.kind==='rock'&&!e.dead);
+  flight.pos=[0,0,0];flight.yaw=flight.pitch=flight.roll=0;flight.cam=flight.camFrom=null;
+  const back=V.unit([0,4.7,-15.2]),see=()=>{let c;for(let i=0;i<240;i++)c=chaseCam(1/60);return dist(c.eye,flight.pos)};
+  world=[];const open=see();
+  const stone={...rock,scale:3,r:5,pos:V.mul(back,15)};world=[stone];const first=dist(chaseCam(1/60).eye,flight.pos),near=see();
+  const axis=V.unit(V.sub(chaseCam(1/60).eye,flight.pos)),hit=entityRayHit(flight.pos,axis,stone);
+  world=[];const step=dist(chaseCam(1/60).eye,flight.pos)-near,again=see();
+  world=keep;return JSON.stringify({open,first,near,hit,step,again})})()`));
+ assert.ok(q.hit>8&&q.hit<q.open,'the rock lies on the line of sight');
+ assert.ok(q.near<q.hit&&q.first<q.hit,`the lens sits ${q.near.toFixed(1)} back with the rock at ${q.hit.toFixed(1)}`);
+ assert.ok(q.step>0&&q.step<1,'the lens eases back out');
+ assert.ok(Math.abs(q.again-q.open)<.1,'the usual distance returns');
+});
+
+test('Traffic leans into a turn and returns to level',()=>{
+ const q=JSON.parse(run(`(()=>{const e=world.find(e=>isFlightVessel(e)&&e.model!=null&&!e.capital&&!e.docked&&!e.npcPort&&!e.npcLane);
+  const keep=world;world=[e];e.roll=0;e.yaw=0;e.vel=[0,0,90];
+  const fly=(rate,n)=>{for(let i=0;i<n;i++){e.yaw+=rate/60;bankTraffic(1/60)}return e.roll};
+  const right=fly(.5,120),level=fly(0,600),left=fly(-.5,120);
+  // A controller which sets its own roll keeps it.
+  for(let i=0;i<60;i++){e.yaw+=.5/60;e.roll=.3+i*.001;bankTraffic(1/60)}
+  const own=e.roll;world=keep;return JSON.stringify({right,level,left,own})})()`));
+ assert.ok(q.right<-.03,'a right turn rolls right');
+ assert.ok(q.left>.03,'a left turn rolls left');
+ assert.ok(Math.abs(q.level)<.01,'straight flight is level');
+ assert.equal(q.own.toFixed(3),'0.359');
+});
+
+test('A lost ship leaves tumbling hull pieces which keep its velocity',()=>{
+ const q=JSON.parse(run(`(()=>{const e=world.find(e=>isFlightVessel(e)&&e.model!=null&&!e.docked);
+  hullBreaks.length=0;e.vel=[40,0,0];const from=e.pos.slice();
+  e.dead=true;effect3D('detonation',e.pos,40);breakLostHulls();
+  const b=hullBreaks[0],pieces=shatterMesh(b.source,b.count,b.seed);
+  for(let i=0;i<60;i++)updateHullBreaks(1/60);
+  const share=pieces.reduce((s,x)=>s+x.share,0);
+  return JSON.stringify({pieces:pieces.length,share,moved:b.pos[0]-from[0],spin:pieces.map(x=>pieceMotion(x,b.serial,{push:b.push,spin:b.spin}).rate)})})()`));
+ assert.ok(q.pieces>=6,`${q.pieces} pieces`);
+ assert.ok(Math.abs(q.share-1)<.02,`the pieces hold ${q.share} of the hull`);
+ assert.ok(Math.abs(q.moved-40)<.1,`the wreck moved ${q.moved}`);
+ assert.ok(q.spin.every(x=>x>.1));
+});
+
+test('The idle drive burns low and spools with the throttle',()=>{
+ const q=JSON.parse(run(`(()=>{flight.cruise=flight.boost=flight.engineKill=false;flight.plume=null;flight.throttle=0;
+  const idle=pilotDrivePower();flight.throttle=1;worldClock+=1/60;const first=pilotDrivePower();
+  for(let i=0;i<90;i++){worldClock+=1/60;pilotDrivePower()}return JSON.stringify({idle,first,full:pilotDrivePower()})})()`));
+ assert.ok(q.idle<.25);assert.ok(q.first<.5);assert.ok(q.full>1.3);
+});

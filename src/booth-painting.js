@@ -13,10 +13,11 @@ const boothPainting=(()=>{
  const paper=.30,fill=(a,b,n)=>Array.from({length:n+1},(_,i)=>[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);
  const sheet=(m,rows,normal,shade=()=>paper)=>{
   for(let j=0;j+1<rows.length;j++)for(let i=0;i+1<rows[j].length;i++)for(const [a,b] of [[j,i],[j+1,i+1],[j,i+1],[j,i],[j+1,i],[j+1,i+1]]){
+   // The live renderer takes the shade from the tag, the Canvas one from the color.
    // Reprojecting the left edge can give -6e-16. Canvas treats a negative
    // first U as an untextured triangle, leaving a grey seam in close shots.
    const q=rows[a][b],tone=shade(q),[u,v]=spot(q);
-   m.p.push(...q);m.n.push(...normal);m.c.push(tone,tone,tone);m.e.push(0);m.uv.push(clamp(u,0,1),clamp(v,0,1));
+   m.p.push(...q);m.n.push(...normal);m.c.push(tone,tone,tone);m.e.push(tone/paper-1);m.uv.push(clamp(u,0,1),clamp(v,0,1));
   }
  };
  const blank=path=>({p:[],n:[],c:[],e:[],uv:[],surfaceAtlas:path});
@@ -27,12 +28,12 @@ const boothPainting=(()=>{
  // The painted top lies at the height of the real one. Sleeves rest on it and
  // laps go under it. Each hand and cup leaves a soft shadow in the varnish.
  const rim=[[0,640],[70,614],[139,588],[168,586],[1066,586],[1092,590],[1112,602],[1212,694],[1226,712],[1228,728],[1218,742],[1194,749],[1000,752],[0,752]];
- const rests=[[-14.05,20.56,.09],[-14.21,20.62,.09],[-14.237,20.438,.075],[-14.34,19.79,.10],[-14.24,20.0,.10]];
+ const rests=[[-13.96,20.55,.07],[-14.22,20.56,.08],[-14.237,20.438,.065],[-14.31,19.72,.06],[-14.42,19.70,.06],[-14.53,19.68,.07],[-14.34,19.84,.07],[-14.24,20.0,.08]];
  function top(path){
   const m=blank(path),middle=[560,668],edge=[];
   for(let i=0;i<rim.length;i++)edge.push(...fill(rim[i],rim[(i+1)%rim.length],10).slice(0,-1));
   edge.push(edge[0]);
-  const shade=([x,,z])=>rests.reduce((v,[a,b,r])=>v*(1-.40*Math.exp(-((x-a)**2+(z-b)**2)/r**2)),paper);
+  const shade=([x,,z])=>rests.reduce((v,[a,b,r])=>v*(1-.55*Math.exp(-((x-a)**2+(z-b)**2)/r**2)),paper);
   sheet(m,Array.from({length:31},(_,j)=>edge.map(q=>onTable(middle[0]+(q[0]-middle[0])*j/30,middle[1]+(q[1]-middle[1])*j/30))),[0,1,0],shade);
   // The brass lip hangs below the near edge.
   const lip=[...fill([0,752],[1000,752],20),...fill([1000,752],[1194,749],5).slice(1),[1218,742],[1228,728]],drop=[...Array(21).fill(29),29,29,29,29,29,25,14];

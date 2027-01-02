@@ -14,18 +14,23 @@ test('the entire Haven departure clears solid geometry and the three escorts kee
    obstacles.push([model,pos,b],[model.glazing,pos,b],[Landmarks.havenBridge(length),start,V.basis(Math.atan2(axis[0],axis[2]))]);
   });
   const bad=[];
+  // The ships turn now. Sweep each short step of the real path, with the
+  // attitude the hull has there.
   for(const [i,[index,size,pose]] of ships.entries()){
-   const from=pose(0),to=pose(havenReveal);
-   for(const [j,[mesh,pos,basis]] of obstacles.entries())
-    if(sweepHullMesh(Models.ship(index),from.pos,to.pos,from.basis,size,mesh,pos,basis,1,true))bad.push([i,j]);
+   const from=i?havenWatchLaunch-1:0,step=.2;
+   for(let t=from;t<havenReveal;t+=step){
+    const a=pose(t),b=pose(t+step);
+    for(const [j,[mesh,pos,basis]] of obstacles.entries())
+     if(sweepHullMesh(Models.ship(index),a.pos,b.pos,a.basis,size,mesh,pos,basis,1,true))bad.push([i,j,+t.toFixed(1)]);
+   }
   }
-  for(let t=0;t<havenReveal;t+=1/60){
+  for(let t=havenWatchLaunch-1;t<havenReveal;t+=1/60){
    const points=ships.map(([,,pose])=>pose(t).pos);
    for(let i=1;i<points.length;i++)for(let j=0;j<i;j++)
     if(dist(points[i],points[j])<(j?13:36))return [[i,j,t]];
   }
   return bad;
- })()`,30000);
+ })()`,120000);
  assert.equal(JSON.stringify(hits),'[]');
 });
 
@@ -83,4 +88,51 @@ test('Next on the loading card cannot drop unheard calls, while Skip still leave
  assert.equal(run('cinema.index'),1);
  run('cinema.chapter.preparing=true;advanceScene(true)');
  assert.ok(run('!p.havenOpening&&!cinema?.chapter?.haven'));
+});
+
+test('every craft in the opening accelerates, turns and banks within its means',()=>{
+ const {run}=game({startFree:false});
+ const worst=JSON.parse(run(`(()=>{
+  const craft={packet:[havenPacketPose,0,havenReveal],boat:[havenBoatPose,havenEscape-1.4,havenOpeningEnd]};
+  for(const i of [0,1,2]){craft['patrol '+i]=[t=>havenPatrolPose(i,t),havenWatchLaunch-1,havenReveal];craft['raider '+i]=[t=>havenIntruderPose(i,t),havenReveal,havenBreak]}
+  const out={},dt=.1;
+  for(const [name,[pose,from,to]] of Object.entries(craft)){
+   let push=0,turn=0,roll=0,a=pose(from),b=pose(from+dt);
+   for(let t=from+2*dt;t<to;t+=dt){
+    const c=pose(t),v0=V.mul(V.sub(b.pos,a.pos),1/dt),v1=V.mul(V.sub(c.pos,b.pos),1/dt);
+    push=Math.max(push,dist(v0,v1)/dt);
+    turn=Math.max(turn,Math.acos(clamp(V.dot(b.basis[2],c.basis[2]),-1,1))/dt);
+    roll=Math.max(roll,Math.abs(c.roll-b.roll)/dt);
+    a=b;b=c;
+   }
+   out[name]=[push,turn,roll].map(x=>+x.toFixed(2));
+  }
+  return JSON.stringify(out);
+ })()`,60000));
+ for(const [name,[push,turn,roll]] of Object.entries(worst)){
+  assert.ok(push<(name==='packet'?14:60),name+' acceleration '+push);
+  assert.ok(turn<(name==='packet'?.75:1.3),name+' turn rate '+turn);
+  assert.ok(roll<2.2,name+' roll rate '+roll);
+ }
+});
+
+test('the torpedoes end on the plating and the rescue boat clears the wreckage',()=>{
+ const {run}=game({startFree:false});
+ const result=JSON.parse(run(`(()=>{
+  const ends=[0,1,2].map(i=>{const s=havenStrike(i);
+   return !!meshContact(Landmarks.havenHub(),V.sub(s.end,V.mul(s.axis,.5)),s.axis,4)});
+  renderer={gl:{}};prepareHavenWreck(Infinity);
+  let gap=Infinity,at;
+  for(let t=havenEscape-1.4;t<havenOpeningEnd;t+=.1){
+   const boat=havenBoatPlace(t);
+   for(const s of havenWreck)if(s.mode!==25&&t>s.at)for(const piece of s.pieces){
+    const room=dist(havenPiece(s,piece,t).pos,boat)-piece.radius-15;
+    if(room<gap){gap=room;at=[s.key,piece.serial,+t.toFixed(1)]}
+   }
+  }
+  const pieces=havenWreck.map(s=>[s.key,s.pieces.length]);
+  return JSON.stringify({ends,gap,at,pieces});
+ })()`,120000));
+ assert.deepEqual(result.ends,[true,true,true]);
+ assert.ok(result.gap>0,'closest wreckage '+JSON.stringify(result));
 });

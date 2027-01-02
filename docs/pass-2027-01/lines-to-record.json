@@ -346,5 +346,14 @@
   "replaces": null,
   "source": "src/campaign.js",
   "round": 2
+ },
+ {
+  "speaker": "Kade",
+  "text": "An Iron Directorate warship opens fire in Concord. Before my engines cool, the report on my desk says it never happened.",
+  "scene": "The Hollow Choir, chapter 3. Film at the station",
+  "direction": "Kade reports something that should be impossible and was then erased. Flat, controlled anger. Lean on 'never happened'. Only the first word changes: the current take says 'A Iron Directorate'.",
+  "replaces": "A Iron Directorate warship opens fire in Concord. Before my engines cool, the report on my desk says it never happened.",
+  "source": "src/classic-campaign.js (the source text and clip key do not change; the name is filled in by src/display-names.js)",
+  "round": 2
  }
 ]

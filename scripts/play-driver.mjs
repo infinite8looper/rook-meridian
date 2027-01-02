@@ -35,6 +35,7 @@
      wait(ms)                  wall time; the game keeps running
      waitFor(expr,timeoutMs)   poll a page expression until truthy
      shot(name)                PNG of the viewport
+     frame(quality)            JPEG bytes of the viewport, not saved
      sequence(name,count,intervalMs)   frames while the game runs
      screencast(listener)       pass JPEG bytes and compositor seconds to a
                                 synchronous listener. Pass null to finish.
@@ -345,6 +346,10 @@ export async function runPlay(scenario,options={}){
    if(a.mode==='flight'&&b.mode==='flight'&&(row.simRate<.9||row.simRate>1.1))warn('GAME IS NOT ADVANCING IN REAL TIME: simTime moved '+row.simRate+' s per wall second at '+row.fps+' frames per second ('+log.renderer+', '+(log.gl?.renderer||'unknown GL')+')');
    else if(b.mode==='flight'&&row.fps<30)warn('Low frame rate: '+row.fps+' frames per second ('+log.renderer+')');
    return row;
+  },
+  async frame(quality=90){
+   const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality,optimizeForSpeed:true});
+   return Buffer.from(data,'base64');
   },
   async shot(name){
    const began=Date.now(),file=path.join(output,safeName(name)+'.png'),{data}=await send('Page.captureScreenshot',{format:'png',optimizeForSpeed:true});

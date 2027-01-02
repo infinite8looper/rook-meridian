@@ -48,7 +48,7 @@ function updateCoreLock(s,dt){
   poseCoreLock(V.mix(lock.pos,lock.exit?coreOutlet:outside,t),lock.yaw+normAngle(aimedYaw-lock.yaw)*t,lock.pitch+(aimedPitch-lock.pitch)*t,lock.roll*(1-t));
   if(lock.age<3)return;
   snapshotExpedition();lock.crossed=true;r.inside=!lock.exit;
-  bolts=[];debris=[];beamShots=[];eventsFX=[];flight.cam=null;
+  bolts=[];debris=[];beamShots=[];eventsFX=[];hullBreaks=[];flight.cam=null;
   if(lock.exit){
    fileShellCalls(r,key=>['coreSignal','coreCount','coreLight'].includes(key));
    r.exitAt=r.clock;r.heard=r.heard.filter(key=>!key.endsWith('Hull10'));setupLairSector(V.add(under,[0,-240,0]));s.phase='keel';s.age=0;delete s.ships.kade;delete s.ships.ward;

@@ -23,14 +23,17 @@ globalThis.DisplayNames=(()=>{
  map.Willard=map['Willard Research Station'].replace(/ Station$/,'');
  map.Silverton='Brasswater';
  map.Pueblo=map['Pueblo Station'].replace(/ Station$/,'');
- // Keep the recording key intact while the caption agrees with the new name.
- map['a Rheinland admiral']='an Iron Directorate admiral';
  // Kez came off the Haven boats, before anyone learns his name.
  map['Freeport survivor']='Haven survivor';
  // Several navigation headers arrive here already capitalized by the flight UI.
  for(const [name,alias] of Object.entries(map))map[name.toUpperCase()]=alias.toUpperCase();
- const pattern=new RegExp('\\b(?:'+Object.keys(map).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\b','g');
- const text=s=>Registry.text(String(s??'')).replace(pattern,key=>map[key]);
+ const pattern=new RegExp('\\b(?:([Aa]n?|AN) )?('+Object.keys(map).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?!\\w)','g');
+ const text=s=>Registry.text(String(s??'')).replace(pattern,(all,article,key)=>{
+  if(!article)return map[key];
+  // The article follows the new name: a Rheinland warship, an Iron Directorate one.
+  const vowel=/^[aeiou]/i.test(map[key])&&!/^(?:uni[^nm]|eu|one\b|us[aeu])/i.test(map[key]),n=map[key].length>1&&map[key]===map[key].toUpperCase()?'N':'n';
+  return article[0]+(vowel?n:'')+' '+map[key];
+ });
  function rewrite(root){if(root.nodeType===3){const value=text(root.nodeValue);if(value!==root.nodeValue)root.nodeValue=value;return}for(const child of root.childNodes||[])rewrite(child)}
  function translate(records){
   for(const r of records){
