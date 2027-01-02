@@ -2,12 +2,11 @@
 """Record directed takes of game dialogue, and keep only those that win a blind comparison.
 
     python scripts/record-directed.py record  [selection]   make and measure candidate takes
-    python scripts/record-directed.py listen  [selection]   compare them blind with the installed take
+    python scripts/record-directed.py ballot  [selection]   compare the picked takes blind with the installed ones
     python scripts/record-directed.py report  [selection]   counts, and the lines kept as they were
     python scripts/record-directed.py install [selection]   copy the winners into assets/voices
 
-Every stage resumes: run it again after a stop and it continues. `record` and `listen` can
-run at the same time. docs/VOICE-PRODUCTION.md ("Directed takes") describes the environment.
+Every stage resumes: run it again after a stop and it continues. docs/VOICE-PRODUCTION.md ("Directed takes") describes the environment.
 
 Direction comes from assets/voice-direction.json, one entry per clip name. Its "play" text is
 the only part the speech model reads; "spoken" may respell or repunctuate the line for the
@@ -25,9 +24,10 @@ import difflib
 import fcntl
 import hashlib
 import json
-import os
 from pathlib import Path
+import random
 import re
+import shutil
 import subprocess
 import time
 
@@ -287,13 +287,12 @@ def record(args):
     references = {}
     while True:
         rows = [(row, load_json(WORK/row['name'][:-4]/'line.json', {})) for row in select(args)]
-        rows = [(row, line) for row, line in rows if line.get('state', 'retry') == 'retry']
+        rows = [(row, line) for row, line in rows if line.get('state', 'retry') in ('retry', 'ready')]
         if not rows:
-            if args.follow and any(load_json(WORK/r['name'][:-4]/'line.json', {}).get('state') == 'ready' for r in select(args)):
-                time.sleep(20)
-                continue
             break
         rows.sort(key=lambda x: -len(x[1].get('rounds', [])))
+        if shutil.disk_usage(ROOT).free < 4e9:
+            raise SystemExit('Less than 4 GB free: recording stopped. Run it again when there is room.')
         row, line = rows[0]
         folder = WORK/row['name'][:-4]
         folder.mkdir(exist_ok=True)
@@ -318,7 +317,7 @@ def record(args):
         line.update(row)
         tries = line.setdefault('tries', 0)
         takes = args.takes if row.get('level', 2) > 1 else max(2, args.takes-1)
-        good = [c for c in line.setdefault('takes', []) if c['round'] == len(line.get('rounds', []))]
+        good = [c for c in line.setdefault('takes', []) if c['round'] == len(line.get('rounds', [])) and not c['reject']]
         attempts = 0
         while len(good) < takes and attempts < takes+4:
             attempts += 1
@@ -352,14 +351,21 @@ def record(args):
                               'pause %.1f' % take['gap'] if take['gap'] > 1.6 else 'clipped' if take['clip'] > 3 else '')
             line['tries'] = tries
             if not take['reject']:
-                sf.write(folder/(take['id']+'.wav'), cut, RATE, subtype='PCM_16')
+                sf.write(folder/(take['id']+'.flac'), cut, RATE, subtype='PCM_16')
                 good.append(take)
             line['takes'].append(take)
         line['recipe'] = {'engine': 'voxcpm2', 'model': MODEL, 'revision': Path(snapshot).name,
                           'inference_timesteps': args.steps, 'cfg_value': args.cfg, 'reference_sha256': digest}
-        line['state'] = 'ready' if good else 'kept'
-        if not good:
-            line['why'] = 'no usable take: '+line['takes'][-1]['reject'] if line['takes'] else 'no usable take'
+        if good:
+            moved = pick(folder, row, line)
+            if not moved and len(line['rounds']) < args.rounds:
+                line['state'] = 'retry'
+            elif not line['installed']:
+                line.update(state='won', result='new')
+        elif line.get('chosen'):
+            line['state'] = 'picked'
+        else:
+            line.update(state='kept', why='no usable take: '+(line['takes'][-1]['reject'] if line['takes'] else 'silent'))
         save_json(folder/'line.json', line)
         print('%s %-16s %d of %d usable, %d left | %s' % (time.strftime('%H:%M:%S'), row['speaker'][:16], len(good), attempts,
                                                          len(rows)-1, row['text'][:60]), flush=True)
@@ -373,49 +379,53 @@ def decode_from(samples):
     return np.frombuffer(raw, np.float32)
 
 
-JUDGE = 'mlx-community/gemma-4-12B-it-4bit'
 OLD_VOICES = ('Elias Rook', 'Nami Kade')
 HAND_MADE = ('mix', 'cast', 'knocks', 'excerpt_of', 'source_clip', 'synthesis_text', 'edit_segments')
 
 
-class Judge:
-    """A local model that hears audio. Answers are read from its token probabilities, so they repeat exactly."""
-    def __init__(self):
-        from huggingface_hub import snapshot_download
-        from mlx_vlm import load
-        self.model, self.processor = load(snapshot_download(JUDGE))
-        self.tokens = getattr(self.processor, 'tokenizer', self.processor)
+# Words in a direction that ask for more or less energy: loudness, speed, pitch and feeling, with their weights.
+ENERGY = (
+    (1, r'\b(loud\w*|strong\w*|raised?|project\w*|shout\w*|barks?|pushed|forceful|punch|above speaking|above conversational|'
+        r'over engines|over the (?:engine|fight|guns))\b',
+     r'\b(soft\w*|quiet\w*|hushed|muted|subdued|very close|murmur|under (?:his|her|the) breath|restrained volume|'
+     r'contained volume|controlled volume|gentle|little quiet)\b'),
+    (.7, r'\b(fast\w*|quick\w*|rapid\w*|brisk\w*|hurried|hurry|rush\w*|clipped|breathless)\b',
+     r'\b(slow\w*|measured|unhurried|leisurely|deliberate\w*|drawn|lingers?|drowsy|easy pace|long pause|long beat)\b'),
+    (.6, r'\b(high\w*|rising|bright\w*|pitch up|pitch jump\w*|lift\w*|shrill)\b',
+     r'\b(low\w*|deep\w*|pitch\w* down|down in pitch|drop\w*|dipp?\w*|heavy)\b'),
+    (1, r'\b(panic\w*|alarm\w*|urgen\w*|fear\w*|frighten\w*|command\w*|excite\w*|strain\w*|combat|fight)\b',
+     r'\b(grief|sorrow|tender\w*|weary|tired|intima\w*|regret|dazed|sad\w*|wistful|nostalg\w*|resign\w*)\b'))
 
-    def choose(self, question, clips, options):
-        import mlx.core as mx
-        import numpy as np
-        from mlx_vlm.generate import stream_generate
-        from mlx_vlm.prompt_utils import apply_chat_template
-        text = apply_chat_template(self.processor, self.model.config, question, num_audios=len(clips))
 
-        def answer():
-            for step in stream_generate(self.model, self.processor, text, audio=[str(c) for c in clips], max_tokens=1,
-                                        temperature=0, prefill_step_size=128):
-                return np.asarray(mx.array(step.logprobs).astype(mx.float32)).ravel()
-        log = on_gpu(answer)
-        ids = [self.tokens.encode(o, add_special_tokens=False)[-1] for o in options]
-        share = np.exp(log[ids]-log[ids].max())
-        return share/share.sum()
+def energy(row):
+    """-1 for a slow, quiet, low delivery to 1 for a fast, loud, high one, read from the direction."""
+    play, total = row['play'].lower(), 0
+    for weight, more, less in ENERGY:
+        up, down = len(re.findall(more, play)), len(re.findall(less, play))
+        total += weight*((up > down)-(up < down))
+    return max(-1, min(1, total/2.2+(.25 if row.get('channel') == 'combat' else 0)))
 
-    def rate(self, clip, row):
-        """How well one take follows its direction, 0 to 9. Used only to choose between new takes."""
-        share = self.choose('You are a strict dialogue director. The actor was asked to say: "%s"\nDirection: %s\n'
-                            'Listen to how the line is performed: loudness, speed, pitch, pauses, feeling. How well does the '
-                            'delivery match the direction? 0 = flat or wrong feeling, 9 = exactly right. Answer with one digit.'
-                            % (row['text'], row['play']), [clip], list('0123456789'))
-        return float(sum(i*x for i, x in enumerate(share)))
 
-    def votes(self, old, new, row):
-        """Two fresh votes between the installed take and the new one, one in each order: P(new) for each."""
-        question = ('You are a strict dialogue director. Two takes of the same line follow: "%s"\nDirection: %s\n'
-                    'Listen to how each take is performed: loudness, speed, pitch, pauses, feeling. Which take performs the '
-                    'direction better? Answer 1 for the first take or 2 for the second take.' % (row['text'], row['play']))
-        return [float(self.choose(question, [old, new], ['1', '2'])[1]), float(self.choose(question, [new, old], ['1', '2'])[0])]
+def delivery(clip):
+    """Pitch (semitones), length (log seconds), brightness (dB) and share of silence, as one energy score.
+
+    The weights were fitted to 169 takes of 13 lines scored by a listening model. Left out one line at a
+    time, the score chose the same take as that listener in 75% of pairs it heard as clearly different."""
+    import librosa
+    import numpy as np
+    x = librosa.load(clip, sr=16000)[0]
+    f0 = librosa.yin(x, fmin=65, fmax=500, sr=16000, frame_length=1024, hop_length=160)
+    rms = librosa.feature.rms(y=x, frame_length=640, hop_length=160)[0][:len(f0)]
+    db = 20*np.log10(rms+1e-5)
+    voiced = (db > db.max()-25) & (f0 > 70) & (f0 < 480)
+    sound = np.where(db > db.max()-35)[0]
+    power = np.abs(librosa.stft(x, n_fft=512, hop_length=160))**2
+    hertz = librosa.fft_frequencies(sr=16000, n_fft=512)
+    n = min(len(voiced), power.shape[1])
+    high = power[(hertz > 1000) & (hertz < 5000)].sum(0)[:n][voiced[:n]].mean()
+    low = power[(hertz > 80) & (hertz <= 1000)].sum(0)[:n][voiced[:n]].mean()
+    return (.79*np.median(12*np.log2(f0[voiced]/100))/1.918-.37*np.log(max(.2, (sound[-1]-sound[0])/100))/.142
+            + .5*10*np.log10((high+1e-9)/(low+1e-9))/2.805-.74*np.mean(db[sound[0]:sound[-1]] < db.max()-30)/.063)
 
 
 def leveled(source, destination, rate=16000):
@@ -425,49 +435,125 @@ def leveled(source, destination, rate=16000):
     return destination
 
 
-def listen(args):
-    lock = open(WORK/'listen.lock', 'w')
-    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    judge, cast = Judge(), Cast()
-    while True:
-        lines = [(r, load_json(WORK/r['name'][:-4]/'line.json', {})) for r in select(args)]
-        ready = [(r, line) for r, line in lines if line.get('state') == 'ready']
-        if not ready:
-            if args.follow and any(line.get('state', 'retry') == 'retry' for _, line in lines):
-                time.sleep(20)
+def pick(folder, row, line):
+    """Choose one of the new takes by measured delivery. Nobody has listened at this point.
+
+    The installed take is measured too. Where the direction asks for more or less energy and no new take
+    moves that way, the line gets another round."""
+    number = len(line.setdefault('rounds', []))
+    takes = [t for t in line['takes'] if t['round'] == number and not t['reject']]
+    heard = folder/'level.wav'
+    for take in takes:
+        take['delivery'] = round(float(delivery(leveled(folder/(take['id']+'.flac'), heard))), 2)
+    # A direction that asks for neither more nor less energy gets the take nearest the middle of the round.
+    wanted, middle = energy(row), sorted(t['delivery'] for t in takes)[len(takes)//2]
+    plain = abs(wanted) < .2
+    best = max(takes, key=lambda t: -abs(t['delivery']-middle) if plain else wanted*t['delivery'])
+    margin = None
+    if line['installed'] and not plain:
+        margin = round(wanted*(best['delivery']-float(delivery(leveled(ROOT/'assets/voices'/row['name'], heard)))), 2)
+    line['rounds'].append({'take': best['id'], 'energy': round(wanted, 2), 'margin': margin})
+    chosen = max(line['rounds'], key=lambda r: r['margin'] if r['margin'] is not None else 99)
+    line.update(chosen=chosen['take'], margin=chosen['margin'])
+    line['state'] = 'picked'
+    for audio in [*folder.glob('*.wav'), *folder.glob('*.flac')]:
+        if audio.stem != line['chosen']:
+            audio.unlink()
+    return margin is None or margin > 0
+
+
+QUESTION = """Listen to ballot.mp3 in the current directory with your own hearing. Do not use shell commands, scripts or transcription tools.
+It holds {count} numbered pairs of takes for a story-driven space game. A computer voice says the pair number, then "one" before the first take and "two" after it, before the second. Both takes in a pair have the same words. You do not know how any take was made, and the order is random.
+For each pair decide which take a dialogue director would use, given the direction. Judge emotion and its level, the right words carrying weight, natural timing, and a clean recording. The characters are restrained working pilots: a flat read loses, and so does overacting. If you truly cannot separate them, answer 0.
+{pairs}
+Reply with ONLY JSON, every pair present: {{"1": 1, "2": 2, ...}} where the value is 1 or 2 for the better take, or 0."""
+
+
+def ballot(args):
+    """Ask a listening model, through the agy command, to compare each picked take with the installed one.
+
+    Each line gets two votes in two separate calls, once in each order. Pairs travel together in one sound
+    file because calls are limited. --controls adds pairs whose answer is known, to check each call."""
+    folder = WORK/'ballots'
+    folder.mkdir(exist_ok=True)
+    cast = Cast()
+    lines = [(r, load_json(WORK/r['name'][:-4]/'line.json', {})) for r in select(args)]
+    lines = [(r, line) for r, line in lines if line.get('state') == 'picked' and line['installed']]
+    lines = lines[:args.pairs*args.calls//2]
+    controls = load_json(args.controls, []) if args.controls else []
+    say = {}
+
+    def spoken(word):
+        if word not in say:
+            say[word] = folder/('say-'+word.replace(' ', '-')+'.wav')
+            if not say[word].exists():
+                aiff = say[word].with_suffix('.aiff')
+                subprocess.run(['say', '-v', 'Samantha', '-o', str(aiff), word], check=True)
+                leveled(aiff, say[word], RATE)
+                aiff.unlink()
+        return decode(say[word])
+    import numpy as np
+    import soundfile as sf
+    generator = random.Random(args.seed)
+    for start in range(0, len(lines), args.pairs-len(controls)):
+        part = lines[start:start+args.pairs-len(controls)]
+        first = {row['name']: generator.random() < .5 for row, _ in part}
+        for turn in (0, 1):
+            work = folder/('%s-%d' % (part[0][0]['name'][:-4], turn))
+            if (work/'answer.json').exists():
                 continue
-            break
-        row, line = ready[0]
-        folder, number = WORK/row['name'][:-4], len(line.setdefault('rounds', []))
-        takes = [t for t in line['takes'] if t['round'] == number and not t['reject']]
-        for take in takes:
-            take['rate'] = round(judge.rate(leveled(folder/(take['id']+'.wav'), folder/'judge-new.wav'), row), 3)
-        best = max(takes, key=lambda t: t['rate'])
-        verdict = {'take': best['id']}
-        if line['installed']:
-            leveled(ROOT/'assets/voices'/row['name'], folder/'judge-old.wav')
-            leveled(folder/(best['id']+'.wav'), folder/'judge-new.wav')
-            verdict['votes'] = [round(v, 3) for v in judge.votes(folder/'judge-old.wav', folder/'judge-new.wav', row)]
-            count = sum(v > .5 for v in verdict['votes'])
-            verdict['result'] = ('loss', 'tie', 'win')[count]
-        else:
-            verdict['result'] = 'new'
-        line['rounds'].append(verdict)
-        # One voice per character matters more than a tie for lines made from a reference that was replaced.
-        old_voice = (cast.takes.get(row['name'], {}).get('reference_sha256') != cast.main[row['speaker']][0]
-                     and row['speaker'] in OLD_VOICES)
-        if verdict['result'] in ('win', 'new') or verdict['result'] == 'tie' and old_voice:
-            line.update(state='won', chosen=best['id'], why='old reference voice' if verdict['result'] == 'tie' else '')
-        elif len(line['rounds']) < args.rounds:
-            line['state'] = 'retry'
-        else:
-            line.update(state='kept', why='no new take won both votes')
-        for wav in folder.glob('*.wav'):
-            if wav.stem != line.get('chosen'):
-                wav.unlink()
-        save_json(folder/'line.json', line)
-        print(time.strftime('%H:%M:%S'), row['speaker'][:16].ljust(16), verdict['result'], verdict.get('votes'), line['state'],
-              '|', row['text'][:60], flush=True)
+            work.mkdir(exist_ok=True)
+            entries = [(row['name'], row, ROOT/'assets/voices'/row['name'], WORK/row['name'][:-4]/(line['chosen']+'.flac'))
+                       for row, line in part]
+            entries += [('control %d' % i, c, c['worse'], c['better']) for i, c in enumerate(controls)]
+            generator.shuffle(entries)
+            sound, key, described = [], {}, []
+            for number, (name, row, old, new) in enumerate(entries, 1):
+                new_first = first.get(name, generator.random() < .5) != bool(turn)
+                key[str(number)] = {'name': name, 'new': 1 if new_first else 2}
+                described.append('Pair %d. %s: "%s" Direction: %s' % (number, row['speaker'], row['text'], row['play']))
+                clips = [decode(leveled(path, work/'one.wav', RATE)) for path in ((new, old) if new_first else (old, new))]
+                gap = np.zeros(int(.35*RATE), np.float32)
+                sound += [spoken('pair %d' % number), gap, spoken('one'), gap, clips[0], gap, spoken('two'), gap, clips[1], gap, gap]
+            sf.write(work/'all.wav', np.concatenate(sound), RATE)
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(work/'all.wav'), '-b:a', '96k', str(work/'ballot.mp3')], check=True)
+            (work/'all.wav').unlink()
+            (work/'one.wav').unlink()
+            save_json(work/'key.json', key)
+            inbox = work/'heard'
+            inbox.mkdir(exist_ok=True)
+            (work/'ballot.mp3').replace(inbox/'ballot.mp3')
+            reply = subprocess.run(['agy', '-p', QUESTION.format(count=len(entries), pairs='\n'.join(described)), '--model', args.listener,
+                                    '--print-timeout', '10m'], cwd=inbox, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            text = reply.stdout
+            try:
+                answer = json.loads(text[text.index('{'):text.rindex('}')+1])
+                if set(answer) != set(key):
+                    raise ValueError('pairs missing')
+            except ValueError as error:
+                raise SystemExit('The listener gave no usable answer (%s): %s %s' % (error, text[-300:], reply.stderr[-300:]))
+            save_json(work/'answer.json', answer)
+            shutil.rmtree(inbox)
+            good = [answer[n] == k['new'] for n, k in key.items() if k['name'].startswith('control')]
+            new = [answer[n] == k['new'] for n, k in key.items() if not k['name'].startswith('control') and answer[n]]
+            print(time.strftime('%H:%M:%S'), work.name, 'controls right %d of %d,' % (sum(good), len(good)),
+                  'new take preferred %d of %d' % (sum(new), len(new)), flush=True)
+        votes = {}
+        for turn in (0, 1):
+            work = folder/('%s-%d' % (part[0][0]['name'][:-4], turn))
+            answer = load_json(work/'answer.json')
+            for number, k in load_json(work/'key.json').items():
+                votes.setdefault(k['name'], []).append(1 if answer[number] == k['new'] else 0 if not answer[number] else -1)
+        for row, line in part:
+            vote = votes[row['name']]
+            result = 'win' if vote == [1, 1] else 'loss' if vote == [-1, -1] else 'tie'
+            # One voice per character matters more than a tie for lines made from a reference that was replaced.
+            old_voice = (row['speaker'] in OLD_VOICES and
+                         cast.takes.get(row['name'], {}).get('reference_sha256') != cast.main[row['speaker']][0])
+            line.update(votes=vote, result=result, old_voice=old_voice)
+            line['state'] = 'won' if result == 'win' or result == 'tie' and old_voice else 'kept'
+            line['why'] = '' if line['state'] == 'won' else 'the listener preferred the installed take' if result == 'loss' else 'split vote'
+            save_json(WORK/row['name'][:-4]/'line.json', line)
 
 
 def report(args):
@@ -500,14 +586,14 @@ def install(args):
         if line['text'] != row['text'] or line['play'] != row['play']:
             raise SystemExit('The line or its direction changed after recording: '+row['name'])
         take = next(t for t in line['takes'] if t['id'] == line['chosen'])
-        source, target = folder/(take['id']+'.wav'), ROOT/'assets/voices'/row['name']
+        source, target = folder/(take['id']+'.flac'), ROOT/'assets/voices'/row['name']
         gain = -18-loudness(source)
         partial = folder/'install.mp3'
         subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(source), '-af',
                         'volume=%.2fdB,alimiter=limit=0.79:attack=2:release=40:level=disabled' % gain, '-ar', str(RATE), '-ac', '1',
                         '-b:a', '128k', str(partial)], check=True)
         entry = {'clip': row['name'], 'speaker': row['speaker'], 'text': row['text'], 'group': row.get('group'),
-                 'result': line['rounds'][-1]['result'], 'votes': line['rounds'][-1].get('votes'), 'rounds': len(line['rounds'])}
+                 'result': line.get('result', 'new'), 'votes': line.get('votes'), 'margin': line.get('margin')}
         if target.exists():
             entry.update(restore_from=base, replaced_sha256=hashlib.sha256(target.read_bytes()).hexdigest())
         recipe = {**line['recipe'], 'seed': take['seed'], 'speaker': row['speaker'], 'text': row['text'],
@@ -541,7 +627,7 @@ def loudness(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('stage', choices=('record', 'listen', 'report', 'install'))
+    parser.add_argument('stage', choices=('record', 'ballot', 'report', 'install'))
     parser.add_argument('--group', action='append')
     parser.add_argument('--speaker')
     parser.add_argument('--keys', type=Path)
@@ -552,10 +638,14 @@ def main():
     parser.add_argument('--cfg', type=float, default=2.0)
     parser.add_argument('--match', type=float, default=.62, help='lowest speaker similarity to the reference')
     parser.add_argument('--rounds', type=int, default=2, help='rounds of new takes before the installed one is kept')
-    parser.add_argument('--follow', action='store_true', help='keep recording while the listener still sends lines back')
+    parser.add_argument('--pairs', type=int, default=40, help='pairs in one call to the listener')
+    parser.add_argument('--calls', type=int, default=2, help='most calls to make to the listener')
+    parser.add_argument('--controls', type=Path, help='known pairs: [{speaker,text,play,better,worse}]')
+    parser.add_argument('--listener', default='gemini-4-carbon-medium', help='agy model')
+    parser.add_argument('--seed', type=int, default=1)
     args = parser.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
-    {'record': record, 'listen': listen, 'report': report, 'install': install}[args.stage](args)
+    {'record': record, 'ballot': ballot, 'report': report, 'install': install}[args.stage](args)
 
 
 if __name__ == '__main__':
