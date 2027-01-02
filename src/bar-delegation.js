@@ -2,7 +2,7 @@
 // Kade introduces Rook to Petra Ilan in the arrivals bar on the last evening.
 // The empty room is one painting, projected from the oak in front of them.
 const barDelegation=(()=>{
- const {smooth,step,warm,mix}=windowBooth.acting,{company,shapes}=stairsTalk,hall=arrivalHall,{root,blank,push,backdrop}=hall.kit,art='art/hearth-delegation.webp',ankle=.115,wide=1672,tall=941;
+ const {smooth,step,warm,mix,paintings}=windowBooth.acting,{company,shapes}=stairsTalk,hall=arrivalHall,{root,blank,push,backdrop}=hall.kit,art='art/hearth-delegation.webp',ankle=.115,wide=1672,tall=941;
  hall.plates.delegation={art,eye:[0,1.53,0],pitch:-.1055,fov:.60,lamps:[[-1.05,2.00,-.45,1.15],[1.55,2.15,-2.9,.60],[.35,1.85,-.35,.90]]};
  const names={'Nami Kade':'kade','Petra Ilan':'petra','Elias Rook':'rook'};
  const hand=(wrist,fingers,palm,elbow)=>({wrist,fingers,palm,elbow}),down=(x,z,out)=>hand([x,.885,z+.04],[-.03*out,-1,.10],[-out,0,-.10],[x+.05*out,1.12,z-.10]);
@@ -77,8 +77,14 @@ const barDelegation=(()=>{
   return m;
  }
  const meshes=new Map(),keep=(key,make)=>{if(!meshes.has(key))meshes.set(key,make());return meshes.get(key)};
+ // The talking is painted. The handshake stays live.
+ const near=[[.98,.5,.2],[.91,.5,.08]],full=[[1,.5,.5],[.95,.5,.4]];
+ const canvases=paintings('delegation',{
+  [envoy]:[['all',0,full]],[introduction]:[['petra-remembers',0,near],['rook-listens',3.55,near],['petra-glad',5.45,near],[null,7.05]],[free]:[['rook-listens',0,near],['rook-grins',2.1,near],['all',4.2,full]]
+ });
  function render(view,dt){
   step(view,dt);
+  const picture=canvases.plate(view);if(picture)return canvases.render(picture,view);
   const r=renderer,stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),by=role=>stage.cast.find(a=>a.role===role);
   warm(by('rook').fitted);warm(by('kade').fitted,'kadeStanding');warm(by('petra').fitted,'petra');
   r.fog=null;r.spaceDust=null;r.begin(stage.camera,art,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,view.clock);
@@ -91,7 +97,7 @@ const barDelegation=(()=>{
   r.finish(true);return stage;
  }
  const open=(speaker,line,previous)=>({scene:barDelegation,speaker,line,lineAge:0,turnAge:0,clock:previous?.clock??0,from:previous?.scene===barDelegation?previous.play:null});
- function preload(){roomShader.prepare(renderer,'hearth');motorCast.preload(['rook','kade']);storyCast.preload('petra');Art.cache(art)}
+ function preload(){canvases.preload();roomShader.prepare(renderer,'hearth');motorCast.preload(['rook','kade']);storyCast.preload('petra');Art.cache(art)}
  const ready=()=>['rook','kade'].every(role=>motorCast.has(role))&&storyCast.ready('petra')&&!!Art.image(art);
- return {open,party,render,preload,ready,cues,blocking,shots,model,art};
+ return {open,party,render,plate:canvases.plate,pictures:canvases.art,preload,ready,cues,blocking,shots,model,art};
 })();
