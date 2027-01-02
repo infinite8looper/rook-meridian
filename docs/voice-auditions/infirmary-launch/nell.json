@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 44,
+  "record": {
+    "key": "Nell\nUncle Kojo? It\u2019s Nell. We\u2019re all here, every ship. The water plant isn\u2019t. Please hurry.",
+    "line": "Uncle Kojo? It\u2019s Nell. We\u2019re all here, every ship. The water plant isn\u2019t. Please hurry.",
+    "speaker": "Nell",
+    "text": "Uncle Kojo? It\u2019s Nell. We\u2019re all here, every ship. The water plant isn\u2019t. Please hurry.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Nell",
+      "slot": 2424215,
+      "direction": "A woman of about twenty-five, a clear light mezzo with a slight natural breath and a soft London accent. She runs the infirmary launch for a lost convoy and has slept very little. Careful and sincere, close to the microphone, never theatrical."
+    },
+    "audition_seed": 44
+  }
+}

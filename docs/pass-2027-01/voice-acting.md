@@ -12,8 +12,12 @@ Method, licenses and limits are in [VOICE-PRODUCTION.md](../VOICE-PRODUCTION.md)
 
 - Story lines: 46 new or changed lines from `lines-to-record.json`, best of six or more takes each, chosen by measured delivery. Words and voice were checked by machine. Nobody has listened to them yet. Still to do: have `agy` check all 46.
 
+- Second story round: Kade "Keep the stone", Nell's reply over the relay, and Kade "An Iron Directorate warship" (the old take said "A Iron"). Best of eight or nine takes each, checked the same way and not listened to yet.
+- Nell, Kojo Vale's niece, is a new voice made with the VoiceDesign model: `docs/voice-auditions/infirmary-launch`. She is not Nell Armitage, the freighter pilot in her sixties, or Nell Fenn or Nell Ives. Of five tries, this one is among the two furthest from every other voice in the cast (closest: Iona, 0.71) and says "Kojo" correctly.
+
 ## Found on the way
 
 - 97 of Kade's takes and 55 of Rook's were made from an older reference voice than the rest. Retakes use the main one.
 - Radio lines play dry. There is no radio filter in the game.
-- "A Iron Directorate warship opens fire in Concord" (Kade) has a wrong article, caused by the display-name substitution.
+- "A Iron Directorate warship opens fire in Concord" (Kade) has a wrong article, caused by the display-name substitution. The story stream fixed the text and the line has a new take.
+- `scripts/voice-catalog.cjs` stopped with "splinePath is not defined" once `haven-opening.js` used `flight-path.js`. It now reads only the radio table from that file.
