@@ -263,17 +263,27 @@ function updateNpcRoute(e,dt,assignedPort=null){
  let pace=forming&&escortGap>230?normal*.45:drive;
  if(nearPort)pace=terminalTrafficSpeed(e,ports,pace,stationGap);
  const speed=e.trafficHold?0:Math.min(clearance*.8,pace)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
- const from=e.pos;
- e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
+ const from=e.pos,backing=e.rockExit;
+ if(backing&&(backing.left-=dt)<=0)delete e.rockExit;
+ e.vel=backing?V.mix(e.vel||[0,0,0],backing.vel,1-Math.exp(-dt*4)):V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
  // Test the whole integration step, including inertial drift after a
  // cruise abort. Only collect hull and weapon meshes near an obstruction.
  const travel=dist(from,e.pos);
  if(travel>1e-6){
-  const radius=vesselReach(e),solids=nearbyFlightScene(from,travel+radius);
+  const radius=vesselReach(e),solids=nearbyFlightScene(from,travel+radius).filter(q=>!backing||q.id!==backing.id);
   const hit=sweepFlightSolids(from,e.pos,0,{solids,craft:e,radius,route:true});
   if(hit){
    e.pos=V.mix(from,e.pos,Math.max(0,(hit.distance-.1)/travel));
    e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;
+   // A hull resting against a rock has no clear way ahead, and used to
+   // stay there for good. Back off it and work round before resuming.
+   const rock=hit.distance<.25&&solids.filter(q=>q.kind==='rock'&&!q.dead).sort((a,b)=>dist(a.pos,e.pos)-a.r-dist(b.pos,e.pos)+b.r)[0];
+   if(rock&&dist(rock.pos,e.pos)<rock.r+radius+4){
+    const out=V.unit(V.sub(e.pos,rock.pos));
+    let along=V.sub(direction,V.mul(out,V.dot(direction,out)));
+    if(V.len(along)<.05)along=V.cross(out,Math.abs(out[1])<.9?[0,1,0]:[1,0,0]);
+    e.rockExit={id:rock.id,left:1.5,vel:V.mul(V.unit(V.add(out,V.unit(along))),20)};
+   }
   }
  }
  return true;

@@ -124,3 +124,19 @@ test('a wingman shares the bank of its leader and flies level on a bare course',
  assert.ok(Math.abs(wing+.33)<.01,String(wing));
  assert.ok(Math.abs(level)<1e-9,String(level));
 });
+
+test('a ship resting against a rock works its way round and flies on',()=>{
+ const {run}=game({startFree:false});
+ const r=JSON.parse(run(`(()=>{p=newPilot('free');p.system='New York';spawnLocal();enterFlight();
+  const ship=world.find(e=>e.kind==='traffic'&&!e.docked&&!e.npcPort),reach=vesselReach(ship);
+  const face=rock=>sweepFlightSolids(V.add(rock.pos,[0,0,-(rock.r*3+reach)]),rock.pos,0,{solids:[rock],craft:{...ship,pos:rock.pos,yaw:0,pitch:0,roll:0},radius:reach,route:true});
+  const rock=world.filter(e=>e.kind==='rock'&&!e.dead&&e.r>10&&e.r<60).sort((a,b)=>a.r-b.r).find(face);
+  world=world.filter(e=>e===rock||e.kind!=='rock'&&!isFlightVessel(e)||e===ship);flight.pos=V.add(rock.pos,[0,900,0]);
+  const goal={id:'past the rock',pos:V.add(rock.pos,[0,0,1500]),offLane:true,escortCheckpoint:true,r:0};
+  // Settle the hull on the near face, as a turn beside a rock can.
+  ship.pos=V.add(rock.pos,[0,0,face(rock).distance-.01-rock.r*3-reach]);Object.assign(ship,{vel:[0,0,0],yaw:0,pitch:0,roll:0,cruise:false,cruiseCharge:0});
+  const start=dist(ship.pos,goal.pos);let inside=0;
+  for(let i=0;i<300;i++){updateNpcRoute(ship,.1,goal);if(dist(ship.pos,rock.pos)<rock.r*.4)inside++}
+  return JSON.stringify([start-dist(ship.pos,goal.pos),inside])})()`));
+ assert.ok(r[0]>700,'made '+r[0]+' m in half a minute');assert.equal(r[1],0);
+});
