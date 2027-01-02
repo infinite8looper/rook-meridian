@@ -201,10 +201,10 @@ const pubTable=(()=>{
  const docket=['art/voss-docket',0,wide];
  const canvases=paintings('pub',{
   changed:[['art/university-table',0,wide]],coat:[['kade-dry',0,near]],answer:[['rook-gentle',0,near]],ash:[['kade-tired',0,near]],room:[['kade-plans',0,near]],
-  backAtTable:[['kade-dry',0,near]],offer:[['kade-plans',0,back]],declineRook:[['rook-gentle',0,back]],later:[['kade-dry',0,back]],acceptInterview:[['rook-gentle',0,near]],cover:[['kade-plans',0,near]],
-  late:[docket,['voss-uneasy',4.5,near]],pilot:[['kade-polite',0,near]],empty:[['voss-dry',0,near]],askPaper:[['rook-curious',0,near]],paper:[['voss-uneasy',0,near]],
-  askPilot:[['rook-curious',0,near]],trust:[['voss-loyal',0,near]],found:[['kade-polite',0,near]],warning:[['voss-uneasy',0,near]],
-  destination:[docket],museum:[['voss-dry',0,back]],leave:[['kade-alarmed',0,near]]
+  backAtTable:[['kade-dry',0,near]],offer:[['kade-plans',0,back],['kade-dry',3.2,near]],declineRook:[['rook-gentle',0,back]],later:[['kade-dry',0,back]],acceptInterview:[['rook-gentle',0,near]],cover:[['kade-plans',0,near],['kade-dry',4.5,near]],
+  late:[['voss-loyal',0,wide]],pilot:[['kade-polite',0,near]],empty:[['voss-dry',0,near]],askPaper:[['rook-curious',0,near]],paper:[['voss-uneasy',0,near]],
+  askPilot:[['rook-curious',0,near]],trust:[['voss-loyal',0,near]],found:[['kade-alarmed',0,near]],warning:[['voss-uneasy',0,near]],
+  destination:[docket],museum:[['voss-loyal',0,back]],leave:[['kade-alarmed',0,near]]
  },'key');
  function render(view,dt){
   step(view,dt);
