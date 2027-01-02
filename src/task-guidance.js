@@ -344,7 +344,7 @@ function updateTaskGuidance(){
  if(parts.button.dataset.action!==press)parts.button.dataset.action=press;
  if(parts.button.disabled!==!press)parts.button.disabled=!press;
  if(parts.button.title!==line){parts.button.title=line;parts.button.setAttribute('aria-label',line)}
- const spoken=task.goal+'. '+line;
+ const spoken=flightHint(task.goal)+'. '+line;
  setTaskText(plate.live,spoken);
  if(plate.dataset.state!==task.state)plate.dataset.state=task.state;
  const note=notice?'notice':done?'done':'';

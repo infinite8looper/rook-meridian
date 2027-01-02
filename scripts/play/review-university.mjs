@@ -187,7 +187,7 @@ try{
   await add(harbour,'climb','continued','Lift off from the pier','Watch the projector start as you climb toward the orbital ring.',(p,m)=>p.port==='Kyushu'&&!m&&p.metHasumi,'launch',7);
   await add(harbour,'folio','continued','Waiting for Hasumi','Check the Mission desk above the optional letter, then visit Dispatch.',(p,m)=>p.port==='Kyushu'&&!m&&p.metHasumi,null,7);
  }
- if(patrol)await add(patrol,'tin-roof','hostile-1','Tin Roof patrol','Press N to select the marked fighter, F2 to Track and hold J to fire. Strafe and watch the shield. Tin Roof is on your side.',(p,m)=>!p.port&&p.system==='Kyushu'&&m?.def?.title==='Tin Roof patrol',null,7);
+ if(patrol)await add(patrol,'tin-roof','hostile-1','Tin Roof patrol','Press N to select the marked fighter, 1 to Track and hold J to fire. Strafe and watch the shield. Tin Roof is on your side.',(p,m)=>!p.port&&p.system==='Kyushu'&&m?.def?.title==='Tin Roof patrol',null,7);
  if(slate)await add(slate,'slate-ride','inside','Slate Landing approach','Check the forward relay marker through release. Select the station with N and dock with F3.',p=>!p.port&&p.system==='New Tokyo'&&p.yardTravel?.crossing?.entry?.index===3,null,7);
  if(rankCall)await add(rankCall,'yard-call','continued','Kade’s call','Rank 14. Take the first lane from Willow Landing. Watch the marker after release.',(p,m)=>!m&&p.yardCalled&&p.yardCourse&&p.system==='Kyushu',null,7);
  if(counter)await add(counter,'night-shift','arrival','The night shift','Meet Onda over noodles. Ask about the pass before committing to the operation.',(p,m)=>!m&&p.port==='Shinagawa Station','dock:yard',7);
@@ -196,11 +196,11 @@ try{
   await add(serpent,'serpents','50-assemblysideReplySerpentassemblypointfalse','Serpent assembly','Let Go To finish. Check the stop as the patrol calls in. Use N and F2 if you cancelled the approach.',(p,m)=>p.system==='New Tokyo'&&m?.step===1,null,7);
   await add(serpent,'watch-clock','231-watchyardClockNightwatchtimeclockfalse','Count the night shift','Press N to target the clock. Use O within 650 m and check for missing workers.',(p,m)=>p.yardPromise==='roll'&&m?.expeditionState?.phase==='watch',null,7);
   await add(serpent,'north-radiator','232-watchyardClockNorthradiatorfalse','A bunk behind the radiator','Follow the extra reading with N. Use O at the north radiator to complete the roll.',(p,m)=>m?.expeditionState?.heartwaterFlight?.shortRoll,null,7);
-  await add(serpent,'yard-guard','233-assaultyardClockStarboardyardbatteryfalse','The pressure bridge','Silence the batteries while the workers cross. Use N and F2 to track, then hold J and strafe.',(p,m)=>p.yardWatchResult==='roll'&&m?.expeditionState?.phase==='assault',null,7);
+  await add(serpent,'yard-guard','233-assaultyardClockStarboardyardbatteryfalse','The pressure bridge','Silence the batteries while the workers cross. Use N and 1 to track, then hold J and strafe.',(p,m)=>p.yardWatchResult==='roll'&&m?.expeditionState?.phase==='assault',null,7);
  }
  if(heron)for(const [id,name,title,note,phase] of [
  ['heron','heron206','Fly with Glass Heron','Use N then F4 to take your place. Check the turn out of the yard and the heading once alongside.','start'],
- ['heron-intercept','pursuit206','Four pursuers','Break away and use N and F2 to track each pursuer. Hold J to fire.','intercept'],
+ ['heron-intercept','pursuit206','Four pursuers','Break away and use N and 1 to track each pursuer. Hold J to fire.','intercept'],
  ['heron-rejoin','rejoin206','Return to Glass Heron','Press N then F4 to rejoin after the fight. Watch the bank and spacing.','run']
  ])await add(process.env.out,id,name,title,note,(p,m)=>m.expeditionState.phase===phase,null,7);
  if(spire){
@@ -233,7 +233,7 @@ try{
   ['silver-count','80','Silver flight','Check the count, then press N and F2 once Onda calls the ore lift.','start'],
   ['silver-lift','139','Under the ore lift','Watch the pilots cross above the machinery as the helm approaches Silver Spire.','refuge'],
   ['silver-join','190','Two relief flights','Check both flights as they join from the lift.','approach'],
-  ['silver-screen','screen','The advance patrol','Stay close to Onda. Use N and F2 to track a fighter and hold J to fire.','patrol']
+  ['silver-screen','screen','The advance patrol','Stay close to Onda. Use N and 1 to track a fighter and hold J to fire.','patrol']
  ])await add(arch,id,name,title,note,(p,m)=>!p.port&&m?.ondaCopied&&m.expeditionState.phase===phase,null,8);
  if(cedar){
   for(const [name,id,phase,title,note] of [
@@ -258,7 +258,7 @@ try{
   for(const [id,name,phase,title,note] of [
    ['cedar-call','archEscape-contact-25','contact','An open microphone','Check that the western passage drops out as the objective. Listen for Kade and look for the steady landing light.'],
    ['cedar-rendezvous','archEscape-rendezvous-68','rendezvous','The steady light','Press N then F2 to close on Kade. Mei has the flickering lamp.'],
-   ['cedar-rescue','archEscape-rescue-83','rescue','Two gunboats','Use N to select a pursuer, F2 to track and J to fire in range. Clear the six ships threatening Kade.'],
+   ['cedar-rescue','archEscape-rescue-83','rescue','Two gunboats','Use N to select a pursuer, 1 to track and J to fire in range. Clear the six ships threatening Kade.'],
    ['cedar-west','archEscape-regroup-162','regroup','The western passage','Hear Kade call on the old frequency. Request the passage with N then F3.'],
    ['cedar-return','archReturn-start-246','start','The receiving mast','Request landing at Brass Spire. The wing circles the mast while the desk clears the lock.']
   ])await add(returnWing,id,name,title,note,(p,m)=>!p.port&&p.folioCustody==='Rook'&&m?.expeditionState.phase===phase,null,8);
@@ -313,7 +313,7 @@ try{
  if(amber){
   const direct=join(amber,'photograph'),copy=join(amber,'remember');
   const relief=(p,m)=>m?.step===8&&!p.port;
-  await add(direct,'amber-start','final-kesselRelief-start-0','The iron mine','Stay within 6 km of Otto. Use N and F2 to fly to Amber Rest.',relief,null,9);
+  await add(direct,'amber-start','final-kesselRelief-start-0','The iron mine','Stay within 6 km of Otto. Use N and 1 to fly to Amber Rest.',relief,null,9);
   await add(direct,'amber-attack','final-kesselRelief-attack-25','Defend the harbour','Select the nearest hostile with N. F2 tracks it. Fire when in range.',relief,null,9);
   await add(direct,'amber-reserve','final-kesselRelief-reinforce-52','The reserve flight','Clear the second flight with the harbour patrol.',relief,null,9);
   await add(direct,'amber-berth','final-kesselRelief-berth-108','Room for the interceptors','Follow the docking approach. Look for returning fighters on the other side.',relief,null,9);
@@ -385,14 +385,14 @@ try{
   await add(direct,'bunk-split','rescueShortcut-start-21','The flight splits','Watch Selvedge fall in behind Strider. Use N and F3 for the inner fold.',phase('start'),null,10);
   await add(copy,'bunk-cross','rescueShortcut-course-58','Through the inner fold','Watch for Kade to port and Ward to starboard on exit.',phase('course'),null,10);
   await add(direct,'bunk-exit','across','Below the fold','Wait for Kade to find the receiver, then approach the gas collector with N and F2.',phase('start'),null,10);
-  await add(copy,'bunk-dish','rescueFence-dish-13','The listening station','Use N and F2 to close with the collector. Wait for weapons clearance.',phase('dish'),null,10);
+  await add(copy,'bunk-dish','rescueFence-dish-13','The listening station','Use N and 1 to close with the collector. Wait for weapons clearance.',phase('dish'),null,10);
   await add(direct,'bunk-fight','rescueFence-scramble-41','Six interceptors','Fire on the receiver and track targets with N and F2. Hold J in range with aim assist on.',phase('scramble'),null,10);
   await add(copy,'bunk-muster','rescueFence-muster-136','Return to Greyfin','Rejoin Strider at the cruisers. Use N and F2 if the approach breaks off.',phase('muster'),null,10);
-  await add(direct,'bunk-fence','array','The mine passage','Use N and F2 to follow the cleared route toward the gate.',phase('fence'),null,10);
+  await add(direct,'bunk-fence','array','The mine passage','Use N and 1 to follow the cleared route toward the gate.',phase('fence'),null,10);
  }
  if(fence){
   const phase=key=>(p,m)=>m?.expeditionState?.phase===key;
-  await add(fence,'ice-sentries','photograph-rescueFence-prototypes-40','Gate watch','Wait for Kade to give the order. Use N and F2 to track an attacker.',phase('prototypes'),null,10);
+  await add(fence,'ice-sentries','photograph-rescueFence-prototypes-40','Gate watch','Wait for Kade to give the order. Use N and 1 to track an attacker.',phase('prototypes'),null,10);
   await add(fence,'ice-trials','photograph-rescueFence-prototypes-80','Over the gate platforms','Hold J with aim assist on while in range. Watch for the platforms beside the gate.',phase('prototypes'),null,10);
   await add(fence,'ice-codes','remember-rescueFence-codes-96','Cover Kade','Keep the reinforcements away from Greyfin while Kade works on the lock.',phase('codes'),null,10);
   await add(fence,'ice-hold','photograph-rescueFence-open-153','The gate is clear','Use N and F3 to cross. Kade and Ward wait facing the gate.',phase('open'),null,10);
@@ -417,7 +417,7 @@ try{
   const phase=key=>(p,m)=>m?.expeditionState?.leg==='rescueEscape'&&m.expeditionState.phase===key;
   await add(breakout,'bail-launch','remember-before-launch','Ready to launch','The ship has been serviced. Launch and follow the beacons when Ward gives the order.',(p,m)=>p.iversAboard&&p.port&&p.bats>0&&m?.step===8,null,10);
   await add(breakout,'bail-pursuit','photograph-rescueEscape-run-40','Return through the ice','Stay with Greyfin. Keep shield batteries ready with F.',phase('run'),null,10);
-  await add(breakout,'bail-tender','remember-rescueEscape-blockade-80','Find Downriver','Use N and F2 to close the gap. Switch to R and F2 to track a fighter when you arrive.',phase('blockade'),null,10);
+  await add(breakout,'bail-tender','remember-rescueEscape-blockade-80','Find Downriver','Use N and 1 to close the gap. Switch to R and F2 to track a fighter when you arrive.',phase('blockade'),null,10);
   await add(breakout,'bail-may','remember-rescueEscape-blockade-120','Little May','Watch Orders. Use B when the boat calls for a tow. Stay within 1,500 m.',phase('blockade'),null,10);
   await add(breakout,'bail-boats','photograph-rescueEscape-evacuate-130','The gate opening','Keep attackers off the boats until they reach the gate.',phase('evacuate'),null,10);
   await add(breakout,'bail-bridge','remember-rescueEscape-sacrifice-200','Greyfin’s bridge','Stay clear of the bow and follow Strider’s last run.',phase('sacrifice'),null,10);

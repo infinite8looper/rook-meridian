@@ -22,7 +22,7 @@ export default async function hudSystems(play){
  };
  await play.shot('first');await visible();
  await play.stage(()=>{notify('J to fire · N to select');updateHUD()});
- assert.match(await play.evaluate("document.querySelector('#toast').textContent"),/N to fire · J to select/);
+ assert.match(await play.evaluate("document.querySelector('#toast').textContent"),/\[N\] to fire · \[J\] to select/);
  // A full shield clears the countdown on the next tick. Read it at once.
  assert.match(await play.evaluate("p.shieldRecovery=4,updateHUD(),ui.querySelector('.flight-strip span:nth-child(3) b').textContent"),/^\d+s$/);
  await play.stage(()=>{p.shieldRecovery=0;flight.deckNotice=null});
@@ -39,7 +39,8 @@ export default async function hudSystems(play){
  });
  await play.wait(280);await play.shot('front');await visible();
  assert.ok(await play.evaluate("getComputedStyle(projectorLayer).zIndex*1>getComputedStyle(ui.orderPlate).zIndex*1"));
- assert.equal(await play.evaluate("ui.orderPlate.parts.cap.textContent"),'O');
+ assert.equal(await play.evaluate("ui.orderPlate.parts.cap.textContent"),'Enter');
+ assert.match(await play.evaluate("ui.orderPlate.parts.button.title"),/\[Enter\] or \[O\]/);
  await play.tap('KeyO');
  assert.ok(await play.evaluate("flight.auto===testContact.id"));
  await play.tap('Escape');

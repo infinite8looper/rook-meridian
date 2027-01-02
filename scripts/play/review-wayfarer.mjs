@@ -23,7 +23,7 @@ try{
  const entry=(u,s)=>s.age<2&&!u.sent;
  await add(ticket,'ice','entry','Ice belt · Take Kade’s wing','Open Orders and choose Follow Kade through the ice. Her engine lights lead through the gap.',4,entry);
  await add(ladder,'ladder','entry','Second pilot · The ladder','Fly the same departure with the witness account and a damaged hull. Use Orders to follow Kade.',4,entry);
- await add(ticket,'hail','hail','Warrant · Four pairs','Listen to the challenge. When the hunters turn hostile, select the objective with N, track with F2 and hold J to fire.',4,u=>u.hail&&!u.battle);
+ await add(ticket,'hail','hail','Warrant · Four pairs','Listen to the challenge. When the hunters turn hostile, select the objective with N, track with 1 and hold J to fire.',4,u=>u.hail&&!u.battle);
  await add(ticket,'battle','battle','Writ flight · Cover Kade','Use Track in Orders and hold Fire bank in Combat. Retarget as each warrant ship falls. Stay near Kade.',4,u=>u.battle&&!u.departure);
  await add(ladder,'convoy','mine','Bell · Return with the cutters','Select Dock at Lantern Anchor in Orders. Watch for the hoist flash as you close on the ice face.',5,u=>u.departure&&u.heard.includes('invite'));
  await add(ticket,'lamp','lamp','Lantern · Answer the lookout','Tap Flash back on the right display or press ]. Leave docking engaged and watch the lamp hold steady in reply.',5,u=>u.signalAt!=null&&u.replyAt==null);

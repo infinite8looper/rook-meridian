@@ -379,7 +379,7 @@ async function preparePilots(){
  const mineStops={
   oredeparture:['Wager · The copied chart','Compare the route in the log to the notebook. Launch and use Go To.', "p.notebook[hollisChartKey].oreChart.length===4&&assignmentText().includes('surveyed approach')"],
   minehail:['Bellwether · The distress call','Listen to the watch, examiner and Pike before acting. Check the log during each call.', "bellState().phase==='challenge'&&assignmentText().includes('Docking is on hold')"],
-  minelock:['Bellwether · Pressure lock','The defenders have prevailed in this rehearsal. Request docking and listen to Quill’s first question.', "step().bellRoom==='mine'&&!p.port&&assignmentText().includes('Dock (F3)')"],
+  minelock:['Bellwether · Pressure lock','The defenders have prevailed in this rehearsal. Request docking and listen to Quill’s first question.', "step().bellRoom==='mine'&&!p.port&&assignmentText().includes('Dock [2]')"],
   quillproof:['Bellwether · Proof for Quill','How can Rook prove he knows Senet? Visit the weighhouse and return before answering.', "bellRoom()==='mine'&&assignmentText().includes('field print')"],
   longmeasure:['Bellwether · The Long Measure','Check what Quill needs to bring home, then launch. Look for his transport by the ore loader.', "p.quillAgreed&&assignmentText().includes('ore loader')"]
  };

@@ -22,6 +22,8 @@ const capture=`
   refreshHud();keep('orders',$('#objectivebox').innerHTML);
   const t=currentTask();
   if(t){const c=taskControl(t.action);keep('plate',c?.cap);keep('order',taskLine(t));keep('goal',flightHint(DisplayNames.text(t.goal)));keep('progress',flightHint(DisplayNames.text(t.progress||'')))}
+  const plate=ui.orderPlate;
+  if(plate){keep('spoken',plate.live.textContent);keep('tooltip',plate.parts.button.title);for(const part of ['cap','verb','object','goal','progress'])keep('plate '+part,plate.parts[part].textContent)}
   for(const text of notices)keep('notice',flightHint(text));
   keep('call',radio?.line);
   keep('guns',weaponBankHTML());keep('strip',maneuverStrip());

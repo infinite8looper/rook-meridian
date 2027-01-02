@@ -339,7 +339,7 @@ export const screens=[
   await w.click({action:'weapon:t4'});await expect(t,'p.weaponStandby?.t4===true','Turret 5 to go to standby');
   if(!await w.focus())t.note('Clicking a weapon row leaves no focused control (the panel is re-rendered)');
   await t.shot('weapon-bank-focused');
-  await w.key('Digit1');await w.key('Digit2',{shift:true});await expect(t,'p.weaponStandby["0"]===true&&p.weaponStandby.t1===true','1 and Shift+2 to toggle Gun 1 and Turret 2');await t.shot('weapon-bank-keys');
+  await w.key('Digit1',{shift:true});await w.key('Digit'+(await w.js('ship().mounts')+2),{shift:true});await expect(t,'p.weaponStandby["0"]===true&&p.weaponStandby.t1===true','Shift+1 and the next turret number to toggle Gun 1 and Turret 2');await t.shot('weapon-bank-keys');
   await w.click({action:'weaponall:off'});await expect(t,'weaponMounts().every(m=>!weaponEnabled(m.key))','every hardpoint on standby');await t.shot('weapon-bank-standby');
   await w.click({action:'weaponall:on'});
   await w.js('document.activeElement?.blur?.();true');await w.key('Tab');await w.key('Tab');
