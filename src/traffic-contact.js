@@ -2,6 +2,8 @@
 // The field streamer appends hundreds of fixed rocks to the flight scene.
 // Keep the flight order intact for ties. Only the ordinary static fragments
 // are partitioned here. Gas pockets, drifting stones and wrecks stay live.
+// No field rock's surface lies farther than this from its center, in scales.
+const fieldRockReach=2;
 let flightIndex=null;
 function flightSceneIndex(){
  if(world.length<96){flightIndex=null;return null}
@@ -9,16 +11,17 @@ function flightSceneIndex(){
  const actors=[],groups=[];
  let group;
  for(const e of world){
-  if(e.kind!=='rock'||!(e.outerRockCell||e.mantleCell||e.wagerTailings||e.juniperCell||e.silverCell)||!e.fieldRock){
+  if(e.kind!=='rock'||!(e.outerRockCell||e.mantleCell||e.wagerTailings||e.juniperCell||e.silverCell||e.plasmaCube)||!e.fieldRock){
    actors.push(e);group=null;continue;
   }
   if(!group||group.rocks.length>=12){
-   group={at:actors.length,rocks:[],min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
+   group={at:actors.length,rocks:[],spare:Infinity,min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
    groups.push(group);
   }
   group.rocks.push(e);
   // Guided fuses use the wider vessel bound, direct fire uses 4 × scale.
   const extent=vesselReach(e);
+  group.spare=Math.min(group.spare,extent-fieldRockReach*e.scale);
   for(let i=0;i<3;i++){
    group.min[i]=Math.min(group.min[i],e.pos[i]-extent);
    group.max[i]=Math.max(group.max[i],e.pos[i]+extent);
@@ -27,12 +30,14 @@ function flightSceneIndex(){
  return flightIndex={scene:world,count:world.length,actors:groups.length?actors:world,groups};
 }
 function flightActors(){return flightSceneIndex()?.actors||world}
-function nearbyFlightScene(pos,reach){
+// A direct shot needs only the rocks whose surface it can touch.
+function nearbyFlightScene(pos,reach,shot=false){
  const scene=flightSceneIndex();
  if(!scene?.groups.length)return world;
  let results=null,cursor=0;
- const [x,y,z]=pos;
- for(const {min,max,at,rocks} of scene.groups){
+ const [x,y,z]=pos,wide=reach;
+ for(const {min,max,at,rocks,spare} of scene.groups){
+  const reach=shot?wide-spare:wide;
   if(x+reach<min[0]||x-reach>max[0]||y+reach<min[1]||y-reach>max[1]||z+reach<min[2]||z-reach>max[2])continue;
   results??=[];
   while(cursor<at)results.push(scene.actors[cursor++]);

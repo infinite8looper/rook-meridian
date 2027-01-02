@@ -23,6 +23,13 @@ function vesselSurfaceContact(e,from,axis,limit){
  return nearest;
 }
 function weaponRayContact(from,axis,e,limit,margin=0){
+ // Every surface of a Choir gun platform is a mesh, shielded or not. The farthest
+ // part bounds all the shots of this step.
+ if(volleyBounds&&e.plasmaBattery&&!volleyBounds.has(e)){
+  let radius=Math.max(vesselReach(e),contactTree(vesselHullMesh(e)).radius*e.scale+4);
+  choirDefenseSurface(e,(mesh,pos,basis,size)=>{radius=Math.max(radius,dist(pos,e.pos)+contactTree(mesh).radius*size);return null});
+  rememberVolleyHull(e,radius+1);
+ }
  if(fixedWatch(e)){
   const bound=watchRadius(e),field=e.shield>0?entityRayHit(from,axis,e,margin):null;
   if(volleyBounds&&!volleyBounds.has(e))rememberVolleyHull(e,Math.max(bound,e.r+3));

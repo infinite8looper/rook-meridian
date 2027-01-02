@@ -233,7 +233,7 @@ does not establish the overall difficulty of a mission.
 
 `--story-log` also writes `story-log.tsv`: one row for each call, caption, order, step, notice and film line, with the time it appeared. Radio rows give the distance to the nearest hostile ship. It takes a frame whenever a "Rook / Why" caption appears. `python3 scripts/play/story-log.py OUT/story-log.tsv` prints the file with the length of each entry; `--kinds`, `--width`, `--from` and `--to` narrow it.
 
-`node scripts/play/compare-fight.mjs --repo <checkout>` runs 60 seconds of the chapter 12 colony fight without a browser. It prints the CPU time per simulation step and a hash of the final state, so two checkouts can be compared for speed and for the same result. It starts from `compare-fight-seed.json`.
+`node scripts/play/compare-fight.mjs --repo <checkout>` runs 60 seconds of the chapter 12 colony fight without a browser. It prints the CPU time per simulation step and a hash of the final state, so two checkouts can be compared for speed and for the same result. `--fight lair` runs the way back from the lair in 12.2 instead, with about 50 hostile ships. The starting saves are `compare-fight-colony.json` and `compare-fight-lair.json`.
 
 Open `review.html` directly from the output directory after `campaign-driver.mjs` finishes. Each numbered frame opens its original WebP. The caption gives the chapter, elapsed time when capture was requested and game mode. Report the run directory, frame number and what should change. For a motion problem include the surrounding frames and the last checkpoint before the problem.
 
