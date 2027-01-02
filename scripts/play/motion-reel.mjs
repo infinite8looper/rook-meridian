@@ -23,11 +23,12 @@ async function takeClock(play){
  await play.evaluate(`(()=>{
   if(window.__step)return true;
   const raf=requestAnimationFrame.bind(window);
-  let now=performance.now(),queue=[],id=0;
-  performance.now=()=>now;
+  const clock=performance.now.bind(performance);let now=clock(),queue=[],id=0;
+  // Work with a time budget still needs a clock which moves within a frame.
+  let frame=clock();performance.now=()=>now+Math.min(40,clock()-frame);
   window.requestAnimationFrame=f=>{queue.push(f);return ++id};
   window.__step=ms=>new Promise(done=>raf(()=>{
-   now+=ms;const calls=queue;queue=[];for(const f of calls)f(now);
+   now+=ms;const calls=queue,from=frame=clock();queue=[];for(const f of calls)f(now);window.__cost=clock()-from;
    raf(()=>done(true));
   }));
   // Repeatable traffic, debris and flashes.
@@ -58,7 +59,9 @@ async function record(play,reel,{seconds=20,until,each}){
   await play.evaluate(`__step(${1000/fps})`);
   const jpeg=await play.frame();
   if(!ff.stdin.write(jpeg))await once(ff.stdin,'drain');
-  rows.push(await play.evaluate(telemetry));
+  // Script time of the frame, for comparing two builds on one machine.
+  const cost=await play.evaluate('__cost');
+  rows.push({...await play.evaluate(telemetry),cost:+cost.toFixed(2)});
   if(until&&i>fps&&await play.evaluate(until))break;
  }
  ff.stdin.end();await once(ff,'close');

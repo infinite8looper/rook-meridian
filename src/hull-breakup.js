@@ -196,7 +196,7 @@ function breakHull(e,size){
  // Keep the cut hulls of recent losses on the card and release the rest.
  if(hullPieceKeys.length>10){
   const old=hullPieceKeys.shift();
-  for(let i=0;i<16;i++){
+  for(const i of ['whole',...Array(16).keys()]){
    const entry=renderer?.cache?.get(old+'/'+i);if(!entry)continue;
    if(entry.buf)renderer.gl.deleteBuffer(entry.buf);
    renderer.cache.delete(old+'/'+i);
@@ -233,8 +233,16 @@ function updateHullBreaks(dt){
  hullBreaks=hullBreaks.filter(b=>b.age<hullBreakLife);
 }
 function drawHullBreaks(r){
+ const clock=globalThis.performance,until=clock?.now()+5;
  for(const b of hullBreaks){
-  const pieces=shatterMesh(b.source,b.count,b.seed);
+  // A hull lost to one hit was not cut ahead of time. Share that work over
+  // the next few frames, with the whole hull behind the first flash.
+  let pieces=hullPieces.get(b.source)?.get(b.count+'/'+b.seed);
+  if(!pieces){
+   b.work??=shatterSteps(b.source,b.count,b.seed);
+   do{const step=b.work.next();if(step.done){pieces=step.value;b.work=null;break}}while(!clock||clock.now()<until||b.age>.25);
+   if(!pieces){r.mesh(b.key+'/whole',()=>b.source,b.pos,b.scale,b.basis,b.finish?{mode:0,hullFinish:b.finish}:0);continue}
+  }
   const blast=V.mul(V.unit([Math.sin(b.serial*2.4),.3*Math.cos(b.serial),Math.cos(b.serial*1.7)]),pieces[0]?pieces[0].radius*.3:0);
   const opacity=smoothStep(clamp((hullBreakLife-b.age)/2.2,0,1)),heat=Math.exp(-b.age*1.05);
   for(const piece of pieces){
