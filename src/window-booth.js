@@ -371,7 +371,7 @@ const windowBooth=(()=>{
   const first=lines.findIndex(([who])=>who==='Ward'),index=lines.findIndex(row=>row[1]===line);
   return {scene:windowBooth,speaker,line,lineAge:0,turnAge:0,clock:previous?.clock??0,from:previous?.play,reunion,company:reunion||first>=0,ward:reunion||first>=0&&index>=first,entrance:first>=0&&index===first};
  }
- const art=['hearth-bar-materials','hearth-apron-materials','seated-rook-1','seated-kade-1'];
+ const art=['hearth-bar-materials','hearth-apron-materials','seated-rook-2','seated-kade-2'];
  const pictures=()=>[hearthRain.horizon(),...art.map(name=>'art/'+name+'.webp')];
  function preload(company=true){
   boothPainting.preload();hearthSeated.preload();if(company){storyCast.preload('ward');Art.cache(SlateCase.art)}

@@ -3,7 +3,7 @@
 // Project each empty room from the painter's eye.
 const pubTable=(()=>{
  const {smooth,mix,swell,roles,step}=windowBooth.acting,table=.780,contact=.9785,W=1672,H=941,shape=W/H;
- const art='art/university-table-empty.webp',painted='art/university-table.webp',wet='art/horizon-capital-rain.webp',skins=['art/pub-rook-1.webp','art/seated-rook-1.webp','art/seated-kade-1.webp'];
+ const art='art/university-table-empty.webp',painted='art/university-table.webp',wet='art/horizon-capital-rain.webp',skins=['art/pub-rook-2.webp','art/seated-rook-2.webp','art/seated-kade-2.webp'];
  // The table's painted ellipse and the horizon give the lens and its height.
  const eye=[0,1.118,0],fov=.2797,k=Math.tan(fov/2),tilt=-.0436,middle=[-.092,2.59],radius=.42;
  const [right,up,ahead]=lookAt(eye,V.add(eye,[1,tilt,0]),fov).basis;

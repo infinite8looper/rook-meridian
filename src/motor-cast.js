@@ -154,6 +154,12 @@ const motorCast=(()=>{
    }
    // A few corners of the stand collar picked up the pale shirt behind it.
    if(role==='clerk'&&name==='trim'&&y>1.45)for(let k=0;k<3;k++)col[j+k]=Math.min(col[j+k],[.20,.19,.215][k]);
+   // Some of Kade's locks were baked over her forehead and temples and kept
+   // the skin's color, as pale tiles along the hairline.
+   if(role==='kade'&&/hair|locks|wisps/.test(name)){
+    const light=(col[j]+col[j+1]+col[j+2])/3,over=ease(light,.20,.30);
+    if(over)for(let k=0;k<3;k++)col[j+k]+=((.20+.30*Math.max(0,light-.20))*[1.26,.96,.78][k]-col[j+k])*over;
+   }
    if(name==='liner')liner[i]=1;
    if(globes&&name==='eye')globes[+(x<0)].push(i);
    const right=name==='right-leg'||(name!=='left-leg'&&x>0);
@@ -376,6 +382,11 @@ const motorCast=(()=>{
     blink[i]=(upper-.06*lower)*span/(rook?8:10);
    }
    for(const i of vertices){first[i]=second[i]=66+side;weight[i]=0}
+   // His paintings give Rook gray-blue eyes. The export left them hazel.
+   if(rook)for(const i of vertices){
+    const j=3*i,d=Math.hypot(xyz[j]-center[0],xyz[j+1]-center[1]),light=(col[j]+col[j+1]+col[j+2])/3;
+    if(d<.0054&&xyz[j+2]>center[2]&&light>.08)for(let k=0;k<3;k++)data.albedo[j+k]=col[j+k]=light*[.84,1.06,1.16][k];
+   }
    return {center,radius};
   });
   if(role!=='lookout'){expressions(data,materials);castFace.fit(data,role)}
@@ -590,6 +601,19 @@ const motorCast=(()=>{
    for(let k=0;k<3;k++)n[a+k]=n[b+k]=n[a+k]+n[b+k];
   }
  }
+ // Rook's and Kade's hair is made of flat tiles up to a centimeter wide, and
+ // each caught the lamps on its own. Turn their normals toward the shape of
+ // the head, so that the hair is lit as one mass and keeps its strands.
+ function combHair({role,orbits,finish},p,n){
+  if(!orbits||role!=='rook'&&role!=='kade')return;
+  const round=role==='kade'?.65:.4,own=1-round;
+  const middle=(orbits[0].center[0]+orbits[1].center[0])/2;
+  for(let i=0,j=0;i<finish.length;i++,j+=3){
+   if(finish[i]!==1)continue;
+   const x=p[j]-middle,y=p[j+1]-1.60,z=p[j+2]-.01,d=Math.hypot(x,y,z)||1,l=Math.hypot(n[j],n[j+1],n[j+2])||1;
+   n[j]=own*n[j]/l+round*x/d;n[j+1]=own*n[j+1]/l+round*y/d;n[j+2]=own*n[j+2]/l+round*z/d;
+  }
+ }
  // A light figure has too few triangles to shade itself. It turns the normals
  // of the full figure with its joints, as the vertex shader does.
  function turnNormals({first,second,weight,normals},matrices,n){
@@ -606,7 +630,7 @@ const motorCast=(()=>{
  function bindDevice(data){
   const {mesh,first,second,weight,mouth,blink,finish,press}=data;
   const p=data.support?.rest||data.xyz,n=data.normals?.slice()||new Float32Array(p.length);
-  if(!data.normals)accumulateNormals(data,p,n);
+  if(!data.normals){accumulateNormals(data,p,n);combHair(data,p,n)}
   // Crew have no finger morph. Their smaller meshes still use the same
   // joint stream, with a single draw covering the whole 16-bit index.
   const end=press?.end||p;
@@ -963,7 +987,7 @@ const motorCast=(()=>{
   // completes the remaining travel even if the pilot is looking down.
   const shut=Math.max(actor.closed||0,ease(blinkPhase,.524,.61)*(1-ease(blinkPhase,.638,.79)));
   const orbit=marks?.neck&&data.orbits?.[0];
-  const drape=Math.min(.9,(data.lidRest||0)*(orbit?.5:1)+(orbit?.42:.5)*lowerLids);
+  const drape=Math.min(.9,(data.lidRest||0)*(orbit?.5:1)+(orbit?.42:.5)*lowerLids+(actor.heavy||0));
   const close=data.press||data.twist?(rook?.0078:.0097)*(drape+(1-drape)*shut):.011*shut;
   const {p,n}=mesh,{sqrt,abs}=Math;
   const speech=actor.speech,smile=actor.smile||0;
@@ -1147,5 +1171,5 @@ const motorCast=(()=>{
   return upright.get(role);
  }
  const roles=[...Object.keys(revisions),...Object.keys(field)];
- return {draw,standing,handLight,preload,install,path,revisions,roles,accumulateNormals,has:role=>models.has(role),loading:()=>pending.size>0};
+ return {draw,standing,handLight,preload,install,path,revisions,roles,accumulateNormals,combHair,has:role=>models.has(role),loading:()=>pending.size>0};
 })();

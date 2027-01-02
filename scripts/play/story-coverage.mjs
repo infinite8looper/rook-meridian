@@ -203,7 +203,7 @@ export function auditStory({ledger}={}){
    });
    const backgrounds=new Set(images);
    if(slot==='classic'&&number===5){
-    images.add('art/pub-rook-1.webp');
+    images.add('art/pub-rook-2.webp');
     images.add(run("storyCast.atlas('voss')"));
    }
    if(c.scenes.concat(c.outro).some(f=>f.speaker==='Marta Yarrow'))images.add('art/marta-yarrow.webp');
