@@ -196,7 +196,6 @@ const arrivalHall=(()=>{
   pipe(m,[[strap-.026,y-.004,.10],[strap+.026,y-.004,.10]],.003,brass,8);return m;
  }
  // Brass thumb reader on a short pedestal, high enough to clear a caption.
- // Its glass brightens while it reads.
  const reader=[-.090,counterTop+.12,0.133];
  function box(m,lo,hi,tone,slope=0){
   const c=(x,y,z)=>[x?hi[0]-(y?slope:0):lo[0]+(y?slope:0),y?hi[1]:lo[1],z?hi[2]-(y?slope:0):lo[2]+(y?slope:0)];
@@ -212,9 +211,20 @@ const arrivalHall=(()=>{
   for(const s of [-1,1])for(const q of [-1,1])pipe(m,[[x+s*.057,y+.045,z+q*.041],[x+s*.057,y+.048,z+q*.041]],.0035,worn,8);
   return m;
  }
- function glass(level){
-  const m=blank(null,{});delete m.surfaceAtlas;const [x,y,z]=reader,tone=[.62,.34,.10].map(v=>v*level),h=y+.0475;
-  for(const q of [[-.041,-.031],[.041,.031],[.041,-.031],[-.041,-.031],[-.041,.031],[.041,.031]])push(m,[x+q[0],h,z+q[1]],[0,1,0],tone,[-1,-1]);
+ // The admission form lies over the glass. It rises on the brass rim and
+ // droops past the edges. The light comes through where the thumb presses.
+ function form(level){
+  const m=blank(null,{});delete m.surfaceAtlas;const [x,y,z]=reader,nx=20,nz=24,w=.116,d=.126;
+  const at=(i,k)=>{
+   const u=(i/nx-.5)*w,v=(k/nz-.47)*d,over=Math.max(Math.abs(u)-.040,Math.abs(v)-.030,0),past=Math.max(Math.abs(u)-.050,Math.abs(v)-.042,0);
+   return [x+u,y+.0484+.0045*clamp(over/.005,0,1)-9*past*past-.10*past,z+v];
+  };
+  for(let i=0;i<nx;i++)for(let k=0;k<nz;k++){
+   const u=((i+.5)/nx-.5)*w,v=((k+.5)/nz-.47)*d,lit=Math.exp(-((u/.030)**2+(v/.023)**2)*1.1)*Math.max(0,level-.25);
+   const print=(k===2||k===3)&&i>2&&i<11||k>17&&k%2===0&&i>1&&i<(k===22?10:18),frame=(i===4||i===15)&&k>=5&&k<=15||(k===5||k===15)&&i>=4&&i<=15;
+   const ink=print?.42:frame?.58:1,tone=[.60*ink+.9*lit,.50*ink+.34*lit,.35*ink+.02*lit];
+   const q=[at(i,k),at(i+1,k),at(i+1,k+1),at(i,k+1)];for(const n of [0,2,1,0,3,2])push(m,q[n],[0,1,0],tone,[-1,-1]);
+  }
   return m;
  }
  const meshes=new Map(),keep=(key,make)=>{if(!meshes.has(key))meshes.set(key,make());return meshes.get(key)};
@@ -226,7 +236,7 @@ const arrivalHall=(()=>{
   put('floor '+key,()=>ground.mesh,30);
   if(name==='desk'){
    put('counter',()=>keep('counter',counter),30);put('reader',()=>keep('reader',readerBox),17);
-   const glow=Math.round(level*8)/8;put('reader glass '+glow,()=>glass(.55+.9*glow),30);
+   const glow=Math.round(level*8)/8;put('admission form '+glow,()=>keep('form '+glow,()=>form(glow)),30);
   }
   if(trolley){
    const at=cart[name];

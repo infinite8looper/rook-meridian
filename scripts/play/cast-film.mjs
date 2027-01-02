@@ -2,6 +2,7 @@
    node scripts/play/cast-film.mjs list <scene>
    node scripts/play/cast-film.mjs film <scene> <out.mp4> [--lines 0-3] [--fps 24] [--crop x,y,w,h]
    node scripts/play/cast-film.mjs still <scene> <out.jpg> --at line:second,line:second [--crop x,y,w,h] [--cols 3]
+   Crop values are fractions of the frame, from 0 to 1.
    A film plays every line at game speed with its recording underneath. */
 import {spawn,execFileSync} from 'node:child_process';
 import {existsSync} from 'node:fs';

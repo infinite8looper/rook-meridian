@@ -19,7 +19,7 @@ const counterTalk=(()=>{
  // Two fingertips settle on the coins, then carry them to Rook's side.
  const reach=barCounter.push,touch=hand(at(1.445,.553,top+.076),way(-.03,-1,-.30),[.02,-1,.10],at(1.72,.86,1.27)),give=hand(at(1.445,.553-reach,top+.076),way(-.03,-1,-.30),[.02,-1,.10],at(1.70,.72,1.26));
  const cover=hand(at(1.450,.065,top+.046),way(.0,1,-.08),[0,-1,0],at(1.49,-.18,top+.085));
- const cues={[line]:{shot:[['two',0],['coins',2.75],['marr',5.2],['two',13]],
+ const cues={[line]:{shot:[['two',0],['coins',2.75],['marr',5.2]],
   look:{marr:[[0,'rook'],[.62,'kade'],[1.75,'rook'],[2.35,'coins'],[3.75,'rook'],[6.3,'coins'],[7.05,'rook'],[9.9,'cloth'],[11.6,'rook']],
    rook:[[0,'marr'],[1.0,'kade'],[2.55,'marr'],[3.0,'coins'],[4.6,'marr'],[8.3,'coins'],[10.2,'marr'],[13.2,'kade'],[15.0,'marr']]},
   nod:{marr:[[.7,.95,1.2,1.6,-.055],[4.05,4.3,4.55,5.0,-.05],[5.5,5.75,5.95,6.4,-.05],[8.6,8.9,9.1,9.7,-.045]],rook:[[4.7,5.0,5.2,5.8,-.045],[9.9,10.2,10.4,11.0,-.06]]},
