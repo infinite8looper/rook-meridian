@@ -30,13 +30,13 @@ function havenPacketPose(t){return flyPose(havenPacketPlace,t,{gravity:22,bank:.
 
 // The three escorts come round the end of the hub over its bridge, then open out
 // into stations around the freighter. Each keeps its own line and timing.
-const patrolStations=[[-38,12,-28],[36,15,-40],[4,32,-62]];
+const havenPatrol=[[-38,12,-28],[36,15,-40],[4,32,-62]];
 const patrolPaths=[0,1,2].map(i=>splinePath([[300+i*12,104+i*9,470+i*70],[284+i*9,92+i*9,260+i*50],[262+i*7,78+i*9,60+i*26],[206+i*4,70+i*10,-110],[104,72+i*10,-250],[-8,92+i*10,-400],[-90,120,-640],[-140,130,-1000],[-160,140,-1600]]));
 const patrolRuns=[0,1,2].map(i=>speedCourse([[havenWatchLaunch-1,92],[16+i*.4,74],[19.5+i*.3,60],[24,62],[70,62]]));
 function havenPatrolPlace(i,t){
  const route=patrolPaths[i].at(190-i*16+patrolRuns[i](t));
  const nose=havenPacketPlace(t+.5),near=havenPacketPlace(t-.5),yaw=Math.atan2(nose[0]-near[0],nose[2]-near[2]);
- const side=V.basis(yaw),[x,y,z]=patrolStations[i];
+ const side=V.basis(yaw),[x,y,z]=havenPatrol[i];
  const slot=V.add(havenPacketPlace(t),V.add(V.mul(side[0],x+2.2*Math.sin(t*.61+i*2)),V.add([0,y+1.5*Math.sin(t*.47+i*1.4),0],V.mul(side[2],z))));
  const join=clamp((t-16.2-i*.4)/6.4,0,1);
  return V.mix(route,slot,join**3*(10-15*join+6*join*join));
@@ -84,7 +84,8 @@ const boatRun=speedCourse([[havenEscape-1.5,12],[havenEscape,34],[havenEscape+4.
 function havenBoatPlace(t){return boatPath.at(boatRun(t))}
 function havenBoatPose(t){
  const pose=flyPose(havenBoatPlace,t,{gravity:30,bank:.6});
- return {...pose,thrust:clamp(.62+pose.push/40,.34,1.2)};
+ // Up to speed and clear of the wreck, the boat cuts its drive and coasts.
+ return {...pose,thrust:clamp(.62+pose.push/40,.34,1.2)*(1-smoothRise(t,havenOpeningEnd-3,havenOpeningEnd-.5))};
 }
 const smoothRise=(t,from,to)=>{const q=clamp((t-from)/(to-from),0,1);return q*q*q*(10-15*q+6*q*q)};
 function havenCamera(t){
@@ -258,7 +259,7 @@ function renderHavenOpening(t){
    queueDriveJet(r,root,V.mul(packet.basis[0],-side),.5,Math.min(.9,Math.abs(puff)*.35),[.72,.86,1],t*9+z);
   }
  }
- if(t>=havenWatchLaunch-1&&t<havenReveal)for(const i of patrolStations.keys()){
+ if(t>=havenWatchLaunch-1&&t<havenReveal)for(const i of havenPatrol.keys()){
   const pose=havenPatrolPose(i,t);
   drawShip(5,pose.pos,2.3,pose.basis,'#748990',drivePower(pose,.62,26),r);
  }

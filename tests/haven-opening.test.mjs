@@ -5,7 +5,7 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 test('the entire Haven departure clears solid geometry and the three escorts keep their separation',()=>{
  const {run}=game({startFree:false});
  const hits=run(`(()=>{
-  const hub=Landmarks.havenHub(),ships=[[49,7,havenPacketPose],...patrolStations.map((_,i)=>[5,2.3,t=>havenPatrolPose(i,t)])];
+  const hub=Landmarks.havenHub(),ships=[[49,7,havenPacketPose],...havenPatrol.map((_,i)=>[5,2.3,t=>havenPatrolPose(i,t)])];
   const obstacles=[[hub,[0,0,0],V.basis()]];
   havenDomes.forEach((pos,i)=>{
    const axis=V.unit(pos),start=V.mul(axis,i===2?66:161);
