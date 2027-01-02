@@ -74,6 +74,7 @@ NPC ships still change speed at once at a lane ring, and when cruise is knocked 
 | NPC cruise | Full cruise speed in one frame, 1,118 m/s² | Four seconds to spool up, braking by distance. 171 m/s² at most, 285 on short legs. Arrival times within 0.3 s |
 | Docking from the side | Up to 364 m/s². At an extractor the ship darted across at 133 m/s and left the picture | 132 m/s² at most over 888 starts at every fixed berth. The extractor arc peaks at 54 m/s. The slowest starts take up to 5 s more. The ship leans into the arc instead of crossing flat, and holds about 27 m/s to the berth where extractors and staged docks used to surge between 18 and 45 |
 | Extractor fuel lines | The four lines began in open space below the belly | They start in a manifold fixed to the hull |
+| Ships resting against a rock | A ship whose hull touched a rock stopped there for good. The cruise change made one patrol do it in 14 of 21 runs | It backs off and works round. 28 of 28 runs finished the circuit |
 | Tool tin | Hasp stood out at 70 degrees | It drops and hangs. It overlaps the box by 1 mm at the pin, as before |
 | Beckford clamps | One pad 2.7 mm inside the stone | 0.8 mm at most, of which 0.6 mm is the gasket giving |
 
