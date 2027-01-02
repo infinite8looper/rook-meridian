@@ -69,7 +69,7 @@ wrist bends past 72 degrees or 33 sideways, or an elbow past 148.
 The game ran at 59.6 to 59.9 frames a second through the arrival, the bar and the equipment bay, clicked
 and keyed as a player would, on an M2 Max with the machine under heavy load.
 
-Eight scenes were also drawn on the Canvas fallback and looked right as stills.
+Eight stills from seven scenes were also drawn on the Canvas fallback and looked right.
 
 ## Still open
 
