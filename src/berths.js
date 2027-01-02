@@ -587,7 +587,7 @@ function dockingRoute(port,craft){
   const outward=V.unit(V.sub(frame.exit,port.pos));
   const approach={...port,orbitalChart:null,landingRing:V.add(frame.exit,V.mul(outward,40))};
   const transfer=dockingRoute(approach,craft);
-  const local=dockingRoute(port,{...craft,pos:frame.exit,vel:[0,0,0]});
+  const local=dockingRoute(port,{...craft,pos:frame.exit,vel:[0,0,0],pilot:craft===flight});
   local.transfer=transfer;local.duration+=transfer.duration;return local;
  }
  if(craft===flight&&!frame.planet&&!port.newgatePrison&&!isFragmentDock(port)&&!port.saffronTerminal&&!guildMoor(port)){
@@ -623,8 +623,11 @@ function dockingRoute(port,craft){
  // arriving transport enough time to bring the stern around the gallery.
  const heavy=craft.kind==='traffic'&&craft.r>=30&&port.name===asterDeliveryPort(p.system);
  // A short sidestep at that pace would throw the pilot across the berth.
- // Hold the peak push of the eased arc to 80 m/s2.
- const sweep=V.len([Math.max(radius,stand)*angle,radius-stand]),easy=craft===flight?Math.sqrt(6*sweep/80):0;
+ // Hold the peak push of the eased arc to 80 m/s2. A climb to a wider
+ // orbit has only the first part of the arc, and may push harder.
+ const climb=stand-radius,across=Math.max(radius,stand)*angle;
+ const easy=craft!==flight&&!craft.pilot?0:climb>12?Math.max(Math.sqrt(6*climb/140)/.39,Math.sqrt(6*across/80)/.7):
+  Math.sqrt(6*V.len([across,climb])/80);
  const arcTime=(stagedEntry?dist(arcStart,frame.exit)<.1:onAxis)?0:Math.max(heavy?2:1.1,easy,
   Math.max(radius,stand)*angle/(frame.planet?140:heavy?56:76),Math.abs(radius-stand)/(heavy?42:58));
  const startFinal=stagedEntry?frame.exit:onAxis?arcStart:V.add(frame.origin,V.mul(axis,stand)),remaining=dist(startFinal,frame.inside);

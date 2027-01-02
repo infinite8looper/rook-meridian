@@ -95,3 +95,24 @@ test('Traffic gathers way into cruise and eases out of it without gaining time',
 test('A disrupted cruise drive drops out at once',()=>{
  assert.equal(run(`(()=>{const e={cruise:true};npcCruisePace(e,90,565,1/60);disruptNpcCruise(e);return npcCruisePace(e,90,565,1/60)})()`),90);
 });
+
+test('an offset start never throws the pilot across the berth',()=>{
+ const {run}=game({startFree:false});
+ const routes=JSON.parse(run(`(()=>{const out=[];p=newPilot('free');
+  for(const system of ['Hokkaido','Honshu','Leeds','New York','Sigma-13']){p.system=system;spawnLocal();enterFlight();
+   for(const e of world.filter(e=>['station','planet'].includes(e.kind)&&hasFixedBerth(e))){
+    const b=berthFrame(e),side=V.basis(Math.atan2(b.axis[0],b.axis[2]))[0];
+    for(const a of [0,.4,1.2,2.4]){
+     const from=V.unit(V.add(V.mul(b.axis,Math.cos(a)),V.mul(side,Math.sin(a))));
+     flight.pos=V.add(e.pos,V.mul(from,(e.r||150)+350));flight.vel=[0,0,0];
+     const r=dockingRoute(e,flight),h=.1,at=t=>dockingRoutePose(r,t).pos;let peak=0;
+     for(let t=h;t<r.duration-h;t+=h)peak=Math.max(peak,V.len(V.sub(V.add(at(t+h),at(t-h)),V.mul(at(t),2)))/h/h);
+     out.push([e.name,a,Math.round(peak),dist(at(r.duration),b.inside)]);
+    }}}
+  return JSON.stringify(out)})()`));
+ assert.ok(routes.length>60);
+ for(const [name,a,peak,miss] of routes){
+  assert.ok(peak<150,name+' from '+a+' pushes '+peak+' m/s2');
+  assert.ok(miss<.5,name+' stops '+miss+' m from the berth');
+ }
+});

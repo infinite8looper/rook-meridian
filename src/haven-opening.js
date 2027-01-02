@@ -30,6 +30,8 @@ function havenPacketPose(t){return flyPose(havenPacketPlace,t,{gravity:22,bank:.
 
 // The three escorts come round the end of the hub over its bridge, then open out
 // into stations around the freighter. Each keeps its own line and timing.
+// Wing lamps in hull units, and when the escort switches them off.
+const havenLamp=[1.48,.07,-.9],havenLampsOut=17.5;
 const havenPatrol=[[-38,12,-28],[36,15,-40],[4,32,-62]];
 const patrolPaths=[0,1,2].map(i=>splinePath([[300+i*12,104+i*9,470+i*70],[284+i*9,92+i*9,260+i*50],[262+i*7,78+i*9,60+i*26],[206+i*4,70+i*10,-110],[104,72+i*10,-250],[-8,92+i*10,-400],[-90,120,-640],[-140,130,-1000],[-160,140,-1600]]));
 // They round the hub while Nell asks for company and are closing on her stern
@@ -266,6 +268,10 @@ function renderHavenOpening(t){
  if(t>=havenWatchLaunch-1-havenWatchLead&&t<havenReveal)for(const i of havenPatrol.keys()){
   const pose=havenPatrolPose(i,t);
   drawShip(5,pose.pos,2.3,pose.basis,'#748990',drivePower(pose,.62,26),r);
+  // They come out of the cloud with landing lamps lit, so the eye finds
+  // three ships on the call. The lamps go out as they join the packet.
+  const lit=1-smoothStep(clamp((t-havenLampsOut)/1.5,0,1));
+  if(lit>0)for(const side of [-1,1])r.glow(mountToWorld([side*havenLamp[0],havenLamp[1],havenLamp[2]],pose.pos,pose.basis,2.3),'#ffe9c4',2.4*lit);
  }
  if(t>=havenReveal-4&&t<havenReveal){
   // Nell sees three cold drives under the keel before the cloaks drop.
