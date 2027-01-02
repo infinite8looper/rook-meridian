@@ -14,7 +14,9 @@ REEL=haven node scripts/play-driver.mjs --scenario scripts/play/motion-reel.mjs 
 |-|-|
 | `haven` | Opening film. `REEL_FROM` and `REEL_TO` limit it |
 | `kill` | A fighter, a freighter and a warship lost in the chase view |
-| `lane`, `gate` | Trade lane and jump gate from approach to release |
+| `lane`, `gate` | Trade lane and jump gate from approach to release. `KIND=hole SYSTEM=Texas` takes a jump hole |
+| `wing`, `convoy` | Two ships holding station on the pilot, and the pilot in formation on a freighter through a lane |
+| `apron` | The Hearth arrival |
 | `traffic` | A busy berth, then a ride beside three ships |
 | `cargo` | A crate drawn aboard, then a glancing hit on a rock |
 | `shop` | `SHOP=lantern`, `beckford` or `tobin` close-ups |
@@ -41,7 +43,7 @@ Ranked by how many players see each one.
 
 ## Chase view behind structure
 
-Coming off a lane under a station, the chase lens could pass behind a beam and the pilot's ship dropped out of the picture. The lens now closes in to stay on the ship's side of any station, gate or rock, and eases back out at about 2.5 per second. It never comes nearer than 8 m, so a beam closer than that can still cover the ship. Recorded with the `lane` reel.
+Coming off a lane under a station, the chase lens could pass behind a beam and the pilot's ship dropped out of the picture. The lens now closes in to stay on the ship's side of any station, gate or rock, and eases back out at about 2.5 per second. It stops just outside the pilot's own hull, 5 to 7 m out depending on the ship, so only structure touching the hull can cover it. Recorded with the `lane` reel.
 
 ## Launch handover
 
@@ -51,26 +53,45 @@ The last frame of a launch covered only part of a frame's travel, so the ship hu
 
 | Sequence | Finding |
 |-|-|
-| Docking, berth and launch at Manhattan, Newark, Fort Bush, Norfolk, Platte, Crete, Willard and Prison Mitchell | Clean approach lines, no intersection seen. No jump over the limits in `motion-spikes.mjs` for the pilot's ship. Buffalo Base refuses a free pilot, so only its launch was recorded |
+| Docking, berth and launch at Manhattan, Newark, Fort Bush, Norfolk, Platte, Crete, Willard and Prison Mitchell | Clean approach lines, no intersection seen. No jump over the limits in `motion-spikes.mjs` for the pilot's ship. Buffalo, Nago and a hydrogen fuel extractor were recorded in the second round with a pilot they admit |
 | Jump gate and Texas hole | Continuous |
+| Two wingmen in formation | They keep 50 to 90 m from the pilot and bank with the turn. In a tight turn the inner ship slides at up to 34 degrees to its nose, because it holds its slot |
+| Formation on a freighter, through a lane | Spacing held. The pilot's ship enters the ring from the side as the freighter goes in |
+| Hearth apron | The carts stand still. The clinic shuttle is the only moving vehicle. It banked out of its turn on half the circuit, which is fixed |
 | Cargo pickup, glancing collision | Crate travels along the beam. The ship slides off the rock |
 | Copperfield and Ember Rest landings and launches (published films) | Gear comes down before contact and the hull settles. At Ember Rest the ship holds off beside the tower for several seconds |
 | Foundry rescue beacon, separator, valve gauge, projector ignition, Sable departure | No defect seen in eight frames from each published film. Not recorded again |
-| Tobin's tool tin | The open hasp stays out at 70 degrees instead of hanging. Not changed |
 
-NPC ships still change speed very quickly when they start a cruise or a lane (up to about 1,300 m/s²). That is route timing, not drawing, so it was left.
+Five trade lanes release the pilot at 60 m/s about 140 m short of a station or planet dead ahead: Manhattan to Detroit Munitions, both ends of Pueblo to Denver, and the two into Waterloo. With hands off the controls the ship bumps the station about a second and a half later. Changing it means changing the release throttle or moving the ring, so it was left.
+
+NPC ships still change speed at once at a lane ring, when cruise is knocked out, and in the Frostline recovery pursuit.
+
+## Second round
+
+| Sequence | Before | Now |
+|-|-|-|
+| Haven escorts | Out of view when Traffic Control says "Look behind you" | All three are in the picture from the cut at 13.65 s, 44 px wide and growing, with wing lamps lit until they join |
+| NPC cruise | Full cruise speed in one frame, 1,118 m/s² | Four seconds to spool up, braking by distance. 171 m/s² at most, 285 on short legs. Arrival times within 0.3 s |
+| Docking from the side | Up to 364 m/s². At an extractor the ship darted across at 133 m/s and left the picture | 132 m/s² at most over 888 starts at every fixed berth. The extractor arc peaks at 54 m/s. The slowest starts take up to 5 s more |
+| Tool tin | Hasp stood out at 70 degrees | It drops and hangs. It overlaps the box by 1 mm at the pin, as before |
+| Beckford clamps | One pad 2.7 mm inside the stone | 0.8 mm at most, of which 0.6 mm is the gasket giving |
 
 ## Cost
 
-Script time per frame on a heavily loaded M2 Max, so compare the columns and not the absolute values.
+`scripts/play/frame-rate.mjs` counts real frames at wall clock speed. Both builds ran in turn on an M2 Max with the earlier build holding 60 in WebGL. Script time per frame is in brackets.
 
-| Reel | Before, median / p95 | After, median / p95 |
+| Scene | Before | Now |
 |-|-|-|
-| Opening film, WebGL | 0.8 / 4.1 ms | 1.8 / 6.0 ms |
-| Opening film, Canvas | 35.5 / 60.3 ms | 42.7 / 61.2 ms |
-| Ship lost to a single hit, worst frame, WebGL | 22 to 33 ms | 21 to 35 ms |
+| Opening film, WebGL | 60.0 (0.6 ms) | 60.0 (0.9 ms) |
+| Busy station, WebGL | 59.9 (6.3 ms) | 59.9 (6.6 ms) |
+| Fight, WebGL | 60.0 (8.2 ms) | 60.0 (8.7 ms) |
+| Opening film, Canvas | 38.5 (22.8 ms) | 38.4 (24.7 ms) |
+| Busy station, Canvas | 41.0 (19.9 ms) | 39.2 (21.0 ms) |
+| Fight, Canvas | 32.6 (27.7 ms) | 30.8 (29.4 ms) |
+| 844 by 390, WebGL, all three | 59.9 to 60 | 59.9 to 60 |
+| 844 by 390, Canvas: film, station, fight | 38.9, 50.1, 41.4 | 41.2, 49.7, 40.1 |
 
-Hulls below 75% are cut up in the background. A hull lost to one hit is cut over the next few frames.
+The fight loses a ship every four seconds. Recorded one frame at a time on the quiet machine, the Canvas opening costs 28.5 ms against 27.4 ms. The 42.7 ms noted in the first round came from a machine at a load of 40 to 100. The heaviest stretch, 30 to 45 s, is cheaper than it was. The stretch after the breakup costs more, because the wreck stays in view.
 
 ## Tests
 
@@ -81,5 +102,4 @@ The opening film, a ship loss, the depot and the Beckford stage were also record
 ## Not checked
 
 - Motion was judged from frame sequences and telemetry. The video reviewer was out of quota.
-- True frame rate at the display. The machine was shared with other work at a load of 40 to 100.
-- Phones.
+- A real phone. The phone rows above are a phone-sized window on a desktop processor.

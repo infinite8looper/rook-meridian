@@ -257,4 +257,4 @@ Each `--json` line holds one flight: result, time, lowest shield, hull, repairs 
 
 ## Motion reels
 
-`motion-reel.mjs` records ships, docking, lanes, wreckage and close-ups one exact frame at a time. `motion-spikes.mjs` lists jumps in its telemetry. The reels and their options are in [the motion notes](../../docs/pass-2027-01/motion-flight.md).
+`motion-reel.mjs` records ships, docking, lanes, wreckage and close-ups one exact frame at a time. `motion-spikes.mjs` lists jumps in its telemetry. `frame-rate.mjs` counts real frames in the opening film, at a busy station and in a fight. The reels and their options are in [the motion notes](../../docs/pass-2027-01/motion-flight.md).
