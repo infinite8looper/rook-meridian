@@ -91,9 +91,39 @@ Drawing one 1280 by 720 frame, median of 40, same page and machine: captains' ta
 base 90160038, booth reunion 6.6 against 6.6. The motor pool could not be compared in this page.
 The counter and two lines at the captains' table were filmed on the Canvas fallback and looked right.
 
+## Third round: painted talk
+
+Live seated faces read as wooden next to the paintings, so the talking is now painted in seven conversations.
+Each has one picture per change of feeling, with a slow drift that stops for reduced motion. Live shots remain
+where somebody does something with the body.
+
+|Conversation|Paintings|Still live|
+|-|-|-|
+|Booth, customs key|6|Ward arriving with the case. The open key case keeps its own pictures|
+|Booth, reunion|7|nothing|
+|Captains' table|13|Strider's arrival, the chart and Kade pointing at the ridge|
+|Copper Reach canteen with Kade|8, also shown behind the contract|the broadcast|
+|University pub|10, plus the two that were there|nothing|
+|Last booth|5|Orrel laying down the number and Rook taking it|
+|Border delegation|5|the handshake|
+
+- `windowBooth.acting.paintings(set,rows)` holds the picture, its start second and its drift for each line.
+  A picture that has not arrived by 0.6 s leaves that whole line live. `windowBooth.painted=false` in the page
+  turns every painted line off, to see the live version.
+- On a phone with a card open at the captains' table, close-ups move right of the card.
+- The last of the three key-case lines in Ashby's briefing now shows Kade's face instead of the key again.
+- Four older booth paintings had an unreadable badge. They now read HEARTH PATROL.
+- Rook's hidden wrist is straight, and his left arm no longer enters his chest.
+- Prompts: `docs/reference/painted-talks/prompts.txt`. References were the existing paintings and live stills.
+- To play one in the real interface: `TALK=captain node scripts/play-driver.mjs --scenario
+  scripts/play/painted-talks.mjs --output DIR`. The header of the scenario lists the other options.
+
 ## Still open
 
-- Rook's hidden wrist bends about 49 degrees sideways behind his cup.
+- The cheek scratch and the wristband are still on Rook in the reunion months later, as in the older paintings.
+- Under the painted lines the live rooms still run. One hand of Strider's and one of Rook's turn too fast there,
+  which a player sees only if a painting fails to load.
+- The live stairs and the bar counter were left alone: people move there.
 - Live faces remain simpler than the paintings. Hair is made of flat tiles and shows it close up.
 - The scenes that a player sees only as paintings have no live people, and were left alone.
 
@@ -105,3 +135,6 @@ and the blink check scans ten seconds.
 
 `scripts/previews/haven.mjs`, used by `tests/bar-recording.test.mjs`, now expects the paintings in the first
 booth conversation, with nobody drawn over them.
+
+`tests/ashby-inserts.test.mjs`: the key case is now shown for two lines, not three, because Kade's last line has
+her face. `tests/painted-talks.test.mjs` is new.
