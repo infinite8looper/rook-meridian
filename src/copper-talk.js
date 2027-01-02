@@ -109,9 +109,11 @@ const copperTalk=(()=>{
  }
  // The insert of Kade's receiver covers the lines spoken into it.
  // The talking is painted, one picture to a feeling, and so is the pause over
- // the contract, which has no line. The broadcast stays in the live room.
+ // the contract, which has no line. The broadcast stays in the live room
+ // until the cut to Rook's face.
  const near=[[.98,.5,.2],[.91,.5,.08]],back=[[.91,.5,.08],[.97,.5,.2]],wide=[[1,.5,.5],[.95,.5,.4]];
  const canvases=paintings('copper',{
+  [wire]:[[null,0],['rook-disbelief',8.62,[[1,.5,.5],[.98,.5,.2]]]],
   [docket]:[['pair',0,wide],['kade-bitter',5.82,near]],[authority]:[['rook-sharp',0,near]],[building]:[['kade-bitter',0,back]],
   [silas]:[['rook-disbelief',0,near],['pair',4.05,wide]],[write]:[['kade-urgent',0,near]],[willard]:[['kade-urgent',0,back],['pair',4.28,wide]],
   [silence]:[['rook-sharp',0,back]],[saved]:[['rook-shields',0,near],['pair',4.95,wide]],[landed]:[['rook-shields',0,near]],[tally]:[['rook-shields',0,near]],
