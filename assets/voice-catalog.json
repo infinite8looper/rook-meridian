@@ -87,10 +87,10 @@
     }
   },
   {
-    "key": "Kade\nMeanwhile a Rheinland admiral died over Manhattan. Everyone who saw the Isar burn will be giving statements for a week.",
-    "line": "Meanwhile a Rheinland admiral died over Manhattan. Everyone who saw the Isar burn will be giving statements for a week.",
+    "key": "Kade\nThat admiral came to Manhattan to talk peace. Now the Directorate says Concord killed him. Everyone who saw the Isar burn will be giving statements for a week.",
+    "line": "That admiral came to Manhattan to talk peace. Now the Directorate says Concord killed him. Everyone who saw the Isar burn will be giving statements for a week.",
     "speaker": "Kade",
-    "text": "Meanwhile an Iron Directorate admiral died over Hearth. Everyone who saw the Isar burn will be giving statements for a week.",
+    "text": "That admiral came to Hearth to talk peace. Now the Directorate says Concord killed him. Everyone who saw the Isar burn will be giving statements for a week.",
     "profile": {
       "names": [
         "Samantha",
@@ -223,10 +223,10 @@
     }
   },
   {
-    "key": "Ward\nFour wings are checking the approaches. Join us on the near sweep, Rook.",
-    "line": "Four wings are checking the approaches. Join us on the near sweep, Rook.",
+    "key": "Ward\nFour wings are looking for the nest those raiders came from. Join us on the near sweep, Rook.",
+    "line": "Four wings are looking for the nest those raiders came from. Join us on the near sweep, Rook.",
     "speaker": "Ward",
-    "text": "Four wings are checking the approaches. Join us on the near sweep, Rook.",
+    "text": "Four wings are looking for the nest those raiders came from. Join us on the near sweep, Rook.",
     "profile": {
       "names": [
         "Daniel",
@@ -667,10 +667,10 @@
     }
   },
   {
-    "key": "Kade\nI kept Ashby’s docket open until a real person signed for him. His interview gave us a warehouse full of the same stones. Someone cleared the convoy before my office even filed for a route.",
-    "line": "I kept Ashby’s docket open until a real person signed for him. His interview gave us a warehouse full of the same stones. Someone cleared the convoy before my office even filed for a route.",
+    "key": "Kade\nAshby talked before they moved me off his case. He gave us a warehouse full of carved stones. Someone had cleared them to travel before my office even filed for a route.",
+    "line": "Ashby talked before they moved me off his case. He gave us a warehouse full of carved stones. Someone had cleared them to travel before my office even filed for a route.",
     "speaker": "Kade",
-    "text": "I kept Ashby’s docket open until a real person signed for him. His interview gave us a warehouse full of the same stones. Someone cleared the convoy before my office even filed for a route.",
+    "text": "Ashby talked before they moved me off his case. He gave us a warehouse full of carved stones. Someone had cleared them to travel before my office even filed for a route.",
     "profile": {
       "names": [
         "Samantha",
@@ -770,10 +770,10 @@
     }
   },
   {
-    "key": "Kade\nWillard has the instruments to examine Ashby's cargo. Come with me. I'd like one person there whose report I can trust.",
-    "line": "Willard has the instruments to examine Ashby's cargo. Come with me. I'd like one person there whose report I can trust.",
+    "key": "Kade\nWillard has the instruments to tell us why anyone would kill for those stones. Come with me. I'd like one person there whose report I can trust.",
+    "line": "Willard has the instruments to tell us why anyone would kill for those stones. Come with me. I'd like one person there whose report I can trust.",
     "speaker": "Kade",
-    "text": "Pale Reach has the instruments to examine Ashby's cargo. Come with me. I'd like one person there whose report I can trust.",
+    "text": "Pale Reach has the instruments to tell us why anyone would kill for those stones. Come with me. I'd like one person there whose report I can trust.",
     "profile": {
       "names": [
         "Samantha",
@@ -990,10 +990,10 @@
     }
   },
   {
-    "key": "Kade\nStrider, thank you. Rook, I’ll land here and get the lab staff out myself. Find me on Hearth once you’ve had time to get some work.",
-    "line": "Strider, thank you. Rook, I’ll land here and get the lab staff out myself. Find me on Hearth once you’ve had time to get some work.",
+    "key": "Kade\nStrider, thank you. Rook, I’ll get the lab staff out. Then I’m going back to Hearth to find out who ordered those cruisers away from here. Meet me when I call.",
+    "line": "Strider, thank you. Rook, I’ll get the lab staff out. Then I’m going back to Hearth to find out who ordered those cruisers away from here. Meet me when I call.",
     "speaker": "Kade",
-    "text": "Strider, thank you. Rook, I’ll land here and get the lab staff out myself. Find me on Hearth once you’ve had time to get some work.",
+    "text": "Strider, thank you. Rook, I’ll get the lab staff out. Then I’m going back to Hearth to find out who ordered those cruisers away from here. Meet me when I call.",
     "profile": {
       "names": [
         "Samantha",
@@ -1125,10 +1125,10 @@
     }
   },
   {
-    "key": "Rook\nYou sound unconvinced.",
-    "line": "You sound unconvinced.",
+    "key": "Rook\nThey had me down as dead once. It took weeks to argue my way back. What do you need?",
+    "line": "They had me down as dead once. It took weeks to argue my way back. What do you need?",
     "speaker": "Rook",
-    "text": "You sound unconvinced.",
+    "text": "They had me down as dead once. It took weeks to argue my way back. What do you need?",
     "profile": {
       "names": [
         "Rishi",
@@ -1143,10 +1143,10 @@
     }
   },
   {
-    "key": "Kade\nHe called this morning to ask if he could bring his wife. Start with the approach beacon.",
-    "line": "He called this morning to ask if he could bring his wife. Start with the approach beacon.",
+    "key": "Kade\nHe called this morning to ask if he could bring his wife. The approach beacon logged his ship. Read it before the claims office wipes it. I can't send a patrol, so I'm paying you.",
+    "line": "He called this morning to ask if he could bring his wife. The approach beacon logged his ship. Read it before the claims office wipes it. I can't send a patrol, so I'm paying you.",
     "speaker": "Kade",
-    "text": "He called this morning to ask if he could bring his wife. Start with the approach beacon.",
+    "text": "He called this morning to ask if he could bring his wife. The approach beacon logged his ship. Read it before the claims office wipes it. I can't send a patrol, so I'm paying you.",
     "profile": {
       "names": [
         "Samantha",
@@ -1195,10 +1195,10 @@
     }
   },
   {
-    "key": "Kojo Vale\nTwenty-seven more. Nobody at the claims desk wants to hear that part.",
-    "line": "Twenty-seven more. Nobody at the claims desk wants to hear that part.",
+    "key": "Kojo Vale\nTwenty-seven more. That was our convoy, and somebody cut us all out of the record. My crew saw who did the shooting. Help me get them to a clerk.",
+    "line": "Twenty-seven more. That was our convoy, and somebody cut us all out of the record. My crew saw who did the shooting. Help me get them to a clerk.",
     "speaker": "Kojo Vale",
-    "text": "Twenty-seven more. Nobody at the claims desk wants to hear that part.",
+    "text": "Twenty-seven more. That was our convoy, and somebody cut us all out of the record. My crew saw who did the shooting. Help me get them to a clerk.",
     "profile": {
       "names": [
         "Rishi",
@@ -1319,10 +1319,10 @@
     }
   },
   {
-    "key": "Ada Linn\nThat's what he pays me for.",
-    "line": "That's what he pays me for.",
+    "key": "Ada Linn\nThat's what he pays me for. Today I also get to tell a clerk who shot at us.",
+    "line": "That's what he pays me for. Today I also get to tell a clerk who shot at us.",
     "speaker": "Ada Linn",
-    "text": "That's what he pays me for.",
+    "text": "That's what he pays me for. Today I also get to tell a clerk who shot at us.",
     "profile": {
       "names": [
         "Moira",
@@ -1337,10 +1337,10 @@
     }
   },
   {
-    "key": "Ada Linn\nOur cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance.",
-    "line": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance.",
+    "key": "Ada Linn\nOur cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance. They get paid when we don't come home.",
+    "line": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance. They get paid when we don't come home.",
     "speaker": "Ada Linn",
-    "text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance.",
+    "text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance. They get paid when we don't come home.",
     "profile": {
       "names": [
         "Moira",
@@ -1372,10 +1372,10 @@
     }
   },
   {
-    "key": "Ada Linn\nGive me the pieces of the claim buoy. I used to mend those things.",
-    "line": "Give me the pieces of the claim buoy. I used to mend those things.",
+    "key": "Ada Linn\nThe claim buoy they dropped on us has a stamp on it. Whoever sold us out put it there. It went for scrap in California. I used to mend those things. Bring me the pieces.",
+    "line": "The claim buoy they dropped on us has a stamp on it. Whoever sold us out put it there. It went for scrap in California. I used to mend those things. Bring me the pieces.",
     "speaker": "Ada Linn",
-    "text": "Give me the pieces of the claim buoy. I used to mend those things.",
+    "text": "The claim buoy they dropped on us has a stamp on it. Whoever sold us out put it there. It went for scrap in Sunward. I used to mend those things. Bring me the pieces.",
     "profile": {
       "names": [
         "Moira",
@@ -1480,10 +1480,10 @@
     }
   },
   {
-    "key": "Ada Linn\nI enjoyed your photographs.",
-    "line": "I enjoyed your photographs.",
+    "key": "Ada Linn\nI enjoyed your photographs. One of them shows where the casing went.",
+    "line": "I enjoyed your photographs. One of them shows where the casing went.",
     "speaker": "Ada Linn",
-    "text": "I enjoyed your photographs.",
+    "text": "I enjoyed your photographs. One of them shows where the casing went.",
     "profile": {
       "names": [
         "Moira",
@@ -1534,10 +1534,10 @@
     }
   },
   {
-    "key": "Ada Linn\nSix hours before they left port.",
-    "line": "Six hours before they left port.",
+    "key": "Ada Linn\nSix hours before they left port. She knew they weren't coming back. And she's auctioning the cargo today.",
+    "line": "Six hours before they left port. She knew they weren't coming back. And she's auctioning the cargo today.",
     "speaker": "Ada Linn",
-    "text": "Six hours before they left port.",
+    "text": "Six hours before they left port. She knew they weren't coming back. And she's auctioning the cargo today.",
     "profile": {
       "names": [
         "Moira",
@@ -1621,10 +1621,10 @@
     }
   },
   {
-    "key": "Kade\nI'm here for the passenger manifest, Ms Yarrow.",
-    "line": "I'm here for the passenger manifest, Ms Yarrow.",
+    "key": "Kade\nI'm here for twenty-eight crews, Ms Yarrow. You sold their ships before they sailed.",
+    "line": "I'm here for twenty-eight crews, Ms Yarrow. You sold their ships before they sailed.",
     "speaker": "Kade",
-    "text": "I'm here for the passenger manifest, Ms Yarrow.",
+    "text": "I'm here for twenty-eight crews, Ms Yarrow. You sold their ships before they sailed.",
     "profile": {
       "names": [
         "Samantha",
@@ -1688,10 +1688,10 @@
     }
   },
   {
-    "key": "Kojo Vale\nLeeds. I filed Leeds. And I wasn't the only one who lied that day.",
-    "line": "Leeds. I filed Leeds. And I wasn't the only one who lied that day.",
+    "key": "Kojo Vale\nLeeds. I filed Leeds. That's where she loaded, not where she was going. Meet me there and I'll show you what we were really carrying.",
+    "line": "Leeds. I filed Leeds. That's where she loaded, not where she was going. Meet me there and I'll show you what we were really carrying.",
     "speaker": "Kojo Vale",
-    "text": "Greyhaven. I filed Greyhaven. And I wasn't the only one who lied that day.",
+    "text": "Greyhaven. I filed Greyhaven. That's where she loaded, not where she was going. Meet me there and I'll show you what we were really carrying.",
     "profile": {
       "names": [
         "Rishi",
@@ -1795,10 +1795,10 @@
     }
   },
   {
-    "key": "Kojo Vale\nSo we put the families down as spare pump assemblies. Half the freight rate.",
-    "line": "So we put the families down as spare pump assemblies. Half the freight rate.",
+    "key": "Kojo Vale\nSo we put the families down as spare pump assemblies. Half the freight rate. That's what was in my hold, Rook.",
+    "line": "So we put the families down as spare pump assemblies. Half the freight rate. That's what was in my hold, Rook.",
     "speaker": "Kojo Vale",
-    "text": "So we put the families down as spare pump assemblies. Half the freight rate.",
+    "text": "So we put the families down as spare pump assemblies. Half the freight rate. That's what was in my hold, Rook.",
     "profile": {
       "names": [
         "Rishi",
@@ -1831,10 +1831,10 @@
     }
   },
   {
-    "key": "Kade\nThen the public register never held a single passenger name.",
-    "line": "Then the public register never held a single passenger name.",
+    "key": "Kade\nThen the public register never held a single passenger name. Nobody knows to look for them.",
+    "line": "Then the public register never held a single passenger name. Nobody knows to look for them.",
     "speaker": "Kade",
-    "text": "Then the public register never held a single passenger name.",
+    "text": "Then the public register never held a single passenger name. Nobody knows to look for them.",
     "profile": {
       "names": [
         "Samantha",
@@ -1848,10 +1848,10 @@
     }
   },
   {
-    "key": "Kojo Vale\nThe night shift kept its own. Paper, pencil, thumbprints. Ask for Ena in Cambridge.",
-    "line": "The night shift kept its own. Paper, pencil, thumbprints. Ask for Ena in Cambridge.",
+    "key": "Kojo Vale\nThe night shift kept its own. Paper, pencil, thumbprints. It was on my niece's launch. Ask for Ena in Cambridge. She can hear a ship nobody logged.",
+    "line": "The night shift kept its own. Paper, pencil, thumbprints. It was on my niece's launch. Ask for Ena in Cambridge. She can hear a ship nobody logged.",
     "speaker": "Kojo Vale",
-    "text": "The night shift kept its own. Paper, pencil, thumbprints. Ask for Ena in Scholar’s Reach.",
+    "text": "The night shift kept its own. Paper, pencil, thumbprints. It was on my niece's launch. Ask for Ena in Scholar’s Reach. She can hear a ship nobody logged.",
     "profile": {
       "names": [
         "Rishi",
@@ -2010,10 +2010,10 @@
     }
   },
   {
-    "key": "Ena Senda\nI've sent you the recording, Captain.",
-    "line": "I've sent you the recording, Captain.",
+    "key": "Ena Senda\nI've sent you the recording, Captain. New Tokyo customs must have logged them in. My brother flies the tender.",
+    "line": "I've sent you the recording, Captain. New Tokyo customs must have logged them in. My brother flies the tender.",
     "speaker": "Ena Senda",
-    "text": "I've sent you the recording, Captain.",
+    "text": "I've sent you the recording, Captain. Hoshin customs must have logged them in. My brother flies the tender.",
     "profile": {
       "names": [
         "Moira",
@@ -2082,10 +2082,10 @@
     }
   },
   {
-    "key": "Ena Senda\nThe tender's pilot is my brother. We haven't spoken in nine years.",
-    "line": "The tender's pilot is my brother. We haven't spoken in nine years.",
+    "key": "Ena Senda\nThe tender's pilot is my brother. We haven't spoken in nine years. He has the convoy's papers, and somebody is following him.",
+    "line": "The tender's pilot is my brother. We haven't spoken in nine years. He has the convoy's papers, and somebody is following him.",
     "speaker": "Ena Senda",
-    "text": "The tender's pilot is my brother. We haven't spoken in nine years.",
+    "text": "The tender's pilot is my brother. We haven't spoken in nine years. He has the convoy's papers, and somebody is following him.",
     "profile": {
       "names": [
         "Moira",
@@ -2171,10 +2171,10 @@
     }
   },
   {
-    "key": "Ena Senda\nThey had the coordinates. Nobody ever ordered a medical team.",
-    "line": "They had the coordinates. Nobody ever ordered a medical team.",
+    "key": "Ena Senda\nThey had the coordinates. Nobody ever ordered a medical team. As far as customs knows, they're all still waiting there.",
+    "line": "They had the coordinates. Nobody ever ordered a medical team. As far as customs knows, they're all still waiting there.",
     "speaker": "Ena Senda",
-    "text": "They had the coordinates. Nobody ever ordered a medical team.",
+    "text": "They had the coordinates. Nobody ever ordered a medical team. As far as customs knows, they're all still waiting there.",
     "profile": {
       "names": [
         "Moira",
@@ -2296,10 +2296,10 @@
     }
   },
   {
-    "key": "Kojo Vale\nSeventy-seven. Look at all four little crossbars.",
-    "line": "Seventy-seven. Look at all four little crossbars.",
+    "key": "Kojo Vale\nSeventy-seven. Look at all four little crossbars. That's Nell's hand.",
+    "line": "Seventy-seven. Look at all four little crossbars. That's Nell's hand.",
     "speaker": "Kojo Vale",
-    "text": "Seventy-seven. Look at all four little crossbars.",
+    "text": "Seventy-seven. Look at all four little crossbars. That's Nell's hand.",
     "profile": {
       "names": [
         "Rishi",
@@ -2314,10 +2314,10 @@
     }
   },
   {
-    "key": "Kade\nNell wrote her own transfer order. The captains took everyone out before the cutters came.",
-    "line": "Nell wrote her own transfer order. The captains took everyone out before the cutters came.",
+    "key": "Kade\nNell wrote her own transfer order. The captains got everyone out before the cutters came. They left word of how to reach them, sealed, with a bond courier in New Berlin.",
+    "line": "Nell wrote her own transfer order. The captains got everyone out before the cutters came. They left word of how to reach them, sealed, with a bond courier in New Berlin.",
     "speaker": "Kade",
-    "text": "Nell wrote her own transfer order. The captains took everyone out before the cutters came.",
+    "text": "Nell wrote her own transfer order. The captains got everyone out before the cutters came. They left word of how to reach them, sealed, with a bond courier in Eisenmark.",
     "profile": {
       "names": [
         "Samantha",
@@ -2403,10 +2403,10 @@
     }
   },
   {
-    "key": "Marta Yarrow\nYou have one nice story and twenty-eight missing ships. I have twenty-eight signed captains' orders.",
-    "line": "You have one nice story and twenty-eight missing ships. I have twenty-eight signed captains' orders.",
+    "key": "Marta Yarrow\nYou have one nice story and twenty-seven missing ships. I have twenty-eight signed captains' orders to abandon them.",
+    "line": "You have one nice story and twenty-seven missing ships. I have twenty-eight signed captains' orders to abandon them.",
     "speaker": "Marta Yarrow",
-    "text": "You have one nice story and twenty-eight missing ships. I have twenty-eight signed captains' orders.",
+    "text": "You have one nice story and twenty-seven missing ships. I have twenty-eight signed captains' orders to abandon them.",
     "profile": {
       "names": [
         "Tessa"
@@ -2452,10 +2452,10 @@
     }
   },
   {
-    "key": "Ena Senda\nYarrow guaranteed the freight personally. If the ships stayed missing, the auction covered her bond.",
-    "line": "Yarrow guaranteed the freight personally. If the ships stayed missing, the auction covered her bond.",
+    "key": "Ena Senda\nYarrow guaranteed the freight personally. If the ships stay missing, the auction covers her bond. That's why she keeps sending cutters.",
+    "line": "Yarrow guaranteed the freight personally. If the ships stay missing, the auction covers her bond. That's why she keeps sending cutters.",
     "speaker": "Ena Senda",
-    "text": "Yarrow guaranteed the freight personally. If the ships stayed missing, the auction covered her bond.",
+    "text": "Yarrow guaranteed the freight personally. If the ships stay missing, the auction covers her bond. That's why she keeps sending cutters.",
     "profile": {
       "names": [
         "Moira",
@@ -2488,10 +2488,10 @@
     }
   },
   {
-    "key": "Kade\nThen twenty-eight claimants get to sit across a table from her.",
-    "line": "Then twenty-eight claimants get to sit across a table from her.",
+    "key": "Kade\nThen twenty-eight claimants get to sit across a table from her. We have the seal. Let's find a relay loud enough to call them.",
+    "line": "Then twenty-eight claimants get to sit across a table from her. We have the seal. Let's find a relay loud enough to call them.",
     "speaker": "Kade",
-    "text": "Then twenty-eight claimants get to sit across a table from her.",
+    "text": "Then twenty-eight claimants get to sit across a table from her. We have the seal. Let's find a relay loud enough to call them.",
     "profile": {
       "names": [
         "Samantha",
@@ -2648,10 +2648,10 @@
     }
   },
   {
-    "key": "Kojo Vale\nI can. Nell says their water plant is down.",
-    "line": "I can. Nell says their water plant is down.",
+    "key": "Kojo Vale\nI can. It's Nell. They're all alive, out in the border worlds. She says their water plant is down.",
+    "line": "I can. It's Nell. They're all alive, out in the border worlds. She says their water plant is down.",
     "speaker": "Kojo Vale",
-    "text": "I can. Nell says their water plant is down.",
+    "text": "I can. It's Nell. They're all alive, out in the border worlds. She says their water plant is down.",
     "profile": {
       "names": [
         "Rishi",
@@ -2984,10 +2984,10 @@
     }
   },
   {
-    "key": "Kade\nAlaska wants somebody to sign responsibility for their entry. That'll be me.",
-    "line": "Alaska wants somebody to sign responsibility for their entry. That'll be me.",
+    "key": "Kade\nAlaska wants somebody to sign responsibility for their entry. That'll be me. Yarrow still has cutters there, so stay close.",
+    "line": "Alaska wants somebody to sign responsibility for their entry. That'll be me. Yarrow still has cutters there, so stay close.",
     "speaker": "Kade",
-    "text": "Frostline wants somebody to sign responsibility for their entry. That'll be me.",
+    "text": "Frostline wants somebody to sign responsibility for their entry. That'll be me. Yarrow still has cutters there, so stay close.",
     "profile": {
       "names": [
         "Samantha",
@@ -5655,10 +5655,10 @@
     "scene": "meridian-homebound"
   },
   {
-    "key": "Ward\nHe asked for that before he let the ship go. Give him his own copy of the statement. He’s seen enough freight change hands without a receipt.",
-    "line": "He asked for that before he let the ship go. Give him his own copy of the statement. He’s seen enough freight change hands without a receipt.",
+    "key": "Ward\nAshby will talk, but he wants his own copy of the statement. See that he gets one. He’s seen enough freight change hands without a receipt.",
+    "line": "Ashby will talk, but he wants his own copy of the statement. See that he gets one. He’s seen enough freight change hands without a receipt.",
     "speaker": "Ward",
-    "text": "He asked for that before he let the ship go. Give him his own copy of the statement. He’s seen enough freight change hands without a receipt.",
+    "text": "Ashby will talk, but he wants his own copy of the statement. See that he gets one. He’s seen enough freight change hands without a receipt.",
     "profile": {
       "names": [
         "Daniel",
@@ -8131,10 +8131,10 @@
     }
   },
   {
-    "key": "Kade\nWard’s bringing it to me. While I chase the paperwork, take a freight run. Keep the ship. I know where to find you.",
-    "line": "Ward’s bringing it to me. While I chase the paperwork, take a freight run. Keep the ship. I know where to find you.",
+    "key": "Kade\nWard’s bringing it to me. That depot was full of stolen freight, and I want to know who told them which ships to rob. Keep the ship. Take some work. I’ll call you.",
+    "line": "Ward’s bringing it to me. That depot was full of stolen freight, and I want to know who told them which ships to rob. Keep the ship. Take some work. I’ll call you.",
     "speaker": "Kade",
-    "text": "Ward’s bringing it to me. While I chase the paperwork, take a freight run. Keep the ship. I know where to find you.",
+    "text": "Ward’s bringing it to me. That depot was full of stolen freight, and I want to know who told them which ships to rob. Keep the ship. Take some work. I’ll call you.",
     "profile": {
       "names": [
         "Samantha",
@@ -12471,10 +12471,10 @@
     }
   },
   {
-    "key": "Kade\nOne recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there’s something there big enough to power it. We don’t know who’s inside.",
-    "line": "One recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there’s something there big enough to power it. We don’t know who’s inside.",
+    "key": "Kade\nOne recovery flight. Senet thinks the Folio can show us how to stop the Choir, but it only wakes on one of their power cells. So we go into the cloud, take a live one with your tractor and bring it to Juniper Beacon. We don’t know who’s inside.",
+    "line": "One recovery flight. Senet thinks the Folio can show us how to stop the Choir, but it only wakes on one of their power cells. So we go into the cloud, take a live one with your tractor and bring it to Juniper Beacon. We don’t know who’s inside.",
     "speaker": "Kade",
-    "text": "One recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there’s something there big enough to power it. We don’t know who’s inside.",
+    "text": "One recovery flight. Senet thinks the Folio can show us how to stop the Choir, but it only wakes on one of their power cells. So we go into the cloud, take a live one with your tractor and bring it to Juniper Beacon. We don’t know who’s inside.",
     "profile": {
       "names": [
         "Samantha",
@@ -14299,10 +14299,10 @@
     }
   },
   {
-    "key": "Orrel\nI want you to bring her out alive. If someone else is living behind that signature, I cannot let them send her home to give orders. Do you understand what I am asking?",
-    "line": "I want you to bring her out alive. If someone else is living behind that signature, I cannot let them send her home to give orders. Do you understand what I am asking?",
+    "key": "Orrel\nShe can stop this war. I want her out alive. But if something else is living behind that signature, I cannot let it go home and give orders. Do you understand what I am asking?",
+    "line": "She can stop this war. I want her out alive. But if something else is living behind that signature, I cannot let it go home and give orders. Do you understand what I am asking?",
     "speaker": "Orrel",
-    "text": "I want you to bring her out alive. If someone else is living behind that signature, I cannot let them send her home to give orders. Do you understand what I am asking?",
+    "text": "She can stop this war. I want her out alive. But if something else is living behind that signature, I cannot let it go home and give orders. Do you understand what I am asking?",
     "profile": {
       "names": [
         "Daniel"
@@ -17731,10 +17731,10 @@
     }
   },
   {
-    "key": "Hasumi\nYesterday. He had time to give me an address on Eisenmark. I need someone to go to it and bring him out. Will you go?",
-    "line": "Yesterday. He had time to give me an address on Eisenmark. I need someone to go to it and bring him out. Will you go?",
+    "key": "Hasumi\nYesterday. He had time to give me an address on Eisenmark. If we lose him, we won’t see those ships until they are overhead. Will you go and bring him out?",
+    "line": "Yesterday. He had time to give me an address on Eisenmark. If we lose him, we won’t see those ships until they are overhead. Will you go and bring him out?",
     "speaker": "Hasumi",
-    "text": "Yesterday. He had time to give me an address on Eisenmark. I need someone to go to it and bring him out. Will you go?",
+    "text": "Yesterday. He had time to give me an address on Eisenmark. If we lose him, we won’t see those ships until they are overhead. Will you go and bring him out?",
     "profile": {
       "names": [
         "Rishi"
@@ -18368,10 +18368,10 @@
     }
   },
   {
-    "key": "von Kessel\nThen I can leave it where it is. I have a ship on the next terrace. I’m afraid you’ll get your boots wet on the way down.",
-    "line": "Then I can leave it where it is. I have a ship on the next terrace. I’m afraid you’ll get your boots wet on the way down.",
+    "key": "von Kessel\nThen I can leave it where it is. But first we stop at Amber Rest. I drew the yard where they are building those ships. The people there mean to destroy it. I’m afraid you’ll get your boots wet.",
+    "line": "Then I can leave it where it is. But first we stop at Amber Rest. I drew the yard where they are building those ships. The people there mean to destroy it. I’m afraid you’ll get your boots wet.",
     "speaker": "von Kessel",
-    "text": "Then I can leave it where it is. I have a ship on the next terrace. I’m afraid you’ll get your boots wet on the way down.",
+    "text": "Then I can leave it where it is. But first we stop at Amber Rest. I drew the yard where they are building those ships. The people there mean to destroy it. I’m afraid you’ll get your boots wet.",
     "profile": {
       "names": [
         "Daniel"
@@ -18432,10 +18432,10 @@
     }
   },
   {
-    "key": "von Kessel\nThe ships we came to find are in those berths right now. If we leave them there, they’ll be overhead in a week. I brought you the original yard drawings.",
-    "line": "The ships we came to find are in those berths right now. If we leave them there, they’ll be overhead in a week. I brought you the original yard drawings.",
+    "key": "von Kessel\nThere are six ships in those berths that our own yards could not have built. If we leave them there, they’ll be overhead in a week. I brought you the original yard drawings.",
+    "line": "There are six ships in those berths that our own yards could not have built. If we leave them there, they’ll be overhead in a week. I brought you the original yard drawings.",
     "speaker": "von Kessel",
-    "text": "The ships we came to find are in those berths right now. If we leave them there, they’ll be overhead in a week. I brought you the original yard drawings.",
+    "text": "There are six ships in those berths that our own yards could not have built. If we leave them there, they’ll be overhead in a week. I brought you the original yard drawings.",
     "profile": {
       "names": [
         "Daniel"
@@ -22688,10 +22688,10 @@
     }
   },
   {
-    "key": "Hasumi\nThere’s someone in the Directorate who can tell us what happened to our ships. Come to the chart table when you’re ready. Tonight you owe me nothing.",
-    "line": "There’s someone in the Directorate who can tell us what happened to our ships. Come to the chart table when you’re ready. Tonight you owe me nothing.",
+    "key": "Hasumi\nHe designs ships for the Directorate. He has seen what the Choir is building in their yards. Come to the chart table when you’re ready. Tonight you owe me nothing.",
+    "line": "He designs ships for the Directorate. He has seen what the Choir is building in their yards. Come to the chart table when you’re ready. Tonight you owe me nothing.",
     "speaker": "Hasumi",
-    "text": "There’s someone in the Directorate who can tell us what happened to our ships. Come to the chart table when you’re ready. Tonight you owe me nothing.",
+    "text": "He designs ships for the Directorate. He has seen what the Choir is building in their yards. Come to the chart table when you’re ready. Tonight you owe me nothing.",
     "profile": {
       "names": [
         "Rishi"
@@ -27515,10 +27515,10 @@
     }
   },
   {
-    "key": "Kade\nWe went to Quill’s lab first. There was broken glass on his desk. Voss was the only one who could still tell us where your dig was.",
-    "line": "We went to Quill’s lab first. There was broken glass on his desk. Voss was the only one who could still tell us where your dig was.",
+    "key": "Kade\nI went to Quill’s lab first. There was broken glass on his desk. Voss was the only one who could still tell us where your dig was.",
+    "line": "I went to Quill’s lab first. There was broken glass on his desk. Voss was the only one who could still tell us where your dig was.",
     "speaker": "Kade",
-    "text": "We went to Quill’s lab first. There was broken glass on his desk. Voss was the only one who could still tell us where your dig was.",
+    "text": "I went to Quill’s lab first. There was broken glass on his desk. Voss was the only one who could still tell us where your dig was.",
     "profile": {
       "names": [
         "Samantha",
@@ -31169,10 +31169,10 @@
     }
   },
   {
-    "key": "Rowan Quill\nTwo of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He read my name from a list. Yours was on the next page.",
-    "line": "Two of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He read my name from a list. Yours was on the next page.",
+    "key": "Rowan Quill\nTwo of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He had our names on a list. He told me to run, and where he could hide us.",
+    "line": "Two of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He had our names on a list. He told me to run, and where he could hide us.",
     "speaker": "Rowan Quill",
-    "text": "Two of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He read my name from a list. Yours was on the next page.",
+    "text": "Two of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He had our names on a list. He told me to run, and where he could hide us.",
     "profile": {
       "names": [
         "Moira"
@@ -34420,10 +34420,10 @@
     }
   },
   {
-    "key": "Rowan Quill\nThe instruction we’re missing is on vellum. The Meridian Folio. I saw the titanium case once in the coast museum. I never saw them open it.",
-    "line": "The instruction we’re missing is on vellum. The Meridian Folio. I saw the titanium case once in the coast museum. I never saw them open it.",
+    "key": "Rowan Quill\nWe can read where the stone points. What it’s for is written on vellum. The Meridian Folio. I saw the case once, in the coast museum. I never saw them open it.",
+    "line": "We can read where the stone points. What it’s for is written on vellum. The Meridian Folio. I saw the case once, in the coast museum. I never saw them open it.",
     "speaker": "Rowan Quill",
-    "text": "The instruction we’re missing is on vellum. The Meridian Folio. I saw the titanium case once in the coast museum. I never saw them open it.",
+    "text": "We can read where the stone points. What it’s for is written on vellum. The Meridian Folio. I saw the case once, in the coast museum. I never saw them open it.",
     "profile": {
       "names": [
         "Moira"
@@ -35113,10 +35113,10 @@
     }
   },
   {
-    "key": "Kade\nHe could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. He asked me to find another door.",
-    "line": "He could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. He asked me to find another door.",
+    "key": "Kade\nHe could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. So I found another door. This is Onda. I’ve known him since we were children.",
+    "line": "He could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. So I found another door. This is Onda. I’ve known him since we were children.",
     "speaker": "Kade",
-    "text": "He could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. He asked me to find another door.",
+    "text": "He could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. So I found another door. This is Onda. I’ve known him since we were children.",
     "profile": {
       "names": [
         "Samantha",
@@ -35180,10 +35180,10 @@
     }
   },
   {
-    "key": "Kade\nTakase requisitioned the museum shipment. We need the Meridian Folio. What do the Serpents want from his ship?",
-    "line": "Takase requisitioned the museum shipment. We need the Meridian Folio. What do the Serpents want from his ship?",
+    "key": "Kade\nTakase took the museum shipment. Without the Folio, Quill can’t tell anyone what people are dying for. What do the Serpents want from his ship?",
+    "line": "Takase took the museum shipment. Without the Folio, Quill can’t tell anyone what people are dying for. What do the Serpents want from his ship?",
     "speaker": "Kade",
-    "text": "Takase requisitioned the museum shipment. We need the Meridian Folio. What do the Serpents want from his ship?",
+    "text": "Takase took the museum shipment. Without the Folio, Quill can’t tell anyone what people are dying for. What do the Serpents want from his ship?",
     "profile": {
       "names": [
         "Samantha",
@@ -38461,10 +38461,10 @@
     }
   },
   {
-    "key": "Elias Rook\nWhat about Ward? I watched him leave the receiving deck. He meant to go back to Foundry.",
-    "line": "What about Ward? I watched him leave the receiving deck. He meant to go back to Foundry.",
+    "key": "Elias Rook\nWhat about Ward? The last I heard, he was taking a convoy into Foundry.",
+    "line": "What about Ward? The last I heard, he was taking a convoy into Foundry.",
     "speaker": "Elias Rook",
-    "text": "What about Ward? I watched him leave the receiving deck. He meant to go back to Foundry.",
+    "text": "What about Ward? The last I heard, he was taking a convoy into Foundry.",
     "profile": {
       "names": [
         "Rishi",
@@ -45510,10 +45510,10 @@
     }
   },
   {
-    "key": "Elias Rook\nMilo Rell sent his clearance. I heard the acknowledgment. They fired anyway. I’ve got the time and the flight numbers.",
-    "line": "Milo Rell sent his clearance. I heard the acknowledgment. They fired anyway. I’ve got the time and the flight numbers.",
+    "key": "Elias Rook\nMilo Rell was on the Haven boat with me. He sent his clearance and they fired anyway. That’s two of us now. I’ve got the time and the flight numbers.",
+    "line": "Milo Rell was on the Haven boat with me. He sent his clearance and they fired anyway. That’s two of us now. I’ve got the time and the flight numbers.",
     "speaker": "Elias Rook",
-    "text": "Milo Rell sent his clearance. I heard the acknowledgment. They fired anyway. I’ve got the time and the flight numbers.",
+    "text": "Milo Rell was on the Haven boat with me. He sent his clearance and they fired anyway. That’s two of us now. I’ve got the time and the flight numbers.",
     "profile": {
       "names": [
         "Rishi",
@@ -45598,10 +45598,10 @@
     }
   },
   {
-    "key": "Kade\nTwo breakfasts. Rook, a man named Ashby is moving artifacts across the border. His buyers know which freighters to wave through. I need somebody outside the patrol.",
-    "line": "Two breakfasts. Rook, a man named Ashby is moving artifacts across the border. His buyers know which freighters to wave through. I need somebody outside the patrol.",
+    "key": "Kade\nTwo breakfasts. Rook, that depot you broke was storing artifacts for a man named Ashby. Somebody in uniform waves his freighters through. I need a pilot from outside the patrol to bring him in.",
+    "line": "Two breakfasts. Rook, that depot you broke was storing artifacts for a man named Ashby. Somebody in uniform waves his freighters through. I need a pilot from outside the patrol to bring him in.",
     "speaker": "Kade",
-    "text": "Two breakfasts. Rook, a man named Ashby is moving artifacts across the border. His buyers know which freighters to wave through. I need somebody outside the patrol.",
+    "text": "Two breakfasts. Rook, that depot you broke was storing artifacts for a man named Ashby. Somebody in uniform waves his freighters through. I need a pilot from outside the patrol to bring him in.",
     "profile": {
       "names": [
         "Samantha",
@@ -45852,10 +45852,10 @@
     }
   },
   {
-    "key": "Elias Rook\nIt’s the boarding list. There’s a mark by my name.",
-    "line": "It’s the boarding list. There’s a mark by my name.",
+    "key": "Elias Rook\nIt’s the boarding list from the rescue boat. There’s a mark by my name. They’re looking for the people who got off Haven.",
+    "line": "It’s the boarding list from the rescue boat. There’s a mark by my name. They’re looking for the people who got off Haven.",
     "speaker": "Elias Rook",
-    "text": "It’s the boarding list. There’s a mark by my name.",
+    "text": "It’s the boarding list from the rescue boat. There’s a mark by my name. They’re looking for the people who got off Haven.",
     "profile": {
       "names": [
         "Rishi",
@@ -46627,10 +46627,10 @@
     "scene": "hearth"
   },
   {
-    "key": "Kade\nWard wants a second pair of eyes. The Waylark is yours for the run, if you want the job.",
-    "line": "Ward wants a second pair of eyes. The Waylark is yours for the run, if you want the job.",
+    "key": "Kade\nRaiders keep hitting his convoys, and Ward wants a second pair of eyes. The Waylark is yours for the run. It pays, and the ward can reach you on my channel.",
+    "line": "Raiders keep hitting his convoys, and Ward wants a second pair of eyes. The Waylark is yours for the run. It pays, and the ward can reach you on my channel.",
     "speaker": "Kade",
-    "text": "Ward wants a second pair of eyes. The Waylark is yours for the run, if you want the job.",
+    "text": "Raiders keep hitting his convoys, and Ward wants a second pair of eyes. The Waylark is yours for the run. It pays, and the ward can reach you on my channel.",
     "profile": {
       "names": [
         "Samantha",

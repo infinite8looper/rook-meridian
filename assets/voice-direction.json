@@ -412,22 +412,6 @@
    "channel": "radio",
    "play": "Satisfaction. Easy volume, low middle pitch, leisurely and resonant over the receiver. A small smile peeks through on 'actually'."
   },
-  "73d227dc1a80981e582f.mp3": {
-   "group": "opening",
-   "batch": "a1",
-   "to": "Rook and Ward on the Foundry debrief channel",
-   "context": "Ward has counted the convoy a success. The Isar was destroyed during the admiral’s arrival.",
-   "want": "to warn them how much scrutiny witnesses will face",
-   "emotion": "sobriety",
-   "level": 2,
-   "stress": [
-    "admiral",
-    "died",
-    "week"
-   ],
-   "channel": "radio",
-   "play": "Sober, firm level, lower register, measured and clean. Bring the pitch down on 'died' and keep it there through the paperwork."
-  },
   "a0c4ecebf25913fc72aa.mp3": {
    "group": "opening",
    "batch": "a1",
@@ -538,22 +522,6 @@
    ],
    "channel": "radio",
    "play": "Insistence, level speaking volume, low, deliberate and dry. Let 'Ward' stand alone for a beat before stating the terms."
-  },
-  "f114a676475e4aeafdee.mp3": {
-   "group": "opening",
-   "batch": "a1",
-   "to": "Rook joining the patrol outside Foundry",
-   "context": "The convoy contract has ended at the pad. Four wings are searching the approaches.",
-   "want": "to put Rook on Ward’s part of the search",
-   "emotion": "welcome",
-   "level": 1,
-   "stress": [
-    "Four",
-    "near",
-    "Rook"
-   ],
-   "channel": "radio",
-   "play": "Welcoming, comfortably loud, middle pitch with an easy brisk rhythm. Let the invitation rise a little on 'Join us'."
   },
   "8fd3b3cf1f83a87fe83e.mp3": {
    "group": "opening",
@@ -919,22 +887,6 @@
    "channel": "radio",
    "play": "Assurance, clear medium volume, even middle pitch, businesslike and brisk. A firm fall on 'myself' makes it a personal promise."
   },
-  "6211ddc776fc3b46d490.mp3": {
-   "group": "opening",
-   "batch": "a1",
-   "to": "Rook at the Copper Reach canteen window table",
-   "context": "Kade has heard Rook’s gate account. Ashby’s interview led to a warehouse and an oddly early convoy clearance.",
-   "want": "to show Rook someone anticipated her office’s next move",
-   "emotion": "suspicion",
-   "level": 2,
-   "stress": [
-    "signed",
-    "same",
-    "before"
-   ],
-   "channel": "room",
-   "play": "Suspicion, low and fairly quiet across the table, paced evenly with a dry edge. Slow the last sentence around 'before'."
-  },
   "918b755aa6449c70b218.mp3": {
    "group": "opening",
    "batch": "a1",
@@ -1013,22 +965,6 @@
    ],
    "channel": "room",
    "play": "Urgency, contained volume, sharp high onset, fast and precise. Drop low after 'Today' to keep the instructions between the two of them."
-  },
-  "2494dcfaf59ae92d54c0.mp3": {
-   "group": "opening",
-   "batch": "a1",
-   "to": "Rook in the canteen on Copper Reach",
-   "context": "Kade has explained the suspect clearance and her commander’s need for an outsider on the research convoy.",
-   "want": "to secure Rook’s help getting the cargo examined",
-   "emotion": "earnestness",
-   "level": 2,
-   "stress": [
-    "Come",
-    "one",
-    "trust"
-   ],
-   "channel": "room",
-   "play": "Earnest, soft at close range, middle pitch, steady and warm. Let 'Come with me' stand on its own as a personal request."
   },
   "d34479b2230d4d05a787.mp3": {
    "group": "opening",
@@ -1203,22 +1139,6 @@
    ],
    "channel": "combat",
    "play": "Determination, loud and low, rapid with a hard clear edge over gunfire. Separate 'Break formation' sharply from the longer maneuver order."
-  },
-  "9cb0934b61635067d106.mp3": {
-   "group": "opening",
-   "batch": "a1",
-   "to": "Strider and Rook on the relief channel at Pale Reach",
-   "context": "The fighting has eased enough for rescue crews to report and lab staff need bringing out.",
-   "want": "to release Rook while she takes charge of evacuation",
-   "emotion": "gratitude",
-   "level": 2,
-   "stress": [
-    "thank",
-    "myself",
-    "Hearth"
-   ],
-   "channel": "radio",
-   "play": "Gratitude, full speaking volume, midrange, brisk with a tired warmth. Ease into a quieter, more personal goodbye at 'Find me'."
   },
   "8b89cb121d5c5d742d41.mp3": {
    "group": "opening",
@@ -1568,22 +1488,6 @@
    ],
    "channel": "room",
    "play": "Kindness, close and quiet, lower pitch, slow with a soft round tone. Make a little space before his name."
-  },
-  "07778bda283d0609e7d3.mp3": {
-   "group": "opening",
-   "batch": "a1",
-   "to": "Rook at the motor pool handover bench",
-   "context": "Kade has shown Rook the loaner and described Ward’s assignment. He’s asked to see the job.",
-   "want": "to offer the ship without pressing him to accept",
-   "emotion": "encouragement",
-   "level": 2,
-   "stress": [
-    "second",
-    "yours",
-    "if"
-   ],
-   "channel": "room",
-   "play": "Encouragement. Clear speaking level, mid pitch, easy and warm. Let 'yours' carry the offer, then soften the condition that follows."
   },
   "6d353e980163923402d6.mp3": {
    "group": "opening",
@@ -2109,22 +2013,6 @@
    ],
    "channel": "radio",
    "play": "Concern. Quiet, lower middle pitch, deliberate and slightly tight. Keep the question small, with just a lift on 'recorder'."
-  },
-  "22d6253451ee85336671.mp3": {
-   "group": "opening",
-   "batch": "a1",
-   "to": "Rook on the link as he returns to Foundry",
-   "context": "Rook has asked where the recorder is going. Ward is bringing it to Kade for follow-up.",
-   "want": "to free Rook to earn money with the Waylark",
-   "emotion": "warmth",
-   "level": 2,
-   "stress": [
-    "me",
-    "Keep",
-    "find"
-   ],
-   "channel": "radio",
-   "play": "Warmth, clear conversational volume, midrange and smooth at a brisk pace. Slow for 'Keep the ship' and let the smile be audible afterward."
   },
   "e4720c10be0e35edb368.mp3": {
    "group": "opening",
@@ -2834,22 +2722,6 @@
    "channel": "room",
    "play": "Dread. Close, very low and quiet, slow with a dry edge. Pause after 'sky', then narrow the sound on 'Somebody else'."
   },
-  "ad59515a8e25f11f15a0.mp3": {
-   "group": "opening",
-   "batch": "a2",
-   "to": "Kade at the canteen on Copper Reach",
-   "context": "Rook heard Rell’s clearance acknowledged before Red flight fired. The channel went silent.",
-   "want": "put the sequence on record",
-   "emotion": "anger",
-   "level": 3,
-   "stress": [
-    "acknowledgment",
-    "anyway",
-    "time"
-   ],
-   "channel": "room",
-   "play": "Anger. Low, restrained volume, precise and measured through a tight jaw. Isolate 'They fired anyway' between two clean silences."
-  },
   "a4813a3c2bb896f47139.mp3": {
    "group": "opening",
    "batch": "a2",
@@ -2912,22 +2784,6 @@
    ],
    "channel": "room",
    "play": "Amusement. Light, soft and midrange, quick with a straight face. Put the little rise on 'much' and let 'lost' fall dryly."
-  },
-  "34e040039ec92aeab88d.mp3": {
-   "group": "opening",
-   "batch": "a2",
-   "to": "Rook at the Hearth booth",
-   "context": "Rook has asked what cribbage cost the nurse. Kade needs an independent pilot.",
-   "want": "recruit Rook for a sensitive border job",
-   "emotion": "seriousness",
-   "level": 2,
-   "stress": [
-    "breakfasts",
-    "Ashby",
-    "outside"
-   ],
-   "channel": "room",
-   "play": "Seriousness. Soft, middle pitch, easy and dry on the answer. Pause before 'Rook', then go lower and brisker for the business across the table."
   },
   "f296bdfaf17e082aae73.mp3": {
    "group": "opening",
@@ -3151,21 +3007,6 @@
    ],
    "channel": "room",
    "play": "Helpfulness. Midrange, clear and conversational, a measured eyewitness cadence. Put a careful stop after 'got on' before the warmer handover."
-  },
-  "082b2fab6067f2de3305.mp3": {
-   "group": "opening",
-   "batch": "a2",
-   "to": "the clerk beside Rook in the equipment bay",
-   "context": "The clerk has handed back the paper Rook was clutching.",
-   "want": "make sense of being marked on the list",
-   "emotion": "dismay",
-   "level": 3,
-   "stress": [
-    "mark",
-    "my"
-   ],
-   "channel": "room",
-   "play": "Dismay. Quiet, low and suddenly slow, the sound going hollow. Pause as if reading, then give 'my' a small involuntary emphasis."
   },
   "af31c83a03676b4325db.mp3": {
    "group": "opening",
@@ -7065,22 +6906,6 @@
    "channel": "radio",
    "play": "Reassuring. Quiet, low and measured, clear and close on a private call. Give his first name a little warmth before discussing the receipt."
   },
-  "01fe7d9c616e5ad4f981.mp3": {
-   "group": "opening",
-   "batch": "a3",
-   "to": "Kade on the homebound custody circuit",
-   "context": "Kade has offered to keep the crews out of the interview. Ward heard Ashby bargain for them before surrendering.",
-   "want": "to get Ashby a written record of his own",
-   "emotion": "insistence",
-   "level": 2,
-   "stress": [
-    "before",
-    "own",
-    "receipt"
-   ],
-   "channel": "radio",
-   "play": "Insistent. Firm speaking volume, low and measured with a dry rasp. Put the pressure on 'own' and let the last observation fall flat."
-  },
   "c7076a47aace7f9697d1.mp3": {
    "group": "opening",
    "batch": "a3",
@@ -7426,37 +7251,6 @@
    "channel": "radio",
    "play": "Dry amusement. Conversational volume, low and unhurried, with a smooth official finish. Give the death report exactly the weight of the bar debt."
   },
-  "abaf30a37c1871b2a0b5.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Kade on the Hearth call",
-   "context": "Kade has just reported the death of a man she owes a drink.",
-   "want": "to draw out what Kade knows",
-   "emotion": "curiosity",
-   "level": 1,
-   "stress": [
-    "sound",
-    "unconvinced"
-   ],
-   "channel": "radio",
-   "play": "Curiosity. Quiet, middle register, quick and lightly grainy. Let the pitch curl up just a little inside 'unconvinced' before settling."
-  },
-  "b8c233a509ae02789228.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Rook over the approach channel",
-   "context": "Rook caught the doubt in Kade’s account of Vale’s death.",
-   "want": "to send Rook after the false record",
-   "emotion": "wry confidence",
-   "level": 2,
-   "stress": [
-    "morning",
-    "wife",
-    "beacon"
-   ],
-   "channel": "radio",
-   "play": "Wry confidence. Clear, moderately low, speaking up at an easy pace. Let a smile through on 'wife' and go brisk on the instruction."
-  },
   "445a9c9b6b3a30bb0dfc.mp3": {
    "group": "register",
    "batch": "d1",
@@ -7487,22 +7281,6 @@
    ],
    "channel": "radio",
    "play": "Suspicion. Fairly quiet, middle pitch, deliberate and clean. Narrow the sound on 'another' as if still listening under your own words."
-  },
-  "1ac84a37f45eaa48f212.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Kade and Rook on the Hearth link",
-   "context": "Kade picked out an engine behind Vale’s tug.",
-   "want": "to get someone to acknowledge the entire convoy",
-   "emotion": "frustration",
-   "level": 2,
-   "stress": [
-    "Twenty-seven",
-    "Nobody",
-    "hear"
-   ],
-   "channel": "radio",
-   "play": "Frustration. Low, firmly projected, measured, with grit in the vowels. Give the count its own breath before letting the complaint out faster."
   },
   "1645097f1d62f03ea234.mp3": {
    "group": "register",
@@ -7597,36 +7375,6 @@
    "channel": "radio",
    "play": "Mischief. Quiet, deep, relaxed and gravelly. Wait for Ada to come in, then drop 'Loudly' into the gap without raising the volume."
   },
-  "b8d2c140b867bdb37827.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Vale and Rook on the tug channel",
-   "context": "Vale has promised a loud warning from Ada if anything goes wrong.",
-   "want": "to claim the last word",
-   "emotion": "amusement",
-   "level": 1,
-   "stress": [
-    "pays"
-   ],
-   "channel": "radio",
-   "play": "Amusement. Bright middle pitch at speaking level, quick and crisp. Answer the captain at once, a small smile on 'pays'."
-  },
-  "ccebf47fe4c5426741c4.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Kade and Rook on the crew’s statement call",
-   "context": "Second Shift survived the cutters and its crew can give their account.",
-   "want": "to establish that someone planned the salvage",
-   "emotion": "anger",
-   "level": 3,
-   "stress": [
-    "abandoned",
-    "before",
-    "advance"
-   ],
-   "channel": "radio",
-   "play": "Anger. Low and very controlled, moderate volume, slow with a hard edge. Bear down on 'before' and keep the accusation level."
-  },
   "748f9c892ee4bc304da8.mp3": {
    "group": "register",
    "batch": "d1",
@@ -7641,21 +7389,6 @@
    ],
    "channel": "radio",
    "play": "Interest. Quiet but distinct, mid register, prompt and precise. Move lightly through the courtesy and give 'who' a little more air."
-  },
-  "e6271ad866c897642faf.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Kade and Rook on the statement call",
-   "context": "Kade has asked Ada to identify the signer of the claim.",
-   "want": "to get the buoy fragments into her hands",
-   "emotion": "assurance",
-   "level": 2,
-   "stress": [
-    "pieces",
-    "mend"
-   ],
-   "channel": "radio",
-   "play": "Assurance. Medium loudness, lower middle pitch, brisk with a solid chest sound. Ease off into plain shop talk on 'used to mend'."
   },
   "80d799fd8a482180306b.mp3": {
    "group": "register",
@@ -7737,21 +7470,6 @@
    "channel": "radio",
    "play": "Exasperation. Low, fairly soft, drawn out and sandy. Let the grievance run on one breath with just enough left for 'teaspoon'."
   },
-  "f1a94c4bcabffef1a478.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Vale over the salvage link",
-   "context": "Vale has complained about picking through scrap with a teaspoon.",
-   "want": "to let Vale know she saw his predicament",
-   "emotion": "amusement",
-   "level": 1,
-   "stress": [
-    "enjoyed",
-    "photographs"
-   ],
-   "channel": "radio",
-   "play": "Amusement. Quiet, slightly higher, smooth and neatly paced. Sound scrupulously polite, with the smallest lift of a smile on 'photographs'."
-  },
   "1a291f3ca6a60fdf5444.mp3": {
    "group": "register",
    "batch": "d1",
@@ -7781,21 +7499,6 @@
    ],
    "channel": "radio",
    "play": "Suspicion. Soft, low, quick and spare. Come in right behind the lot count, giving 'Date' a clean, sharp onset."
-  },
-  "7a9b9f86d377841dc9cc.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Rook and Kade over the inspection link",
-   "context": "Rook has asked for the date attached to the sale.",
-   "want": "to leave no doubt about the timing",
-   "emotion": "dismay",
-   "level": 2,
-   "stress": [
-    "Six",
-    "before"
-   ],
-   "channel": "radio",
-   "play": "Dismay. Very quiet, low in the register, slow and thin. Separate 'Six hours' slightly from the rest, then finish without inflection."
   },
   "22f0c5568ea4fd41227d.mp3": {
    "group": "register",
@@ -7861,21 +7564,6 @@
    "channel": "radio",
    "play": "Composure. Medium volume, even middle pitch, fluent and polished. Make 'wrong price' sound like a small inconvenience you can easily put right."
   },
-  "38d96d060e673db7c51a.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Yarrow over the exchange line",
-   "context": "Yarrow has opened negotiations over the convoy price.",
-   "want": "to get the names of the passengers",
-   "emotion": "resolve",
-   "level": 2,
-   "stress": [
-    "passenger",
-    "manifest"
-   ],
-   "channel": "radio",
-   "play": "Resolve. A little quieter, low and crisp at a steady pace. Set 'passenger manifest' down firmly, keeping the form of address impeccably civil."
-  },
   "80140794d593a4052076.mp3": {
    "group": "register",
    "batch": "d1",
@@ -7923,22 +7611,6 @@
    ],
    "channel": "radio",
    "play": "Calculation. Moderate level, low middle pitch, swift and very clean. Give 'him' a pointed little push and leave the rest perfectly even."
-  },
-  "015abdcd64c74431ce66.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Kade and Yarrow on the auction line",
-   "context": "Yarrow has challenged Vale to explain the route he filed for the launch.",
-   "want": "to own the lie without taking all the blame",
-   "emotion": "shame",
-   "level": 3,
-   "stress": [
-    "Greyhaven",
-    "only",
-    "lied"
-   ],
-   "channel": "radio",
-   "play": "Shame. Quiet, pitched down, halting and rough. Get the place out once, start again more firmly and find some steel on 'only'."
   },
   "1b93fc6347fad3af851c.mp3": {
    "group": "register",
@@ -8019,22 +7691,6 @@
    "channel": "radio",
    "play": "Bitterness. Close, cool and low, two short sentences at equal speed. Give both days the same hard falling note and leave silence between."
   },
-  "6d331f9ee01a026755bc.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Rook and Kade over the Greyhaven link",
-   "context": "Ada has put the inspection days after the freeze.",
-   "want": "to explain how they got the families out",
-   "emotion": "defiance",
-   "level": 2,
-   "stress": [
-    "families",
-    "pump",
-    "Half"
-   ],
-   "channel": "radio",
-   "play": "Defiance. Normal volume, steady low pitch, matter of fact and brisk. Say the cargo description precisely, then allow a dry lift on 'Half'."
-  },
   "4d2642e84482f85da6f4.mp3": {
    "group": "register",
    "batch": "d1",
@@ -8050,38 +7706,6 @@
    ],
    "channel": "radio",
    "play": "Dismay. Soft, mid low, evenly spaced with very little breath. Start firmly on 'All' and give 'people' room to sink in."
-  },
-  "0e9449c077cdd5d30a94.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Ada and Vale on the route debrief",
-   "context": "Ada confirmed the whole convoy was carrying unrecorded passengers.",
-   "want": "to confirm the public list cannot identify anyone",
-   "emotion": "concern",
-   "level": 2,
-   "stress": [
-    "never",
-    "single",
-    "name"
-   ],
-   "channel": "radio",
-   "play": "Concern. Low conversational volume, measured and clear in the lower register. Slow the deduction at 'single' and finish very quietly."
-  },
-  "99341f5f2d8c42853081.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Kade and Rook on the Greyhaven debrief link",
-   "context": "Kade realized the public register had no passenger names.",
-   "want": "to point them to the crews’ private record",
-   "emotion": "encouragement",
-   "level": 2,
-   "stress": [
-    "own",
-    "thumbprints",
-    "Ena"
-   ],
-   "channel": "radio",
-   "play": "Encouragement. Warmer, mid pitch, speaking up at a lively pace. Count off the three items distinctly, then lean in with the name."
   },
   "726370273cadb2feadde.mp3": {
    "group": "register",
@@ -8208,22 +7832,6 @@
    "channel": "radio",
    "play": "Longing. Very quiet, close and low, slow with a breath catching slightly. Keep the request small and let 'more' hang open."
   },
-  "80fcb2b0d80b10f33f9a.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Vale over a quiet observatory link",
-   "context": "Vale has asked for another play of the launch recording.",
-   "want": "to give him the sound to keep",
-   "emotion": "kindness",
-   "level": 2,
-   "stress": [
-    "sent",
-    "you",
-    "Captain"
-   ],
-   "channel": "radio",
-   "play": "Kindness. Soft, lower middle pitch, smooth and unhurried. Leave a little room before 'Captain' and say it with personal warmth."
-  },
   "8d64dfcb4add939cc122.mp3": {
    "group": "register",
    "batch": "d1",
@@ -8271,21 +7879,6 @@
    ],
    "channel": "combat",
    "play": "Fear. Louder and higher, breath coming fast around tight consonants. Drive through in one breath, pulling the sound suddenly short on 'quiet'."
-  },
-  "a845bb1441c03d547b97.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Rook on the Hoshin customs briefing call",
-   "context": "The pilot who can explain the launch’s crossing papers turns out to be Ena’s estranged brother.",
-   "want": "to prepare Rook for a difficult contact",
-   "emotion": "discomfort",
-   "level": 2,
-   "stress": [
-    "brother",
-    "nine"
-   ],
-   "channel": "radio",
-   "play": "Discomfort. Fairly soft, pitched low, measured with a little air leaking through. Let a silence follow 'brother' before admitting how long."
   },
   "5cb09e189fbf2e9b0b5b.mp3": {
    "group": "register",
@@ -8348,22 +7941,6 @@
    ],
    "channel": "radio",
    "play": "Concern. A little softer, level middle pitch, quick with a narrow focused sound. Land lightly on 'find' and leave the channel open."
-  },
-  "74f0734041113361fe6a.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Kade on the customs debrief channel",
-   "context": "Kade asked about medical findings, but the records show only a destination.",
-   "want": "to expose the missing medical response",
-   "emotion": "indignation",
-   "level": 3,
-   "stress": [
-    "coordinates",
-    "Nobody",
-    "ever"
-   ],
-   "channel": "radio",
-   "play": "Indignation. Low, tightly controlled, medium volume and deliberately slow. Clip the first sentence off, then put hard, separate stresses on 'Nobody ever'."
   },
   "87a3e45394e69bdc80e6.mp3": {
    "group": "register",
@@ -8459,38 +8036,6 @@
    "channel": "radio",
    "play": "Tenderness. Low and quiet, slow with a soft grain. Mark the two strokes clearly, then drift into a private smile about her mother."
   },
-  "b40a5c2e280f32939f9e.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Rook and Kade looking at the recovered order over the link",
-   "context": "The yellow cases yielded an order bearing two sevens in Nell’s distinctive hand.",
-   "want": "to let the others see proof for themselves",
-   "emotion": "wonder",
-   "level": 3,
-   "stress": [
-    "Seventy-seven",
-    "four",
-    "crossbars"
-   ],
-   "channel": "radio",
-   "play": "Wonder. Very quiet but clear, pitch lifting, slow and breathy. Take in the number by itself before letting the delight out on 'four'."
-  },
-  "003d5c90df10c5c33180.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Vale and Rook on the medical records call",
-   "context": "Vale identified Nell’s writing on the transfer order.",
-   "want": "to reassure Vale that everyone got out in time",
-   "emotion": "relief",
-   "level": 2,
-   "stress": [
-    "own",
-    "everyone",
-    "before"
-   ],
-   "channel": "radio",
-   "play": "Relief. Firm, warm middle pitch, clear and flowing at moderate speed. Give 'everyone' a little extra length for the man listening."
-  },
   "9936d34a39079b41d879.mp3": {
    "group": "register",
    "batch": "d1",
@@ -8555,22 +8100,6 @@
    "channel": "radio",
    "play": "Confidence. Light conversational volume, middle pitch, smooth and fairly quick. Stress 'can' with easy certainty and let the condition trail down."
   },
-  "affcd8c2f2a31bf27042.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Kade and Rook on Yarrow’s registry call",
-   "context": "Nell’s transfer order has given the searchers a lead to the bond courier.",
-   "want": "to make Kade doubt her case",
-   "emotion": "superiority",
-   "level": 2,
-   "stress": [
-    "one",
-    "twenty-eight",
-    "signed"
-   ],
-   "channel": "radio",
-   "play": "Superiority. Moderate volume, low middle register, slow and silky. Weigh the matching counts with care, saving the strongest pressure for 'signed'."
-  },
   "7df6c6a4dde3114d16cb.mp3": {
    "group": "register",
    "batch": "d1",
@@ -8602,22 +8131,6 @@
    "channel": "radio",
    "play": "Menace. Soft, low, smooth and slow. Give the invitation a civil upward turn and stretch 'long' on the way back down."
   },
-  "d9ad6a461dbd47a75424.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Kade and Rook on the bond debrief call",
-   "context": "The courier’s recovered seal has exposed Yarrow’s personal guarantee.",
-   "want": "to explain why Yarrow needs the ships missing",
-   "emotion": "gravity",
-   "level": 2,
-   "stress": [
-    "personally",
-    "missing",
-    "bond"
-   ],
-   "channel": "radio",
-   "play": "Gravity. Clear, restrained volume, middle pitch, measured and spare. Pause after 'personally' to separate the discovery from its consequence."
-  },
   "18f315a6ab78691a0997.mp3": {
    "group": "register",
    "batch": "d1",
@@ -8632,22 +8145,6 @@
    ],
    "channel": "radio",
    "play": "Curiosity. Close and quiet, low to start, quick and clean. Pick up immediately from Ena with a slight rise toward 'home'."
-  },
-  "88ff640ebddf324d47fe.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Rook on the registry debrief channel",
-   "context": "Rook asked what the ships’ return would mean for Yarrow.",
-   "want": "to put the surviving claimants in the picture",
-   "emotion": "satisfaction",
-   "level": 2,
-   "stress": [
-    "claimants",
-    "across",
-    "her"
-   ],
-   "channel": "radio",
-   "play": "Satisfaction. Firm speaking voice, mid low, unhurried with a dry warmth. Give 'across a table' the leisurely weight of a welcome prospect."
   },
   "ed19af553a81ad491b1d.mp3": {
    "group": "register",
@@ -8773,22 +8270,6 @@
    ],
    "channel": "radio",
    "play": "Excitement. Clear and quite strong, pitched up, breath coming quickly. Rush the discovery, then quiet right down to ask him directly."
-  },
-  "b20554fe9af43d8612b3.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "Ena and Rook on the launch link",
-   "context": "Ena has asked whether Vale can hear the launch answering them.",
-   "want": "to pass on Nell’s need for water",
-   "emotion": "concern",
-   "level": 3,
-   "stress": [
-    "can",
-    "Nell",
-    "down"
-   ],
-   "channel": "radio",
-   "play": "Concern. Low and close, soft, briefly breathless before a steadier pace. Let relief escape on 'I can' and make the report businesslike."
   },
   "772e09efd8a55473ae48.mp3": {
    "group": "register",
@@ -9074,22 +8555,6 @@
    ],
    "channel": "radio",
    "play": "Sadness. Quiet, low, slow with a tired rasp. Let the dry answer lose its smile as you hold 'time' a little longer."
-  },
-  "94342c168da2afd7a75e.mp3": {
-   "group": "register",
-   "batch": "d1",
-   "to": "The returning crews and Rook on the Frostline link",
-   "context": "Frostline requires someone to take responsibility for the convoy’s entry.",
-   "want": "to assure the crews she’ll sign for them",
-   "emotion": "certainty",
-   "level": 3,
-   "stress": [
-    "sign",
-    "responsibility",
-    "me"
-   ],
-   "channel": "radio",
-   "play": "Certainty. Firm speaking volume, low and even, clear at a workaday pace. Finish the long requirement, pause briefly and give the answer without hesitation."
   },
   "6072665cb75d6628a40b.mp3": {
    "group": "register",
@@ -11157,22 +10622,6 @@
    ],
    "channel": "radio",
    "play": "Unease. Close, quiet and low, clipped as she counts. Leave a gap after 'disconnected' and deliver the man’s question more slowly."
-  },
-  "8419ce6596da7fb463b4.mp3": {
-   "group": "campaign",
-   "batch": "b1",
-   "to": "Kade on the return flight",
-   "context": "Kade has had no luck reaching three old colleagues.",
-   "want": "to find out if Ward got away",
-   "emotion": "concern",
-   "level": 2,
-   "stress": [
-    "Ward",
-    "back",
-    "Foundry"
-   ],
-   "channel": "radio",
-   "play": "Concern. Conversational, a little higher, quick and direct. Jump in on the name, then slow for the last place he expected Ward to be."
   },
   "b8ffd2f224be609eedee.mp3": {
    "group": "campaign",
@@ -16063,22 +15512,6 @@
    "channel": "radio",
    "play": "Frustrated, restrained volume, low and edged, short accelerating phrases. Emphasize whose patrols started it, then run the last account together."
   },
-  "6a1ec0e4990e77257d7c.mp3": {
-   "group": "campaign",
-   "batch": "b2",
-   "to": "Mara on the passage channel",
-   "context": "Rook explained Van Esch's part in their search.",
-   "want": "fill in how they finally located her",
-   "emotion": "sadness",
-   "level": 2,
-   "stress": [
-    "glass",
-    "Voss",
-    "only"
-   ],
-   "channel": "radio",
-   "play": "Sad, subdued, a little low, even with deliberate stops. Linger briefly over the glass on the desk before naming their last lead."
-  },
   "fd8a0a2967680a6b576c.mp3": {
    "group": "campaign",
    "batch": "b2",
@@ -19542,22 +18975,6 @@
    "channel": "room",
    "play": "Angry, low and tightly contained, quiet but fast through the burial. Stop at his name and ask the final question very slowly."
   },
-  "5f197f0a9a7cd5ddedd1.mp3": {
-   "group": "campaign",
-   "batch": "b2",
-   "to": "Mara in the shop",
-   "context": "She has demanded to know why he let her mourn him.",
-   "want": "show her how close the threat came",
-   "emotion": "fear",
-   "level": 3,
-   "stress": [
-    "disappeared",
-    "Krell",
-    "Yours"
-   ],
-   "channel": "room",
-   "play": "Afraid, soft and low, deliberate with clipped pauses between recollections. Hold a breath after his name on the list before mentioning hers."
-  },
   "13bd541a4355c360040e.mp3": {
    "group": "campaign",
    "batch": "b2",
@@ -22688,22 +22105,6 @@
    "channel": "room",
    "play": "Pride. Clear, middle pitch and volume, clipped on the correction, then more leisurely. Let ‘that part’ carry a friendly, pointed reminder."
   },
-  "d6923d9a5664dc91faff.mp3": {
-   "group": "campaign",
-   "batch": "b3",
-   "to": "Krell and the pilots in the chart room",
-   "context": "Krell has answered Elias’s question. Rowan still lacks an instruction for reading the stone.",
-   "want": "to identify the exact item someone must get to",
-   "emotion": "concentration",
-   "level": 2,
-   "stress": [
-    "vellum",
-    "Folio",
-    "open"
-   ],
-   "channel": "room",
-   "play": "Concentration. Quiet, middle pitch, slow and precise like a scholar recalling a title. Give ‘The Meridian Folio’ a clear space on either side."
-  },
   "bbcaa874abba74d7b59a.mp3": {
    "group": "campaign",
    "batch": "b3",
@@ -23343,22 +22744,6 @@
    "channel": "room",
    "play": "Sheepish, soft and slightly high, tumbling through the apology. Settle lower and more deliberately into the news, bearing down on 'own'."
   },
-  "286660956971b162e56d.mp3": {
-   "group": "campaign",
-   "batch": "b4",
-   "to": "Elias at the noodle counter",
-   "context": "Hasumi’s request came back stamped with his own family seal.",
-   "want": "explain why a hearing would cost innocent people",
-   "emotion": "concern",
-   "level": 2,
-   "stress": [
-    "driver",
-    "first",
-    "another"
-   ],
-   "channel": "room",
-   "play": "Concerned, quiet and low in a public place, measured and precise. Leave a little space between the two people who would pay for it."
-  },
   "8b62f3ad094345040523.mp3": {
    "group": "campaign",
    "batch": "b4",
@@ -23406,22 +22791,6 @@
    ],
    "channel": "room",
    "play": "Loyal, quietly firm, low and even, quickening through the escape. Come to a full stop before the last four words, keeping the volume down."
-  },
-  "6dd33bd45f0d0a96b121.mp3": {
-   "group": "campaign",
-   "batch": "b4",
-   "to": "Onda across the noodle counter",
-   "context": "Onda has shown how Sumi helped him get pilots out through the gate.",
-   "want": "find out whether their aims coincide",
-   "emotion": "caution",
-   "level": 2,
-   "stress": [
-    "Takase",
-    "Folio",
-    "Serpents"
-   ],
-   "channel": "room",
-   "play": "Cautious, moderate volume, level pitch, clean and brisk. Put equal weight on the two names of interest, then sharpen the question across the counter."
   },
   "b7797d7ae80873a315ad.mp3": {
    "group": "campaign",
@@ -27898,22 +27267,6 @@
    "channel": "room",
    "play": "Cautious, quiet and low across the table, deliberate and precise. Give the name its own short pause and lift slightly on 'alive'."
   },
-  "761ee2acaf3e9fd7d357.mp3": {
-   "group": "campaign",
-   "batch": "b4",
-   "to": "Rook at Brass Spire after the debrief",
-   "context": "Hasumi has named von Kessel and described his request to be taken out.",
-   "want": "leave the next meeting entirely up to Rook",
-   "emotion": "respect",
-   "level": 2,
-   "stress": [
-    "ships",
-    "ready",
-    "nothing"
-   ],
-   "channel": "room",
-   "play": "Respectful, low and gently audible, unhurried with a clear invitation. Leave a full beat before 'Tonight' and give the last word quiet finality."
-  },
   "4a1234374b1d18c7ea22.mp3": {
    "group": "campaign",
    "batch": "b5",
@@ -28088,22 +27441,6 @@
    ],
    "channel": "room",
    "play": "Impatient, conversational volume, pitch lifting, quick and pointed. Cut the reminiscence short with a bare, sharply rising question."
-  },
-  "bdac93ec006b817c0c5e.mp3": {
-   "group": "campaign",
-   "batch": "b5",
-   "to": "Rook across the table at Brass Spire",
-   "context": "Rook has pressed Hasumi for news of a call from von Kessel.",
-   "want": "to persuade Rook to bring his friend out of Eisenmark",
-   "emotion": "hope",
-   "level": 3,
-   "stress": [
-    "Yesterday",
-    "out",
-    "you"
-   ],
-   "channel": "room",
-   "play": "Hopeful, low and clear at first, steady conversational pace. After ‘out’ take a breath and ask much more quietly, friend to friend."
   },
   "bff8d443309dd17a8189.mp3": {
    "group": "campaign",
@@ -28697,22 +28034,6 @@
    "channel": "room",
    "play": "Urgent, clear and slightly raised over the water, quick and clipped. Give the coat a brief dry lift, then drive straight through the news."
   },
-  "c460e0e4e0e53141e65f.mp3": {
-   "group": "campaign",
-   "batch": "b5",
-   "to": "Rook heading down the wet steps at Juniper Rest",
-   "context": "Rook has cut the visit short with word that they must meet Hasumi at Tidehaven.",
-   "want": "to lead Rook to the ship with minimal fuss",
-   "emotion": "composure",
-   "level": 1,
-   "stress": [
-    "leave",
-    "next",
-    "wet"
-   ],
-   "channel": "room",
-   "play": "Composed, conversational, low and smooth, picking up the pace as they walk. Make the warning about wet boots sound scrupulously apologetic."
-  },
   "e2a04c951a9da8989048.mp3": {
    "group": "campaign",
    "batch": "b5",
@@ -28760,22 +28081,6 @@
    ],
    "channel": "room",
    "play": "Weary, carrying clearly across the shop, flat and brisk for the count. Slow down on ‘a whole class’ without raising the volume."
-  },
-  "0c8f575f5ccc0ab4d4bc.mp3": {
-   "group": "campaign",
-   "batch": "b5",
-   "to": "Anja and Rook over the yard plan at Amber Rest",
-   "context": "Anja has counted the pilots she can spare. Otto holds the shipyard plan under the lamp.",
-   "want": "to convince them to strike while the ships are berthed",
-   "emotion": "urgency",
-   "level": 3,
-   "stress": [
-    "now",
-    "week",
-    "original"
-   ],
-   "channel": "room",
-   "play": "Urgent, firm speaking volume, low pitched, quick and precise across the bench. Put a sharp downward beat on ‘in a week’."
   },
   "4b442fbf1ace255d8a05.mp3": {
    "group": "campaign",
@@ -30680,22 +29985,6 @@
    ],
    "channel": "room",
    "play": "Startled recognition, very quiet, a little high, quick and light at first. Slow down as the familiar Monday routine comes back."
-  },
-  "f8afb4d23cb76766d41d.mp3": {
-   "group": "campaign",
-   "batch": "b6",
-   "to": "Kade and Rook at the briefing table",
-   "context": "Kade recognizes the president’s handwriting on the prison slip.",
-   "want": "to make them face the possibility of refusing Ivers passage",
-   "emotion": "dread",
-   "level": 3,
-   "stress": [
-    "alive",
-    "cannot",
-    "asking"
-   ],
-   "channel": "room",
-   "play": "Dread held down. Quiet, pitched low, slow and exact across the table. Leave a full beat before asking for an answer."
   },
   "d118b0285eb0f484560f.mp3": {
    "group": "campaign",
@@ -33987,22 +33276,6 @@
    ],
    "channel": "room",
    "play": "Wariness, low and easy, moderate volume, a leisurely deadpan. Stretch 'long' just enough for her to hear the joke."
-  },
-  "be3d0efc056526e801d1.mp3": {
-   "group": "campaign",
-   "batch": "b7",
-   "to": "Rook in the Night Ferry mess",
-   "context": "Kade has the floor to describe the scientists’ recovery flight.",
-   "want": "to secure a commitment with the risks clear",
-   "emotion": "seriousness",
-   "level": 2,
-   "stress": [
-    "live",
-    "power",
-    "inside"
-   ],
-   "channel": "room",
-   "play": "Seriousness, firm middle register, plainly audible, brisk and precise. Pause before the last sentence and pitch it lower."
   },
   "73f7c50cac999047500f.mp3": {
    "group": "campaign",
@@ -38554,6 +37827,466 @@
    ],
    "channel": "room",
    "play": "Joy, warm speaking volume, lightly raised pitch, easy and quick. Call out to Ward with a grin and land the offer simply."
+  },
+  "e1f14d6eeb7e4622efe5.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 1. Hearth motor pool, before the first flight",
+   "note": "Kade is offering a stranded man a job because she trusts what he did on the rescue boat. Practical, brisk, a little kind. Lean on 'pays' and then soften on 'the ward can reach you', which is what he actually cares about.",
+   "emotion": "brisk kindness",
+   "level": 2,
+   "channel": "room",
+   "play": "Practical kindness to a stranded man. Clear, brisk and easy. Lean on 'pays', then slow down and soften on 'the ward can reach you'."
+  },
+  "f7e9ad6c126d42a1001b.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 1. Radio outside Foundry, start of the patrol search",
+   "note": "Ward on an open patrol channel, working. Level and certain. He wants the people who attacked his convoy. Lean on 'nest'.",
+   "emotion": "resolve",
+   "level": 2,
+   "channel": "radio",
+   "play": "Level resolve on an open channel. Firm, steady, a little low, unhurried. Put weight on 'nest', then an easy, certain 'Join us'."
+  },
+  "abe008c1eb0a17d4c30f.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 1. Private radio on the flight home to Foundry",
+   "note": "Kade to Rook, tired and already thinking ahead. This is the question that starts the whole case, so she says it quietly and means it. Lean on 'told them'. The last three sentences are quick and friendly.",
+   "emotion": "tired purpose",
+   "level": 2,
+   "channel": "radio",
+   "play": "Tired and thinking ahead, private and quiet. Low and measured, leaning on 'told them'. The last three sentences come quick and friendly."
+  },
+  "18f125c3f85cd6989907.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 1. Closing call, after landing at Foundry",
+   "note": "Kade to Rook, dry on the surface and worried underneath. She knows this could become a war. Lean on 'peace' and 'Concord killed him'. Flat on the last sentence.",
+   "emotion": "dry worry",
+   "level": 2,
+   "channel": "radio",
+   "play": "Dry on the surface, worried underneath. Low, even and measured. Lean on 'peace' and 'killed him', then let the last sentence go flat."
+  },
+  "7c1c0d43f0cff3abc90e.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 2. Hearth arrivals bar",
+   "note": "'Two breakfasts' is a small smile about Lena and the nurse. Then she leans in and lowers her voice, because she is saying her own people are bent. Lean on 'in uniform' and 'outside'.",
+   "emotion": "guarded",
+   "level": 2,
+   "channel": "room",
+   "play": "A small smile on 'Two breakfasts', then she leans in. Quiet, close and serious, quicker, with weight on 'in uniform' and 'outside'."
+  },
+  "623edf3f351db647b9f1.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 2. Hearth service stairs, after Rook is knocked down",
+   "note": "Rook has just come round and is reading the paper in his hand. Slow. He works it out as he says it. Lean on 'my', then let the last sentence go quiet.",
+   "emotion": "dazed dread",
+   "level": 3,
+   "channel": "room",
+   "play": "Dazed, just come round. Very quiet and slow, working it out as he reads. Lean on 'my', then drop almost to nothing on the last sentence."
+  },
+  "5a738a0af9891d765b1e.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 3. Terraformers' canteen, Copper Reach",
+   "note": "Rook telling Kade about a killing he heard an hour ago. Controlled, angry, holding on to facts. 'Two of us' means Silas and Rell, both Haven passengers. Lean on 'us'.",
+   "emotion": "held anger",
+   "level": 3,
+   "channel": "room",
+   "play": "Anger held down, at a table. Low, tight and steady, sticking to facts. A hard pause before 'That's two of us now'."
+  },
+  "f94ab249cceb9697b474.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 3. Terraformers' canteen, Copper Reach",
+   "note": "Kade to Rook across a table, low. She has been thinking about this for days. Lean on 'before'. She is laying out evidence, not complaining.",
+   "emotion": "controlled suspicion",
+   "level": 2,
+   "channel": "room",
+   "play": "Controlled and certain, low across a table. Measured, laying down one fact after another, with weight on 'before my office'."
+  },
+  "5e9a318977dfb1ca3f5b.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 3. Terraformers' canteen, Copper Reach",
+   "note": "Kade asking, not ordering. She wants him to say yes. Lean on 'why', and on 'one person'.",
+   "emotion": "earnest",
+   "level": 2,
+   "channel": "room",
+   "play": "Earnest, asking rather than ordering. Quiet, warm and direct. Lean on 'why', a beat after 'Come with me', soft on 'I can trust'."
+  },
+  "6f79ade115ad604abc80.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 3. Radio over Pale Reach, after the battle",
+   "note": "Warm on Strider's name. Then hard: someone tried to leave this station undefended. Lean on 'who ordered'.",
+   "emotion": "warmth then steel",
+   "level": 3,
+   "channel": "radio",
+   "play": "Warm relief on 'thank you', then hard and quick. Firm, low and determined on 'who ordered those cruisers', controlled anger."
+  },
+  "039f3ea1c882181266c0.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 7. Krell's chart room, Verdant Gate",
+   "note": "Quill, a careful scholar admitting the limit of what he knows. Lean on 'for'. A little longing on the last sentence.",
+   "emotion": "scholarly longing",
+   "level": 2,
+   "channel": "room",
+   "play": "Careful and quiet, a scholar at the edge of what he knows. Measured. Lean on 'for', then slow and wistful on the last sentence."
+  },
+  "a777cd260a669b439f66.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 8. Below the arrivals deck, Slate Landing",
+   "note": "Kade to Lieutenant Onda, an old friend. Direct, no time to waste. Lean on 'dying'. The question is a real one: she wants to know what she is helping with.",
+   "emotion": "urgent honesty",
+   "level": 3,
+   "channel": "room",
+   "play": "Direct and pressing, to an old friend. Low, quick, no time to waste. Weight on 'dying'. The question at the end is open and sincere."
+  },
+  "b7025bd3e2d34193c3f9.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 9. Onda's table, Brass Spire",
+   "note": "Hasumi, formal and grieving, to Rook on the night Onda died. He needs Rook and is ashamed to ask tonight. Lean on 'what the Choir is building'. Gentle on the last sentence.",
+   "emotion": "formal grief",
+   "level": 3,
+   "channel": "room",
+   "play": "Formal grief, kept in order. Low, slow and courteous, a tired evenness. Weight on 'the Choir is building', very gentle on 'Tonight you owe me nothing'."
+  },
+  "4c5d472041016aa33832.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 10. Chart table, Brass Spire",
+   "note": "Hasumi to Rook, next day, urgent but courteous. 'Yesterday' answers Rook's question at once. Lean on 'overhead'. The request is sincere and could be refused.",
+   "emotion": "courteous urgency",
+   "level": 3,
+   "channel": "room",
+   "play": "Urgent but courteous. A short, flat 'Yesterday', then quiet and quick. Lean on 'overhead'. The last question is soft and could be refused."
+  },
+  "6ae2ba15fc4cf0c7a079.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 10. The desalination pump, Juniper Rest",
+   "note": "Von Kessel, an elderly engineer, polite and resolved. He is confessing that he designed the thing. Lean on 'I drew'. The boots line is a small courtesy to end on.",
+   "emotion": "resolved regret",
+   "level": 2,
+   "channel": "room",
+   "play": "Polite, resolved, a confession made calmly. Quiet and measured, weight on 'I drew'. A faint apologetic smile on the line about boots."
+  },
+  "8f1af5ca4d2b2fc8a697.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 10. Print room, Amber Rest",
+   "note": "Von Kessel briefing the rebel commander. Quiet and exact. Lean on 'could not have built' and 'a week'.",
+   "emotion": "grave precision",
+   "level": 2,
+   "channel": "room",
+   "play": "Grave and exact, briefing a stranger. Quiet, even and slow. Lean on 'could not have built', then a plain, modest last sentence."
+  },
+  "f7bf9a96f43540103a73.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 11. Flight line, Night Ferry",
+   "note": "Orrel to Rook, Kade and Ward. A commander asking good people to be ready for something terrible. First sentence is hope. Lean on 'something' and 'it'. The question is slow.",
+   "emotion": "dread held steady",
+   "level": 3,
+   "channel": "room",
+   "play": "Hope in the first sentence, then dread held steady. Low, slow and grave. Lean on 'something else' and 'it', and ask the question very quietly."
+  },
+  "d1ea5a4d88e6c939f524.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 12. The mess, Night Ferry",
+   "note": "Kade to Rook over coffee. She makes it sound simple and both of them know it isn't. Lean on 'stop the Choir' and 'one of their'. Let the last sentence sit.",
+   "emotion": "understated nerve",
+   "level": 2,
+   "channel": "room",
+   "play": "Makes it sound simple, over coffee. Easy and brisk at first, then slower and lower. A beat, and the last sentence comes quiet and plain."
+  },
+  "c9d7b7b3f6015a3a725c.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 2. Radio in the trade lane back through Meridian",
+   "note": "Ward to Kade, fair to a man he has just arrested. Lean on 'will talk' and 'own copy'.",
+   "emotion": "fair-minded",
+   "level": 1,
+   "channel": "radio",
+   "play": "Fair and a little tired. Easy, level and unhurried. Lean on 'will talk' and 'own copy', with a trace of dry humor at the end."
+  },
+  "4ded39f47269dcc42e67.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 3. Private radio near Copper Reach",
+   "note": "Rook, worried for a friend, just after Kade lists colleagues who have vanished. Lean on 'Ward'.",
+   "emotion": "worry",
+   "level": 2,
+   "channel": "radio",
+   "play": "Worried for a friend. Quiet and quick, a little higher on 'What about Ward?', then lower and tense on the second sentence."
+  },
+  "45bd916e605afefc6101.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 6. Tobin's back shop, Greyhaven",
+   "note": "Quill to Senet, who has just asked where he was. Ashamed and trying to be exact. Lean on 'disappeared', then 'told me to run'. He isn't sure yet whether Krell is a friend.",
+   "emotion": "ashamed",
+   "level": 3,
+   "channel": "room",
+   "play": "Ashamed and trying to be exact. Quiet, halting and low, quickening as he remembers. Lean on 'disappeared', slow down on 'told me to run'."
+  },
+  "3b5ebbef21972f9819d8.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 5. Radio in Scholar's Reach, escorting Senet's freighter",
+   "note": "Kade answering Senet's suspicion honestly. Plain and steady. Lean on 'only one'.",
+   "emotion": "plain honesty",
+   "level": 2,
+   "channel": "radio",
+   "play": "Plain honesty to someone who doubts her. Steady, quiet and low, no defensiveness. Lean on 'only one' and leave it there."
+  },
+  "343e5510b09c62f8d7d1.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Hollow Choir, chapter 8. Below the arrivals deck, Slate Landing",
+   "note": "Kade to Rook over noodles. Sorry for Hasumi, then warm as she introduces an old friend. Lean on 'another door' and 'Onda'.",
+   "emotion": "regret then warmth",
+   "level": 2,
+   "channel": "room",
+   "play": "Regret first, low and measured. A short pause, then lighter and warmer from 'This is Onda', smiling at an old friend."
+  },
+  "4422966c341f6caaba3d.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 1, opening call",
+   "note": "Rook to Kade. Wry, then practical. He knows exactly how it feels to be a clerical error. Lean on 'weeks'. 'What do you need?' is a yes.",
+   "emotion": "wry",
+   "level": 1,
+   "channel": "radio",
+   "play": "Wry and dry, telling an old bad joke about himself. Easy and low, leaning on 'weeks'. Then quick and practical on 'What do you need?'"
+  },
+  "948b994a78215a5110b8.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 1, opening call",
+   "note": "Kade to Rook, quick and quiet, off the official channel. A dead man rang her and she believes him. Lean on 'this morning' and 'I'm paying you'.",
+   "emotion": "hushed urgency",
+   "level": 2,
+   "channel": "radio",
+   "play": "Quick and quiet, on a private line. Lean on 'this morning', press a little on 'wipes it', then firm and matter of fact on 'I'm paying you'."
+  },
+  "41609e5e58f06c0de067.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 1, Hearth dock",
+   "note": "Vale has joked his way through this so far. Here the joking stops. 'Twenty-seven more' is flat and heavy. 'Help me' is a man asking, not ordering. Lean on 'all' and 'saw'.",
+   "emotion": "heavy resolve",
+   "level": 3,
+   "channel": "room",
+   "play": "The joking has stopped. Slow, flat and heavy on 'Twenty-seven more', then low and controlled. 'Help me' is a quiet, sincere request."
+  },
+  "3b393a470cff6e7b6e80.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 2, aboard Second Shift",
+   "note": "Ada, deadpan. She is frightened and would rather be funny. Lean on 'shot at us'.",
+   "emotion": "deadpan nerves",
+   "level": 2,
+   "channel": "room",
+   "play": "Deadpan, covering fright. Dry, light and quick, then a small catch before 'who shot at us', a shade slower."
+  },
+  "01d87cbad52b85cf5329.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 2, Verdant Reach",
+   "note": "Ada has just sworn her statement and has worked out why they were attacked. Cold anger. Lean on 'in advance', then 'don't come home'.",
+   "emotion": "cold realization",
+   "level": 3,
+   "channel": "room",
+   "play": "Cold realization, anger underneath. Low, slow and precise. Weight on 'before', then a bitter, quiet last sentence."
+  },
+  "45a0faef901b0dd6660c.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 2, Verdant Reach",
+   "note": "Ada, now with a job she knows how to do. Brisk, a bit proud. Lean on 'sold us out'. 'Bring me the pieces' is an instruction.",
+   "emotion": "brisk pride",
+   "level": 2,
+   "channel": "room",
+   "play": "Brisk and sure, a job she knows. Lean hard on 'sold us out', lighter and proud on 'used to mend', then a crisp instruction."
+  },
+  "cd9fee6172b0cd45106c.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 3, opening call",
+   "note": "Ada teasing Vale for a beat, then straight to business. Lean on 'where'.",
+   "emotion": "teasing",
+   "level": 1,
+   "channel": "radio",
+   "play": "A dry tease with a half-smile, then straight to business. Light and quick, slowing just enough to put weight on 'where'."
+  },
+  "5eb3db91b18b53c22a87.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 3, Willow Reach",
+   "note": "Ada reading a time stamp. First sentence slow as it lands on her. 'She knew' is quiet fury. Then urgent: 'today'.",
+   "emotion": "quiet fury",
+   "level": 3,
+   "channel": "room",
+   "play": "Slow and stunned on the time. Then quiet fury, low and tight, on 'She knew'. The last sentence quickens, urgent on 'today'."
+  },
+  "32ab61dc8f1e1ab171cb.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 4, the Crownwell exchange",
+   "note": "Kade facing Yarrow in person. Polite, and not at all friendly. Lean on 'before they sailed'.",
+   "emotion": "icy courtesy",
+   "level": 2,
+   "channel": "room",
+   "play": "Icy courtesy, face to face. Quiet, even and slow, perfectly polite. Weight on 'before they sailed', with no warmth at all."
+  },
+  "7adf6674f77b73acd0b5.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 4, closing call",
+   "note": "Vale caught out. He admits it without excuses. A breath after the first 'Leeds'. Lean on 'loaded' and 'really'. The invitation at the end is him deciding to trust Rook.",
+   "emotion": "rueful admission",
+   "level": 2,
+   "channel": "radio",
+   "play": "Caught out and admitting it. Low and rueful, a breath after the first 'Greyhaven'. Lean on 'loaded', then slower and sincere on 'really'."
+  },
+  "e93f8a7021cc80df8297.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 5, above Greyhaven",
+   "note": "Vale confessing to Rook. Tired, unashamed of what he did, ashamed of the word 'assemblies'. Lean on 'families' and 'That's what was in my hold'.",
+   "emotion": "tired confession",
+   "level": 3,
+   "channel": "radio",
+   "play": "A tired confession. Low, slow and plain. Lean on 'families', a little disgust on 'assemblies', then heavy and quiet on the last sentence."
+  },
+  "68d7f54c2b8218ec445b.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 5, Greyhaven",
+   "note": "Kade realizes how bad this is as she says it. Lean on 'nobody'.",
+   "emotion": "sinking realization",
+   "level": 3,
+   "channel": "radio",
+   "play": "Realizing it as she says it. Quiet, slow and low. A pause after the first sentence, then weight on 'Nobody', almost under her breath."
+  },
+  "74ac8803097d525094aa.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 5, Greyhaven",
+   "note": "Vale, with the first real hope in the story. Lean on 'its own' and 'my niece's launch'.",
+   "emotion": "first hope",
+   "level": 2,
+   "channel": "radio",
+   "play": "Real hope, for the first time. Warm and quickening. Short and fond on 'Paper, pencil, thumbprints', soft on 'my niece's launch'."
+  },
+  "d3c20cb183300b4d654c.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 6, Scholar's Reach",
+   "note": "Ena, gentle, because Vale has just heard his niece's ship. Then she moves him on. Her brother is a sore point, so she drops that line lightly.",
+   "emotion": "gentle",
+   "level": 2,
+   "channel": "radio",
+   "play": "Gentle with a worried man. Soft, warm and slow, then a little brisker. The line about her brother is light, dropped quickly."
+  },
+  "955e02b564b72fe8dbde.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 7, opening call",
+   "note": "Ena, embarrassed about the nine years and then worried. Lean on 'somebody is following him'.",
+   "emotion": "embarrassed worry",
+   "level": 2,
+   "channel": "radio",
+   "play": "Embarrassed, quiet and a little quick on the nine years. Then worried, slower and lower, leaning on 'somebody is following him'."
+  },
+  "98a95517b1d6d91ce7df.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 7, Slate Landing",
+   "note": "Ena reading a file that makes her feel sick. Lean on 'nobody ever' and 'still waiting'.",
+   "emotion": "sick dismay",
+   "level": 3,
+   "channel": "room",
+   "play": "Dismay that turns her stomach. Quiet, slow and flat, reading from a page. Lean on 'Nobody ever', and trail off low on 'still waiting there'."
+  },
+  "8a880b1a6ffb51015ffb.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 8, Azure Coast",
+   "note": "Vale recognizes his niece's handwriting. Almost a laugh, close to tears. Lean on 'Nell's'.",
+   "emotion": "tearful joy",
+   "level": 3,
+   "channel": "room",
+   "play": "Almost a laugh, close to tears. Soft and warm, slow on the number, then a lift and a small break of joy on 'Nell's hand'."
+  },
+  "f99af4d0becded8b9fac.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 8, Azure Coast",
+   "note": "Kade, impressed, putting it together aloud. Lean on 'her own' and 'before'. The last sentence is where they go next.",
+   "emotion": "impressed",
+   "level": 2,
+   "channel": "room",
+   "play": "Impressed, putting it together aloud. Warm and quickening. Lean on 'her own' and 'before', then lower and practical for the last sentence."
+  },
+  "f1b8b8be5a7ce19fd2c4.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 9, Eisenmark",
+   "note": "Yarrow, smooth, certain she has won. Lean on 'nice' and 'signed'.",
+   "emotion": "smooth triumph",
+   "level": 2,
+   "channel": "room",
+   "play": "Smooth, pleasant and sure she has won. Unhurried, quiet, faintly amused on 'nice story'. Lean on 'signed' with cool satisfaction."
+  },
+  "931e575b146f011e2c98.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 9, closing call",
+   "note": "Ena explaining the money plainly, the way she would to a student. Lean on 'missing' and 'cutters'.",
+   "emotion": "clear explanation",
+   "level": 2,
+   "channel": "radio",
+   "play": "Plain and patient, explaining to a friend. Even and clear, lean on 'missing'. A little lower and grimmer on the last sentence."
+  },
+  "3bd375d154959fcbbe5a.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 9, closing call",
+   "note": "Kade enjoying this. Then practical. Lean on 'across a table from her'.",
+   "emotion": "relish",
+   "level": 2,
+   "channel": "radio",
+   "play": "Quiet relish, a smile held in. Low and deliberate on 'across a table from her'. Then brisk and practical, looking ahead."
+  },
+  "d3fa861f788a01424d56.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 10, closing call",
+   "note": "Vale hears his niece's voice for the first time since the attack. 'I can' is barely there. Lean on 'alive'. He only gets to the bad news at the end.",
+   "emotion": "overwhelmed relief",
+   "level": 4,
+   "channel": "radio",
+   "play": "Overwhelmed relief. Barely there on 'I can', a breath, then warm and shaking a little on 'They're all alive'. Steadies and drops for the bad news."
+  },
+  "221e142e4840a443fae6.mp3": {
+   "group": "story",
+   "batch": "story-1",
+   "context": "The Second Register, chapter 12, closing call",
+   "note": "Kade making a career-ending decision sound like paperwork. Lean on 'me'. The last sentence is a warning to Rook.",
+   "emotion": "resolve made light",
+   "level": 2,
+   "channel": "radio",
+   "play": "A grave decision made to sound like paperwork. Dry and even. A small beat, then firm and quiet on 'That'll be me'. The warning is low and serious."
   }
  }
 }

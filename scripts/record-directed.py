@@ -68,6 +68,8 @@ def decode(path, rate=RATE):
 
 NUMBERS = dict(zip('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen '
                    'sixteen seventeen eighteen nineteen twenty'.split(), map(str, range(21))))
+TENS = {'twenty': '20', 'thirty': '30', 'forty': '40', 'fifty': '50', 'sixty': '60', 'seventy': '70', 'eighty': '80',
+        'ninety': '90'}
 SPELLINGS = {'okay': 'ok', 'mister': 'mr', 'missus': 'mrs', 'doctor': 'dr', 'kilometre': 'kilometer',
              'kilometres': 'kilometers', 'metres': 'meters', 'metre': 'meter', 'grey': 'gray', 'alright': 'allright',
              'armour': 'armor', 'harbour': 'harbor', 'colour': 'color', 'centre': 'center', 'percent': '%'}
@@ -76,7 +78,16 @@ SPELLINGS = {'okay': 'ok', 'mister': 'mr', 'missus': 'mrs', 'doctor': 'dr', 'kil
 def words(text):
     text = text.lower().replace('’', "'").replace('%', ' percent ')
     text = re.sub(r"[^a-z0-9' ]", ' ', text).replace("'", '')
-    return [SPELLINGS.get(w, NUMBERS.get(w, w)) for w in text.split()]
+    found = []
+    for word in text.split():
+        number = TENS.get(word) or NUMBERS.get(word)
+        if number and found and found[-1].isdigit() and len(number) == 1 and found[-1] in TENS.values():
+            found[-1] = str(int(found[-1])+int(number))
+        elif word == 'hundred' and found and found[-1].isdigit():
+            found[-1] += '00'
+        else:
+            found.append(number or SPELLINGS.get(word, word))
+    return found
 
 
 def word_differences(script, heard):
@@ -457,6 +468,8 @@ def pick(folder, row, line):
     moves that way, the line gets another round."""
     number = len(line.setdefault('rounds', []))
     takes = [t for t in line['takes'] if t['round'] == number and not t['reject']]
+    # A name the transcriber misspelled may also have been said wrong, so takes it heard exactly come first.
+    takes = [t for t in takes if not word_differences(row['text'], t['heard'])] or takes
     heard = folder/'level.wav'
     for take in takes:
         take['delivery'] = round(float(delivery(leveled(folder/(take['id']+'.flac'), heard))), 2)
@@ -672,7 +685,7 @@ def install(args):
 def loudness(path):
     log = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(path), '-af', 'loudnorm=print_format=json', '-f', 'null', '-'],
                          capture_output=True, text=True, check=True).stderr
-    return float(json.loads(log[log.rindex('{'):])['input_i'])
+    return float(json.JSONDecoder().raw_decode(log[log.rindex('{'):])[0]['input_i'])
 
 
 def main():

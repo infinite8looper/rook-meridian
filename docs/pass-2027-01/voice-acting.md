@@ -8,6 +8,10 @@ Method, licenses and limits are in [VOICE-PRODUCTION.md](../VOICE-PRODUCTION.md)
 - Candidates go to `voice-production/directed/` (ignored by git). `record-directed.py report` prints the counts.
 - Nothing is installed until two blind votes agree.
 
+## Installed
+
+- Story lines: 46 new or changed lines from `lines-to-record.json`, best of six or more takes each, chosen by measured delivery. Words and voice were checked by machine. Nobody has listened to them yet. Still to do: have `agy` check all 46.
+
 ## Found on the way
 
 - 97 of Kade's takes and 55 of Rook's were made from an older reference voice than the rest. Retakes use the main one.
