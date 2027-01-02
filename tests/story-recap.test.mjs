@@ -20,8 +20,7 @@ test('every Hollow Choir order has a reason on the pause screen, in the log and 
  const order=()=>run("ui.innerHTML.indexOf('story-reason')<ui.innerHTML.indexOf('>Resume')");
  assert.equal(order(),true);
  run('globalThis.tall=innerHeight;innerHeight=375;pausePage()');
- assert.match(run('ui.innerHTML'),/Why:<\/b> Ashby broke through/);
- assert.equal(order(),false);
+ assert.match(run('ui.innerHTML'),/Why:<\/b> Ashby broke through at Verdant Reach\.<\/p>.*>Resume.*story-reason">[^<]*He is no use/);
  run('innerHeight=tall;pausePage()');
  run('logPage()');
  const log=run('ui.innerHTML');
@@ -56,4 +55,38 @@ test('The Second Register names the next step after every chapter but the last',
  assert.ok(run("valeNotes.slice(0,-1).every(note=>/Next: /.test(note))"));
  run("p=newPilot('register');p.chapter=3;p.mission={source:'story',index:3,step:0,n:0,system:'New London'}");
  assert.match(run('storySoFar()'),/The Bidder<\/h2><p>The stamp belongs to Marta Yarrow/);
+});
+
+test('the reason runs once in flight and gives way to a call, a notice and a hostile contact',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');p.recruitment=null;p.chapter=12;p.mission={source:'story',index:12,step:2,n:0,system:'Omicron Minor'};
+  cinema=null;spawnLocal();mode='flight';world=world.filter(e=>!isHostile(e));radio=null;delete flight.deckNotice;
+  var said=[],tick=(n=1)=>{for(let i=0;i<n;i++){updateRadio(.1);const c=reasonCaption();if(c&&said.at(-1)!==c.line)said.push(c.line)}}`);
+ run('tick(11)');
+ assert.equal(run('said.length'),0,'the glass stays clear for a moment first');
+ run('tick(12)');
+ const whole=run('DisplayNames.text(hollowReason(12,2))');
+ assert.ok(whole.startsWith(run('said[0]')));
+ run("say('Ward — Check your six.')");
+ assert.equal(run('reasonCaption()'),null);
+ assert.equal(run('radio.speaker'),'Ward');
+ run('tick();radio=null;tick(5)');
+ assert.equal(run('reasonCaption()'),null,'the caption waits for quiet again');
+ run("tick(8);flight.deckNotice={text:'Out of range',until:Date.now()+1e6};tick(20)");
+ assert.equal(run('reasonCaption()'),null);
+ run('delete flight.deckNotice;tick(14)');
+ assert.ok(run('reasonCaption()?.line===said[0]'),'the interrupted sentence starts again');
+ run("var foe=add('enemy','Raider',V.add(flight.pos,V.mul(flight.direction[2],600)))");
+ assert.ok(run('radioThreat(foe)'));
+ assert.equal(run('reasonCaption()'),null);
+ run('world=world.filter(e=>e!==foe);tick(900)');
+ assert.equal(run("said.filter((line,i)=>said.indexOf(line)===i).join(' ')"),whole);
+ assert.equal(run('reasonCaption()'),null);
+ const count=run('said.length');
+ run('tick(300)');
+ assert.equal(run('said.length'),count,'a reason is shown once');
+ run('p.mission.step=3;tick(20)');
+ assert.ok(run('said.length')>count,'the next reason is shown');
+ // Reading speed stays under about 17 characters a second.
+ assert.ok(run("hollowReasons.flat().concat(hollowRecaps.map(t=>[0,t])).every(([,t])=>reasonSentences(t).every(line=>line.length/reasonSeconds(line)<17.5))"));
 });

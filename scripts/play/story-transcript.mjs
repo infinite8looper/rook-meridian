@@ -8,6 +8,10 @@
 // port, log entries and notices as the game produces them. Names and keys are
 // shown as the player reads them. Writes chapter-NN.txt and all.txt.
 //
+// --flow leaves out what a player has to open a menu to read: Pause, the log
+// and the Mission desk. It keeps the plate at the top of a port screen, the
+// dispatch card that starts a chapter and captions shown in flight.
+//
 // The walkthrough takes the required path only. Optional residents, jobs and
 // side stories never appear. It moves faster than the radio, so a call that
 // could not get the channel is kept and marked [may be talked over].
@@ -16,7 +20,7 @@ import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {game,walkthroughSource,repoRoot} from './seed-chapter.mjs';
 
-const {values}=parseArgs({options:{slot:{type:'string',default:'classic'},out:{type:'string'}}});
+const {values}=parseArgs({options:{slot:{type:'string',default:'classic'},out:{type:'string'},flow:{type:'boolean',default:false}}});
 if(!values.out)throw Error('Usage: node scripts/play/story-transcript.mjs --slot classic|register --out <dir>');
 const slot=values.slot,out=path.resolve(values.out);
 if(out===repoRoot||out.startsWith(repoRoot+path.sep))throw Error('Write transcripts outside the repository');
@@ -46,13 +50,14 @@ run(`var __said=null,__order='',__desk='',__tick=0;
   else if(mode==='station'){const room=ui.innerHTML||'';
    const brief=__name((p.mission?assignmentText():controlText(independentBrief()||''))||''),key=p.port+'|'+brief.replace(/[\\d.,]+/g,'#');
    if(brief&&key!==__desk){__desk=key;__put('desk',{text:brief})}
+   const plate=portTask?.();if(plate?.goal){const text=flightHint(__name(plate.goal+(plate.label?' / '+plate.label:'')));if(text!==__plate){__plate=text;__put('plate',{text})}}
   }
   // The Second Register shows its brief here with the order, at a desk. The
   // Hollow Choir keeps the reason on the pause screen and in the log.
   if(mode==='station'||p?.slot==='classic'&&mode==='flight'){
    const why=globalThis.storyReason?.();if(why&&why.lines.length&&why.lines[0]!==__why){__why=why.lines[0];__put('why',{text:__name(why.lines.join(' '))})}}
- };var __why='';
- {const shipped=updateRadio;updateRadio=function(dt){const result=shipped.apply(this,arguments);if(++__tick%3===0||__rows.at(-1)?.type==='line')__look();return result}}
+ };var __why='',__plate='',__told='';
+ {const shipped=updateRadio;updateRadio=function(dt){const result=shipped.apply(this,arguments);const told=globalThis.reasonCaption?.()?.line;if(told&&told!==__told){__told=told;__put('caption',{text:told})}if(++__tick%3===0||__rows.at(-1)?.type==='line')__look();return result}}
  {const shipped=buildStage;buildStage=function(){const result=shipped.apply(this,arguments);__look();return result}}
 `);
 if(slot==='classic'){
@@ -76,7 +81,10 @@ once('for(let chapter=0;chapter<allStory().length;chapter++){',`for(let chapter=
  __chapter=chapter;{const c=allStory()[chapter];__put('chapter',{text:'Chapter '+c.number+': '+__name(c.title),brief:__name(c.brief)})}
  if(chapter){const was=p.credits;if(currentStoryWork()?.target!=null){p.credits+=Math.max(0,p.storyWork.target-pilotWorth());pilotRank()}
   // The call or dispatch card that invites the pilot to the chapter.
-  mode='station';const port=p.port;const card=globalThis.__invite();if(card)__put('desk',{text:card});p.port=port;p.credits=was}
+  mode='station';const port=p.port;const card=globalThis.__invite();
+  // The order that stands on the port screen and in flight before the meeting.
+  const wait=[typeof kadeIntervalOrders==='function'&&kadeIntervalOrders(),departureIntervalOrders(),quillIntervalOrders(),wagerIntervalOrders(),krellIntervalOrders(),hasumiIntervalOrders(),ondaIntervalOrders(),kesselIntervalOrders()].find(Boolean);if(wait)__put('plate',{text:flightHint(__name(wait.filter(Boolean).join(' / ')))});
+  if(typeof storyReason==='function'&&storyReason())__put('caption',{text:__name(storyReason().lines.join(' ').split(/(?<=[.?!]) +/).slice(-3).join(' '))});if(card)__put('dispatch',{text:card});p.port=port;p.credits=was}
  `);
 run(`var __invite=()=>{try{const html=dispatchBody(),card=html.match(/<article[\\s\\S]*?<\\/article>/)?.[0]||'';
   return __name(card.replace(/<button[^>]*>([\\s\\S]*?)<\\/button>/g,' [$1] ').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/\\s+/g,' ').trim())}catch(e){return ''}}`);
@@ -92,6 +100,7 @@ fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'rows.json'),JSON.stringify(rows,null,1));
 const chapters=new Map();let previous='',lastOrder=null,lastPlace='';
 for(const row of rows){
+ if(values.flow&&['desk','why','log'].includes(row.type))continue;
  const list=chapters.get(row.chapter)||chapters.set(row.chapter,[]).get(row.chapter);
  const lines=[];
  if(row.type==='chapter'){lines.push('','=== '+row.text+' ===');lastOrder=null}
@@ -102,7 +111,8 @@ for(const row of rows){
  const text={
   line:()=>row.via.toUpperCase()+' '+row.speaker+': '+row.text+(row.late?' [may be talked over]':''),
   order:()=>'ON SCREEN ORDER: '+row.text+(row.hint?' / '+row.hint:''),
-  desk:()=>'ORDERS PAGE: '+row.text,
+  desk:()=>'ORDERS PAGE: '+row.text,plate:()=>'PORT SCREEN, TOP: '+row.text,dispatch:()=>'DISPATCH CARD: '+row.text,
+  caption:()=>'CAPTION, ROOK’S THOUGHTS: '+row.text,
   why:()=>'PAUSE SCREEN AND LOG, WHY: '+row.text,
   log:()=>'LOG: '+row.text,notice:()=>'NOTICE: '+row.text,
   card:()=>'TITLE CARD: '+row.text,gate:()=>'[EARNING GATE] '+row.text,
