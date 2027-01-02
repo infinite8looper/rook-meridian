@@ -231,15 +231,15 @@ Von Kessel isn't late. In the chapter 12 run Kade points out his ship at 547.0 s
 
 The Second Register doesn't need these captions. Each flight in chapters 1 to 6 follows a film, which says why Rook is going, and the order says it again ("Kade needs proof that people were aboard the missing ships"). A caption would repeat the film.
 
-**Slow frames over the colony.** At Toledo, in 12.4, the game ran at 1 frame a second. The wing ships' contact test against the planet went through the faces of the ship model one by one. Faces too far from the planet to touch it are now skipped (`src/mesh-contact.js`). On one 644-face model, 300 random sweeps gave the same contacts and took 407 ms instead of 1,076 ms.
+**Slow frames over the colony.** At Toledo, in 12.4, the game ran at 1 frame a second. The wing ships' contact test against the planet went through the faces of the ship model one by one. Faces too far from the planet to touch it are now skipped (`src/mesh-contact.js`). On one 644-face model, 300 random sweeps gave the same contacts. For 300 sweeps near a planet without touching it, the time fell from 1,923 ms to 5 ms.
 
 ## Question for Jeremy
 
 **Whom did Otto von Kessel bring out before chapter 12?** In 12.4 Kade sees a path in the snow and asks how many people he brought through. He answers that he has a book of their names. In 13.5 Rook tells him, "Otto, you have people waiting in Amber Rest. You got them home once." Nothing shows that rescue or says when it happened, or whether both scenes mean the same people. Readers asked about it five times. Nothing was changed. Should the story say who they were (the lift crew from the Amber Rest print shop, for instance), or stay quiet about it?
 
-## Waiting on recordings
+## Recordings
 
-The 46 lines of round 1 are recorded. Three lines are marked `"round": 2` in `lines-to-record.json`: Kade's "Keep the stone", Nell's reply, and Kade's "An Iron Directorate warship", where the take says "A". Until the first is recorded, `tests/wayfarer-dialogue.test.mjs` fails and `scripts/audit-voice-coverage.mjs` exits 1.
+All 49 lines in `lines-to-record.json` are recorded, and `scripts/audit-voice-coverage.mjs` passes. Round 3 added no spoken lines.
 
 ## How to repeat this
 
