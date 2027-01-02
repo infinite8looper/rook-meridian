@@ -12,21 +12,21 @@ const arrivalTalk=(()=>{
  // Silas lies on his back with his head to the left. His near hand has come
  // out from under the blanket and will not let go of Rook's sleeve.
  const patient=(at,held)=>({flat:side([.90,bed+.165,0],at),belt:[0,0,0],face:[0,1],feet:[side([.825,bed+.075,-.11],at),side([.80,bed+.075,.12],at)],ankles:[V.basis(-.30),V.basis(.42)],phase:.41,
-  right:held?hand([-.085,1.215,.005],[.72,.02,-.66],[.10,-.99,-.05],[-.34,1.0,.40]):hand(side([-.10,bed+.392,.10],at),[.72,-.05,-.68],[0,-1,-.1],side([-.36,bed+.10,.36],at)),
+  right:held?hand([-.255,1.150,.035],[-.50,-.10,-.86],[.25,-.96,-.05],[-.20,.90,.34]):hand(side([-.10,bed+.285,.085],at),[.45,-.10,-.88],[.05,-1,0],side([-.24,bed+.09,.33],at)),
   left:hand(side([-.02,bed+.12,-.26],at),[.95,-.05,.15],[0,-1,0],side([-.32,bed+.06,-.34],at))});
  const blocking={
   bay:{
    lonner:patient(hall.cart.bay,true),
-   rook:{belt:[-.30,.895,-.62],face:[.04,1],chest:[-.36,.02],feet:[[-.18,ankle,-.60],[-.44,ankle,-.70]],phase:.11,
-    right:hand([-.165,1.275,-.09],[.84,-.16,.34],[.06,-.98,-.08],[-.62,1.18,-.36]),
-    left:hand([.018,1.230,-.045],[-.10,-.22,.94],[-.10,-.94,-.20],[.16,1.18,-.36])},
-   kez:{belt:[.78,.905,-.64],face:[-.06,1],chest:[-.42,-.02],feet:[[.92,ankle,-.60],[.64,ankle,-.70]],phase:.72,
-    right:hand([.735,1.155,-.10],[.40,-.42,.80],[.10,-.86,-.44],[.46,1.20,-.46]),
-    left:hand([1.055,1.035,-.16],[.12,-.52,.80],[-.10,-.84,-.44],[1.22,1.12,-.52])},
-   // She has let go of the end rail while he works.
-   porter:{belt:[1.37,.928,.05],face:[-1,.12],chest:[-.02,0],feet:[[1.40,.145,-.07],[1.44,.145,.18]],phase:.31,easy:true,
-    right:hand([1.338,.868,-.190],[-.10,-.99,.04],[0,-.05,1],[1.379,1.10,-.165]),
-    left:hand([1.338,.868,.290],[-.10,-.99,-.04],[0,-.05,-1],[1.379,1.10,.265])}
+   rook:{belt:[-.20,.895,-.60],face:[-.05,1],chest:[-.30,.02],feet:[[-.08,ankle,-.58],[-.34,ankle,-.68]],phase:.11,
+    right:hand([-.335,1.165,-.135],[-.30,-.34,.88],[.05,-.94,-.34],[-.50,1.04,-.42]),
+    left:hand([.080,1.080,-.150],[.16,-.16,.97],[-.05,-.98,-.16],[.14,1.05,-.44])},
+   kez:{belt:[.76,.905,-.62],face:[-.02,1],chest:[-.34,-.02],feet:[[.90,ankle,-.58],[.62,ankle,-.68]],phase:.72,
+    right:hand([.620,1.055,-.155],[.14,-.14,.98],[.05,-.98,-.14],[.50,1.05,-.46]),
+    left:hand([.900,1.110,-.175],[-.10,-.20,.97],[-.05,-.97,-.20],[1.03,1.06,-.46])},
+   // She steadies the trolley by its end rail while he works.
+   porter:{belt:[1.44,.928,.04],face:[-1,.02],chest:[-.07,0],feet:[[1.47,.145,-.08],[1.50,.145,.17]],phase:.31,
+    right:hand([1.175,1.020,-.150],[-.90,-.40,.05],[-.38,-.92,0],[1.42,1.07,-.29]),
+    left:hand([1.175,1.020,.190],[-.90,-.40,-.05],[-.38,-.92,0],[1.42,1.07,.33])}
   },
   desk:{
    lonner:patient(hall.cart.desk,false),
@@ -49,7 +49,7 @@ const arrivalTalk=(()=>{
  const eyes={rook:{bay:[-.37,1.52,-.16],desk:[-.28,1.655,-.20],window:[.08,1.67,.38]},kez:{bay:[.76,1.50,-.18],window:[.66,1.66,.72]},doctor:{desk:[.46,1.58,-.36]},
   lonner:{bay:[-.62,1.06,0],desk:side([-.62,1.06,0],hall.cart.desk)},porter:{bay:[1.36,1.58,.18]}};
  const [r0,r1,r2]=hall.reader;
- const places={boot:[.84,1.03,-.02],rail:[1.08,.96,0],grip:[-.02,1.21,.02],knee:[.30,.98,0],patient:eyes.lonner.desk,paper:[.34,1.13,-.20],reader:[r0,r1+.05,r2],ward:[-3.0,1.5,1.4],night:[3.2,1.6,-1.2],
+ const places={boot:[.84,1.03,-.02],rail:[1.08,.96,0],grip:[-.30,1.15,-.05],knee:[.30,.98,0],patient:eyes.lonner.desk,paper:[.34,1.13,-.20],reader:[r0,r1+.05,r2],ward:[-3.0,1.5,1.4],night:[3.2,1.6,-1.2],
   leg:side([.44,1.0,0],hall.cart.desk),floor:[.05,.95,.10],bar:[3.9,1.9,-3.6],doors:[-3.2,1.6,2.6],roof:[-.9,4,0]};
  const lines=hearthArrivalLines,line=k=>lines[k][2];
  const [boot,sleeve,name,lonner,family,load,thumb,signed,address,bar]=lines.slice(2).map(row=>row[2]);
@@ -64,10 +64,10 @@ const arrivalTalk=(()=>{
   [boot]:{shot:[['foot',0],['trolley',4.15]],look:{kez:[[0,'porter'],[.75,'boot'],[1.45,'porter'],[2.2,'boot'],[3.6,'porter'],[4.75,'knee'],[5.2,'porter']],porter:[[0,'kez'],[.9,'boot'],[2.0,'kez'],[2.9,'boot'],[4.4,'kez']],rook:[[0,'lonner'],[1.0,'boot'],[2.4,'lonner'],[4.9,'kez'],[6.2,'lonner']]},
    nod:{kez:[[.0,.25,.45,.8,-.06],[2.45,2.7,2.9,3.3,-.05],[4.75,5.0,5.2,5.6,-.05]],porter:[[1.5,1.8,2.0,2.5,-.05],[5.4,5.7,5.9,6.4,-.05]],rook:[[5.6,5.9,6.2,6.8,-.04]]},
    brow:{kez:[[.0,.3,1.4,2.0,.65],[2.1,2.6,3.5,4.0,-.55],[4.1,4.5,5.6,6.6,.6]],rook:[[0,.2,4.6,5.2,-.6],[4.9,5.3,6.2,7.2,.5]]},smile:{kez:[[5.2,5.7,6.4,7.4,.35]],rook:[[5.5,6.0,6.8,7.8,.3]]},lean:{kez:[[.4,.9,3.0,3.8,-.05]]},
-   pose:[['kez','right',hand([.745,1.215,-.10],[.40,-.40,.82],[.10,-.88,-.42],[.46,1.24,-.44]),[2.0,2.7,3.6,4.4]]]},
+   pose:[['kez','right',hand([.665,1.085,-.150],[.18,-.14,.97],[.05,-.98,-.14],[.50,1.07,-.46]),[2.0,2.7,3.6,4.4]]]},
   [sleeve]:{shot:[['rook',0],['grip',1.95]],look:{rook:[[0,'lonner'],[2.35,'grip'],[3.45,'lonner'],[5.6,'grip'],[6.6,'lonner']],kez:[[0,'boot'],[1.6,'rook'],[3.4,'lonner']],porter:[[0,'boot'],[2.0,'rook']]},
    nod:{rook:[[.2,.45,.65,1.1,-.05],[1.35,1.6,1.8,2.2,-.05],[2.2,2.5,2.8,3.3,-.045]]},brow:{rook:[[.1,.4,1.2,1.7,.9],[2.0,2.4,3.4,4.4,.6]],kez:[[1.5,2.1,4,5,.5]]},smile:{rook:[[1.4,1.9,3.2,4.6,.5]]},lean:{rook:[[.1,.7,3.6,5.0,-.05]]},
-   pose:[['rook','right',hand([-.150,1.30,-.08],[.84,-.20,.34],[.06,-.98,-.08],[-.62,1.22,-.36]),[2.3,2.65,2.9,3.4]]]},
+   pose:[['rook','right',hand([-.330,1.195,-.130],[-.28,-.28,.90],[.05,-.94,-.34],[-.56,1.19,-.39]),[2.3,2.65,2.9,3.4]]]},
   [name]:{shot:[['two',0],['doctor',2.25],['two',5.2]],look:{doctor:[[0,'rook'],[2.0,'paper'],[2.6,'rook'],[4.1,'patient'],[4.9,'rook'],[5.35,'paper'],[6.3,'rook']],rook:[[0,'patient'],[.75,'doctor'],[4.3,'patient'],[5.1,'doctor'],[5.6,'paper'],[6.5,'doctor']]},
    nod:{doctor:[[.7,.95,1.2,1.6,-.055],[2.4,2.65,2.85,3.2,-.05],[4.1,4.35,4.5,4.9,-.045],[6.2,6.45,6.6,7.0,-.04]],rook:[[1.4,1.7,1.9,2.4,-.05]]},
    brow:{doctor:[[.6,1.0,1.9,2.4,.5],[2.4,2.8,3.4,3.9,.75],[5.2,5.6,6.4,7.2,-.45]],rook:[[0,.3,2.4,3.2,-.55]]},smile:{doctor:[[.8,1.3,2.0,2.8,.42],[6.2,6.6,7.2,8.2,.3]]},lean:{doctor:[[2.3,2.9,3.8,4.8,-.05]]},
@@ -97,7 +97,7 @@ const arrivalTalk=(()=>{
   [bar]:{shot:[['window',0],['kez',3.05],['window',5.0]],look:{kez:[[0,'rook'],[.55,'bar'],[1.7,'rook'],[2.0,'doors'],[2.75,'rook'],[3.3,'bar'],[4.3,'rook'],[4.95,'doors'],[6.1,'rook']],rook:[[0,'kez'],[1.0,'bar'],[2.5,'kez'],[3.7,'bar'],[4.7,'kez'],[5.4,'doors'],[6.6,'bar']]},
    nod:{kez:[[.6,.85,1.0,1.4,-.045],[2.2,2.45,2.6,3.0,-.05],[3.5,3.75,3.95,4.4,-.05],[4.9,5.2,5.4,5.9,-.05]],rook:[[4.0,4.3,4.5,5.0,-.05],[6.2,6.5,6.8,7.5,-.06]]},
    brow:{kez:[[.4,.8,1.6,2.2,.5],[3.0,3.4,4.2,4.8,.55],[4.6,5.0,6.0,7.2,.35]],rook:[[.8,1.3,2.6,3.4,.45]]},smile:{kez:[[4.4,5.0,6.4,8,.42]],rook:[[5.6,6.2,7.6,10,.4]]},lean:{kez:[[.4,1.0,2.4,3.2,-.03]]},
-   pose:[['kez','left',hand([1.250,1.408,.315],[.72,.06,-.66],[-.20,-.90,-.10],[1.12,1.18,.46]),[.45,1.0,1.7,2.4]],['kez','left',hand([1.232,1.384,.292],[.68,.03,-.72],[-.20,-.90,-.10],[1.12,1.16,.44]),[3.05,3.7,4.4,5.2]],
+   pose:[['kez','left',hand([1.345,1.330,.440],[.96,.06,-.26],[-.05,-.95,-.10],[1.13,1.16,.52]),[.45,1.0,1.7,2.4]],['kez','left',hand([1.330,1.310,.420],[.95,.03,-.30],[-.05,-.95,-.10],[1.13,1.14,.50]),[3.05,3.7,4.4,5.2]],
     ['kez','right',hand([.40,1.20,.86],[-.72,.30,.50],[.20,.55,.70],[.42,1.06,.60]),[2.0,2.35,2.7,3.1]]]}
  };
  for(const cue of Object.values(cues))cue.look.lonner??=[[0,'roof']];
@@ -128,7 +128,18 @@ const arrivalTalk=(()=>{
    marks:{belt:V.add(world(seat.flat),V.mul(up,.93)),chest:[0,.012*breath,0],neck:[0,0,0],arms:['left','right'].map(k=>({elbow:world(play[k].elbow),clavicle:[0,0]})),head:[-.12+.02*Math.sin(view.clock*.31),.12,.05]},
    hands(k){const h=play[k<0?'left':'right'];return {wrist:world(h.wrist),fingers:turned(h.fingers),palm:turned(h.palm)}},look:play.look,brow:-.25,smile:0,jaw:.07+.02*breath,closed:1};
  }
- const {model,reactions,actor}=company({blocking,eyes,places,names,cues,stageOf,present,lying,
+ // Silas wears a long loose coat. On his back it falls flat between his ribs
+ // and his shins, so press the front of it down toward the mattress.
+ function settle(role,{xyz,first,second}){
+  if(role!=='lonner')return;
+  const arm=b=>b>=2&&b<=4||b>=8&&b<=10||b>=68;
+  for(let i=0,j=0;i<first.length;i++,j+=3){
+   const y=xyz[j+1];if(y>1.40||y<.14||arm(first[i])||arm(second[i]))continue;
+   const k=1-.42*(1-smooth(y,1.02,1.36))*smooth(y,.14,.34);
+   xyz[j+2]=-.10+(xyz[j+2]+.10)*(xyz[j+2]>-.10?k:1);
+  }
+ }
+ const {model,reactions,actor}=company({blocking,eyes,places,names,cues,stageOf,present,lying,settle,
   shapeOf:(role,stage)=>role==='lonner'?stage==='bay'?'lonnerGrip':'lonner':role==='kez'&&stage==='window'?'kezPoint':role==='rook'?stage==='bay'?'rookKneel':'rook':role});
  function party(view,quiet=false){
   let play=reactions(view);

@@ -410,10 +410,15 @@ class SpaceRenderer{
      point.yz+=vec2(.0045,.003)*(face.w*4.*(aSpeechN.z-f));
      float lip=aPanel.z;
      bool upper=aP.y>1.609;
-     float width=upper?act.y:act.x+.62*act.z-.35*act.w;
-     point.x+=aPanel.x*width-(aP.x-lips.w)*abs(lip)*act.w*.22;
-     point.y+=aPanel.y*(upper?act.y:act.x)-lip*lips.x*.001+max(0.,lip)*lips.z*.002-min(0.,lip)*lips.y*.003;
-     point.z+=abs(lip)*(.005*act.w-.002*act.x)+min(0.,lip)*lips.y*.002-castControls.z*aSpeechN.x*.31;
+     if(upper){
+      // The brow rises on one field and knits on the other.
+      point.y+=aPanel.y*act.y-.0036*lip*(face.x-2.);
+      point.x-=sign(aP.x-lips.w)*.0022*lip*(face.x-2.);
+     }else{
+      point.x+=aPanel.x*(act.x+.62*act.z-.35*act.w)-(aP.x-lips.w)*abs(lip)*act.w*.22;
+      point.y+=aPanel.y*act.x-lip*lips.x*.001+max(0.,lip)*lips.z*.002-min(0.,lip)*lips.y*.003;
+      point.z+=abs(lip)*(.005*act.w-.002*act.x)+min(0.,lip)*lips.y*.002-castControls.z*aSpeechN.x*.31;
+     }
     }
    }
    else point+=vec3(aSpeechN.xy,aSpeechN.z-f)*castControls.y;
@@ -440,7 +445,7 @@ class SpaceRenderer{
    }
    float facing=min(1.,abs(dot(view,wn)));
    float day=max(0.,dot(wn,vec3(-.802,.54,-.257)));
-   float edge=(1.-facing)*(1.-facing)*day*(f==1.?.34:f==2.?.33:.28);
+   float edge=(1.-facing)*(1.-facing)*day*(f==1.?.06:f==2.?.33:.28);
    float shine=max(0.,dot(wn,normalize(view+vec3(.488,.814,-.315))));
    float gloss=pow(shine,f==3.?64.:f==4.?24.:16.)*(f==3.?.38:f==4.?.108:f==1.?.035:f==2.?.052:.026);
    bool portrait=f==2.&&aP.y>=1.32;

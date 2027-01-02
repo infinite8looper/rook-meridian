@@ -11,7 +11,7 @@ const windowBooth=(()=>{
     {elbow:[-14.234001,.854347,20.895966],wrist:[-14.20649,.82047,20.61866],aim:-2.7599,pitch:-.0986,roll:-1.6118,clavicle:[.086531,.232067],swivel:.105}],
    feet:[[-14.18,ankle,20.52],[-14.16,ankle,20.84]]},
   kade:{phase:.26,support:.015,belt:[-13.871771,.726505,19.764953],chest:[-1.147234,-.826276,.099661],head:[-1.04025,-.252329,.216611],neck:[-.010666,.008593,-.001739],
-   arms:[{elbow:[-14.14439,.84896,19.563199],wrist:[-14.3561,.917,19.765],aim:-.69,pitch:-1.012,roll:.77,clavicle:[-.026799,.07832],swivel:-.166,rest:true,guard:[-.43,[0,1.269,.405],[0,.020,-.018]]},
+   arms:[{elbow:[-14.14439,.84896,19.563199],wrist:[-14.418,.84,19.600],aim:-.98,pitch:-.20,roll:.16,clavicle:[-.026799,.07832],swivel:-.166,rest:true,guard:[-.43,[0,1.269,.405],[0,.020,-.018]]},
     {elbow:[-14.330924,.850827,20.014517],wrist:[-14.326477,.818,19.813084],aim:-3.12,pitch:-.065,roll:.05,clavicle:[.110816,.09058],swivel:.076,guard:[.17,[0,1.287,.344],[0,-.004,.010]]}],
    feet:[[-14.17,ankle,19.62],[-14.19,ankle,19.93]]},
   ward:{phase:.63,belt:[-14.37,.655,18.93],chest:[-.10,-.56,.02],head:[.05,-.10,.03],neck:[0,0,0],
@@ -218,7 +218,6 @@ const windowBooth=(()=>{
   if(role==='kade')arms[0].lift=play.hand;
   if(mouth){
    a.speech=mouth;a.jaw=mouth.jaw;
-   if(role==='kade')a.jaw=Math.min(.92,a.jaw*1.67+.075+.049*Math.min(1,(mouth.press||0)/.7));
   }
   if(role==='ward')wardReach(view,a,play);
   else arms[1].contactPad=fitted.bones[1].w;

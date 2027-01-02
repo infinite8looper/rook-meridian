@@ -443,16 +443,15 @@ test('hardware poses match the software silhouettes and hand shadows without str
    cast.draw(a,room.age,r);
    const {p,panelUV,castBatches,castRig:{controls,rows,stream}}=models[a.role].device;
    const fields=panelUV?21:18,stride=fields*4;
-   assert.equal(rows[8],panelUV?1:0);
+   // Two plus the frown, so a fitted face is never zero here.
+   assert.ok(panelUV?rows[8]>=1&&rows[8]<=3:rows[8]===0);
    if(a.marks?.neck){
     assert.ok(rows[9]>1.59&&rows[10]>50);
     assert.ok(Math.abs(rows[11]-.73)<1e-6);
    }else assert.equal(rows[10],0);
    assert.equal(rows.length,402*4);
-   // Each blink completes the travel measured at its own lid margin.
-   if(age===.09&&a.role==='rook')assert.ok(Math.abs(controls[3]-.0078)<1e-6);
-   if(age===3.55&&a.role==='kade')assert.ok(Math.abs(controls[3]-.0097)<1e-6);
-   assert.ok(controls[2]>.008);
+   // A jaw asked for .64 settles near .53 of its full travel.
+   assert.ok(controls[2]>.006&&controls[2]<.0078);
    assert.ok(models[a.role].mouth.every((v,i)=>!v||p[3*i+1]>1.32),'jaw cannot drive the collar');
    assert.ok(uploads.includes(rows)&&uploads.includes(controls));
    if(age!==.09&&!(age===5.2&&a.role==='clerk'))assert.equal(uploads.length,2);
@@ -482,9 +481,14 @@ test('hardware poses match the software silhouettes and hand shadows without str
      const lift=rows[11]*4*(stream[j+5]-finish);
      y+=.0045*lift;z+=.003*lift;
      const lip=panelUV[i+2],upper=p[i+1]>1.609;
-     x+=panelUV[i]*(upper?rows[1]:rows[0]+.62*rows[2]-.35*rows[3])-(p[i]-rows[7])*Math.abs(lip)*rows[3]*.22;
-     y+=panelUV[i+1]*rows[+upper]-lip*rows[4]*.001+Math.max(0,lip)*rows[6]*.002-Math.min(0,lip)*rows[5]*.003;
+     if(upper){
+      x-=Math.sign(p[i]-rows[7])*.0022*lip*(rows[8]-2);
+      y+=panelUV[i+1]*rows[1]-.0036*lip*(rows[8]-2);
+     }else{
+     x+=panelUV[i]*(rows[0]+.62*rows[2]-.35*rows[3])-(p[i]-rows[7])*Math.abs(lip)*rows[3]*.22;
+     y+=panelUV[i+1]*rows[0]-lip*rows[4]*.001+Math.max(0,lip)*rows[6]*.002-Math.min(0,lip)*rows[5]*.003;
      z+=Math.abs(lip)*(.005*rows[3]-.002*rows[0])+Math.min(0,lip)*rows[5]*.002-controls[2]*stream[j+3]*.31;
+     }
     }
     for(let k=0;k<3;k++){
      const u=12*stream[j]+4*k,v=12*stream[j+1]+4*k;
@@ -495,6 +499,16 @@ test('hardware poses match the software silhouettes and hand shadows without str
    }
    assert.ok(worst<1e-6,a.role+' largest position error '+worst);
   }
+ }
+ // Each blink completes the travel measured at its own lid margin. The gaps
+ // between blinks vary, so look through ten seconds for both ends of it.
+ for(const [role,full] of [['rook',.0078],['kade',.0097]]){
+  const actor=stage(1,1).room.cast.find(a=>a.role===role),seen=[];
+  for(let t=0;t<10;t+=.01){cast.draw(actor,t,r);seen.push(models[role].device.castRig.controls[3])}
+  assert.ok(Math.abs(Math.max(...seen)-full)<1e-6,role+' leaves a blink half closed');
+  assert.ok(Math.min(...seen)<full*.85,role+' never opens both eyes');
+  const shut=seen.flatMap((v,i)=>v>full-1e-6&&!(seen[i-1]>full-1e-6)?[i]:[]);
+  assert.ok(shut.length>=2&&shut.length<=3,role+' blinks '+shut.length+' times in ten seconds');
  }
  const {room}=stage(1,1);
  const actor=room.cast.find(a=>a.role==='fitter');

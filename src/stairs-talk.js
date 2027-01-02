@@ -223,7 +223,7 @@ const stairsTalk=(()=>{
  // One company of actors working from a script's own marks and cues. The
  // arrivals hall uses it too.
  let companies=0;
- function company({blocking,eyes,places,names,cues,stageOf,present,shapeOf,rest,lying}){
+ function company({blocking,eyes,places,names,cues,stageOf,present,shapeOf,rest,lying,settle}){
  // Two companies may pose the same person. Each copy needs its own name, or
  // the renderer keeps drawing whichever it saw first.
  const people=new Map(),troupe=' of company '+ ++companies;
@@ -235,6 +235,7 @@ const stairsTalk=(()=>{
   let cached=people.get(key);
   if(cached?.first!==source.first){
    people.set(key,cached=handPose.shaped(source,joints(source),shapes[key],shapes[key],key+troupe));
+   settle?.(role,cached);
    // The pilots' bare hands were painted under a warmer lamp than their
    // faces. Correct this copy only.
    if(pilots.has(role)){
@@ -281,7 +282,6 @@ const stairsTalk=(()=>{
   if(mouth){
    a.speech=mouth;a.jaw=mouth.jaw;
    // Her jaw hinge travels less for the same opening.
-   if(role==='kade')a.jaw=Math.min(.92,a.jaw*1.67+.075+.049*Math.min(1,(mouth.press||0)/.7));
   }
   return a;
  }
