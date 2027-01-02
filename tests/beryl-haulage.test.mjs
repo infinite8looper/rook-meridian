@@ -92,11 +92,13 @@ test('the receiving gallery shows the shift board and keeps the launch clear of 
    const rel=V.sub(e.pos,cam.eye),z=V.dot(rel,cam.basis[2]);
    if(z>0&&Math.abs(V.dot(rel,cam.basis[0]))<z*1.22)seen++;
    closest=Math.min(closest,V.len(rel)-e.r);
-   jump=Math.max(jump,dist(previous,e.pos));
+   // The boat is gathering way into cruise by the end of the view. Compare
+   // each step with her own speed.
+   jump=Math.max(jump,dist(V.add(previous,V.mul(e.vel,1/60)),e.pos));
   }
   previous=e.pos.slice();
  }`);
- assert.ok(run('seen>30&&closest>25&&jump<2'),run('JSON.stringify({seen,closest,jump})'));
+ assert.ok(run('seen>30&&closest>25&&jump<.5'),run('JSON.stringify({seen,closest,jump})'));
 });
 
 test('new seam fragments leave the release arc free without removing the surrounding mining field',()=>{

@@ -27,7 +27,10 @@ function npcCruisePace(e,low,high,dt,left=Infinity){
  }
  const ramp=e.cruiseRamp||npcCruiseRamp;
  if(e.cruise){
-  p=clamp(p+(left<high*ramp/2?-dt:dt)/ramp,0,1);
+  // Ease off with the distance run, not the clock. A ship held up by the
+  // traffic ahead would otherwise shed its speed far short of the cut.
+  const shed=1-p,needed=ramp*(high*shed-(high-low)*shed**3*(1-shed/2));
+  p=clamp(p+(high*ramp/2-left>needed?-dt:dt)/ramp,0,1);
  }else if(charge>0)p=Math.max(p-dt/ramp,.5-(engineCruiseChargeTime-charge)/ramp,0);
  else p=p>.6?0:Math.max(0,p-dt/ramp);
  e.cruiseSpool=p;

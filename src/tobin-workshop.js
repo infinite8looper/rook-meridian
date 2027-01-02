@@ -670,15 +670,17 @@ function tobinTinPose(slide,travel){
  const ease=(v,a,b)=>smoothStep(clamp((v-a)/(b-a),0,1));
  const at=[-.27+.47*smoothStep(slide),tobinCounterHeight+.005,-.068];
  const lift=ease(travel,1.12,1.36),across=ease(travel,1.36,1.67),lower=ease(travel,1.67,1.85);
- return {at,latch:1.22*ease(travel,.10,.24),lid:1.91*ease(travel,.39,.85),
+ // Rook lifts the hasp clear and lets go. It drops and hangs on its pin.
+ const drop=clamp((travel-.25)/.06,0,1);
+ return {at,latch:1.22*ease(travel,.10,.24)+1.56*drop*drop,lid:1.91*ease(travel,.39,.85),
    // Drop outside the open hasp, then slide the low tray home on the mat.
    tray:V.add(at,[.530*across-.062*ease(travel,1.85,1.99),.081+.152*lift-.233*lower,0]),lift,across,lower};
 }
 
 function tobinCatchPose(pose){
  const axes=V.basis(Math.PI/2,-pose.latch);
- const at=V.add(pose.at,[.270,.124,.084]);
- return {at,axes,grasp:mountToWorld([0,.028,.005],at,axes,1)};
+ const at=V.add(pose.at,[.270,.124,.084]),held=V.basis(Math.PI/2,-Math.min(pose.latch,1.22));
+ return {at,axes,grasp:mountToWorld([0,.028,.005],at,held,1)};
 }
 let tobinTableLight;
 function tobinShadowMap(){

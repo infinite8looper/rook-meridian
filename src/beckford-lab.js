@@ -353,7 +353,7 @@ function buildKezStone(){
 const beckfordCradleTilt=.49;
 const beckfordJawFaces=[0,1,2];
 function beckfordJawSeat(i){
- const angle=[-2.21,-.17,2.04][i],normal=[Math.sin(angle),0,Math.cos(angle)];
+ const angle=[-2.21,-.17,1.74][i],normal=[Math.sin(angle),0,Math.cos(angle)];
  const origin=V.add([0,-.009,0],V.mul(normal,.065));
  const hit=orientedMeshContact(Landmarks.kezStone(),[0,0,0],V.basis(0,beckfordCradleTilt),1,origin,V.mul(normal,-1));
  return {seat:V.sub(origin,V.mul(normal,hit.distance)),normal:hit.normal};
