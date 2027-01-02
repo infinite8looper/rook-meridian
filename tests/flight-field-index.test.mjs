@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
@@ -54,6 +55,35 @@ test('the glass at Juniper Beacon and the stones at Silver Spire leave the actor
   assert.ok(run(`!flightActors().some(e=>e.${tag})&&nearbyFlightScene([6000,700,0],40).some(e=>e.${tag})`),tag);
   run(`for(let i=0;i<60;i++)updateFlight(1/60)`);
   assert.ok(run('stones()===before'),tag);
+ }
+});
+
+test('shots in the two chapter 12 fights strike exactly what a full scan strikes',()=>{
+ for(const fight of ['lair','colony']){
+  const {run}=game({startFree:false}),{pilot}=JSON.parse(fs.readFileSync(new URL('../scripts/play/compare-fight-'+fight+'.json',import.meta.url),'utf8'));
+  run(`localStorage.setItem(slotKey('classic'),${JSON.stringify(JSON.stringify(pilot))});startPilot('classic');updateFlight(1/60)`);
+  assert.ok(run(`world.filter(e=>e.fieldRock).length>300&&world.every(e=>!e.fieldRock||contactTree(asteroidMesh(e)).radius<=fieldRockReach)`),fight);
+  assert.ok(run(`world.filter(e=>e.plasmaCube||e.juniperCell).every(e=>!flightActors().includes(e))`),fight);
+  const result=JSON.parse(run(`(()=>{
+   const rand=seeded('shots'),point=()=>[rand()-.5,rand()-.5,rand()-.5],full=nearbyFlightScene;
+   const marks=world.filter(e=>!e.dead&&(e.fieldRock&&dist(e.pos,flight.pos)<1400||e.expeditionRole)),guns=marks.filter(e=>e.plasmaBattery),out={shots:0,missed:0,hits:0,platforms:0,differ:0};
+   const read=hit=>hit&&JSON.stringify([hit.entity?.id,hit.mount??null,hit.fraction]);
+   for(let i=0;i<1200;i++){
+    const e=guns.length&&i%3===0?guns[i/3%guns.length]:marks[i%marks.length],size=Math.max(e.r||0,e.scale||1),from=V.add(e.pos,V.mul(V.unit(point()),size*(.8+rand()*2)));
+    const to=V.add(from,V.mul(V.unit(V.sub(V.add(e.pos,V.mul(point(),size)),from)),15+rand()*size*2)),shot={source:-1,who:'player',age:1};
+    if(e.plasmaBattery)e.shield=i%2?0:e.maxShield||50;
+    volleyBounds=new Map();projectileImpact(shot,to,from);const quick=read(projectileImpact(shot,from,to));volleyBounds=null;
+    nearbyFlightScene=()=>world;const all=read(projectileImpact(shot,from,to));nearbyFlightScene=full;
+    // No shortcut at all: the ray test against every rock and platform.
+    const axis=V.unit(V.sub(to,from)),length=dist(from,to),hit=projectileImpact(shot,from,to);let near=Infinity;
+    for(const q of world)if(!q.dead&&(q.fieldRock||q.plasmaBattery))near=Math.min(near,weaponRayContact(from,axis,q,length)?.distance??Infinity);
+    if(near<(hit?hit.fraction*length:length)-1e-6)out.missed++;
+    out.shots++;if(all)out.hits++;if(hit?.entity?.plasmaBattery)out.platforms++;if(quick!==all)out.differ++;
+   }
+   return JSON.stringify(out)})()`,120000));
+  assert.equal(result.differ+result.missed,0,fight+' '+JSON.stringify(result));
+  assert.ok(result.hits>150,fight+' '+JSON.stringify(result));
+  if(fight==='lair')assert.ok(result.platforms>10,JSON.stringify(result));
  }
 });
 
