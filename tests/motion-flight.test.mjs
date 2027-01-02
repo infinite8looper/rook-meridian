@@ -116,3 +116,11 @@ test('an offset start never throws the pilot across the berth',()=>{
   assert.ok(miss<.5,name+' stops '+miss+' m from the berth');
  }
 });
+
+test('a wingman shares the bank of its leader and flies level on a bare course',()=>{
+ const {run}=game({startFree:false});
+ const [wing,level]=JSON.parse(run(`(()=>{const fly=basis=>{const e={yaw:0,pitch:0,roll:0,vel:[0,0,80],pos:[0,0,0]};for(let i=0;i<180;i++)alignWingSlot(e,1/60,5,basis);return e.roll};
+  return JSON.stringify([fly(V.basis(0,0,-.33)),fly([null,null,[0,0,1]])])})()`));
+ assert.ok(Math.abs(wing+.33)<.01,String(wing));
+ assert.ok(Math.abs(level)<1e-9,String(level));
+});
