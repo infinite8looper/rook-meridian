@@ -2841,14 +2841,18 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "f296bdfaf17e082aae73.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 4069965306,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "seed": 4069989063,
     "speaker": "Ellis Ward",
     "text": "Sorry I\u2019m late. We had to get the customs key signed out in person. See this little nick in the case? Somebody tried to pry it open with a spoon.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+    "direction": "Bemusement. Normal volume, middle pitch, slightly breathless and quick coming in. Slow for the inspection and give 'spoon' a perfectly level landing.",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "judged": "win"
   },
   "fcd9a4062c4bd4c94807.mp3": {
     "engine": "qwen3-tts",

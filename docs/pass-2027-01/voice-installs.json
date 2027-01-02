@@ -861,5 +861,19 @@
   "margin": 2.64,
   "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
   "replaced_sha256": "061b8be0a10df22d6058747982064e9f5efc579bf6c46da1b8c303db306717ad"
+ },
+ {
+  "clip": "f296bdfaf17e082aae73.mp3",
+  "speaker": "Ellis Ward",
+  "text": "Sorry I’m late. We had to get the customs key signed out in person. See this little nick in the case? Somebody tried to pry it open with a spoon.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 1.36,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "e5174d861b13f93ff49c109593c32251c952a19eb94931017b9afc7062b968eb"
  }
 ]

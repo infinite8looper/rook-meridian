@@ -925,8 +925,8 @@ const hearthSpeech={
   "envelope": "####YO)HM:##(>6############1HbS#%#N\\6-;VJ-_XHHJ'G][<#7G###UW\\XN3D^XR1;S?###.SRRWYZUWXUF/#KKD$##B:3&###########]b_^bbb[XbbbH#L[SNI_bbE#8J###[SFX<##=LG;+###########=V]bNT#,*U^X\\6#CJPV9#9RO7D(?##UaY.D-#XVURQVUL=1#####"
  },
  "Ward\nSorry I’m late. We had to get the customs key signed out in person. See this little nick in the case? Somebody tried to pry it open with a spoon.": {
-  "seconds": 10.8,
-  "envelope": "###############a^TKMNMIPS^^Y7################EGD_HC<aO(L#.b[(#7SQ7##2TRP;##VYSTRUY[P9MM:#,ab[##KI7*####################,bb[`b+#PbLaWbbbM#'b_^B*^baI######################XJ:C:8#.J>-.0#&ATHF@?>GE-#;944#7###@^XH=2+#####"
+  "seconds": 7.562,
+  "envelope": "##0bbaXWRXZPB&########-<RZX=MFY*@,:bW#)HL''EL:#F[QOS]VNEC9$WaJ#%/&#########1\\YJbP%DbbbXW]U#VOP4,Xb\\Y<######VTT\\R=*_[MI2#D`ZU_Rb\\2BGFC=45###PZUC5-((#####"
  },
  "Kade\nThat key lets your scanner read bonded manifests. The tractor gets a rescue channel for live pods. Both settings are yours for this job.": {
   "seconds": 7.28,
