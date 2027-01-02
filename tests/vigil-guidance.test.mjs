@@ -25,7 +25,7 @@ test('Kade’s first call releases the helm and a held crossing survives a reloa
  run(`const s=now(),hole=rescuePortal();s.vigilDeparture.heard.push('wake');updateVigilDeparture(s,.1);
   clearFlightTarget();tapHelm()`);
  assert.equal(run('helmButton().textContent'),'Cross to Meridian');
- assert.match(run('brief()'),/N → F3.*Badlands/);
+ assert.match(run('brief()'),/\[N\] → \[2\].*Badlands/);
  run(`const order=helmButton().dataset.action;flight.pos=V.add(hole.pos,[75,0,0]);tapHelm();doAction(order);resume()`);
  assert.ok(run("now().vigilDeparture.waiting&&helmButton().hidden"));
  assert.match(run('brief()'),/Hold for Kade and Ward/);
@@ -111,7 +111,7 @@ test('an inbound pilot uses Go To until Kade opens the private berth',()=>{
  const run=visit(6);
  run(`const s=now(),r=s.prisonArrival,prison=laneRoutePort('Prison Station Mitchell');
   r.orderedAt=12;flight.pos=rescueGate().pos.slice();rescuePhase('approach');clearFlightTarget();tapHelm()`);
- assert.match(run('brief()'),/N → F2/);
+ assert.match(run('brief()'),/\[N\] → \[1\]/);
  assert.equal(run("helmButton().textContent"),'Follow the beacons');
  run("tapHelm()");
  assert.ok(run("flight.auto===prison.id&&flight.autoMode==='goto'"));
@@ -138,7 +138,7 @@ test('straying at the exit gives a flyable course to Kade and restores the battl
   now().vigilAmbush.heard.push('ambush');
   focusId=expeditionShip('watch3').id;flight.pos=V.add(k().pos,[0,0,3800]);tick()`);
  assert.ok(run("obj()===k()&&target()===expeditionShip('watch3')"));
- assert.match(run("brief()"),/Kade.*3800 m.*N → F4/);
+ assert.match(run("brief()"),/Kade.*3800 m.*\[N\] → \[3\]/);
  run("tapHelm();const stale=helmButton().dataset.action;tapHelm();resume()");
  assert.ok(run("obj()===k()&&getE(flight.auto)===k()&&helmButton().hidden"));
  assert.match(run('brief()'),/Closing in formation/);
@@ -149,7 +149,7 @@ test('straying at the exit gives a flyable course to Kade and restores the battl
  assert.ok(run("target()===pick&&obj()===pick"));
  assert.match(run('brief()'),/In range · Aim and fire/);
  run("keys.add('KeyJ');flight.trackedBurst=true");
- assert.match(run('brief()'),/F2 to track · Keep holding J/);
+ assert.match(run('brief()'),/\[1\] to track · Keep holding \[J\]/);
  run("keyFlight('F2',{})");
  assert.match(run('brief()'),/In range · Aim and fire/);
  run("keys.delete('KeyJ');manualFlight()");
@@ -164,7 +164,7 @@ test('the second Frostline relief flight replaces the spent wave without stealin
   rescuePhase('codes');for(let i=0;i<4;i++)hurt(expeditionShip('gatewing'+i),1e6,1e6,'laser',true);
   focusId=expeditionShip('ward').id;updateFrostlineWatch(s,.05)`);
  assert.ok(run("r.secondRelief&&target()===expeditionShip('ward')&&obj()===expeditionShip('gatewing4')"));
- assert.match(run('brief()'),/N to select.*gate codes/);
+ assert.match(run('brief()'),/\[N\] to select.*gate codes/);
  run('resume();tapHelm()');
  assert.match(run('helmButton().textContent'),/Track Frostline relief 5/);
  run('tapHelm()');

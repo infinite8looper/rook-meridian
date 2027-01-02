@@ -91,12 +91,15 @@ pilotLayout();
 // A phone has no keys. Name the switch under Controls that does the same job.
 const touchSwitches={F2:'Go To',F3:'Dock',F4:'Formation',F5:'Change view',Tab:'Boost',Space:'Mouse flight',Esc:'Free flight',
  KeyJ:'Fire',KeyB:'Tractor all',KeyU:'Turret view'};
+// “Sector F4” is a place on the chart.
+const chartCell=/\b(?:[Ss]ector|[Gg]rid|[Cc]ell|[Ss]quare) $/;
 function touchHint(text){
  return text.replace(/Shift ?\+ ?N or (?=Controls)/g,'').replace(/Shift ?\+ ?N(?= →)/g,'N').replace(/Shift ?\+ ?B(?: to tractor)?(?![\w’'-])/g,'Tractor target')
   .replace(/(?<![\w’'-])B to tractor(?! \w)/g,'Tractor all').replace(/\bF3 to dock\b/g,'Dock').replace(/\bF4 (?:join|hold)s formation\b/g,'Tap Formation').replace(/\((?:F[2-5]|[A-Z]) (?=within )/g,'(')
   .replace(/ ?\((?:F[2-5]|Tab|Space|Esc|[A-Z])(?: \/ [A-Z])?\)/g,'')
   .replace(/(?<![\w’'–-])(F[2-5]|Tab|Space|Esc|[A-Z])(?![\w’'–-])/g,(token,_,i,line)=>{
    const before=line.slice(0,i),after=line.slice(i+token.length);
+   if(/^F\d$/.test(token)&&chartCell.test(before))return token;
    if(token.length===1){
     const asked=/(?:→ ?|\b(?:then|press|hold|holding|tap|with) )$/i.test(before);
     if(!asked&&!(/(?:^|· |\. |\(| or )$/.test(before)&&/^(?: (?:to|then|or|for|within|selects|targets|collects|joins|returns) | ?[→·]|$)/.test(after)))return token;
@@ -109,8 +112,6 @@ function touchHint(text){
 function writtenInitial(before,after){
  return /^\. ?[A-Z\d]/.test(after)&&!/(?:→|\+|\b(?:then|press|hold|tap|with)) ?$/i.test(before)||/(?<![\w’'-])[A-Z]\.$/.test(before);
 }
-// “Sector F4” is a place on the chart.
-const chartCell=/\b(?:[Ss]ector|[Gg]rid|[Cc]ell|[Ss]quare) $/;
 // Replace in one pass so swapping N and J cannot relabel a cue twice. A key that
 // is already in brackets has been through here.
 const keyTokens=/(?<![\w’'–\-[])(\()?(Shift ?\+ ?)?(F[2-5]|Tab|Space|Esc|[A-Z])(?![\w’'–-])(\))?/g;
@@ -137,7 +138,7 @@ function flightHint(text,keysOnly=false){
  if(taskInput()==='touch')return touchHint(text);
  return text.replace(keyTokens,(cue,open='',shift='',token,close='',i)=>{
   const at=i+open.length+shift.length,before=text.slice(0,at),after=text.slice(at+token.length);
-  if(!namesKey(token,before,after))return cue;
+  if(/\[Shift ?\+ ?$/i.test(before)||!namesKey(token,before,after))return cue;
   const glyph=pilotKey(token.length===1?'Key'+token:token),closed=open&&close;
   if(token.length===1&&!closed&&!shift&&!asksForLetter(before,after))return open+glyph+close;
   const cap='['+(shift?'Shift+':'')+glyph+']';
@@ -157,7 +158,7 @@ function controlText(text){
  return taskInput()==='keyboard'?flightHint(text):withoutKeys(text);
 }
 function bindingsPage(){
- const body='<p>Choose a flight control and press its new key. If that key is in use, the two controls swap. Press [Esc] to cancel.</p>'+
+ const body='<p>Choose a flight control and press its new key. If that key is in use, the two controls swap. Press <kbd>Esc</kbd> to cancel.</p>'+
   '<div class="binding-grid">'+Object.entries(pilotBindings).map(([code,label])=>
    '<button type="button" data-action="bind:'+code+'">'+label+'<kbd>'+esc(pilotKey(code))+'</kbd></button>').join('')+'</div>';
  shell('Options','Flight keys',body,button('Restore default keys','defaultkeys','smallBtn'));

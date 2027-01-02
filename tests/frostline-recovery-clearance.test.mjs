@@ -27,7 +27,7 @@ test('the return helm selects and tracks a fighter during cover and retires the 
  assert.ok(run('!helm()'));
  run("r.heard.push('askIvers');finishRecoveryOrder(r,'askIvers')");
  assert.match(run('helm().action'),/^rescuehelm:KeyR/);
- assert.match(run('assignmentText()'),/R to select/);
+ assert.match(run('assignmentText()'),/\[R\] to select/);
  run('tap()');
  assert.ok(run('target()===pursuit'));
  assert.match(run('helm().action'),/^rescuehelm:F2/);
@@ -46,7 +46,7 @@ test('the return orders distinguish the challenge, defense, carrier guns and lan
  run("r.revealAt=r.clock;rescuePhase('reveal');r.heard.push('carrierWake')");
  assert.match(run('assignmentText()'),/Stay clear of Night Ferry/);
  run("r.heard.push('carrierInvitation');finishRecoveryOrder(r,'carrierInvitation')");
- assert.match(run('assignmentText()'),/N → F3/);
+ assert.match(run('assignmentText()'),/\[N\] → \[2\]/);
  assert.ok(run('obj()===laneRoutePort(ferryName)'));
 });
 

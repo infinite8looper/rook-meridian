@@ -31,7 +31,7 @@ test('following each printed order selects, tracks and fires on the attacker',()
  assert.equal(run("[task().state,task().action.verb,cap('keyboard')].join('/')"),'act/Target/N');
  run('obey()');
  assert.ok(run('target()===colonyObjective(state)&&isHostile(target())'));
- assert.equal(run("[task().state,task().action.verb,cap('keyboard')].join('/')"),'act/Track/F2');
+ assert.equal(run("[task().state,task().action.verb,cap('keyboard')].join('/')"),'act/Track/Enter');
  run('obey()');
  assert.ok(run("flight.autoMode==='track'&&flight.auto===focusId"));
  assert.equal(run("[task().state,task().action.verb,cap('keyboard')].join('/')"),'hold/Fire on/HOLD J');
@@ -63,7 +63,7 @@ test('danger comes first and keeps the task it interrupted',()=>{
 
 test('each input device sees its own control',()=>{
  const run=pursuit();run('reveal();focusId=scout.id');
- assert.equal(run("['keyboard','pad','touch'].map(cap).join('/')"),'F2/LB + ↑/TAP');
+ assert.equal(run("['keyboard','pad','touch'].map(cap).join('/')"),'Enter/LB + ↑/TAP');
  run("pilotCommand('goto')");
  assert.equal(run("['keyboard','pad','touch'].map(cap).join('/')"),'HOLD J/HOLD RT/HOLD');
  // Holding the plate is a real trigger. It is not tied to the Controls panel.
@@ -75,18 +75,18 @@ test('the way home names the port, then the time left, then the landing request'
  const run=pursuit();run("state.phase='homeward';const port=laneRoutePort('Toledo');clearFlightTarget()");
  assert.equal(run("task().action.command"),'select');
  run("focusId=port.id");
- assert.equal(run("[task().action.verb,task().action.object,cap('keyboard')].join('/')"),'Go to/Juniper Beacon/F2');
+ assert.equal(run("[task().action.verb,task().action.object,cap('keyboard')].join('/')"),'Go to/Juniper Beacon/Enter');
  run("obey();flight.vel=V.mul(V.unit(V.sub(port.pos,flight.pos)),300)");
  assert.equal(run('task().state'),'wait');
  assert.match(run('task().progress'),/^about \d+ (s|min)$/);
  run("clearFlightTarget();manualFlight(false);state.phase='berth';focusId=port.id");
- assert.equal(run("task().action.verb+'/'+cap('keyboard')"),'Request landing/F3');
+ assert.equal(run("task().action.verb+'/'+cap('keyboard')"),'Request landing/Enter');
 });
 
 test('Orders repeats the plate, and the fight leaves the plate when it ends',()=>{
  const run=pursuit();run('reveal();focusId=scout.id;refreshHud()');
- assert.match(run("$('#objectivebox').innerHTML"),/<b>Fight off the Choir<\/b>.*F2 to track/);
- assert.equal(run('ui.orderPlate.parts.cap.textContent'),'F2');
+ assert.match(run("$('#objectivebox').innerHTML"),/<b>Fight off the Choir<\/b>.*\[Enter\] or \[1\] to track/);
+ assert.equal(run('ui.orderPlate.parts.cap.textContent'),'Enter');
  assert.equal(run('ui.dataset.taskMode'),'goto');
  run("p.mission=null;refreshHud()");
  assert.match(run('currentTask().id'),/^free-/);
@@ -120,11 +120,11 @@ test('free flight suggests a step without asking for one',()=>{
  run("p=newPilot('free');spawnLocal();enterFlight();clearFlightTarget();flight.lastHit=undefined;world=world.filter(e=>!isHostile(e)&&!areaTractorCargo(e));refreshHud()");
  assert.equal(run("[task().state,task().action.verb,cap('keyboard')].join('/')"),'idle/Open Contacts/L');
  run("focusId=world.find(e=>e.kind==='gate').id;refreshHud()");
- assert.equal(run("[task().state,task().action.verb,cap('keyboard')].join('/')"),'idle/Take/F3');
+ assert.equal(run("[task().state,task().action.verb,cap('keyboard')].join('/')"),'idle/Take/Enter');
  assert.match(run('task().progress'),/ to go$/);
  // Mining: close in, then fire, then draw the ore aboard.
  run("const rock=world.filter(e=>e.kind==='rock'&&e.ore!==0)[0];focusId=rock.id;flight.pos=V.add(rock.pos,[0,0,-rock.r-gun().range-900]);refreshHud()");
- assert.equal(run("task().action.verb+'/'+cap('keyboard')"),'Approach/F2');
+ assert.equal(run("task().action.verb+'/'+cap('keyboard')"),'Approach/Enter');
  run("flight.pos=V.add(rock.pos,[0,0,-200]);refreshHud()");
  assert.equal(run("task().action.verb+'/'+cap('keyboard')"),'Fire on/HOLD J');
 });

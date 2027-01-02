@@ -26,7 +26,7 @@ test('the Foundry payment and conversation survive reload and change the next br
  assert.equal(run('step().kind'),'sweep');
  run("while(step().kind==='sweep'){flight.pos=obj().pos.slice();updateLocalWorld(.1)}");
  assert.equal(run('step().kind'),'rescue');
- assert.match(run('assignmentText()'),/Intercept Cinder 19 .*Go To \(F2\)/);
+ assert.match(run('assignmentText()'),/Intercept Cinder 19 .*Go To \[1\]/);
  run("let rescue=obj();flight.pos=V.add(rescue.pos,[0,0,-500]);updateLocalWorld(.01);damageEscort(rescue,37);let enemy=obj();hurt(enemy,9999);stored=JSON.stringify(p);startPilot('classic')");
  assert.match(run('assignmentText()'),/Protect Cinder 19 .*1\/8 cleared/);
  assert.equal(run('world.find(e=>e.rescue).health'),run('cinderBurningHull-37'));

@@ -99,7 +99,7 @@ test('touch orders follow the actual mine control and a delayed count cannot ann
  const run=chart();
  run("navigator.maxTouchPoints=5;reach(null);doAction('launch');finishApproach()");
  assert.ok(run("brief().includes('Orders → '+bellMineControl(step()).label)"));
- assert.doesNotMatch(run('brief()'),/\(N\)|F2/);
+ assert.doesNotMatch(run('brief()'),/\[N\]|\[1\]/);
  run(`const s=bellState();setBellPhase('battle');s.weaponsFree=true;
  radio=null;delete s.onAir;p.mission.bellCalls=['heavyThree','watchOne'];speakBell()`);
  assert.equal(run('s.onAir'),'watchOne');

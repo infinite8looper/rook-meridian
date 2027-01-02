@@ -12,14 +12,15 @@ test('swaps are bijective and logical controls follow the active layout, includi
  assert.equal(run("cue('select').cap"),'J');
  assert.equal(run("cue('fire').cap"),'HOLD N');
  assert.equal(run("cue('fire').press"),'flighthold:KeyJ');
- assert.equal(run("cue('goto').cap"),'O');
- assert.equal(run("cue('scan').cap"),'F2');
+ assert.equal(run("cue('goto').cap"),'Enter');
+ assert.equal(run("cue('goto').key"),'O');
+ assert.equal(run("cue('scan').cap"),'1');
  assert.equal(run("cue('scan','pad').cap"),'LB + L3');
  assert.equal(run("cue('goto','touch').cap"),'TAP');
  assert.equal(run("cue('single').cap"),'Shift+D');
  assert.equal(run("cue('single').press"),'flightcmd:tractorone');
- assert.equal(run("flightHint('N → F2 · Press O or Shift+B')"),'J → O · Press F2 or Shift+D');
- assert.equal(run("flightHint('Flight B at Pad J · press J')"),'Flight B at Pad J · press N');
+ assert.equal(run("flightHint('N → F2 · Press O or Shift+B')"),'[J] → [O] · Press [1] or [Shift+D]');
+ assert.equal(run("flightHint('Flight B at Pad J · press J')"),'Flight B at Pad J · press [N]');
  assert.equal(run("pilotLabels.set('KeyJ','Z');cue('select').cap"),'Z');
  assert.equal(run("swapPilotKey('KeyJ','Escape')"),false);
  assert.equal(run("pilotLogical('Escape')"),'Escape');
@@ -36,9 +37,9 @@ test('a cue names the touch switch on a phone and leaves initials alone',()=>{
   ['Shift + N or Controls → Nav','Controls → Nav'],
   ['Esc to cancel','Free flight to cancel']
  ])assert.equal(hint(text,true),phone);
- for(const text of ['License issued to M. Fenn','P.S. Wynn','G.47, punched into the back','Keys F2–F5'])
+ for(const text of ['License issued to M. Fenn','P.S. Wynn','G.47, punched into the back','Ridge Station · Sector F4'])
   for(const touch of [true,false])assert.equal(hint(text,touch),text);
- assert.equal(hint('Select with N. Hold here',false),'Select with J. Hold here');
+ assert.equal(hint('Select with N. Hold here',false),'Select with [J]. Hold here');
 });
 
 test('player schematic uses fitted sockets, actual equipment and stable coordinates through a turn',()=>{
@@ -80,9 +81,9 @@ test('key cues leave item names, titles and the binding instructions alone',()=>
  run("for(const [a,b] of [['KeyB','KeyG'],['KeyA','KeyL'],['KeyO','KeyP'],['Tab','KeyM'],['F2','KeyT']])swapPilotKey(a,b)");
  for(const text of ['Recovered Suncannon B · equipment locker','Skyblast B Turret','Night Ferry O','Dispatch → A borrowed suit · optional rescue.'])
   assert.equal(run('flightHint('+JSON.stringify(text)+')'),text);
- assert.equal(run("flightHint('Tractor all · B')"),'Tractor all · G');
- assert.equal(run("flightHint('Use B within 1.5 km · Hold A or D to strafe')"),'Use G within 1.5 km · Hold L or D to strafe');
- assert.equal(run("flightHint('Strafe (A / D)')"),'Strafe (L / D)');
+ assert.equal(run("flightHint('Tractor all · B')"),'Tractor all · [G]');
+ assert.equal(run("flightHint('Use B within 1.5 km · Hold A or D to strafe')"),'Use [G] within 1.5 km · Hold [L] or [D] to strafe');
+ assert.equal(run("flightHint('Strafe (A / D)')"),'Strafe ([L] / [D])');
 });
 
 test('closing a reader mid-drag or losing a mouse capture does not disable rotation',()=>{

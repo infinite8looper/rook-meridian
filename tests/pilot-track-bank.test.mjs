@@ -89,8 +89,8 @@ test('a new hostile mark after a kill holds the charged bank until the pilot re-
  run(`advance(5);bogey.dead=true;
  const next=makeEnemy([0,0,180]);focusId=next.id;advance(90)`);
  assert.ok(run('!bolts.length&&flight.energy===100&&flight.auto==null'));
- assert.equal(run('gunChargeReadout(flight,simTime).text'),'F2 · TRACK TARGET');
- assert.equal(run("swapPilotKey('F2','KeyO');gunChargeReadout(flight,simTime).text"),'O · TRACK TARGET');
+ assert.equal(run('gunChargeReadout(flight,simTime).text'),'[1] · TRACK TARGET');
+ assert.equal(run("swapPilotKey('F2','KeyO');gunChargeReadout(flight,simTime).text"),'[O] · TRACK TARGET');
  run("keyFlight('F2',{});advance(70)");
  assert.ok(run("flight.auto===next.id&&bolts.length>0&&!flight.gunWait"));
 });

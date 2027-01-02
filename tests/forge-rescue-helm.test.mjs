@@ -25,7 +25,7 @@ test('the nearest pod is optional while firing and Shift+N only changes selectio
  run("keyFlight('KeyN',{});keyFlight('F2',{});const attack=target()");
  assert.ok(run("attack.kesselHull&&flight.auto===attack.id&&!divert().hidden"));
  assert.match(run('divert().textContent'),/Fly to Brand · 90s/);
- assert.match(run('brief()'),/Shift\+N.*F2.*1.5 km/);
+ assert.match(run('brief()'),/\[Shift\+N\].*\[1\].*1.5 km/);
  run(`const stale=divert().dataset.action,voigt=eject(2,2500);
   doAction(stale);keys.add('ShiftLeft');keyFlight('KeyN',{shiftKey:true})`);
  assert.ok(run("!keys.has('ShiftLeft')&&target()===voigt&&flight.auto===attack.id&&divert().hidden"));
@@ -76,6 +76,6 @@ test('the pod strip on the glass names the moved objective key',()=>{
  const run=yard();
  run(`const glassText=[],glass=new Proxy({fillText(text){glassText.push(text)}},{get:(o,k)=>o[k]||(()=>{}),set:()=>true});
  const strip=()=>{glassText.length=0;drawBridgeAir(960,540,glass,()=>true,[]);return glassText.join(' ')}`);
- assert.match(run('strip()'),/SHIFT\+N · SELECT POD/);
- assert.match(run("swapPilotKey('KeyN','KeyJ');strip()"),/SHIFT\+J · SELECT POD/);
+ assert.match(run('strip()'),/\[SHIFT\+N\] · SELECT POD/);
+ assert.match(run("swapPilotKey('KeyN','KeyJ');strip()"),/\[SHIFT\+J\] · SELECT POD/);
 });

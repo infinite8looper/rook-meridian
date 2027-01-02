@@ -31,7 +31,7 @@ test('Wick Sound answers with a beacon and leaves the radio to the crew',()=>{
 test('Continue keeps Wick instructions in Orders without a stale spoken dock command',()=>{
  const {run,spoken}=berth();
  run("park(wick);save();startPilot('classic')");
- assert.match(run('orders()'),/Dock at Wick Sound.*F3/);
+ assert.match(run('orders()'),/Dock at Wick Sound.*\[2\]/);
  assert.match(run('notes.at(-1)'),/Flight log restored.*Wick Sound/);
  assert.deepEqual(spoken,[]);
 });

@@ -119,7 +119,7 @@ test('Eisenmark releases the approach control on the lane and offers a landing a
  assert.ok(run("flight.auto===eisenmarkInboundRelay().id&&helmButton().hidden"));
  run("manualFlight();clearEisenmarkApproach(s);clearFlightTarget();tapHelm()");
  assert.equal(run("helmButton().textContent"),'Land on Eisenmark');
- assert.match(run("brief()"),/receiving ring.*N → F3/);
+ assert.match(run("brief()"),/receiving ring.*\[N\] → \[2\]/);
 });
 
 test('Marta’s clearance replaces the lane action and survives a reload in the gate',()=>{
@@ -175,7 +175,7 @@ test('Marta marks both freight lanes before the final approach and landing call'
  run(`const mark=obj(),frame=berthFrame(mark);
   flight.pos=V.add(frame.exit,V.mul(frame.axis,1700));manualFlight();updateKesselFlight(.1)`);
  assert.equal(run('helmButton().textContent'),'Approach landing ring');
- assert.match(run('brief()'),/1.7 km.*F2/);
+ assert.match(run('brief()'),/1.7 km.*\[1\]/);
  run(`tapHelm();flight.pos=frame.exit.slice();
   flight.direction=[V.mul(frame.basis[0],-1),frame.basis[1],V.mul(frame.axis,-1)];
   updateKesselFlight(.1)`);
@@ -204,7 +204,7 @@ test('Juniper restores the old receiving marker as a port course and aligns thro
  run("stateNow().forgeConvoy.heard.push('newPort','wetFarewell');updateForgeConvoy(stateNow());tapHelm()");
  assert.ok(run("mode==='approach'&&flight.sequence.kind==='dock'"));
  assert.match(run("assignmentText()"),/^Landing on Juniper Rest/);
- assert.doesNotMatch(run("assignmentText()"),/F3/);
+ assert.doesNotMatch(run("assignmentText()"),/\[2\]/);
 });
 
 test('the terrace conversation restores at the pump, then sends Rook back to the concourse',()=>{
@@ -274,7 +274,7 @@ test('Amber Rest changes the approach control to tracking and then docking',()=>
  assert.match(run('brief()'),/6 km.*2 of 10/);
  run("s.lost.push('assault2','assault3','assault4',...Array.from({length:5},(_,i)=>'reserve'+i));updateAmberDefense(s);clearFlightTarget();tapHelm()");
  assert.equal(run('helmButton().textContent'),'Dock at Amber Rest');
- assert.match(run('brief()'),/N → F3.*Anja/);
+ assert.match(run('brief()'),/\[N\] → \[2\].*Anja/);
 });
 
 test('the mine lights leave formation alone and the tractor works before the first prototype falls',()=>{
@@ -356,7 +356,7 @@ function screenFlight(){
 
 test('Veil Orders follow the chosen screen target through losses, active tracking and reload',()=>{
  const run=screenFlight();
- assert.match(run('brief()'),/Hasumi 0 m \/ 6 km.*N to select/);
+ assert.match(run('brief()'),/Hasumi 0 m \/ 6 km.*\[N\] to select/);
  run("tapHelm();const oldTrack=helmButton().dataset.action;focusId=cruiser9().id;updateVeilFleet(battle9,.05);doAction(oldTrack)");
  assert.ok(run("!flight.auto&&obj()===cruiser9()"));
  assert.match(run('helmButton().textContent'),/Track IDS Salter/);
@@ -376,7 +376,7 @@ test('the return course takes precedence at 4.2 km and stays available until saf
  assert.equal(run("!!fleet9.rejoin"),false);
  run('separate9(4200);doAction(old)');
  assert.ok(run("obj()===lead9()&&!flight.auto"));
- assert.match(run('brief()'),/Return to Hasumi.*4.2 km.*N → F4/);
+ assert.match(run('brief()'),/Return to Hasumi.*4.2 km.*\[N\] → \[3\]/);
  run("tapHelm()");
  assert.equal(run('helmButton().textContent'),'Rejoin Hasumi');
  run("const join9=helmButton().dataset.action;tapHelm();resume();doAction(join9)");

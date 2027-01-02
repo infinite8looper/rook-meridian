@@ -71,7 +71,7 @@ test('postcampaign navigation keeps the first flight separate from the private l
 test('a selected port after arrival offers a new, optional course tied to that berth',()=>{
  const run=chartPilot();
  run("arrive('Bering');const visit=legAction()");
- assert.match(run('orders()'),/Golden Rest Station.*F3/);
+ assert.match(run('orders()'),/Golden Rest Station.*\[2\]/);
  assert.match(run('visit'),/^visitberth:/);
  run("focusId=laneRoutePort('Pacifica Base').id;doAction(visit)");
  assert.ok(run("!flight.auto&&!flight.localCourse"));

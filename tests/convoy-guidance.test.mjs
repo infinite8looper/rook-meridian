@@ -134,7 +134,7 @@ test('the window clock pauses near the hole and disappears when Quill joins both
  run('toRange(3200);updateBellWindow(trace,14)');
  assert.match(run('brief()'),/11 s/);
  run('toRange(990);updateBellWindow(trace,.1)');
- assert.match(run('brief()'),/Dock \(F3\)/);
+ assert.match(run('brief()'),/Dock \[2\]/);
  assert.doesNotMatch(run('brief()'),/Close to/);
 });
 

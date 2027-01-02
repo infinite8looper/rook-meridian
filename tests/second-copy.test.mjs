@@ -226,7 +226,7 @@ test('the plotted letter guides both helm inputs through the gate and on to the 
  run("keyFlight('KeyN',{});doAction(helm())");
  assert.ok(run("flight.auto===target().id&&flight.autoMode==='dock'&&!helm()"));
  run("dockAt(target());readMail();send('permit');doAction('copycourse');launch();finishApproach()");
- assert.match(run('orders()'),/Pale Reach.*F3 direct.*Gate to Sunward/);
+ assert.match(run('orders()'),/Pale Reach.*\[2\] direct.*Gate to Sunward/);
  run("doAction(helm())");
  assert.ok(run("flight.localCourse?.itinerary.length>0&&getE(flight.localCourse.destination)?.destination==='California'"));
  assert.match(run('orders()'),/Pale Reach.*Gate to Sunward.*lane leg/);

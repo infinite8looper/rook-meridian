@@ -14,7 +14,7 @@ function enterRing(storage,route='wire'){
 test('the ring cue holds through the crossing instead of pointing to the aft entry fix',()=>{
  const run=enterRing(new Map());
  assert.equal(run('berthLatchReading(planet)'),null);
- assert.doesNotMatch(run('assignmentText()'),/F3|Objective \(N\)/);
+ assert.doesNotMatch(run('assignmentText()'),/\[2\]|Objective \[N\]/);
  assert.match(run('assignmentText()'),/final approach/);
  run(`const place=gap=>{flight.pos=V.add(planet.landingRing,V.mul(s.berthRoute.frame.axis,gap));return berthLatchReading(planet)}`);
  assert.equal(run('place(34).caption'),'RING ENTRY');

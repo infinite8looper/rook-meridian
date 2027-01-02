@@ -20,7 +20,7 @@ function roundedRim(){
  flight.cruise=true;s.previous=V.sub(above,axis);flight.pos=V.add(above,axis);
  updateWagerRace(.1);`);
  assert.match(run('brief()'),/Cancel cruise.*purple diamond/i);
- assert.doesNotMatch(run('brief()'),/\(C\)/);
+ assert.doesNotMatch(run('brief()'),/\[C\]/);
  assert.equal(run('wagerControl().label'),'Cancel cruise');
  run(`doAction(wagerControl().action);
  const sight=missedFrameGuide().point;

@@ -41,20 +41,20 @@ test('the refused key notice lists the real choices on the toast and the cockpit
  const shipped=fs.readFileSync(new URL('../src/simulation.js',import.meta.url),'utf8').match(/^function notify\(.*$/m)[0];
  run(`${shipped}
  p=newPilot('free');p.port=null;spawnLocal();enterFlight();flight.view='cockpit';
- captureFlightKey({code:'Digit4',preventDefault(){}});`);
- const words='Choose a letter, F2–F5, Tab or Space';
+ captureFlightKey({code:'Digit5',preventDefault(){}});`);
+ const words='Choose a letter, 1–4, Tab or Space';
  assert.equal(run("$('#toast').textContent"),words);
  assert.ok(run('flight.deckNotice.literal'));
  assert.equal(run('flight.deckNotice.text'),words);
  run("notify('Route saved · N then F2')");
- assert.equal(run("$('#toast').textContent"),'Route saved · N then O');
+ assert.equal(run("$('#toast').textContent"),'Route saved · [N] then [O]');
 });
 
 test('cards name the moved keys, touch and pad cards name the controls and the history names no key',()=>{
  const {run}=game();
  run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:8,system:'Frostline',port:null});
  p.yardBells=newYardBells();swapPilotKey('F2','KeyT');swapPilotKey('KeyO','KeyP');swapPilotKey('KeyN','KeyJ');`);
- assert.match(run('yardBellLog()'),/Select objective \(J\), Go To \(T\), then Scan \(P\)/);
+ assert.match(run('yardBellLog()'),/Select objective \[J\], Go To \[T\], then Scan \[P\]/);
  assert.equal(run("withoutKeys('Resume the assignment (N → F3).')"),'Resume the assignment (Objective → Dock).');
  assert.equal(run("withoutKeys('Rescue cradle tuned · Shift + N or Controls → Nav to locate a lifeboat.')"),'Rescue cradle tuned · Controls → Nav to locate a lifeboat.');
  assert.equal(run("withoutKeys('Use Tractor target (Shift+B) at Berth B, 20 m (east).')"),'Use Tractor target at Berth B, 20 m (east).');
@@ -81,6 +81,6 @@ test('the scan report button and the ferry card name the moved keys',()=>{
  run(`p=newPilot('classic');swapPilotKey('KeyO','KeyP');swapPilotKey('KeyB','KeyG');
  p.port=null;spawnLocal();enterFlight();
  const manifest={id:'manifest-check',name:'Freighter',freightSlot:0,pos:[0,0,300]};`);
- assert.match(run('scanReportBody(manifest)'),/title="P · Scan selected ship"/);
- assert.match(run('morningPreflight({patrolCall:{ward:true}})'),/Tractor nearby salvage \(G\) to build net worth/);
+ assert.match(run('scanReportBody(manifest)'),/title="\[P\] · Scan selected ship"/);
+ assert.match(run('morningPreflight({patrolCall:{ward:true}})'),/Tractor nearby salvage \[G\] to build net worth/);
 });

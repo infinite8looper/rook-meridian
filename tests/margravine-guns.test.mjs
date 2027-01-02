@@ -90,7 +90,7 @@ test('once her Mayday is on the air no order asks for her guns',()=>{
  for(const stage of ['calls','heard']){
   assert.equal(run('gunDeckStage(e)'),null,stage);
   assert.deepEqual([...run('expeditionOrders().slice(0,1)')],['Get clear of the Margravine.']);
-  assert.match(run(`taskLine({goal:'',...hostileTask(e)},'keyboard')`),/^HOLD [WX] to get clear of the Margravine/);
+  assert.match(run(`taskLine({goal:'',...hostileTask(e)},'keyboard')`),/^Hold \[[WX]\] to get clear of the Margravine/);
   run(`run.calls=[];run.heard.push('margravineMayday');tick()`);
  }
  assert.ok(run('run.fuseAt!=null'));

@@ -36,7 +36,7 @@ test('attackers are counted explicitly and Orders wait for Senet’s route, then
  const run=alarm();
  run(`wickSceneAction('next');wickSceneAction('deck');launch();finishApproach();
  leaveFlightBroadcast();updateExpedition(.05);`);
- assert.match(run('orders()'),/minilabel compact-orders.*7 attackers.*R targets a hostile/);
+ assert.match(run('orders()'),/minilabel compact-orders.*7 attackers.*\[R\] targets a hostile/);
  assert.doesNotMatch(run('assignmentText()'),/hole|gate|Scholar’s Reach/i);
  run(`navigator.maxTouchPoints=1;updateExpedition(10);
  const foes=expeditionHostiles();
@@ -61,10 +61,10 @@ test('landscape Orders keep the relay and passage commands, then switch to the t
   n:0,system:p.system,quillRevision:1,wickPassage:true};
  spawnLocal();enterFlight();const s=expeditionState();s.wickReturn.route=true;selectExpedition();
  const helm=()=>offeredOrder();`);
- assert.match(run('orders()'),/compact-orders.*Lead Senet to the Amber Crossing relay.*Go To \(F2\)/);
+ assert.match(run('orders()'),/compact-orders.*Lead Senet to the Amber Crossing relay.*Go To \[1\]/);
  assert.ok(run("!helm().hidden&&helm().textContent==='Go To relay'&&helm().dataset.action.startsWith('quillhelm:F2/')"));
  run("s.margravineSurvey=true;expeditionPhase('guide');focusId=expeditionShip('kade').id");
- assert.match(run('orders()'),/compact-orders.*Follow Voll to the Greyhaven hole.*Go To \(F2\)/);
+ assert.match(run('orders()'),/compact-orders.*Follow Voll to the Greyhaven hole.*Go To \[1\]/);
  assert.ok(run("!helm().hidden&&helm().textContent==='Select objective'&&helm().dataset.action.startsWith('quillhelm:KeyN/')"));
  run("quillHelm(helm().dataset.action.split(':')[1]);orders()");
  assert.ok(run("!helm().hidden&&helm().textContent==='Go To passage'&&helm().dataset.action.startsWith('quillhelm:F2/')"));

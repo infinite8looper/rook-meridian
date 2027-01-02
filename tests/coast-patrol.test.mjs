@@ -90,7 +90,7 @@ test('the order plate names each stage of the patrol and the control for it',()=
  const rows=coastPatrolCensus();
  assert.deepEqual(rows.flatMap(r=>r.problems),[]);
  assert.deepEqual(rows.map(r=>[r.goal,r.first]),[
-  ['Contacts at the Azure Coast hole','Join formation with Nami Kade [F4]'],
-  ['Break the Directorate patrol','Track Directorate interceptor 1 [F2]'],
-  ['Fly to the Azure Coast hole','Queue jump [F3]']]);
+  ['Contacts at the Azure Coast hole','Join formation with Nami Kade [Enter]'],
+  ['Break the Directorate patrol','Track Directorate interceptor 1 [Enter]'],
+  ['Fly to the Azure Coast hole','Queue jump [Enter]']]);
 });
