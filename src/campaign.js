@@ -154,7 +154,7 @@
       ],
       [
         task("scan", "Read the quarantine intake buoy. It should show whether the convoy is still here.", "Ada — No pressure signatures. The berths are cold. Try the emergency recorder.", "Quarantine intake buoy"),
-        task("salvage", "The berths are empty. Tractor the three yellow-handled cases for the crews’ written orders.", "Vale — Get the cases with the yellow handles. That's where crews keep written orders.", "Medical courier case", 3),
+        task("salvage", "Tractor the three yellow-handled cases the crews left. They should hold their written orders.", "Vale — Get the cases with the yellow handles. That's where crews keep written orders.", "Medical courier case", 3),
         task("dock", "Take the cases to Kyushu, where Ena can read who ordered the convoy out.", "Ena — I can read the carbon impressions if the sheets got wet.", "Kyushu")
       ],
       [

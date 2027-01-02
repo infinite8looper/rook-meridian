@@ -7,6 +7,7 @@
 const hollowReasons=[
  [
   [1,'My ship and my savings burned with Haven Seven. Silas Lonner still owes me for the last load, and he is in the hospital here. Ward pays for an escort, and the ward can reach me through Kade while I fly it.'],
+  [2,'A Directorate admiral is arriving on the Isar to talk peace. Ward’s job is to keep the approach clear until he’s aboard the station, and Ward is the man paying me.'],
   [3,'The Isar blew up beside Waystation Nine with a Directorate admiral aboard. Nobody knows who fired. Ward’s three freighters are still carrying food and medicine to Foundry, and I get paid when they land.'],
   [7,'Ward knew the convoy would be hit. Somebody has been selling the schedules, and he let this one out to see who came. Now he wants to find where the raiders are based before they try again.'],
   [8,'The raiders have hit a prison ship while we were out looking for them. Thirty people are breathing off one mask line. They come first, then the search.'],
@@ -28,7 +29,7 @@ const hollowReasons=[
   [2,'Silas says the people buying the stones are the ones hunting Haven’s survivors, and that one of them had a patrol badge. Kade left word to meet her on Copper Reach. She couldn’t say why on an open channel.'],
   [3,'Milo Rell shared the rescue boat with me. The Navy opened fire on him after he sent his clearance. Kade needs to hear it from someone who was there.'],
   [4,'Ashby gave up a warehouse of carved stones. Kade is flying them to the laboratory at Pale Reach to find out why anyone would kill for them. She wants a witness who doesn’t work for Concord. I want the answer too.'],
-  [6,'The stones are in the laboratory. The raiders knew which buoy we would pass, so somebody sold our route. Kade is calling her commander to ask who signed it out.'],
+  [6,'The stones are in the laboratory. The raiders knew which buoy we would pass, so somebody sold our route. Kade is calling her commander to ask who signed it out. She wants my flight record with her when she does, so we’re going back to Copper Reach together.'],
   [7,'Three Directorate fighters came at us deep inside Concord space. Kade’s commander has been arrested, and her name is on his papers. She can’t take this back to her office, so she’s taking it to a cruiser captain she trusts.'],
   [8,'Captain Strider believes us. We’re flying back to Pale Reach in his company, because my flight record and the stones belong in the same place.'],
   [9,'Pale Reach is under attack, and Strider’s cruisers had just been ordered away from it. The lab staff and every stone we delivered are in there.']
