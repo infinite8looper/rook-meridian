@@ -18,6 +18,11 @@ function missionTarget(){
 function changeView(){flight.rearLook=false;flight.view=flight.view==='chase'?'cockpit':'chase';prefs.pilotView=flight.view;cfg();flight.cam=null;notify(flight.view==='cockpit'?'Cockpit view':'Chase view')}
 // Simulation and console actions use logical codes. Only physical keyboard
 // events pass through this mapping. Swapping keeps every control reachable.
+// F2–F5 name four seats, not the keys to press: a Mac sends its function row to
+// the system, so those seats are 1–4 on the number row. The old function keys
+// still work, and a key map saved before the move keeps its meaning.
+const numberSeats={Digit1:'F2',Digit2:'F3',Digit3:'F4',Digit4:'F5'};
+const seatLabels=Object.fromEntries(Object.entries(numberSeats).map(([key,seat])=>[seat,key.slice(5)]));
 const pilotBindings={
  KeyW:'Throttle up',KeyS:'Throttle down',KeyX:'Reverse',KeyC:'Cruise',KeyZ:'Engine kill',
  KeyA:'Strafe left',KeyD:'Strafe right',KeyI:'Lift',KeyK:'Descend',KeyV:'Look back',KeyU:'Turret',
@@ -47,10 +52,27 @@ function pilotLogical(code){
  if(!prefs.flightKeys||!Object.hasOwn(pilotBindings,code))return code;
  return Object.keys(pilotBindings).find(k=>pilotPhysical(k)===code)||code;
 }
+// Option with a digit sets a hardpoint and backquote with a digit fires one.
+// Neither chord may give the helm an order. Shift is the afterburner, so a digit
+// pressed during a boost keeps its plain meaning.
+function flightKeyCode(e){
+ const seat=Object.hasOwn(numberSeats,e.code)?numberSeats[e.code]:null;
+ if(!seat)return pilotLogical(e.code);
+ return e.altKey||keys.has('Backquote')?e.code:pilotLogical(seat);
+}
+// The bare label, for keycaps, tables and aria-keyshortcuts.
 function pilotKey(code){
  const key=pilotPhysical(code);
- return pilotLabels.get(key)||key.replace(/^Key/,'');
+ return seatLabels[key]||pilotLabels.get(key)||key.replace(/^Key/,'');
 }
+// The Alt key is printed Option on a Mac keyboard, including one paired with an iPad.
+function altKeyName(){
+ const nav=globalThis.navigator;
+ return /mac|iphone|ipad/i.test(nav?.userAgentData?.platform||nav?.platform||'')?'Option':'Alt';
+}
+// Running text and tooltips put a key in square brackets, so that “Dock [2]”
+// cannot be read as a count.
+function keyCue(code,modifier=''){return '['+modifier+pilotKey(code)+']'}
 function swapPilotKey(logical,physical){
  if(!Object.hasOwn(pilotBindings,logical)||!Object.hasOwn(pilotBindings,physical))return false;
  const other=pilotLogical(physical),old=pilotPhysical(logical);
@@ -75,12 +97,15 @@ pilotLayout();
 // A phone has no keys. Name the switch under Controls that does the same job.
 const touchSwitches={F2:'Go To',F3:'Dock',F4:'Formation',F5:'Change view',Tab:'Boost',Space:'Mouse flight',Esc:'Free flight',
  KeyJ:'Fire',KeyB:'Tractor all',KeyU:'Turret view'};
+// “Sector F4” is a place on the chart.
+const chartCell=/\b(?:[Ss]ector|[Gg]rid|[Cc]ell|[Ss]quare) $/;
 function touchHint(text){
  return text.replace(/Shift ?\+ ?N or (?=Controls)/g,'').replace(/Shift ?\+ ?N(?= →)/g,'N').replace(/Shift ?\+ ?B(?: to tractor)?(?![\w’'-])/g,'Tractor target')
   .replace(/(?<![\w’'-])B to tractor(?! \w)/g,'Tractor all').replace(/\bF3 to dock\b/g,'Dock').replace(/\bF4 (?:join|hold)s formation\b/g,'Tap Formation').replace(/\((?:F[2-5]|[A-Z]) (?=within )/g,'(')
   .replace(/ ?\((?:F[2-5]|Tab|Space|Esc|[A-Z])(?: \/ [A-Z])?\)/g,'')
   .replace(/(?<![\w’'–-])(F[2-5]|Tab|Space|Esc|[A-Z])(?![\w’'–-])/g,(token,_,i,line)=>{
    const before=line.slice(0,i),after=line.slice(i+token.length);
+   if(/^F\d$/.test(token)&&chartCell.test(before))return token;
    if(token.length===1){
     const asked=/(?:→ ?|\b(?:then|press|hold|holding|tap|with) )$/i.test(before);
     if(!asked&&!(/(?:^|· |\. |\(| or )$/.test(before)&&/^(?: (?:to|then|or|for|within|selects|targets|collects|joins|returns) | ?[→·]|$)/.test(after)))return token;
@@ -93,24 +118,37 @@ function touchHint(text){
 function writtenInitial(before,after){
  return /^\. ?[A-Z\d]/.test(after)&&!/(?:→|\+|\b(?:then|press|hold|tap|with)) ?$/i.test(before)||/(?<![\w’'-])[A-Z]\.$/.test(before);
 }
+// Replace in one pass so swapping N and J cannot relabel a cue twice. A key that
+// is already in brackets has been through here.
+const keyTokens=/(?<![\w’'–\-[])(\()?(Shift ?\+ ?)?(F[2-5]|Tab|Space|Esc|[A-Z])(?![\w’'–-])(\))?/g;
+function namesKey(token,before,after){
+ if(/^F\d$/.test(token))return !chartCell.test(before);
+ if(token==='Space')return /^ (?:toggles|to |for )/.test(after)||/(?:press|tap|hold) $/i.test(before)||/\($/.test(before)&&/^\)/.test(after);
+ if(token.length>1)return true;
+ if(writtenInitial(before,after))return false;
+ if(/\b(?:flight|plan|pad|gate|bay|dock|sector|group|wing|fleet|route|level|ring|tower|platform|deck|hangar|class|station|team|type|mark|channel) $/i.test(before))return false;
+ // “Suncannon B” and “Night Ferry O” are names. “A borrowed suit” is a title.
+ const word=before.match(/(?<![\w’'])([A-Z][\w’']+) $/)?.[1];
+ if(word&&!/^(?:press|hold|tap|release|use|select|then|or|and)$/i.test(word))return false;
+ if(/^[AI]$/.test(token)&&/→ $/.test(before)&&/^ (?!to |then |or )[a-z]/.test(after))return false;
+ return !((/^[AI]$/.test(token)||/\d\s*$/.test(before))&&!/[(+→/[]\s*$|\b(press|hold|tap|release) $/i.test(before)&&!/^[)\]/→]|^ to /.test(after));
+}
+// A lone letter is only bracketed where the sentence plainly asks for it.
+function asksForLetter(before,after){
+ return /(?:→ ?|[+/] ?|\b(?:then|press|hold|holding|tap|with|use) )$/i.test(before)||
+  /(?:^|· |[.,;:] |\(| or | and )$/.test(before)&&/^(?: (?:to|then|or|and|for|at|within|selects?|targets?|collects?|joins?|returns?|restores?|repairs?|tractors|approaches|torpedo) | ?[→·/]|[,;)]|$)/.test(after);
+}
 function flightHint(text,keysOnly=false){
  if(!text)return text;
- if(!keysOnly&&taskInput()==='touch')return touchHint(text);
- if(!prefs.flightKeys&&!pilotLabels.size)return text;
- // Replace in one pass so swapping N and J cannot relabel a cue twice.
- return text.replace(/(?<![\w’'–-])(F[2345]|Tab|Space|[A-Z])(?![\w’'–-])/g,(token,_,i)=>{
-  if(!keysOnly&&token.length===1&&writtenInitial(text.slice(0,i),text.slice(i+1)))return token;
-  if(!keysOnly&&token.length===1&&/\b(?:flight|plan|pad|gate|bay|dock|sector|group|wing|fleet|route|level|ring|tower|platform|deck|hangar|class|station|team|type|mark|channel) $/i.test(text.slice(0,i)))return token;
-  // “Suncannon B” and “Night Ferry O” are names. “A borrowed suit” is a title.
-  if(!keysOnly&&token.length===1){
-   const word=text.slice(0,i).match(/(?<![\w’'])([A-Z][\w’']+) $/)?.[1];
-   if(word&&!/^(?:press|hold|tap|release|use|select|then|or|and)$/i.test(word))return token;
-  }
-  if(!keysOnly&&/^[AI]$/.test(token)&&/→ $/.test(text.slice(0,i))&&/^ (?!to |then |or )[a-z]/.test(text.slice(i+1)))return token;
-  if(!keysOnly&&token==='Space'&&!/^(?:toggles|to |for )/.test(text.slice(i+6))&&!/(?:press|tap|hold) $/i.test(text.slice(0,i)))return token;
-  if(!keysOnly&&token.length===1&&(/^[AI]$/.test(token)||/\d\s*$/.test(text.slice(0,i)))&&
-     !/[(+→/[]\s*$|\b(press|hold|tap|release) $/i.test(text.slice(0,i))&&!/^[)\]/→]|^ to /.test(text.slice(i+1)))return token;
-  return pilotKey(token.length===1?'Key'+token:token);
+ if(keysOnly)return text.replace(/(?<![\w’'–-])(F[2-5]|Tab|Space|[A-Z])(?![\w’'–-])/g,token=>pilotKey(token.length===1?'Key'+token:token));
+ if(taskInput()==='touch')return touchHint(text);
+ return text.replace(keyTokens,(cue,open='',shift='',token,close='',i)=>{
+  const at=i+open.length+shift.length,before=text.slice(0,at),after=text.slice(at+token.length);
+  if(/\[Shift ?\+ ?$/i.test(before)||!namesKey(token,before,after))return cue;
+  const glyph=pilotKey(token.length===1?'Key'+token:token),closed=open&&close;
+  if(token.length===1&&!closed&&!shift&&!asksForLetter(before,after))return open+glyph+close;
+  const cap='['+(shift?'Shift+':'')+glyph+']';
+  return closed?cap:open+cap+close;
  });
 }
 // Notes, cards and the flight history name each control beside its key, as in
@@ -119,13 +157,14 @@ function withoutKeys(text){
  return text?.replace(/\bShift ?\+ ?N or (?=Controls)/g,'')
   .replace(/ \((?:Shift ?\+ ?)?(?:[A-Z]|F[2-5]|Tab)\)/g,'')
   .replace(/\bN → (F[2-4]|E)\b/g,(_,key)=>'Objective → '+{F2:'Go To',F3:'Dock',F4:'Formation',E:'Interact'}[key])
-  .replace(/\bN to select\b/g,'Objective to select');
+  .replace(/\bN to select\b/g,'Objective to select')
+  .replace(/(?<![\w’'–-])F[2-5](?![\w’'–-])/g,(key,i,line)=>chartCell.test(line.slice(0,i))?key:touchSwitches[key]);
 }
 function controlText(text){
  return taskInput()==='keyboard'?flightHint(text):withoutKeys(text);
 }
 function bindingsPage(){
- const body='<p>Choose a flight control and press its new key. If that key is in use, the two controls swap. Esc cancels.</p>'+
+ const body='<p>Choose a flight control and press its new key. If that key is in use, the two controls swap. Press <kbd>Esc</kbd> to cancel.</p>'+
   '<div class="binding-grid">'+Object.entries(pilotBindings).map(([code,label])=>
    '<button type="button" data-action="bind:'+code+'">'+label+'<kbd>'+esc(pilotKey(code))+'</kbd></button>').join('')+'</div>';
  shell('Options','Flight keys',body,button('Restore default keys','defaultkeys','smallBtn'));
@@ -136,8 +175,8 @@ function captureFlightKey(e){
  e.preventDefault();
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return true;
  if(e.code!=='Escape'){
-  if(!swapPilotKey(waiting.dataset.awaitKey,e.code)){
-   notify('Choose a letter, F2–F5, Tab or Space',2600,true);return true;
+  if(!swapPilotKey(waiting.dataset.awaitKey,numberSeats[e.code]||e.code)){
+   notify('Choose a letter, 1–4, Tab or Space',2600,true);return true;
   }
   cfg();
  }
@@ -147,11 +186,21 @@ function captureFlightKey(e){
  }
  return true;
 }
+// Esc first hands back the helm. Press it again to pause, including on a lane or
+// in a jump tunnel that keeps the ship coupled.
+function escapeHelm(){
+ const engaged=()=>!!(transit||flight.auto||flight.cruise||flight.charge||currentManeuver()==='dock');
+ const fixed=transit&&!transit.lane&&!transit.arrivalOrder&&!pendingCourier();
+ if(!engaged()||fixed||simTime-(flight.coupledAt??-Infinity)<5){delete flight.coupledAt;openPage('pause');return}
+ manualFlight();
+ if(engaged())flight.coupledAt=simTime;
+}
 function keyFlight(code,e){
  if(activeSphereFilm()){if(code==='F1')openPage('pause');else if(code==='Escape'||code==='Enter')leaveFlightBroadcast();return}
- if((code==='F7'||code==='F8')&&p.policeWatch?.order?.phase==='demand'){e.preventDefault?.();respondPoliceOrder(code==='F7'?'drop':'decline');return}
+ const chord=e.altKey||keys.has('Backquote'),answer=({F7:'drop',F8:'decline',...chord?{}:{Digit7:'drop',Digit8:'decline'}})[code];
+ if(answer&&p.policeWatch?.order?.phase==='demand'){e.preventDefault?.();respondPoliceOrder(answer);return}
  if(code==='Escape'&&flightBroadcastName()){leaveFlightBroadcast();return}
- switch(code){case 'Backspace':toggleFlightPanels('both');break;case 'BracketLeft':acknowledgeAftWarning();break;case 'Backslash':checkProjector();break;case 'Escape':if(transit||flight.auto||flight.cruise||flight.charge||currentManeuver()==='dock')manualFlight();else openPage('pause');break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':
+ switch(code){case 'Backspace':toggleFlightPanels('both');break;case 'BracketLeft':acknowledgeAftWarning();break;case 'Backslash':checkProjector();break;case 'Escape':escapeHelm();break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':
   if(e.shiftKey&&(lifeboatReceiver()||pressPodReceiver())){
    keys.delete('ShiftLeft');keys.delete('ShiftRight');
    if(lifeboatReceiver())locateLifeboat();else locatePressPod();
@@ -164,12 +213,13 @@ function keyFlight(code,e){
  case 'Period':findTarget(true,1);break;case 'Delete':clearFlightTarget();break;case 'KeyQ':secondary();break;case 'KeyB':if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight')}collect(!!e.shiftKey);break;case 'KeyE':interact();break;case 'F2':pilotCommand('goto');break;case 'F3':pilotCommand('dock');break;case 'F4':pilotCommand('wing');break;case 'KeyC':pilotCommand('cruise');break;case 'KeyW':if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight');pilotCommand('cruise')}break;
  case 'Enter':case 'NumpadEnter':followOrder();break;case 'KeyG':useSupply('bot');break;case 'KeyF':useSupply('bat');break;case 'KeyH':useSupply('mine');break;case 'KeyY':useSupply('cm');break;case 'KeyO':scanTarget();break;case 'KeyP':hail();break;case 'BracketRight':flashPilotSignal();break;case 'Space':pilotCommand('mouse');break;case 'KeyZ':flight.engineKill=!flight.engineKill;flight.cruise=false;flight.charge=0;flight.auto=null;notify(flight.engineKill?'Engines cut · inertial drift':'Engines engaged');break;case 'KeyU':flight.rearLook=false;if(flight.view==='turret'){flight.view=prefs.pilotView;flight.cam=null;notify(flight.view==='cockpit'?'Cockpit view':'Chase view')}else if(ship().turrets){flight.view='turret';flight.turretYaw=Math.PI;flight.turretPitch=0;flight.cam=null;notify(taskInput()==='touch'?'Turret view · drag to turn the guns · tap Turret view to return':'Turret view · mouse turns guns · U returns to flight')}else notify('This hull has no turret hardpoints');break;case 'F5':changeView();break;
  default:if(/^Numpad[0-9]$/.test(code)||keys.has('Backquote')&&/^Digit[0-9]$/.test(code)){const mount=triggerNumber(code);if(mount!==null)firePrimary(mount);break}
- if(/^Digit[1-9]$/.test(code))toggleWeapon((e.shiftKey?'t':'')+(Number(code.slice(-1))-1));}
+ if(e.altKey&&/^Digit[1-9]$/.test(code))toggleWeapon(hardpointKey(Number(code.slice(-1))));
+ }
 
 }
 document.addEventListener('keydown',e=>{
  if(mode==='menu'&&page==='bindings'&&captureFlightKey(e))return;
- if(turningPhone||$('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button,.targetpanel button,.gear button,.ship-reader button,.flight-strip button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
+ if(turningPhone||$('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button,.targetpanel button,.gear button,.ship-reader button,.flight-strip button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey&&!(mode==='flight'&&/^Digit[1-9]$/.test(e.code)))return;let code=e.code;
  if(mode==='flight'&&e.code==='Escape'&&ui.querySelector('.ship-reader')){
   e.preventDefault();if(!e.repeat)closeSchematic();return;
  }
@@ -177,11 +227,13 @@ document.addEventListener('keydown',e=>{
  // Space itself, while an unfocused Enter keeps the finale's skip shortcut.
  if(mode==='flight'&&(code==='Tab'||['Enter','Space'].includes(code)&&e.target?.closest?.('.flight-broadcast button'))&&flightBroadcastName())return;
  if(mode==='flight'){
-  code=pilotLogical(e.code);
+  // A digit held past its Option or backquote keeps the meaning it was pressed
+  // with, so its repeats cannot engage a command that no release would clear.
+  code=e.repeat&&physicalPresses.get(e.code)||flightKeyCode(e);
   // A key held through a menu or a launch first reaches the helm as a
   // repeat. Remember it too, or its release leaves the control engaged.
   if(!e.repeat||!physicalPresses.has(e.code))physicalPresses.set(e.code,code);
-  if(code!==e.code)e.preventDefault();
+  if(code!==e.code||e.altKey)e.preventDefault();
  }
  if(code==='Backspace'&&mode==='menu'&&['map','contacts','targetstatus','cargo','log','notebook','recorder'].includes(page)&&stack.includes('flight')){
   e.preventDefault();if(!e.repeat){stack.splice(stack.lastIndexOf('flight'));enterFlight(true,true);toggleFlightPanels('both')}return;
@@ -192,7 +244,9 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{
  const code=physicalPresses.get(e.code)||e.code;
- physicalPresses.delete(e.code);keys.delete(code);
+ physicalPresses.delete(e.code);
+ // F2 and 1 reach the same seat. Keep it held until both are up.
+ if(![...physicalPresses.values()].includes(code))keys.delete(code);
  // A release and new press can both arrive between physics ticks.
  if(code==='KeyJ'&&flight)flight.trackedBurst=false;
 });

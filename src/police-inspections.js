@@ -321,12 +321,17 @@ function policeHostileTo(faction){
 function policeDemandPanel(){
  return '<section class="police-demand" id="policeDemand" aria-label="Cargo demand" hidden>'+
   button('Select caller','police:mark','smallBtn police-caller')+'<p class="police-cargo"></p><span class="police-time"></span><div>'+
-  button('Jettison · F7','police:drop','smallBtn')+button('Decline · F8','police:decline','smallBtn')+'</div></section>';
+  button('Jettison','police:drop','smallBtn')+button('Decline','police:decline','smallBtn')+'</div></section>';
 }
 function updatePolicePanel(){
  const panel=document.getElementById('policeDemand');if(!panel)return;
  const order=p.policeWatch?.order;
  panel.hidden=mode!=='flight'||order?.phase!=='demand';if(panel.hidden)return;
+ const keyed=taskInput()==='keyboard';
+ for(const [id,label,key] of [['drop','Jettison','7'],['decline','Decline','8']]){
+  const answer=panel.querySelector('[data-action="police:'+id+'"]');
+  if(answer)setTaskText(answer,label+(keyed?' ['+key+']':''));
+ }
  const caller=flight.inspector,mark=panel.querySelector('.police-caller');
  const selected=!!caller&&target()===caller;
  const label=(selected?'Tracking · ':'Select · ')+DisplayNames.text(caller?.name||order.faction);

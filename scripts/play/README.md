@@ -19,6 +19,10 @@ Set `ROOK_CPU_PROFILE=1` for a separate diagnostic flight. Chrome writes
 in the Performance panel. Measure frame rates on a second run with sampling
 off. Keep the pilot, renderer, viewport and route the same.
 
+### Film the people in a live scene
+
+`cast-studio.mjs` keeps one Chrome open with the game loaded. `cast-film.mjs` takes films and stills from it, and `cast-portraits.mjs` takes faces. Each scene is drawn by the game's own render call, and a film has the recorded voices under it. The commands, scene names and joint measurements are in [the cast notes](../../docs/pass-2027-01/motion-cast.md).
+
 ### Check cockpit interference
 
 Run `node scripts/play-driver.mjs --scenario scripts/play/projector-bands.mjs --width 1440 --height 900 --output dist/review/check-bands`. Repeat with 390 × 844 in a separate output directory. The scenario takes the live windshield ink in both seats, adds stripes to expose any gaps, and compares all 128 scan addresses against the unculled effect at that viewport size. Use normal motion settings so interference is enabled.
@@ -67,6 +71,7 @@ A scenario is a module that exports `default async function(play)` and optionall
 |`task-follow.mjs`|Plain Node. A pilot who does only what the order plate says flies every job or story step. Arguments: `jobs`, `register` or `classic`, then a range.|
 |`task-phases.mjs`|Plain Node. Prints the plate for 319 saved story orders. `record` plays the campaign and saves them again.|
 |`task-tour.mjs`|Stages sixteen kinds of flight, from a dock run to mining, and captures the order plate in all three views. `TOUR=dock,mining` picks stops and `SHIP=hauler` or `SHIP=scout` changes the cockpit.|
+|`key-cues.mjs`|Presses the number row, its chords, the function-key aliases and a remap, then reads every text and canvas label over the saved orders for a function key.|
 |`task-fit.mjs`|Prints every order the task census meets on the real plate and fails if one is cut. `TASK_LINES` names a file that keeps the census between sizes.|
 |`port-tour.mjs`|Stages station rooms and a scene and captures how each marks the next step.|
 |`story-transcript.mjs`|Writes what a player sees and hears, in play order, one text file per chapter. `--slot classic` takes about seven minutes, `--slot register` about twenty seconds. Give `--out` a directory outside the repository.|
@@ -191,7 +196,7 @@ real events by the scenarios above and the game state changed as stated.
 |O / P|Scan / hail the target||
 |]|Flash the signal lamp||
 |\\|Cockpit projector check||
-|1 to 9|Toggle a gun mount; Shift+1 to 9 toggles a turret mount||
+|Option+1 to 9|Toggle a hardpoint, guns first, then turrets (Alt outside macOS)||
 |Numpad 0 to 9, or backquote held + 0 to 9|Fire one hardpoint||
 
 Outside flight: arrow keys move between menu buttons, Enter chooses, Esc goes back; in a cinematic Enter or

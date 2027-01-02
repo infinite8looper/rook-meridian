@@ -77,7 +77,7 @@ const stairsTalk=(()=>{
    nod:{witness:[[.15,.4,.6,1.0,.05],[.95,1.25,1.5,1.9,-.06],[3.0,3.3,3.5,4.0,-.045],[4.75,5.0,5.3,5.8,-.06]],rook:[[.2,.8,1.6,2.6,-.10],[5.0,5.4,5.8,6.4,.05]]},
    brow:{witness:[[.1,.4,1.5,2.2,.55],[2.6,3.0,3.8,4.4,-.35],[4.5,4.8,5.8,6.8,.75]],rook:[[0,.3,2.4,3.2,-.75],[4.6,5.0,6.4,7.6,.6]]},
    smile:{witness:[[.1,.5,1.8,2.6,.45],[4.6,5.2,6.8,8.4,.75]],rook:[[5.3,5.9,7.4,9,.45]]},lean:{witness:[[.0,.6,2.0,3.0,-.05]],rook:[[0,.2,3,4.4,-.05]]},
-   pose:[['rook','right',nape,[-1,-.5,4.6,5.7]],['witness','left',hand([.50,.80,.16],[-.72,.10,.62],[-.10,-1,.10],[.80,.72,-.16]),[1.0,1.35,1.75,2.4]]]},
+   pose:[['rook','right',nape,[-1,-.5,4.6,5.7],[.04,.06,.14]],['witness','left',hand([.50,.80,.16],[-.72,.10,.62],[-.10,-1,.10],[.80,.72,-.16]),[1.0,1.35,1.75,2.4]]]},
   [man]:{shot:[['rook',0],['two',3.45]],look:{rook:[[0,'witness'],[.55,'deck'],[1.5,'door'],[2.5,'witness'],[3.9,'door'],[4.4,'witness']],witness:[[0,'rook'],[4.1,'door'],[4.9,'rook']]},
    nod:{rook:[[.6,.85,1.0,1.4,-.05],[1.75,2.0,2.2,2.6,-.045],[3.6,3.85,4.1,4.6,.05]],witness:[[1.3,1.6,1.8,2.3,-.045],[2.7,3.0,3.2,3.7,-.04]]},
    brow:{rook:[[.3,.8,2.8,3.4,-.55],[3.5,3.8,4.6,5.8,.85]],witness:[[1.6,2.1,3.4,4.2,-.35],[3.6,4.0,5.2,6.6,.5]]},lean:{rook:[[3.4,3.9,4.8,6,-.06]]},
@@ -223,7 +223,7 @@ const stairsTalk=(()=>{
  // One company of actors working from a script's own marks and cues. The
  // arrivals hall uses it too.
  let companies=0;
- function company({blocking,eyes,places,names,cues,stageOf,present,shapeOf,rest,lying}){
+ function company({blocking,eyes,places,names,cues,stageOf,present,shapeOf,rest,lying,settle}){
  // Two companies may pose the same person. Each copy needs its own name, or
  // the renderer keeps drawing whichever it saw first.
  const people=new Map(),troupe=' of company '+ ++companies;
@@ -235,6 +235,7 @@ const stairsTalk=(()=>{
   let cached=people.get(key);
   if(cached?.first!==source.first){
    people.set(key,cached=handPose.shaped(source,joints(source),shapes[key],shapes[key],key+troupe));
+   settle?.(role,cached);
    // The pilots' bare hands were painted under a warmer lamp than their
    // faces. Correct this copy only.
    if(pilots.has(role)){
@@ -254,15 +255,17 @@ const stairsTalk=(()=>{
   const cue=cues[view.line],t=view.lineAge,stage=stageOf(view),rows=(name,role)=>swell(cue[name]?.[role],t),out={};
   const spot=name=>names[name]||blocking[stage][name]?eyeOf(name,stage):places[name];
   for(const role of present(view)){
-   const hands={};
+   const hands={};let busy=0;
    for(const side of ['left','right']){
     let at=rest?.(role,side,view)||blocking[stage][role][side];
-    for(const [who,arm,goal,[a,b,c,d]] of cue.pose||[])if(who===role&&arm===side){
-     const k=smooth(t,a,b)*(1-smooth(t,c,d));if(k)at=mix(at,goal,k);
+    for(const [who,arm,goal,[a,b,c,d],round] of cue.pose||[])if(who===role&&arm===side){
+     const k=smooth(t,a,b)*(1-smooth(t,c,d));if(k){at=mix(at,goal,k);busy=Math.max(busy,k)}
+     // A hand coming off the back of the neck goes around the shoulder.
+     if(k&&round)at={...at,wrist:V.add(at.wrist,V.mul(round,4*k*(1-k)))};
     }
     hands[side]=at;
    }
-   out[role]={look:glance(cue.look[role],t,name=>world(spot(name)),0,.15),head:glance(cue.look[role],t,name=>facing(role,stage,spot(name)),.05,.70),
+   out[role]={busy,look:glance(cue.look[role],t,name=>world(spot(name)),0,.15),head:glance(cue.look[role],t,name=>facing(role,stage,spot(name)),.05,.70),
     nod:rows('nod',role),brow:rows('brow',role),smile:rows('smile',role),lean:rows('lean',role),...hands};
   }
   return out;
@@ -270,8 +273,8 @@ const stairsTalk=(()=>{
  function actor(role,view,play){
   const stage=stageOf(view),seat=blocking[stage][role],fitted=model(role,stage),t=view.clock,{phase}=seat;
   if(seat.flat)return lying(role,view,seat,fitted,play);
-  const breath=Math.sin(t*1.47+phase*9),drift=Math.sin(t*.61+phase*17),talking=names[view.speaker]===role,mouth=talking?speech(view):null;
-  const home=set.facing(...seat.face),chest=[home+.18*normAngle(play.head[0]-home)+.008*drift,seat.chest[0]+.0045*breath+play.lean,seat.chest[1]+.006*drift];
+  const breath=Math.sin(t*1.47+phase*9),drift=Math.sin(t*.61+phase*17),talking=names[view.speaker]===role,mouth=talking?speech(view):null,[swing,tip,tilt]=castFace.posture(t,phase).map(v=>v*(1-play.busy)); // nobody resettles in the middle of a reach
+  const home=set.facing(...seat.face),chest=[home+.18*normAngle(play.head[0]-home)+.008*drift+.034*swing,seat.chest[0]+.0045*breath+.012*tip+play.lean,seat.chest[1]+.006*drift+.012*tilt];
   // Somebody at ease keeps the hanging arms of the neutral study.
   const arms=seat.easy?[]:['left','right'].map(side=>({elbow:world(play[side].elbow),clavicle:[0,0]}));
   const a={role,fitted,feet:seat.feet.map(world),ankles:seat.ankles,pos:world([0,0,0]),yaw:home,restHands:true,press:0,phase,bareHands:.9,
@@ -281,7 +284,6 @@ const stairsTalk=(()=>{
   if(mouth){
    a.speech=mouth;a.jaw=mouth.jaw;
    // Her jaw hinge travels less for the same opening.
-   if(role==='kade')a.jaw=Math.min(.92,a.jaw*1.67+.075+.049*Math.min(1,(mouth.press||0)/.7));
   }
   return a;
  }

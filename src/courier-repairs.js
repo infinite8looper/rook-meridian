@@ -71,7 +71,7 @@ function updateCourierRepairs(deck,fit,compact,width,height){
   const locked=mode!=='flight'||!!(flight.sequence||transit||warp||activeSphereFilm())||!count;
   if(key.stock===aboard&&key.count===count&&key.needed===needed&&key.disabled===locked)continue;
   Object.assign(key,{stock:aboard,count,needed,disabled:locked});
-  const label=(hull?'Hull nanobots':'Shield batteries')+' ('+pilotKey(hull?'KeyG':'KeyF')+')';
+  const label=(hull?'Hull nanobots':'Shield batteries')+' '+keyCue(hull?'KeyG':'KeyF');
   key.title=label+' · '+aboard+' aboard · '+(count?'deploy '+count:needed?'empty':hull?'hull full':'shield full');
   key.setAttribute('aria-label',key.title);
  }

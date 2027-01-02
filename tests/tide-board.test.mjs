@@ -31,10 +31,10 @@ for(const card of ['boat','kade'])test('Azure school ferry · Neri checks both r
  release(bad==='west'?'east':'west');`);
  assert.equal(run("step().phase"),'isolate');
  run(`release(bad);flight.pos=obj().pos.slice();collect(true);updateSalvageTractor(2);`);
- assert.match(run('assignmentText()'),/Dock at Azure Coast .*F3/);
+ assert.match(run('assignmentText()'),/Dock at Azure Coast .*\[2\]/);
  run("maneuver('dock',obj())");
  assert.match(run('assignmentText()'),/^Docking at Azure Coast/);
- assert.doesNotMatch(run('assignmentText()'),/F3/);
+ assert.doesNotMatch(run('assignmentText()'),/\[2\]/);
  run("dockAt(obj());stationPage('dispatch')");
  run(`
  const rows=job.tideBoard,ok=rows.findIndex((r,n)=>r.west>=24&&rows[n+1]?.east>=24);

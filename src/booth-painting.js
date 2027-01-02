@@ -74,10 +74,12 @@ const boothPainting=(()=>{
   r.begin(camera,path,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,clock);
   roomShader.around(r,'hearth',()=>{
    put('room '+path,()=>keep('room'+path,()=>room(path)),30);put('table '+path,()=>keep('top'+path,()=>top(path)),30);
-   put('cup',()=>keep(r.gl?'cup':'cup canvas',cup),r.gl?26:17,hearthBarOrigin);dress();
+   mug();dress();
   });
   r.finish(true);
  }
+ // His hand keeps the same grip at every table, so the cup goes with him.
+ const mug=(lift=0)=>{const r=renderer;r.mesh('Hearth booth cup',()=>keep(r.gl?'cup':'cup canvas',cup),V.add(hearthBarOrigin,[0,lift,0]),1,V.basis(),r.gl?26:17)};
  const preload=()=>{Art.cache(art());roomShader.prepare(renderer,'hearth')},ready=()=>!!Art.image(art());
- return {eye,lens,camera,within,render,preload,ready,art,spot,onTable};
+ return {eye,lens,camera,within,render,mug,preload,ready,art,spot,onTable};
 })();

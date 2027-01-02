@@ -170,7 +170,7 @@ function surveyedBids(good){
 function bestSurveyedBid(good){
  return surveyedBids(good).reduce((best,row)=>!best||row.price>best.price?row:best,null);
 }
-function infoFor(type,o){return Codex.describe(type==='goods'?'commodity':type,o)}
+function infoFor(type,o){return controlText(Codex.describe(type==='goods'?'commodity':type,o))}
 function measures(type,o){return Codex.metrics(type==='goods'?'commodity':type,o,p?ship():undefined)}
 function displayMetrics(type,o){let rows=measures(type,o),compare=type==='ship'?ship():type==='gun'?gun():type==='launcher'?U.secondaries[p.secondary]:null,ref=compare&&compare!==o?measures(type,compare):[];
  return '<div class="metrics">'+rows.map((m,i)=>{let base=ref.find(q=>q.label===m.label),score=Number.isFinite(m.score)?m.score:null;return '<div class="met"><span>'+esc(m.label)+'</span><b>'+esc(m.value)+'</b>'+(score===null?'':'<div class="gauge"><i style="width:'+clamp(score*100,0,100)+'%"></i>'+(Number.isFinite(base?.score)?'<em title="Currently equipped" style="left:'+clamp(base.score*100,0,100)+'%"></em>':'')+'</div>')+'</div>'}).join('')+'</div>'}

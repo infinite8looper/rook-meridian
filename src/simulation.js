@@ -1066,7 +1066,7 @@ function startPilot(slot){
   // Wick's unattended beacon has no controller. Orders keeps the live
   // docking command, including when Continue restores an active approach.
   if(guide&&step()?.quillRoom==='darkroom')notify('Flight log restored · Wick Sound');
-  else say(VoiceBank.restored+' '+(guide?guide.title+' '+guide.hint:step().text));
+  else say(VoiceBank.restored+' '+(guide?guide.title+' '+controlText(guide.hint):step().text));
  }
 }
 function gateTravel(dest){if(warp)return;flight.auto=null;flight.cruise=false;sound('jump');warp={age:0,dur:1.25,to:dest};notify('Jump clearance · '+dest)}

@@ -119,7 +119,7 @@ function poseLanternLookout(data,actor,time,{transform,segment,bend}){
  const down=sight(page),up=sight(board);
  const az=mix(.57*down[0],Math.min(chestYaw+.70,.73*up[0]),turn);
  const pitch=mix(Math.max(chestPitch-.325,down[1]*.50),Math.min(.094,up[1]*.55),turn);
- const axes=t=>V.basis(mix(chestYaw,az,t),mix(chestPitch,pitch,t));
+ const axes=t=>V.basis(mix(chestYaw,az+.012*Math.sin(time*.83)+.008*Math.sin(time*1.9),t),mix(chestPitch,pitch+.010*Math.sin(time*.61+1)+.006*breathing,t),.012*Math.sin(time*.47)*t);
  const lower=axes(.32),upper=axes(.69),gaze=axes(1);
  const middle=mountToWorld(V.sub(mid,base),at,lower,1);
  const head=mountToWorld(V.sub(skull,mid),middle,upper,1);

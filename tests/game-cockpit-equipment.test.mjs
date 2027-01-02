@@ -164,7 +164,7 @@ test('individual hardpoint triggers fire a standby gun without changing its bank
  const shot=bolts.length===1&&flight.mountFired['1']===simTime&&!('0' in flight.mountFired)&&flight.energy===energy-pilotGunPowerPercent(U.guns[0],ship());
  simTime+=2;keys.add('Backquote');keyFlight('Digit1',{});const second=bolts.length===2;
  keys.clear();transit={};simTime+=2;keyFlight('Numpad1',{});transit=null;
- keyFlight('Digit1',{});`);
+ keyFlight('Digit1',{altKey:true});`);
  assert.equal(run("shot&&second&&bolts.length===2&&weaponEnabled('0')&&!weaponEnabled('1')"),true);
 });
 

@@ -185,12 +185,12 @@ test('Hasumi’s orders stop asking for F4 once the pilot joins, even before the
  p.mission={source:'story',index:9,kesselRevision:2,step:1,n:0,system:p.system};
  spawnLocal();enterFlight();updateKesselFlight(.1);
  const leader=expeditionShip('hasumi');focusId=leader.id;`);
- assert.match(run('assignmentText()'),/F4/);
+ assert.match(run('assignmentText()'),/\[3\]/);
  run("keyFlight('F4',{})");
  assert.match(run('assignmentText()'),/Formation engaged/);
- assert.doesNotMatch(run('assignmentText()'),/F4/);
+ assert.doesNotMatch(run('assignmentText()'),/\[3\]/);
  run('manualFlight(false)');
- assert.match(run('assignmentText()'),/F4/);
+ assert.match(run('assignmentText()'),/\[3\]/);
 });
 
 test('an Eisenmark withdrawal passes between the long bow and the next cruiser',()=>{

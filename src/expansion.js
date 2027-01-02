@@ -62,7 +62,7 @@ function shipyardFrame(hull){return Universe.ships[hull?.frameIndex]||hull}
 })();
 
 /* Append-only turret catalog keeps all previous save indices stable. */
-(()=>{for(const [name,kind,color,beam] of [['Watchlight','laser','#ffc879',false],['Stormguard','pulse','#68e9ff',false],['Evening Lance','tachyon','#c99aff',true]])for(const tier of [1,3,6,9])Universe.guns.push({name:name+' Turret '+tier,registry:name+' Turret '+tier,kind,color,tier,turret:true,expansion:true,damage:8+tier*5,shieldDamage:(kind==='pulse'?3:1)*(8+tier*5),energy:3+tier*1.5,rate:beam?2:4,price:800+tier*tier*350,projectileSpeed:750,range:850+tier*25,beam,beamWidth:.22+tier*.025,beamLife:.18,description:'Independent defensive turret. Mounts only on turret hardpoints; U enters turret view.'});})();
+(()=>{for(const [name,kind,color,beam] of [['Watchlight','laser','#ffc879',false],['Stormguard','pulse','#68e9ff',false],['Evening Lance','tachyon','#c99aff',true]])for(const tier of [1,3,6,9])Universe.guns.push({name:name+' Turret '+tier,registry:name+' Turret '+tier,kind,color,tier,turret:true,expansion:true,damage:8+tier*5,shieldDamage:(kind==='pulse'?3:1)*(8+tier*5),energy:3+tier*1.5,rate:beam?2:4,price:800+tier*tier*350,projectileSpeed:750,range:850+tier*25,beam,beamWidth:.22+tier*.025,beamLife:.18,description:'Independent defensive turret. Mounts only on turret hardpoints. Turret view (U) aims it.'});})();
 
 // The gunboat plasma battery also fits civilian turret hardpoints.
 for(const tier of [1,3,6,9]){

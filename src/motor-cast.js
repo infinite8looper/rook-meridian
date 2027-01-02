@@ -134,6 +134,7 @@ const motorCast=(()=>{
   }
   const liner=new Uint8Array(size),materials=new Uint8Array(size),finish=new Uint8Array(size);
   const globes=role==='rook'||role==='kade'?[[],[]]:null;
+  const workwear=role==='clerk'||role==='fitter';
   const response=labels.map(name=>/hair|locks|wisps/.test(name)?1:/head|ear|neck|hand|arm|skin/.test(name)?2:
     /band|stud|rivet|eye/.test(name)?3:/jacket|equipment|leather|boots/.test(name)?4:0);
   for(let i=0;i<size;i++){
@@ -145,6 +146,14 @@ const motorCast=(()=>{
    }
    const x=xyz[j],y=xyz[j+1],z=xyz[j+2],u=Math.abs(x),name=labels[material];
    materials[i]=material;finish[i]=response[materials[i]];
+   // The crop is a low shell. Some of its corners were baked with the scalp
+   // beneath and came out as brown triangles. Bring those down to the hair.
+   if(workwear&&/^(cap|hair)$/.test(name)){
+    const light=(col[j]+col[j+1]+col[j+2])/3,tone=.105+.35*Math.min(light,.30),warm=[1.08,.98,.94];
+    for(let k=0;k<3;k++)col[j+k]=tone*warm[k];
+   }
+   // A few corners of the stand collar picked up the pale shirt behind it.
+   if(role==='clerk'&&name==='trim'&&y>1.45)for(let k=0;k<3;k++)col[j+k]=Math.min(col[j+k],[.20,.19,.215][k]);
    if(name==='liner')liner[i]=1;
    if(globes&&name==='eye')globes[+(x<0)].push(i);
    const right=name==='right-leg'||(name!=='left-leg'&&x>0);
@@ -152,6 +161,8 @@ const motorCast=(()=>{
    let from=0,to=0,t=0;
    if(/head|neck|eye|mouth|ear|stud|hair|cap|locks|wisps|brow|skin/.test(name)){
     to=1;t=ease(y,lip[1]-.128,lip[1]-.048);
+    // A work coat's stiff collar stands at the nape. Keep the neck under it.
+    if((role==='clerk'||role==='fitter')&&z<lip[2]-.10)t=ease(y,lip[1]-.07,lip[1]+.005);
     // The neck island extends onto Rook's trapezius. Its outer edge
     // stays under the collar as the jaw rotates across the body.
     if((role==='rook'||role==='kade')&&(name==='head'||name==='neck')){
@@ -200,10 +211,27 @@ const motorCast=(()=>{
     const lateral=ease(u,.141-.058*clavicle,.19-.035*clavicle),blend=ease(y,1.19,1.34);
     from=0;to=b;t=((name==='arm'?1:0)*(1-blend)+blend*lateral)*(1-ease(y,s[1]-.10,s[1]+.095));
    }
+   // A work coat and its set-in sleeve are separate shells. Turn both edges
+   // of the armhole by the same share, or a raised arm pulls it open.
+   if(workwear&&/coat|sleeve|lining/.test(name)&&y>1.0&&y<1.5){
+    const own=name==='sleeve'?1:0,blend=ease(y,1.03,1.22),lateral=ease(u,Math.abs(s[0])-.062,Math.abs(s[0])+.018);
+    from=0;to=b;t=(own*(1-blend)+blend*lateral)*(1-ease(y,s[1]-.10,s[1]+.095));
+   }
    // The inseam follows the pelvis. Blend down either leg over the
    // width of the crotch gusset before the two legs move independently.
    if(to===b+3)t*=1-ease(y,.612,.701)*(1-ease(u,0,.083));
    first[i]=from;second[i]=to;weight[i]=t;
+  }
+  // Scalp that shows between the corners of that shell takes the same tone.
+  if(workwear){
+   const cell=.007,near=new Map(),at=(j,d=[0,0,0])=>[0,1,2].map(k=>Math.round(xyz[j+k]/cell)+d[k]).join();
+   for(let i=0;i<size;i++)if(/^(cap|hair)$/.test(labels[materials[i]]))near.set(at(3*i),3*i);
+   for(let i=0;i<size;i++)if(labels[materials[i]]==='skin'&&xyz[3*i+1]>1.55){
+    let q=near.get(at(3*i));
+    // Above and behind the ears the shell has gaps wider than a cell.
+    if(q==null&&xyz[3*i+1]>1.645&&xyz[3*i+2]<.045)for(let d=0;d<125&&q==null;d++)q=near.get(at(3*i,[d%5-2,(d/5|0)%5-2,(d/25|0)-2]));
+    if(q!=null)for(let k=0;k<3;k++)col[3*i+k]=col[3*i+k]*.15+col[q+k]*.85;
+   }
   }
   const shorts=meta.batches?new Uint16Array(index.length):index;
   let next=0;
@@ -350,7 +378,7 @@ const motorCast=(()=>{
    for(const i of vertices){first[i]=second[i]=66+side;weight[i]=0}
    return {center,radius};
   });
-  if(role!=='lookout')expressions(data,materials);
+  if(role!=='lookout'){expressions(data,materials);castFace.fit(data,role)}
   data.handPoints=Uint32Array.from(palm.keys()).filter(i=>palm[i]).map(i=>3*i);
   if(role==='rook'||role==='kade'){
    data.press=fitPress(data);
@@ -479,6 +507,17 @@ const motorCast=(()=>{
   const t=(span*span+l1*l1-l2*l2)/(2*span);
   return [V.add(a,V.add(V.mul(u,t),V.mul(v,Math.sqrt(Math.max(0,l1*l1-t*t))))),V.add(a,V.mul(u,span))];
  }
+ // A wrist folds about 70 degrees and tips about 30 to either side. A mark
+ // that asks for more turns the whole hand back toward its forearm. The last
+ // part of the range is eased, so a moving hand never hits a stop.
+ const within=(angle,limit)=>{const a=Math.abs(angle),free=.72*limit,room=limit-free;return Math.sign(angle)*(a<free?a:free+room*(1-Math.exp((free-a)/room)))};
+ function easeWrist(hand,down){
+  const a=-V.dot(down,hand[1]),b=V.dot(down,hand[0]),c=V.dot(down,hand[2]),flat=Math.hypot(a,b);
+  const fold=Math.atan2(b,a),side=Math.atan2(c,flat),f=within(fold,1.22),d=within(side,.54);
+  if(f===fold&&d===side)return hand;
+  // Where the forearm may come from, as the hand sees it.
+  return boneRotation([0,0,0],[Math.cos(d)*Math.sin(f),-Math.cos(d)*Math.cos(f),Math.sin(d)],[0,0,0],down,hand);
+ }
  // Fit the pads in the neutral model's own coordinates. Blend adjacent
  // chains through the webbing, then unbend each phalanx around its joint.
  // The pose stays separate from the rest mesh and its measured landmarks.
@@ -593,8 +632,8 @@ const motorCast=(()=>{
  // Keep this inner loop independent of the changing set of actor goals.
  // A new reach or gait should not invalidate optimised vertex processing.
  function deform(data,matrices,xyz,points,amount,open,close,samples,acting){
-  const {first,second,weight,mouth,blink,expression,mesh:{p}}=data,{abs}=Math;
-  const [smile,brow,spread,round,press,bite,raise,center,,orbitY,curvature,tongue]=acting;
+  const {first,second,weight,mouth,blink,expression,mesh:{p}}=data,{abs,sign}=Math;
+  const [smile,brow,spread,round,press,bite,raise,center,knitted,orbitY,curvature,tongue]=acting,knit=knitted-2;
   for(let k=0,count=samples?samples.length:first.length;k<count;k++){
    const j=samples?samples[k]:3*k,i=samples?j/3:k;
    const a=matrices[first[i]],b=matrices[second[i]],v=weight[i],u=1-v;
@@ -609,10 +648,14 @@ const motorCast=(()=>{
     const lift=tongue*data.tongue[i];
     y+=.0045*lift;z+=.003*lift;
     const dx=expression[j],dy=expression[j+1],lip=expression[j+2],upper=xyz[j+1]>1.609;
-    const width=upper?brow:smile+.62*spread-.35*round;
-    x+=dx*width-(x-center)*abs(lip)*round*.22;
-    y+=dy*(upper?brow:smile)-lip*press*.001+max(0,lip)*raise*.002-min(0,lip)*bite*.003;
-    z+=abs(lip)*(.005*round-.002*smile)+min(0,lip)*bite*.002-open*mouth[i]*.31;
+    if(upper){
+     y+=dy*brow+castFace.frown[1]*lip*knit;
+     x+=sign(xyz[j]-center)*castFace.frown[0]*lip*knit;
+    }else{
+     x+=dx*(smile+.62*spread-.35*round)-(x-center)*abs(lip)*round*.22;
+     y+=dy*smile-lip*press*.001+max(0,lip)*raise*.002-min(0,lip)*bite*.003;
+     z+=abs(lip)*(.005*round-.002*smile)+min(0,lip)*bite*.002-open*mouth[i]*.31;
+    }
    }
    p[j]=u*(a[0]*x+a[1]*y+a[2]*z+a[3])+v*(b[0]*x+b[1]*y+b[2]*z+b[3]);
    p[j+1]=u*(a[4]*x+a[5]*y+a[6]*z+a[7])+v*(b[4]*x+b[5]*y+b[6]*z+b[7]);
@@ -656,7 +699,7 @@ const motorCast=(()=>{
   const lean=focus*(1-settle);
   const body=actor.body;
   const tilt=marks?marks.chest[1]:body?body[1]:restHands?(rook?-.462+.007*lead:-.562-.077*lead-.098*settle-.016*lean):actor.seatLean||-.02;
-  const turn=marks?marks.chest[0]-yaw:body?body[0]+.03*swing:restHands?(rook?.016-.038*lead:-.124-.127*lead+.022*settle-.019*lean):.03*swing;
+  const turn=marks?marks.chest[0]-yaw:body?body[0]+.075*gait*Math.cos(stride):restHands?(rook?.016-.038*lead:-.124-.127*lead+.022*settle-.019*lean):.075*gait*Math.cos(stride);
   const roll=marks?marks.chest[2]:body?body[2]:restHands?(rook?-.165+.058*lead:.03-.076*lead-.116*settle):.015*swing;
   const torso=V.basis(turn,tilt,roll);
   const pivot=[0,.93,0],belt=marks?local(marks.belt):restHands?
@@ -703,7 +746,7 @@ const motorCast=(()=>{
    const goal=actor.sight?V.mix(actor.sight[0],actor.sight[1],actor.attention??focus):actor.look;
    const delta=V.sub(local(goal),origin);
    const [dx,dy,dz]=gaze.map(axis=>V.dot(axis,delta));
-   const arc=marks?.neck ? .408 : .34;
+   const arc=marks?.neck ? .37 : .34;
    const h=clamp(Math.atan2(dx,dz),-arc,arc);
    const v=clamp(Math.atan2(dy,Math.hypot(dx,dz)),-.48,.22);
    // A downward saccade draws the upper lid down behind it.
@@ -821,6 +864,15 @@ const motorCast=(()=>{
     }
    }
    let pole=[side*.42,-.65,-.77];
+   if(!grips&&!marks&&!restHands){
+    // A relaxed arm hangs a little bent and swings against the leg on its
+    // own side, in step with the boots. Standing still it barely stirs.
+    const stride=steps[+(side<0)][2]-bones[+(side<0)].a[2],drift=.018*Math.sin(time*.52+phase*9+side);
+    const swing=gait*clamp(stride*.95,-.42,.42)+drift+.03,flex=.16+gait*(.12+.42*Math.max(0,stride));
+    const upper=V.basis(0,swing,side*.03).map(axis=>worldWeaponAxis(axis,torso)),lower=V.basis(-side*.12*gait,swing+flex,0).map(axis=>worldWeaponAxis(axis,torso));
+    wrist=V.add(shoulder,V.add(mountToWorld(V.sub(e,s),[0,0,0],upper,1),mountToWorld(V.sub(w,e),[0,0,0],lower,1)));
+    hand=lower;pole=[side*.25,-.3,-1];
+   }
    // A free hand supplies its wrist, finger direction and palm normal in
    // the room. The elbow is still solved from the two measured bones.
    const free=actor.hands?.(side);
@@ -838,6 +890,10 @@ const motorCast=(()=>{
     }else hand=aim;
     wrist=V.mix(wrist,local(free.wrist),t);
     if(free.pole)pole=V.mix(pole,free.pole,t);
+    // A forearm stops against the upper arm at about 148 degrees. A hand on
+    // its way past the shoulder keeps that far out instead of folding flat.
+    const l=dist(s,e),m=dist(e,w),near=Math.sqrt(l*l+m*m-1.696*l*m),out=V.sub(wrist,shoulder),far=Math.hypot(...out);
+    if(far<near&&far>1e-4)wrist=V.add(shoulder,V.mul(out,near/far));
    }
    // Let the planted forearm take weight near the edge of the bench.
    // The free elbow has to swing wider to clear the ribs during the pass.
@@ -866,6 +922,7 @@ const motorCast=(()=>{
     pole=V.add(V.mul(across,Math.cos(t)),V.mul(V.cross(axis,across),Math.sin(t)));
    }
    const [elbow,reach]=bend(shoulder,wrist,dist(s,e),dist(e,w),pole);
+   if(free)hand=easeWrist(hand,V.unit(V.sub(reach,elbow)));
    const hip=hipAt(h),ankle=steps[+(side>0)];
    const [knee,end]=bend(hip,ankle,dist(h,k),dist(k,a),[side*.08,0,1]);
    const j=side<0?2:8;
@@ -901,25 +958,22 @@ const motorCast=(()=>{
   }
   // Keep the last joint frames beside the rig for off-line inspection.
   data.frames=matrices;if(data.full)data.full.frames=matrices;
-  const blinkPhase=(time+phase*7+(role==='kade'?.56:0))%4.8;
+  const {blinkPhase,brow,knit,jaw}=castFace.perform(actor,time+phase*7+(role==='kade'?.56:0));
   // The upper lid closes briskly and takes longer to reopen. A blink
   // completes the remaining travel even if the pilot is looking down.
   const shut=Math.max(actor.closed||0,ease(blinkPhase,.524,.61)*(1-ease(blinkPhase,.638,.79)));
   const orbit=marks?.neck&&data.orbits?.[0];
-  const drape=orbit?(rook?.04:.14)+.64*lowerLids:.61*lowerLids;
+  const drape=Math.min(.9,(data.lidRest||0)*(orbit?.5:1)+(orbit?.42:.5)*lowerLids);
   const close=data.press||data.twist?(rook?.0078:.0097)*(drape+(1-drape)*shut):.011*shut;
   const {p,n}=mesh,{sqrt,abs}=Math;
   const speech=actor.speech,smile=actor.smile||0;
-  // Let a lip seal override the smile at the centre of the mouth.
-  // Keep the lifted cheeks while the lips meet on M, B and P.
-  const part=smile*(1-min(1,(speech?.press||0)/.70));
   // Slot zero is unused by the bone palette. Keep the performance
   // controls in its first two rows and upload them with the joints.
-  const acting=[smile,actor.brow||0,speech?.spread||0,speech?.round||0,
-   speech?.press||0,speech?.bite||0,(speech?.lipRaise||0)+1.25*part,lip[0],1,
+  const acting=[smile,brow,speech?.spread||0,speech?.round||0,
+   speech?.press||0,speech?.bite||0,speech?.lipRaise||0,lip[0],2+knit,
    orbit?.center[1]||0,orbit?1/orbit.radius[1]:0,orbit?speech?.tongue||0:0];
-  const open=(actor.jaw||0)*.013+part*.0057;
-  const lid=close+(1-shut)*smile*.0009;
+  const open=jaw*.013;
+  const lid=close+(1-shut)*smile*.0011;
   if(device){
    const {rows,controls}=(data.device??=bindDevice(data)).castRig;
    for(let i=1;i<matrices.length;i++)if(matrices[i])rows.set(matrices[i],i*12);
@@ -957,7 +1011,7 @@ const motorCast=(()=>{
    const vx=eye[0]-p[j],vy=eye[1]-p[j+1],vz=eye[2]-p[j+2],iv=1/(sqrt(vx*vx+vy*vy+vz*vz)||1);
    const facing=min(1,abs(nx*vx+ny*vy+nz*vz)*iv);
    const daylight=max(0,nx*incoming[0]+ny*incoming[1]+nz*incoming[2]);
-   const f=finish[j/3],edge=(1-facing)**2*daylight*(f===1?.34:f===2?.33:.28);
+   const f=finish[j/3],edge=(1-facing)**2*daylight*(f===1?.06:f===2?.33:.28);
    const hx=vx*iv+key[0],hy=vy*iv+key[1],hz=vz*iv+key[2];
    const shine=max(0,nx*hx+ny*hy+nz*hz)/sqrt(hx*hx+hy*hy+hz*hz||1);
    const s2=shine*shine,s4=s2*s2,s8=s4*s4,s16=s8*s8;

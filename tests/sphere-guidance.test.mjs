@@ -48,11 +48,11 @@ test('the manual run respects a different marked generator, including roll and r
   flight.pos=[-767,-406,976];objectiveId=expeditionShip('feed1').id;
   focusId=fourth().id;flight.direction=V.basis(0,0,0);`);
  assert.ok(run("maskedByPlate(fourth())&&helmButton().hidden"));
- assert.match(run('brief()'),/Generator 4.*plating.*Lift \(I\)/);
+ assert.match(run('brief()'),/Generator 4.*plating.*Lift \[I\]/);
  run("flight.direction=V.basis(0,Math.PI/2,0)");
  assert.match(run("brief()"),/Level out/);
  run("flight.direction=V.basis(0,0,Math.PI)");
- assert.match(run("brief()"),/Descend \(K\)/);
+ assert.match(run("brief()"),/Descend \[K\]/);
  run("resume()");
  assert.ok(run("target()===fourth()&&helmButton().hidden"));
  run("flight.pos=[-1000,250,-1000];hurt(fourth(),3750);setWeaponBank(true)");
@@ -62,7 +62,7 @@ test('the manual run respects a different marked generator, including roll and r
  run("setWeaponBank(true);flight.pos=[-1000,2100,-1000]");
  assert.match(run("brief()"),/Fly within/);
  run("focusId=lead().id");
- assert.match(run("brief()"),/N to select/);
+ assert.match(run("brief()"),/\[N\] to select/);
  assert.match(run('helmButton().dataset.action'),/KeyN/);
 });
 

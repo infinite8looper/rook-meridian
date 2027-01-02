@@ -125,7 +125,7 @@ test('F4 releases the convoy on the first pursuit mark, before the attacker decl
   r.contacts=[V.add(flight.pos,[0,0,1800])];yardCheckpoint('intercept');
   const mark=target(),wing=()=>pilotControlState('wing',target(),currentManeuver());`);
  assert.ok(run("mark.heronPursuer&&mark.cloak===1&&!canTrackContact(mark)&&wing().selected&&wing().available"));
- assert.match(run('brief()'),/Break formation .F4./);
+ assert.match(run('brief()'),/Break formation \[3\]/);
  run("keyFlight('F4',{})");
  assert.ok(run("!flight.auto&&target()===mark&&!wing().selected&&!wing().available"));
  run("mark.cloak=0;keyFlight('F2',{})");
@@ -139,7 +139,7 @@ test('the escort button releases formation at interception and rejoins the freig
  run("const wingAction=helmButton().dataset.action;tapHelm();s.phase='intercept';doAction(wingAction)");
  assert.equal(run('helmButton().textContent'),'Break formation');
  run("tapHelm()");
- assert.ok(run("!flight.auto&&brief().includes('Track (F2)')"));
+ assert.ok(run("!flight.auto&&brief().includes('Track [1]')"));
  run("s.phase='run';selectExpedition();tapHelm();tapHelm()");
  assert.ok(run("flight.autoMode==='formation'&&flight.auto===yardShip('heron').id"));
 });

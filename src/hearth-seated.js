@@ -131,10 +131,6 @@ const hearthSeated=(()=>{
     a.marks.head[1]+=weight*(.012*Math.sin(t)+.022*(a.jaw||0));
     a.marks.head[0]+=weight*.013*Math.cos(t*.73);
    }
-   if(a.role==='kade'&&a.speech){
-    const seal=Math.min(1,(a.speech.press||0)/.7);
-    a.jaw=Math.min(.92,a.jaw*1.67+.075+.049*seal);
-   }
   }
   return room;
  }

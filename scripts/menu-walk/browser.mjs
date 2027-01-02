@@ -111,9 +111,9 @@ export class Tab{
   this.mouse={x:x1,y:y1};
  }
  async wheel(x,y,deltaY,deltaX=0){await this.send('Input.dispatchMouseEvent',{type:'mouseWheel',x,y,deltaX,deltaY,button:'none',buttons:0,pointerType:'mouse'});await sleep(90)}
- async key(code,{shift=false,hold=0}={}){
+ async key(code,{shift=false,alt=false,hold=0}={}){
   const entry=keyTable[code];if(!entry)throw Error('Unknown key '+code);
-  const [vk,key,text]=entry,modifiers=shift?8:0;
+  const [vk,key,text]=entry,modifiers=(shift?8:0)|(alt?1:0);
   const base={code,key:shift&&key.length===1?key.toUpperCase():key,windowsVirtualKeyCode:vk,nativeVirtualKeyCode:vk,modifiers};
   await this.send('Input.dispatchKeyEvent',{type:text?'keyDown':'rawKeyDown',...base,...(text?{text:shift?text.toUpperCase():text,unmodifiedText:text}:{})});
   if(hold)await sleep(hold);

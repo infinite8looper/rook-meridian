@@ -29,12 +29,12 @@ test('a marked pursuer leaves the physical formation switch ready to break away'
  run(`focusId=escort.id;paint();press(2);
   const raider=makeEnemy(V.add(flight.pos,[0,0,260]));focusId=raider.id;paint();
   const wing=deck.courierLevers.keys[2]`);
- assert.ok(run("!wing.disabled&&wing.title==='Break formation (F4)'"));
+ assert.ok(run("!wing.disabled&&wing.title==='Break formation [3]'"));
  run('press(2)');
- assert.ok(run("!flight.auto&&target()===raider&&wing.disabled&&wing.title==='Formation (F4)'"));
- assert.equal(run('deck.courierLevers.keys[0].title'),'Track (F2)');
+ assert.ok(run("!flight.auto&&target()===raider&&wing.disabled&&wing.title==='Formation [3]'"));
+ assert.equal(run('deck.courierLevers.keys[0].title'),'Track [1]');
  run('press(0)');
- assert.equal(run('deck.courierLevers.keys[0].title'),'Release (F2)');
+ assert.equal(run('deck.courierLevers.keys[0].title'),'Release [1]');
 });
 test('courier thumb targets keep separate centres in portrait and clipped landscape',()=>{
  const run=panel();

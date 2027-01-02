@@ -37,6 +37,7 @@ const storyCast=(()=>{
   model.role=role;
   model.mesh={p:new Float32Array(size*3),n:new Float32Array(size*3),c:new Float32Array(size*3),
    castIndex,castShorts,castBatches:meta.batches,castRevision:0,study:meta.study,openCloth:true,surfaceAtlas,uv,e};
+  castFace.fit({...model,xyz:rest},role);model.lidRest=castFace.rest[role]?.lid||0;
   // Hold one hand shape through the scene and move it from the wrist.
   model.xyz=rest;model.support={rest};
   model.press={rest,end:rest,side:model.side};

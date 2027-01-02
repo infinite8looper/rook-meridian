@@ -72,7 +72,7 @@ test('Juniper relays keep the right travel direction after disruption and hold t
  assert.ok(run('s.leg===2&&s.request&&!p.mission.gateCleared'));
  run("transitStart(gate)");
  assert.match(run('assignmentText()'),/Jump queued/);
- assert.doesNotMatch(run('assignmentText()'),/Dock \(F3\)/);
+ assert.doesNotMatch(run('assignmentText()'),/Dock \[2\]/);
  run('updateAshbyGate(8)');assert.ok(run('p.mission.gateCleared'));
 });
 
@@ -249,7 +249,7 @@ test('Ashby holds at the surveyed intercept and the live pod survives reload wit
  ash.shield=0;hurt(ash,ash.maxHealth);flight.pos=obj().pos.slice();focusId=objectiveId;p.cargo.Water=holdSize();collect(true);updateSalvageTractor(1.1);
  const recovered=load()===holdSize()&&p.mission.prisoner&&step().custodyCrossing&&p.mission.slateReleased&&!p.mission.recoveryCheckpoint;
  `);
- assert.match(run('rescueAdvice'),/Air 2:00.*Tractor \(B\)/);
+ assert.match(run('rescueAdvice'),/Air 2:00.*Tractor \[B\]/);
  assert.match(run('towingAdvice'),/Tractor attached/);
  assert.ok(Math.abs(run('first')-25608.874)<.01);assert.ok(Math.abs(run('second')-5410.882)<.01);assert.equal(run('count'),4);
  for(const check of ['held','warned','ejected','podCourse','full','warning','lost','persisted','retry','recovered'])assert.ok(run(check),check);
@@ -290,7 +290,7 @@ test('the return fix and two gate approach orders follow the recovering pilot ac
  flight.pos=V.add(gate.pos,[2000,0,0]);updateCustodyCrossing(.1);
  const docking=h.docking&&obj()===gate&&homeboundOrders()[0].includes('Dock')&&!concordGateRestriction(gate);`);
  assert.match(run('gateFix'),/Objective .*Go To/);
- assert.match(run('assignmentText()'),/Dock \(F3\)/);
+ assert.match(run('assignmentText()'),/Dock \[2\]/);
  for(const check of ['silent','opening','held','called','resumed','docking'])assert.ok(run(check),check);
 });
 

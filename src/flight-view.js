@@ -1711,7 +1711,7 @@ function drawBridgeAir(w,h,g,visible,occupied){
     pressTouchSwitch={x:x/w,y:center/h,half:(half-3)/w,height:strip/2/h,action:control.action};
    }
    g.fillStyle='#9cfff0';
-   const hint=control?(ready?'TRACTOR ALL':'FLY TO '+control.pod.yardPatient.toUpperCase()):'SHIFT+'+pilotKey('KeyN')+' · SELECT POD';
+   const hint=control?(ready?'TRACTOR ALL':'FLY TO '+control.pod.yardPatient.toUpperCase()):keyCue('KeyN','SHIFT+')+' · SELECT POD';
    g.textAlign='center';projectedText(g,hint,x,center+size*.34);g.textAlign='left';
    occupied.push({x,y:center,half,clearance:strip/2+4});
   }

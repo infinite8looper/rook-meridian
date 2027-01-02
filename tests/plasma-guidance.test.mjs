@@ -134,7 +134,7 @@ test('Juniper marks visible attackers, respects manual selection and switches to
  assert.ok(run("obj()===second"));
  run("tapHelm()");
  assert.equal(run("helmLabel()"),'Pursue fighter');
- assert.match(run('brief()'),/F2 to track/);
+ assert.match(run('brief()'),/\[1\] to track/);
  run("const chase=helmButton().dataset.action;tapHelm();doAction(chase)");
  assert.ok(run("getE(flight.auto)===second&&helmLabel()===''"));
  assert.match(run('brief()'),/Aim and fire/);

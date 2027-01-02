@@ -654,7 +654,8 @@ function renderCustodyDeck(){
 }
 function beginCustodyHandoff(){
   const m=p.mission,d=currentDef();
-  const deck=m.transferDeck??={index:0,age:0,deckAge:0,expanded:m.ashbyRevision>=9,
+  // The crew lean into the trolley a second and a quarter in. Open just ahead.
+  const deck=m.transferDeck??={index:0,age:0,deckAge:1.1,expanded:m.ashbyRevision>=9,
     pendingCalls:m.slateDispatch?['credit','dispatch','leave'].filter(key=>!m.transport.reports.includes(key)):[]};
   const frames=d.outro.map(frame=>({...frame,shot:frame.shot==='deck'?'deck':'receipt'}));
   const take=(key,shot='receipt')=>{

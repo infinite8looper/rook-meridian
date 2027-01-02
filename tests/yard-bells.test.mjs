@@ -81,8 +81,8 @@ test('the bell scope names the moved approach and scan keys',()=>{
  const scopeText=[];deckText=(g,text)=>scopeText.push(text);
  const scope=d=>{scopeText.length=0;const e=site(0);flight.pos=V.add(e.pos,[0,d,0]);
   yardBellScope({beginPath(){},moveTo(){},lineTo(){},stroke(){}},e,'#fff');return scopeText.at(-1)}`);
- assert.equal(run('scope(900)'),'T · APPROACH 380 M');
- assert.equal(run('scope(340)'),'P · RECORD FOR 3 S');
+ assert.equal(run('scope(900)'),'[T] · APPROACH 380 M');
+ assert.equal(run('scope(340)'),'[P] · RECORD FOR 3 S');
  run('p.yardBells.samples[0]=true');
- assert.equal(run('scope(340)'),'ON FILE · P TO REPLAY');
+ assert.equal(run('scope(340)'),'ON FILE · [P] TO REPLAY');
 });

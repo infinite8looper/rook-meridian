@@ -77,7 +77,7 @@ const captainTalk=(()=>{
   const spot=q=>mountToWorld(q,pos,basis,1),turn=q=>worldWeaponAxis(q,basis),breath=Math.sin(t*1.41+phase*9),drift=Math.sin(t*.57+phase*17);
   const talking=names[view.speaker]==='strider',mouth=talking?speech(view):null,reach=side=>{
    if(cue.risen)return side>0?{wrist:spot([.40,1.045,-.16]),fingers:turn([.55,-.42,.18]),palm:turn([.1,-.9,-.3])}:{wrist:spot([-.275,.845,.06]),fingers:turn([.05,-1,.12]),palm:turn([1,0,-.1])};
-   const at={wrist:[side*.165,top+.030,.445],fingers:[-side*.46,-.02,.9],palm:[-side*.10,-1,0]};
+   const at={wrist:[side*.165,top+.030,.390],fingers:[-side*.46,-.02,.9],palm:[-side*.10,-1,0]};
    if(side<0){
     // A turn of the hand while he talks, and the open palm that holds the pin.
     for(const [k,to] of [[play.raise,{wrist:[-.160,top+.100,.475],fingers:[.18,.16,.95],palm:[.88,-.35,.05]}],[play.give,{wrist:[-.075,top+.150,.560],fingers:[-.10,.02,1],palm:[-.16,1,.06]}]])
@@ -123,10 +123,10 @@ const captainTalk=(()=>{
    right.wrist[1]+=.061*over;
    right.elbow=V.mix(right.elbow,[-14.19,.837,20.078],reach);
    kade.pad=right.wrist;
-   left.lift=.085*Math.sin(Math.PI*clear)-.014*clear;
-   left.pitch+=.71*clear;
-   left.roll-=.51*clear;
-   left.wrist=V.mix(left.wrist,[-14.285,.844,19.496],clear);
+   left.lift=.085*Math.sin(Math.PI*clear)+.014*clear;
+   left.pitch+=clear*(-.20-left.pitch);
+   left.roll+=clear*(.02-left.roll);
+   left.wrist=V.mix(left.wrist,[-14.285,.844,19.496],clear);left.aim+=clear*(-1.35-left.aim);
   }
   if(!cue.gone)cast.push(captain(view,play.strider));
   // The commissioning pin rides on his open fingers.
@@ -148,7 +148,8 @@ const captainTalk=(()=>{
    [right[0],right[2],.12,.13,clamp(.6-4*(right[1]-.818),.2,.6)]
   ]:[[-14.34,19.70,.13,.12,.6],[-14.22,19.90,.10,.14,.5]];
   copperCanteen.render(stage.camera,view.clock,{dusk:true,cleared:true,seated:cue.alone?['kade','guest']:['rook','kade','guest'],empty:cue.alone?['rook']:[],
-   tableSpots:[[-14.06,20.50,.10,.16,.6],[-14.20,20.72,.09,.16,.6],...palms,...(cue.risen||cue.gone?[]:[[-14.52,19.44,.065,.085,.6*(1-clamp(view.play.strider.give,0,1))],[-14.28,19.44,.065,.085,.6]])],dress(){
+   tableSpots:[[-14.06,20.50,.10,.16,.6],[-14.20,20.72,.09,.16,.6],...palms,...(cue.risen||cue.gone?[]:[[-14.52,19.385,.065,.085,.6*(1-clamp(view.play.strider.give,0,1))],[-14.28,19.385,.065,.085,.6]])],dress(){
+    if(!cue.alone)boothPainting.mug(canteenTable.top-.780);
     for(const a of stage.cast){a.eye=eye;motorCast.draw(a,view.clock,r)}
     for(const who of company.slice(0,r.gl?3:2)){const a=diner(who,view.clock);if(a.fitted){a.eye=eye;motorCast.draw(a,view.clock,r)}}
     if(stage.pin)r.mesh('commissioning pin',()=>Landmarks.copperCanteen().pin,stage.pin.pos,1,stage.pin.basis,27);
