@@ -76,7 +76,7 @@ SPELLINGS = {'okay': 'ok', 'mister': 'mr', 'missus': 'mrs', 'doctor': 'dr', 'kil
 
 
 def words(text):
-    text = text.lower().replace('’', "'").replace('%', ' percent ')
+    text = re.sub(r'(?<=\d),(?=\d{3})', '', text.lower()).replace('’', "'").replace('%', ' percent ')
     text = re.sub(r"[^a-z0-9' ]", ' ', text).replace("'", '')
     found = []
     for word in text.split():
@@ -85,6 +85,8 @@ def words(text):
             found[-1] = str(int(found[-1])+int(number))
         elif word == 'hundred' and found and found[-1].isdigit():
             found[-1] += '00'
+        elif word == 'thousand' and found and found[-1].isdigit():
+            found[-1] += '000'
         else:
             found.append(number or SPELLINGS.get(word, word))
     return found
@@ -108,7 +110,8 @@ def sounds(text):
         PRONUNCIATIONS = {}
         for word, phones in cmudict.entries():
             PRONUNCIATIONS.setdefault(word.replace("'", ''), set()).add(re.sub(r'[0-9]', '', ' '.join(phones)))
-    parts = [PRONUNCIATIONS.get(w) for w in text.split()]
+    spelled = {digits: word for word, digits in {**TENS, **NUMBERS}.items()}
+    parts = [PRONUNCIATIONS.get(spelled.get(w, w)) for w in text.split()]
     return {' '.join(x) for x in itertools.product(*parts)} if parts and all(parts) else set()
 
 
