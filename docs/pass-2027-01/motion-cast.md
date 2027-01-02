@@ -123,6 +123,10 @@ the captains' table, its live standing line, the newswire and the booth reunion 
 The flight out of Copper Reach averaged 46.6 on base and 45.5 now over four rounds of 16 seconds, and single rounds
 ranged from 33 to 54, so no difference can be read from it.
 
+agy reviewed two of the seven films with sound, the pub and the delegation. Five pub lines got a picture that fits
+their tone, the handshake was painted, and Rook's wide laugh on his last line was replaced. Its other reviews timed out,
+so the other five were judged from frames.
+
 ## Still open
 
 - The cheek scratch and the wristband are still on Rook in the reunion months later, as in the older paintings.
