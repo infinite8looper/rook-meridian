@@ -174,9 +174,19 @@ function drawExternalPilot(r,jump,lamps,stroke){
  else if(lamps)r.systemLighting=cradleLighting(sector,lamps,stroke);
  r.canvasBody=r.gl?null:inLairCore()?coreFieldOrigin:flight;drawPilotHull(r,drive);r.canvasBody=null;r.systemLighting=sector;
 }
+// The plume follows the throttle. An idle drive keeps a small pilot flame,
+// and each change of power takes a fraction of a second to spool.
+function pilotDrivePower(){
+ const f=flight,want=f.cruise?3.5:f.boost?2.8:f.engineKill?0:.18+1.17*clamp(f.throttle||0,0,1);
+ if(want<=0){f.plume={at:worldClock,power:0};return 0}
+ const q=f.plume,gap=q?worldClock-q.at:Infinity;
+ const power=gap>=0&&gap<.5?q.power+(want-q.power)*(1-Math.exp(-gap*(want>q.power?6:4))):want;
+ f.plume={at:worldClock,power};
+ return power;
+}
 function drawPilotHull(r,jumpDrive=0){
  const moored=mode==='station'||flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<=freightLatchTime;
- const engine=moored?0:flight.cruise?3.5:flight.boost?2.8:flight.engineKill?0:1+.35*flight.throttle;
+ const engine=moored?0:pilotDrivePower();
  drawShip(ship().model,flight.pos,pilotHullScale,flight.direction,ship().livery||null,Math.max(engine,jumpDrive),r,false,
   simTime<(flight.signalUntil||0),worldClock,null,pilotHullFinish(),jumpDrive,flight);
  renderPlayerEquipment();
@@ -953,6 +963,14 @@ function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.
   basis:[right,V.add(V.mul(up,c),V.mul(nose,s)),V.sub(V.mul(nose,c),V.mul(up,s))],fov};
  }
  const eye=V.add(f.pos,V.add(V.mul(forward,rear?17:-15.2),V.mul(base[1],4.7)));
+ // The camera trails by the distance an easy spring would leave at combat
+ // speed. In cruise or on a lane it rides along with the rest of the ship's
+ // travel, so the hull neither shrinks away nor snaps back into place.
+ if(f.cam&&f.camFrom){
+  const moved=V.sub(f.pos,f.camFrom),pace=V.len(moved)/Math.max(dt,1e-4),trail=pace<=120?1:(120+.1*(pace-120))/pace;
+  if(trail<1)f.cam=V.add(f.cam,V.mul(moved,1-trail));
+ }
+ f.camFrom=f.pos.slice();
  if(!f.cam||dist(eye,f.cam)>105||p.mission?.expeditionState?.plasmaWatch?.lock)f.cam=eye;
  else f.cam=V.mix(f.cam,eye,1-Math.exp(-dt*14));
  f.fov=(f.fov||1.05)+((f.cruise?1.19:1.05)-(f.fov||1.05))*(1-Math.exp(-dt*3));let c=lookAt(f.cam,V.add(f.pos,V.add(V.mul(forward,rear?-32:40),V.mul(base[1],.5))),f.fov,base[1]);if(transit?.e.kind==='gate'&&!transit.passagePhase&&!rear){

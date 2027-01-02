@@ -1156,7 +1156,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
   if(e.claimTrain||e.claimEscort){advanceParkedClaim(e,dt);continue}
   if(e.npcPort)updateNpcPort(e,dt);
   else advanceBerthTraffic(e,s.port,dt)}
- ageNpcCruiseDisruptions(dt);s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
+ bankTraffic(dt);ageNpcCruiseDisruptions(dt);s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
  if(s.kind==='launch'){
   // Stream the same nearby geometry and instrument readings as free flight.
   // The protected departure still defers damage and mission events.
@@ -1167,7 +1167,13 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
  if(q>=1){
   if((s.kind==='dock'&&(hasCopperfieldLanding(s.port)||azurePier(s.port)))||greyhavenLanding(s.port,s.kind)){
    s.surfaceAge=0;releaseShutters(s.port);openCopperfieldLanding(s);
-  }else finishApproach();
+  }else{
+   // The last frame runs a little past the end of the course. Fly that
+   // remainder so the ship does not hang for a frame at the handover.
+   const past=Math.min(dt,Math.max(0,s.t-s.duration));
+   finishApproach();
+   if(s.kind==='launch'&&mode==='flight'&&!flight.sequence)flight.pos=V.add(flight.pos,V.mul(flight.vel,past));
+  }
  }
 }
 // The last queue tick can change the camera. Paint that first seat view

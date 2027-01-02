@@ -116,6 +116,44 @@ const reels={
      e.pos=V.add([8991-${range}*.1,4006+${range}*.02,9000+${range}],V.mul(v,t))}
     if(t>1&&!e.dead)destroyShip(e,false)}`});
   }
+ },
+ // Take a trade lane from a standing start and ride it to the far ring.
+ async lane(play){
+  await play.evaluate(`p=newPilot('free');p.system='${process.env.SYSTEM||'New York'}';spawnLocal();enterFlight();(()=>{
+   const e=world.filter(e=>e.kind==='lane'&&getE(e.mate)).sort((a,b)=>dist(getE(a.mate).pos,a.pos)-dist(getE(b.mate).pos,b.pos))[0],m=getE(e.mate);
+   const axis=V.unit(V.sub(m.pos,e.pos)),b=V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]));
+   flight.pos=mountToWorld([46,18,-230],e.pos,b,1);flight.yaw=Math.atan2(axis[0],axis[2])-.2;flight.pitch=Math.asin(axis[1]);flight.direction=V.basis(flight.yaw,flight.pitch);
+   flight.view='${process.env.VIEW||'chase'}';flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=e.id;window.__lane=e})();true`);
+  await settle(play,2);
+  await play.evaluate('interact(__lane);true');
+  await record(play,'lane',{seconds:34,until:"window.__rode&&!transit&&(window.__out=(window.__out||0)+1)>60",each:"()=>{if(transit)window.__rode=true;else if(!window.__rode&&!flight.auto)interact(__lane)}"});
+ },
+ async gate(play){
+  await play.evaluate(`p=newPilot('free');p.system='${process.env.SYSTEM||'New York'}';spawnLocal();enterFlight();(()=>{
+   const e=world.find(e=>e.kind==='gate');if(!e)throw Error('No gate');
+   const axis=V.unit(V.sub([0,0,0],e.pos)),side=V.basis(Math.atan2(axis[0],axis[2]))[0];
+   flight.pos=V.add(e.pos,V.add(V.mul(axis,e.r+520),V.mul(side,120)));const d=V.unit(V.sub(e.pos,flight.pos));
+   flight.yaw=Math.atan2(d[0],d[2]);flight.pitch=Math.asin(d[1]);flight.direction=V.basis(flight.yaw,flight.pitch);
+   flight.view='${process.env.VIEW||'chase'}';flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=e.id;window.__gate=e;window.__home=p.system})();true`);
+  await settle(play,2);
+  await play.evaluate('interact(__gate);true');
+  await record(play,'gate',{seconds:45,until:"p.system!==__home&&!transit&&!warp&&(window.__out=(window.__out||0)+1)>90"});
+ },
+ // Stand off a busy port and let its traffic come and go.
+ async traffic(play){
+  await play.evaluate(`document.head.insertAdjacentHTML('beforeend','<style>#ui,#overlay,canvas.projector{opacity:0!important}</style>');p=newPilot('free');p.system='${process.env.SYSTEM||'New York'}';spawnLocal();enterFlight();(()=>{
+   const e=world.find(e=>e.name==='${process.env.PORT||'Newark Station'}'),b=berthFrame(e),side=V.basis(Math.atan2(b.axis[0],b.axis[2]))[0];
+   window.__eye=V.add(b.exit,V.add(V.mul(b.axis,150),V.add(V.mul(side,190),[0,70,0])));window.__port=e;window.__at=b.exit;
+   flight.pos=V.add(window.__eye,[0,900,0]);flight.vel=[0,0,0];flight.speed=flight.throttle=0;flight.view='chase'})();
+   const chase=chaseCam;chaseCam=dt=>window.__follow?.pos&&!__follow.dead?lookAt(V.add(__follow.pos,window.__off||[40,18,-60]),__follow.pos,.8):lookAt(__eye,__at,.9);true`);
+  await settle(play,Number(process.env.WARM||4));
+  await record(play,'traffic-port',{seconds:24});
+  // Then ride beside three ships under way, heaviest turns first.
+  for(let i=0;i<3;i++){
+   await play.evaluate(`(()=>{const near=world.filter(e=>isFlightVessel(e)&&!window.__seen?.has(e.id)&&e.model!=null).sort((a,b)=>dist(a.pos,__port.pos)-dist(b.pos,__port.pos));
+    window.__seen??=new Set();const e=near[0];__seen.add(e.id);window.__follow=e;const r=e.scale*6;window.__off=[r*1.6,r*.7,-r*1.3];flight.pos=V.add(e.pos,[0,700,0]);return e.name})()`);
+   await record(play,'traffic-ship-'+(i+1),{seconds:14,each:'()=>{flight.pos=V.add(__follow.pos,[0,700,0]);flight.vel=[0,0,0]}'});
+  }
  }
 };
 for(const [reel,system,port] of (process.env.PORTS||'').split(';').filter(Boolean).map(x=>x.split(':')))

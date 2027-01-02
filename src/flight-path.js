@@ -63,3 +63,29 @@ function steadyTrack(from,to,speed,seconds){
  const delta=V.sub(to,from),axis=V.unit(delta);
  return {pos:V.add(from,V.mul(axis,clamp(speed*seconds,0,V.len(delta)))),basis:V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]))};
 }
+
+// Traffic and patrol routes steer with yaw and pitch alone. Lean each hull
+// into its turn unless its own controller sets the roll, as fighters, berths
+// and formations do. Heavy ships lean less and more slowly.
+const bankRecords=new WeakMap();
+function bankTraffic(dt){
+ if(!(dt>0))return;
+ for(const e of world){
+  if(e.dead||e.docked||e.model==null||!isFlightVessel(e))continue;
+  const yaw=e.yaw||0,roll=e.roll||0;
+  let q=bankRecords.get(e);
+  if(!q){bankRecords.set(e,{yaw,roll,owned:0,rate:0});continue}
+  const turn=clamp(normAngle(yaw-q.yaw)/dt,-2.5,2.5);
+  q.yaw=yaw;
+  if(Math.abs(normAngle(roll-q.roll))>1e-9)q.owned=1.5;
+  q.owned=Math.max(0,q.owned-dt);
+  const speed=V.len(e.vel||[0,0,0]);
+  if(q.owned||e.npcPort||e.npcLane||e.retired){q.roll=roll;q.rate=0;continue}
+  const heavy=e.capital?2:e.scale>4.5?1:0,most=[.95,.36,.10][heavy];
+  q.rate+=(turn-q.rate)*(1-Math.exp(-dt*5));
+  const lean=speed<10?0:clamp(-Math.atan2(speed*q.rate,[38,70,160][heavy]),-most,most);
+  // A level ship which is not turning keeps its exact attitude.
+  if(Math.abs(lean)<1e-3&&Math.abs(roll)<1e-3){q.roll=roll;continue}
+  e.roll=q.roll=roll+(lean-roll)*(1-Math.exp(-dt*[3,1.8,.8][heavy]));
+ }
+}

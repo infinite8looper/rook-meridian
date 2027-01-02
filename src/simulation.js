@@ -2528,5 +2528,5 @@ function updateLocalWorld(dt,playerFrom){
   if(prisonerTow.arrived)collectAshbyPod(prisonerTow.pod,prisonerTow.end);
   else if(recoveringAshby())updatePodRecovery(dt);
  }
- bolts=bolts.filter(b=>b.age<b.ttl);for(let q of debris){q.age+=dt;q.pos=V.add(q.pos,V.mul(q.vel,dt));q.vel=V.mul(q.vel,Math.exp(-dt*1.6))}debris=debris.filter(q=>q.age<q.ttl);updateHullBreaks(dt);breakLostHulls();world=world.filter(e=>!e.dead);
+ bolts=bolts.filter(b=>b.age<b.ttl);for(let q of debris){q.age+=dt;q.pos=V.add(q.pos,V.mul(q.vel,dt));q.vel=V.mul(q.vel,Math.exp(-dt*1.6))}debris=debris.filter(q=>q.age<q.ttl);bankTraffic(dt);updateHullBreaks(dt);breakLostHulls();world=world.filter(e=>!e.dead);
 }
