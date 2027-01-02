@@ -38,6 +38,10 @@ Ranked by how many players see each one.
 | 8 | Seat press at Lantern | An untextured yellow box behind the press (the ore lift, without its ropes). The bent runner looked like the edge of the bench | The lift is left out of the close-up. The runner has painted hems and bolt slots, so its bow and its straightening can be seen | Fixed |
 | 9 | Stone stage at Beckford | The stage snapped 45 degrees in a fifth of a second. The lamp switched in one frame | The stage starts, turns and settles in about a second. The lamp fades | Fixed |
 
+## Chase view behind structure
+
+Coming off a lane under a station, the chase lens could pass behind a beam and the pilot's ship dropped out of the picture. The lens now closes in to stay on the ship's side of any station, gate or rock, and eases back out at about 2.5 per second. It never comes nearer than 8 m, so a beam closer than that can still cover the ship. Recorded with the `lane` reel.
+
 ## Looked at and left alone
 
 | Sequence | Finding |

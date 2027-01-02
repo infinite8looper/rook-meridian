@@ -18,6 +18,21 @@ test('The chase camera holds its distance at lane and cruise speed',()=>{
  }
 });
 
+test('The chase view closes in when a rock comes between it and the ship',()=>{
+ const q=JSON.parse(run(`(()=>{const keep=world,rock=world.find(e=>e.kind==='rock'&&!e.dead);
+  flight.pos=[0,0,0];flight.yaw=flight.pitch=flight.roll=0;flight.cam=flight.camFrom=null;
+  const back=V.unit([0,4.7,-15.2]),see=()=>{let c;for(let i=0;i<240;i++)c=chaseCam(1/60);return dist(c.eye,flight.pos)};
+  world=[];const open=see();
+  const stone={...rock,scale:3,r:5,pos:V.mul(back,15)};world=[stone];const first=dist(chaseCam(1/60).eye,flight.pos),near=see();
+  const axis=V.unit(V.sub(chaseCam(1/60).eye,flight.pos)),hit=entityRayHit(flight.pos,axis,stone);
+  world=[];const step=dist(chaseCam(1/60).eye,flight.pos)-near,again=see();
+  world=keep;return JSON.stringify({open,first,near,hit,step,again})})()`));
+ assert.ok(q.hit>8&&q.hit<q.open,'the rock lies on the line of sight');
+ assert.ok(q.near<q.hit&&q.first<q.hit,`the lens sits ${q.near.toFixed(1)} back with the rock at ${q.hit.toFixed(1)}`);
+ assert.ok(q.step>0&&q.step<1,'the lens eases back out');
+ assert.ok(Math.abs(q.again-q.open)<.1,'the usual distance returns');
+});
+
 test('Traffic leans into a turn and returns to level',()=>{
  const q=JSON.parse(run(`(()=>{const e=world.find(e=>isFlightVessel(e)&&e.model!=null&&!e.capital&&!e.docked&&!e.npcPort&&!e.npcLane);
   const keep=world;world=[e];e.roll=0;e.yaw=0;e.vel=[0,0,90];
