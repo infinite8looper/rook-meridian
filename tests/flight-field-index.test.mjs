@@ -45,6 +45,18 @@ test('the Wager tailings leave the actor list, and the ship meets the same rock 
  for(const [near,all,short] of hits.out){assert.deepEqual(near,all);assert.ok(short>5,'stopped '+short+' m from the centre')}
 });
 
+test('the glass at Juniper Beacon and the stones at Silver Spire leave the actor list and never move',()=>{
+ for(const tag of ['juniperCell','silverCell']){
+  const {run}=game();
+  run(`p=newPilot('classic');spawnLocal();enterFlight();
+  for(let i=0;i<140;i++)add('rock','Field stone',[6000+90*(i%14),700+90*(i/14|0),40*(i%3)],{fieldRock:true,${tag}:'cell',model:i%6,r:26,scale:26});
+  const stones=()=>JSON.stringify(world.filter(e=>e.${tag}==='cell').map(e=>[e.pos,e.yaw,e.r,e.scale])),before=stones()`);
+  assert.ok(run(`!flightActors().some(e=>e.${tag})&&nearbyFlightScene([6000,700,0],40).some(e=>e.${tag})`),tag);
+  run(`for(let i=0;i<60;i++)updateFlight(1/60)`);
+  assert.ok(run('stones()===before'),tag);
+ }
+});
+
 test('busy free flight catches up without losing elapsed time or coarsening mission updates',()=>{
  const run=field();
  run(`mode='flight';p.mission=null;renderer={gl:{}};
