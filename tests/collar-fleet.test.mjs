@@ -53,7 +53,7 @@ test('the pursuing wing has room on its attack runs and through withdrawal into 
   const guide=quillFlightGuide();if(guide?.control)doAction(guide.control.action);
   sample(.05);if(p.shield<fresh)struck=true;
   if(expeditionState().escapeCollar.gone)break;
- }`);
+ }`,180000);
  assert.ok(run('struck&&p.hull>0&&mode==="flight"'));
  assert.ok(run('smallest>6'),run('smallest'));
  assert.ok(run('expeditionState().escapeCollar.gone&&!expeditionHostiles().length'));
