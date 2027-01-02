@@ -43,6 +43,10 @@ Ranked by how many players see each one.
 
 Coming off a lane under a station, the chase lens could pass behind a beam and the pilot's ship dropped out of the picture. The lens now closes in to stay on the ship's side of any station, gate or rock, and eases back out at about 2.5 per second. It never comes nearer than 8 m, so a beam closer than that can still cover the ship. Recorded with the `lane` reel.
 
+## Launch handover
+
+The last frame of a launch covered only part of a frame's travel, so the ship hung for an instant as the pilot took over. The odd part is now shared over the last half second. Speed stays within 1 m/s of 35 m/s through the handover at 24, 60 and 144 frames per second, and the ship still ends at the berth exit.
+
 ## Looked at and left alone
 
 | Sequence | Finding |
