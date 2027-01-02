@@ -138,17 +138,12 @@ const captainTalk=(()=>{
    short&&view.card?beside(frame):frame;
   return {cast,pin,shot,camera:cameraFor(view,still,framing)};
  }
+ const mugSpot=[-14.24,20.44,.06,.06,.6];
  function render(view,dt){
   step(view,dt);
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),r=renderer,cue=cueOf(view),{eye}=stage.camera;
-  const arms=stage.cast.find(a=>a.role==='kade').marks.arms;
-  const [left,right]=arms.map(arm=>arm.wrist);
-  const palms=stage.shot==='chart'?[
-   [left[0],left[2],.10,.12,clamp(.50-4*arms[0].lift,.15,.58)],
-   [right[0],right[2],.12,.13,clamp(.6-4*(right[1]-.818),.2,.6)]
-  ]:[[-14.34,19.70,.13,.12,.6],[-14.22,19.90,.10,.14,.5]];
   copperCanteen.render(stage.camera,view.clock,{dusk:true,cleared:true,seated:cue.alone?['kade','guest']:['rook','kade','guest'],empty:cue.alone?['rook']:[],
-   tableSpots:[[-14.06,20.50,.10,.16,.6],[-14.20,20.72,.09,.16,.6],...palms,...(cue.risen||cue.gone?[]:[[-14.52,19.385,.065,.085,.6*(1-clamp(view.play.strider.give,0,1))],[-14.28,19.385,.065,.085,.6]])],dress(){
+   tableSpots:()=>[...(cue.alone?[]:[mugSpot]),...copperCanteen.handSpots(stage.cast,view.clock)],dress(){
     if(!cue.alone)boothPainting.mug(canteenTable.top-.780);
     for(const a of stage.cast){a.eye=eye;motorCast.draw(a,view.clock,r)}
     for(const who of company.slice(0,r.gl?3:2)){const a=diner(who,view.clock);if(a.fitted){a.eye=eye;motorCast.draw(a,view.clock,r)}}

@@ -3,7 +3,7 @@
 // Project each empty room from the painter's eye.
 const pubTable=(()=>{
  const {smooth,mix,swell,roles,step}=windowBooth.acting,table=.780,contact=.9785,W=1672,H=941,shape=W/H;
- const art='art/university-table-empty.webp',painted='art/university-table.webp',wet='art/horizon-capital-rain.webp',skins=['art/pub-rook-1.webp','art/seated-rook-1.webp','art/seated-kade-1.webp'];
+ const art='art/university-table-empty.webp',painted='art/university-table.webp',wet='art/horizon-capital-rain.webp',skins=['art/pub-rook-2.webp','art/seated-rook-2.webp','art/seated-kade-2.webp'];
  // The table's painted ellipse and the horizon give the lens and its height.
  const eye=[0,1.118,0],fov=.2797,k=Math.tan(fov/2),tilt=-.0436,middle=[-.092,2.59],radius=.42;
  const [right,up,ahead]=lookAt(eye,V.add(eye,[1,tilt,0]),fov).basis;
@@ -18,22 +18,25 @@ const pubTable=(()=>{
  // Rook's near elbow outside his coat and both hands clear of the cup.
  const clasp=[{elbow:at(-.48,.84,2.85),wrist:at(-.35,.81,2.72),aim:bearing(1,-1.32),pitch:-.06,roll:-.25},
   {elbow:at(-.55,.85,2.25),wrist:at(-.325,.818,2.53),aim:-3.19,roll:-1.37,swivel:.30,rest:true}];
+ // While they are two she leans on the newspaper. Her arms cross once Voss sits.
+ const leaning=[{elbow:at(.34,.845,2.93),wrist:at(.07,.82,2.80),aim:bearing(-.26,-.10),pitch:-.06,roll:-.05,swivel:0},
+  {elbow:at(-.10,.85,2.74),wrist:at(.13,.82,2.60),aim:bearing(1,-.10),pitch:-.04,roll:.05,rest:true}];
  const crossed=[{elbow:at(.36,.845,3.06),wrist:at(.09,.82,2.93),aim:bearing(-.26,-.10),pitch:-.06,roll:-.05,swivel:0},
   {elbow:at(-.08,.85,2.93),wrist:at(.155,.858,2.87),aim:bearing(1,.12),pitch:-.10,roll:.05}];
  const people={
   rook:{hands:[-.445,2.60],body:[.82,-.62],arms:clasp,turn:.76,upright:.02,sink:.115,smile:0,brow:.30,look:'kade'},
-  kade:{hands:[.19,3.00],body:[-.10,-1],arms:crossed,turn:.84,upright:0,sink:.09,smile:0,brow:.35,look:'rook'}
+  kade:{hands:[.19,2.88],body:[-.10,-1],arms:leaning,turn:.84,upright:0,sink:.09,smile:0,brow:.35,look:'rook'}
  };
  function seat(role,plan=people){
   const {hands,body,sink}=plan[role],from=windowBooth.seats[role],turn=normAngle(bearing(...body)-from.chest[0]),c=Math.cos(turn),s=Math.sin(turn);
   const pivot=V.mul(V.add(from.arms[0].wrist,from.arms[1].wrist),.5),to=at(hands[0],0,hands[1]);
   const move=(q,drop=0)=>{const x=q[0]-pivot[0],z=q[2]-pivot[2];return [to[0]+x*c+z*s,q[1]-drop,to[2]-x*s+z*c]};
   return {phase:from.phase,support:from.support||0,belt:move(from.belt,sink),chest:[from.chest[0]+turn,from.chest[1]+plan[role].upright,from.chest[2]],neck:from.neck,roll:from.head[2],feet:from.feet.map(q=>move(q)),
-   arms:from.arms.map((arm,i)=>({...arm,elbow:move(arm.elbow),wrist:move(arm.wrist),aim:arm.aim+turn,...plan[role].arms?.[i]}))};
+   arms:from.arms.map((arm,i)=>({...arm,rest:false,elbow:move(arm.elbow),wrist:move(arm.wrist),aim:arm.aim+turn,...plan[role].arms?.[i]}))};
  }
  const seats={rook:seat('rook'),kade:seat('kade')};
  // Daylight from the window, against the amber the two were painted under.
- const tones={voss:{skin:[.72,.69,.66],hand:[.82,.76,.72],hair:[.95,.9,.85],cloth:[.81,.79,.76]},rook:{skin:[.88,.84,.76],hand:[.80,.86,.84],hair:[1.24,1.13,.92],cloth:[.72,.62,.56]},kade:{skin:[.86,.75,.65],hand:[.84,.79,.74],hair:[.86,.80,.74],cloth:[.66,.62,.56]}};
+ const tones={voss:{skin:[.72,.69,.66],hand:[.82,.76,.72],hair:[.95,.9,.85],cloth:[.81,.79,.76]},rook:{skin:[.88,.84,.76],hand:[.80,.86,.84],hair:[.92,.86,.76],cloth:[.72,.62,.56]},kade:{skin:[.86,.75,.65],hand:[.84,.79,.74],hair:[.86,.80,.74],cloth:[.66,.62,.56]}};
  const lit=new Map();
  function model(role){
   const base=role==='voss'?storyCast.get(role):windowBooth.acting.model(role);
@@ -114,7 +117,7 @@ const pubTable=(()=>{
    let shade=1;
    for(const [a,,b] of hands)shade*=1-.49*Math.exp(-((x-a)**2/.012+(z-b)**2/.004));
    shade*=1-.27*Math.exp(-((x-2.49)**2/.033+(z-.46)**2/.051));
-   m.c[j]=m.c[j+1]=m.c[j+2]=shade;
+   m.c[j]=m.c[j+1]=m.c[j+2]=shade;m.e[j/3]=shade-1;
   }
   return m;
  }
@@ -133,7 +136,7 @@ const pubTable=(()=>{
   const targets=view.company?companyEyes:eyes,s=(view.company?bench:seats)[role],fitted=model(role),t=view.clock,breath=Math.sin(t*1.47+s.phase*9);
   const d=V.sub(cue.target,targets[role]),toward=Math.atan2(d[0],d[2]),yaw=s.chest[0]+clamp(normAngle(toward-s.chest[0]),-1.35,1.35)*turn;
   const talking=(view.speaker==='Voss'?'voss':roles[view.speaker])===role,mouth=talking?windowBooth.acting.speech(view):null;
-  const arms=s.arms.map(arm=>({...arm}));if(role!=='voss')arms[1].contactPad=fitted.bones[1].w;
+  const arms=s.arms.map(arm=>({...arm,seat:view.company?0:s.support}));if(role!=='voss')arms[1].contactPad=fitted.bones[1].w;
   const a={role,fitted,feet:s.feet,pos:[s.belt[0],(view.company?mapLevel:table)-contact+s.support,s.belt[2]],yaw:s.chest[0],restHands:true,bareHands:.86,grips:()=>[0,0,0],press:0,phase:s.phase,
    marks:{belt:s.belt.slice(),chest:V.add(s.chest,[0,.0045*breath,0]),neck:s.neck,head:[yaw,(view.company?(role==='voss'?-.23:-.15):-.05)+.008*breath-.16*cue.down-cue.nod,s.roll*.5],arms},
    look:V.mix(cue.target,at(-.06,.8,2.64),cue.down),brow:brow+cue.lift,smile:smile+cue.smile,jaw:0,closed:role==='kade'?(view.company?.14:.34):.06};

@@ -47,7 +47,7 @@ const castLight=(()=>{
  }
  function restNormals(data){
   const p=data.support?.rest||data.xyz,n=new Float32Array(p.length);
-  motorCast.accumulateNormals(data,p,n);
+  motorCast.accumulateNormals(data,p,n);motorCast.combHair(data,p,n);
   for(let i=0;i<n.length;i+=3){const d=Math.hypot(n[i],n[i+1],n[i+2]);if(d){n[i]/=d;n[i+1]/=d;n[i+2]/=d}else n[i+1]=1}
   return n;
  }

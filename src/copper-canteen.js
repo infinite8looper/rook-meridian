@@ -323,6 +323,35 @@ const copperCanteen=(()=>{
   }
   return map;
  }
+ // Soft dark under each hand and bare forearm, read from the posed arm, so the
+ // shadow is under the skin and fades as a hand lifts.
+ const touching=new WeakMap();
+ // Drawing the shadow takes a few milliseconds, and resting hands barely move,
+ // so the spots are read again about seven times a second.
+ let handled={clock:-1,cast:'',spots:[]};
+ function handSpots(cast,clock,level=canteenTable.top){
+  const who=cast.map(a=>a.role).join();
+  if(handled.cast===who&&clock>=handled.clock&&clock-handled.clock<.14)return handled.spots;
+  const spots=[];
+  for(const a of cast){
+   const d=a.fitted,f=d?.frames,rest=d?.support?.rest||d?.xyz;if(!f||!a.marks)continue;
+   let points=touching.get(d);
+   if(!points){
+    points=[];for(let i=0;i<d.finish.length;i++)if(rest[3*i+1]<1.04&&d.finish[i]===2&&Math.abs(rest[3*i])>.15)points.push(i);
+    const every=Math.max(1,Math.floor(points.length/260));points=points.filter((_,k)=>k%every===0);touching.set(d,points);
+   }
+   const c=Math.cos(a.yaw),s=Math.sin(a.yaw);
+   for(const i of points){
+    const q=[rest[3*i],rest[3*i+1],rest[3*i+2]],A=f[d.first[i]],B=f[d.second[i]],u=d.weight[i];if(!A||!B)continue;
+    const [x,y,z]=[0,4,8].map(k=>(A[k]*q[0]+A[k+1]*q[1]+A[k+2]*q[2]+A[k+3])*(1-u)+(B[k]*q[0]+B[k+1]*q[1]+B[k+2]*q[2]+B[k+3])*u);
+    const high=y+a.pos[1]-level;if(high<-.02||high>.11)continue;
+    const wide=.016+.35*Math.max(0,high),near=v=>Math.round(v*250)/250;
+    spots.push([near(a.pos[0]+c*x+s*z),near(a.pos[2]+c*z-s*x),near(wide),near(wide),Math.round(1000*.20*(.016/wide)**2.6)/1000]);
+   }
+  }
+  handled={clock,cast:who,spots};
+  return spots;
+ }
  const settled=[];
  for(const [x,z] of canteenDining){settled.push([x,z,.62,.62,.55]);for(let k=0;k<4;k++)settled.push([x+.8*Math.cos([.2,1.9,3.5,5][k]),z+.8*Math.sin([.2,1.9,3.5,5][k]),.24,.24,.35])}
  for(let z=15;z<30;z+=1.1)settled.push([canteenRoom.window,z,.8,1,.5]);
@@ -340,7 +369,7 @@ const copperCanteen=(()=>{
   // People first, so the room behind them is not lit for nothing.
   dress?.();
   const light=shade('floor',{x0:-20.4,z0:15,w:212,h:250,density:16,planeY:0},[...settled,...[...seated,...empty].map(role=>{const {pos}=chairs[role];return [pos[0],pos[2],.42,.42,.55]})]);
-  const top=shade('table',{x0:-15.2,z0:19.2,w:132,h:248,density:100,planeY:canteenTable.top},[...(cleared?[]:[[kit[0],kit[2],.21,.25,.75],[receiver.at[0],receiver.at[2],.10,.14,.5]]),[-14.90,21.36,.085,.085,.8],[-14.66,21.02,.095,.095,.8],[paper.at[0],paper.at[2],.36,.48,.16],...tableSpots]);
+  const top=shade('table',{x0:-15.2,z0:19.2,w:132,h:248,density:100,planeY:canteenTable.top},[...(cleared?[]:[[kit[0],kit[2],.21,.25,.75],[receiver.at[0],receiver.at[2],.10,.14,.5]]),[-14.90,21.36,.085,.085,.8],[-14.66,21.02,.095,.095,.8],[paper.at[0],paper.at[2],.36,.48,.16],...(typeof tableSpots==='function'?tableSpots():tableSpots)]);
   const mesh=(name,part,light=null,pos=[0,0,0],basis=null)=>r.mesh('copper canteen '+name,()=>set[part],pos,1,basis,27,'#ffffff',null,light);
   r.mesh('copper canteen view '+dusk,()=>({...set.view,surfaceAtlas:'art/copper-canteen-'+(dusk?'dusk':'day')+'.webp'}),[0,0,0],1,null,30);
   mesh('shell','shell');mesh('floor','floor',light);mesh('seats','seats');mesh('table','table',top);mesh('props','props');mesh('screen','screen');if(!cleared)mesh('kit','kit');
@@ -353,5 +382,5 @@ const copperCanteen=(()=>{
  }
  const preload=(dusk=false)=>{roomShader.prepare(renderer);for(const name of art)Art.cache('art/'+name+'.webp');if(dusk)Art.cache('art/copper-canteen-dusk.webp')};
  const ready=(dusk=false)=>art.every(name=>Art.image('art/'+name+'.webp'))&&(!dusk||!!Art.image('art/copper-canteen-dusk.webp'));
- return {render,preload,ready,chairs,screen:canteenScreen};
+ return {render,handSpots,preload,ready,chairs,screen:canteenScreen};
 })();
