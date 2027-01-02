@@ -154,6 +154,18 @@ const reels={
     window.__seen??=new Set();const e=near[0];__seen.add(e.id);window.__follow=e;const r=e.scale*6;window.__off=[r*1.6,r*.7,-r*1.3];flight.pos=V.add(e.pos,[0,700,0]);return e.name})()`);
    await record(play,'traffic-ship-'+(i+1),{seconds:14,each:'()=>{flight.pos=V.add(__follow.pos,[0,700,0]);flight.vel=[0,0,0]}'});
   }
+ },
+ // Draw a loose crate aboard, then graze a rock at walking pace.
+ async cargo(play){
+  await play.evaluate(`p=newPilot('free');p.system='New York';spawnLocal();enterFlight();flight.view='${process.env.VIEW||'chase'}';
+   flight.pos=[9000,4000,9000];flight.yaw=flight.pitch=flight.roll=0;flight.direction=V.basis(0,0);flight.vel=[0,0,0];flight.speed=flight.throttle=0;
+   add('salvage','Loose cargo',[9024,4010,9090],{good:'Food Rations',r:3,scale:2,vel:[0,0,0],mass:1});true`);
+  await settle(play,2);
+  await play.evaluate('collect();true');
+  await record(play,'cargo',{seconds:9});
+  await play.evaluate(`(()=>{const e=world.filter(e=>e.kind==='asteroid').sort((a,b)=>a.r-b.r)[0]||world.find(e=>e.fieldRock);
+   flight.pos=V.add(e.pos,[e.r*.55,0,-e.r-70]);flight.yaw=flight.pitch=flight.roll=0;flight.direction=V.basis(0,0);flight.cam=null;flight.throttle=.9;flight.speed=60;flight.vel=[0,0,60]})();true`);
+  await record(play,'collide',{seconds:7});
  }
 };
 for(const [reel,system,port] of (process.env.PORTS||'').split(';').filter(Boolean).map(x=>x.split(':')))

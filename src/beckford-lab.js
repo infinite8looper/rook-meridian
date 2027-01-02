@@ -502,8 +502,14 @@ function advanceBeckfordBench(dt){
  v.clock+=dt;v.age+=dt;m.labMoment={line:v.i,age:v.age,clock:v.clock};
  const view=m.labBench||{},inspection=view.inspecting&&v.i>=beckfordTalk.door.length;
  const lit=view.light!==false,goal=view.target||0,current=view.position??0;
- const delta=clamp(goal-current,-dt*31,dt*31),turn=current+delta;
+ // The stage is a heavy geared plate. It starts gently, turns at a hand
+ // wheel's pace and slows into each stop.
+ const left=goal-current,way=Math.sign(left),pace=Math.min((v.spin||0)+dt*34,14,Math.sqrt(2*22*Math.abs(left))+.35);
+ const delta=left?way*Math.min(Math.abs(left),pace*dt):0,turn=delta===left?goal:current+delta;
+ v.spin=turn===goal?0:pace;
  if(delta)view.position=turn;
+ // The filament takes a moment to warm or die.
+ v.lampLevel=v.lampLevel==null?+lit:v.lampLevel+clamp(+lit-v.lampLevel,-dt*3.2,dt*3.2);
  if(inspection&&lit&&delta&&!view.observed){
    view.watched=(view.watched||0)+Math.abs(delta);
    if(view.watched>=8){
@@ -529,7 +535,7 @@ function advanceBeckfordBench(dt){
  const stop=((Math.round(turn)%beckfordStoneStops)+beckfordStoneStops)%beckfordStoneStops;
  const blend=clamp((view.approach??0)+(inspection?1:-1)*dt/.78,0,1);
  if(m.labBench)view.approach=blend;
- return {turn,stop,lit,travel:smoothStep(blend)};
+ return {turn,stop,lit:v.lampLevel>.5,lamp:smoothStep(v.lampLevel),travel:smoothStep(blend)};
 }
 function wardMeter(call,dt){
  const time=AudioDeck.recordedTime?.(call.key);
@@ -550,7 +556,7 @@ function wardMeter(call,dt){
 function renderBeckfordLab(dt){
  if(!beckfordVisit||!atBeckford())return;
  const v=beckfordVisit,stone=beckfordBench.stone;
- const {turn,stop,lit,travel:zoom}=advanceBeckfordBench(dt);
+ const {turn,stop,lit,lamp,travel:zoom}=advanceBeckfordBench(dt);
  const mouth=v.call?wardMeter(v.call,dt):recordedJaw(hearthSpeech[VoiceBank.key(v.line,v.speaker)],v.age);
  if(renderer.presentingStory){
   if(v.insert&&v.i===beckfordTalk.door.length+1)beckfordScreening(v,dt);
@@ -560,7 +566,7 @@ function renderBeckfordLab(dt){
  const travel=renderer.presentingStory?1:zoom;
  const camera=lookAt(V.mix([.22,1.34,1.28],beckfordBench.inspectEye,travel),
    V.mix([.03,1.205,-.50],stone,travel),.96-.45*travel);
- camera.enclosedWorkroom=true;camera.workLamps=[[...beckfordBench.lamp,lit?1.12:.03],[-1.56,2.18,.22,.55]];
+ camera.enclosedWorkroom=true;camera.workLamps=[[...beckfordBench.lamp,.03+1.09*lamp],[-1.56,2.18,.22,.55]];
  const r=renderer,up=V.basis(),loc=laneRoutePort('Beckford Research Station');
  r.fog=null;r.spaceDust=null;r.begin(camera,'art/sky-'+regionArt()+'.webp','#64757c',prefs.quality,null,{pos:[-3000,5000,-6500],directional:true});
  // Translate the actual flight-scale collecting arms into the lab's frame.
@@ -578,7 +584,7 @@ function renderBeckfordLab(dt){
  const alarm=v.i>=beckfordTalk.door.length+beckfordTalk.stone.length+1;
  if(alarm&&v.clock%1.8<.72)r.glow([2.20,1.07,-1.68],'#f49960',.08);
  const visible=v.i>=beckfordTalk.door.length;
- if(visible)r.mesh('Kez stone '+stop+' '+lit,()=>Landmarks.beckfordStone(stop,lit),stone,1,up,27);
+ if(visible)r.mesh('Kez stone '+stop+' '+lit,()=>Landmarks.beckfordStone(stop,lit),stone,1,turn===Math.round(turn)?up:V.basis((turn-Math.round(turn))*2*Math.PI/beckfordStoneStops),27);
  // Only the locked views have a stationary room. The people, alarm glow and
  // switchboard keep drawing over it even while a recorded call is playing.
  if(!r.gl&&r.faces&&(travel===0||travel===1)&&Number.isInteger(turn))camera.fixedRoomCount=r.faces.length;
