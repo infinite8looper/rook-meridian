@@ -105,7 +105,7 @@ where somebody does something with the body.
 |Copper Reach canteen with Kade|8, also shown behind the contract|the broadcast|
 |University pub|10, plus the two that were there|nothing|
 |Last booth|5|Orrel laying down the number and Rook taking it|
-|Border delegation|5|the handshake|
+|Border delegation|6|nothing. In the live version the two hands passed through each other|
 
 - `windowBooth.acting.paintings(set,rows)` holds the picture, its start second and its drift for each line.
   A picture that has not arrived by 0.6 s leaves that whole line live. `windowBooth.painted=false` in the page

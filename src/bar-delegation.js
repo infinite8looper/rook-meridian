@@ -77,10 +77,10 @@ const barDelegation=(()=>{
   return m;
  }
  const meshes=new Map(),keep=(key,make)=>{if(!meshes.has(key))meshes.set(key,make());return meshes.get(key)};
- // The talking is painted. The handshake stays live.
+ // Every line is painted, and so is the handshake.
  const near=[[.98,.5,.2],[.91,.5,.08]],full=[[1,.5,.5],[.95,.5,.4]];
  const canvases=paintings('delegation',{
-  [envoy]:[['all',0,full]],[introduction]:[['petra-remembers',0,near],['rook-listens',3.55,near],['petra-glad',5.45,near],[null,7.05]],[free]:[['rook-listens',0,near],['rook-grins',2.1,near],['all',4.2,full]]
+  [envoy]:[['all',0,full]],[introduction]:[['petra-remembers',0,near],['rook-listens',3.55,near],['petra-glad',5.45,near],['handshake',7.05,full]],[free]:[['rook-easy',0,near]]
  });
  function render(view,dt){
   step(view,dt);

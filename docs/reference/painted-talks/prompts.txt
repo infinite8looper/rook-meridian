@@ -136,6 +136,12 @@ In this set everybody stands. Close shots run from the middle of the chest up.
 4. rook-listens.png: Rook at the left of the picture, close shot, looking right at Petra. Respectful, attentive, a small smile.
 5. rook-grins.png: the same close shot of Rook. He orders a round for everybody. A full easy grin, the first careless one in the story, head turned a little to call across the room to the right.
 
+=== Border delegation, second set ===
+References: ../deleg/all.png fixes the room, light, clothes and places of this scene. ../deleg/rook-listens.png, ../deleg/rook-grins.png and ../deleg/petra-glad.png are the finished close-ups. Keep faces, clothes, props and light exactly the same.
+The arrivals bar at Hearth, night. Rook at the LEFT, Petra at the RIGHT, Kade between them and a step behind.
+1. handshake.png: Rook and Petra shake hands. Medium shot of all three from the waist up, the clasped hands in the middle of the picture, clear of the lower quarter. Each uses the RIGHT hand, so the white wristband is on Rook's shaking wrist. One clean natural clasp: each thumb on top, fingers wrapped round the other's hand, both forearms and sleeves fully visible and separate, no finger passing through anything. Petra smiles warmly at Rook, he gives a small modest smile back, Kade looks on, pleased. Rook's jacket is open with rolled sleeves, as in all.png. Kade has the star medal and no badge. Petra's half-sun pin stays on her lapel.
+2. rook-easy.png: same framing and place as rook-listens.png. Rook has turned his head a little further to call across to a friend at the bar, off the right edge. An easy, relaxed half smile, lips barely parted, one eyebrow slightly up: a dry, calm joke about paying for the drinks. NOT a laugh, no wide open mouth.
+
 === Last booth ===
 References in ../ref/: hearth-last-booth.png is the finished painting of this meeting. It fixes both faces, clothes, room and light. last-live.jpg shows the live placing and props. In ../booth/: rook-wry.png, more of Rook's face.
 The last booth of the bar, late, heavy rain. Dark brown leather bench, round dark table, one brass lamp with a dome shade between the two men, rain on the curved window, harbor lights, a caged wall lamp at the right. Dim and warm. A small red matchbook lies on the table. Rook has a dented steel mug in his right hand.
