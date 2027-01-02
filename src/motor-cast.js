@@ -134,6 +134,7 @@ const motorCast=(()=>{
   }
   const liner=new Uint8Array(size),materials=new Uint8Array(size),finish=new Uint8Array(size);
   const globes=role==='rook'||role==='kade'?[[],[]]:null;
+  const workwear=role==='clerk'||role==='fitter';
   const response=labels.map(name=>/hair|locks|wisps/.test(name)?1:/head|ear|neck|hand|arm|skin/.test(name)?2:
     /band|stud|rivet|eye/.test(name)?3:/jacket|equipment|leather|boots/.test(name)?4:0);
   for(let i=0;i<size;i++){
@@ -145,6 +146,14 @@ const motorCast=(()=>{
    }
    const x=xyz[j],y=xyz[j+1],z=xyz[j+2],u=Math.abs(x),name=labels[material];
    materials[i]=material;finish[i]=response[materials[i]];
+   // The crop is a low shell. Some of its corners were baked with the scalp
+   // beneath and came out as brown triangles. Bring those down to the hair.
+   if(workwear&&/^(cap|hair)$/.test(name)){
+    const light=(col[j]+col[j+1]+col[j+2])/3,tone=.105+.35*Math.min(light,.30),warm=[1.08,.98,.94];
+    for(let k=0;k<3;k++)col[j+k]=tone*warm[k];
+   }
+   // A few corners of the stand collar picked up the pale shirt behind it.
+   if(role==='clerk'&&name==='trim'&&y>1.45)for(let k=0;k<3;k++)col[j+k]=Math.min(col[j+k],[.20,.19,.215][k]);
    if(name==='liner')liner[i]=1;
    if(globes&&name==='eye')globes[+(x<0)].push(i);
    const right=name==='right-leg'||(name!=='left-leg'&&x>0);
@@ -204,14 +213,25 @@ const motorCast=(()=>{
    }
    // A work coat and its set-in sleeve are separate shells. Turn both edges
    // of the armhole by the same share, or a raised arm pulls it open.
-   if((role==='clerk'||role==='fitter')&&/coat|sleeve|lining/.test(name)&&y>1.10&&y<1.5){
-    const own=name==='sleeve'?1:0,blend=ease(y,1.13,1.29),lateral=ease(u,Math.abs(s[0])-.062,Math.abs(s[0])+.018);
+   if(workwear&&/coat|sleeve|lining/.test(name)&&y>1.0&&y<1.5){
+    const own=name==='sleeve'?1:0,blend=ease(y,1.03,1.22),lateral=ease(u,Math.abs(s[0])-.062,Math.abs(s[0])+.018);
     from=0;to=b;t=(own*(1-blend)+blend*lateral)*(1-ease(y,s[1]-.10,s[1]+.095));
    }
    // The inseam follows the pelvis. Blend down either leg over the
    // width of the crotch gusset before the two legs move independently.
    if(to===b+3)t*=1-ease(y,.612,.701)*(1-ease(u,0,.083));
    first[i]=from;second[i]=to;weight[i]=t;
+  }
+  // Scalp that shows between the corners of that shell takes the same tone.
+  if(workwear){
+   const cell=.007,near=new Map(),at=(j,d=[0,0,0])=>[0,1,2].map(k=>Math.round(xyz[j+k]/cell)+d[k]).join();
+   for(let i=0;i<size;i++)if(/^(cap|hair)$/.test(labels[materials[i]]))near.set(at(3*i),3*i);
+   for(let i=0;i<size;i++)if(labels[materials[i]]==='skin'&&xyz[3*i+1]>1.55){
+    let q=near.get(at(3*i));
+    // Above and behind the ears the shell has gaps wider than a cell.
+    if(q==null&&xyz[3*i+1]>1.645&&xyz[3*i+2]<.045)for(let d=0;d<125&&q==null;d++)q=near.get(at(3*i,[d%5-2,(d/5|0)%5-2,(d/25|0)-2]));
+    if(q!=null)for(let k=0;k<3;k++)col[3*i+k]=col[3*i+k]*.15+col[q+k]*.85;
+   }
   }
   const shorts=meta.batches?new Uint16Array(index.length):index;
   let next=0;

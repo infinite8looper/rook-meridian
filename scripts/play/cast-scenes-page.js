@@ -47,6 +47,11 @@ window.castStudio=(()=>{
    p.recruitment??={};p.hearthConcern='lonner';Object.assign(p.recruitment,{outfit:i,bayView:i<3?'bench':'pair'});
    motorPoolVisit={speaker,line,age:t,clock:from+t,passStart:undefined};renderMotorPool(0);
   }]})},
+  // Before Kade is asked for a ship, the clerk sends Rook back to the bar.
+  clerk:()=>[[...hearthCounterLines.waiting,t=>{
+   p.recruitment??={};p.hearthConcern='';Object.assign(p.recruitment,{outfit:0,bayView:'bench'});
+   motorPoolVisit={speaker:hearthCounterLines.waiting[0],line:hearthCounterLines.waiting[1],age:t,clock:t,passStart:undefined};renderMotorPool(0);
+  },9]],
   // Lantern's traffic desk. Nobody speaks. The book takes ten seconds to fill.
   lookout:()=>[['','',t=>{
    const c=3,def=ClassicStory[c],i=def.steps.findIndex(s=>s.refugeRoom==='lantern'),st=def.steps[i];
@@ -69,10 +74,10 @@ window.castStudio=(()=>{
  const preload={arrival:()=>arrivalTalk.preload(),entrance:()=>barEntrance.preload(),counter:()=>counterTalk.preload(),aisle:()=>barAisle.preload(),
   booth:()=>windowBooth.preload(false),boothAsk:()=>windowBooth.preload(false),boothCase:()=>windowBooth.preload(),boothReunion:()=>windowBooth.preload(),
   stairsPad:()=>stairsTalk.preload('pad'),stairsAfter:()=>stairsTalk.preload('after'),stairsWitness:()=>stairsTalk.preload('witness'),apronOfficer:()=>stairsTalk.preload('officer'),apronKez:()=>stairsTalk.preload('kez'),
-  copper:()=>copperTalk.preload(),captain:()=>captainTalk.preload(),barReturn:()=>barReturn.preload(),delegation:()=>barDelegation.preload(),slate:()=>slateDeck.preload(),lookout:()=>motorCast.preload(['lookout']),pool:()=>{hearthSeated.preload();motorCast.preload(['fitter']);roomShader.prepare(renderer,'hearth')},golden:()=>goldenGroundPreload(),pub:()=>pubTable.preload(),lastBooth:()=>lastBooth.preload()};
+  copper:()=>copperTalk.preload(),captain:()=>captainTalk.preload(),barReturn:()=>barReturn.preload(),delegation:()=>barDelegation.preload(),slate:()=>slateDeck.preload(),clerk:()=>{motorCast.preload(['rook','clerk','fitter']);roomShader.prepare(renderer,'hearth')},lookout:()=>motorCast.preload(['lookout']),pool:()=>{hearthSeated.preload();motorCast.preload(['fitter']);roomShader.prepare(renderer,'hearth')},golden:()=>goldenGroundPreload(),pub:()=>pubTable.preload(),lastBooth:()=>lastBooth.preload()};
  const readiness={arrival:()=>arrivalTalk.ready(30),entrance:()=>barEntrance.ready(),counter:()=>counterTalk.ready(),aisle:()=>barAisle.ready(),booth:()=>windowBooth.ready(false),boothAsk:()=>windowBooth.ready(false),
   boothCase:()=>windowBooth.ready(),boothReunion:()=>windowBooth.ready(),stairsPad:()=>stairsTalk.ready('pad'),stairsAfter:()=>stairsTalk.ready('after'),stairsWitness:()=>stairsTalk.ready('witness'),
-  apronOfficer:()=>stairsTalk.ready('officer'),apronKez:()=>stairsTalk.ready('kez'),copper:()=>copperTalk.ready(),captain:()=>captainTalk.ready(),barReturn:()=>barReturn.ready(),delegation:()=>barDelegation.ready(),slate:()=>slateDeck.ready(),lookout:()=>motorCast.has('lookout'),pool:()=>hearthSeated.ready()&&motorCast.has('fitter'),golden:()=>goldenGroundReady("pad")&&goldenGroundReady("trench"),pub:()=>pubTable.ready({company:true}),lastBooth:()=>lastBooth.ready()};
+  apronOfficer:()=>stairsTalk.ready('officer'),apronKez:()=>stairsTalk.ready('kez'),copper:()=>copperTalk.ready(),captain:()=>captainTalk.ready(),barReturn:()=>barReturn.ready(),delegation:()=>barDelegation.ready(),slate:()=>slateDeck.ready(),clerk:()=>['rook','clerk','fitter'].every(motorCast.has),lookout:()=>motorCast.has('lookout'),pool:()=>hearthSeated.ready()&&motorCast.has('fitter'),golden:()=>goldenGroundReady("pad")&&goldenGroundReady("trench"),pub:()=>pubTable.ready({company:true}),lastBooth:()=>lastBooth.ready()};
  // One person in front of a plain wall, for reading a face. `act` holds the
  // expression fields of an actor and `from` is the camera's side, in radians.
  function portrait(role,act={},{from=0,lift=0,far=.62,fov=.5,high=1.62,seated=false,clock=.2,width=640}={}){
