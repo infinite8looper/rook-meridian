@@ -10,12 +10,12 @@ const talks=run=>[
  ['windowBooth',{company:true,reunion:true},run("['toast','change','window','neither','wardBar','medal','glance'].map(key=>sphereTalk[key])")],
  ['captainTalk',{},run('[...Object.values(captainLines),...Object.values(eyeletLines)]')],
  ['copperTalk',{},run("Object.keys(copperTalk.cues).map(line=>['',line])")],
- ['lastBooth',{},run("['coat','recovery','keep','later','replyKeep','replyLater'].map(key=>sphereTalk[key])")],
+ ['lastBooth',{},run("['coat','recovery','terms','keep','later','replyKeep','replyLater'].map(key=>sphereTalk[key])")],
  ['barDelegation',{},run("['envoy','introduction','free'].map(key=>sphereTalk[key])")],
  ['pubTable',{},run("Object.entries(quillTalk).map(([key,[speaker,line]])=>[speaker,line,key])")]
 ];
 
-test('each painted line shows its pictures in order and hands the rest back to the live room',()=>{
+test('each painted line shows its pictures in order and leaves the rest to the live room',()=>{
  const run=game(),assets=readFileSync(new URL('../src/assets.js',import.meta.url),'utf8');
  run('Art').image=()=>({naturalWidth:1672});
  const shown=new Set();
@@ -39,7 +39,7 @@ test('each painted line shows its pictures in order and hands the rest back to t
   assert.ok(assets.includes(`"${file}"`),file+' is not in the asset list');
  }
  // Nothing painted for a close-up is left unused.
- for(const [,file] of assets.matchAll(/"(art\/(?:booth|captain|copper|pub|last|delegation)-(?:kade|rook|strider|voss|ward|petra|orrel|three|pair|all)[a-z-]*\.webp)":/g))
+ for(const [,file] of assets.matchAll(/"(art\/(?:booth|captain|copper|pub|last|delegation)-(?:kade|rook|strider|voss|ward|petra|orrel|three|pair|all|handshake)[a-z-]*\.webp)":/g))
   assert.ok(shown.has(file),file+' is never shown');
 });
 

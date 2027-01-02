@@ -3,6 +3,7 @@
 //   TALK=booth|case|copper|captain|pub|reunion
 //   PREFER=regex  press a matching button wherever one is offered
 //   SKIP=1    skip each line while it is spoken
+//   WAIT=ms   stay this long on each line, to see its later pictures
 //   REDUCED=1 ask the page for reduced motion
 import assert from 'node:assert/strict';
 export const name='painted-talks';
@@ -21,7 +22,7 @@ const talks={
   Object.assign(p,{chapter,system:st.system||def.system,port:st.targetName||null});p.mission={source:'story',index:chapter,step,n:0,system:p.system,quillLine:0};spawnLocal();stationPage('concourse');showExpeditionRoom()}
 };
 export default async function paintedTalks(play){
- const {TALK='captain',PREFER,SKIP,REDUCED,STEPS='40'}=process.env;
+ const {TALK='captain',PREFER,SKIP,REDUCED,STEPS='40',WAIT='1800'}=process.env;
  await play.freeFlight();
  if(REDUCED)await play.reducedMotion();
  await play.stage(()=>{
@@ -33,7 +34,7 @@ export default async function paintedTalks(play){
  let was='',still=0;const seen=new Set();
  for(let i=0;i<+STEPS;i++){
   const look=()=>play.evaluate(`(()=>{const q=document.querySelector('.hearth-dialogue p,.dialogue p');return JSON.stringify({line:(q||ui).innerText.replace(/\\s+/g,' ').slice(0,90),shown:shown.slice(-1)[0]||null,first:shown[0]||null,buttons:[...ui.querySelectorAll('[data-action]')].filter(b=>b.offsetParent).map(b=>b.dataset.action+'='+b.innerText.replace(/\\s+/g,' ').slice(0,34))})})()`);
-  await play.evaluate('shown.length=0');await play.wait(SKIP?700:1800);
+  await play.evaluate('shown.length=0');await play.wait(SKIP?700:+WAIT);
   const state=JSON.parse(await look());play.note(i+' '+JSON.stringify(state));
   if(state.shown)seen.add(state.shown[0]);
   if(REDUCED&&state.shown&&state.first&&state.shown[0]===state.first[0])assert.deepEqual(state.shown,state.first,'A painting moved with reduced motion');

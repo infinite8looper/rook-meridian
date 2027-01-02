@@ -401,11 +401,11 @@ const windowBooth=(()=>{
     return renderer.storyFrame(file,{surfaceZoom,surfacePan,surfaceTilt});
    }};
  }
- // Ward's arrival stays live, and the open case has close-ups of its own.
+ // The open case has close-ups of its own.
  const wide=[[1,.5,.5],[.95,.5,.4]],away=[[.91,.5,.05],[.97,.5,.1]],alive=ashbyRooms.bar[6][1];
  const canvases={first:paintings('booth',painted),
   case:paintings('booth',{
-   [sit]:[['pair',0,wide],['kade-teases',3.5,near]],[laugh]:[['rook-amused',0,near]],[ashby]:[['kade-teases',0,away],['kade-briefs',1.34,near]],
+   [sit]:[['pair',0,wide],['kade-teases',3.5,near]],[laugh]:[['rook-amused',0,near]],[ashby]:[['kade-teases',0,away],['kade-briefs',1.34,near]],[late]:[['ward-arrives',0,[[1,.5,0],[.92,.5,0]]],['ward-nick',5.6,[[.86,.7,0],[.79,.66,0]]]],
    [pencil]:[['kade-recalls',0,near]],[log]:[['kade-recalls',0,near]],
    [alive]:[['kade-briefs',0,away],['kade-warns',4.2,near]]
   }),
