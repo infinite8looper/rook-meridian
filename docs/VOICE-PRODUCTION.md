@@ -51,7 +51,8 @@ Each stage continues where it stopped. To record lines that the story has just c
 
 1. `record` makes two to four usable takes of each line. It rejects a take with wrong words, a voice too far from the reference, a clipped or overlong reading, or one that does not fit its film slot in `haven-opening.js` or `hearth-arrival.js`.
 2. The same command picks one of the new takes by measured delivery and deletes the others. `ballot` then asks `agy`, which can hear, for two votes between that take and the installed one, in separate calls and opposite orders. A take is installed only with both votes. A split vote keeps the installed take, except for the Rook and Kade lines made from their older reference.
-3. `install` sets the loudness to -18 LUFS, updates the provenance and adds a row to [voice-installs.json](pass-2027-01/voice-installs.json). To put a clip back: `git show <restore_from>:assets/voices/<clip> > assets/voices/<clip>`, and restore its entry in `voice-takes.json` the same way.
+3. Chapters 4 to 13 and The Second Register have too many lines for two votes each. There, `ballot --sample 20 --margin M` has `agy` judge a random sample of the takes whose measured delivery beats the installed one by more than M. `accept --margin M` takes the batch only if the new take wins at least 70% of the sample. Those takes carry `"judged": "measured, not listened to"` in `voice-takes.json`. Lines with an even direction keep the installed take, because energy says nothing about them (`--measured` leaves them out).
+4. `install` sets the loudness to -18 LUFS, updates the provenance and adds a row to [voice-installs.json](pass-2027-01/voice-installs.json). To put a clip back: `git show <restore_from>:assets/voices/<clip> > assets/voices/<clip>`, and restore its entry in `voice-takes.json` the same way.
 
 ### How far the listening can be trusted
 

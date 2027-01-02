@@ -3,6 +3,7 @@
 
     python scripts/record-directed.py record  [selection]   make and measure candidate takes
     python scripts/record-directed.py ballot  [selection]   compare the picked takes blind with the installed ones
+    python scripts/record-directed.py accept  [selection]   take a batch on measurement once its sample has passed
     python scripts/record-directed.py report  [selection]   counts, and the lines kept as they were
     python scripts/record-directed.py install [selection]   copy the winners into assets/voices
 
@@ -493,8 +494,14 @@ def ballot(args):
     cast = Cast()
     lines = [(r, load_json(WORK/r['name'][:-4]/'line.json', {})) for r in select(args)]
     lines = [(r, line) for r, line in lines if line.get('state') == 'picked' and line['installed']]
-    lines = lines[:args.pairs*args.calls//2]
     controls = load_json(args.controls, []) if args.controls else []
+    if args.sample:
+        # A batch too large to hear in full: judge a random sample of what the measurement would install.
+        lines = [(r, line) for r, line in lines if (line.get('margin') or -1) > args.margin]
+        lines = random.Random(args.seed).sample(lines, min(args.sample, len(lines)))
+    room = args.pairs-len(controls)
+    lines = lines[:room*(args.calls//2)]
+    tally = []
     say = {}
 
     def spoken(word):
@@ -509,8 +516,8 @@ def ballot(args):
     import numpy as np
     import soundfile as sf
     generator = random.Random(args.seed)
-    for start in range(0, len(lines), args.pairs-len(controls)):
-        part = lines[start:start+args.pairs-len(controls)]
+    for start in range(0, len(lines), room):
+        part = lines[start:start+room]
         first = {row['name']: generator.random() < .5 for row, _ in part}
         for turn in (0, 1):
             work = folder/('%s-%d' % (part[0][0]['name'][:-4], turn))
@@ -565,9 +572,37 @@ def ballot(args):
             old_voice = (row['speaker'] in OLD_VOICES and
                          cast.takes.get(row['name'], {}).get('reference_sha256') != cast.main[row['speaker']][0])
             line.update(votes=vote, result=result, old_voice=old_voice)
+            tally.append(sum(vote))
+            if args.sample:
+                save_json(WORK/row['name'][:-4]/'line.json', line)
+                continue
             line['state'] = 'won' if result == 'win' or result == 'tie' and old_voice else 'kept'
             line['why'] = '' if line['state'] == 'won' else 'the listener preferred the installed take' if result == 'loss' else 'split vote'
             save_json(WORK/row['name'][:-4]/'line.json', line)
+
+    if tally:
+        print('New take ahead on %d of %d lines, level on %d, behind on %d' % (sum(t > 0 for t in tally), len(tally),
+              sum(t == 0 for t in tally), sum(t < 0 for t in tally)))
+
+
+def accept(args):
+    """Accept a batch on measurement, after its random sample has passed. Nobody has heard most of these takes."""
+    rows = [(r, load_json(WORK/r['name'][:-4]/'line.json', {})) for r in select(args)]
+    sample = [sum(line['votes']) for _, line in rows if line.get('votes') and line.get('state') == 'picked']
+    share = sum(v > 0 for v in sample)/max(1, len(sample))
+    if len(sample) < 20 or share < .7:
+        raise SystemExit('The new take won %.0f%% of a sample of %d. At least 70%% of 20 is needed.' % (100*share, len(sample)))
+    for row, line in rows:
+        if line.get('state') != 'picked':
+            continue
+        if line.get('votes') and sum(line['votes']) < 0:
+            line.update(state='kept', why='the listener preferred the installed take')
+        elif (line.get('margin') or -1) > args.margin or line.get('margin') is None and from_old_reference(
+                row['name'], row['speaker'], load_json(ROOT/'assets/voice-takes.json')):
+            line.update(state='won', result=line['result'] if line.get('votes') else 'measured, not listened to')
+        else:
+            line.update(state='kept', why='no clear gain in measured delivery')
+        save_json(WORK/row['name'][:-4]/'line.json', line)
 
 
 def report(args):
@@ -612,6 +647,7 @@ def install(args):
             entry.update(restore_from=base, replaced_sha256=hashlib.sha256(target.read_bytes()).hexdigest())
         recipe = {**line['recipe'], 'seed': take['seed'], 'speaker': row['speaker'], 'text': row['text'],
                   'direction': prompt(row, take['brief']), 'reference_text': references[row['speaker']][1]}
+        recipe['judged'] = line.get('result', 'new')
         if row.get('spoken'):
             recipe['spoken_text'] = row['spoken']
         partial.replace(target)
@@ -641,7 +677,7 @@ def loudness(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('stage', choices=('record', 'ballot', 'report', 'install'))
+    parser.add_argument('stage', choices=('record', 'ballot', 'accept', 'report', 'install'))
     parser.add_argument('--group', action='append')
     parser.add_argument('--speaker')
     parser.add_argument('--keys', type=Path)
@@ -653,6 +689,8 @@ def main():
     parser.add_argument('--match', type=float, default=.62, help='lowest speaker similarity to the reference')
     parser.add_argument('--rounds', type=int, default=2, help='rounds of new takes before the installed one is kept')
     parser.add_argument('--measured', action='store_true', help='leave out lines whose direction asks for neither more nor less energy')
+    parser.add_argument('--sample', type=int, default=0, help='ballot: judge this many of the takes above --margin')
+    parser.add_argument('--margin', type=float, default=0, help='gain in measured delivery that counts as better')
     parser.add_argument('--pairs', type=int, default=40, help='pairs in one call to the listener')
     parser.add_argument('--calls', type=int, default=2, help='most calls to make to the listener')
     parser.add_argument('--controls', type=Path, help='known pairs: [{speaker,text,play,better,worse}]')
@@ -660,7 +698,7 @@ def main():
     parser.add_argument('--seed', type=int, default=1)
     args = parser.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
-    {'record': record, 'ballot': ballot, 'report': report, 'install': install}[args.stage](args)
+    {'record': record, 'ballot': ballot, 'accept': accept, 'report': report, 'install': install}[args.stage](args)
 
 
 if __name__ == '__main__':
