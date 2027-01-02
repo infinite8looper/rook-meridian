@@ -28,7 +28,7 @@
         action("kill", "Clear the Rogue fighters at the convoy lane.", "Ward — Lane disruption. The Rogues like to catch a freighter while her drives are cold.", { count:6, enemyName:"Liberty Rogue", convoy:true }),
         action("escape", "Bring the convoy through the restored lane to Pittsburgh.", "Ward — Second flight coming in behind us. Stay with the transports. All three ships through the ring.", {convoy:true}),
         action("dock", "Land at Pittsburgh to settle the convoy contract.", "Alder — Cargo is intact. Ward, our agreement ends at the landing pad.", {targetName:"Pittsburgh", landingBrief:"alder", installment:1500}),
-        action("sweep", "Join Ward’s search patrol outside Pittsburgh.", "Ward — Four wings are checking the approaches. Join us on the near sweep, Rook.", {patrol:true}),
+        action("sweep", "Join Ward’s search patrol outside Pittsburgh.", "Ward — Four wings are looking for the nest those raiders came from. Join us on the near sweep, Rook.", {patrol:true}),
         action("rescue", "Divert to the prison transport and protect her crew.", "Ward — We have your fix, Cinder. Linden wing, break off the sweep. Rook, the prison ship is marked on your scope.", {
           prison:true, patrol:true, reinforcement:"Ward — Second flight at the stern! Stay between their guns and those dark windows.",
           targetName:"Prison transport Cinder 19", enemyName:"Rogue raider", offset:[1600,440,-1120], model:7, scale:7, radius:20, health:180,
@@ -46,7 +46,7 @@
       ],
       [
         say("Ward", "Pittsburgh has its supplies. That ore convoy might actually ship on time.", "convoy"),
-        say("Kade", "Meanwhile a Rheinland admiral died over Manhattan. Everyone who saw the Isar burn will be giving statements for a week.", "station"),
+        say("Kade", "That admiral came to Manhattan to talk peace. Now the Directorate says Concord killed him. Everyone who saw the Isar burn will be giving statements for a week.", "station"),
         say("Elias Rook", "Put mine down as 'first day on the job.'", "ship")
       ]),
     mission(2, "Ashby", "Colorado", "Pueblo · Silverton asteroid field",
@@ -78,13 +78,13 @@
     mission(3, "The Pale Reach Incident", "California", "Barrera Passage · Willard Research Station",
       "A routine research convoy crosses a poorly charted stretch of California. Kade is flying escort in person.", 6000,
       [
-        say("Kade", "I kept Ashby’s docket open until a real person signed for him. His interview gave us a warehouse full of the same stones. Someone cleared the convoy before my office even filed for a route.", "station"),
+        say("Kade", "Ashby talked before they moved me off his case. He gave us a warehouse full of carved stones. Someone had cleared them to travel before my office even filed for a route.", "station"),
         say("Elias Rook", "Who had the authority to do that?", "ship"),
         say("Kade", "People in my own building. That’s why I asked for you. My commander wants an outsider’s account of the delivery. I’m flying it with you.", "station"),
         {...say("Meridian Wire", "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth.", "signal"),bulletin:true},
         say("Elias Rook", "Silas? I just spoke to him on the apron at Hearth. He could barely walk. How did he get to the border?", "planet"),
         say("Kade", "Today? Write down the time, and every word you can remember. If they change that notice tomorrow, I want your account beside it.", "station"),
-        {...say("Kade", "Willard has the instruments to examine Ashby's cargo. Come with me. I'd like one person there whose report I can trust.", "station"),escortOffer:true},
+        {...say("Kade", "Willard has the instruments to tell us why anyone would kill for those stones. Come with me. I'd like one person there whose report I can trust.", "station"),escortOffer:true},
         say("Strider", "California patrol to incoming convoy. I'll keep a channel open for you.", "convoy")
       ],
       [
@@ -97,7 +97,7 @@
         action("dock", "Land on California Minor and meet Kade’s cruiser captain in the canteen.", "Kade — I’ll get us a table at the terraforming canteen. Give the landing control your own number.", {targetName:"California Minor",captainMeeting:true}),
         action("cruiserRun", "Rendezvous with Strider’s cruisers beyond Copper Reach.", "Kade — Strider’s ships are holding beyond the moon. I have their assembly point. Form up there."),
         action("stationDefense", "Relieve the station and its damaged guard ship.", "Strider — Greyfin to all hands. Break formation. Put our cruisers between the gunboats and the station. Rook, you have the smaller ships.", {stationDefense:true}),
-        action("standDown", "Hold for the rescue crews’ report.", "Kade — Strider, thank you. Rook, I’ll land here and get the lab staff out myself. Find me on Hearth once you’ve had time to get some work.", {stationDefense:true})
+        action("standDown", "Hold for the rescue crews’ report.", "Kade — Strider, thank you. Rook, I’ll get the lab staff out. Then I’m going back to Hearth to find out who ordered those cruisers away from here. Meet me when I call.", {stationDefense:true})
       ],
       [
         say("Strider", "My people saw cloaked ships. If the inquiry wants to hear something else, it'll have to find another captain.", "ship"),

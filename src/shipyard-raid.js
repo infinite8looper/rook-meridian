@@ -8,7 +8,7 @@ const yardTalk={
  glove:['Onda','Sumi Hara keeps the night gate at Quiet Landing. She issued me this pass twenty years ago. I punched out one morning and never punched back in.'],
  name:['Elias Rook','It says Lieutenant Onda on the flight roster. Nobody put a rank beside your name on that card.'],
  fired:['Onda','I loaded coils for the old fleet. When the new governor made our pilots sign away their right to strike, I took six of them out through that gate. Sumi kept the next watch talking. She still works there.'],
- ask:['Kade','Takase requisitioned the museum shipment. We need the Meridian Folio. What do the Serpents want from his ship?'],
+ ask:['Kade','Takase took the museum shipment. Without the Folio, Quill can’t tell anyone what people are dying for. What do the Serpents want from his ship?'],
  answer:['Onda','Takase, if he’s aboard. If he signed the order that emptied my district, I want him to answer for it where our families can hear him.'],
  choice:['Elias Rook','And the people still on shift when your fighters come in?'],
  warn:['Elias Rook','Give the night watch a signal before we fire. Somebody on that scaffolding has a family waiting up too.'],

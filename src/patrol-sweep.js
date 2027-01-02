@@ -36,7 +36,7 @@ const homewardCalls=[
   [47,'Ward','Look at your account. The balance just cleared. Buy yourself a clean shirt before you take Kade for that drink.','transfer'],
   [57,'Kade','Rook? Kestrel’s in medical. She asked me to tell you her name. It’s Lena. The others had names too. She’ll give them to me when she’s ready.'],
   [69,'Elias Rook','What happens to the recorder?'],
-  [75,'Kade','Ward’s bringing it to me. While I chase the paperwork, take a freight run. Keep the ship. I know where to find you.'],
+  [75,'Kade','Ward’s bringing it to me. That depot was full of stolen freight, and I want to know who told them which ships to rob. Keep the ship. Take some work. I’ll call you.'],
   [85,'Kade','Ward says you kept your head. Pittsburgh control has your clearance.']
 ];
 

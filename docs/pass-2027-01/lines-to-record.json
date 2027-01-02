@@ -1,0 +1,297 @@
+[
+ {
+  "speaker": "Kade",
+  "text": "Raiders keep hitting his convoys, and Ward wants a second pair of eyes. The Waylark is yours for the run. It pays, and the ward can reach you on my channel.",
+  "scene": "The Hollow Choir, chapter 1. Hearth motor pool, before the first flight",
+  "direction": "Kade is offering a stranded man a job because she trusts what he did on the rescue boat. Practical, brisk, a little kind. Lean on 'pays' and then soften on 'the ward can reach you', which is what he actually cares about.",
+  "replaces": "Ward wants a second pair of eyes. The Waylark is yours for the run, if you want the job."
+ },
+ {
+  "speaker": "Ward",
+  "text": "Four wings are looking for the nest those raiders came from. Join us on the near sweep, Rook.",
+  "scene": "The Hollow Choir, chapter 1. Radio outside Foundry, start of the patrol search",
+  "direction": "Ward on an open patrol channel, working. Level and certain. He wants the people who attacked his convoy. Lean on 'nest'.",
+  "replaces": "Four wings are checking the approaches. Join us on the near sweep, Rook."
+ },
+ {
+  "speaker": "Kade",
+  "text": "Ward’s bringing it to me. That depot was full of stolen freight, and I want to know who told them which ships to rob. Keep the ship. Take some work. I’ll call you.",
+  "scene": "The Hollow Choir, chapter 1. Private radio on the flight home to Foundry",
+  "direction": "Kade to Rook, tired and already thinking ahead. This is the question that starts the whole case, so she says it quietly and means it. Lean on 'told them'. The last three sentences are quick and friendly.",
+  "replaces": "Ward’s bringing it to me. While I chase the paperwork, take a freight run. Keep the ship. I know where to find you."
+ },
+ {
+  "speaker": "Kade",
+  "text": "That admiral came to Hearth to talk peace. Now the Directorate says Concord killed him. Everyone who saw the Isar burn will be giving statements for a week.",
+  "scene": "The Hollow Choir, chapter 1. Closing call, after landing at Foundry",
+  "direction": "Kade to Rook, dry on the surface and worried underneath. She knows this could become a war. Lean on 'peace' and 'Concord killed him'. Flat on the last sentence.",
+  "replaces": "Meanwhile a Rheinland admiral died over Manhattan. Everyone who saw the Isar burn will be giving statements for a week.",
+  "source": "That admiral came to Manhattan to talk peace. Now the Directorate says Concord killed him. Everyone who saw the Isar burn will be giving statements for a week."
+ },
+ {
+  "speaker": "Kade",
+  "text": "Two breakfasts. Rook, that depot you broke was storing artifacts for a man named Ashby. Somebody in uniform waves his freighters through. I need a pilot from outside the patrol to bring him in.",
+  "scene": "The Hollow Choir, chapter 2. Hearth arrivals bar",
+  "direction": "'Two breakfasts' is a small smile about Lena and the nurse. Then she leans in and lowers her voice, because she is saying her own people are bent. Lean on 'in uniform' and 'outside'.",
+  "replaces": "Two breakfasts. Rook, a man named Ashby is moving artifacts across the border. His buyers know which freighters to wave through. I need somebody outside the patrol."
+ },
+ {
+  "speaker": "Elias Rook",
+  "text": "It’s the boarding list from the rescue boat. There’s a mark by my name. They’re looking for the people who got off Haven.",
+  "scene": "The Hollow Choir, chapter 2. Hearth service stairs, after Rook is knocked down",
+  "direction": "Rook has just come round and is reading the paper in his hand. Slow. He works it out as he says it. Lean on 'my', then let the last sentence go quiet.",
+  "replaces": "It’s the boarding list. There’s a mark by my name."
+ },
+ {
+  "speaker": "Elias Rook",
+  "text": "Milo Rell was on the Haven boat with me. He sent his clearance and they fired anyway. That’s two of us now. I’ve got the time and the flight numbers.",
+  "scene": "The Hollow Choir, chapter 3. Terraformers' canteen, Copper Reach",
+  "direction": "Rook telling Kade about a killing he heard an hour ago. Controlled, angry, holding on to facts. 'Two of us' means Silas and Rell, both Haven passengers. Lean on 'us'.",
+  "replaces": "Milo Rell sent his clearance. I heard the acknowledgment. They fired anyway. I’ve got the time and the flight numbers."
+ },
+ {
+  "speaker": "Kade",
+  "text": "Ashby talked before they moved me off his case. He gave us a warehouse full of carved stones. Someone had cleared them to travel before my office even filed for a route.",
+  "scene": "The Hollow Choir, chapter 3. Terraformers' canteen, Copper Reach",
+  "direction": "Kade to Rook across a table, low. She has been thinking about this for days. Lean on 'before'. She is laying out evidence, not complaining.",
+  "replaces": "I kept Ashby’s docket open until a real person signed for him. His interview gave us a warehouse full of the same stones. Someone cleared the convoy before my office even filed for a route."
+ },
+ {
+  "speaker": "Kade",
+  "text": "Pale Reach has the instruments to tell us why anyone would kill for those stones. Come with me. I'd like one person there whose report I can trust.",
+  "scene": "The Hollow Choir, chapter 3. Terraformers' canteen, Copper Reach",
+  "direction": "Kade asking, not ordering. She wants him to say yes. Lean on 'why', and on 'one person'.",
+  "replaces": "Willard has the instruments to examine Ashby's cargo. Come with me. I'd like one person there whose report I can trust.",
+  "source": "Willard has the instruments to tell us why anyone would kill for those stones. Come with me. I'd like one person there whose report I can trust."
+ },
+ {
+  "speaker": "Kade",
+  "text": "Strider, thank you. Rook, I’ll get the lab staff out. Then I’m going back to Hearth to find out who ordered those cruisers away from here. Meet me when I call.",
+  "scene": "The Hollow Choir, chapter 3. Radio over Pale Reach, after the battle",
+  "direction": "Warm on Strider's name. Then hard: someone tried to leave this station undefended. Lean on 'who ordered'.",
+  "replaces": "Strider, thank you. Rook, I’ll land here and get the lab staff out myself. Find me on Hearth once you’ve had time to get some work."
+ },
+ {
+  "speaker": "Rowan Quill",
+  "text": "We can read where the stone points. What it’s for is written on vellum. The Meridian Folio. I saw the case once, in the coast museum. I never saw them open it.",
+  "scene": "The Hollow Choir, chapter 7. Krell's chart room, Verdant Gate",
+  "direction": "Quill, a careful scholar admitting the limit of what he knows. Lean on 'for'. A little longing on the last sentence.",
+  "replaces": "The instruction we’re missing is on vellum. The Meridian Folio. I saw the titanium case once in the coast museum. I never saw them open it."
+ },
+ {
+  "speaker": "Kade",
+  "text": "Takase took the museum shipment. Without the Folio, Quill can’t tell anyone what people are dying for. What do the Serpents want from his ship?",
+  "scene": "The Hollow Choir, chapter 8. Below the arrivals deck, Slate Landing",
+  "direction": "Kade to Lieutenant Onda, an old friend. Direct, no time to waste. Lean on 'dying'. The question is a real one: she wants to know what she is helping with.",
+  "replaces": "Takase requisitioned the museum shipment. We need the Meridian Folio. What do the Serpents want from his ship?"
+ },
+ {
+  "speaker": "Hasumi",
+  "text": "He designs ships for the Directorate. He has seen what the Choir is building in their yards. Come to the chart table when you’re ready. Tonight you owe me nothing.",
+  "scene": "The Hollow Choir, chapter 9. Onda's table, Brass Spire",
+  "direction": "Hasumi, formal and grieving, to Rook on the night Onda died. He needs Rook and is ashamed to ask tonight. Lean on 'what the Choir is building'. Gentle on the last sentence.",
+  "replaces": "There’s someone in the Directorate who can tell us what happened to our ships. Come to the chart table when you’re ready. Tonight you owe me nothing."
+ },
+ {
+  "speaker": "Hasumi",
+  "text": "Yesterday. He had time to give me an address on Eisenmark. If we lose him, we won’t see those ships until they are overhead. Will you go and bring him out?",
+  "scene": "The Hollow Choir, chapter 10. Chart table, Brass Spire",
+  "direction": "Hasumi to Rook, next day, urgent but courteous. 'Yesterday' answers Rook's question at once. Lean on 'overhead'. The request is sincere and could be refused.",
+  "replaces": "Yesterday. He had time to give me an address on Eisenmark. I need someone to go to it and bring him out. Will you go?"
+ },
+ {
+  "speaker": "von Kessel",
+  "text": "Then I can leave it where it is. But first we stop at Amber Rest. I drew the yard where they are building those ships. The people there mean to destroy it. I’m afraid you’ll get your boots wet.",
+  "scene": "The Hollow Choir, chapter 10. The desalination pump, Juniper Rest",
+  "direction": "Von Kessel, an elderly engineer, polite and resolved. He is confessing that he designed the thing. Lean on 'I drew'. The boots line is a small courtesy to end on.",
+  "replaces": "Then I can leave it where it is. I have a ship on the next terrace. I’m afraid you’ll get your boots wet on the way down."
+ },
+ {
+  "speaker": "von Kessel",
+  "text": "There are six ships in those berths that our own yards could not have built. If we leave them there, they’ll be overhead in a week. I brought you the original yard drawings.",
+  "scene": "The Hollow Choir, chapter 10. Print room, Amber Rest",
+  "direction": "Von Kessel briefing the rebel commander. Quiet and exact. Lean on 'could not have built' and 'a week'.",
+  "replaces": "The ships we came to find are in those berths right now. If we leave them there, they’ll be overhead in a week. I brought you the original yard drawings."
+ },
+ {
+  "speaker": "Orrel",
+  "text": "She can stop this war. I want her out alive. But if something else is living behind that signature, I cannot let it go home and give orders. Do you understand what I am asking?",
+  "scene": "The Hollow Choir, chapter 11. Flight line, Night Ferry",
+  "direction": "Orrel to Rook, Kade and Ward. A commander asking good people to be ready for something terrible. First sentence is hope. Lean on 'something' and 'it'. The question is slow.",
+  "replaces": "I want you to bring her out alive. If someone else is living behind that signature, I cannot let them send her home to give orders. Do you understand what I am asking?"
+ },
+ {
+  "speaker": "Kade",
+  "text": "One recovery flight. Senet thinks the Folio can show us how to stop the Choir, but it only wakes on one of their power cells. So we go into the cloud, take a live one with your tractor and bring it to Juniper Beacon. We don’t know who’s inside.",
+  "scene": "The Hollow Choir, chapter 12. The mess, Night Ferry",
+  "direction": "Kade to Rook over coffee. She makes it sound simple and both of them know it isn't. Lean on 'stop the Choir' and 'one of their'. Let the last sentence sit.",
+  "replaces": "One recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there’s something there big enough to power it. We don’t know who’s inside."
+ },
+ {
+  "speaker": "Rook",
+  "text": "They had me down as dead once. It took weeks to argue my way back. What do you need?",
+  "scene": "The Second Register, chapter 1, opening call",
+  "direction": "Rook to Kade. Wry, then practical. He knows exactly how it feels to be a clerical error. Lean on 'weeks'. 'What do you need?' is a yes.",
+  "replaces": "You sound unconvinced."
+ },
+ {
+  "speaker": "Kade",
+  "text": "He called this morning to ask if he could bring his wife. The approach beacon logged his ship. Read it before the claims office wipes it. I can't send a patrol, so I'm paying you.",
+  "scene": "The Second Register, chapter 1, opening call",
+  "direction": "Kade to Rook, quick and quiet, off the official channel. A dead man rang her and she believes him. Lean on 'this morning' and 'I'm paying you'.",
+  "replaces": "He called this morning to ask if he could bring his wife. Start with the approach beacon."
+ },
+ {
+  "speaker": "Kojo Vale",
+  "text": "Twenty-seven more. That was our convoy, and somebody cut us all out of the record. My crew saw who did the shooting. Help me get them to a clerk.",
+  "scene": "The Second Register, chapter 1, Hearth dock",
+  "direction": "Vale has joked his way through this so far. Here the joking stops. 'Twenty-seven more' is flat and heavy. 'Help me' is a man asking, not ordering. Lean on 'all' and 'saw'.",
+  "replaces": "Twenty-seven more. Nobody at the claims desk wants to hear that part."
+ },
+ {
+  "speaker": "Ada Linn",
+  "text": "That's what he pays me for. Today I also get to tell a clerk who shot at us.",
+  "scene": "The Second Register, chapter 2, aboard Second Shift",
+  "direction": "Ada, deadpan. She is frightened and would rather be funny. Lean on 'shot at us'.",
+  "replaces": "That's what he pays me for."
+ },
+ {
+  "speaker": "Ada Linn",
+  "text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance. They get paid when we don't come home.",
+  "scene": "The Second Register, chapter 2, Verdant Reach",
+  "direction": "Ada has just sworn her statement and has worked out why they were attacked. Cold anger. Lean on 'in advance', then 'don't come home'.",
+  "replaces": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
+ },
+ {
+  "speaker": "Ada Linn",
+  "text": "The claim buoy they dropped on us will have the buyer's stamp. It went for scrap in Sunward. I used to mend those things. Bring me the pieces.",
+  "scene": "The Second Register, chapter 2, Verdant Reach",
+  "direction": "Ada, now with a job she knows how to do. Brisk, a bit proud. Lean on 'stamp'. 'Bring me the pieces' is an instruction.",
+  "replaces": "Give me the pieces of the claim buoy. I used to mend those things.",
+  "source": "The claim buoy they dropped on us will have the buyer's stamp. It went for scrap in California. I used to mend those things. Bring me the pieces."
+ },
+ {
+  "speaker": "Ada Linn",
+  "text": "I enjoyed your photographs. One of them shows where the casing went.",
+  "scene": "The Second Register, chapter 3, opening call",
+  "direction": "Ada teasing Vale for a beat, then straight to business. Lean on 'where'.",
+  "replaces": "I enjoyed your photographs."
+ },
+ {
+  "speaker": "Ada Linn",
+  "text": "Six hours before they left port. She knew they weren't coming back. And she's auctioning the cargo today.",
+  "scene": "The Second Register, chapter 3, Willow Reach",
+  "direction": "Ada reading a time stamp. First sentence slow as it lands on her. 'She knew' is quiet fury. Then urgent: 'today'.",
+  "replaces": "Six hours before they left port."
+ },
+ {
+  "speaker": "Kade",
+  "text": "I'm here for twenty-eight crews, Ms Yarrow. You sold their ships before they sailed.",
+  "scene": "The Second Register, chapter 4, the Crownwell exchange",
+  "direction": "Kade facing Yarrow in person. Polite, and not at all friendly. Lean on 'before they sailed'.",
+  "replaces": "I'm here for the passenger manifest, Ms Yarrow."
+ },
+ {
+  "speaker": "Kojo Vale",
+  "text": "Greyhaven. I filed Greyhaven. That was a lie, and I wasn't the only one telling it. Meet me there and I'll show you what we were carrying.",
+  "scene": "The Second Register, chapter 4, closing call",
+  "direction": "Vale caught out. He admits it without excuses. A breath after the first 'Leeds'. Lean on 'lie'. The invitation at the end is him deciding to trust Rook.",
+  "replaces": "Leeds. I filed Leeds. And I wasn't the only one who lied that day.",
+  "source": "Leeds. I filed Leeds. That was a lie, and I wasn't the only one telling it. Meet me there and I'll show you what we were carrying."
+ },
+ {
+  "speaker": "Kojo Vale",
+  "text": "So we put the families down as spare pump assemblies. Half the freight rate. That's what was in my hold, Rook.",
+  "scene": "The Second Register, chapter 5, above Greyhaven",
+  "direction": "Vale confessing to Rook. Tired, unashamed of what he did, ashamed of the word 'assemblies'. Lean on 'families' and 'That's what was in my hold'.",
+  "replaces": "So we put the families down as spare pump assemblies. Half the freight rate."
+ },
+ {
+  "speaker": "Kade",
+  "text": "Then the public register never held a single passenger name. Nobody knows to look for them.",
+  "scene": "The Second Register, chapter 5, Greyhaven",
+  "direction": "Kade realizes how bad this is as she says it. Lean on 'nobody'.",
+  "replaces": "Then the public register never held a single passenger name."
+ },
+ {
+  "speaker": "Kojo Vale",
+  "text": "The night shift kept its own. Paper, pencil, thumbprints. It was on my niece's launch. Ask for Ena in Scholar’s Reach. She can hear a ship nobody logged.",
+  "scene": "The Second Register, chapter 5, Greyhaven",
+  "direction": "Vale, with the first real hope in the story. Lean on 'its own' and 'my niece's launch'.",
+  "replaces": "The night shift kept its own. Paper, pencil, thumbprints. Ask for Ena in Cambridge.",
+  "source": "The night shift kept its own. Paper, pencil, thumbprints. It was on my niece's launch. Ask for Ena in Cambridge. She can hear a ship nobody logged."
+ },
+ {
+  "speaker": "Ena Senda",
+  "text": "I've sent you the recording, Captain. Hoshin customs must have logged them in. My brother flies the tender.",
+  "scene": "The Second Register, chapter 6, Scholar's Reach",
+  "direction": "Ena, gentle, because Vale has just heard his niece's ship. Then she moves him on. Her brother is a sore point, so she drops that line lightly.",
+  "replaces": "I've sent you the recording, Captain.",
+  "source": "I've sent you the recording, Captain. New Tokyo customs must have logged them in. My brother flies the tender."
+ },
+ {
+  "speaker": "Ena Senda",
+  "text": "The tender's pilot is my brother. We haven't spoken in nine years. He has the convoy's papers, and somebody is following him.",
+  "scene": "The Second Register, chapter 7, opening call",
+  "direction": "Ena, embarrassed about the nine years and then worried. Lean on 'somebody is following him'.",
+  "replaces": "The tender's pilot is my brother. We haven't spoken in nine years."
+ },
+ {
+  "speaker": "Ena Senda",
+  "text": "They had the coordinates. Nobody ever ordered a medical team. As far as customs knows, they're all still waiting there.",
+  "scene": "The Second Register, chapter 7, Slate Landing",
+  "direction": "Ena reading a file that makes her feel sick. Lean on 'nobody ever' and 'still waiting'.",
+  "replaces": "They had the coordinates. Nobody ever ordered a medical team."
+ },
+ {
+  "speaker": "Kojo Vale",
+  "text": "Seventy-seven. Look at all four little crossbars. That's Nell's hand.",
+  "scene": "The Second Register, chapter 8, Azure Coast",
+  "direction": "Vale recognizes his niece's handwriting. Almost a laugh, close to tears. Lean on 'Nell's'.",
+  "replaces": "Seventy-seven. Look at all four little crossbars."
+ },
+ {
+  "speaker": "Kade",
+  "text": "Nell wrote her own transfer order. The captains got everyone out before the cutters came. They left the destination sealed with a bond courier in Eisenmark.",
+  "scene": "The Second Register, chapter 8, Azure Coast",
+  "direction": "Kade, impressed, putting it together aloud. Lean on 'her own' and 'before'. The last sentence is where they go next.",
+  "replaces": "Nell wrote her own transfer order. The captains took everyone out before the cutters came.",
+  "source": "Nell wrote her own transfer order. The captains got everyone out before the cutters came. They left the destination sealed with a bond courier in New Berlin."
+ },
+ {
+  "speaker": "Marta Yarrow",
+  "text": "You have one nice story and twenty-seven missing ships. I have twenty-eight signed captains' orders to abandon them.",
+  "scene": "The Second Register, chapter 9, Eisenmark",
+  "direction": "Yarrow, smooth, certain she has won. Lean on 'nice' and 'signed'.",
+  "replaces": "You have one nice story and twenty-eight missing ships. I have twenty-eight signed captains' orders."
+ },
+ {
+  "speaker": "Ena Senda",
+  "text": "Yarrow guaranteed the freight personally. If the ships stay missing, the auction covers her bond. That's why she keeps sending cutters.",
+  "scene": "The Second Register, chapter 9, closing call",
+  "direction": "Ena explaining the money plainly, the way she would to a student. Lean on 'missing' and 'cutters'.",
+  "replaces": "Yarrow guaranteed the freight personally. If the ships stayed missing, the auction covered her bond."
+ },
+ {
+  "speaker": "Kade",
+  "text": "Then twenty-eight claimants get to sit across a table from her. We have the seal. Let's find a relay loud enough to call them.",
+  "scene": "The Second Register, chapter 9, closing call",
+  "direction": "Kade enjoying this. Then practical. Lean on 'across a table from her'.",
+  "replaces": "Then twenty-eight claimants get to sit across a table from her."
+ },
+ {
+  "speaker": "Kojo Vale",
+  "text": "I can. It's Nell. They're all alive, out in the border worlds. She says their water plant is down.",
+  "scene": "The Second Register, chapter 10, closing call",
+  "direction": "Vale hears his niece's voice for the first time since the attack. 'I can' is barely there. Lean on 'alive'. He only gets to the bad news at the end.",
+  "replaces": "I can. Nell says their water plant is down."
+ },
+ {
+  "speaker": "Kade",
+  "text": "Frostline wants somebody to sign responsibility for their entry. That'll be me. Yarrow still has cutters there, so stay close.",
+  "scene": "The Second Register, chapter 12, closing call",
+  "direction": "Kade making a career-ending decision sound like paperwork. Lean on 'me'. The last sentence is a warning to Rook.",
+  "replaces": "Alaska wants somebody to sign responsibility for their entry. That'll be me.",
+  "source": "Alaska wants somebody to sign responsibility for their entry. That'll be me. Yarrow still has cutters there, so stay close."
+ }
+]

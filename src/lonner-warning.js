@@ -25,7 +25,7 @@ const warningMemory={
   windows:['Silas Lonner','The one you could see the stars through. They showed me a print of it in the ward and asked me to mark the empty sky. Somebody else saw it too.']
 };
 const witnessReport={
-  silence:['Elias Rook','Milo Rell sent his clearance. I heard the acknowledgment. They fired anyway. I’ve got the time and the flight numbers.'],
+  silence:['Elias Rook','Milo Rell was on the Haven boat with me. He sent his clearance and they fired anyway. That’s two of us now. I’ve got the time and the flight numbers.'],
   saved:['Elias Rook','I got Milo Rell clear of three Navy ships. He’s carrying part of the Haven ledger. If we put his name in your report, they’ll be waiting when he lands.'],
   answer:['Kade','Use my personal receiver. I’ll keep the original with your signature. Nobody gets to correct a time stamp on your behalf.']
 };
