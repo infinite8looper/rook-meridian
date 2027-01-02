@@ -220,7 +220,7 @@ function ashbyBrief(){
  const scene=p.mission.ashby;
  if(!ashbyAtHearth())return 'Meet Kade and Ward at the Hearth arrivals bar.';
  if(!scene||scene.room==='bar')return 'Lena is Kestrel Four, the pilot you rescued. Meet Kade and Ward in the arrivals bar.';
- if(scene.room==='pad')return 'You have the customs key. Before you fly with Ward, return to the service stairs on the landing apron.';
+ if(scene.room==='pad')return 'You have the customs key. A man in a gray hospital coat is waiting for you on the service stairs by the landing apron. See him before you fly with Ward.';
  if(scene.room==='after')return 'Lonner slipped out of the ward with the shuttle manifest. Return to the service stairs and follow him.';
  return 'Lonner is missing. Talk to the equipment clerk on the service stairs, then send Kade the lead.';
 }

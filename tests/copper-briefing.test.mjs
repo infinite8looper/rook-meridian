@@ -21,7 +21,7 @@ test('the crossing comes first and the two lines about the early route order sta
  run("more();resume()");
  assert.ok(run("lastPortTab==='warning'&&copperInsert.id==='record'&&!p.rellStatement"));
  run("warn('withhold');resume()");
- assert.ok(run("copperInsert.id==='withhold'&&ui.innerHTML.includes('cleared the convoy')"));
+ assert.ok(run("copperInsert.id==='withhold'&&ui.innerHTML.includes('cleared them to travel')"));
  run('more()');
  assert.ok(run("!copperInsert&&ui.innerHTML.includes('Who had the authority')"));
  run("more()");

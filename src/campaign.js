@@ -58,10 +58,10 @@
       [
         frame(ida, "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance. They get paid when we don't come home.", "station"),
         frame(juni, "Can you tell me who signed?", "signal"),
-        frame(ida, "The claim buoy they dropped on us will have the buyer's stamp. It went for scrap in California. I used to mend those things. Bring me the pieces.", "ship")
+        frame(ida, "The claim buoy they dropped on us has a stamp on it. Whoever sold us out put it there. It went for scrap in California. I used to mend those things. Bring me the pieces.", "ship")
       ]),
     chapter(3, "Under Seal", "California", "California salvage field",
-      "A claim buoy marks a wreck for whoever owns it next. The one dropped on Vale’s convoy broke apart on its way to a scrap dealer. Its memory cells hold the buyer’s stamp. Get them before he melts them down.", 6500,
+      "A claim buoy marks a wreck for whoever owns it next. The one dropped on Vale’s convoy broke apart on its way to a scrap dealer. Its memory cells name whoever sold the convoy for salvage. Get them before he melts them down.", 6500,
       [
         frame(ida, "People think the orange paint means danger. It means the memory inside survives a furnace.", "signal"),
         frame(bell, "You might have mentioned that before I spent my morning in a scrapyard with a teaspoon.", "station"),
@@ -69,7 +69,7 @@
       ],
       [
         task("scan", "Scan the wreck marker to find what’s left of the claim buoy.", "Ada — Look for a second pulse under the first. The casing's still spinning.", "Claim buoy wreck"),
-        task("salvage", "Recover two sealed memory cells. They name the buyer and the hour of sale.", "Ada — Bring me both halves. The stamp lives in one and its time of issue in the other.", "Sealed memory cell", 2),
+        task("salvage", "Recover two sealed memory cells. They name whoever sold the convoy, and when.", "Ada — Bring me both halves. The stamp lives in one and its time of issue in the other.", "Sealed memory cell", 2),
         task("dock", "Take the cells to Los Angeles, where Ada can open them in front of witnesses.", "Kade — Keep the seals intact. We'll open them in front of witnesses.", "Los Angeles")
       ],
       [
@@ -78,7 +78,7 @@
         frame(ida, "Six hours before they left port. She knew they weren't coming back. And she's auctioning the cargo today.", "signal")
       ]),
     chapter(4, "The Bidder", "New London", "Thames freight exchange",
-      "The stamp belongs to Marta Yarrow, the underwriter who insured Vale’s convoy. Today she is auctioning its cargo in New London. Read the auction relay while the bids are live and find out what she thinks those ships were carrying.", 7800,
+      "The stamp belongs to Marta Yarrow, the underwriter who insured Vale’s convoy and then sold it for salvage. Today she is auctioning its cargo in New London. Read the auction relay while the bids are live and find out what she thinks those ships were carrying.", 7800,
       [
         frame(aster, "If you're here about the convoy, you've been quoted the wrong price.", "station"),
         frame(juni, "I'm here for twenty-eight crews, Ms Yarrow. You sold their ships before they sailed.", "ship"),
@@ -86,13 +86,13 @@
       ],
       [
         task("scan", "Scan the auction relay. It lists everything Yarrow is selling from the convoy.", "Kade — Listen on the outgoing side. That's where the winning bid goes.", "Auction relay"),
-        task("kill", "Destroy the exchange’s three cutters. They’re here to stop us leaving with the list.", "Vale — Those cutters have the same blank tails as the ones in Colorado.", "Exchange cutter", 3),
+        task("kill", "Destroy the exchange’s three cutters. They don’t want us leaving with the list.", "Vale — Those cutters have the same blank tails as the ones in Colorado.", "Exchange cutter", 3),
         task("salvage", "Recover the auction receipt. It’s proof of what was sold, and when.", "Ada — The receipt survived in its courier case. Bring it aboard.", "Auction receipt", 1)
       ],
       [
         frame(bell, "Lot number seven includes an infirmary launch. My niece was working the night it sailed.", "ship"),
         frame(aster, "Ask him what route he filed for that launch.", "signal"),
-        frame(bell, "Leeds. I filed Leeds. That was a lie, and I wasn't the only one telling it. Meet me there and I'll show you what we were carrying.", "convoy")
+        frame(bell, "Leeds. I filed Leeds. That's where she loaded, not where she was going. Meet me there and I'll show you what we were really carrying.", "convoy")
       ]),
     chapter(5, "Half Fare", "Leeds", "Leeds coal run",
       "Vale lied about his route and his cargo. He wants you to see why before anyone else hears it. Follow the next relief freighter along the run his convoy used to make out of Leeds.", 8800,
@@ -146,7 +146,7 @@
         frame(rika, "They had the coordinates. Nobody ever ordered a medical team. As far as customs knows, they're all still waiting there.", "signal")
       ]),
     chapter(8, "The Long Ward", "Kyushu", "Quarantine anchorage",
-      "Customs sent the whole convoy into quarantine at Kyushu, and no doctor ever came. Vale’s niece Nell ran the infirmary launch. Go to the anchorage and find out whether they’re still there.", 12800,
+      "Customs sent all twenty-seven ships into quarantine at Kyushu, and no doctor ever came. Vale’s niece Nell ran the infirmary launch. Go to the anchorage and find out whether they’re still there.", 12800,
       [
         frame(bell, "My niece's name is Nell. I don't think I've said it out loud to you.", "convoy"),
         frame(pilot, "Tell me something I'll recognize.", "ship"),
@@ -159,20 +159,20 @@
       ],
       [
         frame(bell, "Seventy-seven. Look at all four little crossbars. That's Nell's hand.", "station"),
-        frame(juni, "Nell wrote her own transfer order. The captains got everyone out before the cutters came. They left the destination sealed with a bond courier in New Berlin.", "signal"),
+        frame(juni, "Nell wrote her own transfer order. The captains got everyone out before the cutters came. They left word of how to reach them, sealed, with a bond courier in New Berlin.", "signal"),
         frame(bell, "Of course she did. Always was the first sensible one in the family.", "ship")
       ]),
     chapter(9, "Bearer Bond", "New Berlin", "New Berlin registry orbit",
-      "Nell’s captains left their destination with a bond courier in New Berlin, sealed so that only the bearer can open it. Yarrow wants it too: if the convoy is found alive, she owes for every ship. Get the seal first.", 14400,
+      "Nell’s captains left a sealed record with a bond courier in New Berlin: who is aboard, and how to reach them. Whoever holds the seal can open it. Yarrow’s cutters have followed us this far, and if the convoy is found alive she owes for every ship. Get the seal first.", 14400,
       [
         frame(aster, "You have one nice story and twenty-seven missing ships. I have twenty-eight signed captains' orders to abandon them.", "station"),
         frame(juni, "Identical orders. Including the coffee ring on page four.", "signal"),
         frame(aster, "Take that to a hearing. See how long a hearing takes.", "ship")
       ],
       [
-        task("escort", "Protect the bond courier. It carries the seal on the convoy’s destination.", "Ada — The courier can open the archive for exactly one bearer. Stay with it.", "Bond courier"),
+        task("escort", "Protect the bond courier. It carries the seal on the convoy’s record.", "Ada — The courier can open the archive for exactly one bearer. Stay with it.", "Bond courier"),
         task("kill", "Destroy four of Yarrow’s claims fighters before they take the courier.", "Vale — Four armed arguments coming your way. The courier still needs a berth.", "Claims-service fighter", 4),
-        task("salvage", "Recover the bearer seal the courier ejected. It opens the convoy’s archive.", "Ada — The courier's dropped the seal for you. Get it before anybody bids on it.", "Bearer seal", 1)
+        task("salvage", "Recover the bearer seal the courier ejected. It opens the convoy’s record.", "Ada — The courier's dropped the seal for you. Get it before anybody bids on it.", "Bearer seal", 1)
       ],
       [
         frame(rika, "Yarrow guaranteed the freight personally. If the ships stay missing, the auction covers her bond. That's why she keeps sending cutters.", "signal"),
@@ -180,7 +180,7 @@
         frame(juni, "Then twenty-eight claimants get to sit across a table from her. We have the seal. Let's find a relay loud enough to call them.", "station")
       ]),
     chapter(10, "Proof of Life", "Frankfurt", "Deep relay chain",
-      "The seal opens the convoy’s archive: every name aboard, and the channel the ships are listening on. We still don’t know where they are. Broadcast it from a public relay and ask them to answer.", 16200,
+      "The seal opens the record the captains left: every name aboard, and the channel the ships are listening on. We still don’t know where they are. Broadcast it from a public relay and ask them to answer.", 16200,
       [
         frame(ida, "We can send it to the authorities or we can send it to everyone.", "station"),
         frame(juni, "I am the authorities, Ada.", "ship"),
@@ -197,7 +197,7 @@
         frame(bell, "I can. It's Nell. They're all alive, out in the border worlds. She says their water plant is down.", "ship")
       ]),
     chapter(11, "Borrowed Water", "Omicron Alpha", "Outer ice field",
-      "Nell’s refuge is alive but its water plant has failed. They traded for a condenser, and the cargo was shot open on the way. Recover the modules and see the tender off. The claims fighters would love to follow it to the convoy.", 18500,
+      "Nell’s refuge is alive but its water plant has failed. They traded for a condenser, and the cargo was shot open on the way. Recover the modules and see the tender off. Nell has told only us where they are, and the claims fighters would love to follow it.", 18500,
       [
         frame(bell, "Last time I came this far out, the locals bought our spare ice, then tried to sell it back as tea.", "planet"),
         frame(rika, "They answered the distress call in four minutes. New London is still asking which form we filed.", "signal"),
@@ -214,7 +214,7 @@
         frame(rika, "They've sent a reply. 'Bring cups.'", "ship")
       ]),
     chapter(12, "Dead Reckoning", "Omicron Gamma", "Unmarked assembly point",
-      "The convoy has water again and wants to come home. Every ship that arrives proves Yarrow’s claims were false, so her cutters are waiting. Find the assembly beacon, break the blockade and bring the first ship out.", 21500,
+      "The convoy has water again and wants to come home. A voice on the radio can’t cancel a claim, but a ship in port can, so Yarrow’s cutters are waiting. Find the assembly beacon, break the blockade and bring the first ship out.", 21500,
       [
         frame(aster, "I can pay to keep them fed. I can replace their ships. If they come back, every claim I've settled gets reopened.", "signal"),
         frame(pilot, "That sounds like a lot of paperwork.", "ship"),

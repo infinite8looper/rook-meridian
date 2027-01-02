@@ -4,7 +4,7 @@ const yardTalk={
  invitation:['Kade','Elias, I found someone who knows where the museum cases went. Get to Slate Landing in Hoshin. Take the stairs below arrivals. I’ll save you a seat.'],
  bowl:['Elias Rook','Cold noodles. Last time you ordered me dinner it was because you needed me to do something in a hurry.'],
  brass:['Kade','I’m sorry they’re cold. Have some of mine. Hasumi asked the governor’s office to return the museum case. They sent his request back with his own family seal stamped on it.'],
- law:['Kade','He could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. He asked me to find another door.'],
+ law:['Kade','He could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. So I found another door. This is Onda. I’ve known him since we were children.'],
  glove:['Onda','Sumi Hara keeps the night gate at Quiet Landing. She issued me this pass twenty years ago. I punched out one morning and never punched back in.'],
  name:['Elias Rook','It says Lieutenant Onda on the flight roster. Nobody put a rank beside your name on that card.'],
  fired:['Onda','I loaded coils for the old fleet. When the new governor made our pilots sign away their right to strike, I took six of them out through that gate. Sumi kept the next watch talking. She still works there.'],

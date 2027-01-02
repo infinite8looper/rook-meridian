@@ -128,6 +128,48 @@
   "replaces": "One recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there’s something there big enough to power it. We don’t know who’s inside."
  },
  {
+  "speaker": "Ward",
+  "text": "Ashby will talk, but he wants his own copy of the statement. See that he gets one. He’s seen enough freight change hands without a receipt.",
+  "scene": "The Hollow Choir, chapter 2. Radio in the trade lane back through Meridian",
+  "direction": "Ward to Kade, fair to a man he has just arrested. Lean on 'will talk' and 'own copy'.",
+  "replaces": "He asked for that before he let the ship go. Give him his own copy of the statement. He’s seen enough freight change hands without a receipt."
+ },
+ {
+  "speaker": "Kade",
+  "text": "Rook, I’ve sent the remaining three thousand. All three cruisers and the guard ship checked in. That’s every hull on the relief order.",
+  "scene": "The Hollow Choir, chapter 3. Radio over Pale Reach, after the battle",
+  "direction": "Kade, letting out a breath. She is surprised that nobody was lost. Lean on 'All three' and 'every'.",
+  "replaces": "Rook, I’ve sent the remaining three thousand. Both cruisers and the guard ship checked in. That’s every hull on the relief order."
+ },
+ {
+  "speaker": "Elias Rook",
+  "text": "What about Ward? The last I heard, he was taking a convoy into Foundry.",
+  "scene": "The Hollow Choir, chapter 3. Private radio near Copper Reach",
+  "direction": "Rook, worried for a friend, just after Kade lists colleagues who have vanished. Lean on 'Ward'.",
+  "replaces": "What about Ward? I watched him leave the receiving deck. He meant to go back to Foundry."
+ },
+ {
+  "speaker": "Rowan Quill",
+  "text": "Two of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He had our names on a list. He told me to run, and where he could hide us.",
+  "scene": "The Hollow Choir, chapter 6. Tobin's back shop, Greyhaven",
+  "direction": "Quill to Senet, who has just asked where he was. Ashamed and trying to be exact. Lean on 'disappeared', then 'told me to run'. He isn't sure yet whether Krell is a friend.",
+  "replaces": "Two of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He read my name from a list. Yours was on the next page."
+ },
+ {
+  "speaker": "Kade",
+  "text": "I went to Quill’s lab first. There was broken glass on his desk. Voss was the only one who could still tell us where your dig was.",
+  "scene": "The Hollow Choir, chapter 5. Radio in Scholar's Reach, escorting Senet's freighter",
+  "direction": "Kade answering Senet's suspicion honestly. Plain and steady. Lean on 'only one'.",
+  "replaces": "We went to Quill’s lab first. There was broken glass on his desk. Voss was the only one who could still tell us where your dig was."
+ },
+ {
+  "speaker": "Kade",
+  "text": "He could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. So I found another door. This is Onda. I’ve known him since we were children.",
+  "scene": "The Hollow Choir, chapter 8. Below the arrivals deck, Slate Landing",
+  "direction": "Kade to Rook over noodles. Sorry for Hasumi, then warm as she introduces an old friend. Lean on 'another door' and 'Onda'.",
+  "replaces": "He could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. He asked me to find another door."
+ },
+ {
   "speaker": "Rook",
   "text": "They had me down as dead once. It took weeks to argue my way back. What do you need?",
   "scene": "The Second Register, chapter 1, opening call",
@@ -164,11 +206,11 @@
  },
  {
   "speaker": "Ada Linn",
-  "text": "The claim buoy they dropped on us will have the buyer's stamp. It went for scrap in Sunward. I used to mend those things. Bring me the pieces.",
+  "text": "The claim buoy they dropped on us has a stamp on it. Whoever sold us out put it there. It went for scrap in Sunward. I used to mend those things. Bring me the pieces.",
   "scene": "The Second Register, chapter 2, Verdant Reach",
-  "direction": "Ada, now with a job she knows how to do. Brisk, a bit proud. Lean on 'stamp'. 'Bring me the pieces' is an instruction.",
+  "direction": "Ada, now with a job she knows how to do. Brisk, a bit proud. Lean on 'sold us out'. 'Bring me the pieces' is an instruction.",
   "replaces": "Give me the pieces of the claim buoy. I used to mend those things.",
-  "source": "The claim buoy they dropped on us will have the buyer's stamp. It went for scrap in California. I used to mend those things. Bring me the pieces."
+  "source": "The claim buoy they dropped on us has a stamp on it. Whoever sold us out put it there. It went for scrap in California. I used to mend those things. Bring me the pieces."
  },
  {
   "speaker": "Ada Linn",
@@ -193,11 +235,11 @@
  },
  {
   "speaker": "Kojo Vale",
-  "text": "Greyhaven. I filed Greyhaven. That was a lie, and I wasn't the only one telling it. Meet me there and I'll show you what we were carrying.",
+  "text": "Greyhaven. I filed Greyhaven. That's where she loaded, not where she was going. Meet me there and I'll show you what we were really carrying.",
   "scene": "The Second Register, chapter 4, closing call",
-  "direction": "Vale caught out. He admits it without excuses. A breath after the first 'Leeds'. Lean on 'lie'. The invitation at the end is him deciding to trust Rook.",
+  "direction": "Vale caught out. He admits it without excuses. A breath after the first 'Leeds'. Lean on 'loaded' and 'really'. The invitation at the end is him deciding to trust Rook.",
   "replaces": "Leeds. I filed Leeds. And I wasn't the only one who lied that day.",
-  "source": "Leeds. I filed Leeds. That was a lie, and I wasn't the only one telling it. Meet me there and I'll show you what we were carrying."
+  "source": "Leeds. I filed Leeds. That's where she loaded, not where she was going. Meet me there and I'll show you what we were really carrying."
  },
  {
   "speaker": "Kojo Vale",
@@ -252,11 +294,11 @@
  },
  {
   "speaker": "Kade",
-  "text": "Nell wrote her own transfer order. The captains got everyone out before the cutters came. They left the destination sealed with a bond courier in Eisenmark.",
+  "text": "Nell wrote her own transfer order. The captains got everyone out before the cutters came. They left word of how to reach them, sealed, with a bond courier in Eisenmark.",
   "scene": "The Second Register, chapter 8, Azure Coast",
   "direction": "Kade, impressed, putting it together aloud. Lean on 'her own' and 'before'. The last sentence is where they go next.",
   "replaces": "Nell wrote her own transfer order. The captains took everyone out before the cutters came.",
-  "source": "Nell wrote her own transfer order. The captains got everyone out before the cutters came. They left the destination sealed with a bond courier in New Berlin."
+  "source": "Nell wrote her own transfer order. The captains got everyone out before the cutters came. They left word of how to reach them, sealed, with a bond courier in New Berlin."
  },
  {
   "speaker": "Marta Yarrow",

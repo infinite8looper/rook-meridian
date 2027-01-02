@@ -43,7 +43,7 @@ const hollowReasons=[
   [8,'I need somewhere to lie low while Kade looks for Quill. Tobin kept a bed for me over his shop on Greyhaven for nine years.']
  ],
  [
-  [1,'Quill’s laboratory has burned down and he’s missing. Kade has found a pilot who flew for him. Quill is still the best chance we have of learning what Kez died for.'],
+  [1,'Quill’s laboratory has burned down and he’s missing. Kade has found a pilot who flew for him. Quill is still our best chance of learning what Kez died for, and of proving I didn’t destroy Haven.'],
   [2,'Voss says Doctor Mara Senet worked beside Quill and might know who came to see him. Two people from a “museum” asked for her first. We have to reach her dig before they do.'],
   [4,'Four Directorate fighters were waiting over the dig. Senet is down there and hasn’t answered. I have the stone with me so she can see it.'],
   [5,'Senet dug up this stone herself, years before somebody stole it. She can read part of it. The Directorate has come for her and her crew, so we get all eight people out first.'],
@@ -68,7 +68,7 @@ const hollowReasons=[
   [10,'The scientists are safe with Krell. The stone gives bearings, and the Folio should say what they’re for. Lord Hasumi sits on the museum board that kept it, so we’re going to ask him.']
  ],
  [
-  [1,'Governor Takase took the Folio from the museum, and Hasumi can’t ask for it without endangering his own people. Kade has found someone with another way in.'],
+  [1,'Governor Takase took the Folio from the museum, and Hasumi can’t ask for it without endangering his own people. Kade has found someone with another way in. Until we know what the stone is for, I’m still the man who blew up Haven.'],
   [2,'Onda’s people can take the governor’s ship from the inside. They want Takase to answer for their families. We want the Folio, so the scientists can tell us what all this has been about.'],
   [4,'The yard crew has the ship, and the museum case should be in one of her holds. We have to get her home before the day clerk notices.'],
   [6,'Glass Heron is home. The governor wasn’t aboard. Now we open the case and see if the Folio is in it.']
@@ -81,7 +81,7 @@ const hollowReasons=[
   [7,'Kade and Sumi are waiting to hear how Onda died. I was there. Hasumi also owes us the truth about the thing he calls the Choir.']
  ],
  [
-  [1,'The Choir can live inside a person, and it has reached the people who run the Directorate. Hasumi’s only friend on the inside has asked to be taken out.'],
+  [1,'The Choir can live inside a person, and it has reached the people who run the Directorate. Hasumi’s only friend on the inside has asked to be taken out. He can tell us what it’s planning.'],
   [2,'Otto von Kessel has seen the ships the Choir is building in the Directorate’s yards. The Directorate is taking over the lanes, so I’m going in alone on a false passport to bring him out.'],
   [5,'Von Kessel has had to leave his flat. His friends in the market know where he went, if they decide to trust me.'],
   [6,'Von Kessel is hiding at a water pump on Juniper Rest. Marta carries freight there and can get me past the inspectors.'],
@@ -119,14 +119,14 @@ const hollowReasons=[
 // What happened in each finished chapter. The last sentence says what we are
 // waiting for, so the earning interval before the next call has a reason.
 const hollowRecaps=[
- 'Haven Seven was destroyed with my ship in dock. Silas Lonner and I got out. Kade lent me a fighter, and Ward and I broke a raiders’ depot full of stolen freight. A Directorate admiral died over Hearth. Kade has the recorder from the depot fight and wants to know who told the raiders which ships to rob. She’ll call when it gives her a name.',
+ 'Haven Seven was destroyed with my ship in dock. Silas Lonner and I got out, and he’s still in the ward. Kade lent me a fighter, and Ward and I broke a raiders’ depot full of stolen freight. A Directorate admiral died over Hearth. Kade has the recorder from the depot fight and wants to know who told the raiders which ships to rob. She’ll call when it gives her a name.',
  'Ashby is alive and in custody. He moves carved stones, and somebody in Concord waves them through. Kade was taken off his questioning. Men with the Haven passenger list came for Silas, and there is a mark by my name. I don’t know what the stones are. Kade will call when Ashby gives her something.',
  'We took Ashby’s stones to Pale Reach. The Navy opened fire on Milo Rell, who was on the Haven boat with me. Directorate fighters were waiting inside Concord space, and Strider’s cruisers were ordered away just before the lab was attacked. They came anyway. Kade has gone to Hearth to ask who gave that order, and she’ll call from there.',
  'Strider’s ship was written off as lost five years ago. Kez Marr was killed for a stone he carried out of Haven, and they’ve blamed Haven on me. Van Esch died so that we could take the stone to a man named Rowan Quill. I’m lying low. Kade will call when she’s found him.',
  'We got Mara Senet and her crew out of the dig before the Directorate took them. She can read part of the stone. It looks like a set of bearings. She needs Quill for the rest, and Quill is missing. Kade is going through fuel receipts for his old pilot. She’ll call when she has a name.',
  'Quill is alive. He and Senet have the stone between them at last. He hid because people who handled it kept disappearing. Now the Directorate is watching Tobin’s shop. A man named Krell has offered the scientists a place to hide. Next: get them out of Greyhaven.',
  'The scientists are safe with Krell’s people, the Vigil. The stone gives bearings. What they’re for is written in the Meridian Folio, and Governor Takase has taken it from the museum. I don’t know why a governor would want it. Hasumi is finding out where it went. Kade will call when he has a name.',
- 'We took the governor’s ship from under him. The museum case was aboard and the Folio wasn’t. Someone in the yard left us the number of the berth it went to. Onda’s scouts are following it. He’ll call when they know where Takase took the book.',
+ 'We took the governor’s ship from under him. The museum case was aboard and the Folio wasn’t. Someone in the yard left us the number of the berth it went to. Onda’s scouts are following it. He’ll call when they know where Takase took the book. Quill needs it to tell us what the stone is for.',
  'We have the Folio. Takase was dead before we got there, with something else living in his place. Hasumi calls them the Choir. Onda held the door so I could leave. Hasumi has a friend inside the Directorate who knows what they’re building. Next: talk to Hasumi at Brass Spire.',
  'Otto von Kessel is out, with the plans for six ships the Choir was building. They’re destroyed, and Anja Reiss gave her life to make sure of it. Orrel says the Choir gets the colonies to fight each other while it builds. Next: hear what he’s found aboard Night Ferry.',
  'President Ivers is alive and herself. Captain Strider and Mira Rusk died getting her out. The prison’s records show how far the Choir has reached. Quill and Senet have found a socket in the Folio that needs power. Next: join Ward and Kade in the mess.',

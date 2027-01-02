@@ -18,7 +18,7 @@ const defenseCalls={
  guardDown:['Strider','Undaunted, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.'],
  cruiserDown:['Kade','One of Strider’s cruisers just went dark. I see escape pods. Keep the firing lane clear of them.'],
  lastEscort:['Kade','Greyfin is the last cruiser on my board. Rook, stay with her.'],
- transferFull:['Kade','Rook, I’ve sent the remaining three thousand. Both cruisers and the guard ship checked in. That’s every hull on the relief order.'],
+ transferFull:['Kade','Rook, I’ve sent the remaining three thousand. All three cruisers and the guard ship checked in. That’s every hull on the relief order.'],
  transferEscort:['Kade','Rook, I’ve sent the remaining three thousand.'],
  transferLoss:['Kade','The rescue office kept a thousand for the missing crew. I’ve sent you the two thousand that cleared. I wish I had better news.'],
  firstFire:['Kade','We got no identification. Rook fired before they answered the second hail. I want that on the record too.']
