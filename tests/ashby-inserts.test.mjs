@@ -26,7 +26,8 @@ test('callbacks do not shift the hardware shots and leaving the table retires th
  for(const concern of ['lonner','ship',null])for(const ward of ['warn','crew',null]){
   const ids=run(`p.hearthConcern=${JSON.stringify(concern)};p.wardReply=${JSON.stringify(ward)};
    ashbyDialogue('bar').map(([,line])=>ashbyProp('bar',line)).filter(Boolean).join(',')`);
-  assert.equal(ids,'scan,crossing,terms');
+  // Kade's last line, about his surrender, belongs to her face.
+  assert.equal(ids,'scan,crossing');
  }
  run(`while(!ashbyInsert)ashbyAction('next');
  ashbyInsert.elapsed=4;ashbyAction('next')`);

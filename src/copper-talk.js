@@ -3,7 +3,7 @@
 // keep the seats they were solved for in the Hearth booth, since both rooms
 // share its coordinates. The broadcast plays on the wall to Kade's left.
 const copperTalk=(()=>{
- const {smooth,swell,glance,mix,speech,step,model}=windowBooth.acting,{seats}=windowBooth;
+ const {smooth,swell,glance,mix,speech,step,model,paintings}=windowBooth.acting,{seats}=windowBooth;
  const names={'Elias Rook':'rook',Kade:'kade'},ankle=.115,contact=.9785,{top}=canteenTable;
  const marks={rook:[-14.12,1.235,20.64],kade:[-14.10,1.23,19.82],tv:canteenScreen.at,map:[-14.62,.79,20.12],receiver:[-14.43,.80,20.21],mug:[-14.66,.86,21.02],
   case:[-14.66,.90,19.49],room:[-17.8,1.45,20.9],away:[-17.2,1.0,22.6],door:[-18.4,1.5,17.6],table:[-14.50,.79,20.45]};
@@ -108,8 +108,19 @@ const copperTalk=(()=>{
   return {cast:['rook','kade'].map(role=>pilot(role,view,play[role])),camera:cameraFor(view,still)};
  }
  // The insert of Kade's receiver covers the lines spoken into it.
+ // The talking is painted, one picture to a feeling, and so is the pause over
+ // the contract, which has no line. The broadcast stays in the live room.
+ const near=[[.98,.5,.2],[.91,.5,.08]],back=[[.91,.5,.08],[.97,.5,.2]],wide=[[1,.5,.5],[.95,.5,.4]];
+ const canvases=paintings('copper',{
+  [docket]:[['pair',0,wide],['kade-bitter',5.82,near]],[authority]:[['rook-sharp',0,near]],[building]:[['kade-bitter',0,back]],
+  [silas]:[['rook-disbelief',0,near],['pair',4.05,wide]],[write]:[['kade-urgent',0,near]],[willard]:[['kade-urgent',0,back],['pair',4.28,wide]],
+  [silence]:[['rook-sharp',0,back]],[saved]:[['rook-shields',0,near],['pair',4.95,wide]],[landed]:[['rook-shields',0,near]],[tally]:[['rook-shields',0,near]],
+  [protect]:[['kade-steady',0,near]],[kept]:[['kade-steady',0,near]],[answer]:[['kade-steady',0,near]],[sign]:[['rook-resolved',0,near]],
+  [manifest]:[['kade-urgent',0,near],['pair',6.35,wide]],[decline]:[['kade-steady',0,near]],[reoffer]:[['kade-steady',0,near],['pair',5.95,wide]],null:[['pair',0,wide]]
+ });
  function render(view,dt){
   step(view,dt);
+  const picture=canvases.plate(view);if(picture)return canvases.render(picture,view);
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),r=renderer;
   copperCanteen.render(stage.camera,view.clock,{bulletin:view.line===wire||view.after,tableSpots:()=>[[-14.24,20.44,.06,.06,.6],...copperCanteen.handSpots(stage.cast,view.clock)],dress(){
    boothPainting.mug(top-.780);
@@ -122,7 +133,7 @@ const copperTalk=(()=>{
   return {scene:copperTalk,speaker,line,lineAge:0,turnAge:0,clock:previous?.clock??0,from:previous?.play,after:order.indexOf(line)>3||line==null};
  }
  const crowd=company.map(({role})=>role);
- const preload=()=>{hearthSeated.preload();motorCast.preload(crowd);copperCanteen.preload()};
+ const preload=()=>{canvases.preload();hearthSeated.preload();motorCast.preload(crowd);copperCanteen.preload()};
  const ready=()=>hearthSeated.ready()&&crowd.every(role=>motorCast.has(role))&&copperCanteen.ready();
- return {open,party,render,preload,ready,cues,marks,shots,company,diner,facing,pilot,cameraFor,acted:line=>!!cues[line]};
+ return {open,party,render,plate:canvases.plate,pictures:canvases.art,preload,ready,cues,marks,shots,company,diner,facing,pilot,cameraFor,acted:line=>!!cues[line]};
 })();

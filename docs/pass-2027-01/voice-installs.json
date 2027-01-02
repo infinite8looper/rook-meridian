@@ -412,5 +412,34 @@
   "result": "new",
   "votes": null,
   "margin": null
+ },
+ {
+  "clip": "dbd32b3b4a537fb0ce13.mp3",
+  "speaker": "Nami Kade",
+  "text": "I’m going on to Scholar’s Reach for Quill. Keep the stone, and go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
+  "group": "story",
+  "result": "new",
+  "votes": null,
+  "margin": null
+ },
+ {
+  "clip": "cecad3d59b70c2326b10.mp3",
+  "speaker": "Nell",
+  "text": "Uncle Kojo? It’s Nell. We’re all here, every ship. The water plant isn’t. Please hurry.",
+  "group": "story",
+  "result": "new",
+  "votes": null,
+  "margin": null
+ },
+ {
+  "clip": "07d5dc655501781d6663.mp3",
+  "speaker": "Nami Kade",
+  "text": "An Iron Directorate warship opens fire in Concord. Before my engines cool, the report on my desk says it never happened.",
+  "group": "story",
+  "result": "new",
+  "votes": null,
+  "margin": 0.83,
+  "restore_from": "cdb73c300938478598ce41191154684134b4416e",
+  "replaced_sha256": "89e6a04a81158a22baf7537424625c110bbef70fad367678f1af8412378c77b6"
  }
 ]

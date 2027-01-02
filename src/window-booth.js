@@ -7,7 +7,7 @@ const windowBooth=(()=>{
  // Hips, ribs, skull and arms were solved for each person on their own seat.
  const seats={
   rook:{phase:.11,belt:[-13.926921,.723351,20.710077],chest:[-1.999032,-.755148,.002833],head:[-2.60819,-.119282,-.126666],neck:[-.007362,.002368,-.001741],
-   arms:[{elbow:[-14.035005,.85682,20.333906],wrist:[-14.051739,.84775,20.559489],aim:-5.64,pitch:.07,roll:-.1,clavicle:[-.151195,.100957],swivel:.148,rest:true},
+   arms:[{elbow:[-14.05,.85682,20.28],wrist:[-14.19,.84775,20.48],aim:-6.45,pitch:.07,roll:-.1,clavicle:[-.151195,.100957],swivel:.148,rest:true},
     {elbow:[-14.234001,.854347,20.895966],wrist:[-14.20649,.82047,20.61866],aim:-2.7599,pitch:-.0986,roll:-1.6118,clavicle:[.086531,.232067],swivel:.105}],
    feet:[[-14.18,ankle,20.52],[-14.16,ankle,20.84]]},
   kade:{phase:.26,support:.015,belt:[-13.871771,.726505,19.764953],chest:[-1.147234,-.826276,.099661],head:[-1.04025,-.252329,.216611],neck:[-.010666,.008593,-.001739],
@@ -368,31 +368,55 @@ const windowBooth=(()=>{
   const elapsed=AudioDeck.recordedTime?.(clip(view));
   if(elapsed!=null)view.lineAge=elapsed;
  }
- // The first conversation is painted. Each row is a picture, when it comes up,
+ // The talking is painted. Each row is a picture, when it comes up,
  // and the frame it drifts between as [zoom, pan, tilt] while the line plays.
  const near=[[.97,.5,.1],[.90,.58,.05]],still=[[.93,.42,.1],[.97,.5,.1]];
  const painted={
   [desk]:[['pair',0,[[1,.5,.5],[.96,.45,.45]]],['rook-asks',2.5,near]],[band]:[['kade-guarded',0,[[.97,.5,.1],[.91,.5,.05]]]],
   [pen]:[['rook-remembers',0,[[1,.5,.5],[.90,.6,.25]]]],[thumb]:[['kade-knows',0,[[.98,.5,.1],[.89,.48,.05]]]],[dressing]:[['rook-unsure',0,still]],[need]:[['kade-knows',0,[[.97,.5,.1],[.93,.5,.05]]]],
   [lonner.ask]:[['rook-asks',0,near]],[lonner.answer]:[['kade-knows',0,[[.90,.5,.05],[.97,.5,.1]]]],
-  [ship.ask]:[['rook-unsure',0,near]],[ship.answer]:[['kade-recalls',0,[[.97,.5,.1],[.90,.5,.05]]]]
+  [ship.ask]:[['rook-bargains',0,near]],[ship.answer]:[['kade-recalls',0,[[.97,.5,.1],[.90,.5,.05]]]]
  };
- const paintingArt=name=>'art/booth-'+name+'.webp';
- // The picture for this line, or nothing if it has none or has not arrived.
- function plate(view){
-  const rows=windowBooth.painted&&!view.company&&painted[view.line];if(!rows)return null;
-  view.canvas??=rows.every(([name])=>Art.image(paintingArt(name)));if(!view.canvas)return null;
-  const [name,at,drift]=rows.findLast(([,from])=>view.lineAge>=from)||rows[0];
-  return {file:paintingArt(name),at,drift};
+ // A table of paintings for a conversation. A row with no picture hands that
+ // stretch of the line back to the live room.
+ function paintings(set,rows,key='line'){
+  const art=name=>(name.includes('/')?name:'art/'+set+'-'+name)+'.webp',names=[...new Set(Object.values(rows).flat().map(([name])=>name).filter(Boolean))];
+  return {art:names.map(art),preload(){for(const name of names)Art.cache(art(name))},
+   // The picture for this line, or nothing if it has none or has not arrived.
+   plate(view){
+    const line=rows[view[key]];if(!line||!windowBooth.painted)return null;
+    // A picture that comes late would break into the line, so it waits for the next.
+    if(!view.canvas){
+     if(view.canvas===false||!line.every(([name])=>!name||Art.image(art(name)))){if(view.lineAge>.6)view.canvas=false;return null}
+     view.canvas=true;
+    }
+    const [name,at,drift]=line.findLast(([,from])=>view.lineAge>=from)||line[0];
+    return name?{file:art(name),at,drift}:null;
+   },
+   // On a short screen a card covers the left half, so a close-up moves right.
+   render({file,at,drift:[from,to]},view){
+    if(view.card===true&&from[0]<1&&renderer.canvas?.clientHeight<=500)from=to=[.72,0,0];
+    const age=view.lineAge,still=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const [surfaceZoom,surfacePan,surfaceTilt]=mix(from,to,still?0:smoothStep(clamp((age-at)/9,0,1)));
+    return renderer.storyFrame(file,{surfaceZoom,surfacePan,surfaceTilt});
+   }};
  }
- function renderPlate({file,at,drift:[from,to]},age){
-  const still=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const [surfaceZoom,surfacePan,surfaceTilt]=mix(from,to,still?0:smoothStep(clamp((age-at)/9,0,1)));
-  return renderer.storyFrame(file,{surfaceZoom,surfacePan,surfaceTilt});
- }
+ // Ward's arrival stays live, and the open case has close-ups of its own.
+ const wide=[[1,.5,.5],[.95,.5,.4]],away=[[.91,.5,.05],[.97,.5,.1]],alive=ashbyRooms.bar[6][1];
+ const canvases={first:paintings('booth',painted),
+  case:paintings('booth',{
+   [sit]:[['pair',0,wide],['kade-teases',3.5,near]],[laugh]:[['rook-amused',0,near]],[ashby]:[['kade-teases',0,away],['kade-briefs',1.34,near]],
+   [pencil]:[['kade-recalls',0,near]],[log]:[['kade-recalls',0,near]],
+   [alive]:[['kade-briefs',0,away],['kade-warns',4.2,near]]
+  }),
+  reunion:paintings('booth',{
+   [reunion('toast')]:[['three-bar',0,wide]],[reunion('change')]:[['rook-wry',0,near]],[reunion('window')]:[['kade-fond',0,near]],[reunion('neither')]:[['rook-wry',0,away]],
+   [reunion('wardBar')]:[['ward-counts',0,near]],[reunion('medal')]:[['kade-moved',0,near],['three-together',2.95,wide]],[reunion('glance')]:[['rook-alert',0,near]]
+  })};
+ const setOf=view=>canvases[view.reunion?'reunion':view.company?'case':'first'],plate=view=>setOf(view).plate(view);
  function render(view,dt){
   step(view,dt);
-  const picture=plate(view);if(picture)return renderPlate(picture,view.lineAge);
+  const picture=plate(view);if(picture)return setOf(view).render(picture,view);
   if(!ready(view.company))return renderer.storyFrame(boothPainting.art());
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   boothPainting.render(stage.camera,view.clock,()=>dress(stage,view));
@@ -405,13 +429,14 @@ const windowBooth=(()=>{
  }
  const art=['hearth-bar-materials','hearth-apron-materials','seated-rook-2','seated-kade-2'];
  const pictures=()=>[hearthRain.horizon(),...art.map(name=>'art/'+name+'.webp')];
- function preload(company=true){
+ // `talk` names the conversation whose paintings are wanted soon.
+ function preload(company=true,talk=null){
   boothPainting.preload();hearthSeated.preload();if(company){storyCast.preload('ward');Art.cache(SlateCase.art)}
-  else for(const rows of Object.values(painted))for(const [name] of rows)Art.cache(paintingArt(name));
+  canvases[talk]?.preload();
   for(const name of pictures())Art.cache(name);
  }
  const ready=(company=true)=>boothPainting.ready()&&hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&pictures().every(name=>Art.image(name));
  // Other acted rooms share the clocks, the glances and the mouths.
- const acting={warm,smooth,swell,glance,mix,speech,step,roles,model,reactions,actor,facing};
- return {open,party,render,plate,shots,preload,ready,cues,marks,seats,pinned,solitaryStar,acting,painted:true};
+ const acting={paintings,warm,smooth,swell,glance,mix,speech,step,roles,model,reactions,actor,facing};
+ return {open,party,render,plate,pictures:Object.fromEntries(Object.entries(canvases).map(([talk,{art}])=>[talk,art])),shots,preload,ready,cues,marks,seats,pinned,solitaryStar,acting,painted:true};
 })();

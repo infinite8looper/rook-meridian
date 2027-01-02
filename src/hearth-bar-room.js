@@ -1136,7 +1136,7 @@ function showHearthBar(place,speaker='',line=''){
  hearthBarVisit={place,speaker,line,age,lineAge:0,clock:prior?.clock||0,act};
  if(renderer.presentingStory){
    for(const art of ['hearth-entrance','hearth-counter','hearth-booth'])Art.cache('art/'+art+'.webp');
-   windowBooth.preload(false);barEntrance.preload();counterTalk.preload();barAisle.preload();
+   windowBooth.preload(false,'first');barEntrance.preload();counterTalk.preload();barAisle.preload();
  }else for(const name of ['kade-skin','bartender-skin','rook-skin','family-head-wrap','survivor-head-wrap','hearth-bar','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
    Art.cache('art/'+name+'.webp');
  setBackdrop('');overlay.style.display='none';

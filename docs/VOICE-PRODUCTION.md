@@ -47,7 +47,7 @@ python3 scripts/record-directed.py report --group opening
 python3 scripts/record-directed.py install --group opening
 ```
 
-Each stage continues where it stopped. To record lines that the story has just changed, add them to the game, run `node scripts/voice-catalog.cjs`, then use `--lines docs/pass-2027-01/lines-to-record.json` instead of `--group`.
+Each stage continues where it stopped. To record lines that the story has just changed, add them to the game, run `node scripts/voice-catalog.cjs`, then use `--lines docs/pass-2027-01/lines-to-record.json` instead of `--group`. For a character who has never spoken, first describe the voice in `src/voice-bank.js`, make a reference with `scripts/audition-voices.py --speaker NAME`, and keep the `.mp3` and `.json` in a folder under `docs/voice-auditions`. The recorder finds it there.
 
 1. `record` makes two to four usable takes of each line. It rejects a take with wrong words, a voice too far from the reference, a clipped or overlong reading, or one that does not fit its film slot in `haven-opening.js` or `hearth-arrival.js`.
 2. The same command picks one of the new takes by measured delivery and deletes the others. `ballot` then asks `agy`, which can hear, for two votes between that take and the installed one, in separate calls and opposite orders. A take is installed only with both votes. A split vote keeps the installed take, except for the Rook and Kade lines made from their older reference.

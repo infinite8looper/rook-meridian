@@ -76,7 +76,7 @@ SPELLINGS = {'okay': 'ok', 'mister': 'mr', 'missus': 'mrs', 'doctor': 'dr', 'kil
 
 
 def words(text):
-    text = text.lower().replace('’', "'").replace('%', ' percent ')
+    text = re.sub(r'(?<=\d),(?=\d{3})', '', text.lower()).replace('’', "'").replace('%', ' percent ')
     text = re.sub(r"[^a-z0-9' ]", ' ', text).replace("'", '')
     found = []
     for word in text.split():
@@ -85,6 +85,8 @@ def words(text):
             found[-1] = str(int(found[-1])+int(number))
         elif word == 'hundred' and found and found[-1].isdigit():
             found[-1] += '00'
+        elif word == 'thousand' and found and found[-1].isdigit():
+            found[-1] += '000'
         else:
             found.append(number or SPELLINGS.get(word, word))
     return found
@@ -108,7 +110,8 @@ def sounds(text):
         PRONUNCIATIONS = {}
         for word, phones in cmudict.entries():
             PRONUNCIATIONS.setdefault(word.replace("'", ''), set()).add(re.sub(r'[0-9]', '', ' '.join(phones)))
-    parts = [PRONUNCIATIONS.get(w) for w in text.split()]
+    spelled = {digits: word for word, digits in {**TENS, **NUMBERS}.items()}
+    parts = [PRONUNCIATIONS.get(spelled.get(w, w)) for w in text.split()]
     return {' '.join(x) for x in itertools.product(*parts)} if parts and all(parts) else set()
 
 
@@ -162,6 +165,12 @@ class Cast:
                 counts.setdefault(take['speaker'], {}).setdefault((digest, take.get('reference_text')), 0)
                 counts[take['speaker']][(digest, take.get('reference_text'))] += 1
         self.main = {speaker: max(c, key=c.get) for speaker, c in counts.items()}
+        # A new character has no takes yet: use the voice designed for them.
+        for card in (ROOT/'docs/voice-auditions').rglob('*.json'):
+            record, clip = load_json(card), card.with_suffix('.mp3')
+            record = record.get('record') if isinstance(record, dict) else None
+            if record and clip.exists():
+                self.main.setdefault(record['profile']['id'], (hashlib.sha256(clip.read_bytes()).hexdigest(), record['text']))
         self.paths = {}
         for paths in self.files.values():
             for path in paths:

@@ -2,7 +2,7 @@
 // Rook and Kade at the small round table in the university pub, joined by Voss.
 // Project each empty room from the painter's eye.
 const pubTable=(()=>{
- const {smooth,mix,swell,roles,step}=windowBooth.acting,table=.780,contact=.9785,W=1672,H=941,shape=W/H;
+ const {smooth,mix,swell,roles,step,paintings}=windowBooth.acting,table=.780,contact=.9785,W=1672,H=941,shape=W/H;
  const art='art/university-table-empty.webp',painted='art/university-table.webp',wet='art/horizon-capital-rain.webp',skins=['art/pub-rook-2.webp','art/seated-rook-2.webp','art/seated-kade-2.webp'];
  // The table's painted ellipse and the horizon give the lens and its height.
  const eye=[0,1.118,0],fov=.2797,k=Math.tan(fov/2),tilt=-.0436,middle=[-.092,2.59],radius=.42;
@@ -195,8 +195,20 @@ const pubTable=(()=>{
   return {cast:Object.keys(view.company?group:people).map(role=>actor(role,view)),camera:Object.assign(lookAt(eye,aim,2*Math.atan(k*zoom)),{enclosedWorkroom:true,closeupDetail:true,surfacePan:.86,surfaceTilt:.42,
    workLamps:[[...at(.55,1.75,1.75),.72],[...at(1.1,1.95,3.7),.80],[...at(-.35,1.55,1.35),.34]]})};
  }
+ // The talking is painted, one picture to a feeling. Lines with no picture of
+ // their own, such as the docket in his hands, play at the live table.
+ const near=[[.98,.5,.2],[.91,.5,.08]],back=[[.91,.5,.08],[.97,.5,.2]],wide=[[1,.5,.5],[.95,.5,.4]];
+ const docket=['art/voss-docket',0,wide];
+ const canvases=paintings('pub',{
+  changed:[['art/university-table',0,wide]],coat:[['kade-dry',0,near]],answer:[['rook-gentle',0,near]],ash:[['kade-tired',0,near]],room:[['kade-plans',0,near]],
+  backAtTable:[['kade-dry',0,near]],offer:[['kade-plans',0,back]],declineRook:[['rook-gentle',0,back]],later:[['kade-dry',0,back]],acceptInterview:[['rook-gentle',0,near]],cover:[['kade-plans',0,near]],
+  late:[docket,['voss-uneasy',4.5,near]],pilot:[['kade-polite',0,near]],empty:[['voss-dry',0,near]],askPaper:[['rook-curious',0,near]],paper:[['voss-uneasy',0,near]],
+  askPilot:[['rook-curious',0,near]],trust:[['voss-loyal',0,near]],found:[['kade-polite',0,near]],warning:[['voss-uneasy',0,near]],
+  destination:[docket],museum:[['voss-dry',0,back]],leave:[['kade-alarmed',0,near]]
+ },'key');
  function render(view,dt){
   step(view,dt);
+  const picture=canvases.plate(view);if(picture)return canvases.render(picture,view);
   if(!ready(view))return renderer.storyFrame(view.company?'art/voss-docket.webp':painted);
   const stage=party(view),r=renderer,draw=(name,make)=>r.mesh('Pub '+name,make,[0,0,0],1,V.basis(),30);
   r.fog=null;r.spaceDust=null;
@@ -215,7 +227,7 @@ const pubTable=(()=>{
   const company=Object.hasOwn(interview,key);
   return {scene:pubTable,company,key,speaker,line,lineAge:0,turnAge:0,clock:previous?.clock??0,from:previous?.company===company?previous.play:null};
  }
- function preload(){roomShader.prepare(renderer,'hearth');hearthSeated.preload();storyCast.preload('voss');Art.cache(chart);for(const name of [art,painted,wet,...skins])Art.cache(name)}
+ function preload(){canvases.preload();roomShader.prepare(renderer,'hearth');hearthSeated.preload();storyCast.preload('voss');Art.cache(chart);for(const name of [art,painted,wet,...skins])Art.cache(name)}
  const ready=view=>(!view?.company||storyCast.ready('voss')&&!!Art.image(chart))&&hearthSeated.ready()&&[art,painted,...skins].every(name=>Art.image(name));
- return {open,party,render,preload,ready,seats,eyes,people,art};
+ return {open,party,render,plate:canvases.plate,pictures:canvases.art,preload,ready,seats,eyes,people,art};
 })();
