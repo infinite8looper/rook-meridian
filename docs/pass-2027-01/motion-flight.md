@@ -64,7 +64,7 @@ The last frame of a launch covered only part of a frame's travel, so the ship hu
 
 Five trade lanes release the pilot at 60 m/s about 140 m short of a station or planet dead ahead: Manhattan to Detroit Munitions, both ends of Pueblo to Denver, and the two into Waterloo. With hands off the controls the ship bumps the station about a second and a half later. Changing it means changing the release throttle or moving the ring, so it was left.
 
-NPC ships still change speed at once at a lane ring, when cruise is knocked out, and in the Frostline recovery pursuit.
+NPC ships still change speed at once at a lane ring, and when cruise is knocked out. In the Frostline recovery pursuit they reach cruise in about a second.
 
 ## Second round
 
