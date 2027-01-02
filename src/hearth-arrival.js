@@ -608,7 +608,7 @@ function renderHearthArrival(t,bar=null){
  const lit=bar?.place==='stairs'&&!r.gl;
  r.mesh('Hearth relief boat'+(lit?' lit':''),lit?serviceStairs.mooredBoat(landing.boat):landing.boat,landing.pos,1,landing.axes,17);
  r.mesh('Hearth rescue boarding stair',landing.steps,landing.stair,1,landing.axes,17);
- const shuttle=bar?hearthApronTraffic(clock):havenTrack([64,16,68],[120,23,-80],2.7,t);
+ const shuttle=bar?hearthApronTraffic(clock):steadyTrack([64,16,68],[120,23,-80],2.7,t);
  drawShip(5,shuttle.pos,1.65,shuttle.basis,'#948f79',.28,r);
  for(const [i,[x,d,type]] of apronSupplies.entries()){
    r.mesh('arrival supply '+i,()=>Landmarks.apronServiceCart(type,i),[x,0,d],1,V.basis(.22-i*.13),type==='ward'?5:0);

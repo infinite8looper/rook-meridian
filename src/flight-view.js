@@ -174,9 +174,19 @@ function drawExternalPilot(r,jump,lamps,stroke){
  else if(lamps)r.systemLighting=cradleLighting(sector,lamps,stroke);
  r.canvasBody=r.gl?null:inLairCore()?coreFieldOrigin:flight;drawPilotHull(r,drive);r.canvasBody=null;r.systemLighting=sector;
 }
+// The plume follows the throttle. An idle drive keeps a small pilot flame,
+// and each change of power takes a fraction of a second to spool.
+function pilotDrivePower(){
+ const f=flight,want=f.cruise?3.5:f.boost?2.8:f.engineKill?0:.18+1.17*clamp(f.throttle||0,0,1);
+ if(want<=0){f.plume={at:worldClock,power:0};return 0}
+ const q=f.plume,gap=q?worldClock-q.at:Infinity;
+ const power=gap>=0&&gap<.5?q.power+(want-q.power)*(1-Math.exp(-gap*(want>q.power?6:4))):want;
+ f.plume={at:worldClock,power};
+ return power;
+}
 function drawPilotHull(r,jumpDrive=0){
  const moored=mode==='station'||flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<=freightLatchTime;
- const engine=moored?0:flight.cruise?3.5:flight.boost?2.8:flight.engineKill?0:1+.35*flight.throttle;
+ const engine=moored?0:pilotDrivePower();
  drawShip(ship().model,flight.pos,pilotHullScale,flight.direction,ship().livery||null,Math.max(engine,jumpDrive),r,false,
   simTime<(flight.signalUntil||0),worldClock,null,pilotHullFinish(),jumpDrive,flight);
  renderPlayerEquipment();
@@ -907,7 +917,7 @@ function renderWorld(camera,cinematic=false,foreground=null){
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
  const sortie=p.mission?.expeditionState?.gateSortie;
  if(sortie?.echo)drawGateEcho(r,sortie);
- drawMissionCarrierCloak(r);renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
+ drawMissionCarrierCloak(r);drawHullBreaks(r);drawDepotFires(r);renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(const b of bolts){
   if(b.missileModel)drawFlyingRound(r,b,V.unit(b.vel));
   else drawRoundTip(r,b);
@@ -940,6 +950,20 @@ function renderWorld(camera,cinematic=false,foreground=null){
   r.beginForeground();renderHoleEmergence(r,transit);if(external)drawExternalPilot(r,jump);r.finish();
  }
 }
+// How far back the chase lens can sit before a station or rock comes between
+// it and the ship. Close in at once and ease back out.
+function chaseReach(eye,dt){
+ const f=flight,line=V.sub(eye,f.pos),length=V.len(line);
+ if(f.sequence||transit||length<9){f.camReach=1;return 1}
+ const axis=V.mul(line,1/length);let clear=length;
+ for(const e of nearbyFlightScene(f.pos,length+2)){
+  if(e.dead||isFlightVessel(e))continue;
+  const hit=entityRayHit(f.pos,axis,e);
+  if(hit!=null&&hit>1&&hit-1.2<clear)clear=hit-1.2;
+ }
+ const want=Math.max(8,clear)/length,last=f.camReach??1;
+ return f.camReach=want<last?want:last+(want-last)*(1-Math.exp(-dt*2.5));
+}
 function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.pitch,f.roll-bank),rear=lookingBack(),forward=base[2];if(f.view==='turret'){const yaw=f.turretYaw||0,pitch=f.turretPitch||0,dir=V.unit(V.add(V.mul(base[2],Math.cos(yaw)*Math.cos(pitch)),V.add(V.mul(base[0],Math.sin(yaw)*Math.cos(pitch)),V.mul(base[1],Math.sin(pitch)))));const eye=V.add(f.pos,V.add(V.mul(dir,-17),V.mul(base[1],4)));return lookAt(eye,V.add(f.pos,V.mul(dir,100)),1.08,base[1])}if(f.view==='cockpit'){
  if(rear){
   const [right,up,nose]=V.basis(f.yaw,f.pitch,f.roll-bank*.5);
@@ -953,9 +977,18 @@ function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.
   basis:[right,V.add(V.mul(up,c),V.mul(nose,s)),V.sub(V.mul(nose,c),V.mul(up,s))],fov};
  }
  const eye=V.add(f.pos,V.add(V.mul(forward,rear?17:-15.2),V.mul(base[1],4.7)));
- if(!f.cam||dist(eye,f.cam)>105||p.mission?.expeditionState?.plasmaWatch?.lock)f.cam=eye;
+ // The camera trails by the distance an easy spring would leave at combat
+ // speed. In cruise or on a lane it rides along with the rest of the ship's
+ // travel, so the hull neither shrinks away nor snaps back into place.
+ if(f.cam&&f.camFrom){
+  const moved=V.sub(f.pos,f.camFrom),pace=V.len(moved)/Math.max(dt,1e-4),trail=pace<=120?1:(120+.1*(pace-120))/pace;
+  if(trail<1)f.cam=V.add(f.cam,V.mul(moved,1-trail));
+ }
+ f.camFrom=f.pos.slice();
+ // The passage brakes from tunnel speed, so the eye stays fixed to the ship.
+ if(!f.cam||transit?.passagePhase||dist(eye,f.cam)>105||p.mission?.expeditionState?.plasmaWatch?.lock)f.cam=eye;
  else f.cam=V.mix(f.cam,eye,1-Math.exp(-dt*14));
- f.fov=(f.fov||1.05)+((f.cruise?1.19:1.05)-(f.fov||1.05))*(1-Math.exp(-dt*3));let c=lookAt(f.cam,V.add(f.pos,V.add(V.mul(forward,rear?-32:40),V.mul(base[1],.5))),f.fov,base[1]);if(transit?.e.kind==='gate'&&!transit.passagePhase&&!rear){
+ f.fov=(f.fov||1.05)+((f.cruise?1.19:1.05)-(f.fov||1.05))*(1-Math.exp(-dt*3));const reach=chaseReach(f.cam,dt),lens=reach<1?V.add(f.pos,V.mul(V.sub(f.cam,f.pos),reach)):f.cam;let c=lookAt(lens,V.add(f.pos,V.add(V.mul(forward,rear?-32:40),V.mul(base[1],.5))),f.fov,base[1]);if(transit?.e.kind==='gate'&&!transit.passagePhase&&!rear){
   const lock=smoothStep(clamp(transit.age/transit.align,0,1));
   const lockedEye=V.add(f.pos,V.add(V.mul(transit.axis,-16),V.mul(base[1],4.1)));
   c=blendCamera(c,{eye:lockedEye,basis:base,fov:f.fov},lock);f.cam=c.eye.slice();

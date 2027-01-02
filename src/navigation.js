@@ -1156,7 +1156,12 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
   if(e.claimTrain||e.claimEscort){advanceParkedClaim(e,dt);continue}
   if(e.npcPort)updateNpcPort(e,dt);
   else advanceBerthTraffic(e,s.port,dt)}
- ageNpcCruiseDisruptions(dt);s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
+ bankTraffic(dt);ageNpcCruiseDisruptions(dt);
+ // A launch ends at the berth exit at full speed. Share the odd part of a
+ // frame over the last half second, so the ship does not hang at the handover.
+ const left=s.duration-s.t,frames=s.kind==='launch'&&left<.5?Math.max(1,Math.round(left/dt)):0;
+ s.t=frames===1?s.duration:s.t+(frames?left/frames:dt);
+ const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
  if(s.kind==='launch'){
   // Stream the same nearby geometry and instrument readings as free flight.
   // The protected departure still defers damage and mission events.
