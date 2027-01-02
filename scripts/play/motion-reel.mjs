@@ -194,7 +194,7 @@ const reels={
   // Run to the torpedo launch without recording.
   for(let i=0;i<50&&!await play.evaluate('__rally.salvoAt!=null');i++)await settle(play,1);
   // A hit on the pilot returns the view to the cockpit. Keep this one outside.
-  await play.evaluate('depotCameraActive=()=>true;true');
+  await play.evaluate('{const active=depotCameraActive;depotCameraActive=()=>{__rally.manualCamera=false;return active()}}true');
   await record(play,'depot',{seconds:60,each:'()=>{flight.pos=V.add(patrolAnchor(step()),[640,180,-780]);flight.vel=[0,0,0];flight.speed=flight.throttle=0;flight.hull=flight.shield=1e4;for(const e of world)if(e.depotFlight!==undefined)e.health=e.maxHealth||e.health}',
    until:"__rally.blastAt!=null&&__rally.age-__rally.blastAt>7"});
  }
