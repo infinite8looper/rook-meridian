@@ -823,7 +823,7 @@
     "key": "Kade\nA Rheinland warship opens fire in Liberty. Before my engines cool, the report on my desk says it never happened.",
     "line": "A Rheinland warship opens fire in Liberty. Before my engines cool, the report on my desk says it never happened.",
     "speaker": "Kade",
-    "text": "A Iron Directorate warship opens fire in Concord. Before my engines cool, the report on my desk says it never happened.",
+    "text": "An Iron Directorate warship opens fire in Concord. Before my engines cool, the report on my desk says it never happened.",
     "profile": {
       "names": [
         "Samantha",
@@ -2645,6 +2645,22 @@
       "id": "Ena Senda",
       "slot": 5,
       "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
+    }
+  },
+  {
+    "key": "Nell\nUncle Kojo? It’s Nell. We’re all here, every ship. The water plant isn’t. Please hurry.",
+    "line": "Uncle Kojo? It’s Nell. We’re all here, every ship. The water plant isn’t. Please hurry.",
+    "speaker": "Nell",
+    "text": "Uncle Kojo? It’s Nell. We’re all here, every ship. The water plant isn’t. Please hurry.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Nell",
+      "slot": 2424215,
+      "direction": "A woman of about twenty-five, a clear light mezzo with a slight natural breath and a soft London accent. She runs the infirmary launch for a lost convoy and has slept very little. Careful and sincere, close to the microphone, never theatrical."
     }
   },
   {
@@ -24831,10 +24847,10 @@
     }
   },
   {
-    "key": "Kade\nI’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
-    "line": "I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
+    "key": "Kade\nI’m going on to Scholar’s Reach for Quill. Keep the stone, and go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
+    "line": "I’m going on to Scholar’s Reach for Quill. Keep the stone, and go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
     "speaker": "Kade",
-    "text": "I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
+    "text": "I’m going on to Scholar’s Reach for Quill. Keep the stone, and go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
     "profile": {
       "names": [
         "Samantha",

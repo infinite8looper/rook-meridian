@@ -250,14 +250,18 @@
     "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
   },
   "07d5dc655501781d6663.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 131456101,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "seed": 131495696,
     "speaker": "Nami Kade",
-    "text": "A Iron Directorate warship opens fire in Concord. Before my engines cool, the report on my desk says it never happened.",
-    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
-    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+    "text": "An Iron Directorate warship opens fire in Concord. Before my engines cool, the report on my desk says it never happened.",
+    "direction": "Flat, controlled anger about something that happened and was then erased. Low, tight and steady. A pause, then weight on 'never happened'.",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "judged": "new"
   },
   "9832e08962b258e6b35d.mp3": {
     "engine": "qwen3-tts",
@@ -40951,6 +40955,34 @@
     "text": "Frostline wants somebody to sign responsibility for their entry. That'll be me. Yarrow still has cutters there, so stay close.",
     "direction": "A grave decision made to sound like paperwork. Dry and even. A small beat, then firm and quiet on 'That'll be me'. The warning is low and serious. Speaking into a headset microphone.",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "judged": "new"
+  },
+  "dbd32b3b4a537fb0ce13.mp3": {
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "seed": 3688073224,
+    "speaker": "Nami Kade",
+    "text": "I\u2019m going on to Scholar\u2019s Reach for Quill. Keep the stone, and go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
+    "direction": "Splitting up with a friend and wishing she wasn't. Low, quick and decided. A short firm stress on 'Keep the stone', trusting him with it. The last sentence is grim and quiet. Speaking into a headset microphone.",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "judged": "new"
+  },
+  "cecad3d59b70c2326b10.mp3": {
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "326b71b42319b5c5c1ff4ed0fe55581ad7d73653fa8daa189040feaa7d6b2ead",
+    "seed": 3469470268,
+    "speaker": "Nell",
+    "text": "Uncle Kojo? It\u2019s Nell. We\u2019re all here, every ship. The water plant isn\u2019t. Please hurry.",
+    "direction": "Exhausted and careful on a bad line, then close to tears on 'every ship'. 'The water plant isn't' is dry and flat. 'Please hurry' is quiet, not a cry. Speaking into a headset microphone.",
+    "reference_text": "Uncle Kojo? It\u2019s Nell. We\u2019re all here, every ship. The water plant isn\u2019t. Please hurry.",
     "judged": "new"
   }
 }

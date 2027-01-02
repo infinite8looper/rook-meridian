@@ -983,20 +983,14 @@
    "play": "Defiance. Firm volume, low and deliberate with a hard dry edge. Settle on 'another captain' without the slightest upward inflection."
   },
   "07d5dc655501781d6663.mp3": {
-   "group": "opening",
-   "batch": "a1",
-   "to": "Rook on the link after the Pale Reach relief",
-   "context": "Strider stands by his crew’s sighting. Kade already has a report denying the attack.",
-   "want": "to tell Rook the official record contradicts them",
-   "emotion": "anger",
+   "group": "story",
+   "batch": "story-2",
+   "context": "The Hollow Choir, chapter 3. Film at the station",
+   "note": "Kade reports something that should be impossible and was then erased. Flat, controlled anger. Lean on 'never happened'. Only the first word changes: the current take says 'A Iron Directorate'.",
+   "emotion": "controlled anger",
    "level": 3,
-   "stress": [
-    "fire",
-    "cool",
-    "never"
-   ],
-   "channel": "radio",
-   "play": "Anger, restrained volume, low register, slow and tight. Draw out 'never' just enough to hear the effort of staying civil."
+   "channel": "room",
+   "play": "Flat, controlled anger about something that happened and was then erased. Low, tight and steady. A pause, then weight on 'never happened'."
   },
   "bcd1557d91e985988e72.mp3": {
    "group": "opening",
@@ -13044,22 +13038,6 @@
    ],
    "channel": "radio",
    "play": "Warmth. Moderate volume, pitch settling lower, easy after a brisk report. Give the last sentence a slow, smiling familiarity over the link."
-  },
-  "4887d1acc6058d0148ec.mp3": {
-   "group": "campaign",
-   "batch": "b1",
-   "to": "Rook at the departure routes beyond Lantern",
-   "context": "Mair has seen them clear with both fixes after defending the station.",
-   "want": "to get Rook to take a separate way out",
-   "emotion": "insistent",
-   "level": 3,
-   "stress": [
-    "Quill",
-    "Greyhaven",
-    "same"
-   ],
-   "channel": "radio",
-   "play": "Insistent. Firm and low, quick with closely linked phrases. Slow on 'same hole' and soften the reference to Mair without losing conviction."
   },
   "d894510c872067568386.mp3": {
    "group": "campaign",
@@ -38287,6 +38265,26 @@
    "level": 2,
    "channel": "radio",
    "play": "A grave decision made to sound like paperwork. Dry and even. A small beat, then firm and quiet on 'That'll be me'. The warning is low and serious."
+  },
+  "dbd32b3b4a537fb0ce13.mp3": {
+   "group": "story",
+   "batch": "story-2",
+   "context": "The Hollow Choir, chapter 4. Radio outside the ice field, after Mair Bell gives them two ways out",
+   "note": "Kade is splitting up with Rook and would rather not. Quick, low, decided. A short stress on 'keep the stone': she is trusting him with the thing people have died for.",
+   "emotion": "reluctant decision",
+   "level": 3,
+   "channel": "radio",
+   "play": "Splitting up with a friend and wishing she wasn't. Low, quick and decided. A short firm stress on 'Keep the stone', trusting him with it. The last sentence is grim and quiet."
+  },
+  "cecad3d59b70c2326b10.mp3": {
+   "group": "story",
+   "batch": "story-2",
+   "context": "The Second Register, chapter 10. Reply over the relay, closing scene",
+   "note": "Kojo Vale's niece, who runs the infirmary launch. Her first words heard in the story, after weeks in which everyone was told the convoy was lost. Tired, careful on a bad line, then close to tears on 'every ship'. 'The water plant isn’t' is dry. 'Please hurry' is quiet, not a cry. A young adult voice that no other character uses.",
+   "emotion": "exhausted relief",
+   "level": 4,
+   "channel": "radio",
+   "play": "Exhausted and careful on a bad line, then close to tears on 'every ship'. 'The water plant isn't' is dry and flat. 'Please hurry' is quiet, not a cry."
   }
  }
 }

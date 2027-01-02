@@ -179,7 +179,7 @@ for(const [speaker,line] of opening){
   add(line,speaker);
   lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='hearth';
 }
-const haven=vm.runInNewContext(fs.readFileSync('src/haven-opening.js','utf8')+'\nhavenRadio');
+const haven=vm.runInNewContext(fs.readFileSync('src/haven-opening.js','utf8').split('const havenDomes')[0]+'\nhavenRadio');
 for(const {line,speaker} of haven){
  add(line,speaker);lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='haven-opening';
 }
