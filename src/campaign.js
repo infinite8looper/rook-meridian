@@ -103,8 +103,8 @@
       ],
       [
         task("escort", "Escort the relief freighter along Vale’s route. There are families aboard this one too.", "Vale — Follow the freighter. We haven't flown this run in daylight before.", "Relief freighter"),
-        task("scan", "Scan the route recorder. It logged every ship that carried people this way.", "Ada — I used to tap the housing twice for luck. You'll hear it.", "Route recorder"),
-        task("dock", "Take the route recording to Leeds. It shows who was really aboard the missing ships.", "Vale — If I get called to answer for the paperwork, fair enough. First we bring them back.", "Leeds")
+        task("scan", "Scan the route recorder. It logged every ship that carried people, and nobody else kept a count.", "Ada — I used to tap the housing twice for luck. You'll hear it.", "Route recorder"),
+        task("dock", "Take the route recording to Leeds. Kade needs proof that people were aboard the missing ships.", "Vale — If I get called to answer for the paperwork, fair enough. First we bring them back.", "Leeds")
       ],
       [
         frame(ida, "All twenty-eight ships were carrying people off the books.", "signal"),
@@ -189,7 +189,7 @@
       [
         task("scan", "Scan the public relay. Your scanner sends the seal, and the relay calls the convoy.", "Ena — It'll ask for an owner. Give it the courier seal.", "Public relay"),
         task("kill", "Destroy four fighters before they silence the relay. The convoy may still be listening.", "Kade — Hold the frequency open. The data's going out on ordinary freight weather.", "Relay interceptor", 4),
-        task("dock", "Dock at Mannheim Station so a clerk can sign for the broadcast and its replies.", "Ada — Get that transmission copy into a station log where a clerk can sign for it.", "Mannheim Station")
+        task("dock", "Dock at Mannheim Station. Once a clerk signs for the replies, Yarrow can’t say they were faked.", "Ada — Get that transmission copy into a station log where a clerk can sign for it.", "Mannheim Station")
       ],
       [
         frame(bell, "Thirty-one replies. Then sixty. People asking if someone's seen a husband or a sister.", "convoy"),

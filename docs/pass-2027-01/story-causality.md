@@ -89,7 +89,50 @@ Quotes are the old briefs in `src/campaign.js`, at the line given.
 - **12. Dead Reckoning** (216). Because only a ship in port cancels a claim, Yarrow blockades the way home.
 - **13. In Good Order** (234). Because they are still dead on paper, a clerk has to count them in.
 
-COUNTS
+## Cold-reader results
+
+A reader who knows nothing about the game gets the transcript up to the end of a chapter and answers six questions for each order: who asked, why now, what Rook wants, what failing costs, what led here and what it is for. The table counts answers marked "not stated". The same reader, `codex exec`, read both versions, in a fresh session each time.
+
+|Chapter|Hollow Choir before|after|Second Register before|after|
+|-|-|-|-|-|
+|1|13|10|6|2|
+|2|3|2|7|1|
+|3|10|8|5|1|
+|4|3|3|2|2|
+|5|3|3|10|4|
+|6|2|1|6|2|
+|7|4|2|2|1|
+|8|1|1|8|4|
+|9|3|1|3|1|
+|10|13|3|6|2|
+|11|3|2|3|0|
+|12|5|2|5|0|
+|13|4|4|6|0|
+|All|67|42|69|20|
+|Without "what failing costs"|29|14|55|16|
+
+What the table does not show:
+
+- No answer was marked as invented, before or after.
+- The readers also listed every confusing spot. Those totals did not fall: 732 before and 748 after in The Hollow Choir, 223 and 227 in The Second Register. Most are about staging, names and events between scenes, which wording alone does not fix.
+- The reasons in The Hollow Choir are on Pause, the log, dispatch and the Mission desk. The transcript prints each one when it changes. A player has to open one of those screens to see it.
+- Chapter briefs in The Second Register were always shown at dispatch, in both versions.
+- A few last edits came after the final Hollow Choir read: Onda's introduction in chapter 8, added clauses in four reasons, and new reasons for orders 1.2 and 3.6. Orders 5.2, 5.3, 8.2 and 10.3 in The Second Register were reworded after its reads.
+- The first read of The Second Register was also done with `agy`, which marked 83. Its quota ran out before the revised text could be read, so it is not compared here.
+
+**Second reader.** Two fresh Claude subagents, each given only one transcript, judged all 40 orders of The Second Register with the same six questions. "Not stated" fell from 81 to 30:
+
+|Question|Before|After|
+|-|-|-|
+|Who asked|0|0|
+|Why now|18|7|
+|What Rook wants|40|18|
+|What failing costs|19|5|
+|What led here|2|0|
+|What it is for|2|0|
+
+Each version had its own reader, so some of the difference may be between readers. Orders 5.2, 5.3 and 10.3 and the log note after chapter 9 were reworded afterward because this reader still found them weak. The Hollow Choir has one paired reader only.
+
 
 ## Proposals that need a scene or a fight to change
 
