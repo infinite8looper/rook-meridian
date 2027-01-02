@@ -95,6 +95,9 @@ function buildWinterGasHull(fine,{mesh,box,tube,join,cap}){
  // Large bow coupling has its own shelf on the tower; the belly carries
  // a forward manifold and four raked transfer arms on the same Z plane.
  block([26,141,-200],[23,10,36],steel);
+ // The four fuel lines start in this manifold, slung under the belly.
+ block([0,-98,151],[46,11,11],shadow);
+ for(const x of [-15,15])block([x,-88,151],[8,20,8],steel);
  for(const dock of winterGasDocks){
   const h=dock.mount,root=h[2]<0?[26,142,-204]:[h[0]*.45,-62,178.6];
   const end=V.sub(h,V.mul(dock.out,4));

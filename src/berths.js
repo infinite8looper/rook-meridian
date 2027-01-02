@@ -635,15 +635,16 @@ function dockingRoute(port,craft){
  const entrySpeed=arcTime?Math.min(20,remaining/lastTime):0;
  const final={from:startFinal,end:frame.inside,startVelocity:V.mul(axis,-entrySpeed),finishVelocity:[0,0,0],axis,duration:lastTime};
  if(stagedEntry){
-  const inward=V.mul(V.unit(V.sub(frame.entry,startFinal)),18);
-  const first=dist(startFinal,frame.entry)/27,second=dist(frame.entry,frame.inside)/27;
+  // Carry one pace through the joins, so the craft does not surge on each leg.
+  const inward=V.mul(V.unit(V.sub(frame.entry,startFinal)),27);
+  const first=dist(startFinal,frame.entry)/27,second=dist(frame.entry,frame.inside)/21;
   final.end=frame.entry;final.finishVelocity=inward;final.duration=first;
   final.receiving={from:frame.entry,end:frame.inside,startVelocity:inward,finishVelocity:[0,0,0],duration:second};
  }
  let outerLeg;
  if(outboundTurn&&stand>frame.mouthRadius+.1){
   const outer=V.add(frame.origin,V.mul(axis,stand)),duration=dist(outer,frame.exit)/37;
-  outerLeg={from:outer,end:frame.exit,startVelocity:V.mul(axis,-entrySpeed),finishVelocity:V.mul(axis,-18),duration};
+  outerLeg={from:outer,end:frame.exit,startVelocity:V.mul(axis,-entrySpeed),finishVelocity:V.mul(axis,-27),duration};
   final.startVelocity=outerLeg.finishVelocity;
  }
  const hold=frame.newgateSlot==='A'?Math.max(0,(10/3)*(1-shutterOpening(port))-brake):frame.sternFirst?1.8:hasShutters(port)?Math.max(0,(isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port,frame.slot))-brake):0;
@@ -709,5 +710,14 @@ function dockingAttitude(route,age,startYaw,startPitch,startRoll){
  const settle=Math.min(lockAt,1.1,Math.max(.5,lockAt*.45));
  const basis=rotate(travel,inward,arc((age-lockAt+settle)/settle));
  const nose=basis[2],yaw=Math.atan2(nose[0],nose[2]),pitch=Math.asin(clamp(nose[1],-1,1)),up=V.basis(yaw,pitch);
- return {yaw,pitch,roll:Math.atan2(V.dot(basis[0],up[1]),V.dot(basis[0],up[0])),basis};
+ const roll=Math.atan2(V.dot(basis[0],up[1]),V.dot(basis[0],up[0]));
+ // Lean into the push while the arc carries the craft across, and sit level
+ // again before it lines up with the berth.
+ const level=s.align||s.faceLock||s.escape?0:arc((age-turnAt)/.6)*arc((lockAt-.25-age)/.9);
+ if(level>0){
+  const span=.35,push=V.mul(V.sub(dockingRoutePose(s,age+span).vel,dockingRoutePose(s,Math.max(0,age-span)).vel),1/(2*span));
+  const lean=roll-level*clamp(V.dot(push,up[0])/95,-.42,.42);
+  return {yaw,pitch,roll:lean,basis:V.basis(yaw,pitch,lean)};
+ }
+ return {yaw,pitch,roll,basis};
 }

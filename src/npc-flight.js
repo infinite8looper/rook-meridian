@@ -575,5 +575,8 @@ function alignWingSlot(ship,dt,gap,basis){
   ship.yaw+=clamp(turn,-dt*2.4,dt*2.4);
   const pitch=Math.atan2(heading[1],Math.hypot(heading[0],heading[2]));
   ship.pitch+=clamp(pitch-ship.pitch,-dt*1.9,dt*1.9);
-  ship.roll+=(clamp(-turn*.55,-.55,.55)-ship.roll)*(1-Math.exp(-dt*3));
+  // Share the leader's bank in the slot, and lean into a turn to reach it.
+  const level=V.basis(Math.atan2(basis[2][0],basis[2][2]),Math.asin(clamp(basis[2][1],-1,1)));
+  const shared=ship.capital?0:clamp(Math.atan2(V.dot(basis[0],level[1]),V.dot(basis[0],level[0])),-.45,.45);
+  ship.roll+=(clamp(shared*(1-clamp((gap-30)/90,0,1))-turn*.55,-.55,.55)-ship.roll)*(1-Math.exp(-dt*3));
 }
