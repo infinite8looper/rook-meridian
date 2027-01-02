@@ -559,7 +559,10 @@ def ballot(args):
                 gap = np.zeros(int(.35*RATE), np.float32)
                 sound += [spoken('pair %d' % number), gap, spoken('one'), gap, clips[0], gap, spoken('two'), gap, clips[1], gap, gap]
             sf.write(work/'all.wav', np.concatenate(sound), RATE)
-            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(work/'all.wav'), '-b:a', '96k', str(work/'ballot.mp3')], check=True)
+            # Keep the file small. agy refused one of 6.5 MB, though it has also refused smaller ones now and then.
+            seconds = sum(map(len, sound))/RATE
+            rate = next((r for r in (96, 64, 48, 40) if r*125*seconds < 4.2e6), 32)
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(work/'all.wav'), '-b:a', '%dk' % rate, str(work/'ballot.mp3')], check=True)
             (work/'all.wav').unlink()
             (work/'one.wav').unlink()
             save_json(work/'key.json', key)

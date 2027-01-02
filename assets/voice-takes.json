@@ -130,14 +130,18 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "89c3e0a4de83ae133171.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2311315620,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "3820081086700df80651737d17326a2c0d9dc2362446f0d30420b74ce36eb97c",
+    "seed": 2311339377,
     "speaker": "Silas Lonner",
     "text": "Look at the Freeport rescue list, Rook. Now try to find the people on it.",
-    "reference_sha256": "3820081086700df80651737d17326a2c0d9dc2362446f0d30420b74ce36eb97c",
-    "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it."
+    "direction": "Suspicion, very quiet and close, low and deliberate with a rough breath underneath. Pause after 'Rook' before setting him the second task.",
+    "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it.",
+    "judged": "win"
   },
   "eb5bc8c7159de98a20ab.mp3": {
     "engine": "qwen3-tts",
@@ -160,14 +164,18 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "256d48daa9ce4b043e4e.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 627919066,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "seed": 627926985,
     "speaker": "Nami Kade",
     "text": "Ward brought him in with all his teeth. That's rarer than you'd think.",
-    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
-    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+    "direction": "Dry amusement, slightly softer and lower, easy paced with a hint of gravel. Keep the second sentence as level as a statistic.",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "judged": "win"
   },
   "5f1f5d02f1200e998ae6.mp3": {
     "engine": "qwen3-tts",
@@ -374,14 +382,18 @@
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "5f71c8b483e9ab25b462.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1601292468,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "seed": 1601324144,
     "speaker": "Nami Kade",
     "text": "Beckford runs on a weak locator. It ought to be buried in the noise here.",
-    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
-    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+    "direction": "Caution. Soft, low, measured and slightly breathy over the link. Speaking into a headset microphone.",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "judged": "win"
   },
   "c271b28ebbdd47d1e7ba.mp3": {
     "engine": "qwen3-tts",
@@ -2269,14 +2281,18 @@
     "reference_text": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs."
   },
   "48e260f0d5de056766ef.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1222795504,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "seed": 1222827180,
     "speaker": "Alder",
     "text": "Cargo is intact. Ward, our agreement ends at the landing pad.",
-    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
-    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+    "direction": "Insistence, level speaking volume, low, deliberate and dry. Let 'Ward' stand alone for a beat before stating the terms. Speaking into a headset microphone.",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad.",
+    "judged": "win"
   },
   "329db3cc4b59cb90cf8e.mp3": {
     "engine": "qwen3-tts",
@@ -2509,14 +2525,18 @@
     "reference_text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us."
   },
   "942ea9f0b2104e0ff708.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2486086128,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "2d9e434dedd083c07b93402588df186b6ee5f5342466c9cfedbc7105f31ed82d",
+    "seed": 2486101966,
     "speaker": "Cinder 19",
     "text": "Patrol, can you hear me? Our stern doors are buckling. I have the watch and thirty prisoners breathing through the same mask line.",
-    "reference_sha256": "2d9e434dedd083c07b93402588df186b6ee5f5342466c9cfedbc7105f31ed82d",
-    "reference_text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us."
+    "direction": "Fear. Call out high and loud, fast with a strained, narrow sound. Speaking into a headset microphone in a cockpit during a fight.",
+    "reference_text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us.",
+    "judged": "win"
   },
   "6266a572907013ab1582.mp3": {
     "engine": "qwen3-tts",
@@ -2639,14 +2659,18 @@
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "9f589327b572f48d85d3.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2673382183,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "seed": 2673405940,
     "speaker": "Ellis Ward",
     "text": "The pirates wanted that prison ship badly. A fighter can\u2019t carry that many prisoners. They must have a place to put them close by.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+    "direction": "Suspicion, a little quieter and lower, thoughtful pace with a dry grain. Leave a beat after 'prisoners' for the inference to come. Speaking into a headset microphone.",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "judged": "win"
   },
   "8f0eb325f239fa35dd2a.mp3": {
     "engine": "qwen3-tts",
@@ -2729,14 +2753,18 @@
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "00c93347ae9586cb1ea3.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 13185863,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "seed": 13209620,
     "speaker": "Ellis Ward",
     "text": "I owe you a drink. When I told you to lead the sweep, you went quiet. Then you heard that girl tapping on her transmitter. I never heard a thing.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+    "direction": "Admiration, relaxed volume, lower register, warm and unhurried between pilots. Go a little quieter for the admission at the end. Speaking into a headset microphone.",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "judged": "win"
   },
   "65b70e2f3bc3862feaa3.mp3": {
     "engine": "qwen3-tts",
@@ -3169,14 +3197,18 @@
     "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
   },
   "5c580061aa83b6f36b81.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1549271137,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "55ebf6140cf4cfd3c3d3b9401001041dbd1fb498c4547f1973608276e803e405",
+    "seed": 1549279056,
     "speaker": "Soren Ashby",
     "text": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home.",
-    "reference_sha256": "55ebf6140cf4cfd3c3d3b9401001041dbd1fb498c4547f1973608276e803e405",
-    "reference_text": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home."
+    "direction": "Fear. Forceful, pitched up, fast and short of breath over engines. A hard stop after 'pay', then squeeze the reason into one breath. Speaking into a headset microphone in a cockpit during a fight.",
+    "reference_text": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home.",
+    "judged": "win"
   },
   "e01154b956e0f7595d57.mp3": {
     "engine": "qwen3-tts",
@@ -3709,14 +3741,18 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "6bb64c9f649ddd9ce928.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1807109279,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "3820081086700df80651737d17326a2c0d9dc2362446f0d30420b74ce36eb97c",
+    "seed": 1807133036,
     "speaker": "Silas Lonner",
     "text": "Hands on the side of the ship, Rook. I need you to listen a minute.",
-    "reference_sha256": "3820081086700df80651737d17326a2c0d9dc2362446f0d30420b74ce36eb97c",
-    "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it."
+    "direction": "Tension. Low, close and forceful, quick with a dry rasp. Ease the pressure after 'Rook' so the second sentence sounds almost like a favor.",
+    "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it.",
+    "judged": "win"
   },
   "28289cc76b21868aaa41.mp3": {
     "engine": "qwen3-tts",
@@ -4087,14 +4123,18 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "9206c3f7d8fae77d4398.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2449916919,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "seed": 2449956514,
     "speaker": "Nami Kade",
     "text": "Second buoy. That skeletal thing on the right used to be a supply depot. The beacon on its roof went dark years ago.",
-    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
-    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+    "direction": "Wary. Moderate volume, pitched low, steady and a little grainy. Let the pitch dip on 'dark' and finish without drawing it out. Speaking into a headset microphone.",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "judged": "win"
   },
   "b62749ef046cdb28a4d4.mp3": {
     "engine": "qwen3-tts",
@@ -4167,14 +4207,18 @@
     "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
   },
   "e684a3a98f9ef3176bf0.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3867452329,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "seed": 3867484005,
     "speaker": "Alder",
     "text": "Give the reading to her sister. She\u2019d like something in Iona\u2019s hand. That signature at the bottom is hers.",
-    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
-    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+    "direction": "Tender grief. Very quiet and low, slow with just a thread of breath.",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad.",
+    "judged": "win"
   },
   "8da4f0f856dc16578272.mp3": {
     "engine": "qwen3-tts",
@@ -14787,14 +14831,18 @@
     "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
   },
   "c0b7aa657f07d844ba8c.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3233262181,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "2d9e434dedd083c07b93402588df186b6ee5f5342466c9cfedbc7105f31ed82d",
+    "seed": 3233270100,
     "speaker": "Cinder 19",
     "text": "There\u2019s a blue lamp on the belly, just forward of the fire. I\u2019ve got a prisoner at the switch. He\u2019s flashing it for you.",
-    "reference_sha256": "2d9e434dedd083c07b93402588df186b6ee5f5342466c9cfedbc7105f31ed82d",
-    "reference_text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us."
+    "direction": "Urgency, raised voice, middle pitch, quick and breathy on the rescue channel. Slow just enough on 'forward of the fire' to guide their eyes. Speaking into a headset microphone in a cockpit during a fight.",
+    "reference_text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us.",
+    "judged": "win"
   },
   "c092ba2cd1cc89352d5c.mp3": {
     "engine": "qwen3-tts",
@@ -14817,14 +14865,18 @@
     "reference_text": "Sending my last fix now. Follow the contact into the cloud. I need to get this ship home."
   },
   "6d5a1d54730514006b54.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1834622292,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "seed": 1834630211,
     "speaker": "Ellis Ward",
     "text": "There you are. Pull up on my left. See the two green brackets ahead of the planet? That\u2019s our lane to Juniper.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+    "direction": "Friendliness. Warm, medium volume and pitch, brisk with a small smile. Give the question a little space for Rook to look ahead. Speaking into a headset microphone.",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "judged": "win"
   },
   "6487a271cb5b2f9d12f4.mp3": {
     "engine": "qwen3-tts",
@@ -15007,14 +15059,18 @@
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "deef7d40f3bd2716d5fd.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3740237120,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "seed": 3740260877,
     "speaker": "Ellis Ward",
     "text": "I have the escort on my scanner. Twenty excavation pieces in the hold. Come in behind me while I challenge him.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+    "direction": "Caution. Lower and quieter, steady but quick with precise diction. Give the count a moment to register before calling Rook in. Speaking into a headset microphone.",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "judged": "win"
   },
   "7739a8a627ce4c93e52c.mp3": {
     "engine": "qwen3-tts",
@@ -15147,14 +15203,18 @@
     "reference_text": "Lane coupling confirmed. Maintain formation."
   },
   "1dd4b5991ac3f1c63728.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 500479385,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "seed": 500487304,
     "speaker": "Lane control",
     "text": "We were looking straight down the lane, waiting for the freighters. They came up from under the works. Our first patrol never even got turned around.",
-    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
-    "reference_text": "Lane coupling confirmed. Maintain formation."
+    "direction": "Shocked. Quiet, low and slow, a flat worn sound over the radio. Let 'never' hang just a little before finishing. Speaking into a headset microphone.",
+    "reference_text": "Lane coupling confirmed. Maintain formation.",
+    "judged": "win"
   },
   "8a4015c64608d19ae3fb.mp3": {
     "engine": "qwen3-tts",
@@ -15327,14 +15387,18 @@
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "d503cc9e610147722bdf.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3573795998,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "seed": 3573827674,
     "speaker": "Ellis Ward",
     "text": "Give me your ship and I\u2019ll put your offer on the record. The cargo crews are already under protection.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+    "direction": "Resolve. Strong and low, fast, with a clean hard edge on the condition. Speaking into a headset microphone in a cockpit during a fight.",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "judged": "win"
   },
   "a23d707e88f7c673cc2f.mp3": {
     "engine": "qwen3-tts",
@@ -15387,14 +15451,18 @@
     "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
   },
   "cb36863f5b03ea3ac0dd.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3409348159,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "seed": 3409363997,
     "speaker": "Elias Rook",
     "text": "The tag\u2019s steady. I have his bearing across the rocks. I\u2019m engaging cruise.",
-    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
-    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+    "direction": "Confidence. Clear and firmly projected in the middle register, quick with even breaths. Speaking into a headset microphone in a cockpit during a fight.",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "judged": "win"
   },
   "8738e37b5ec890b7abf0.mp3": {
     "engine": "qwen3-tts",
@@ -15537,14 +15605,18 @@
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "8ffedf71b043e42d1651.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2415845233,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "seed": 2415892747,
     "speaker": "Elias Rook",
     "text": "When they take Ashby through that door, who tells his family where he is?",
-    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
-    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+    "direction": "Concerned. Soft, middle pitch, slow and close with a little tension. Speaking into a headset microphone.",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "judged": "win"
   },
   "4cf0f4d153e0b88a2bb1.mp3": {
     "engine": "qwen3-tts",
@@ -15877,14 +15949,18 @@
     "reference_text": "Lane coupling confirmed. Maintain formation."
   },
   "061971c5b77777e0d766.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 102330821,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "seed": 102338740,
     "speaker": "Nami Kade",
     "text": "Alder is on your scanner. Head for the white light on the lead transport.",
-    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
-    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+    "direction": "Patient. Clear and close, middle pitch, medium volume and a steady pace. Give 'lead' distinct weight to pick out one ship. Speaking into a headset microphone.",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "judged": "tie"
   },
   "3c2f57c36eb0fe37090d.mp3": {
     "engine": "qwen3-tts",
@@ -15937,14 +16013,18 @@
     "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
   },
   "082a815b3f9c1ef34967.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 137003355,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "seed": 137027112,
     "speaker": "Alder",
     "text": "The freight deck is venting. Rook, clear my tail or we\u2019ll lose the bridge.",
-    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
-    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+    "direction": "Frightened. Loud, pitched up, racing with very little breath to spare. Put everything left into 'bridge' and cut off cleanly. Speaking into a headset microphone in a cockpit during a fight.",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad.",
+    "judged": "win"
   },
   "aa9a85073db5b6d6d9da.mp3": {
     "engine": "qwen3-tts",
@@ -24857,14 +24937,18 @@
     "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
   },
   "bd6879b7cc39d4fea763.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3177740727,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "seed": 3177764484,
     "speaker": "Ellis Ward",
     "text": "Second flight coming in behind us. Rook, cover the Alder until she reaches the ring.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+    "direction": "Urgency. Project over fire, mid-high, fast and sharply articulated. Take a fresh breath to call 'Rook' above the noise. Speaking into a headset microphone in a cockpit during a fight.",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "judged": "win"
   },
   "b169e8146e194a49f898.mp3": {
     "engine": "qwen3-tts",
@@ -24897,14 +24981,18 @@
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "dde6430d25db3330138f.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3722855181,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "26b63b0d3077a4bed4528be6da72fdd9cdc00d1adb8a8a049a41ba91f63b776e",
+    "seed": 3722878938,
     "speaker": "Kiln Lead",
     "text": "We are out of time, Ward. The batteries can still see us. Cover our run.",
-    "reference_sha256": "26b63b0d3077a4bed4528be6da72fdd9cdc00d1adb8a8a049a41ba91f63b776e",
-    "reference_text": "We\u2019re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target."
+    "direction": "Alarmed. Loud, higher and breath-short, pressing ahead at speed. Take a sharp breath before the last three words and drive them home. Speaking into a headset microphone in a cockpit during a fight.",
+    "reference_text": "We\u2019re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.",
+    "judged": "win"
   },
   "830b8e68924ac7d2674f.mp3": {
     "engine": "qwen3-tts",
@@ -36111,15 +36199,18 @@
     "reference_text": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch."
   },
   "fec5b411ca2a1cc455fb.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 4274369886,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "seed": 4274385391,
     "speaker": "Lane control",
     "text": "Look behind you. Three of our fighters, all yours.",
-    "reference_sha256": "312b26039baf9e3a224b52c9ace1b25463392334cfb6f86e81e2e495f7fbfb59",
-    "reference_text": "You\u2019re clear for departure, Nell. See you next week.",
-    "spoken_text": "Look behind you. Three of our fighters... all yours."
+    "direction": "Amusement. Clear and full at mid pitch, quick and bright over the link. Speaking into a headset microphone.",
+    "reference_text": "Lane coupling confirmed. Maintain formation.",
+    "judged": "win"
   },
   "29d92f2d2d67c53e72e3.mp3": {
     "engine": "qwen3-tts",
@@ -36172,14 +36263,18 @@
     "spoken_text": "Rook... What about your ship?"
   },
   "38e6782df94cafee9cc2.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 954628141,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "seed": 954643979,
     "speaker": "Elias Rook",
     "text": "She was still docked. Just get us to Hearth.",
-    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
-    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+    "direction": "Shock. Muted, low and flat, the first words slow and hollow.",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "judged": "tie"
   },
   "b091ea8fb21eefee5346.mp3": {
     "engine": "qwen3-tts",
@@ -39256,14 +39351,18 @@
     "reference_text": "The courier recognized the patrol call and broke off its meeting."
   },
   "75dd4d14515c76d67147.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1977437462,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "seed": 1977469136,
     "speaker": "Ellis Ward",
     "text": "Two batteries flank the depot. Kiln wing needs a clear approach.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+    "direction": "Purposeful. Firm and low, fast with distinct consonants over the radio. Speaking into a headset microphone in a cockpit during a fight.",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "judged": "win"
   },
   "77552b062f815decd1fe.mp3": {
     "engine": "qwen3-tts",
@@ -39932,14 +40031,18 @@
     "reference_text": "We carry the black concentrate through two screens. The bright grains you can see from the bridge are still waste. The clean stones come out in sealed sleeves."
   },
   "ecb9504e0416a0999f61.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3971567696,
+    "engine": "voxcpm2",
+    "model": "mlx-community/VoxCPM2-bf16",
+    "revision": "a7fb80d9056983135a54ca3f71fcc5a637ccddf5",
+    "inference_timesteps": 10,
+    "cfg_value": 2.0,
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "seed": 3971575613,
     "speaker": "Ellis Ward",
     "text": "Kestrel\u2019s fix checks out. Clear those batteries so Kiln can make the run.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+    "direction": "Grim resolve. Raised volume, low pitch, brisk and coarse at the edges. Allow only a short beat of confirmation before the order. Speaking into a headset microphone in a cockpit during a fight.",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "judged": "win"
   },
   "ed6251f02553247073ae.mp3": {
     "engine": "qwen3-tts",

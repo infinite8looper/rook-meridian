@@ -17,8 +17,8 @@ const hearthSpeech={
   "envelope": "#1P=#,a\\a<%a[10;YSE?%###,P3#Z40YH##b_/#'RQ>RM8####################abTa-/\\aL-SbF#bb_###W3#&7HCFC7#;ENYU^bZ7bZVUOJ\\\\VOF4#(:82##"
  },
  "Kade\nWard brought him in with all his teeth. That's rarer than you'd think.": {
-  "seconds": 4.32,
-  "envelope": "#####*:bb`[9#GWVGMS\\\\][QF<1>KKCD-###=J8(##############4LQ##*4QbbbaZVFSXQP0##QX]>*######"
+  "seconds": 4.302,
+  "envelope": "#*0]bbO&Q]XPYZYSP:T`VNL####%NPI7#################I_H##=IEbbba``UOH'MKGG<###@RA7&#######"
  },
  "Elias Rook\nDid anybody get a name off his buyers?": {
   "seconds": 2.24,
