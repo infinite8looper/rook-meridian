@@ -144,6 +144,10 @@ These were not made, because the brief ruled out moving scenes.
 4. Chapter 12: several radio lines play after the event they describe (the fourth crossing and the landing).
 5. The Second Register, chapter 10: let the player hear Nell's first reply.
 
+## Waiting on recordings
+
+Two tests need a clip for every spoken line, so they fail until the new lines are recorded: `tests/motor-cast.test.mjs` (Kade's "Raiders keep hitting his convoys") and `tests/window-booth.test.mjs` (Kade's "Two breakfasts"). `scripts/audit-voice-coverage.mjs` also reports the first line.
+
 ## How to repeat this
 
 `scripts/play/story-transcript.mjs` writes the play-order transcript, and `scripts/play/cold-read.mjs` gives it to a reader one chapter at a time. Both are described in `scripts/play/README.md`.
