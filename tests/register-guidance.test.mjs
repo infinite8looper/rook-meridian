@@ -92,7 +92,8 @@ test('both copies of the Hearth bar slip close the debt exactly once and survive
   assert.ok(run("p.credits===before&&!p.mission&&p.log.filter(t=>t.startsWith('Two drinks ·')).length===1"));
   run("startPilot('register');openPage('log')");
   assert.match(run('ui.innerHTML'),line);
-  assert.match(run('ui.innerHTML'),/Paid in full.*619 people.*Vale settled up/);
+  // The log opens with the story notes. The receipt follows them.
+  assert.match(run('ui.innerHTML'),/619 people.*Vale settled up.*Paid in full/);
   assert.doesNotMatch(run('ui.innerHTML'),/owes me that drink|valeround:/);
  }
 });

@@ -14,7 +14,7 @@ const lairTalk={
  cupPocket:['Ward','You saved that ticket? Here, put the cup in my other hand. I can still feel my fingers on that one.'],
  messChair:['Kade','That chair’s mine. Ellis, give me a minute with him before you sell him anything else.'],
  messJob:['Rook','Pull up another chair. Every time you ask me to stand up we end up a long way from my coffee.'],
- messTerms:['Kade','One recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there’s something there big enough to power it. We don’t know who’s inside.'],
+ messTerms:['Kade','One recovery flight. Senet thinks the Folio can show us how to stop the Choir, but it only wakes on one of their power cells. So we go into the cloud, take a live one with your tractor and bring it to Juniper Beacon. We don’t know who’s inside.'],
  messRefit:['Ward','I hung your cup on the hook by the galley door. Nobody signs for a ship while the repair clerk still has the keys. How did you get on?'],
  messReturn:['Rook','The clerk got paid this time. Tell me again where you want me to put that cradle.'],
  messUnpaid:['Rook','Tell me again where you want me to put that cradle.'],

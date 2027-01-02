@@ -74,6 +74,8 @@ A scenario is a module that exports `default async function(play)` and optionall
 |`key-cues.mjs`|Presses the number row, its chords, the function-key aliases and a remap, then reads every text and canvas label over the saved orders for a function key.|
 |`task-fit.mjs`|Prints every order the task census meets on the real plate and fails if one is cut. `TASK_LINES` names a file that keeps the census between sizes.|
 |`port-tour.mjs`|Stages station rooms and a scene and captures how each marks the next step.|
+|`story-transcript.mjs`|Writes what a player sees and hears, in play order, one text file per chapter. `--slot classic` takes about seven minutes, `--slot register` about twenty seconds. Give `--out` a directory outside the repository.|
+|`cold-read.mjs`|Gives each chapter of a transcript to a reader who has never seen the game (`--reader codex` or `--reader agy`) and counts the questions about who, why and what for that the text does not answer.|
 
 ## The `play` object
 

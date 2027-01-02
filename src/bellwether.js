@@ -71,7 +71,7 @@ const bellTalk={
  boast:['Rowan Quill','I spent twenty-three years establishing a chronology of the first settlements. I believe that makes me reasonably qualified to look at a rock.'],
  shrug:['Tobin','I should hope so. Mind the trolley. There’s someone here who’s had a speech ready for you since Tuesday.'],
  anger:['Mara Senet','I buried a borrowed coat because your rooms were ash and nobody would give me a name. You could have found a way to tell me, Rowan. Where were you?'],
- missing:['Rowan Quill','Two of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He read my name from a list. Yours was on the next page.'],
+ missing:['Rowan Quill','Two of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He had our names on a list. He told me to run, and where he could hide us.'],
  silence:['Mara Senet','So you vanished and left me to work out what I’d done to you. Come here. At least let me see your face.'],
  forgive:['Rowan Quill','I thought they’d follow a letter straight to your door. I kept writing things in the margins for you when I knew perfectly well I wasn’t going to send them.'],
  marks:['Kade','You can ask him about those margins later. First, show him what got Kez killed and what Van Esch bought us time to save.'],

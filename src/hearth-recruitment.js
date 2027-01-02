@@ -27,7 +27,7 @@ const hearthConcerns={
 const hearthCounterLines={
   waiting:['Equipment clerk','Officer Kade hasn’t left a requisition. She usually gets her coffee downstairs.'],
   concern:['Kade','What do you need first, Rook?'],
-  offer:['Kade','Ward wants a second pair of eyes. The Waylark is yours for the run, if you want the job.']
+  offer:['Kade','Raiders keep hitting his convoys, and Ward wants a second pair of eyes. The Waylark is yours for the run. It pays, and the ward can reach you on my channel.']
 };
 
 function beginHearthRecruitment(){

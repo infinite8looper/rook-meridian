@@ -38,7 +38,7 @@ function settlement(run){
 
 test('Foundry plays the full remaining sequence once, then Continue stays at the station',()=>{
  const run=land(1),paid=settlement(run);
- assert.match(run("DisplayNames.text(cinema.frames.at(-2).line)"),/Meanwhile an Iron Directorate admiral died over Hearth/);
+ assert.match(run("DisplayNames.text(cinema.frames.at(-2).line)"),/That admiral came to Hearth to talk peace/);
  run(`const expected=homewardCalls.slice(1).map(call=>call[2]).concat(ClassicStory[0].outro.map(frame=>frame.line));
  for(let i=0;i<expected.length;i++)advanceScene()`);
  assert.equal(run('JSON.stringify(spoken)'),run('JSON.stringify(expected)'));
