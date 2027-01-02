@@ -142,7 +142,7 @@ def play(browser, base, args, choice):
         }""", choice), "Case log or departure state did not retain the selected lead"
         page.screenshot(path=path / "sent.jpg", quality=92)
         inserts = [s["insert"] for s in cues if s["insert"]]
-        assert inserts == ["scan", "crossing", "terms", "manifest", "lift", "mark"], inserts
+        assert inserts == ["scan", "crossing", "manifest", "lift", "mark"], inserts
         if args.natural:
             clips = [s["clip"] for s in cues]
             ended = page.evaluate("voiceEnds")

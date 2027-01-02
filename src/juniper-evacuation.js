@@ -447,7 +447,7 @@ function showEvacuationRoom(){
   Object.assign(scene,{alt:homecomingShots[scene.art],unshaded:true,layout:'story-illustration cedar-gallery juniper-reading'});
   const choices=key==='terms'?button('Keep the number','evac:keep','act primary')+button('Leave it for tomorrow','evac:later','act'):button(key==='free'?'Step out onto the concourse':key==='pardon'?'Join Kade at the arrivals bar':'Continue','evac:next','act primary');
   showPortDialogue('evac',scene,sphereTalk[key],choices);
-  windowBooth.preload();
+  windowBooth.preload(true,'reunion');
   if(key==='glance'||booth)lastBooth.preload();
   if(['replyKeep','replyLater'].includes(key)||scene.art==='hearth-border-envoy')barDelegation.preload();
   if(booth||['hearth-afterwatch','hearth-border-envoy'].includes(scene.art)){

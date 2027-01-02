@@ -44,6 +44,7 @@
      startSampling(hz) stopSampling()
      measureRate(ms)           rAF per wall second and simTime per wall second
      phoneScreen(width,height,reverse=false,viewportHeight=height) rotate a touch phone or shorten its viewport
+     reducedMotion()           ask the page for reduced motion, as the system setting does
      note(text) errors() assertNoErrors()
      log                       the object written to <output>/log.json        */
 import {spawn} from 'node:child_process';
@@ -304,6 +305,7 @@ export async function runPlay(scenario,options={}){
    if(!box||!box.w||!box.h)throw Error('No visible element for '+selector);
    await (touch?play.touch:play.click)(Math.round(box.x),Math.round(box.y));
   },
+  reducedMotion:()=>send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]}),
   async freeFlight(){
    await play.waitFor(`mode==='home'&&!!ui.querySelector('[data-action="slot:free"]')`);
    await play.clickSelector('[data-action="slot:free"]');
