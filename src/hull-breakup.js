@@ -179,8 +179,8 @@ function prepareHullBreaks(){
   }
  }
  if(!hullWork)return;
- const until=performance.now()+1.2;
- do{if(hullWork.next().done){hullWork=null;return}}while(performance.now()<until);
+ const clock=globalThis.performance,until=clock?.now()+1.2;
+ do{if(hullWork.next().done){hullWork=null;return}}while(clock?.now()<until);
 }
 function breakHull(e,size){
  const q=hullBreakPlan(e);
