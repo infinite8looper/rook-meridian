@@ -1112,7 +1112,7 @@ function startLaunchSeat(elapsed){
  if(projectorLayer)projectorLayer.style.opacity='';
  transitionCover(0);
 }
-function finishApproach(){const s=flight.sequence;if(!s)return;
+function finishApproach(past=0){const s=flight.sequence;if(!s)return;
  if(s.kind==='launch'&&s.surfaceAge!=null){leaveCopperfieldSurface(s);return}
  // A launch skip carries Rook to the berth exit. Let ships that have
  // already cleared that exit fly the omitted seconds too. Leave the
@@ -1122,7 +1122,9 @@ function finishApproach(){const s=flight.sequence;if(!s)return;
    for(let left=s.duration-s.t;left>0;left-=1/30)advanceBellDeparture(e,Math.min(left,1/30));
   }
  }
- advanceCourierClock(Math.max(0,s.duration-s.t));approachPose(s,1);releaseShutters(s.port);flight.sequence=null;
+ advanceCourierClock(Math.max(0,s.duration-s.t));approachPose(s,1);
+ if(past&&s.kind==='launch')flight.pos=V.add(flight.pos,V.mul(flight.vel,past));
+ releaseShutters(s.port);flight.sequence=null;
  if(s.surfaceAge!=null){
   const remaining=Math.max(0,surfacePadDuration(s)-s.surfaceAge);
   advanceCourierClock(remaining);p.quayClock=(p.quayClock||0)+remaining;
@@ -1170,9 +1172,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
   }else{
    // The last frame runs a little past the end of the course. Fly that
    // remainder so the ship does not hang for a frame at the handover.
-   const past=Math.min(dt,Math.max(0,s.t-s.duration));
-   finishApproach();
-   if(s.kind==='launch'&&mode==='flight'&&!flight.sequence)flight.pos=V.add(flight.pos,V.mul(flight.vel,past));
+   finishApproach(Math.min(dt,Math.max(0,s.t-s.duration)));
   }
  }
 }

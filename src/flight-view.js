@@ -985,7 +985,8 @@ function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.
   if(trail<1)f.cam=V.add(f.cam,V.mul(moved,1-trail));
  }
  f.camFrom=f.pos.slice();
- if(!f.cam||dist(eye,f.cam)>105||p.mission?.expeditionState?.plasmaWatch?.lock)f.cam=eye;
+ // The passage brakes from tunnel speed, so the eye stays fixed to the ship.
+ if(!f.cam||transit?.passagePhase||dist(eye,f.cam)>105||p.mission?.expeditionState?.plasmaWatch?.lock)f.cam=eye;
  else f.cam=V.mix(f.cam,eye,1-Math.exp(-dt*14));
  f.fov=(f.fov||1.05)+((f.cruise?1.19:1.05)-(f.fov||1.05))*(1-Math.exp(-dt*3));const reach=chaseReach(f.cam,dt),lens=reach<1?V.add(f.pos,V.mul(V.sub(f.cam,f.pos),reach)):f.cam;let c=lookAt(lens,V.add(f.pos,V.add(V.mul(forward,rear?-32:40),V.mul(base[1],.5))),f.fov,base[1]);if(transit?.e.kind==='gate'&&!transit.passagePhase&&!rear){
   const lock=smoothStep(clamp(transit.age/transit.align,0,1));
