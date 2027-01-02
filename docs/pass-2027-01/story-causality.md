@@ -138,6 +138,24 @@ Each version had its own reader, so some of the difference may be between reader
 
 In flight the current reason runs once as a caption where a radio call would be, headed "Rook / Why", one sentence at a time. It waits 1.2 s for a quiet channel. A call, a film, a notice, a danger prompt, an open console page or a hostile contact within 2,600 m takes the line back at once, and the interrupted sentence starts again later. A sentence stays up for 1.4 s plus 0.058 s a letter, and never under 3 s. The reason is also in the Orders tab and under the title of a chapter that opens on a card. On a short screen, Pause and Dispatch show its start above the buttons. Once the next call has come, the summary between chapters no longer says that Rook is waiting for it. The captions are only in The Hollow Choir.
 
+## Round 2: what a player learns without opening a menu
+
+Codex read both versions again with Pause, the Mission desk and the log left out. The number is how many of the six questions an order left with no answer. Lower is better.
+
+|Chapter|1|2|3|4|5|6|7|8|9|10|11|12|13|Total|
+|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|
+|The Hollow Choir, before|15|3|10|4|4|2|4|2|3|9|4|2|5|67|
+|The Hollow Choir, after, captions the fast walkthrough had time for|13|4|6|4|3|2|4|2|3|7|3|1|5|57|
+|The Hollow Choir, after, every reason due in flight|7|2|11|3|4|2|5|1|3|7|4|2|3|54|
+|The Second Register, before|7|7|5|6|10|5|6|7|4|5|3|5|5|75|
+|The Second Register, after|3|1|2|1|4|2|0|6|2|0|0|0|0|21|
+
+The gain in The Hollow Choir is small, and each figure is one reading. Chapter 3 went from 6 to 11 between two readings of almost the same text, so a difference of a few points in one chapter means nothing. What remains there is mostly "what happens if he refuses or fails" (32 or 33) and "what does Rook want" (12 or 13). "How did the event before it lead here" went from 5 to 1 or 2.
+
+The walkthrough runs faster than speech, so it skips captions that a real flight has time for. In the third row the missing ones were written into the transcript by hand, where the order begins. The two sentences about Rook's stake in chapter 1 came after the second row, and only one of them is in the third.
+
+Notes called "confusing" did not fall: 708 before, 712 and 744 after. In The Second Register they were 211 and 217. Readers list about the same number whatever the text.
+
 ## Round 2: what readers called confusing
 
 Codex sorted the 1,480 notes of round 1 (732 before, 748 after) by cause.
@@ -192,7 +210,7 @@ No scene was moved and no fight was changed.
 
 ## Waiting on recordings
 
-Two tests need a clip for every spoken line, so they fail until the new lines are recorded: `tests/motor-cast.test.mjs` (Kade's "Raiders keep hitting his convoys") and `tests/window-booth.test.mjs` (Kade's "Two breakfasts"). `scripts/audit-voice-coverage.mjs` also reports the first line.
+The 46 lines of round 1 are recorded. Three lines are marked `"round": 2` in `lines-to-record.json`: Kade's "Keep the stone", Nell's reply, and Kade's "An Iron Directorate warship", where the take says "A". Until the first is recorded, `tests/wayfarer-dialogue.test.mjs` fails and `scripts/audit-voice-coverage.mjs` exits 1.
 
 ## How to repeat this
 
