@@ -283,12 +283,26 @@ function gateRunIn(gate,axis,from){
  const clearance=offset>gate.scale*1.45?gate.scale*.72+8:0;
  return clamp(depth*.68,clearance,gate.scale*2.9+18);
 }
-function prepareLaneMotion(ride){
+// A few lanes let go with a hull, a ring or a rock ahead. Measure the
+// room from the release point, along the way the ship will face. There the
+// lane brings it down to a speed the idle drive can lose inside that room.
+const laneReleaseSpeed=60,laneReleaseRoom=2000,laneBerthingSpeed=20;
+function laneReleasePace(from,axis){
+ const end=V.add(from,V.mul(axis,laneReleaseRoom)),radius=pilotModelRadius();
+ const craft={kind:'traffic',model:ship().model,scale:pilotHullScale,r:radius,pos:end,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(clamp(axis[1],-1,1)),roll:0};
+ const solids=nearbyFlightScene(from,laneReleaseRoom+radius).filter(e=>!isFlightVessel(e));
+ const hit=sweepFlightSolids(from,end,0,{solids,craft,radius,route:true});
+ if(!hit)return laneReleaseSpeed;
+ // An idle ship sheds its speed at 600/mass a second.
+ return clamp(.5*Math.max(0,hit.distance-10)*600/ship().flightMass,6,laneBerthingSpeed);
+}
+function prepareLaneMotion(ride,release=laneReleaseSpeed){
  const {e,from,to,axis}=ride;
  ride.align=0;ride.end=V.add(to,V.mul(axis,95));ride.duration=1+dist(from,ride.end)/1200;
+ if(release<laneReleaseSpeed)ride.finishVelocity=V.mul(axis,release);
  ride.startVelocity=flight.vel.slice();ride.startYaw=flight.yaw;ride.startPitch=flight.pitch;ride.startRoll=flight.roll;
  if(e.gridRings){
-  ride.gridRide=gridLaneRide(e,from,flight.vel,ride.end,axis,60);
+  ride.gridRide=gridLaneRide(e,from,flight.vel,ride.end,axis,release);
   ride.duration=ride.gridRide.duration;
  }
 }
@@ -304,7 +318,7 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
  const from=flight.pos.slice(),to=lane&&mate?(twinLaneRelay(e)?texasLaneBore(mate,d):mate.pos):e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:gateRunIn(e,d,from)));
  transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
  // Boarding may save immediately. Give all lane users a complete trajectory.
- if(lane){transit.exitRing=mate?.id;prepareLaneMotion(transit);boardExpeditionLane(e,mate);boardBellLane(e);followEscapeLane(e);markGreyhavenExit();if(p.yardCourse&&!p.mission)markYardExit()}
+ if(lane){transit.exitRing=mate?.id;prepareLaneMotion(transit,laneReleasePace(V.add(to,V.mul(d,95)),d));boardExpeditionLane(e,mate);boardBellLane(e);followEscapeLane(e);markGreyhavenExit();if(p.yardCourse&&!p.mission)markYardExit()}
  if(lane){enterBorderLane(e);startBeringLaneRaid(e,mate);populateAsterLaneEnd(e,mate);populateHudsonLaneExit(e,mate);populateIronmereLaneExit(e,mate)}
  if(surveyedHolePassage(e)||surveyedBuiltGate(e)){
   Art.cache('art/transit-filaments.webp');
@@ -1936,7 +1950,11 @@ function updatePlayerLane(dt){
  if(foundryJammedAhead(t.e,t.axis,f.pos)){releaseDisruptedLane();return true}
  if(step()?.krell&&expeditionLeg()==='iceRun'&&expeditionState().phase==='divert'&&t.e===krellLane()&&cedarLaneBreak(t)){interruptKrellLane(t.e);return true}
  if(t.age>=t.duration){
-  transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);
+  transit=null;f.boost=false;
+  // Loose rock is laid out around the ship, so the far end of a lane can
+  // fill in only now. Look again before leaving the drive open.
+  if(!t.finishVelocity)updateEnvironment(0);
+  f.throttle=t.finishVelocity||laneReleasePace(f.pos,t.axis)<laneReleaseSpeed?0:clamp(laneReleaseSpeed/ship().speed,0,1);
   if(t.e.verdantRing)rememberIronmereLaneExit(t.e,coupledExit(t.e,t.axis));
   if(exitBorderLane(t.e))return true;
   if(f.localCourse)f.localCourse.used.push(t.e.id,f.localCourse.exits?.[0]??t.e.mate);

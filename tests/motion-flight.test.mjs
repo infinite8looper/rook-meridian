@@ -140,3 +140,49 @@ test('a ship resting against a rock works its way round and flies on',()=>{
   return JSON.stringify([start-dist(ship.pos,goal.pos),inside])})()`));
  assert.ok(r[0]>700,'made '+r[0]+' m in half a minute');assert.equal(r[1],0);
 });
+
+test('no lane lets a hands-off ship run into anything',()=>{
+ const {run}=game({startFree:false}),slowed=[];
+ const setup=`globalThis.ride=(e,after=8,keyed=false)=>{const m=getE(e.mate),axis=V.unit(V.sub(m.pos,e.pos));
+  transit=warp=null;flight.auto=flight.autoMode=null;flight.pos=V.sub(e.pos,V.mul(axis,60));flight.yaw=Math.atan2(axis[0],axis[2]);flight.pitch=Math.asin(axis[1]);flight.roll=0;
+  flight.direction=V.basis(flight.yaw,flight.pitch);flight.vel=V.mul(axis,20);flight.speed=20;flight.throttle=.1;p.hull=maxHull();p.shield=maxShield();
+  // Passing traffic is not part of the lane.
+  const clear=()=>{world=world.filter(q=>!isFlightVessel(q)||freightPatrolMoor(q))};clear();
+  transitStart(e);for(let i=0;transit&&i<4000;i++){updateFlight(.05);clear()}
+  const at=flight.pos.slice(),speed=V.len(flight.vel),throttle=flight.throttle,health=p.hull+p.shield;
+  if(keyed)keys.add('KeyW');let low=health;
+  for(let t=0;t<after;t+=.05){updateFlight(.05);clear();low=Math.min(low,p.hull+p.shield)}
+  keys.delete('KeyW');
+  return {released:!transit,speed,throttle,hurt:health-low,ran:dist(at,flight.pos),end:V.len(flight.vel)}}`;
+ let lanes=0;
+ for(const name of JSON.parse(run('JSON.stringify(Object.values(U.systems).map(s=>s.name))'))){
+  run(`p=newPilot('free');p.system=${JSON.stringify(name)};spawnLocal();enterFlight();${setup}`);
+  // Every lane in both directions: what lies on the line the ship will drift
+  // along, and what the lane does about it.
+  const rows=JSON.parse(run(`JSON.stringify(world.filter(e=>e.kind==='lane'&&getE(e.mate)).map(e=>{
+   const m=getE(e.mate),axis=V.unit(V.sub(m.pos,e.pos)),t={e,axis,from:twinLaneRelay(e)?texasLaneBore(e,axis):e.pos,to:twinLaneRelay(e)?texasLaneBore(m,axis):m.pos};
+   flight.vel=V.mul(axis,20);const pace=laneReleasePace(V.add(t.to,V.mul(axis,95)),axis);prepareLaneMotion(t,pace);
+   const last=t.gridRide?gridLanePose(t.gridRide,t.duration):playerLanePose(t,t.duration);
+   return {id:e.id,name:e.name,pace,speed:V.len(last.vel),off:dist(last.pos,t.end),marked:!!t.finishVelocity}}))`));
+  lanes+=rows.length;
+  for(const row of rows){
+   assert.ok(Math.abs(row.speed-row.pace)<.01&&row.off<.1,JSON.stringify(row));
+   assert.equal(row.marked,row.pace<60,row.name);
+   if(row.pace===60)continue;
+   slowed.push(row.name);
+   if(/relay/.test(row.name))continue;
+   const r=JSON.parse(run(`JSON.stringify(ride(getE(${JSON.stringify(row.id)})))`));
+   assert.ok(r.released&&r.speed<=20.01&&r.throttle===0,row.name+JSON.stringify(r));
+   assert.equal(r.hurt,0,row.name);assert.ok(r.ran<15&&r.end<.5,row.name+JSON.stringify(r));
+  }
+ }
+ assert.ok(lanes>750,String(lanes));
+ for(const name of ['Manhattan → Detroit Munitions','West Point Military Academy → Cresset Relay','Pueblo Station → Denver','Denver → Pueblo Station','Leeds jump gate → Waterloo Station','Dublin jump gate → Waterloo Station'])
+  assert.ok(slowed.includes(name+' · 1'),name);
+ // The throttle answers from the first frame after release. A clear lane is as before.
+ run(`p=newPilot('free');p.system='New York';spawnLocal();enterFlight();${setup}`);
+ const go=JSON.parse(run(`JSON.stringify(ride(world.find(e=>e.name==='Manhattan → Detroit Munitions · 1'),.5,true))`));
+ assert.ok(go.end>5,JSON.stringify(go));
+ const free=JSON.parse(run(`JSON.stringify(ride(world.find(e=>e.name==='Detroit Munitions → Manhattan · 1'),1))`));
+ assert.ok(Math.abs(free.speed-60)<.01&&free.throttle>.5&&free.ran>50,JSON.stringify(free));
+});
