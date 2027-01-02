@@ -59,6 +59,10 @@ The functions in `taskSources` are asked in turn. Each reads live flight and mis
 
 **Controls** The keycap follows the last input used: keyboard, controller or touch. On touch it reads TAP or HOLD and the plate is the button. Holding it fires, as J does. Options → Edit keys swaps bindings, and `taskCommands` resolves them through `pilotKey`.
 
+On a keyboard the plate asks for Enter when the order is Go To, Dock or Formation. Enter always presses the plate. The direct keys are 1 Go To or Track, 2 Dock or Jump, 3 Formation and 4 Change view. They are in the tooltips, the manual and the Orders text (“Choir gunboat 1 · [Enter] or [1] to track”). Shift+1–9 sets a hardpoint.
+
+**How a key is written** Mission code and saved key maps still name the helm controls `F2`–`F5`. Those are names of controls, and `numberSeats` in [input.js](../src/input.js) gives each its number key. The real function keys stay as aliases and are never shown. `flightHint` turns every key in running text into square brackets, `keyCue(code)` does the same for one key, and `pilotKey(code)` is the bare label for keycaps and `aria-keyshortcuts`. Write hints as before, such as `Objective (N) → Dock (F3)`, and pass them through `flightHint` or `controlText`. “Sector F4” is a place on the chart and is left alone. `tests/function-key-cues.test.mjs` opens every saved order and page and fails on a function key. `scripts/play/key-cues.mjs` does the same in Chrome, canvas lettering included.
+
 **Speech** Calls keep the centre screen. The plate is separate, so a long call cannot cover the task.
 
 **Fit** No order is cut off. The type shrinks first, to 10 px for the goal and 11.5 px for the action, or 10 px for the few longest names. On a phone's forward plate the reading goes next, because the marker repeats it, and a long goal takes a second line. The longest actions lose words there, such as “Join” for “Join formation with”. The whole order stays in the label.

@@ -607,7 +607,7 @@ function updateFighterRotors(deck,fit,compact,width,height,state){
   panel.readings=state;
   for(let n=0;n<4;n++){
    const i=n>>1,key=panel.keys[n],rotor=fighterRotors[i];
-   key.title=(n%2?'Next ':'Previous ')+rotor.name.toLowerCase()+' · '+state.readings[i]+' ('+flightHint(rotor.shortcuts[n%2],true)+')';
+   key.title=(n%2?'Next ':'Previous ')+rotor.name.toLowerCase()+' · '+state.readings[i]+' ['+flightHint(rotor.shortcuts[n%2],true)+']';
    key.setAttribute('aria-label',key.title);
   }
  }
@@ -647,10 +647,10 @@ function updateFighterBanks(deck,fit,compact,width,height){
   const locked=mode!=='flight';
   if(button.state===state&&button.gun===gun&&button.socket===key&&button.locked===locked)continue;
   Object.assign(button,{state,gun,socket:key,locked});button.dataset.state=state;
-  const shortcut=key==null?'':turret?'Shift+'+(Number(key.slice(1))+1):String(Number(key)+1);
-  const label=key==null?'Hardpoint '+(i+1):turret?'Turret '+(Number(key.slice(1))+1):'Gun '+shortcut;
-  button.textContent=key==null?'—':(turret?'T':'G')+(turret?Number(key.slice(1))+1:shortcut);
-  button.title=label+(gun?' · '+gun.name+' · '+state+' ('+shortcut+')':' · empty');button.setAttribute('aria-label',button.title);
+  const number=key==null?i+1:Number(turret?key.slice(1):key)+1,shortcut=key==null?'':mountShortcut(i+1);
+  const label=key==null?'Hardpoint '+(i+1):(turret?'Turret ':'Gun ')+number;
+  button.textContent=key==null?'—':(turret?'T':'G')+number;
+  button.title=label+(gun?' · '+gun.name+' · '+state+' ['+shortcut+']':' · empty');button.setAttribute('aria-label',button.title);
   button.setAttribute('aria-pressed',String(state==='armed'));button.disabled=!gun||locked;
   if(gun){button.dataset.action='weapon:'+key;button.setAttribute('aria-keyshortcuts',shortcut)}
   else{delete button.dataset.action;button.removeAttribute('aria-keyshortcuts')}

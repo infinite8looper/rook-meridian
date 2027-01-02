@@ -12,13 +12,13 @@
 //  progress a short count, range or percentage
 const taskCommands={
  select:{code:'KeyN',key:'N',pad:'←'},
- goto:{code:'F2',key:'F2',pad:'LB + ↑',mode:'goto'},
- dock:{code:'F3',key:'F3',pad:'LB + ↓',mode:'dock'},
+ goto:{code:'F2',pad:'LB + ↑',mode:'goto'},
+ dock:{code:'F3',pad:'LB + ↓',mode:'dock'},
  battery:{code:'KeyF',key:'F',pad:'LB + A'},
  decoy:{code:'KeyY',key:'Y',pad:'LB + Y'},
  nanobots:{code:'KeyG',key:'G',pad:'LB + X'},
  // Hold the plate itself to fire on a phone.
- wing:{code:'F4',key:'F4',pad:'LB + →',mode:'wing'},
+ wing:{code:'F4',pad:'LB + →',mode:'wing'},
  interact:{code:'KeyE',key:'E',pad:'A'},
  tractor:{code:'KeyB',key:'B',pad:'B'},
  single:{code:'KeyB',modifier:'Shift+',action:'flightcmd:tractorone'},
@@ -44,6 +44,8 @@ const taskCommands={
 };
 const taskUrgency={danger:3,act:2,hold:1,wait:0,idle:0};
 
+// Enter presses the plate, so the helm orders ask for it. Their own number keys
+// are on the switches, in tooltips and on the Orders page.
 // Resolve the current device and keyboard layout when painting a prompt.
 function taskInput(){
  if(padActive&&stick.active)return 'pad';
@@ -62,7 +64,7 @@ function taskControl(action,input=taskInput()){
  const pad=row.pad||({lift:'RS ↑',lower:'RS ↓',left:'RS ←',right:'RS →'})[action.command]||
   (press&&!row.hold&&!row.release?'LB + L3':null);
  const cap=input==='pad'&&action.command==='behind'?pad:input==='touch'||latched?(press?(press.startsWith('flighthold')?'HOLD':'TAP'):''):
-  (row.hold?'HOLD ':row.release?'RELEASE ':'')+(input==='pad'&&pad||key);
+  (row.hold?'HOLD ':row.release?'RELEASE ':'')+(input==='pad'&&pad||(row.mode?'Enter':key));
  return {...row,key,cap,press};
 }
 
@@ -199,9 +201,15 @@ function currentTask(){
  return hazard&&taskUrgency[hazard.state]>taskUrgency[task.state]?{...task,...hazard,mission:task.id}:{...task,mission:task.id};
 }
 // The Orders page and screen readers get the same order as one sentence, in the
-// wording the rest of the Orders cards use: "Choir gunboat 1 · F2 to track".
+// wording the rest of the Orders cards use, with the order's own key beside
+// Enter: "Choir gunboat 1 · [Enter] or [1] to track".
+function taskCue({cap,key,mode},input=taskInput()){
+ if(input!=='keyboard'||!cap||/^(?:TAP|HOLD)$/.test(cap))return cap;
+ if(mode)return '[Enter] or ['+key+']';
+ return cap.replace(/^(HOLD |RELEASE )?(.+)$/,(_,act='',name)=>act.slice(0,1)+act.slice(1).toLowerCase()+'['+name+']');
+}
 function taskLine(task,input){
- const {verb,object,command}=task.action,cap=taskControl(task.action,input)?.cap;
+ const {verb,object,command}=task.action,control=taskControl(task.action,input),cap=control&&taskCue(control,input);
  const whole=[verb,object].filter(Boolean).join(' ');
  if(!cap)return whole;
  if(command==='fire')return object+' · Aim and fire · '+cap;
@@ -459,6 +467,6 @@ document.addEventListener('pointerdown',e=>{
 },true);
 document.addEventListener('keydown',e=>{
  if(e.repeat)return;
- if(refusable.has(pilotLogical(e.code)))taskPressedAt=Date.now();
+ if(refusable.has(flightKeyCode(e)))taskPressedAt=Date.now();
  if(ui?.dataset)ui.dataset.taskTouch='false';
 },true);

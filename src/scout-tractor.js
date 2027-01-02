@@ -117,12 +117,12 @@ function updateScoutTractor(deck,fit,compact,width,height){
   bank.keys=['Tractor target','Tractor all loot'].map((label,i)=>{
    const key=document.createElement('button'),shortcut=(i?'':'Shift+')+pilotKey('KeyB');
    key.type='button';key.dataset.action='flightcmd:'+(i?'KeyB':'tractorone');
-   key.setAttribute('aria-keyshortcuts',shortcut);key.setAttribute('aria-label',label);key.title=label+' ('+shortcut+')';
+   key.setAttribute('aria-keyshortcuts',shortcut);key.setAttribute('aria-label',label);key.title=label+' ['+shortcut+']';
    fitCockpitSwitch(key);bank.appendChild(key);return key;
   });
   const scan=document.createElement('button');scan.type='button';scan.className='scout-scan';
   scan.dataset.action='flightcmd:KeyO';scan.setAttribute('aria-keyshortcuts',pilotKey('KeyO'));
-  scan.setAttribute('aria-label','Scan selected contact');scan.title='Scan selected contact ('+pilotKey('KeyO')+')';
+  scan.setAttribute('aria-label','Scan selected contact');scan.title='Scan selected contact '+keyCue('KeyO');
   fitCockpitSwitch(scan);deck.stage.appendChild(scan);deck.scanKey=scan;
   deck.stage.appendChild(bank);deck.tractorBank=bank;
  }

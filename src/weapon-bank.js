@@ -1,5 +1,8 @@
 'use strict';
-function weaponMounts(){return [...(p.mounts||[p.gun]).map((index,slot)=>({index,key:String(slot),label:'Gun '+(slot+1),shortcut:String(slot+1)})),...(p.turretMounts||[]).map((index,slot)=>({index,key:'t'+slot,label:'Turret '+(slot+1),shortcut:'Shift+'+(slot+1)}))].filter(m=>U.guns[m.index])}
+// One number names a hardpoint on the weapon list, Shift and the number pad:
+// guns first, then turrets, in the order the screen shows them.
+function mountShortcut(number){return number<10?'Shift+'+number:''}
+function weaponMounts(){return [...(p.mounts||[p.gun]).map((index,slot)=>({index,key:String(slot),label:'Gun '+(slot+1),shortcut:mountShortcut(slot+1)})),...(p.turretMounts||[]).map((index,slot)=>({index,key:'t'+slot,label:'Turret '+(slot+1),shortcut:mountShortcut(ship().mounts+slot+1)}))].filter(m=>U.guns[m.index])}
 // Copies of each weapon are ordered by fitted socket, then by locker
 // position. Old pilots and new purchases have zero wear unless recorded.
 function gunCopies(bank,index,end=bank.length){
@@ -97,8 +100,8 @@ function weaponBankHTML(){
   const classes='weapon-mount '+(armed?'armed':'standby')+(limit?' limited':'');
   const wear=gunSocketWear(m),condition=wear?' · '+weaponIntegrity(wear,gunConditionScale(m.index))+'% integrity':'';
   const hint=mountTriggerHint(m);
-  return '<button class="'+classes+'" data-action="weapon:'+m.key+'" aria-pressed="'+armed+'" title="'+esc(m.label+' · '+m.shortcut+hint)+'"><span>'+
-   esc(m.label+' · '+U.guns[m.index].name)+'</span><small>'+esc(m.shortcut)+' · '+weaponMountStatus(m.key)+condition+hint+'</small></button>';
+  return '<button class="'+classes+'" data-action="weapon:'+m.key+'" aria-pressed="'+armed+'" title="'+esc(m.label+(m.shortcut?' · ['+m.shortcut+']':'')+hint)+'"><span>'+
+   esc(m.label+' · '+U.guns[m.index].name)+'</span><small>'+(m.shortcut?esc(m.shortcut)+' · ':'')+weaponMountStatus(m.key)+condition+hint+'</small></button>';
  });
  return toggle+'<div class="weapon-list">'+rows.join('')+'</div><div class="bank-actions">'+button('Arm all','weaponall:on','smallBtn')+button('Standby all','weaponall:off','smallBtn')+'</div>';
 }

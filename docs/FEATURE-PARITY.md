@@ -234,7 +234,7 @@ Player and NPC projectiles now sweep their travel segment and resolve the neares
 
 ## Weapon-bank controls
 
-The flight HUD includes an expandable list of mounted guns and turrets with armed/standby buttons, arm-all and standby-all controls. Number keys 1–9 toggle guns; Shift+1–9 toggles turrets. Standby slots persist in pilot saves across jumps, and refitting clears old slot selections. The panel does not rebuild its markup on every HUD tick when state is unchanged. Pointer and wheel handling excludes the panel from steering/throttle input. Browser layout, scrolling and controller focus remain unverified while preview access is unavailable.
+The flight HUD includes an expandable list of mounted guns and turrets with armed/standby buttons, arm-all and standby-all controls. Shift+1–9 toggles the mounts in the order of the list, guns first. Standby slots persist in pilot saves across jumps, and refitting clears old slot selections. The panel does not rebuild its markup on every HUD tick when state is unchanged. Pointer and wheel handling excludes the panel from steering/throttle input. Browser layout, scrolling and controller focus remain unverified while preview access is unavailable.
 
 ## Sector discovery pass
 

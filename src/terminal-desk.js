@@ -148,7 +148,7 @@ function terminalDeskBody(offers){
   '<div class="posting-columns" aria-hidden="true"><span>Issuer</span><span>Assignment</span><span>Level</span><span>Payment</span></div>'+
   '<div class="posting-scroll">'+rows+'</div></div><article class="posting-detail" id="posting-detail" aria-labelledby="posting-name" tabindex="-1">'+
   '<span class="eyebrow">'+esc(selected.kind)+' · '+esc(selected.system)+'</span><h3 id="posting-name">'+esc(selected.title)+'</h3>'+
-  '<p>'+esc(selected.brief)+'</p>'+bountyAdvice(selected)+'<dl><div><dt>Employer</dt><dd data-posting-issuer>'+esc(selected.employer)+'</dd>'+postingStanding(selected.employer)+'</div>'+
+  '<p>'+esc(controlText(selected.brief))+'</p>'+bountyAdvice(selected)+'<dl><div><dt>Employer</dt><dd data-posting-issuer>'+esc(selected.employer)+'</dd>'+postingStanding(selected.employer)+'</div>'+
   '<div><dt>Target faction</dt><dd>'+esc(selected.targetFaction)+'</dd>'+postingStanding(selected.targetFaction)+'</div>'+
   '<div><dt>Job difficulty</dt><dd>Level '+selected.difficultyLevel+'</dd></div>'+
   '<div><dt>Payment</dt><dd class="posting-amount" data-posting-pay>'+pay+'</dd></div>'+
@@ -213,7 +213,7 @@ function showCommissionBrief(index){
  if(!job)return;
  const restriction=contractRestriction(job);
  const body='<article class="commission-brief leftcard"><span class="eyebrow">'+esc(job.kind)+' · Local contract</span>'+
-  '<h2>'+esc(job.title)+'</h2><p>'+esc(job.brief)+'</p>'+bountyAdvice(job)+custodyPrep(job)+commissionChart(job)+
+  '<h2>'+esc(job.title)+'</h2><p>'+esc(controlText(job.brief))+'</p>'+bountyAdvice(job)+custodyPrep(job)+commissionChart(job)+
   '<dl><div><dt>Employer</dt><dd>'+esc(job.employer)+'</dd></div><div><dt>Destination system</dt><dd>'+esc(job.system)+'</dd></div>'+
   '<div><dt>Pilot rank</dt><dd>'+job.rankRequired+'</dd></div><div><dt>Payment</dt><dd>'+num(job.reward)+' cr</dd></div></dl>'+
   (restriction?'<p>'+esc(restriction)+'</p>':'')+

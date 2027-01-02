@@ -57,7 +57,7 @@ function breakfastBody(tab){
  ],'');
 }
 function breakfastNote(){
- return ({fix:'Dima gave me the last breakfast delivery fix. Plot Sinking Fund in Solstice and scan the wreck within 700 m. Use Read breakfast slip or press '+pilotKey('KeyO')+'. The freight can stay where it is.',
+ return ({fix:'Dima gave me the last breakfast delivery fix. Plot Sinking Fund in Solstice and scan the wreck within 700 m. Use Read breakfast slip or press '+keyCue('KeyO')+'. The freight can stay where it is.',
   slip:'I copied the breakfast slip off the cart reader on Sinking Fund. Five names and a sixth order on the back. '+(p.cartRead?'They knew how he took his eggs.':'Turn it over in Controls › Nav › Cart slip.')+' Find Dima’s father at the Hearth arrivals bar.',
   send:'I sent Dima the back of the slip. The captain ordered a sixth breakfast for the man who brought the cart. I kept the passenger names off the wire.',
   post:'I gave Ilan Tavel the slip to send to his daughter himself. He went looking for an envelope big enough to hold a menu.'})[p.anchorBreakfast];

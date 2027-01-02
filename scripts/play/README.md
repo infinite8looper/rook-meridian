@@ -67,6 +67,7 @@ A scenario is a module that exports `default async function(play)` and optionall
 |`task-follow.mjs`|Plain Node. A pilot who does only what the order plate says flies every job or story step. Arguments: `jobs`, `register` or `classic`, then a range.|
 |`task-phases.mjs`|Plain Node. Prints the plate for 319 saved story orders. `record` plays the campaign and saves them again.|
 |`task-tour.mjs`|Stages sixteen kinds of flight, from a dock run to mining, and captures the order plate in all three views. `TOUR=dock,mining` picks stops and `SHIP=hauler` or `SHIP=scout` changes the cockpit.|
+|`key-cues.mjs`|Presses the number row, its chords, the function-key aliases and a remap, then reads every text and canvas label over the saved orders for a function key.|
 |`task-fit.mjs`|Prints every order the task census meets on the real plate and fails if one is cut. `TASK_LINES` names a file that keeps the census between sizes.|
 |`port-tour.mjs`|Stages station rooms and a scene and captures how each marks the next step.|
 

@@ -110,7 +110,7 @@ function updateHaulerDrive(deck,fit,box,portrait){
   rail.levers=specs.map(([label,code])=>{
    const shortcut=pilotKey(code);
    const key=document.createElement('button');key.type='button';key.className='hauler-lever';
-   key.title=label+' ('+shortcut+')';key.setAttribute('aria-label',label);key.setAttribute('aria-keyshortcuts',shortcut);
+   key.title=label+' ['+shortcut+']';key.setAttribute('aria-label',label);key.setAttribute('aria-keyshortcuts',shortcut);
    key.dataset.action=(code==='KeyZ'?'flightcmd:':'flighthold:')+code;
    if(code==='KeyZ')fitCockpitSwitch(key);
    rail.appendChild(key);return key;
