@@ -217,7 +217,7 @@ No scene was moved and no fight was changed.
 |The Hollow Choir 1|Played twice, before and after the changes below. 24 and 26 minutes|
 |The Hollow Choir 3|Played once, 34 minutes, before the last changes to the caption rules|
 |The Hollow Choir 12|Played twice to the colony landing. The first run slowed to 1 frame a second there (see below); the second ran at 61|
-|The Second Register 1 to 7|Played once each, chapter 7 as far as its fight|
+|The Second Register 1 to 8|Played once each. At the start of chapter 7 the first run was stuck for 12 minutes in a fight with random raiders, which the driver could not finish in a starter ship; it was started again from the checkpoint|
 
 What was wrong with the "Rook / Why" captions, and what changed:
 
@@ -229,7 +229,7 @@ What was wrong with the "Rook / Why" captions, and what changed:
 
 Von Kessel isn't late. In the chapter 12 run Kade points out his ship at 547.0 s and he introduces himself at 552.1 s, with the fight still going on. In the second run the times were 2,477.1 s and 2,481.8 s. Ward and Kade answer him, and he explains the gunships' weak point at 581 s. His timing was not changed.
 
-The Second Register doesn't need these captions. Each flight in chapters 1 to 7 follows a film, which says why Rook is going, and the order says it again ("Kade needs proof that people were aboard the missing ships"). A caption would repeat the film.
+The Second Register doesn't need these captions. Each flight in chapters 1 to 8 follows a film, which says why Rook is going, and the order says it again ("Kade needs proof that people were aboard the missing ships"). A caption would repeat the film.
 
 **Slow frames over the colony.** At Toledo, in 12.4, the game ran at 1 frame a second. The wing ships' contact test against the planet went through the faces of the ship model one by one. Faces too far from the planet to touch it are now skipped (`src/mesh-contact.js`). On one 644-face model, 300 random sweeps gave the same contacts. For 300 sweeps near a planet without touching it, the time fell from 1,923 ms to 5 ms.
 
