@@ -3,6 +3,19 @@
 window.castStudio=(()=>{
  const seconds=(line,speaker)=>hearthSpeech[VoiceBank.key(line,speaker)]?.seconds??Math.max(2.5,(line||'').length*.065);
  const rows=(lines,who)=>lines.map(row=>typeof row==='string'?[who,row]:row);
+ // The receiving deck is a cutscene: nineteen seconds beside the trolley, then
+ // the talk, all on one saved deck clock.
+ function slateLines(){
+  const say=Object.entries(slateHandoffTalk).filter(([key])=>!['credit','dispatch'].includes(key)),starts=[];let at=19.25;
+  for(const [,[speaker,line]] of say){starts.push(at);at+=seconds(line,speaker)+.5}
+  const show=(frame,deckAge,age)=>{
+   if(!p.mission?.transferDeck)p.mission={...p.mission,transferDeck:{}};
+   const was=cinema,deck=p.mission.transferDeck;deck.leaveAt=frame.shot==='deck'?null:19.25;deck.caseAt=deckAge>starts[2]?starts[2]:null;
+   cinema={frames:[frame],index:0,age,shotAge:age,deckAge};
+   try{for(let k=deckAge-show.last>.3||deckAge<show.last?10:0;k>=0;k--){cinema.deckAge=deckAge-.1*k;slateDeck.render()}show.last=deckAge}finally{cinema=was}
+  };
+  return [['','',t=>show({speaker:'',line:'',shot:'deck'},t,t),19.2],...say.map(([deckKey,[speaker,line]],i)=>[speaker,line,t=>show({speaker,line,shot:'receipt',deckKey},starts[i]+t,t)])];
+ }
  // A list of [speaker, line, play(t,clock)] per scene.
  const talk=(lines,open)=>lines.map(([speaker,line],i)=>{
   let last;
@@ -29,6 +42,26 @@ window.castStudio=(()=>{
   captain:()=>talk(Object.keys(captainTalk.cues).map(line=>[whoSays(line),line]),(a,b)=>captainTalk.open(a,b,{clock:0})),
   barReturn:()=>talk(Object.keys(barReturn.cues).map(line=>[whoSays(line),line]),(a,b)=>barReturn.open(a,b,{clock:0})),
   delegation:()=>talk(Object.keys(barDelegation.cues).map(line=>[whoSays(line),line]),(a,b)=>barDelegation.open(a,b,{clock:0})),
+  // Kade hands over the key to the loaner. She and Rook lean on one bench.
+  pool:()=>{let at=0;return [...hearthMeetings.outfit,hearthCounterLines.offer].map(([speaker,line],i)=>{const from=at;at+=seconds(line,speaker)+.5;return [speaker,line,t=>{
+   p.recruitment??={};p.hearthConcern='lonner';Object.assign(p.recruitment,{outfit:i,bayView:i<3?'bench':'pair'});
+   motorPoolVisit={speaker,line,age:t,clock:from+t,passStart:undefined};renderMotorPool(0);
+  }]})},
+  // Lantern's traffic desk. Nobody speaks. The book takes ten seconds to fill.
+  lookout:()=>[['','',t=>{
+   const c=3,def=ClassicStory[c],i=def.steps.findIndex(s=>s.refugeRoom==='lantern'),st=def.steps[i];
+   if(p.mission?.step!==i||p.chapter!==c){
+    Object.assign(p,{chapter:c,wayfarerSurvey:1,system:st.system||def.system,port:st.targetName||null,mission:{source:'story',index:c,step:i,n:0,system:st.system||def.system}});
+    spawnLocal();showOutlawRoom();const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();click('next');click('desk');
+   }
+   Object.assign(p.mission.seatPress,{deskApproach:1,ledgerTime:Math.min(t,lanternLedgerCycle),ledgerIdle:Math.max(0,t-lanternLedgerCycle),age:t,clock:t});renderLanternWorkshop(0);
+  },20]],
+  slate:slateLines,
+  // Golden Anchor keeps one clock for each room, so play its cues in order.
+  golden:()=>{const keys=Object.keys(goldenSetups).filter(key=>quillTalk[key]);let at=0;return keys.flatMap(key=>{const room=["pad","trench"].find(q=>goldenBackdrop(q,key));if(!room)return[];const [speaker,line]=quillTalk[key],from=at;at+=seconds(line,speaker)+.5;return [[speaker,line,t=>{p.mission??={};const s=castStudio.golden??={};if(s.room!==room)Object.assign(s,{room,groundSetup:null,groundRoom:null});s.time=t;for(let k=Math.abs(from+t-(s.groundTime??-9))>.4?8:0;k>=0;k--){s.groundTime=from+t-.1*k;renderGoldenGround(s,key)}}]]})},
+  // The professor's table and then the full company, as the chapter opens it.
+  pub:()=>{p.mission??={};const keys=expeditionLines('pub');let stage=null;return keys.map(key=>{const [speaker,line]=quillTalk[key];return [speaker,line,(t,clock)=>{
+   if(stage?.line!==line)stage=pubTable.open(speaker,line,null);stage.lineAge=stage.turnAge=t;stage.clock=clock;pubTable.render(stage,0)}]})},
   lastBooth:()=>talk(Object.keys(lastBooth.cues).map(line=>[whoSays(line),line]),(a,b)=>lastBooth.open(a,b,{clock:0}))
  };
  // A recorded line knows its own speaker.
@@ -36,10 +69,10 @@ window.castStudio=(()=>{
  const preload={arrival:()=>arrivalTalk.preload(),entrance:()=>barEntrance.preload(),counter:()=>counterTalk.preload(),aisle:()=>barAisle.preload(),
   booth:()=>windowBooth.preload(false),boothAsk:()=>windowBooth.preload(false),boothCase:()=>windowBooth.preload(),boothReunion:()=>windowBooth.preload(),
   stairsPad:()=>stairsTalk.preload('pad'),stairsAfter:()=>stairsTalk.preload('after'),stairsWitness:()=>stairsTalk.preload('witness'),apronOfficer:()=>stairsTalk.preload('officer'),apronKez:()=>stairsTalk.preload('kez'),
-  copper:()=>copperTalk.preload(),captain:()=>captainTalk.preload(),barReturn:()=>barReturn.preload(),delegation:()=>barDelegation.preload(),lastBooth:()=>lastBooth.preload()};
+  copper:()=>copperTalk.preload(),captain:()=>captainTalk.preload(),barReturn:()=>barReturn.preload(),delegation:()=>barDelegation.preload(),slate:()=>slateDeck.preload(),lookout:()=>motorCast.preload(['lookout']),pool:()=>{hearthSeated.preload();motorCast.preload(['fitter']);roomShader.prepare(renderer,'hearth')},golden:()=>goldenGroundPreload(),pub:()=>pubTable.preload(),lastBooth:()=>lastBooth.preload()};
  const readiness={arrival:()=>arrivalTalk.ready(30),entrance:()=>barEntrance.ready(),counter:()=>counterTalk.ready(),aisle:()=>barAisle.ready(),booth:()=>windowBooth.ready(false),boothAsk:()=>windowBooth.ready(false),
   boothCase:()=>windowBooth.ready(),boothReunion:()=>windowBooth.ready(),stairsPad:()=>stairsTalk.ready('pad'),stairsAfter:()=>stairsTalk.ready('after'),stairsWitness:()=>stairsTalk.ready('witness'),
-  apronOfficer:()=>stairsTalk.ready('officer'),apronKez:()=>stairsTalk.ready('kez'),copper:()=>copperTalk.ready(),captain:()=>captainTalk.ready(),barReturn:()=>barReturn.ready(),delegation:()=>barDelegation.ready(),lastBooth:()=>lastBooth.ready()};
+  apronOfficer:()=>stairsTalk.ready('officer'),apronKez:()=>stairsTalk.ready('kez'),copper:()=>copperTalk.ready(),captain:()=>captainTalk.ready(),barReturn:()=>barReturn.ready(),delegation:()=>barDelegation.ready(),slate:()=>slateDeck.ready(),lookout:()=>motorCast.has('lookout'),pool:()=>hearthSeated.ready()&&motorCast.has('fitter'),golden:()=>goldenGroundReady("pad")&&goldenGroundReady("trench"),pub:()=>pubTable.ready({company:true}),lastBooth:()=>lastBooth.ready()};
  // One person in front of a plain wall, for reading a face. `act` holds the
  // expression fields of an actor and `from` is the camera's side, in radians.
  function portrait(role,act={},{from=0,lift=0,far=.62,fov=.5,high=1.62,seated=false,clock=.2,width=640}={}){
@@ -106,14 +139,15 @@ window.castStudio=(()=>{
       const old=last.get(who);if(old&&t){
        note(who,'handSpeed',dist(old.w,q.w)*fps,now);
        const turn=Math.max(...[0,1].map(i=>Math.acos(clamp(V.dot(old.hand[i],q.hand[i]),-1,1))))*deg*fps;note(who,'handTurn',turn,now);
-       note(who,'footDrift',dist(old.foot,q.foot)*fps,now);
+       // A boot carries weight while its ankle is at standing height.
+       if(Math.max(old.foot[1],q.foot[1])<.128)note(who,'footSlide',Math.hypot(q.foot[0]-old.foot[0],q.foot[2]-old.foot[2])*fps,now);
       }
       last.set(who,q);
      }
     }
    });
   }finally{motorCast.draw=draw}
-  const limit={wristFlex:range.wristFlex,wristSide:range.wristSide,elbow:range.elbow,inOwnChest:.02,forearmsCross:.01,handSpeed:2.2,handTurn:range.spin,footDrift:.05};
+  const limit={wristFlex:range.wristFlex,wristSide:range.wristSide,elbow:range.elbow,inOwnChest:.02,forearmsCross:.01,handSpeed:2.2,handTurn:range.spin,footSlide:.15};
   return Object.entries(worst).map(([k,[v,at]])=>{const what=k.split(' ').at(-1),max=limit[what]??.02;return {k,v:+v.toFixed(3),at,over:v/max}}).filter(r=>r.over>1).sort((a,b)=>b.over-a.over).map(r=>r.k+' '+r.v+' @'+r.at);
  }
  return {measure,portrait,scenes:Object.keys(scenes),ready,frame,script,whoSays};

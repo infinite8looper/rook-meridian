@@ -152,6 +152,8 @@ const motorCast=(()=>{
    let from=0,to=0,t=0;
    if(/head|neck|eye|mouth|ear|stud|hair|cap|locks|wisps|brow|skin/.test(name)){
     to=1;t=ease(y,lip[1]-.128,lip[1]-.048);
+    // A work coat's stiff collar stands at the nape. Keep the neck under it.
+    if((role==='clerk'||role==='fitter')&&z<lip[2]-.10)t=ease(y,lip[1]-.07,lip[1]+.005);
     // The neck island extends onto Rook's trapezius. Its outer edge
     // stays under the collar as the jaw rotates across the body.
     if((role==='rook'||role==='kade')&&(name==='head'||name==='neck')){
@@ -199,6 +201,12 @@ const motorCast=(()=>{
     const clavicle=ease(y,1.329,1.425);
     const lateral=ease(u,.141-.058*clavicle,.19-.035*clavicle),blend=ease(y,1.19,1.34);
     from=0;to=b;t=((name==='arm'?1:0)*(1-blend)+blend*lateral)*(1-ease(y,s[1]-.10,s[1]+.095));
+   }
+   // A work coat and its set-in sleeve are separate shells. Turn both edges
+   // of the armhole by the same share, or a raised arm pulls it open.
+   if((role==='clerk'||role==='fitter')&&/coat|sleeve|lining/.test(name)&&y>1.10&&y<1.5){
+    const own=name==='sleeve'?1:0,blend=ease(y,1.13,1.29),lateral=ease(u,Math.abs(s[0])-.062,Math.abs(s[0])+.018);
+    from=0;to=b;t=(own*(1-blend)+blend*lateral)*(1-ease(y,s[1]-.10,s[1]+.095));
    }
    // The inseam follows the pelvis. Blend down either leg over the
    // width of the crotch gusset before the two legs move independently.
@@ -671,7 +679,7 @@ const motorCast=(()=>{
   const lean=focus*(1-settle);
   const body=actor.body;
   const tilt=marks?marks.chest[1]:body?body[1]:restHands?(rook?-.462+.007*lead:-.562-.077*lead-.098*settle-.016*lean):actor.seatLean||-.02;
-  const turn=marks?marks.chest[0]-yaw:body?body[0]+.03*swing:restHands?(rook?.016-.038*lead:-.124-.127*lead+.022*settle-.019*lean):.03*swing;
+  const turn=marks?marks.chest[0]-yaw:body?body[0]+.075*gait*Math.cos(stride):restHands?(rook?.016-.038*lead:-.124-.127*lead+.022*settle-.019*lean):.075*gait*Math.cos(stride);
   const roll=marks?marks.chest[2]:body?body[2]:restHands?(rook?-.165+.058*lead:.03-.076*lead-.116*settle):.015*swing;
   const torso=V.basis(turn,tilt,roll);
   const pivot=[0,.93,0],belt=marks?local(marks.belt):restHands?
@@ -836,6 +844,15 @@ const motorCast=(()=>{
     }
    }
    let pole=[side*.42,-.65,-.77];
+   if(!grips&&!marks&&!restHands){
+    // A relaxed arm hangs a little bent and swings against the leg on its
+    // own side, in step with the boots. Standing still it barely stirs.
+    const stride=steps[+(side<0)][2]-bones[+(side<0)].a[2],drift=.018*Math.sin(time*.52+phase*9+side);
+    const swing=gait*clamp(stride*.95,-.42,.42)+drift+.03,flex=.16+gait*(.12+.42*Math.max(0,stride));
+    const upper=V.basis(0,swing,side*.03).map(axis=>worldWeaponAxis(axis,torso)),lower=V.basis(-side*.12*gait,swing+flex,0).map(axis=>worldWeaponAxis(axis,torso));
+    wrist=V.add(shoulder,V.add(mountToWorld(V.sub(e,s),[0,0,0],upper,1),mountToWorld(V.sub(w,e),[0,0,0],lower,1)));
+    hand=lower;pole=[side*.25,-.3,-1];
+   }
    // A free hand supplies its wrist, finger direction and palm normal in
    // the room. The elbow is still solved from the two measured bones.
    const free=actor.hands?.(side);
@@ -853,6 +870,10 @@ const motorCast=(()=>{
     }else hand=aim;
     wrist=V.mix(wrist,local(free.wrist),t);
     if(free.pole)pole=V.mix(pole,free.pole,t);
+    // A forearm stops against the upper arm at about 148 degrees. A hand on
+    // its way past the shoulder keeps that far out instead of folding flat.
+    const l=dist(s,e),m=dist(e,w),near=Math.sqrt(l*l+m*m-1.696*l*m),out=V.sub(wrist,shoulder),far=Math.hypot(...out);
+    if(far<near&&far>1e-4)wrist=V.add(shoulder,V.mul(out,near/far));
    }
    // Let the planted forearm take weight near the edge of the bench.
    // The free elbow has to swing wider to clear the ribs during the pass.

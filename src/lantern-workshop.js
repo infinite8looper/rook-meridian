@@ -816,7 +816,10 @@ function lanternPressPose(s){
 function advanceLanternPress(dt){
  const s=p.mission.seatPress,target=s.target||0,prior=s.travel||0;
  s.age=(s.age||0)+dt;s.clock=(s.clock||0)+dt;
- if(s.atDesk&&s.ledgerTime!=null)s.ledgerTime=Math.min(lanternLedgerCycle,s.ledgerTime+dt);
+ if(s.atDesk&&s.ledgerTime!=null){
+  if(s.ledgerTime>=lanternLedgerCycle)s.ledgerIdle=(s.ledgerIdle||0)+dt;
+  s.ledgerTime=Math.min(lanternLedgerCycle,s.ledgerTime+dt);
+ }
  s.travel=Math.min(target,prior+dt/3.80);
  s.deskApproach=clamp((s.deskApproach||0)+(s.atDesk?1:-1)*dt/1.6,0,1);
  s.approach=clamp((s.approach||0)+(s.inside?1:-1)*dt/.82,0,1);
@@ -932,13 +935,18 @@ function renderLanternWorkshop(dt){
  const checkBoard=ledgerTime;
  const glance=(start,end,duration)=>smoothStep(clamp((checkBoard-start)/duration,0,1))*
     (1-smoothStep(clamp((checkBoard-end)/duration,0,1)));
+ // Check the lamps between two entries. With the book filled in, keep
+ // watching the board, and go back to the page between looks.
+ const watch=(a,b,k)=>{const t=(s.ledgerIdle||0)%8.6;return smoothStep(clamp((t-a)/k,0,1))*(1-smoothStep(clamp((t-b)/k,0,1)))};
+ const lookUp=.46*glance(2.42,2.98,.36)+glance(8.52,9.64,.47)+watch(1.9,4.7,.55)+.5*watch(6.5,7.3,.4);
+ const eyesUp=glance(2.36,2.90,.17)+glance(8.44,9.54,.23)+watch(1.8,4.6,.2)+watch(6.42,7.2,.2);
  const cast=[
    {role:'lookout',pos:lanternDeskSeat,yaw:lanternDeskYaw,phase:.21,seated:1,seatLean:-.125,restHands:true,writingHand:1,ledgerGrip:true,
     grips:side=>side>0?V.add(pencil,V.mul(pencilUp,.044)):r.presentingStory?[-2.547,.86825,-1.700]:[-2.58,.86825,-1.68],
     palmYaw:()=>1.883,palmPitch:()=>-.26,
     elbowAt:side=>side>0?[-2.944,.806,pencil[2]+.044*pencilUp[2]-.191]:[-2.891,.837,-1.542],
     lookFrom:V.add(pencil,[0,0,.006]),look:[-2.40,1.64,-2.31],
-    lookTravel:glance(8.52,9.64,.47),eyeTravel:glance(8.44,9.54,.23),jaw:0},
+    lookTravel:lookUp,eyeTravel:eyesUp,jaw:0},
    {role:'mair',pos:mair,yaw:.522,phase:.42,seatLean:-.624,stance:[.285,-.142],restHands:true,
     pressGrip:true,fixedToolRoll:true,palmPitch:()=>-.11,palmYaw:()=>.114,
     elbowAt:side=>side<0?V.mix([-1.077,1.163,-.211],[-.824,1.053,-.174],pose.swing):[-.373,1.036,-.428],

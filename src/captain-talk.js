@@ -123,10 +123,10 @@ const captainTalk=(()=>{
    right.wrist[1]+=.061*over;
    right.elbow=V.mix(right.elbow,[-14.19,.837,20.078],reach);
    kade.pad=right.wrist;
-   left.lift=.085*Math.sin(Math.PI*clear)-.014*clear;
-   left.pitch+=clear*(-.302-left.pitch);
-   left.roll+=clear*(.26-left.roll);
-   left.wrist=V.mix(left.wrist,[-14.285,.844,19.496],clear);left.aim+=clear*(-.69-left.aim);
+   left.lift=.085*Math.sin(Math.PI*clear)+.014*clear;
+   left.pitch+=clear*(-.20-left.pitch);
+   left.roll+=clear*(.02-left.roll);
+   left.wrist=V.mix(left.wrist,[-14.285,.844,19.496],clear);left.aim+=clear*(-1.35-left.aim);
   }
   if(!cue.gone)cast.push(captain(view,play.strider));
   // The commissioning pin rides on his open fingers.

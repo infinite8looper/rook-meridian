@@ -71,5 +71,11 @@ const castFace=(()=>{
    // and some late.
    blinkPhase:time-turn*3.9-1.9*noise(turn)};
  }
- return {perform,fit,brow,rest,frown};
+ // People sit still for a few seconds and then resettle. The three values run
+ // from -1 to 1 for the turn, the lean and the tilt of the trunk.
+ function posture(time,phase=0){
+  const t=time/5.6+phase*13,turn=Math.floor(t),u=clamp((t-turn-.68)/.32,0,1),k=u*u*(3-2*u);
+  return [0,1,2].map(i=>{const at=n=>2*noise(n*3+i+phase*97)-1;return at(turn)+(at(turn+1)-at(turn))*k});
+ }
+ return {posture,perform,fit,brow,rest,frown};
 })();

@@ -15,16 +15,16 @@ const barEntrance=(()=>{
  const hand=(wrist,fingers,palm,elbow)=>({wrist,fingers,palm,elbow});
  // Somebody on a stool rests both hands on the edge of the oak.
  function seated(z,turn,phase,spread=.17){
-  const x=along(drinkers,z),wrist=s=>[x-.035,top+.045,z+s*spread*.45],elbow=s=>[x+.24,.96,z+s*(spread+.06)];
-  return {belt:[x+.21,.80,z],face:[-1,turn],turn:.55,chest:[-.09,.02],feet:[[x-.02,.36,z+.13],[x-.02,.36,z-.13]],phase,
+  const x=along(drinkers,z),wrist=s=>[x-.035,top+.045,z+s*spread*.45],elbow=s=>[x+.27,.97,z+s*(spread+.035)];
+  return {belt:[x+.19,.80,z],face:[-1,turn],turn:.55,chest:[-.03,.02],feet:[[x-.02,.36,z+.13],[x-.02,.36,z-.13]],phase,
    left:hand(wrist(1),[-1,-.05,-.35],[0,-1,0],elbow(1)),right:hand(wrist(-1),[-1,-.05,.35],[0,-1,0],elbow(-1))};
  }
  const [near,far]=['clerk','fitter'];
  const stools=[-4.38,-6.71],marrZ=-6.35,oak=along(barman,marrZ),door=[.75,0,-4.15];
  const blocking={entrance:{
-  marr:{belt:[oak-.27,.915,marrZ],face:[1,.42],turn:.60,chest:[-.16,.02],feet:[[oak-.34,ankle,marrZ+.13],[oak-.36,ankle,marrZ-.13]],phase:.36,
-   right:hand([oak+.06,top+.052,marrZ-.08],[.95,-.08,.25],[0,-1,0],[oak-.10,1.24,marrZ-.36]),
-   left:hand([oak+.05,top+.045,marrZ+.25],[.90,-.05,.35],[0,-1,0],[oak-.14,1.24,marrZ+.40])},
+  marr:{belt:[oak-.27,.915,marrZ],face:[1,.42],turn:.60,chest:[-.34,.02],feet:[[oak-.34,ankle,marrZ+.13],[oak-.36,ankle,marrZ-.13]],phase:.36,
+   right:hand([oak+.06,top+.052,marrZ-.08],[.95,-.08,.25],[0,-1,0],[oak-.16,1.17,marrZ-.50]),
+   left:hand([oak+.05,top+.045,marrZ+.25],[.90,-.05,.35],[0,-1,0],[oak-.18,1.17,marrZ+.50])},
   [near]:seated(stools[0],-.12,.21),[far]:seated(stools[1],.30,.67)
  }};
  // Each drinker's steel mug, between the hands and the bar's far edge.
@@ -57,15 +57,15 @@ const barEntrance=(()=>{
  const sleeve=hand(by(.27,.07,1.10),toward(.62,-.78,.05),toward(-.45,-.35,-.82),by(.03,.29,1.05));
  const brush=(forward,left,y)=>hand(by(forward,left,y),toward(.30,.93,-.10),[0,-1,0],by(-.02,-.31,1.06)),upper=brush(.13,.085,1.15),cuff=brush(.25,-.035,1.18);
  // The fitter drinks with his far hand, which leaves the mug in view.
- const [cup]=mugs.slice(1),seat=along(drinkers,stools[1]),lift=[.05,.225,-.02],reach=V.add(cup,[.075,.045,-.055]);
- const grip=hand(reach,[-1,0,.12],[0,0,1],[seat+.24,.98,stools[1]-.24]),sip=hand(V.add(reach,lift),[-.96,.18,.20],[0,.10,1],[seat+.12,1.13,stools[1]-.28]);
+ const [cup]=mugs.slice(1),seat=along(drinkers,stools[1]),lift=[.035,.165,-.02],reach=V.add(cup,[.075,.045,-.055]);
+ const grip=hand(reach,[-1,0,.12],[0,0,1],[seat+.24,.98,stools[1]-.24]),sip=hand(V.add(reach,lift),[-.96,.18,.20],[0,.10,1],[seat+.15,1.25,stools[1]-.36]);
  const sipping=t=>smooth(t,3.7,4.4)*(1-smooth(t,5.3,6.1));
  const line='entrance',cues={[line]:{
   look:{rook:[[0,'marr'],[.9,'floor'],[1.6,'marr'],[2.35,'sleeve'],[4.55,'table'],[6.35,'marr'],[11.5,'table'],[14,'marr']],marr:[[0,'oak'],[1.35,'rook'],[3.3,'oak'],[6.5,'rook'],[8.8,'oak'],[13.0,near],[15.5,'oak']],
    [near]:[[0,far],[1.7,'rook'],[2.9,far],[7.4,'glass'],[9.4,far]],[far]:[[0,near],[2.0,'rook'],[3.1,'cup'],[6.2,near],[10.5,'rain'],[13,near]]},
   nod:{marr:[[1.9,2.2,2.4,2.9,-.06],[7.0,7.3,7.5,8.0,-.06]],rook:[[7.6,7.9,8.1,8.7,-.06]],[near]:[[.7,1.0,1.2,1.6,-.05],[6.5,6.8,7.0,7.5,-.05]],[far]:[[4.0,4.6,5.2,5.8,.10]]},
   brow:{rook:[[4.6,5.1,6.2,7.0,-.35]],marr:[[1.4,1.8,2.8,3.4,.45]]},smile:{marr:[[6.8,7.4,8.6,9.6,.40]],rook:[[7.6,8.2,9.4,10.6,.30]],[near]:[[6.3,6.9,8.6,9.8,.25]]},lean:{rook:[[2.4,2.9,4.2,4.8,-.04]]},
-  pose:[['rook','left',sleeve,[2.3,2.85,4.35,5.0]],['rook','right',upper,[2.3,2.85,4.35,5.0]],['rook','right',cuff,[2.95,3.35,3.4,3.7]],['rook','right',cuff,[3.75,4.15,4.35,5.0]],
+  pose:[['rook','left',sleeve,[2.3,2.85,4.35,5.25]],['rook','right',upper,[2.3,2.85,4.35,5.0]],['rook','right',cuff,[2.95,3.35,3.4,3.7]],['rook','right',cuff,[3.75,4.15,4.4,5.4]],
    [far,'right',grip,[2.9,3.5,6.3,7.0]],[far,'right',sip,[3.7,4.4,5.3,6.1]]]}};
  const stageOf=()=>'entrance',present=()=>['marr',far,near,'rook'];
  const {model,reactions,actor}=company({blocking,eyes,places,names:{},cues,stageOf,present,shapeOf:role=>role==='rook'?'rookBar':role});

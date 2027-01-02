@@ -210,8 +210,8 @@ const windowBooth=(()=>{
  function actor(role,view,play){
   const seat=seats[role],fitted=model(role),{belt,chest,neck}=seat,arms=seat.arms.map(arm=>({...arm}));
   const t=view.clock,breath=Math.sin(t*1.47+seat.phase*9),drift=Math.sin(t*.61+seat.phase*17);
-  const talking=roles[view.speaker]===role,mouth=talking?speech(view):null;
-  const pose={belt:belt.slice(),chest:V.add(chest,[.008*drift,.0045*breath+play.lean,0]),neck,
+  const talking=roles[view.speaker]===role,mouth=talking?speech(view):null,[swing,tip,tilt]=castFace.posture(t,seat.phase);
+  const pose={belt:belt.slice(),chest:V.add(chest,[.008*drift+.030*swing,.0045*breath+.016*tip+play.lean,.014*tilt]),neck,
    head:V.add(play.head,[.011*Math.sin(t*.83+seat.phase*23),.008*breath+play.nod+(mouth?.020*mouth.jaw:0),.010*Math.sin(t*.47+seat.phase*31)+(play.smile*.02)]),arms};
   const a={role,fitted,marks:pose,feet:seat.feet,pos:[belt[0],table-contact+(seat.support||0),belt[2]],yaw:chest[0],
    restHands:true,bareHands:.86,grips:()=>[0,0,0],press:0,phase:seat.phase,look:play.look,brow:play.brow,smile:play.smile*(talking?.7:1),jaw:0};
