@@ -167,7 +167,7 @@ function spawnLocal(restore=false,arrival=null){
  if(p.asterReceipt&&p.asterReceipt.system!==p.system)delete p.asterReceipt;
  if(surveyPilotEligible()&&(!restore||p.port||arrival))p.zone21Survey=1;
  if(p.system==='Alaska'&&surveyPilotEligible()&&(!restore||p.port||arrival))p.prisonSurvey=1;
- world=[];bolts=[];beamShots=[];debris=[];eventsFX=[];focusId=objectiveId=null;flight=newFlight();if(!arrival&&!(restore&&p.loc?.pos))flight.freshStart='unplaced';let s=sys(),rand=seeded(s.name);transit=null;jumpArrival=null;resetRegion();
+ world=[];bolts=[];beamShots=[];debris=[];eventsFX=[];hullBreaks=[];focusId=objectiveId=null;flight=newFlight();if(!arrival&&!(restore&&p.loc?.pos))flight.freshStart='unplaced';let s=sys(),rand=seeded(s.name);transit=null;jumpArrival=null;resetRegion();
  if(s.name==='Hamburg'&&!p.tidehavenSurvey&&(arrival||!p.mission&&(p.port||!restore&&!p.loc)))p.tidehavenSurvey=1;
  if(s.name==='Frankfurt'&&!p.forgeSurvey&&(arrival||!p.mission&&(p.port||!restore&&!p.loc)))p.forgeSurvey=1;
  if(s.name==='New Berlin'&&!p.eisenmarkSurvey&&(arrival||!p.mission&&(p.port||!restore&&!p.loc)))p.eisenmarkSurvey=1;
@@ -2528,5 +2528,5 @@ function updateLocalWorld(dt,playerFrom){
   if(prisonerTow.arrived)collectAshbyPod(prisonerTow.pod,prisonerTow.end);
   else if(recoveringAshby())updatePodRecovery(dt);
  }
- bolts=bolts.filter(b=>b.age<b.ttl);for(let q of debris){q.age+=dt;q.pos=V.add(q.pos,V.mul(q.vel,dt));q.vel=V.mul(q.vel,Math.exp(-dt*1.6))}debris=debris.filter(q=>q.age<q.ttl);world=world.filter(e=>!e.dead);
+ bolts=bolts.filter(b=>b.age<b.ttl);for(let q of debris){q.age+=dt;q.pos=V.add(q.pos,V.mul(q.vel,dt));q.vel=V.mul(q.vel,Math.exp(-dt*1.6))}debris=debris.filter(q=>q.age<q.ttl);updateHullBreaks(dt);breakLostHulls();world=world.filter(e=>!e.dead);
 }
