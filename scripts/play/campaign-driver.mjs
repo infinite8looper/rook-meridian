@@ -13,6 +13,7 @@
  *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol [--skip-ferry-scan] | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --four-birthdays phone|reply|return | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign|nearest | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print|both | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage [--watch-enclose]] | --drift-gate | --cedar-flight brass|ink | --verdant-flight names|debt [--through-breach] | --azure-crossing | --tide-board kade|boat | --coast-contract label | --silver-refit | --cedar-bore | --cedar-feeds | --cedar-gallery photograph|remember | --cedar-west | --cedar-supper handle|hearing | --folded-address [--reoffer] | --veil-departure | --veil-fleet | --eisenmark-ring | --vahls ask|stop | --tin-kettle | --juniper-ring | --pump-keeper | --amber-rest | --print-room | --forge-lights | --forge-yard | --night-ferry [--carry-key] | --laundry-ticket sign|refit | --vigil-launch | --badlands-watch | --empty-bunks ticket|aunt | --inner-fold | --receiver-watch | --frostline-convoy | --gate-watch | --prison-inbound | --visitors-ward | --ward-outbound | --carrier-return | --recovery-report | --greyfin-letter cap|clock|eyelet | --watch-mess sign|refit|lintel | --plasma-survey | --shell-feeds | --cell-chamber | --cell-escape | --juniper-recovery | --folio-bench print|tape [--trace-glider] | --ridge-stores sign|refit|inspect | --ridge-defense | --last-lighter | --lighter-escort | --four-flights | --home-gate | --outer-wall | --choir-city | --after-watch keep|later | --silver-patrol | --silver-lift | --onda-table [--reoffer] | --spire-contract label | --spire-mail | --coast-mail | --slate-arrival | --night-watch warn|roll [--reoffer] | --serpent-flight | --quiet-landing | --heron-escort | --spire-arrival | --inspection-slip lend|copy | --bell-visit channel|berth|hoist|chart]
  *        [--slot register]  play The Second Register instead
  *        [--reload-every N] reload the page in the middle of every Nth spoken line and continue
+ *        [--story-log]  write story-log.tsv: every line heard and shown, and when
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -46,6 +47,7 @@ const { values: opt } = parseArgs({ options: {
   build: { type: 'string' },
   chapters: { type: 'string', default: '1-13' },
   from: { type: 'string' },
+  'story-log': { type:'boolean',default:false },
   'until-ashby-watch': { type:'boolean',default:false },
   'until-reach-clear': { type:'boolean',default:false },
   'ashby-question': { type:'string',default:'faces' },
@@ -255,6 +257,8 @@ const say = (...a) => console.log('[' + stamp() + ']', ...a);
 const READS = Object.freeze({
   // Page is loaded and the game's scripts have run.
   ready: `document.readyState==="complete"&&typeof showHome==="function"&&typeof mode==="string"`,
+  // What the page was heard to say and seen to show since the last read.
+  story: `window.__drv?.story?.splice(0)||[]`,
   // The stored pilot exactly as the game last saved it.
   slot: `localStorage.getItem(${JSON.stringify(SLOT_KEY)})`,
   // Station captions use local place names. Match those captions to the
@@ -699,7 +703,21 @@ const INIT_SCRIPT = `(()=>{const d=window.__drv={frames:0,audio:[],contexts:[]};
   const tick=()=>{d.frames++;requestAnimationFrame(tick)};requestAnimationFrame(tick);
   const A=window.Audio;window.Audio=class extends A{constructor(...a){super(...a);d.audio.push(this);if(d.audio.length>40)d.audio.shift()}};
   for(const name of ['AudioContext','webkitAudioContext']){const C=window[name];if(!C)continue;window[name]=class extends C{constructor(...a){super(...a);d.contexts.push(this)}}}
-})()`;
+})()` + (opt['story-log'] ? `;(()=>{const log=window.__drv.story=[],was={};
+  const put=(kind,text,extra)=>{text=String(text??'').replace(/\\s+/g,' ').trim();if(was[kind]===text)return;was[kind]=text;log.push([Date.now(),kind,text,extra||''])};
+  const near=()=>{try{const f=world.filter(e=>!e.dead&&e.pos&&radioThreat(e)).map(e=>dist(e.pos,flight.pos));return f.length?Math.round(Math.min(...f)):''}catch(e){return ''}};
+  const seen=q=>{const e=document.querySelector(q);if(!e)return '';const b=e.getBoundingClientRect();return b.width&&b.height&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).opacity!=='0'?e.innerText:''};
+  setInterval(()=>{try{if(typeof p==='undefined'||!p)return;const flying=mode==='flight'||mode==='approach',c=document.querySelector('#comms'),shown=flying&&c&&!c.classList.contains('hidden')?c.innerText:'';
+   put('mode',mode+(mode==='station'||mode==='menu'?' '+page:''));put('place',[p.port,p.system].filter(Boolean).join(', '));
+   put('step',(p.chapter+1)+'.'+(p.mission?p.mission.step+1+(p.mission.source==='story'?'':' '+p.mission.source):'-')+' '+(p.mission?step()?.text||'':''));
+   const task=flying?currentTask():null;put('order',task?[task.action||task.verb,task.goal,task.label,task.hint].filter(Boolean).join(' / '):'');
+   put(c?.classList.contains('story-why')?'caption':'comms',shown,flying?'hostile '+near():'');if(!shown){was.caption=was.comms=''}
+   put('notice',flying&&Date.now()<(flight?.deckNotice?.until||0)?flight.deckNotice.text:'');
+   put('due',typeof storyReason==='function'&&flying&&p.reasonShown!==storyReason()?.key?storyReason()?.key:'');
+   put('film',mode==='cine'&&cinema?cinema.frames[cinema.index].speaker+': '+cinema.frames[cinema.index].line:'');
+   put('scene',mode==='station'?seen('.dialogue, .scene-line, [data-line], .subtitle'):'');
+   put('voice',window.__drv.audio.filter(a=>!a.paused&&!a.ended&&/voices/.test(a.currentSrc||a.src)).map(a=>{const file=(a.currentSrc||a.src).split('/').pop().split('?')[0],key=Object.keys(VoiceBank.clips).find(k=>VoiceBank.clips[k].endsWith(file));return key?DisplayNames.text(key.replace('\\n',': ')):file}).join(' + '));
+  }catch(error){put('error',error.message)}},120)})()` : '');
 const installSave = json => `(()=>{try{if(!localStorage.getItem('__driver_restored')){localStorage.setItem(${JSON.stringify(SLOT_KEY)},${JSON.stringify(json)});localStorage.setItem('__driver_restored','1')}}catch(e){}})()`;
 
 function audit(print) {
@@ -1288,6 +1306,8 @@ async function main() {
   if(opt['pale-search']&&!saveJson)throw Error('Use --from with --pale-search');
   if(opt['pale-relief']&&!saveJson)throw Error('Use --from with --pale-relief');
   if(opt['weather-run']&&!saveJson)throw Error('Use --from with --weather-run');
+  const storyRows = [];
+  const writeStoryLog = () => fs.writeFileSync(path.join(opt.out, 'story-log.tsv'), storyRows.map(([at, kind, text, extra]) => [((at - storyRows[0][0]) / 1000).toFixed(1), kind, text, extra].join('\t')).join('\n') + '\n');
   const game = await openGame(gpu, url, saveJson);
   if(opt['cpu-profile']){
     await game.cdp.send('Profiler.enable');
@@ -1339,6 +1359,7 @@ async function main() {
     // Frame rate and game speed between ticks.
     if (prev) { const dt = (s.now - prev.now) / 1000; if (dt > 0) { s.fps = (s.frames - prev.frames) / dt; s.simRate = (s.gameClock - prev.gameClock) / dt; s.dt = dt; } }
     ledger.observe(s, prev);
+    if (opt['story-log']) { const rows = await game.read('story').catch(() => []); storyRows.push(...rows); if (rows.length) writeStoryLog(); if (rows.some(row => row[1] === 'caption' && row[2])) await shot('caption', s); }
     if(s.dom?.h1==='Flight display unavailable'){
       await shot('display-error',s);throw Error(s.dom.text);
     }
@@ -2920,6 +2941,7 @@ async function main() {
     await game.cdp.send('Profiler.disable');
   }
   const last = await game.observe().catch(() => prev);
+  if (opt['story-log']) { storyRows.push(...await game.read('story').catch(() => [])); writeStoryLog(); }
   if (last) { last.wall = Date.now(); last.chapter = prev ? prev.chapter : 1; await shot('final', last); }
   await shotQueue;
   const file = await checkpoint('last').catch(() => null);

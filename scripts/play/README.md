@@ -231,6 +231,8 @@ does not establish the overall difficulty of a mission.
 
 ### Reviewing a campaign flight
 
+`--story-log` also writes `story-log.tsv`: one row for each call, caption, order, step, notice and film line, with the time it appeared. Radio rows give the distance to the nearest hostile ship. It takes a frame whenever a "Rook / Why" caption appears. `python3 scripts/play/story-log.py OUT/story-log.tsv` prints the file with the length of each entry; `--kinds`, `--width`, `--from` and `--to` narrow it.
+
 Open `review.html` directly from the output directory after `campaign-driver.mjs` finishes. Each numbered frame opens its original WebP. The caption gives the chapter, elapsed time when capture was requested and game mode. Report the run directory, frame number and what should change. For a motion problem include the surrounding frames and the last checkpoint before the problem.
 
 The recorder builds this page only from successful captures during that run. A new run against current source or a fresh `--build` is required to see a code change. Keep one directory per run so older comparisons remain valid. These local review sheets are separate from the public gallery. See the [civilian crossing and escort flights](../../docs/CAMPAIGN-REBUILD.md#milos-clearance-and-the-weigh-house) for examples.

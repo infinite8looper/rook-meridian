@@ -136,7 +136,7 @@ Each version had its own reader, so some of the difference may be between reader
 
 ## Round 2: the reason during play
 
-In flight the current reason runs once as a caption where a radio call would be, headed "Rook / Why", one sentence at a time. It waits 1.2 s for a quiet channel. A call, a film, a notice, a danger prompt, an open console page or a hostile contact within 2,600 m takes the line back at once, and the interrupted sentence starts again later. A sentence stays up for 1.4 s plus 0.058 s a letter, and never under 3 s. The reason is also in the Orders tab and under the title of a chapter that opens on a card. On a short screen, Pause and Dispatch show its start above the buttons. Once the next call has come, the summary between chapters no longer says that Rook is waiting for it. The captions are only in The Hollow Choir.
+In flight the current reason runs once as a caption where a radio call would be, headed "Rook / Why", one sentence at a time. Round 3 changed when it may run; the rules are in the Round 3 section. A sentence stays up for 1.4 s plus 0.058 s a letter, and never under 3 s. The reason is also in the Orders tab and under the title of a chapter that opens on a card. On a short screen, Pause and Dispatch show its start above the buttons. Once the next call has come, the summary between chapters no longer says that Rook is waiting for it. The captions are only in The Hollow Choir.
 
 ## Round 2: what a player learns without opening a menu
 
@@ -154,7 +154,7 @@ The gain in The Hollow Choir is small, and each figure is one reading. Chapter 3
 
 The walkthrough runs faster than speech, so it skips captions that a real flight has time for. In the third row the missing ones were written into the transcript by hand, where the order begins. The two sentences about Rook's stake in chapter 1 came after the second row, and only one of them is in the third.
 
-Notes called "confusing" did not fall: 708 before, 712 and 744 after. In The Second Register they were 211 and 217. Readers list about the same number whatever the text.
+Notes called "confusing" were 708 before and 712 and 744 after (211 and 217 in The Second Register). Readers list about the same number whatever the text, so the count is no longer used as a measure.
 
 ## Round 2: what readers called confusing
 
@@ -186,16 +186,16 @@ The 20 most repeated, with the number of notes in the cluster:
 |7|How do cell, Folio and key fit together? (13.1)|5|Left. The reasons at 12.2, 13.1 and 13.3 cover it, and no scene shows the cell going in|
 |8|Whom did Otto bring out earlier? (12.4)|5|Left. The story never says, so naming them would be new plot|
 |9|How did the leak lead to Ashby? (2.1)|5|Reason (round 1) says the depot held his artifacts; now shown in flight|
-|10|Why does the patrol act on the warrant and the harbor not? (7.10)|5|Left. Needs a decision about Jade and the warrant|
-|11|Which copy does the lab have? (3.6)|5|Left. One ambiguous line that the plot doesn't depend on|
+|10|Why does the patrol act on the warrant and the harbor not? (7.10)|5|Round 3: the reason says the warrant is Concord's and doesn't count in Jade space; the Directorate's patrols use it because they want the stone|
+|11|Which copy does the lab have? (3.6)|5|Round 3: the reason at 3.8 says the lab has the convoy report, not Rook's record of the Directorate fighters|
 |12|Why does Hollis want a race? (6.2)|5|Reason (round 1) says it; now shown in flight|
 |13|Why must Onda stay behind? (9.5)|5|Reason says the handle had to be held from his side, and that he let the air out|
 |14|How was Glass Heron identified? (8.2)|5|Reason says Sumi signs for cargo and saw the case go aboard|
 |15|Why does the cell know Rook's engine? (13.3)|5|Reason (round 1) says his engine brought it out; now shown in flight|
 |16|Why trust Krell? (7.1)|5|Reason says he told Quill to run before the laboratory burned|
 |17|How did Silas get away? (2.2)|4|Reason says he came down the service stairs to warn Rook, then ran again|
-|18|Where is the home gate? (13.5)|4|Left. A map question|
-|19|Commander or Colonel Kade? (10.13)|4|Left. She says Orrel's people made her a colonel; Concord's pardon uses her Concord rank|
+|18|Where is the home gate? (13.5)|4|Round 3: the reason says it is about 24 km from Night Ferry, just outside the cloud|
+|19|Commander or Colonel Kade? (10.13)|4|Round 3: the reason at 11.1 says Orrel made her a colonel and Concord's files still say commander|
 |20|Who does Eisenmark belong to? (5.1, 9.2)|4|Left. The reasons at 10.1 and 10.2 place von Kessel in the Directorate|
 
 ## Round 2: the five proposals
@@ -208,9 +208,40 @@ The 20 most repeated, with the number of notes in the cluster:
 
 No scene was moved and no fight was changed.
 
-## Waiting on recordings
+## Round 3: played at normal speed
 
-The 46 lines of round 1 are recorded. Three lines are marked `"round": 2` in `lines-to-record.json`: Kade's "Keep the stone", Nell's reply, and Kade's "An Iron Directorate warship", where the take says "A". Until the first is recorded, `tests/wayfarer-dialogue.test.mjs` fails and `scripts/audit-voice-coverage.mjs` exits 1.
+`campaign-driver.mjs --story-log` played these in Chrome with real keys and mouse and wrote down every call, caption, order and film with its time:
+
+|Part|Result|
+|-|-|
+|The Hollow Choir 1|Played twice, before and after the changes below. 24 and 26 minutes|
+|The Hollow Choir 3|Played once, 34 minutes, before the last changes to the caption rules|
+|The Hollow Choir 12|Played twice to the colony landing. The first run slowed to 1 frame a second there (see below); the second ran at 61|
+|The Second Register 1 to 8|Played once each. At the start of chapter 7 the first run was stuck for 12 minutes in a fight with random raiders, which the driver could not finish in a starter ship; it was started again from the checkpoint|
+
+What was wrong with the "Rook / Why" captions, and what changed:
+
+- Banter cut them and they started again, one sentence up to five times. They now wait for 6 s of quiet, or 12 s after a hostile contact. A sentence counts as read after 70% of its time, or when it is cut a second time.
+- They ran between two waves of a fight, with the nearest raider 3.0 km away. The limit is now 5 km. They also stay off during a landing approach.
+- "The raiders wanted those prisoners badly" came 10 s after Ward had said so. A sentence that repeats a call from the last 90 s is left out.
+- The reason for waiting on the Isar appeared after the Isar had blown up. It now gives way to the next reason once the ship is lost.
+- "Ward's three freighters are still carrying food" appeared after Rowan and Larch were lost. It now says "Ward's convoy", which stays true with one ship left.
+
+Von Kessel isn't late. In the chapter 12 run Kade points out his ship at 547.0 s and he introduces himself at 552.1 s, with the fight still going on. In the second run the times were 2,477.1 s and 2,481.8 s. Ward and Kade answer him, and he explains the gunships' weak point at 581 s. His timing was not changed.
+
+The Second Register doesn't need these captions. Each flight in chapters 1 to 8 follows a film, which says why Rook is going, and the order says it again ("Kade needs proof that people were aboard the missing ships"). A caption would repeat the film.
+
+**Slow frames over the colony.** At Toledo, in 12.4, the game ran at 1 frame a second. The wing ships' contact test against the planet went through the faces of the ship model one by one. Faces too far from the planet to touch it are now skipped (`src/mesh-contact.js`). On one 644-face model, 300 random sweeps gave the same contacts. For 300 sweeps near a planet without touching it, the time fell from 1,923 ms to 5 ms.
+
+The driver has one gap: at the end of 12.4 it waits in front of the landing ring although the cockpit says "Enter: Request landing". Pressing Enter landed the ship. The driver was not changed.
+
+## Question for Jeremy
+
+**Whom did Otto von Kessel bring out before chapter 12?** In 12.4 Kade sees a path in the snow and asks how many people he brought through. He answers that he has a book of their names. In 13.5 Rook tells him, "Otto, you have people waiting in Amber Rest. You got them home once." Nothing shows that rescue or says when it happened, or whether both scenes mean the same people. Readers asked about it five times. Nothing was changed. Should the story say who they were (the lift crew from the Amber Rest print shop, for instance), or stay quiet about it?
+
+## Recordings
+
+All 49 lines in `lines-to-record.json` are recorded, and `scripts/audit-voice-coverage.mjs` passes. Round 3 added no spoken lines.
 
 ## How to repeat this
 
