@@ -190,8 +190,8 @@ function reasonRepeats(lines,at){
 }
 function reasonBlocked(){
  return mode!=='flight'||!!flightBroadcastName()||radio?.time>0||AudioDeck.isSpeaking()||!!demandReceiver()||
-  Date.now()<(flight.deckNotice?.until||0)||!!flight.consolePage||hazardTask()?.state==='danger'||currentTask()?.state==='danger'||
-  reasonThreat();
+  Date.now()<(flight.deckNotice?.until||0)||!!flight.consolePage||
+  reasonThreat()||hazardTask()?.state==='danger'||currentTask()?.state==='danger';
 }
 function reasonSeconds(line){return Math.max(3,1.4+line.length*.058)}
 function updateReasonCaption(dt){

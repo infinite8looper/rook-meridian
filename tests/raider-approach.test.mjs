@@ -112,3 +112,18 @@ test('a raider on a ferry crossing sheds closure, keeps lateral speed and releas
  run("attacker.vel=[20,0,90];stepPass()");
  assert.equal(run("attacker.vel[2]"),90);
 });
+
+test('the wait for the next raider starts when the last one is gone, however long the fight takes',()=>{
+ const run=sortie();
+ run(`spawnClock=-1;updateFlight(.05);const foe=raiders()[0],wait=spawnClock;
+  const fight=seconds=>{for(let i=0;i<seconds*20;i++){p.hull=p.shield=100;
+   if(!foe.dead){foe.health=foe.maxHealth;foe.pos=V.add(flight.pos,[0,0,400]);foe.vel=[0,0,0]}updateFlight(.05)}};
+  fight(150)`);
+ assert.ok(run('wait>30&&raiders().length===1&&spawnClock===wait'));
+ run('foe.dead=true;fight(wait-2)');
+ assert.equal(run('raiders().length'),0);
+ run('fight(4)');
+ assert.equal(run('raiders().length'),1);
+ run('raiders()[0].pos=V.add(flight.pos,[0,0,9000]);const far=spawnClock;spawnClock-=0;updateFlight(.05)');
+ assert.ok(run('spawnClock<far'),'a raider left far behind does not hold the clock');
+});

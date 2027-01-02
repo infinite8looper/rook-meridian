@@ -32,6 +32,11 @@ function beginRaiderWatch(saved){
  const roll=seeded('arrival/'+flight.raiderSeed);
  spawnClock=28+16*localProfile.security+roll()*(24+16*localProfile.security);
 }
+// The next raider's wait starts once the last one is gone. Otherwise a long
+// fight uses it up, and a slow ship meets raiders one after another for good.
+function raiderInContact(){
+ return world.some(e=>e.ambientRaider&&!e.dead&&isHostile(e)&&dist(e.pos,flight.pos)<6000);
+}
 function savedRaiderClock(){
  if(p.mission||!Number.isSafeInteger(flight.raiderSeed))return {};
  return {raiderClock:{system:p.system,seed:flight.raiderSeed,remaining:Math.max(-1,spawnClock)}};
