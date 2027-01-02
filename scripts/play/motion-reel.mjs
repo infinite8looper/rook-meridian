@@ -10,6 +10,7 @@
 // REEL_FPS   frames per second of game time (default 15)
 // REEL_FROM, REEL_TO   limit the haven film to these seconds
 // Writes <reel>.mp4, <reel>-sheet.jpg and <reel>.json (telemetry per frame).
+import {readFile} from 'node:fs/promises';
 import {spawn,execFileSync} from 'node:child_process';
 import {once} from 'node:events';
 import {writeFileSync} from 'node:fs';
@@ -166,6 +167,15 @@ const reels={
   await play.evaluate(`(()=>{const e=world.filter(e=>e.kind==='asteroid').sort((a,b)=>a.r-b.r)[0]||world.find(e=>e.fieldRock);
    flight.pos=V.add(e.pos,[e.r*.55,0,-e.r-70]);flight.yaw=flight.pitch=flight.roll=0;flight.direction=V.basis(0,0);flight.cam=null;flight.throttle=.9;flight.speed=60;flight.vel=[0,0,60]})();true`);
   await record(play,'collide',{seconds:7});
+ },
+ // The seat press, the stone stage or the tool tin: SHOP=lantern|beckford|tobin.
+ async shop(play){
+  const room=process.env.SHOP||'lantern';
+  await play.evaluate(await readFile(new URL('../previews/workshop-visit.js',import.meta.url),'utf8')+';true');
+  await play.evaluate(`document.head.insertAdjacentHTML('beforeend','<style>#ui,#overlay{opacity:0!important}</style>');workshopVisitBegin('${room}');true`);
+  await settle(play,2);
+  const seconds=await play.evaluate(`workshopVisits['${room}'].seconds`);
+  await record(play,'shop-'+room,{seconds,each:`(t,i)=>workshopVisitInput('${room}',i,${fps})`});
  }
 };
 for(const [reel,system,port] of (process.env.PORTS||'').split(';').filter(Boolean).map(x=>x.split(':')))

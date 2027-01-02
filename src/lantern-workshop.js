@@ -160,9 +160,12 @@ function buildLanternRatchet({mesh,tube,join,cap}){
 function buildLanternRail({mesh,tube,panel}){
  // One span of the measured runner, oriented between successive gauge
  // readings. Its thickness and rounded hems survive every amount of bend.
- const m=mesh(),steel='#92938c';m.surfaceAtlas='art/lantern-seat-materials.webp';
+ const m=mesh(),steel='#b4b7b0';m.surfaceAtlas='art/lantern-seat-materials.webp';
  panel(m,[.5,0,0],[1,.010,.094],steel,3);
- for(const z of [-.046,.046])tube(m,[0,-.003,z],[1,-.003,z],.005,.005,steel,10);
+ // The seat frame's yellow paint survives on the hems. A bolt slot in each
+ // span marks the strip as the part under the press, not the bench edge.
+ for(const z of [-.046,.046])tube(m,[0,-.003,z],[1,-.003,z],.005,.005,'#cf962c',10);
+ for(const z of [-.028,.028])panel(m,[.5,.0054,z],[.34,.0008,.011],'#191817',1);
  return m;
 }
 function lanternRailHeight(t,compression){
