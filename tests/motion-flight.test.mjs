@@ -33,6 +33,17 @@ test('The chase view closes in when a rock comes between it and the ship',()=>{
  assert.ok(Math.abs(q.again-q.open)<.1,'the usual distance returns');
 });
 
+test('A beam close astern never hides the ship unless it is against the hull',()=>{
+ const rows=JSON.parse(run(`(()=>{const keep=world,rock=world.find(e=>e.kind==='rock'&&!e.dead),back=V.unit([0,4.7,-15.2]),out=[];
+  for(let gap=6.2;gap<12;gap+=.4){const stone={...rock,scale:.3,r:.5,pos:V.mul(back,gap)};
+   flight.pos=[0,0,0];flight.yaw=flight.pitch=flight.roll=0;flight.cam=flight.camFrom=null;world=[];for(let i=0;i<60;i++)chaseCam(1/60);
+   world=[stone];const c=chaseCam(1/60),axis=V.unit(V.sub(c.eye,flight.pos)),hit=entityRayHit(flight.pos,axis,stone);
+   out.push({gap,lens:dist(c.eye,flight.pos),hit})}
+  world=keep;return JSON.stringify(out)})()`));
+ assert.ok(rows.some(q=>q.hit!=null&&q.hit<8));
+ for(const q of rows)if(q.hit!=null)assert.ok(q.lens<q.hit,JSON.stringify(q));
+});
+
 test('Traffic leans into a turn and returns to level',()=>{
  const q=JSON.parse(run(`(()=>{const e=world.find(e=>isFlightVessel(e)&&e.model!=null&&!e.capital&&!e.docked&&!e.npcPort&&!e.npcLane);
   const keep=world;world=[e];e.roll=0;e.yaw=0;e.vel=[0,0,90];

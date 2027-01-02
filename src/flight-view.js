@@ -962,9 +962,10 @@ function chaseReach(eye,dt){
  for(const e of nearbyFlightScene(f.pos,length+2)){
   if(e.dead||isFlightVessel(e))continue;
   const hit=entityRayHit(f.pos,axis,e);
-  if(hit!=null&&hit>1&&hit-1.2<clear)clear=hit-1.2;
+  if(hit!=null&&hit>1&&hit-.8<clear)clear=hit-.8;
  }
- const want=Math.max(8,clear)/length,last=f.camReach??1;
+ // Stop just outside the hull. Structure nearer than that is touching it.
+ const want=Math.max(pilotModelRadius()+.6,clear)/length,last=f.camReach??1;
  return f.camReach=want<last?want:last+(want-last)*(1-Math.exp(-dt*2.5));
 }
 function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.pitch,f.roll-bank),rear=lookingBack(),forward=base[2];if(f.view==='turret'){const yaw=f.turretYaw||0,pitch=f.turretPitch||0,dir=V.unit(V.add(V.mul(base[2],Math.cos(yaw)*Math.cos(pitch)),V.add(V.mul(base[0],Math.sin(yaw)*Math.cos(pitch)),V.mul(base[1],Math.sin(pitch)))));const eye=V.add(f.pos,V.add(V.mul(dir,-17),V.mul(base[1],4)));return lookAt(eye,V.add(f.pos,V.mul(dir,100)),1.08,base[1])}if(f.view==='cockpit'){
