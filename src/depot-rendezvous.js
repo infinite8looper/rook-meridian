@@ -260,9 +260,36 @@ const foundryDepotBursts=[
  [6,[0,.25,.49],0],[6.6,[0,.25,.49],0],[7,[0,.25,.49],0],[7.5,[0,.25,.49],0],
  [8,[0,.25,.49],0],[8.3,[0,.25,.49],0],[9,[0,.25,.49],0],[9.5,[-1.4,0,.54],0]
 ];
+// Every burst leaves a fire behind it. The fires build until the magazines
+// go, then burn down on the two halves while loose plating tumbles away.
+function drawDepotFires(r){
+ const q=p.mission?.assault?.rally;
+ if(!q?.surveyed||q.impactAt==null)return;
+ const depot=world.find(e=>e.depot&&!e.dead),wreck=depot?null:world.find(e=>e.siteKey===depotWreckKey&&!e.dead);
+ const gone=q.blastAt!=null?q.age-q.blastAt:-1,since=q.age-q.impactAt-3;
+ if(!depot&&(!wreck||gone<0||gone>40))return;
+ const halves={};
+ if(wreck)visitStrikeCore(wreck,(key,_mesh,pos,basis)=>{halves[key.endsWith('-1')?-1:1]={pos,basis}});
+ const scale=(depot||wreck).scale,t=q.age;
+ for(const [n,[when,port,size]] of foundryDepotBursts.entries()){
+  if(!size||since<when)continue;
+  // The halves are cut at x=0, and each is modeled about its own center.
+  const side=port[0]<0?-1:1,half=halves[side];
+  const at=half?mountToWorld([port[0]-side*.84,port[1],port[2]],half.pos,half.basis,scale):mountToWorld(port,depot.pos,V.basis(depot.yaw,depot.pitch,depot.roll),scale);
+  const heat=smoothStep(clamp((since-when)/.8,0,1))*(gone>0?Math.exp(-gone*.11):.55+.45*clamp(since/9,0,1)),flick=.78+.22*Math.sin(t*11+n*2.3)*Math.sin(t*7.1+n);
+  r.glow(at,n%2?'#ff7f3c':'#ffb56c',scale*.24*heat*flick);
+  for(let k=0;k<5;k++){
+   const old=(t*.36+k/5+n*.17)%1;if(old/.36>since-when)continue;
+   const out=V.unit([port[0]*.25,port[1]*.4+.25,port[2]||.3]),drift=V.mul(out,old*scale*.75);
+   if(old<.45)r.card('art/fx-detonation.webp',V.add(at,V.mul(drift,.5)),scale*(.15+.3*old),n+old,k%2?1:-1,(1-old/.45)*heat*flick,true);
+   r.card('vent-smoke/'+(n+k)%3,V.add(at,drift),scale*(.18+.55*old),n+old*.9,k%2?1:-1,.4*Math.sin(Math.PI*old)*heat);
+  }
+ }
+}
 function updateFoundryDepotFuse(depot,s){
  const r=s.rally,age=r.age-r.impactAt-3;
  r.fuseEvents??=0;
+ preparePlating(Landmarks.freightDepot());
  while(r.fuseEvents<foundryDepotBursts.length&&age>=foundryDepotBursts[r.fuseEvents][0]){
   const [when,port,size]=foundryDepotBursts[r.fuseEvents++];
   const at=mountToWorld(port,depot.pos,V.basis(depot.yaw,depot.pitch,depot.roll),depot.scale);

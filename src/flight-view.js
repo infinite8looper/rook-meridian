@@ -917,7 +917,7 @@ function renderWorld(camera,cinematic=false,foreground=null){
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
  const sortie=p.mission?.expeditionState?.gateSortie;
  if(sortie?.echo)drawGateEcho(r,sortie);
- drawMissionCarrierCloak(r);drawHullBreaks(r);renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
+ drawMissionCarrierCloak(r);drawHullBreaks(r);drawDepotFires(r);renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(const b of bolts){
   if(b.missileModel)drawFlyingRound(r,b,V.unit(b.vel));
   else drawRoundTip(r,b);

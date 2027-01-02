@@ -205,6 +205,17 @@ function breakHull(e,size){
 }
 // Every kind of ship loss sets `dead` and lights a detonation at the hull.
 // Ships which dock, jump or are collected also go `dead`, without the flash.
+// A structure which splits into its own modeled parts also sheds loose plating
+// from the break. Cut it ahead of time while the structure is still burning.
+const platingCount=22,platingSeed='plating';
+function preparePlating(source){
+ if(!hullWork&&!hullPieces.get(source)?.has(platingCount+'/'+platingSeed))hullWork=shatterSteps(source,platingCount,platingSeed);
+}
+function scatterPlating(source,e,size){
+ hullBreaks.push({source,count:platingCount,seed:platingSeed,age:0,key:'plating-piece',serial:e.id,finish:null,
+  pos:e.pos.slice(),vel:(e.vel||[0,0,0]).slice(),basis:V.basis(e.yaw||0,e.pitch||0,e.roll||0),scale:(e.scale||1)*.34,
+  push:size*.16,spin:1.1,size:size*.35});
+}
 function breakLostHulls(){
  for(const e of world){
   if(!e.dead||e.hullBroken||e.model==null||!isFlightVessel({...e,dead:false}))continue;

@@ -309,6 +309,7 @@ function breakDepot(depot,s){
   if(s.rally)settleFoundryDepot(depot,s.rally);
   burst(depot.pos,'#ffc276',75,90);
   effect3D('detonation',depot.pos,175);
+  scatterPlating(Landmarks.freightDepot(),depot,175);
   soundAt('explosion',depot.pos,{size:175});
   depotCall('collapse');
   objectiveId=depotObjective()?.id;

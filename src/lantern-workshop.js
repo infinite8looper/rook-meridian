@@ -894,7 +894,9 @@ function renderLanternWorkshop(dt){
    }
  }
  const cycle=s.clock%38,lift=cycle<4?0:cycle<18?smoothStep((cycle-4)/14):cycle<23?1:1-smoothStep((cycle-23)/15);
- r.mesh('lantern-ore-lift',Landmarks.lanternOreLift,mountToWorld([-43,10+78*lift,-136],origin,basis,1),1,basis,17);
+ // The press close-up sees only a corner of the glass. The lift would pass
+ // there as an unexplained box, with its ropes and rails out of the picture.
+ if(!detail)r.mesh('lantern-ore-lift',Landmarks.lanternOreLift,mountToWorld([-43,10+78*lift,-136],origin,basis,1),1,basis,17);
  const ledgerTime=s.ledgerTime??s.clock;
  r.mesh(detail?'Lantern inspection room':'Lantern repair press shop',detail?Landmarks.lanternPressShop:Landmarks.lanternWorkshop,[0,0,0],1,up,27,'#ffffff',null,r.presentingStory&&s.atDesk?lanternLedgerShadow(ledgerTime,motorCast.has('lookout')):lanternBenchShadows(detail));
  if(detail)r.mesh('Lantern press casting',Landmarks.lanternFixture,[0,0,0],1,up,27);
