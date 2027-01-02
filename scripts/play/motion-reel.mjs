@@ -8,6 +8,7 @@
 //
 // REEL       one name below, or several separated by commas
 // REEL_FPS   frames per second of game time (default 15)
+// LANE                 start of a lane's name; otherwise the shortest in SYSTEM
 // REEL_FROM, REEL_TO   limit the haven film to these seconds
 // Writes <reel>.mp4, <reel>-sheet.jpg and <reel>.json (telemetry per frame).
 import {readFile} from 'node:fs/promises';
@@ -125,13 +126,13 @@ const reels={
  // Take a trade lane from a standing start and ride it to the far ring.
  async lane(play){
   await play.evaluate(`p=newPilot('free');p.system='${process.env.SYSTEM||'New York'}';spawnLocal();enterFlight();(()=>{
-   const e=world.filter(e=>e.kind==='lane'&&getE(e.mate)).sort((a,b)=>dist(getE(a.mate).pos,a.pos)-dist(getE(b.mate).pos,b.pos))[0],m=getE(e.mate);
+   const e=world.filter(e=>e.kind==='lane'&&getE(e.mate)&&e.name.startsWith(${JSON.stringify(process.env.LANE||'')})).sort((a,b)=>dist(getE(a.mate).pos,a.pos)-dist(getE(b.mate).pos,b.pos))[0],m=getE(e.mate);
    const axis=V.unit(V.sub(m.pos,e.pos)),b=V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]));
    flight.pos=mountToWorld([46,18,-230],e.pos,b,1);flight.yaw=Math.atan2(axis[0],axis[2])-.2;flight.pitch=Math.asin(axis[1]);flight.direction=V.basis(flight.yaw,flight.pitch);
    flight.view=prefs.pilotView='${process.env.VIEW||'chase'}';flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=e.id;window.__lane=e})();true`);
   await settle(play,2);
   await play.evaluate('interact(__lane);true');
-  await record(play,'lane',{seconds:34,until:"window.__rode&&!transit&&(window.__out=(window.__out||0)+1)>60",each:"()=>{if(transit)window.__rode=true;else if(!window.__rode&&!flight.auto)interact(__lane)}"});
+  await record(play,'lane',{seconds:34,until:"window.__rode&&!transit&&(window.__out=(window.__out||0)+1)>150",each:"()=>{if(transit)window.__rode=true;else if(!window.__rode&&!flight.auto)interact(__lane)}"});
  },
  async gate(play){
   await play.evaluate(`p=newPilot('free');p.system='${process.env.SYSTEM||'New York'}';spawnLocal();enterFlight();(()=>{

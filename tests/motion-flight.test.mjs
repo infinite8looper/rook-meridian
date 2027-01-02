@@ -177,7 +177,7 @@ test('no lane lets a hands-off ship run into anything',()=>{
   }
  }
  assert.ok(lanes>750,String(lanes));
- for(const name of ['Manhattan → Detroit Munitions','West Point Military Academy → Cresset Relay','Pueblo Station → Denver','Denver → Pueblo Station','Leeds jump gate → Waterloo Station','Dublin jump gate → Waterloo Station'])
+ for(const name of ['Manhattan → Detroit Munitions','West Point Military Academy → Cresset Relay','Pueblo Station → Denver','Denver → Pueblo Station','Leeds jump gate → Waterloo Station','Dublin jump gate → Waterloo Station','Texas jump gate → Atka'])
   assert.ok(slowed.includes(name+' · 1'),name);
  // The throttle answers from the first frame after release. A clear lane is as before.
  run(`p=newPilot('free');p.system='New York';spawnLocal();enterFlight();${setup}`);

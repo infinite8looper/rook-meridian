@@ -3,7 +3,7 @@
 // two builds in turn on a quiet machine: load moves the numbers more than most
 // changes do.
 //   node scripts/play-driver.mjs --scenario scripts/play/frame-rate.mjs --output <dir>
-// SCENES=haven,station,fight
+// SCENES=haven,station,fight   STATION=System:Port
 import {join} from 'node:path';
 import {writeFileSync} from 'node:fs';
 export const name='frame-rate';
@@ -28,8 +28,9 @@ const scenes={
   return 66;
  },
  async station(play){
-  await play.evaluate(`p=newPilot('free');p.system='New York';spawnLocal();enterFlight();(()=>{
-   const e=world.find(e=>e.name==='Manhattan')||world.find(e=>e.kind==='station'),b=hasFixedBerth(e)?berthFrame(e):null,a=b?b.axis:[0,0,-1];
+  const [system,port]=(process.env.STATION||'New York:Manhattan').split(':');
+  await play.evaluate(`p=newPilot('free');p.system=${JSON.stringify(system)};spawnLocal();enterFlight();(()=>{
+   const e=world.find(e=>e.name===${JSON.stringify(port)})||world.find(e=>e.kind==='station'),b=hasFixedBerth(e)?berthFrame(e):null,a=b?b.axis:[0,0,-1];
    flight.pos=V.add(b?b.exit:e.pos,V.add(V.mul(a,b?260:e.r+600),[0,40,0]));const d=V.unit(V.sub(e.pos,flight.pos));
    flight.yaw=Math.atan2(d[0],d[2]);flight.pitch=Math.asin(d[1]);flight.view=prefs.pilotView='chase';flight.vel=[0,0,0];flight.speed=flight.throttle=0})();true`);
   return 20;

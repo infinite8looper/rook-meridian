@@ -292,9 +292,12 @@ function laneReleasePace(from,axis){
  const craft={kind:'traffic',model:ship().model,scale:pilotHullScale,r:radius,pos:end,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(clamp(axis[1],-1,1)),roll:0};
  const solids=nearbyFlightScene(from,laneReleaseRoom+radius).filter(e=>!isFlightVessel(e));
  const hit=sweepFlightSolids(from,end,0,{solids,craft,radius,route:true});
- if(!hit)return laneReleaseSpeed;
+ // The air of a planet or star burns the hull before the ground is near.
+ const air=hazardZones.filter(z=>z.star&&segmentGap(from,end,z.pos)<z.r+radius).map(z=>Math.max(0,dist(from,z.pos)-z.r-radius));
+ if(!hit&&!air.length)return laneReleaseSpeed;
+ const room=Math.min(hit?hit.distance:Infinity,...air);
  // An idle ship sheds its speed at 600/mass a second.
- return clamp(.5*Math.max(0,hit.distance-10)*600/ship().flightMass,6,laneBerthingSpeed);
+ return clamp(.5*Math.max(0,room-10)*600/ship().flightMass,6,laneBerthingSpeed);
 }
 function prepareLaneMotion(ride,release=laneReleaseSpeed){
  const {e,from,to,axis}=ride;

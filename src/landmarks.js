@@ -1047,9 +1047,12 @@
     for(let i=0;i<segments;i++)tri(m,lower[i],lower[(i+1)%segments],top,shade('#958c7c',.92+.12*rand()),0,[0,0,0]);
     return m;
   }
-  function havenPlate(m,face,offset,colour){
-    const other=face.map(pt=>add(pt,offset));
-    join(m,face,other,colour);
+  function havenPlate(m,face,offset,colour,butted=-1){
+    const other=face.map(pt=>add(pt,offset)),middle=midway(mean(face),mean(other));
+    // A plate butted against its neighbour needs no wall on that edge.
+    for(let i=0;i<face.length;i++)if(i!==butted){
+      const j=(i+1)%face.length;quad(m,face[i],face[j],other[j],other[i],colour,0,middle);
+    }
     // A torn plate can fold along the diagonal. Its opposite skin still
     // lies directly behind each triangle even when the panel centre does not.
     for(let i=1;i<face.length-1;i++){
@@ -1075,13 +1078,13 @@
     // open centre, an inset door and three separate dog clamps.
     for(const side of [-1,1]){
       const z=side*34;
-      tube(m,[-158,8,z],[155,8,z],32,30,hull,12,0,Math.PI/12);
+      tube(m,[-158,8,z],[155,8,z],32,30,hull,24,0,Math.PI/24);
       for(let i=0;i<6;i++){
         const x=-136+i*51;
         havenPanelBox(m,[x,30,z],[41,13,43],i%2?hull:edge,0,i%2?1:3);
         box(m,[x,39,z+side*5],[31,5,21],iron);
-        tube(m,[x,9,z+side*19],[x,9,z+side*37],21.7,21.7,iron,12);
-        tube(m,[x,9,z+side*37],[x,9,z+side*38],16,16,'#525957',16);
+        tube(m,[x,9,z+side*19],[x,9,z+side*37],21.7,21.7,iron,24);
+        tube(m,[x,9,z+side*37],[x,9,z+side*38],16,16,'#525957',24);
         for(const hand of [-1,1]){
           havenPanelBox(m,[x+hand*5.56,9,z+side*38.5],[10.84,20,.96],iron,0,3);
           for(const h of [-5,0,5])box(m,[x+hand*9,9+h,z+side*39.02],[2.8,.57,.25],'#967952');
@@ -1089,14 +1092,15 @@
         }
         const face=(a,depth,r)=>[x+r*Math.cos(a),9+r*Math.sin(a),z+side*depth];
         const rings=[[31,25],[40,23],[41,18],[37.5,16]];
-        for(let j=0;j<12;j++){
-          const a=j*TAU/12+.026,b=(j+1)*TAU/12-.026;
+        // Twelve segments, each bent once at its middle so the collar reads round.
+        for(let j=0;j<12;j++)for(const half of [0,1]){
+          const a=(j+half/2)*TAU/12+(half?0:.026),b=(j+(half+1)/2)*TAU/12-(half?.026:0);
           for(let k=1;k<rings.length;k++){
             const [d,r]=rings[k-1],[dn,rn]=rings[k];
             const plate=[face(a,d,r),face(b,d,r),face(b,dn,rn),face(a,dn,rn)];
-            havenPlate(m,plate,[0,0,-side*1.15],j%4===1?edge:hull);
+            havenPlate(m,plate,[0,0,-side*1.15],j%4===1?edge:hull,half?3:1);
           }
-          if(j%4===0)tube(m,face(a,40,18),face(a,42,14),1.65,1.3,'#947f5c',8);
+          if(j%4===0&&!half)tube(m,face(a,40,18),face(a,42,14),1.65,1.3,'#947f5c',8);
         }
         for(let k=0;k<4;k++)box(m,[x-12+k*8,34.3,z+side*21.7],[5.4,2.1,.95],k===i%4?amber:glass,k===i%4?.48:.03);
         tube(m,[x+19,-17,z-3],[x+19,-17,z+side*21],2.15,2.15,'#986e52',12);

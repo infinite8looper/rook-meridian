@@ -54,10 +54,11 @@ const winterGasLamps=[
 // forward fan feeds the four belly hoses; the off-centre mast serves moor G.
 function buildWinterGasHull(fine,{mesh,box,tube,join,cap}){
  const m=mesh(),steel='#716f65',panel='#a39b84',shadow='#43484a',rust='#835c45',brace='#66685f',brass='#b39a65';
- const pipe=(a,b,r,s=r,color=brace,n=10)=>tube(m,a,b,r,s,color,n);
+ const pipe=(a,b,r,s=r,color=brace,n=fine?14:10)=>tube(m,a,b,r,s,color,n);
  const block=(p,size,color)=>box(m,p,size,color);
- const section=(z,x,y,rx,ry)=>Array.from({length:16},(_,i)=>{
-  const a=Math.PI*(i+.5)/8;return [x+rx*Math.cos(a),y+ry*Math.sin(a),z];
+ const sides=fine?32:16;
+ const section=(z,x,y,rx,ry)=>Array.from({length:sides},(_,i)=>{
+  const a=2*Math.PI*(i+.5)/sides;return [x+rx*Math.cos(a),y+ry*Math.sin(a),z];
  });
  const profile=[[-212,24,-49,20,26],[-196,0,-25,31,56],[-145,0,-5,34,74],[-124,0,0,34,80],
   [-83,0,0,43,89],[-45,0,0,34,75],[0,0,-1,43,88],[42,0,0,34,75],[82,0,0,43,89],
