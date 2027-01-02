@@ -3,7 +3,7 @@
 // keep the seats they were solved for in the Hearth booth, since both rooms
 // share its coordinates. The broadcast plays on the wall to Kade's left.
 const copperTalk=(()=>{
- const {smooth,swell,glance,mix,speech,step,model}=windowBooth.acting,{seats}=windowBooth;
+ const {smooth,swell,glance,mix,speech,step,model,paintings}=windowBooth.acting,{seats}=windowBooth;
  const names={'Elias Rook':'rook',Kade:'kade'},ankle=.115,contact=.9785,{top}=canteenTable;
  const marks={rook:[-14.12,1.235,20.64],kade:[-14.10,1.23,19.82],tv:canteenScreen.at,map:[-14.62,.79,20.12],receiver:[-14.43,.80,20.21],mug:[-14.66,.86,21.02],
   case:[-14.66,.90,19.49],room:[-17.8,1.45,20.9],away:[-17.2,1.0,22.6],door:[-18.4,1.5,17.6],table:[-14.50,.79,20.45]};
@@ -30,8 +30,8 @@ const copperTalk=(()=>{
    lean:{kade:[[.7,1.2,5.4,6.6,-.045]]},hand:{kade:[[.9,1.2,2.4,2.9,.034],[4.9,5.2,5.5,6.0,.024]]}},
   [willard]:{shot:[['kade',0],['pair',4.05]],look:{kade:[[0,'rook'],[1.95,'case'],[2.9,'rook']],rook:[[0,'kade'],[2.3,'case'],[3.2,'kade']]},
    nod:{kade:[[.9,1.2,1.4,1.8,-.045],[2.9,3.15,3.4,3.9,-.06],[5.6,5.9,6.1,6.6,-.05]],rook:[[5.9,6.25,6.5,7.1,-.055]]},brow:{kade:[[2.8,3.2,3.8,4.4,.6],[4.3,4.7,6.2,7.4,.35]],rook:[[4.4,4.9,6.4,7.6,.3]]},smile:{kade:[[4.1,4.8,6.6,8.2,.32]]},hand:{kade:[[1.7,2.0,2.5,3.0,.036]]}},
-  [silence]:{shot:'rook',look:{rook:[[0,'receiver'],[.4,'kade'],[3.0,'away'],[4.1,'kade'],[5.85,'receiver'],[6.6,'kade']],kade:[[0,'rook'],[6.0,'receiver'],[7.0,'rook']]},
-   nod:{rook:[[.8,1.1,1.3,1.7,-.045],[2.8,3.1,3.3,3.8,-.045],[4.3,4.55,4.8,5.3,.05],[6.1,6.4,6.6,7.1,-.05]],kade:[[7.0,7.3,7.5,8.0,-.045]]},brow:{rook:[[.2,.8,3.6,4.1,-.35],[4.0,4.4,5.6,6.6,-.8]],kade:[[4.2,4.7,6.4,8,-.6]]},lean:{rook:[[5.6,6.2,7.4,8.4,-.045]]}},
+  [silence]:{shot:'rook',look:{rook:[[0,'receiver'],[.25,'kade'],[2.45,'away'],[4.05,'kade'],[7.6,'receiver'],[8.4,'kade']],kade:[[0,'rook'],[7.75,'receiver'],[8.75,'rook']]},
+   nod:{rook:[[.2,.5,.7,1.1,-.045],[2.95,3.25,3.45,3.95,-.045],[4.15,4.4,4.65,5.15,.05],[5.85,6.15,6.35,6.85,-.045],[7.95,8.25,8.45,8.95,-.05]],kade:[[8.85,9.15,9.35,9.85,-.045]]},brow:{rook:[[.1,.7,3.4,3.9,-.35],[3.95,4.35,5.5,6.5,-.8]],kade:[[4.1,4.6,6.9,8.5,-.6]]},lean:{rook:[[7.4,8.0,9.2,10.2,-.045]]}},
   [saved]:{shot:[['rook',0],['pair',4.95]],look:{rook:[[0,'receiver'],[.45,'kade'],[3.5,'map'],[4.4,'kade'],[6.5,'door'],[7.2,'kade']],kade:[[0,'rook'],[6.9,'door'],[7.7,'rook']]},
    nod:{rook:[[.8,1.1,1.3,1.8,-.045],[2.0,2.3,2.5,3.0,-.045],[4.0,4.3,4.5,5.0,-.05],[5.4,5.7,5.9,6.4,-.045],[7.0,7.3,7.6,8.1,-.055]],kade:[[4.4,4.7,4.9,5.4,-.045]]},brow:{rook:[[1.6,2.0,2.8,3.4,.4],[4.9,5.4,7.8,9,-.6]],kade:[[2.0,2.5,3.6,4.4,.55],[6.4,6.9,8.4,10,-.45]]},lean:{rook:[[4.9,5.5,8.2,9.6,-.05]]}},
   [landed]:{shot:'rook',look:{rook:[[0,'kade'],[2.6,'mug'],[3.7,'kade'],[4.8,'map'],[5.6,'kade']],kade:[[0,'rook']]},
@@ -75,7 +75,7 @@ const copperTalk=(()=>{
   return people;
  }
  function pilot(role,view,play){
-  const seat=seats[role],{belt,chest,neck,phase}=seat,arms=seat.arms.map(arm=>({...arm})),t=view.clock;
+  const seat=seats[role],{belt,chest,neck,phase}=seat,arms=seat.arms.map(arm=>({...arm,seat:seat.support||0})),t=view.clock;
   const breath=Math.sin(t*1.47+phase*9),drift=Math.sin(t*.61+phase*17),talking=names[view.speaker]===role,mouth=talking?speech(view):null;
   const a={role,fitted:model(role),feet:seat.feet,pos:[belt[0],top-contact+(seat.support||0),belt[2]],yaw:chest[0],restHands:true,bareHands:.86,grips:()=>[0,0,0],press:0,phase,
    marks:{belt:belt.slice(),chest:V.add(chest,[.008*drift,.0045*breath+play.lean,0]),neck,arms,
@@ -83,7 +83,7 @@ const copperTalk=(()=>{
    look:play.look,brow:play.brow,smile:play.smile*(talking?.7:1),jaw:0};
   if(role==='kade')arms[0].lift=play.hand;
   if(mouth){a.speech=mouth;a.jaw=mouth.jaw}
-  arms[1].contactPad=a.fitted?.bones[1].w;a.pad=arms[1].wrist;
+  if(!arms[1].rest)arms[1].contactPad=a.fitted?.bones[1].w;a.pad=arms[1].wrist;
   return a;
  }
  // The shift at the other tables, bent over its supper.
@@ -108,10 +108,23 @@ const copperTalk=(()=>{
   return {cast:['rook','kade'].map(role=>pilot(role,view,play[role])),camera:cameraFor(view,still)};
  }
  // The insert of Kade's receiver covers the lines spoken into it.
+ // The talking is painted, one picture to a feeling, and so is the pause over
+ // the contract, which has no line. The broadcast stays in the live room
+ // until the cut to Rook's face.
+ const near=[[.98,.5,.2],[.91,.5,.08]],back=[[.91,.5,.08],[.97,.5,.2]],wide=[[1,.5,.5],[.95,.5,.4]];
+ const canvases=paintings('copper',{
+  [wire]:[[null,0],['rook-disbelief',8.62,[[1,.5,.5],[.98,.5,.2]]]],
+  [docket]:[['pair',0,wide],['kade-bitter',5.82,near]],[authority]:[['rook-sharp',0,near]],[building]:[['kade-bitter',0,back]],
+  [silas]:[['rook-disbelief',0,near],['pair',4.05,wide]],[write]:[['kade-urgent',0,near]],[willard]:[['kade-urgent',0,back],['pair',4.28,wide]],
+  [silence]:[['rook-sharp',0,back]],[saved]:[['rook-shields',0,near],['pair',4.95,wide]],[landed]:[['rook-shields',0,near]],[tally]:[['rook-shields',0,near]],
+  [protect]:[['kade-steady',0,near]],[kept]:[['kade-steady',0,near]],[answer]:[['kade-steady',0,near]],[sign]:[['rook-resolved',0,near]],
+  [manifest]:[['kade-urgent',0,near],['pair',6.35,wide]],[decline]:[['kade-steady',0,near]],[reoffer]:[['kade-steady',0,near],['pair',5.95,wide]],null:[['pair',0,wide]]
+ });
  function render(view,dt){
   step(view,dt);
+  const picture=canvases.plate(view);if(picture)return canvases.render(picture,view);
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),r=renderer;
-  copperCanteen.render(stage.camera,view.clock,{bulletin:view.line===wire||view.after,tableSpots:[[-14.06,20.50,.10,.16,.6],[-14.20,20.72,.09,.16,.6],[-14.34,19.70,.13,.12,.6],[-14.22,19.90,.10,.14,.5]],dress(){
+  copperCanteen.render(stage.camera,view.clock,{bulletin:view.line===wire||view.after,tableSpots:()=>[[-14.24,20.44,.06,.06,.6],...copperCanteen.handSpots(stage.cast,view.clock)],dress(){
    boothPainting.mug(top-.780);
    for(const a of stage.cast){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}
    for(const who of company.slice(0,r.gl?3:2)){const a=diner(who,view.clock);if(a.fitted){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}}
@@ -122,7 +135,7 @@ const copperTalk=(()=>{
   return {scene:copperTalk,speaker,line,lineAge:0,turnAge:0,clock:previous?.clock??0,from:previous?.play,after:order.indexOf(line)>3||line==null};
  }
  const crowd=company.map(({role})=>role);
- const preload=()=>{hearthSeated.preload();motorCast.preload(crowd);copperCanteen.preload()};
+ const preload=()=>{canvases.preload();hearthSeated.preload();motorCast.preload(crowd);copperCanteen.preload()};
  const ready=()=>hearthSeated.ready()&&crowd.every(role=>motorCast.has(role))&&copperCanteen.ready();
- return {open,party,render,preload,ready,cues,marks,shots,company,diner,facing,pilot,cameraFor,acted:line=>!!cues[line]};
+ return {open,party,render,plate:canvases.plate,pictures:canvases.art,preload,ready,cues,marks,shots,company,diner,facing,pilot,cameraFor,acted:line=>!!cues[line]};
 })();

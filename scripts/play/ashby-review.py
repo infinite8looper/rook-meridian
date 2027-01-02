@@ -22,7 +22,7 @@ def main():
     parser.add_argument('output', type=Path, help='Fresh local review directory')
     args = parser.parse_args()
     names = [('scan', 'The customs key'), ('crossing', 'Red Mesa clearance'),
-             ('terms', 'Kade’s terms'), ('manifest', 'Lonner’s folded list'),
+             ('manifest', 'Lonner’s folded list'),
              ('lift', 'The service lift'), ('mark', 'The marked name')]
     pairs = [(name, gather(directory), directory) for name, directory in
              [('Desktop', args.desktop), ('Landscape phone', args.phone)]]

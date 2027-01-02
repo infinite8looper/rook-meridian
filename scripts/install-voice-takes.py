@@ -21,7 +21,7 @@ def candidate_plan(directory, catalog):
         record=known[name]
         if recipe.get('text')!=record['text'] or recipe.get('speaker')!=record['profile']['id']:
             raise ValueError('Candidate dialogue or speaker no longer matches catalog: '+name)
-        if recipe.get('engine') not in ('qwen3-tts','breeze-tts-2'):
+        if recipe.get('engine') not in ('qwen3-tts','breeze-tts-2','voxcpm2'):
             raise ValueError('Candidate has no recognized production engine: '+name)
         probe=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','json',str(directory/name)],capture_output=True,text=True)
         try: duration=float(json.loads(probe.stdout)['format']['duration'])

@@ -7,12 +7,12 @@ const windowBooth=(()=>{
  // Hips, ribs, skull and arms were solved for each person on their own seat.
  const seats={
   rook:{phase:.11,belt:[-13.926921,.723351,20.710077],chest:[-1.999032,-.755148,.002833],head:[-2.60819,-.119282,-.126666],neck:[-.007362,.002368,-.001741],
-   arms:[{elbow:[-14.035005,.85682,20.333906],wrist:[-14.051739,.84775,20.559489],aim:-5.64,pitch:.07,roll:-.1,clavicle:[-.151195,.100957],swivel:.148,rest:true},
+   arms:[{elbow:[-14.05,.85682,20.28],wrist:[-14.19,.84775,20.48],aim:-6.45,pitch:.07,roll:-.1,clavicle:[-.151195,.100957],swivel:.148,rest:true},
     {elbow:[-14.234001,.854347,20.895966],wrist:[-14.20649,.82047,20.61866],aim:-2.7599,pitch:-.0986,roll:-1.6118,clavicle:[.086531,.232067],swivel:.105}],
    feet:[[-14.18,ankle,20.52],[-14.16,ankle,20.84]]},
   kade:{phase:.26,support:.015,belt:[-13.871771,.726505,19.764953],chest:[-1.147234,-.826276,.099661],head:[-1.04025,-.252329,.216611],neck:[-.010666,.008593,-.001739],
-   arms:[{elbow:[-14.14439,.84896,19.563199],wrist:[-14.418,.84,19.600],aim:-.98,pitch:-.20,roll:.16,clavicle:[-.026799,.07832],swivel:-.166,rest:true,guard:[-.43,[0,1.269,.405],[0,.020,-.018]]},
-    {elbow:[-14.330924,.850827,20.014517],wrist:[-14.326477,.818,19.813084],aim:-3.12,pitch:-.065,roll:.05,clavicle:[.110816,.09058],swivel:.076,guard:[.17,[0,1.287,.344],[0,-.004,.010]]}],
+   arms:[{elbow:[-14.14439,.84896,19.563199],wrist:[-14.418,.84,19.600],aim:-.98,pitch:-.50,roll:.10,clavicle:[-.026799,.07832],swivel:-.166,rest:true,guard:[-.43,[0,1.269,.405],[0,.020,-.018]]},
+    {elbow:[-14.330924,.850827,20.014517],wrist:[-14.326477,.818,19.813084],aim:-3.12,pitch:-.06,roll:.05,rest:true,clavicle:[.110816,.09058],swivel:.076,guard:[.17,[0,1.287,.344],[0,-.004,.010]]}],
    feet:[[-14.17,ankle,19.62],[-14.19,ankle,19.93]]},
   ward:{phase:.63,belt:[-14.37,.655,18.93],chest:[-.10,-.56,.02],head:[.05,-.10,.03],neck:[0,0,0],
    arms:[{elbow:[-14.80,.88,19.14],wrist:[-14.735,.84,19.40],aim:.30,pitch:-.43,roll:.48,clavicle:[.12,.05],rest:true,lift:0},
@@ -35,9 +35,9 @@ const windowBooth=(()=>{
    lean:{kade:[[.7,1.2,1.6,2.2,.035]]},hand:{kade:[[6.0,6.4,6.6,7.1,.026]]}},
   [laugh]:{shot:'rook',look:{rook:[[0,'mug'],[.42,'kade']],kade:[[0,'rook']]},nod:{rook:[[.7,.95,1.15,1.5,-.055]]},smile:{rook:[[0,.3,2.0,3.4,.5]],kade:[[.8,1.5,3,4.4,.5]]},
    brow:{rook:[[.5,.85,1.5,2.1,.75]]}},
-  [ashby]:{shot:'kade',look:{kade:[[0,'rook'],[1.02,'table'],[1.62,'rook'],[3.6,'window'],[4.35,'rook'],[7.05,'table'],[7.55,'rook']],rook:[[0,'kade'],[3.9,'table'],[4.7,'kade']]},
-   nod:{kade:[[.1,.32,.5,.9,.05],[2.2,2.45,2.6,3.0,-.05],[5.4,5.65,5.8,6.3,-.045],[7.5,7.8,8.0,8.5,-.06]],rook:[[2.6,2.9,3.0,3.4,-.03]]},smile:{kade:[[0,.05,.75,1.35,.62]],rook:[[0,.1,.9,1.6,.4]]},
-   brow:{kade:[[1.4,1.9,3.0,4.0,-.45],[4.9,5.4,6.7,7.3,-.35],[7.4,7.7,8.4,9.2,.35]],rook:[[2.4,2.8,3.6,4.8,-.4]]},lean:{kade:[[1.3,1.9,8.6,9.6,-.030]]},hand:{kade:[[5.7,6.15,6.4,6.9,.034],[7.9,8.1,8.3,8.8,.018]]}},
+  [ashby]:{shot:'kade',look:{kade:[[0,'rook'],[.85,'table'],[1.42,'rook'],[6.45,'window'],[7.25,'rook'],[7.75,'table'],[8.25,'rook']],rook:[[0,'kade'],[5.05,'table'],[5.85,'kade']]},
+   nod:{kade:[[.1,.32,.5,.9,.05],[4.15,4.4,4.55,4.95,-.05],[5.7,5.95,6.1,6.6,-.045],[7.95,8.25,8.45,8.95,-.06]],rook:[[4.55,4.85,4.95,5.35,-.03]]},smile:{kade:[[0,.05,.75,1.35,.62]],rook:[[0,.1,.9,1.6,.4]]},
+   brow:{kade:[[1.35,1.85,4.2,5.2,-.45],[5.3,5.8,7.3,7.9,-.35],[8.0,8.3,9.5,10.3,.35]],rook:[[4.4,4.8,6.0,7.2,-.4]]},lean:{kade:[[1.3,1.9,10.3,11.3,-.030]]},hand:{kade:[[6.35,6.8,7.05,7.55,.034],[8.8,9.0,9.2,9.7,.018]]}},
   [pencil]:{shot:'kade',look:{kade:[[0,'rook'],[1.9,'table'],[3.3,'rook'],[5.2,'window'],[6.2,'rook']],rook:[[0,'kade'],[4.3,'mug'],[6.4,'kade']]},
    nod:{kade:[[.1,.35,.5,.9,-.045],[4.2,4.5,4.8,5.2,-.05],[7.3,7.55,7.8,8.3,-.055]]},brow:{kade:[[.1,.4,1.3,2.0,.45],[5.6,6.0,6.6,7.2,-.5]],rook:[[4.4,4.9,6.4,7.4,-.45]]},hand:{kade:[[3.3,3.7,3.9,4.4,.022]]}},
   [log]:{shot:'kade',look:{kade:[[0,'rook'],[1.8,'table'],[2.4,'rook']],rook:[[0,'kade'],[3.0,'mug'],[3.8,'kade']]},
@@ -60,8 +60,8 @@ const windowBooth=(()=>{
    nod:{kade:[[.45,.7,.85,1.2,-.05],[3.65,3.95,4.15,4.6,-.05]],rook:[[1.8,2.1,2.2,2.7,-.03]]},brow:{kade:[[.1,.6,1.5,2.1,.35],[3.4,4.0,5.6,7,-.3]],rook:[[3.7,4.4,6,7.4,-.5]]},hand:{kade:[[3.5,3.85,4.3,4.9,.036]]}},
   [dressing]:{shot:'rook',look:{rook:[[0,'band'],[1.15,'mug'],[2.75,'kade'],[3.45,'mug']],kade:[[0,'rook'],[1.7,'mug'],[2.9,'rook']]},
    nod:{rook:[[.95,1.25,1.5,2.0,-.04],[3.0,3.3,3.5,4.1,-.055]],kade:[[3.6,3.95,4.2,4.8,-.04]]},brow:{rook:[[.2,.8,2.3,3.0,-.55],[2.7,3.0,3.3,3.9,.3]],kade:[[1.0,1.7,4,5.4,-.5]]}},
-  [need]:{shot:'pair',look:{kade:[[0,'mug'],[.22,'rook']],rook:[[0,'mug'],[.7,'kade']]},
-   nod:{kade:[[.25,.42,.55,.95,.045]]},brow:{kade:[[.1,.4,1.2,2.2,.55]],rook:[[.9,1.3,2.4,3.4,.3]]},lean:{kade:[[0,.6,2.8,3.8,-.03]]}},
+  [need]:{shot:'pair',look:{kade:[[0,'mug'],[.22,'rook']],rook:[[0,'mug'],[.85,'kade']]},
+   nod:{kade:[[.4,.57,.7,1.1,.045]]},brow:{kade:[[.1,.4,1.7,2.7,.55]],rook:[[1.2,1.6,2.9,3.9,.3]]},lean:{kade:[[0,.6,3.4,4.4,-.03]]}},
   [lonner.ask]:{shot:'rook',look:{rook:[[0,'band'],[.4,'kade']],kade:[[0,'rook']]},
    nod:{rook:[[.75,1.05,1.25,1.7,-.045]]},brow:{rook:[[.3,.75,1.5,2.3,.6]]}},
   [ship.ask]:{shot:'rook',look:{rook:[[0,'mug'],[.35,'kade'],[1.65,'window'],[2.7,'kade']],kade:[[0,'rook']]},
@@ -125,7 +125,7 @@ const windowBooth=(()=>{
   // and her suit is bluer than her lips and teeth.
   const skinny=Uint8Array.from({length:xyz.length/3},(_,j)=>{const [x,y,z]=xyz.subarray(3*j,3*j+3),[r,,b]=albedo.subarray(3*j,3*j+3);return y>1.47&&Math.abs(x)<.115&&(y>1.56||r>.30&&r>1.7*b)||y>1.49&&Math.abs(x)<.07&&z>.03&&r>.9*b});
   for(let i=0;i<albedo.length;i++){
-   const v=i-i%3,k=i%3,y=xyz[v+1],hand=hands.has(v),head=skinny[v/3];
+   const v=i-i%3,k=i%3,y=xyz[v+1],hand=hands.has(v)||fitted.finish?.[v/3]===2&&y<1.25,head=skinny[v/3];
    // Sitting down, the legs are in the dark under the table.
    const tint=hand?skin:head?(y>1.62?hair:skin):!seated&&legs&&y<.92?legs:cloth,shade=seated&&!hand?.20+.80*smooth(y,.70,.98):1;
    albedo[i]=Math.min(1,albedo[i]*tint[k]*soft[k]*shade);
@@ -150,7 +150,16 @@ const windowBooth=(()=>{
   const kade=hearthSeated.cast()?.kade;
   if(!kade||lamped?.first===kade.first)return kade&&lamped;
   const {mesh}=kade,albedo=kade.albedo.slice();
-  for(const j of kade.handPoints){
+  // In the paintings her hair is nearly black and her jacket navy. The lamps
+  // over this table wash both out.
+  for(let i=0;i<kade.finish.length;i++){
+   const j=3*i,plate=kade.xyz[j+1]>1.30&&Math.abs(kade.xyz[j])>.125;
+   const tone=kade.finish[i]===1?[.56,.52,.52]:kade.finish[i]===0&&kade.xyz[j+1]<1.56?plate?[.92,.86,.76]:[.56,.54,.56]:null;
+   if(tone)for(let k=0;k<3;k++)albedo[j+k]*=tone[k];
+  }
+  // The bare forearm takes the same correction, or it ends in a ring at the wrist.
+  for(let i=0;i<kade.finish.length;i++){
+   const j=3*i;if(kade.finish[i]!==2||kade.xyz[j+1]>1.25)continue;
    const tint=kade.xyz[j]<0?[1.04,1.19,1.36]:[1.04,1.11,1.18];
    for(let k=0;k<3;k++)albedo[j+k]=Math.min(1,albedo[j+k]*tint[k]);
   }
@@ -208,7 +217,7 @@ const windowBooth=(()=>{
   return take?boothArticulation(take,view.lineAge,energy):{jaw:energy};
  }
  function actor(role,view,play){
-  const seat=seats[role],fitted=model(role),{belt,chest,neck}=seat,arms=seat.arms.map(arm=>({...arm}));
+  const seat=seats[role],fitted=model(role),{belt,chest,neck}=seat,arms=seat.arms.map(arm=>({...arm,seat:seat.support||0}));
   const t=view.clock,breath=Math.sin(t*1.47+seat.phase*9),drift=Math.sin(t*.61+seat.phase*17);
   const talking=roles[view.speaker]===role,mouth=talking?speech(view):null,[swing,tip,tilt]=castFace.posture(t,seat.phase);
   const pose={belt:belt.slice(),chest:V.add(chest,[.008*drift+.030*swing,.0045*breath+.016*tip+play.lean,.014*tilt]),neck,
@@ -220,7 +229,7 @@ const windowBooth=(()=>{
    a.speech=mouth;a.jaw=mouth.jaw;
   }
   if(role==='ward')wardReach(view,a,play);
-  else arms[1].contactPad=fitted.bones[1].w;
+  else if(!arms[1].rest)arms[1].contactPad=fitted.bones[1].w;
   a.pad=arms[1].pad||arms[1].wrist;
   return a;
  }
@@ -359,8 +368,55 @@ const windowBooth=(()=>{
   const elapsed=AudioDeck.recordedTime?.(clip(view));
   if(elapsed!=null)view.lineAge=elapsed;
  }
+ // The talking is painted. Each row is a picture, when it comes up,
+ // and the frame it drifts between as [zoom, pan, tilt] while the line plays.
+ const near=[[.97,.5,.1],[.90,.58,.05]],still=[[.93,.42,.1],[.97,.5,.1]];
+ const painted={
+  [desk]:[['pair',0,[[1,.5,.5],[.96,.45,.45]]],['rook-asks',2.5,near]],[band]:[['kade-guarded',0,[[.97,.5,.1],[.91,.5,.05]]]],
+  [pen]:[['rook-remembers',0,[[1,.5,.5],[.90,.6,.25]]]],[thumb]:[['kade-knows',0,[[.98,.5,.1],[.89,.48,.05]]]],[dressing]:[['rook-unsure',0,still]],[need]:[['kade-knows',0,[[.97,.5,.1],[.93,.5,.05]]]],
+  [lonner.ask]:[['rook-asks',0,near]],[lonner.answer]:[['kade-knows',0,[[.90,.5,.05],[.97,.5,.1]]]],
+  [ship.ask]:[['rook-bargains',0,near]],[ship.answer]:[['kade-recalls',0,[[.97,.5,.1],[.90,.5,.05]]]]
+ };
+ // A table of paintings for a conversation. A row with no picture hands that
+ // stretch of the line back to the live room.
+ function paintings(set,rows,key='line'){
+  const art=name=>(name.includes('/')?name:'art/'+set+'-'+name)+'.webp',names=[...new Set(Object.values(rows).flat().map(([name])=>name).filter(Boolean))];
+  return {art:names.map(art),preload(){for(const name of names)Art.cache(art(name))},
+   // The picture for this line, or nothing if it has none or has not arrived.
+   plate(view){
+    const line=rows[view[key]];if(!line||!windowBooth.painted)return null;
+    // A picture that comes late would break into the line, so it waits for the next.
+    if(!view.canvas){
+     if(view.canvas===false||!line.every(([name])=>!name||Art.image(art(name)))){if(view.lineAge>.6)view.canvas=false;return null}
+     view.canvas=true;
+    }
+    const [name,at,drift]=line.findLast(([,from])=>view.lineAge>=from)||line[0];
+    return name?{file:art(name),at,drift}:null;
+   },
+   // On a short screen a card covers the left half, so a close-up moves right.
+   render({file,at,drift:[from,to]},view){
+    if(view.card===true&&from[0]<1&&renderer.canvas?.clientHeight<=500)from=to=[.72,0,0];
+    const age=view.lineAge,still=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const [surfaceZoom,surfacePan,surfaceTilt]=mix(from,to,still?0:smoothStep(clamp((age-at)/9,0,1)));
+    return renderer.storyFrame(file,{surfaceZoom,surfacePan,surfaceTilt});
+   }};
+ }
+ // The open case has close-ups of its own.
+ const wide=[[1,.5,.5],[.95,.5,.4]],away=[[.91,.5,.05],[.97,.5,.1]],alive=ashbyRooms.bar[6][1];
+ const canvases={first:paintings('booth',painted),
+  case:paintings('booth',{
+   [sit]:[['pair',0,wide],['kade-teases',3.5,near]],[laugh]:[['rook-amused',0,near]],[ashby]:[['kade-teases',0,away],['kade-briefs',1.28,near]],[late]:[['ward-arrives',0,[[1,.5,0],[.92,.5,0]]],['ward-nick',5.6,[[.86,.7,0],[.79,.66,0]]]],
+   [pencil]:[['kade-recalls',0,near]],[log]:[['kade-recalls',0,near]],
+   [alive]:[['kade-briefs',0,away],['kade-warns',4.2,near]]
+  }),
+  reunion:paintings('booth',{
+   [reunion('toast')]:[['three-bar',0,wide]],[reunion('change')]:[['rook-wry',0,near]],[reunion('window')]:[['kade-fond',0,near]],[reunion('neither')]:[['rook-wry',0,away]],
+   [reunion('wardBar')]:[['ward-counts',0,near]],[reunion('medal')]:[['kade-moved',0,near],['three-together',2.95,wide]],[reunion('glance')]:[['rook-alert',0,near]]
+  })};
+ const setOf=view=>canvases[view.reunion?'reunion':view.company?'case':'first'],plate=view=>setOf(view).plate(view);
  function render(view,dt){
   step(view,dt);
+  const picture=plate(view);if(picture)return setOf(view).render(picture,view);
   if(!ready(view.company))return renderer.storyFrame(boothPainting.art());
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   boothPainting.render(stage.camera,view.clock,()=>dress(stage,view));
@@ -371,14 +427,16 @@ const windowBooth=(()=>{
   const first=lines.findIndex(([who])=>who==='Ward'),index=lines.findIndex(row=>row[1]===line);
   return {scene:windowBooth,speaker,line,lineAge:0,turnAge:0,clock:previous?.clock??0,from:previous?.play,reunion,company:reunion||first>=0,ward:reunion||first>=0&&index>=first,entrance:first>=0&&index===first};
  }
- const art=['hearth-bar-materials','hearth-apron-materials','seated-rook-1','seated-kade-1'];
+ const art=['hearth-bar-materials','hearth-apron-materials','seated-rook-2','seated-kade-2'];
  const pictures=()=>[hearthRain.horizon(),...art.map(name=>'art/'+name+'.webp')];
- function preload(company=true){
+ // `talk` names the conversation whose paintings are wanted soon.
+ function preload(company=true,talk=null){
   boothPainting.preload();hearthSeated.preload();if(company){storyCast.preload('ward');Art.cache(SlateCase.art)}
+  canvases[talk]?.preload();
   for(const name of pictures())Art.cache(name);
  }
  const ready=(company=true)=>boothPainting.ready()&&hearthSeated.ready()&&(!company||storyCast.ready('ward')&&!!Art.image(SlateCase.art))&&pictures().every(name=>Art.image(name));
  // Other acted rooms share the clocks, the glances and the mouths.
- const acting={warm,smooth,swell,glance,mix,speech,step,roles,model,reactions,actor,facing};
- return {open,party,render,shots,preload,ready,cues,marks,seats,pinned,solitaryStar,acting};
+ const acting={paintings,warm,smooth,swell,glance,mix,speech,step,roles,model,reactions,actor,facing};
+ return {open,party,render,plate,pictures:Object.fromEntries(Object.entries(canvases).map(([talk,{art}])=>[talk,art])),shots,preload,ready,cues,marks,seats,pinned,solitaryStar,acting,painted:true};
 })();

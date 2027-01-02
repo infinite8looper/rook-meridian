@@ -4118,3 +4118,8 @@ button.ward-row i{right:auto;left:-11px}
 .haven-leader p{margin:0;color:#bad1d3}
 
 .story-reason b{color:#ffcf8a}
+.cineinfo .story-reason{max-width:34em;margin:.5em 0 0;font-size:15px;line-height:1.35}
+#ui.flight .comms.story-why{border-left-color:#ffcf8a}
+.comms.story-why .minilabel{color:#ffcf8a}
+#ui.flight #objectivebox .story-reason{margin:.5em 0 0;font-size:13px;line-height:1.3}
+.cineinfo .eyebrow{max-width:calc(100vw - 250px)}

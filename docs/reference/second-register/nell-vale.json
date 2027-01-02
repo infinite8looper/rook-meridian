@@ -1,0 +1,12 @@
+{
+  "role": "Nell, Kojo Vale's niece",
+  "generator": "Codex imagegen",
+  "file": "assets/art/nell-vale.webp",
+  "references": [
+    "assets/art/hearth-second-shift.webp",
+    "assets/art/crew.webp",
+    "assets/art/marta-yarrow.webp"
+  ],
+  "prompt": "Use your built-in image generation tool to paint ONE square portrait and save it here as nell.png (1024 x 1024 or larger).\nReferences in this folder: crew.png is the game's four-face portrait sheet and sets the style, light and framing. Its top right face is Kojo Vale. vale.png is his face alone. marta.png is another single portrait in the same family.\nShe already appears in the game: hearth-second-shift.png, second from the right, writing with the pencil. nell-table.png is a crop of her there. THE PORTRAIT MUST BE THE SAME WOMAN: same face shape, skin, brows, nose, full mouth, same high puff of dark coiled hair with loose coils at the forehead and temples, same clothes.\nWHO: Nell, Kojo Vale's niece, a grown woman of about twenty-five, Black, with a family likeness to Vale in the broad cheekbones and wide-set brown eyes. No gray hair. She ran the infirmary launch of a refugee convoy that has hidden for months on the border worlds. She has just heard her uncle's voice on the radio while their water plant is failing: tired, a little dry-lipped, a faint smudge on one cheek, relief she is trying to hold steady, lips just parted, eyes bright, no tears running, no big smile.\nCLOTHES: the same dark teal-gray work coveralls with open collar as at the table, older and dustier. A small plain tan patch on the chest with no lettering. No insignia, cross, armor, hat or headset.\nSETTING: the small launch's cabin, out of focus: one caged amber work lamp at the left, a folded gray blanket on a bunk, a small window with deep blue night at the right. Warm amber key light from the left, cool blue rim light from the right.\nFRAMING: head and shoulders, head centered, hair and both shoulders inside the square, face large and clear enough to read at 90 pixels. Both eyes visible, looking just past the viewer. Same painted realism, skin texture and contrast as crew.png. No border, text or watermark.\nAfter painting, open the picture and check: two matching eyes, natural teeth, ears and neck, no lettering, adult of twenty-five, likeness to Vale. Repaint if anything is wrong.",
+  "conversion": "Crop a 940 pixel square at 165, 8. Resize to 512 × 512 and encode in WebP at quality 91."
+}

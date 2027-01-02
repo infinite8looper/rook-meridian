@@ -3,8 +3,8 @@
 // targets and optical centre. The other counter (before Kade is invited)
 // has its own standing pose. Never mix either person's arms between rigs.
 const hearthSeated=(()=>{
- const path='assets/cast/handover-1.bin';
- const lightName=role=>'seated-'+role+'-1';
+ const path='assets/cast/handover-2.bin';
+ const lightName=role=>'seated-'+role+'-2';
  let take,loading;
  // The seated file leaves out the code that keeps lamplight off the teeth,
  // the tongue and the lining. Without it the lining lit up as a pale chip at
@@ -28,7 +28,7 @@ const hearthSeated=(()=>{
    shelterMouth(model);
    // Both hands have the same grip for the duration of this take.
    // The working hand lifts off the plate by moving at the wrist.
-   storyCast.dress(model,role,'art/seated-'+role+'-1.webp');
+   storyCast.dress(model,role,'art/seated-'+role+'-2.webp');
   }
   if(at!==bytes.length)throw Error('Unexpected seated cast data');
   take=shot;
@@ -36,7 +36,7 @@ const hearthSeated=(()=>{
  }
  function preload(){
   if(take||loading||typeof fetch!=='function')return loading;
-  for(const role of ['rook','kade'])Art.cache('art/seated-'+role+'-1.webp');
+  for(const role of ['rook','kade'])Art.cache('art/seated-'+role+'-2.webp');
   const lists=['rook','kade'].map(role=>castLight.load('assets/cast/'+lightName(role)+'.bin'));
   loading=fetch(path).then(async response=>{
    if(!response.ok)throw Error('HTTP '+response.status);

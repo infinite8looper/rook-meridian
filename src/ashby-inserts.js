@@ -11,14 +11,14 @@ function ashbyProp(room,line){
  if(room==='witness'&&line===lines[3][1])return 'mark';
  if(room==='bar'){
   const index=lines.findIndex(row=>row[1]===line);
-  return ['scan','crossing','terms'][index-4]||null;
+  return ['scan','crossing'][index-4]||null;
  }
  return null;
 }
 function showAshbyProp(id){
- const tracking=id&&ashbyInsert&&ashbyInsert.case&&['scan','crossing','terms'].includes(id);
+ const tracking=id&&ashbyInsert&&ashbyInsert.case&&['scan','crossing'].includes(id);
  const elapsed=tracking?ashbyInsert.elapsed:0;
- ashbyInsert=id?{id,age:0,elapsed,case:['scan','crossing','terms'].includes(id)}:null;
+ ashbyInsert=id?{id,age:0,elapsed,case:['scan','crossing'].includes(id)}:null;
  if(!id)return;
  setBackdrop('');
  overlay.style.display='none';
@@ -56,7 +56,6 @@ function updateAshbyInsert(dt){
  r.finish(true);
 }
 function ashbyIssueMessage(id){
- if(id==='terms')return ['CONCORD  /  CUSTODY','LIVE TRANSFER','REQUIRED'];
  if(id==='crossing')return ['CONCORD  /  GATES','RED MESA','ONLY'];
  return ['HEARTH  /  CUSTOMS','BONDED SCAN','POD LINK'];
 }

@@ -3,7 +3,7 @@
 // He takes the chair at the end, gets up to go, and leaves it empty for the
 // last line. Rook and Kade keep their seats from the witness account.
 const captainTalk=(()=>{
- const {smooth,swell,glance,mix,speech,step}=windowBooth.acting,{facing,pilot,cameraFor,company,diner}=copperTalk;
+ const {smooth,swell,glance,mix,speech,step,paintings}=windowBooth.acting,{facing,pilot,cameraFor,company,diner}=copperTalk;
  const names={'Elias Rook':'rook',Kade:'kade',Strider:'strider'},ankle=.115,{top}=canteenTable;
  const seat={pos:[-14.40,0,18.93],yaw:.04},up={pos:[-14.96,0,18.74],yaw:.42};
  const marks={...copperTalk.marks,strider:[-14.40,1.34,19.10],risen:[-14.94,1.70,18.80],chair:[-14.40,.80,18.80],pin:[-14.56,.94,19.52],hands:[-14.44,.82,19.44],
@@ -138,17 +138,27 @@ const captainTalk=(()=>{
    short&&view.card?beside(frame):frame;
   return {cast,pin,shot,camera:cameraFor(view,still,framing)};
  }
+ const mugSpot=[-14.24,20.44,.06,.06,.6];
+ // The talking is painted, one picture to a feeling. The live room keeps the
+ // welcome, his leaving and the chart.
+ const near=[[.98,.5,.2],[.91,.5,.08]],back=[[.91,.5,.08],[.97,.5,.2]],wide=[[1,.5,.5],[.95,.5,.4]];
+ const relief=beat=>[['rook-relieved',0,near],['three-warm',beat,wide]];
+ const canvases=paintings('captain',{
+  [said(intro)]:[['kade-hosts',0,near],['strider-wry',5.45,near]],[said(correction)]:[['strider-wry',0,back],['kade-hosts',3.55,back]],
+  [said(haven)]:[['strider-shoes',0,near],['rook-remembers',4.6,near],['strider-shoes',7.6,back]],[said(teeth)]:[['rook-remembers',0,back],['three-grave',4.05,wide]],
+  [said(brief)]:[['kade-angry',0,near]],[said(defenseCalls.firstFire)]:[['kade-angry',0,near]],
+  [said(offer)]:[['strider-pin',0,near],['strider-offers',4.75,near]],[said(freedom)]:[['rook-firm',0,near],['three-grave',6.35,wide]],[said(duty)]:[['rook-firm',0,near],['three-grave',6.35,wide]],
+  [said(agreed)]:[['strider-wry',0,near]],[said(watch)]:[['strider-wry',0,near]],
+  [said(E.ask)]:[['rook-hopes',0,near]],[said(E.family)]:[['strider-wry',0,near]],[said(E.mark)]:[['rook-hopes',0,back]],[said(E.proof)]:[['strider-offers',0,near]],
+  [said(E.fare)]:[['rook-firm',0,near],['three-grave',2.85,wide]],[said(E.stub)]:relief(5.35),[said(E.spoon)]:relief(3.7),[said(E.rubbing)]:relief(4.2),
+  [said(E.send)]:[['rook-firm',0,near],['three-grave',2.8,wide]],[said(E.pocket)]:[['rook-wary',0,near]],[said(E.promise)]:[['strider-wry',0,near]],[said(E.quiet)]:[['strider-offers',0,near]]
+ });
  function render(view,dt){
   step(view,dt);
+  const picture=canvases.plate(view);if(picture)return canvases.render(picture,view);
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),r=renderer,cue=cueOf(view),{eye}=stage.camera;
-  const arms=stage.cast.find(a=>a.role==='kade').marks.arms;
-  const [left,right]=arms.map(arm=>arm.wrist);
-  const palms=stage.shot==='chart'?[
-   [left[0],left[2],.10,.12,clamp(.50-4*arms[0].lift,.15,.58)],
-   [right[0],right[2],.12,.13,clamp(.6-4*(right[1]-.818),.2,.6)]
-  ]:[[-14.34,19.70,.13,.12,.6],[-14.22,19.90,.10,.14,.5]];
   copperCanteen.render(stage.camera,view.clock,{dusk:true,cleared:true,seated:cue.alone?['kade','guest']:['rook','kade','guest'],empty:cue.alone?['rook']:[],
-   tableSpots:[[-14.06,20.50,.10,.16,.6],[-14.20,20.72,.09,.16,.6],...palms,...(cue.risen||cue.gone?[]:[[-14.52,19.385,.065,.085,.6*(1-clamp(view.play.strider.give,0,1))],[-14.28,19.385,.065,.085,.6]])],dress(){
+   tableSpots:()=>[...(cue.alone?[]:[mugSpot]),...copperCanteen.handSpots(stage.cast,view.clock)],dress(){
     if(!cue.alone)boothPainting.mug(canteenTable.top-.780);
     for(const a of stage.cast){a.eye=eye;motorCast.draw(a,view.clock,r)}
     for(const who of company.slice(0,r.gl?3:2)){const a=diner(who,view.clock);if(a.fitted){a.eye=eye;motorCast.draw(a,view.clock,r)}}
@@ -156,7 +166,7 @@ const captainTalk=(()=>{
    }});
  }
  function open(speaker,line,previous){return {scene:captainTalk,speaker,line,lineAge:0,turnAge:0,clock:previous?.clock??0,from:previous?.play}}
- const preload=()=>{hearthSeated.preload();storyCast.preload('strider');motorCast.preload(company.map(({role})=>role));copperCanteen.preload(true)};
+ const preload=()=>{canvases.preload();hearthSeated.preload();storyCast.preload('strider');motorCast.preload(company.map(({role})=>role));copperCanteen.preload(true)};
  const ready=()=>hearthSeated.ready()&&storyCast.ready('strider')&&company.every(({role})=>motorCast.has(role))&&copperCanteen.ready(true);
- return {open,party,render,preload,ready,cues,marks,shots,acted:line=>!!cues[line]};
+ return {open,party,render,plate:canvases.plate,pictures:canvases.art,preload,ready,cues,marks,shots,acted:line=>!!cues[line]};
 })();

@@ -11,7 +11,7 @@ function episode(chapter,remote=false){
 }
 test('remote briefings show the sender and fly the local hull on reverse angles',()=>{
  for(const [n,intro,outro] of [[7,'tender receiver tender','station receiver tender'],
-   [10,'station receiver weather','weather weather receiver']]){
+   [10,'station receiver weather','weather weather weather receiver']]){
   const run=episode(n,true);
   run(`const tour=frames=>frames.map((frame,index)=>{
    const cut=registerFeedCamera({...cinema,index,frames},1);

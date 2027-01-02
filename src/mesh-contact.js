@@ -303,8 +303,15 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
    if(te!==null){const u=k+te*dk;if(u>=0&&u<=1)record(te,V.add(p,V.mul(edge,u)));}
   }
  }
+ // A planet is far larger than a hull, so the padded box takes in every face of a
+ // ship that flies near it. The distance to the box itself rules most of them out.
+ const reach=V.len(delta);
+ function beyond(node){
+  let gap=0;for(let k=0;k<3;k++){const d=Math.max(node.lo[k]-origin[k],0,origin[k]-node.hi[k]);gap+=d*d}
+  return Math.sqrt(gap)>r*(1+1e-9)+reach*time;
+ }
  function visit(node){
-  if(!segmentNearBounds(origin,delta,node,r,time))return;
+  if(beyond(node)||!segmentNearBounds(origin,delta,node,r,time))return;
   if(node.faces){for(const tri of node.faces)face(tri);}
   else for(const child of node.children)visit(child);
  }

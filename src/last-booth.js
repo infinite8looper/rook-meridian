@@ -229,8 +229,16 @@ const lastBooth=(()=>{
   if(stage.card?.axes===flat)r.mesh('Last booth number shadow',shade,V.add(place,[0,-.0045,0]),1,flat,30);
   for(const a of stage.cast){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}
  }
+ // The talk is painted. The live booth below it opens the scene and stands in
+ // for a painting that has not arrived.
+ const near=[[.98,.5,.2],[.91,.5,.08]],back=[[.91,.5,.08],[.97,.5,.2]];
+ const canvases=windowBooth.acting.paintings('last',{
+  [coat]:[['orrel-easy',0,near]],[recovery]:[['orrel-grave',0,near]],[terms]:[['orrel-reaches',0,[[.92,.85,0],[.86,.9,0]]],['orrel-number',3.3,[[1,.5,0],[.96,.45,0]]]],[keep]:[['rook-terms',0,near],['rook-number',4.6,[[.95,.3,0],[.87,.3,0]]]],[later]:[['rook-tired',0,near]],
+  [replyKeep]:[['orrel-respect',0,near]],[replyLater]:[['orrel-easy',0,back]]
+ });
  function render(view,dt){
   step(view,dt);
+  const picture=canvases.plate(view);if(picture)return canvases.render(picture,view);
   if(!ready())return renderer.storyFrame('art/hearth-last-booth.webp');
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),r=renderer;
   r.fog=null;r.spaceDust=null;
@@ -243,8 +251,8 @@ const lastBooth=(()=>{
   if(line===keep&&before?.line!==line)done.take=0;
   return {scene:lastBooth,roles:cast,cue:cues[line],card:done,speaker,line,lineAge:0,turnAge:0,clock:previous?.clock??0,from:before?.play,reunion:true,company:false};
  }
- function preload(){windowBooth.preload(false);storyCast.preload('orrel');for(const name of pictures)Art.cache(name)}
+ function preload(){canvases.preload();windowBooth.preload(false);storyCast.preload('orrel');for(const name of pictures)Art.cache(name)}
  const ready=()=>windowBooth.ready(false)&&storyCast.ready('orrel')&&pictures.every(name=>!!Art.image(name));
  const pictures=[art,wet,number,numberClose];
- return {open,party,render,preload,ready,cues,cast,lampAt,art,acts,shotFor,place};
+ return {open,party,render,plate:canvases.plate,pictures:canvases.art,preload,ready,cues,cast,lampAt,art,acts,shotFor,place};
 })();

@@ -1,5 +1,69 @@
 # Voice production
 
+## Directed takes
+
+New takes are made with direction. The older 3,953 takes came from Qwen3-TTS Base, a cloning model that takes a reference clip and the words and nothing else, so every line repeated the mood of one neutral clip. The `direction` text in the catalog describes the voice, and only the 17 VoiceDesign takes ever read it.
+
+`scripts/record-directed.py` uses VoxCPM2, which clones the same synthetic reference and also follows a written direction.
+
+| Part | Source | License, as given on the model card on January 1, 2027 |
+|-|-|-|
+| [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2), run from [mlx-community/VoxCPM2-bf16](https://huggingface.co/mlx-community/VoxCPM2-bf16) | makes the takes | Apache-2.0 on both cards. The card forbids impersonation, fraud and disinformation and asks that generated audio be labeled as such |
+| CAM++ speaker model in [mlx-community/Step-Audio-2-token2wav](https://huggingface.co/mlx-community/Step-Audio-2-token2wav) | measures whether the voice is still the character | Apache-2.0 |
+| [Whisper large v3 turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | checks the words | MIT |
+
+None of these ship with the game. Only the finished MP3s do.
+
+Every reference is a synthetic voice already in [voice-auditions](voice-auditions). No recording of a real person is used.
+
+### What was compared
+
+Thirteen lines for Rook, Kade, Ward and Quill, chosen for very different needs: panic, grief, dry humor, intimacy, held-down anger, command, fear. A listening model heard them in shuffled order without knowing which was which.
+
+| Method | Speaker similarity | Result |
+|-|-|-|
+| Installed takes (Qwen3 Base, 4-bit) | 0.83 | Often flat; ranked first on 0 and 2 of 13 lines in two rounds |
+| VoxCPM2 with direction | 0.75 | Best of the group, with large differences between takes of the same line |
+| Qwen3 Base at full precision | 0.85 | The same flatness, so 4-bit weights are not the cause |
+| Chatterbox, exaggeration 0.8 (MIT) | 0.83 | Good shouting, wrong for everything quiet |
+| Qwen3 VoiceDesign with direction | 0.55 | Acts well, but the voice becomes another person |
+| Ming 3.0 TTS 0.5B (MIT) | 0.34 | Loses the character |
+| IndexTTS 2.5 | not run | Its license counts the audio as a derivative work and passes conditions on to anyone who receives it |
+
+### Direction
+
+[voice-direction.json](../assets/voice-direction.json) has one entry for each directed clip: who hears the line, what has just happened, what the speaker wants, the emotion and its level, the words that carry weight, the channel, and `play`. `play` is the only text the model reads, so it describes what can be heard: loudness, pitch, speed, a pause after a given word. `spoken` holds a respelling or repunctuation when one helps. Captions always keep the catalog text.
+
+Do not describe the voice itself in `play`. Words such as gravelly or husky change who is speaking.
+
+### Recording
+
+```sh
+uv venv --python 3.12 /tmp/rook-voice-env
+uv pip install --python /tmp/rook-voice-env/bin/python mlx-audio==0.6.13 soundfile librosa cmudict
+/tmp/rook-voice-env/bin/python scripts/record-directed.py record --group opening
+/tmp/rook-voice-env/bin/python scripts/record-directed.py ballot --group opening --calls 20 --controls controls.json
+python3 scripts/record-directed.py report --group opening
+python3 scripts/record-directed.py install --group opening
+```
+
+Each stage continues where it stopped. To record lines that the story has just changed, add them to the game, run `node scripts/voice-catalog.cjs`, then use `--lines docs/pass-2027-01/lines-to-record.json` instead of `--group`. For a character who has never spoken, first describe the voice in `src/voice-bank.js`, make a reference with `scripts/audition-voices.py --speaker NAME`, and keep the `.mp3` and `.json` in a folder under `docs/voice-auditions`. The recorder finds it there.
+
+1. `record` makes two to four usable takes of each line. It rejects a take with wrong words, a voice too far from the reference, a clipped or overlong reading, or one that does not fit its film slot in `haven-opening.js` or `hearth-arrival.js`.
+2. The same command picks one of the new takes by measured delivery and deletes the others. `ballot` then asks `agy`, which can hear, for two votes between that take and the installed one, in separate calls and opposite orders. A take is installed only with both votes. A split vote keeps the installed take, except for the Rook and Kade lines made from their older reference.
+3. Chapters 4 to 13 and The Second Register have too many lines for two votes each. There, `ballot --sample 20 --margin M` has `agy` judge a random sample of the takes whose measured delivery beats the installed one by more than M. `accept --margin M` takes the batch only if the new take wins at least 70% of the sample. Those takes carry `"judged": "measured, not listened to"` in `voice-takes.json`. Lines with an even direction keep the installed take, because energy says nothing about them (`--measured` leaves them out).
+4. `install` sets the loudness to -18 LUFS, updates the provenance and adds a row to [voice-installs.json](pass-2027-01/voice-installs.json). To put a clip back: `git show <restore_from>:assets/voices/<clip> > assets/voices/<clip>`, and restore its entry in `voice-takes.json` the same way.
+
+### How far the listening can be trusted
+
+- `agy` heard the words, sex and accent of two control clips correctly. Given the same clips twice, its preference between two takes matched in 24 of 33 pairs, and in 17 of 23 pairs where it had heard a clear difference. One vote is weak evidence, so each line gets two, and each call carries hidden pairs with a known answer.
+- [Gemma 4 12B](https://huggingface.co/google/gemma-4-12B-it) (Apache-2.0) was tried as a local listener and dropped. It agreed with `agy` on 57% of 120 clearly different pairs, and 58% of its answers changed when the order was swapped.
+- Measured delivery is not listening. It compares pitch, length, brightness and silence with the energy that the direction asks for. On lines it was not fitted to, it agreed with `agy` on 183 of 244 clearly different pairs (75%). It cannot hear a wrong mood at the right energy. The fit used 13 lines and four characters.
+
+After installing, rebuild the mouth movement: `python scripts/align-hearth-booth.py`, `python scripts/align-senet-speech.py` and `node scripts/sample-speech-motion.mjs`.
+
+The game plays radio lines dry. There is no radio filter in `src/audio.js`, and none is baked into the clips.
+
 ## Continuity retakes
 
 Four lines were re-recorded because their words contradicted another scene. Each uses the reference already used by the rest of that character's lines. Whisper base and tiny were run on three takes of each before choosing.

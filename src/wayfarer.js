@@ -67,7 +67,7 @@ const wayfarerTalk={
  second:['Mair Bell','Four heavy ships just cleared the ice. Those aren’t warrant boats. They’re coming straight for the lantern.'],
  artifact:['Kade','Directorate fighters. They were over Pale Reach, too. Keep them off her people.'],
  farewell:['Mair Bell','That last ship broke up outside our markers. You have both fixes. The next time you see a lamp in this field you’ll know whose it is.'],
- split:['Kade','I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.'],
+ split:['Kade','I’m going on to Scholar’s Reach for Quill. Keep the stone, and go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.'],
  wait:['Elias Rook','Nami. When you get there, call me. You don’t have to have news.'],
  promise:['Kade','All right. Even if I’ve got nothing. I’ll call.'],
  outlawNews:['Kade','Rook, Ward reached me on the capital relay. They’ve sealed the evidence rooms and put our faces on every patrol screen. Your old registration is in that bulletin.'],

@@ -74,7 +74,7 @@ A scenario is a module that exports `default async function(play)` and optionall
 |`key-cues.mjs`|Presses the number row, its chords, the function-key aliases and a remap, then reads every text and canvas label over the saved orders for a function key.|
 |`task-fit.mjs`|Prints every order the task census meets on the real plate and fails if one is cut. `TASK_LINES` names a file that keeps the census between sizes.|
 |`port-tour.mjs`|Stages station rooms and a scene and captures how each marks the next step.|
-|`story-transcript.mjs`|Writes what a player sees and hears, in play order, one text file per chapter. `--slot classic` takes about seven minutes, `--slot register` about twenty seconds. Give `--out` a directory outside the repository.|
+|`story-transcript.mjs`|Writes what a player sees and hears, in play order, one text file per chapter. `--slot classic` takes about seven minutes, `--slot register` about twenty seconds. `--flow` leaves out what only the Mission desk, Pause and the log show. Give `--out` a directory outside the repository.|
 |`cold-read.mjs`|Gives each chapter of a transcript to a reader who has never seen the game (`--reader codex` or `--reader agy`) and counts the questions about who, why and what for that the text does not answer.|
 
 ## The `play` object
@@ -230,6 +230,8 @@ sound. Use the browser driver for those checks. Repeating a single save
 does not establish the overall difficulty of a mission.
 
 ### Reviewing a campaign flight
+
+`--story-log` also writes `story-log.tsv`: one row for each call, caption, order, step, notice and film line, with the time it appeared. Radio rows give the distance to the nearest hostile ship. It takes a frame whenever a "Rook / Why" caption appears. `python3 scripts/play/story-log.py OUT/story-log.tsv` prints the file with the length of each entry; `--kinds`, `--width`, `--from` and `--to` narrow it.
 
 Open `review.html` directly from the output directory after `campaign-driver.mjs` finishes. Each numbered frame opens its original WebP. The caption gives the chapter, elapsed time when capture was requested and game mode. Report the run directory, frame number and what should change. For a motion problem include the surrounding frames and the last checkpoint before the problem.
 

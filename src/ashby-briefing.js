@@ -227,7 +227,7 @@ function ashbyBrief(){
 
 function ashbyInvitation(){
   const room=p.mission?.ashby?.room||'bar';
-  if(room==='bar')windowBooth.preload();else stairsTalk.preload(room);
+  if(room==='bar')windowBooth.preload(true,'case');else stairsTalk.preload(room);
   const where=room==='bar'?'Hearth arrivals bar':'Service stairs · landing apron';
   const action=room==='bar'?'Meet Kade and Ward':room==='witness'?'Talk to the equipment clerk':'Return to the service stairs';
   return '<article class="leftcard section"><span class="eyebrow">Ashby</span><h2>'+where+'</h2>'+button(action,p.mission?'ashby:open':'acceptstory','act primary')+'</article>';
@@ -260,7 +260,7 @@ function showAshbyRoom(){
   ashbyStage=null;
   showAshbyProp(id);
   if(bar&&!id){
-    windowBooth.preload();
+    windowBooth.preload(true,'case');
     ashbyStage=windowBooth.open(speaker,line,lines,conversation);
     setBackdrop('');overlay.style.display='none';
     if(!conversation)cutPicture();
