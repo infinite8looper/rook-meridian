@@ -111,7 +111,7 @@ const copperTalk=(()=>{
  function render(view,dt){
   step(view,dt);
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),r=renderer;
-  copperCanteen.render(stage.camera,view.clock,{bulletin:view.line===wire||view.after,tableSpots:()=>[[-14.24,20.44,.06,.06,.6],...copperCanteen.handSpots(stage.cast)],dress(){
+  copperCanteen.render(stage.camera,view.clock,{bulletin:view.line===wire||view.after,tableSpots:()=>[[-14.24,20.44,.06,.06,.6],...copperCanteen.handSpots(stage.cast,view.clock)],dress(){
    boothPainting.mug(top-.780);
    for(const a of stage.cast){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}
    for(const who of company.slice(0,r.gl?3:2)){const a=diner(who,view.clock);if(a.fitted){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}}

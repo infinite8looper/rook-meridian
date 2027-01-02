@@ -143,7 +143,7 @@ const captainTalk=(()=>{
   step(view,dt);
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),r=renderer,cue=cueOf(view),{eye}=stage.camera;
   copperCanteen.render(stage.camera,view.clock,{dusk:true,cleared:true,seated:cue.alone?['kade','guest']:['rook','kade','guest'],empty:cue.alone?['rook']:[],
-   tableSpots:()=>[...(cue.alone?[]:[mugSpot]),...copperCanteen.handSpots(stage.cast)],dress(){
+   tableSpots:()=>[...(cue.alone?[]:[mugSpot]),...copperCanteen.handSpots(stage.cast,view.clock)],dress(){
     if(!cue.alone)boothPainting.mug(canteenTable.top-.780);
     for(const a of stage.cast){a.eye=eye;motorCast.draw(a,view.clock,r)}
     for(const who of company.slice(0,r.gl?3:2)){const a=diner(who,view.clock);if(a.fitted){a.eye=eye;motorCast.draw(a,view.clock,r)}}

@@ -326,7 +326,12 @@ const copperCanteen=(()=>{
  // Soft dark under each hand and bare forearm, read from the posed arm, so the
  // shadow is under the skin and fades as a hand lifts.
  const touching=new WeakMap();
- function handSpots(cast,level=canteenTable.top){
+ // Drawing the shadow takes a few milliseconds, and resting hands barely move,
+ // so the spots are read again about seven times a second.
+ let handled={clock:-1,cast:'',spots:[]};
+ function handSpots(cast,clock,level=canteenTable.top){
+  const who=cast.map(a=>a.role).join();
+  if(handled.cast===who&&clock>=handled.clock&&clock-handled.clock<.14)return handled.spots;
   const spots=[];
   for(const a of cast){
    const d=a.fitted,f=d?.frames,rest=d?.support?.rest||d?.xyz;if(!f||!a.marks)continue;
@@ -344,6 +349,7 @@ const copperCanteen=(()=>{
     spots.push([near(a.pos[0]+c*x+s*z),near(a.pos[2]+c*z-s*x),near(wide),near(wide),Math.round(1000*.20*(.016/wide)**2.6)/1000]);
    }
   }
+  handled={clock,cast:who,spots};
   return spots;
  }
  const settled=[];

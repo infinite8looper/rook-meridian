@@ -12,7 +12,7 @@ const windowBooth=(()=>{
    feet:[[-14.18,ankle,20.52],[-14.16,ankle,20.84]]},
   kade:{phase:.26,support:.015,belt:[-13.871771,.726505,19.764953],chest:[-1.147234,-.826276,.099661],head:[-1.04025,-.252329,.216611],neck:[-.010666,.008593,-.001739],
    arms:[{elbow:[-14.14439,.84896,19.563199],wrist:[-14.418,.84,19.600],aim:-.98,pitch:-.50,roll:.10,clavicle:[-.026799,.07832],swivel:-.166,rest:true,guard:[-.43,[0,1.269,.405],[0,.020,-.018]]},
-    {elbow:[-14.330924,.850827,20.014517],wrist:[-14.326477,.818,19.813084],aim:-3.12,pitch:-.26,roll:.05,rest:true,clavicle:[.110816,.09058],swivel:.076,guard:[.17,[0,1.287,.344],[0,-.004,.010]]}],
+    {elbow:[-14.330924,.850827,20.014517],wrist:[-14.326477,.818,19.813084],aim:-3.12,pitch:-.06,roll:.05,rest:true,clavicle:[.110816,.09058],swivel:.076,guard:[.17,[0,1.287,.344],[0,-.004,.010]]}],
    feet:[[-14.17,ankle,19.62],[-14.19,ankle,19.93]]},
   ward:{phase:.63,belt:[-14.37,.655,18.93],chest:[-.10,-.56,.02],head:[.05,-.10,.03],neck:[0,0,0],
    arms:[{elbow:[-14.80,.88,19.14],wrist:[-14.735,.84,19.40],aim:.30,pitch:-.43,roll:.48,clavicle:[.12,.05],rest:true,lift:0},
@@ -150,6 +150,13 @@ const windowBooth=(()=>{
   const kade=hearthSeated.cast()?.kade;
   if(!kade||lamped?.first===kade.first)return kade&&lamped;
   const {mesh}=kade,albedo=kade.albedo.slice();
+  // In the paintings her hair is nearly black and her jacket navy. The lamps
+  // over this table wash both out.
+  for(let i=0;i<kade.finish.length;i++){
+   const j=3*i,plate=kade.xyz[j+1]>1.30&&Math.abs(kade.xyz[j])>.125;
+   const tone=kade.finish[i]===1?[.56,.52,.52]:kade.finish[i]===0&&kade.xyz[j+1]<1.56?plate?[.92,.86,.76]:[.56,.54,.56]:null;
+   if(tone)for(let k=0;k<3;k++)albedo[j+k]*=tone[k];
+  }
   // The bare forearm takes the same correction, or it ends in a ring at the wrist.
   for(let i=0;i<kade.finish.length;i++){
    const j=3*i;if(kade.finish[i]!==2||kade.xyz[j+1]>1.25)continue;
