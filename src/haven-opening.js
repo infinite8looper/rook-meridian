@@ -291,7 +291,7 @@ function renderHavenOpening(t){
  }
  if(t>=havenEscape-1.4){
   const boat=havenBoatPose(t);
-  r.mesh('haven relief boat',Landmarks.havenBoat,boat.pos,1,boat.basis,17);
+  r.mesh('haven relief boat',Landmarks.havenBoat,boat.pos,1,boat.basis,0);
   for(const side of [-1,1]){
    const mouth=mountToWorld([side*5.05,-1.33,-14],boat.pos,boat.basis,1);
    queueDriveJet(r,mouth,V.mul(boat.basis[2],-1),1.30,boat.thrust*1.28,[1,.63,.3],t*9+side);

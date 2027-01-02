@@ -28,12 +28,47 @@ Ranked by how many players see each one.
 
 | # | Sequence | Worst defects before | Change | State |
 |-|-|-|-|-|
-| 1 | Opening film at Haven Seven | Station separated into three clean parts with fire over them. Debris vanished. Escort fighters hung still. Rescue boat hovered in front of the wreck. Ships moved at constant speed and snapped between headings | New curved paths with eased speed and banking. Torpedoes accelerate and end on the plating. The station is cut into torn pieces which keep momentum, burn and trail smoke. The boat accelerates away with the wreck behind it. Radio times are unchanged | Fixed. The rescue boat model is still plain |
+| 1 | Opening film at Haven Seven | Station separated into three clean parts with fire over them. Debris vanished. Escort fighters hung still. Rescue boat hovered in front of the wreck. Ships moved at constant speed and snapped between headings | New curved paths with eased speed and banking. Torpedoes accelerate and end on the plating. The station is cut into torn pieces which keep momentum, burn and trail smoke. The boat accelerates away with the wreck behind it. Radio times are unchanged | Fixed. The rescue boat now has the plated hull surface used by ships; its shape is unchanged |
 | 2 | Any ship destroyed in flight | The hull vanished in one frame behind a stationary fireball | The hull breaks into tumbling pieces at its own velocity, for nine seconds. Fireball and sparks move with it | Fixed |
 | 3 | Chase view on lanes and in cruise | The camera fell up to 94 units behind, then snapped back to 16 and out again on alternate frames | The camera rides with the ship and only trails by a limited distance (most 32, no jump over 0.5 a frame) | Fixed |
 | 4 | Traffic and patrols | Ships turned flat, like cars | Hulls lean into turns by size and speed. Ships whose own controller sets the roll are untouched | Fixed |
 | 5 | Player engines | Full plume while stationary or braking | The plume follows the throttle and takes a moment to spool | Fixed |
 | 6 | Launch | The ship stopped for one frame when the pilot got control | The last frame flies its remainder | Fixed |
-| 7 | Foundry depot breakup | Torpedoes hit, fires went out, the depot sat untouched for several seconds, then split into two clean halves | Each burst leaves a growing fire and smoke. Loose plating tumbles out of the break | Changed |
+| 7 | Foundry depot breakup | Torpedoes hit, fires went out, the depot sat untouched for several seconds, then split into two clean halves | Each burst leaves a growing fire and smoke. Loose plating tumbles out of the break | Fixed |
 | 8 | Seat press at Lantern | An untextured yellow box behind the press (the ore lift, without its ropes). The bent runner looked like the edge of the bench | The lift is left out of the close-up. The runner has painted hems and bolt slots, so its bow and its straightening can be seen | Fixed |
 | 9 | Stone stage at Beckford | The stage snapped 45 degrees in a fifth of a second. The lamp switched in one frame | The stage starts, turns and settles in about a second. The lamp fades | Fixed |
+
+## Looked at and left alone
+
+| Sequence | Finding |
+|-|-|
+| Docking, berth and launch at Manhattan, Newark, Fort Bush, Norfolk, Platte, Crete, Willard and Prison Mitchell | Clean approach lines, no intersection seen. No jump over the limits in `motion-spikes.mjs` for the pilot's ship. Buffalo Base refuses a free pilot, so only its launch was recorded |
+| Jump gate and Texas hole | Continuous |
+| Cargo pickup, glancing collision | Crate travels along the beam. The ship slides off the rock |
+| Copperfield and Ember Rest landings and launches (published films) | Gear comes down before contact and the hull settles. At Ember Rest the ship holds off beside the tower for several seconds |
+| Foundry rescue beacon, separator, valve gauge, projector ignition, Sable departure | No defect seen in eight frames from each published film. Not recorded again |
+| Tobin's tool tin | The open hasp stays out at 70 degrees instead of hanging. Not changed |
+
+NPC ships still change speed very quickly when they start a cruise or a lane (up to about 1,300 m/s²). That is route timing, not drawing, so it was left.
+
+## Cost
+
+Script time per frame on a heavily loaded M2 Max, so compare the columns and not the absolute values.
+
+| Reel | Before, median / p95 | After, median / p95 |
+|-|-|-|
+| Opening film, WebGL | 0.8 / 4.1 ms | 1.8 / 6.0 ms |
+| Opening film, Canvas | 35.5 / 60.3 ms | 42.7 / 61.2 ms |
+| Ship lost to a single hit, worst frame, WebGL | 22 to 33 ms | 21 to 35 ms |
+
+Hulls below 75% are cut up in the background. A hull lost to one hit is cut over the next few frames.
+
+## Tests
+
+`tests/motion-flight.test.mjs` is new. It covers the chase distance, banking, hull pieces and drive power. `tests/haven-opening.test.mjs` now sweeps the curved paths with real attitudes, because the old test assumed straight lines, and has two new tests for acceleration and for torpedo contact.
+
+## Not checked
+
+- Motion was judged from frame sequences and telemetry. The video reviewer was out of quota.
+- True frame rate at the display. The machine was shared with other work at a load of 40 to 100.
+- Phones.

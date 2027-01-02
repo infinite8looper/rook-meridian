@@ -247,3 +247,7 @@ node scripts/play/story-fights.mjs --fights=fights.json --battle --approach --su
 ```
 
 Each `--json` line holds one flight: result, time, lowest shield, hull, repairs used, and every enemy and friend with its hull and arrival time. A phase that ends by running away or by a scripted event can reach the time limit without being too hard, so check it against a flown game.
+
+## Motion reels
+
+`motion-reel.mjs` records ships, docking, lanes, wreckage and close-ups one exact frame at a time. `motion-spikes.mjs` lists jumps in its telemetry. The reels and their options are in [the motion notes](../../docs/pass-2027-01/motion-flight.md).
