@@ -194,6 +194,7 @@
       [
         frame(bell, "Thirty-one replies. Then sixty. People asking if someone's seen a husband or a sister.", "convoy"),
         frame(rika, "There's a reply from the launch itself. The ship can hear us. Can you hear her?", "signal"),
+        frame("Nell", "Uncle Kojo? It’s Nell. We’re all here, every ship. The water plant isn’t. Please hurry.", "signal"),
         frame(bell, "I can. It's Nell. They're all alive, out in the border worlds. She says their water plant is down.", "ship")
       ]),
     chapter(11, "Borrowed Water", "Omicron Alpha", "Outer ice field",

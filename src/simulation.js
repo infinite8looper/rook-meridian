@@ -44,6 +44,7 @@ function updateRadio(dt){
   if(radio.homeward&&radio.time<=0)finishHomewardCall();
  }
  if(p?.mission?.passage?.landingRadio)updatePassageRadio(p.mission.passage,dt);
+ updateReasonCaption(dt);
 }
 function say(line,speaker='Flight control',priority=0,recording=null,performer=null){
  if(!line||(radio?.priority||0)>priority&&radio.time>0)return;

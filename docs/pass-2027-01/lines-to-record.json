@@ -328,5 +328,32 @@
   "direction": "Kade making a career-ending decision sound like paperwork. Lean on 'me'. The last sentence is a warning to Rook.",
   "replaces": "Alaska wants somebody to sign responsibility for their entry. That'll be me.",
   "source": "Alaska wants somebody to sign responsibility for their entry. That'll be me. Yarrow still has cutters there, so stay close."
+ },
+ {
+  "speaker": "Kade",
+  "text": "I’m going on to Scholar’s Reach for Quill. Keep the stone, and go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
+  "scene": "The Hollow Choir, chapter 4. Radio outside the ice field, after Mair Bell gives them two ways out",
+  "direction": "Kade is splitting up with Rook and would rather not. Quick, low, decided. A short stress on 'keep the stone': she is trusting him with the thing people have died for.",
+  "replaces": "I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
+  "source": "src/wayfarer.js",
+  "round": 2
+ },
+ {
+  "speaker": "Nell",
+  "text": "Uncle Kojo? It’s Nell. We’re all here, every ship. The water plant isn’t. Please hurry.",
+  "scene": "The Second Register, chapter 10. Reply over the relay, closing scene",
+  "direction": "Kojo Vale's niece, who runs the infirmary launch. Her first words heard in the story, after weeks in which everyone was told the convoy was lost. Tired, careful on a bad line, then close to tears on 'every ship'. 'The water plant isn’t' is dry. 'Please hurry' is quiet, not a cry. A young adult voice that no other character uses.",
+  "replaces": null,
+  "source": "src/campaign.js",
+  "round": 2
+ },
+ {
+  "speaker": "Kade",
+  "text": "An Iron Directorate warship opens fire in Concord. Before my engines cool, the report on my desk says it never happened.",
+  "scene": "The Hollow Choir, chapter 3. Film at the station",
+  "direction": "Kade reports something that should be impossible and was then erased. Flat, controlled anger. Lean on 'never happened'. Only the first word changes: the current take says 'A Iron Directorate'.",
+  "replaces": "A Iron Directorate warship opens fire in Concord. Before my engines cool, the report on my desk says it never happened.",
+  "source": "src/classic-campaign.js (the source text and clip key do not change; the name is filled in by src/display-names.js)",
+  "round": 2
  }
 ]

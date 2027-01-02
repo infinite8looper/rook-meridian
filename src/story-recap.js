@@ -9,15 +9,15 @@ const hollowReasons=[
   [1,'My ship and my savings burned with Haven Seven. Silas Lonner still owes me for the last load, and he is in the hospital here. Ward pays for an escort, and the ward can reach me through Kade while I fly it.'],
   [2,'A Directorate admiral is arriving on the Isar to talk peace. Ward’s job is to keep the approach clear until he’s aboard the station, and Ward is the man paying me.'],
   [3,'The Isar blew up beside Waystation Nine with a Directorate admiral aboard. Nobody knows who fired. Ward’s three freighters are still carrying food and medicine to Foundry, and I get paid when they land.'],
-  [7,'Ward knew the convoy would be hit. Somebody has been selling the schedules, and he let this one out to see who came. Now he wants to find where the raiders are based before they try again.'],
-  [8,'The raiders have hit a prison ship while we were out looking for them. Thirty people are breathing off one mask line. They come first, then the search.'],
+  [7,'Ward knew the convoy would be hit. Somebody has been selling the schedules, and he let this one out to see who came. Now he wants to find where the raiders are based before they try again. He pays me when they’re finished, and I need it. Everything I had burned with Haven.'],
+  [8,'The raiders have hit a prison ship while we were out looking for them. Thirty people are breathing off one mask line. They come first, then the search. The boat out of Haven wasn’t much better, and somebody came for me.'],
   [10,'The raiders wanted those prisoners badly, and fighters can’t carry them. Ward thinks they have a base close by. Three patrol pilots who went looking for it have stopped answering.'],
   [13,'Kestrel Four’s flight recorder shows where her patrol was shot down. That should be the raiders’ base. We break its guns so the torpedo ships can finish it.'],
   [14,'The depot is gone. Ward owes me the second half of my pay, and he has Kestrel’s recorder to take to Kade.']
  ],
  [
   [1,'The depot we broke was storing artifacts for a smuggler named Soren Ashby. Someone in uniform lets his freighters through, so Kade wants a pilot from outside the patrol. If I bring him in alive, she opens every Concord gate to me.'],
-  [2,'Two men came to the ward with the Haven passenger list. Silas got away. There is a mark by my name. Kade is looking into the list. I’m looking for Ashby, because he can name whoever clears his cargo.'],
+  [2,'Two men came to the ward with the Haven passenger list. Silas got down the service stairs to warn me, then ran again when one of them came up in the lift. There is a mark by my name. Kade is looking into the list. I’m looking for Ashby, because he can name whoever clears his cargo.'],
   [3,'Ashby’s ships have to pass this gate or Verdant Reach. We check what each freighter says it has against what is in the hold.'],
   [4,'Ashby broke through at Verdant Reach. A deckhand there put a beacon on one of his freighters. If we follow it without shooting, it takes us to him. He is no use to Kade dead.'],
   [5,'Ashby’s ship is finished and his air pump is broken. He is the only one who can say who in Concord works for him. I need him breathing.'],
@@ -28,7 +28,7 @@ const hollowReasons=[
   [1,'Kade has news about Ashby, and the men with the Haven list haven’t given up. I want to know what those stones are and why people who were on my boat are in danger.'],
   [2,'Silas says the people buying the stones are the ones hunting Haven’s survivors, and that one of them had a patrol badge. Kade left word to meet her on Copper Reach. She couldn’t say why on an open channel.'],
   [3,'Milo Rell shared the rescue boat with me. The Navy opened fire on him after he sent his clearance. Kade needs to hear it from someone who was there.'],
-  [4,'Ashby gave up a warehouse of carved stones. Kade is flying them to the laboratory at Pale Reach to find out why anyone would kill for them. She wants a witness who doesn’t work for Concord. I want the answer too.'],
+  [4,'Ashby gave up a warehouse of carved stones. Kade is flying them to the laboratory at Pale Reach to find out why anyone would kill for them. Alder leads. Iona, who used to stand second watch aboard Alder, has the other ship now. Kade wants a witness who doesn’t work for Concord. I want the answer too.'],
   [6,'The stones are in the laboratory. The raiders knew which buoy we would pass, so somebody sold our route. Kade is calling her commander to ask who signed it out. She wants my flight record with her when she does, so we’re going back to Copper Reach together.'],
   [7,'Three Directorate fighters came at us deep inside Concord space. Kade’s commander has been arrested, and her name is on his papers. She can’t take this back to her office, so she’s taking it to a cruiser captain she trusts.'],
   [8,'Captain Strider believes us. We’re flying back to Pale Reach in his company, because my flight record and the stones belong in the same place.'],
@@ -40,7 +40,7 @@ const hollowReasons=[
   [3,'Doctor Van Esch used to examine seizures for Kade. The warrant blames me for Haven. If I can find out what this stone is and who wanted it, I have an answer to that.'],
   [4,'Van Esch has never seen anything like the stone. He sent us to an archaeologist, Rowan Quill. The patrol has followed us here, and his old survey gate is the only way out.'],
   [5,'Van Esch stayed behind so we could use his gate. Kade’s ship is damaged. We need a repair berth before we can look for Quill, and bounty crews are after the warrant.'],
-  [7,'Mair Bell gave us two ways out. Kade goes to find Quill. I go to ground with Tobin, who raised me, so nobody can follow us both.'],
+  [7,'Mair Bell gave us two ways out. Kade goes to find Quill. I keep the stone and go to ground with Tobin, who raised me, so nobody can follow us both.'],
   [8,'I need somewhere to lie low while Kade looks for Quill. Tobin kept a bed for me over his shop on Greyhaven for nine years.']
  ],
  [
@@ -60,7 +60,7 @@ const hollowReasons=[
   [8,'Senet and Quill haven’t seen each other since the stone was stolen. Between them they should be able to tell us what it says.']
  ],
  [
-  [1,'The Directorate has found Tobin’s shop, and the scientists can’t stay there. A man named Krell once warned Quill and offered him shelter. None of us knows who Krell works for.'],
+  [1,'The Directorate has found Tobin’s shop, and the scientists can’t stay there. A man named Krell came to Quill before his laboratory burned, told him to run and offered him shelter. Quill is alive because he listened, so he trusts Krell. None of us knows who Krell works for.'],
   [2,'We’re taking Quill and Senet to Krell, outside Crown space. The Directorate wants the stone and the two people who can read it. Tobin is staying, so they won’t use him to find us.'],
   [4,'Nobody knows where Krell is. He left Quill a way to call him through the relay station at Juniper Hollow.'],
   [6,'Krell answered and sent a meeting place. Mara and Rowan have to get there with the stone, and a Directorate fleet is in the way.'],
@@ -70,7 +70,7 @@ const hollowReasons=[
  ],
  [
   [1,'Governor Takase took the Folio from the museum, and Hasumi can’t ask for it without endangering his own people. Kade has found someone with another way in. Until we know what the stone is for, I’m still the man who blew up Haven.'],
-  [2,'Onda’s people can take the governor’s ship from the inside. They want Takase to answer for their families. We want the Folio, so the scientists can tell us what all this has been about.'],
+  [2,'Onda’s people can take the governor’s ship from the inside. Sumi Hara signs for cargo at the yard. She saw the museum case go aboard Glass Heron, and some of the crew will help her. They want Takase to answer for their families. We want the Folio, so the scientists can tell us what all this has been about.'],
   [4,'The yard crew has the ship, and the museum case should be in one of her holds. We have to get her home before the day clerk notices.'],
   [6,'Glass Heron is home. The governor wasn’t aboard. Now we open the case and see if the Folio is in it.']
  ],
@@ -78,25 +78,25 @@ const hollowReasons=[
   [1,'The museum case was empty, but someone left us the berth it went on to. Onda’s scouts followed that, and he wants to tell me about it alone.'],
   [2,'Takase has the Folio at his retreat. Onda wants to make him answer for his father’s death. I want the book. He’s offered to get me through the door.'],
   [4,'We’re inside. The Folio should be in the gallery, and Takase with it. Nobody is on duty at the desk, and I don’t like that.'],
-  [5,'Something was living inside Takase. I saw it stand up when he fell. Onda held the door so I could get out with the Folio, and it cost him his life. Hasumi and I are all who’s left to tell it.'],
+  [5,'Something was living inside Takase. I saw it stand up when he fell. The handle that kept the door open had to be held from his side, so Onda held it while I got out with the Folio. Then he let the air out of the room, with Takase and himself in it. Hasumi and I are all who’s left to tell it.'],
   [7,'Kade and Sumi are waiting to hear how Onda died. I was there. Hasumi also owes us the truth about the thing he calls the Choir.']
  ],
  [
   [1,'The Choir can live inside a person, and it has reached the people who run the Directorate. Hasumi’s only friend on the inside has asked to be taken out. He can tell us what it’s planning.'],
-  [2,'Otto von Kessel has seen the ships the Choir is building in the Directorate’s yards. The Directorate is taking over the lanes, so I’m going in alone on a false passport to bring him out.'],
+  [2,'Otto von Kessel has seen the ships Hasumi is afraid of. The Choir is building them in the Directorate’s yards. The Directorate is taking over the lanes, so I’m going in alone on a false passport to bring him out.'],
   [5,'Von Kessel has had to leave his flat. His friends in the market know where he went, if they decide to trust me.'],
   [6,'Von Kessel is hiding at a water pump on Juniper Rest. Marta carries freight there and can get me past the inspectors.'],
-  [8,'The way back has closed behind me. Hasumi is sending a ship to Tidehaven for us. First I have to find von Kessel.'],
+  [8,'The way back has closed behind me. Hasumi is sending a ship to Tidehaven for us. First I have to find von Kessel and show him the number six Hasumi wrote out for me. He’ll know the hand.'],
   [9,'Von Kessel drew the yard where those ships are being built. The people at Amber Rest mean to destroy them before they fly, and they need his drawings.'],
   [11,'Six ships are nearly finished. If they launch, every colony is in reach. We destroy them, then get the plans to Hasumi so somebody can prove what they were.'],
   [12,'The six ships are gone. Anja Reiss stayed behind to make sure of the last one. Otto and I have the plans. Hasumi’s carrier should be waiting in Tidehaven.']
  ],
  [
-  [1,'Concord’s war orders go out under President Ivers’s name. Orrel has a laundry ticket that says she is locked in a prison infirmary. If she’s alive and still herself, she can end the war.'],
+  [1,'Orrel commands Night Ferry, and Hasumi answers to him. Concord’s war orders go out under President Ivers’s name. Orrel has a laundry ticket that says she is locked in a prison infirmary. If she’s alive and still herself, she can end the war.'],
   [2,'We’re going into Frostline to bring Ivers out. Captain Strider got the ticket to us, and he has the ships to break in. I thought he was dead.'],
   [5,'Strider is fetching his two cruisers. Kade, Ward and I go ahead to blind the station that would see them coming.'],
   [7,'The gate is open and the prison hasn’t challenged us. Ivers is in the infirmary. We need to find out if she is still the person who signed that ticket.'],
-  [9,'Ivers is herself. I saw the Choir try to take her. She’s the one person Concord will believe, so she has to get through that gate alive.'],
+  [9,'The Choir was still trying to get into Ivers when we shut it out, so it hasn’t got her. She is herself. She’s the one person Concord will believe, so she has to get through that gate alive.'],
   [10,'Strider and Rusk gave their ships to open the gate. Ivers is in Kade’s fighter. Night Ferry is the only safe place to land her.'],
   [11,'Ivers can tell us which orders were hers and which ones the Choir wrote.']
  ],
@@ -104,7 +104,7 @@ const hollowReasons=[
   [1,'The Folio has a socket in it. Senet thinks it can show us how to stop the Choir, but it needs power nothing of ours can give it.'],
   [2,'The Choir’s own power cells will wake the Folio. We take one from their station and bring it to Senet. The way out is closing, so there’s no second try.'],
   [3,'I have the cell in tow. Senet and Quill have the Folio on a bench at Juniper Beacon, and the Choir would like its cell back.'],
-  [4,'Senet needs the cell beside the Folio. After that we’ll know whether there was any point to all this.']
+  [4,'Senet needs the cell beside the Folio. Otto von Kessel has flown out to meet us, because the Choir is still behind us.']
  ],
  [
   [1,'The stone and the Folio make a key to an old network of gates. The Choir lives off the power sleeping in it. Wake the network and they lose that power. Quill has found the lock. Somebody has to fly the key to it.'],
@@ -134,12 +134,8 @@ const hollowRecaps=[
  'The Folio woke. It’s a map of an old network of gates, and a key that can switch it on. The Choir lives off the power in it. Nobody can say for certain what happens when it wakes. Next: see what Quill has found on the map.',
  'The old gates are awake and the Choir has lost its hold on the people it took. There is a ceasefire. Kade and I have been pardoned. Orrel asked me to keep an ear open on Hearth. I said people get to decide who hears their story.'
 ];
-function hollowReason(chapter,at){
- const rows=hollowReasons[chapter]||[];
- let line='';
- for(const [from,text] of rows)if(from<=at+1)line=text;
- return line;
-}
+function hollowEntry(chapter,at){return (hollowReasons[chapter]||[]).filter(([from])=>from<=at+1).pop()||[0,'']}
+function hollowReason(chapter,at){return hollowEntry(chapter,at)[1]}
 // The reason for whatever the pilot is being asked to do now. Contracts and
 // the free-flight pilot have their own briefs.
 function storyReason(){
@@ -151,15 +147,56 @@ function storyReason(){
   return text?{key:'register/'+(m?m.index+'/brief':p.chapter),lines:[DisplayNames.text(text)]}:null;
  }
  if(p.recruitment)return {key:'hollow/arrival',lines:['Haven Seven was destroyed with my ship in dock. I got Silas Lonner onto the rescue boat. He owes me for the last load, and he’s the only other person who knows about it. I need a ship, and somewhere the hospital can reach me.']};
- if(m)return {key:'hollow/'+m.index+'/'+m.step,lines:[hollowReason(m.index,m.step)].filter(Boolean)};
- return p.chapter?{key:'hollow/after/'+p.chapter,lines:[hollowRecaps[p.chapter-1]]}:null;
+ if(m)return {key:'hollow/'+m.index+'/'+hollowEntry(m.index,m.step)[0],lines:[hollowReason(m.index,m.step)].filter(Boolean)};
+ if(!p.chapter)return null;
+ // Once the call has come, the summary no longer says that we wait for it.
+ const waiting=awaitingAshby()||awaitingKade()||waitingForDeparture()||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda(),called=!waiting,lines=reasonSentences(hollowRecaps[p.chapter-1]).filter(line=>!called||!/(’ll| will) call\b/.test(line));
+ return {key:'hollow/after/'+p.chapter,lines:[lines.join(' ')]};
 }
-// A short screen shows its buttons first and the reason below them.
+// A short screen shows the first sentence, then the buttons, then the rest.
 function reasonBelow(){return globalThis.innerHeight<=520}
-function reasonNote(){
+function reasonSentences(text){return text.split(/(?<=[.?!][”’]?) +/)}
+function reasonNote(part){
  if(p?.slot==='register')return '';
  const reason=storyReason();
- return reason?.lines.length?'<p class="story-reason"><b>'+(p.mission||p.recruitment?'Why:':'So far:')+'</b> '+esc(reason.lines.join(' '))+'</p>':'';
+ if(!reason?.lines.length)return '';
+ // Between chapters the end of the summary says what comes next.
+ const lines=reasonSentences(reason.lines.join(' ')),rest=part==='rest',now=p.mission||p.recruitment;
+ const text=(!part?lines:now?rest?lines.slice(1):lines.slice(0,1):rest?lines.slice(0,-2):lines.slice(-2)).join(' ');
+ return text?'<p class="story-reason">'+(rest?'':'<b>'+(p.mission||p.recruitment?'Why:':'So far:')+'</b> ')+esc(text)+'</p>':'';
+}
+// In flight the reason runs once as a caption where a radio call would be, a
+// sentence at a time. It has no recording and waits for a quiet moment. A call,
+// a notice, a hazard or a hostile contact takes the glass back at once, and the
+// sentence it interrupted starts again afterward. Between chapters only the end of
+// the summary runs, which says what the next call is about.
+const reasonQuiet=1.2,reasonRange=2600;
+function reasonBlocked(){
+ return mode!=='flight'&&mode!=='approach'||!!flightBroadcastName()||radio?.time>0||AudioDeck.isSpeaking()||!!demandReceiver()||
+  Date.now()<(flight.deckNotice?.until||0)||!!flight.consolePage||hazardTask()?.state==='danger'||currentTask()?.state==='danger'||
+  world.some(e=>radioThreat(e)&&dist(e.pos,flight.pos)<reasonRange);
+}
+function reasonSeconds(line){return Math.max(3,1.4+line.length*.058)}
+function updateReasonCaption(dt){
+ if(p?.slot!=='classic'||!flight){if(flight)delete flight.reason;return}
+ const due=storyReason();
+ if(!due?.lines.length||p.reasonShown===due.key){delete flight.reason;return}
+ if(flight.reason?.key!==due.key)flight.reason={key:due.key,lines:reasonSentences(due.lines.join(' ')).slice(p.mission||p.recruitment?0:-3),at:0,age:-reasonQuiet};
+ const s=flight.reason;
+ if(reasonBlocked()){s.age=-reasonQuiet;return}
+ s.age+=dt;
+ if(s.age<reasonSeconds(s.lines[s.at]))return;
+ s.at++;s.age=0;
+ if(s.at>=s.lines.length){p.reasonShown=due.key;delete flight.reason}
+}
+function reasonCaption(){
+ const s=flight?.reason;
+ return s&&s.age>=0&&!reasonBlocked()?{reason:true,line:DisplayNames.text(s.lines[s.at])}:null;
+}
+// A chapter that opens on a title card says under the title what led here.
+function cardReason(c){
+ if(p?.slot!=='classic'||c.index||c.frames!==ClassicStory[c.number-1]?.scenes)return '';
+ return '<p class="story-reason">'+esc(DisplayNames.text(reasonSentences(hollowReason(c.number-1,0))[0]))+'</p>';
 }
 // The log opens with this card. Earlier chapters fold away behind it. The
 // Second Register keeps its own notes, which follow this card in the log.

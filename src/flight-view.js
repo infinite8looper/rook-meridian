@@ -1105,7 +1105,7 @@ function showCine(){let c=cinema,f=c.frames[c.index];
  if(f.bulletin&&!p.lonnerBulletin){p.lonnerBulletin=true;save()}
  if(f.shot==='receipt')showCustodyReceipt();
  const portrait=f.shot!=='receipt'&&cinemaPortrait(f.speaker);
- ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(portrait?'<div class="portrait" style="'+esc(portrait)+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';
+ ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1>'+cardReason(c)+'</div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(portrait?'<div class="portrait" style="'+esc(portrait)+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';
  // At the handoffs we're already inside the chapter. Keep the title off
  // Rook's face, the return gauge and the station approach.
  if(p.slot==='classic'&&(p.homewardDebrief||p.mission?.transferDeck))ui.querySelector('.cineinfo')?.remove();
@@ -1447,7 +1447,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  else if(task&&taskInput()!=='keyboard')hint=taskLine(task);
  else hint=flightHint(hint);
  text=flightHint(text);
- $('#objectivebox').innerHTML='<span class="minilabel'+(compactOrders?' compact-orders':'')+'">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
+ $('#objectivebox').innerHTML='<span class="minilabel'+(compactOrders?' compact-orders':'')+'">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>'+reasonNote(p.mission||p.recruitment?'':'lead');
  const scan=$('#carrier-scan'),carrier=st?.barrera&&!off&&passageScanCandidate();
  if(scan){
   scan.hidden=!carrier;
@@ -1460,8 +1460,9 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const boreButton=$('#archroute');boreButton.hidden=st?.expedition!=='archAttack'||expeditionState().phase!=='siege';
  if(!boreButton.hidden)boreButton.textContent=expeditionState().boreLeg==null?'Plot lower service bore':'Return to generators';
  const film=activeSphereFilm(),receipt=demandReceiver();
- const message=film?sphereFilmCaption(film.age):radio?.time>0&&(!receipt||radio.speaker!==receipt.speaker)?radio:receipt;
+ const message=film?sphereFilmCaption(film.age):radio?.time>0&&(!receipt||radio.speaker!==receipt.speaker)?radio:receipt||reasonCaption();
  let cm=$('#comms');
+ cm.classList.toggle('story-why',!!message?.reason);
  cm.classList.toggle('gate-pursuit',!!film&&film.age>=18.062&&film.age<25.695);
  if(message){
   // The radio replaces the orders display while Rusk is calling. Carry the
@@ -1469,7 +1470,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   const boat=downriverRadio(p.mission?.expeditionState);
   cm.classList.remove('hidden');
   // Keep the same glyphs and scroll position while a transmission plays.
-  const markup='<span class="minilabel">'+(boat?'':'COMMS / ')+esc(transmissionCaption(message.speaker,message.line))+
+  const markup='<span class="minilabel">'+(message.reason?'Rook / Why':(boat?'':'COMMS / ')+esc(transmissionCaption(message.speaker,message.line)))+
    (boat?' <span class="boat-call">· '+esc(boat)+'</span>':'')+'</span>'+esc(message.line);
   if(cm.lastCallMarkup!==markup){
    cm.innerHTML=markup;cm.lastCallMarkup=markup;

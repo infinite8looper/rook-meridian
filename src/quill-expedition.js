@@ -945,6 +945,10 @@ function queueExpedition(...keys){
  const m=p.mission,s=expeditionState();m.expeditionCalls??=[];
  for(const key of keys){if(s.heard.includes(key))continue;s.heard.push(key);m.expeditionCalls.push(key)}
 }
+// A call still waiting for the channel is dropped once its event is over.
+function dropExpeditionCalls(...keys){
+ const m=p.mission;if(m?.expeditionCalls)m.expeditionCalls=m.expeditionCalls.filter(key=>!keys.includes(key));
+}
 function speakExpedition(){
  const q=p.mission?.expeditionCalls;if(!q?.length||radio?.priority>=1&&radio.time>0)return;
  const key=q.shift();if(p.mission.evacRevision)p.mission.evacOnAir=key;if(p.mission.lairRevision)p.mission.lairOnAir=key;if(p.mission.rescueRevision)p.mission.rescueOnAir=key;if(p.mission.kesselRevision)p.mission.kesselOnAir=key;if(p.mission.archRevision)p.mission.archOnAir=key;

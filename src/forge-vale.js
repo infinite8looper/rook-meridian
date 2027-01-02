@@ -261,7 +261,8 @@ function updateAmberDefense(s){
  if(!s.amberCheckpoint){save();s.amberCheckpoint=JSON.parse(JSON.stringify(p));save()}
  if(s.phase!=='berth')queueFlightOrders(r,'pressClearance','records');
  if(!r.engaged&&guide&&dist(guide.pos,base.pos)<=6000){
-  r.engaged=true;expeditionPhase('attack');
+  // Amber Rest calls for help before its attackers come into view.
+  r.engaged=true;queueFlightOrders(r,'yardHelp');expeditionPhase('attack');
  }
  const down=amberLosses(s),friends=s.lost.filter(role=>role.startsWith('press')).length;
  if(r.engaged&&s.phase!=='berth'){

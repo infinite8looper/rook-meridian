@@ -788,7 +788,7 @@ function recoverLairCell(e){
   tractorEffect(e);
  }
  p.mission.cradleEngine=juniperEngine();
- e.dead=true;p.mission.cellTaken=true;p.cellCustody='Rook';log('Choir power cell secured in the external tractor cradle.');if(inside){cellPhase('coreExit','cradle');maneuver('goto',lairObjective());save()}else cellPhase('rise','cradle','breakaway');
+ e.dead=true;p.mission.cellTaken=true;p.cellCustody='Rook';dropExpeditionCalls('two','one','vent','coil');log('Choir power cell secured in the external tractor cradle.');if(inside){cellPhase('coreExit','cradle');maneuver('goto',lairObjective());save()}else cellPhase('rise','cradle','breakaway');
 }
 function apertureTime(s){
  if(s.plasmaWatch?.apertureHeld)return 'Aperture held';
@@ -942,7 +942,7 @@ function updateLairFlight(dt){
   if(!left){
    if(s.plasmaWatch)s.plasmaWatch.shieldsDown??=s.plasmaWatch.clock;
    const q=V.sub(flight.pos,lairCenter),a=Math.atan2(q[0],q[2]),radius=lairExtent()+30;
-   s.climb=lairOffset([Math.sin(a)*radius,439,Math.cos(a)*radius]);cellPhase('climb','vent');
+   s.climb=lairOffset([Math.sin(a)*radius,439,Math.cos(a)*radius]);dropExpeditionCalls('two','one');cellPhase('climb','vent');
   }
  }
  if(!s.plasmaWatch&&!['start','approach','open'].includes(phase)&&s.timeLeft>50){
