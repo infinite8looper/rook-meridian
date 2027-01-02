@@ -99,12 +99,12 @@ where somebody does something with the body.
 
 |Conversation|Paintings|Still live|
 |-|-|-|
-|Booth, customs key|6|Ward arriving with the case. The open key case keeps its own pictures|
+|Booth, customs key|8|nothing. The open key case keeps its own pictures|
 |Booth, reunion|7|nothing|
 |Captains' table|13|Strider's arrival, the chart and Kade pointing at the ridge|
 |Copper Reach canteen with Kade|8, also shown behind the contract|the broadcast|
 |University pub|10, plus the two that were there|nothing|
-|Last booth|5|Orrel laying down the number and Rook taking it|
+|Last booth|8|nothing|
 |Border delegation|6|nothing. In the live version the two hands passed through each other|
 
 - `windowBooth.acting.paintings(set,rows)` holds the picture, its start second and its drift for each line.
@@ -126,6 +126,15 @@ ranged from 33 to 54, so no difference can be read from it.
 agy reviewed two of the seven films with sound, the pub and the delegation. Five pub lines got a picture that fits
 their tone, the handshake was painted, and Rook's wide laugh on his last line was replaced. Its other reviews timed out,
 so the other five were judged from frames.
+
+Last pass: Ward bringing the key and Orrel handing over the number are painted too, so Orrel's turned wrist is no
+longer seen. These five pictures keep faces, hands and props in the upper two thirds, clear of the caption on a phone.
+The recorders in `scripts/previews/haven.mjs` for `hearth-last-booth` and `hearth-border-delegation` counted live
+people and failed on paintings. They now check that the right paintings appear in order.
+The `hearth-window-table` still showed the live room, because its line began before the paintings had loaded. Fixed in
+`scripts/previews/setup.js`.
+Played in the real interface at 1440 by 900 and 667 by 375 in WebGL: the pub with both answers, the key, the number and
+the handshake. All seven conversations have now also been played on desktop Canvas.
 
 ## Still open
 

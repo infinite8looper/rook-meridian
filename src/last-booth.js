@@ -229,10 +229,11 @@ const lastBooth=(()=>{
   if(stage.card?.axes===flat)r.mesh('Last booth number shadow',shade,V.add(place,[0,-.0045,0]),1,flat,30);
   for(const a of stage.cast){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}
  }
- // The talking is painted. The number crosses the table in the live booth.
+ // The talk is painted. The live booth below it opens the scene and stands in
+ // for a painting that has not arrived.
  const near=[[.98,.5,.2],[.91,.5,.08]],back=[[.91,.5,.08],[.97,.5,.2]];
  const canvases=windowBooth.acting.paintings('last',{
-  [coat]:[['orrel-easy',0,near]],[recovery]:[['orrel-grave',0,near]],[keep]:[['rook-terms',0,near],[null,4.6]],[later]:[['rook-tired',0,near]],
+  [coat]:[['orrel-easy',0,near]],[recovery]:[['orrel-grave',0,near]],[terms]:[['orrel-reaches',0,[[.92,.85,0],[.86,.9,0]]],['orrel-number',3.3,[[1,.5,0],[.96,.45,0]]]],[keep]:[['rook-terms',0,near],['rook-number',4.6,[[.95,.3,0],[.87,.3,0]]]],[later]:[['rook-tired',0,near]],
   [replyKeep]:[['orrel-respect',0,near]],[replyLater]:[['orrel-easy',0,back]]
  });
  function render(view,dt){

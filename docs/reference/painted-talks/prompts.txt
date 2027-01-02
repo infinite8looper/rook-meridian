@@ -136,6 +136,32 @@ In this set everybody stands. Close shots run from the middle of the chest up.
 4. rook-listens.png: Rook at the left of the picture, close shot, looking right at Petra. Respectful, attentive, a small smile.
 5. rook-grins.png: the same close shot of Rook. He orders a round for everybody. A full easy grin, the first careless one in the story, head turned a little to call across the room to the right.
 
+=== Booth, Ward and the customs key, first set ===
+References in ../ref/: ward-wide.jpg and ward-near.jpg show the live placing. customs-case.png fixes the steel case, the nick at its front left corner, and the brass key. In ../booth2/: three-bar.png fixes all three people, clothes, room and light. In ../booth/: ward-counts.png, Ward's face; rook-amused.png and kade-teases.png, the other two.
+The window booth of the bar at night: dark wood table, red leather bench, harbor and lit elevated railway outside, warm lamps.
+WARD: as in ward-counts.png and three-bar.png. Dark navy jacket, gray straps with metal buckles, a watch on his left wrist. In these pictures he has just come in and sits at the RIGHT, looking left at the other two.
+The case is the size of a large paperback book. It lies open flat on the table in front of Ward with its lid up, the key inside on black foam. If the small display strip in the lid is visible keep it dark with no readable letters.
+1. ward-arrives.png: wide shot of all three at the table, heads and hands in frame. Rook at the LEFT with a dented steel mug, Kade in the MIDDLE, Ward at the RIGHT. Ward has just set the open case down, one hand steadying its side. He is a little out of breath and apologetic. Kade looks at the case, Rook at Ward.
+2. ward-nick.png: closer on Ward at the RIGHT, the open case on the table before him. He points with one forefinger at the small nick in the rim of the case, and looks up at the others with a dry, amused look, about to say that somebody tried to open it with a spoon. Only Ward is in the picture.
+
+=== Booth, Ward and the customs key ===
+FRAMING, most important: the game lays a caption over the bottom third of each picture, and the scene must read without it. The camera stands a little back and looks slightly down on the table. Every face, hand and prop named below is entirely inside the UPPER TWO THIRDS of the picture (above 620 of 941 pixels). The bottom third is only the near table top, dark wood with soft lamp reflections, and nothing else. Heads stay fully in frame.
+
+Two pictures exist already in ../ward/ and are good except for the framing and the points below. Repaint both into the current directory under the same names. Attach the old picture, ../booth/pair.png and ../ref/customs-case.png each time. Same people, faces, clothes, room, light and case; natural film grain as in ../booth/pair.png, with no dotted or embossed texture on cloth, hair, wood or metal.
+1. ward-arrives.png: from ../ward/ward-arrives.png. Rook LEFT, Kade MIDDLE, Ward RIGHT, the open case on the table between Kade and Ward, whole and high enough to be seen. Kade wears no medal; instead she has the small HEARTH PATROL shield badge of ../booth/pair.png, spelled exactly so (the only lettering allowed). A small bright gouge, the nick, in the front LEFT corner of the case rim. Kade holds her head a little more upright, eyes on the case.
+2. ward-nick.png: from ../ward/ward-nick.png. Ward alone, pointing at the nick with the same dry look, head more upright.
+
+=== Last booth, the number ===
+FRAMING, most important: the game lays a caption over the bottom third of each picture, and the scene must read without it. The camera stands a little back and looks slightly down on the table. Every face, hand and prop named below is entirely inside the UPPER TWO THIRDS of the picture (above 620 of 941 pixels). The bottom third is only the near table top, dark wood with soft lamp reflections, and nothing else. Heads stay fully in frame.
+
+References in ../ref/: hearth-last-booth.png is the finished painting of this meeting. It fixes both faces, clothes, room and light. last-give.jpg and last-take.jpg show the live placing and props. hearth-number-card.png and hearth-number-card-close.png fix the card. In ../orrel/: orrel-easy.png, orrel-grave.png and rook-terms.png, the same men in this same talk.
+The last booth of the bar, late, heavy rain. Dark brown leather bench, round dark table, one brass lamp with a dome shade between the two men, rain on the curved window, harbor lights, a caged wall lamp at the right. Dim and warm. A small red matchbook lies on the table. Rook has a dented steel mug.
+ORREL: as in hearth-last-booth.png. Black man of about 65, close-cropped gray hair, clean shaven, plain black turtleneck and a plain dark wool overcoat with no insignia. He sits at the RIGHT and looks left.
+THE CARD: a thin plain brass card the size of a bank card, worn and scratched, with one tiny square black lens in a corner, a pinpoint blue light beside it and three short engraved lines. No letters or digits on it.
+1. orrel-number.png: both men in frame, Rook at the LEFT, Orrel at the RIGHT, the lamp between and a little behind. Orrel has laid the card flat on the table in front of Rook and his fingertips still rest on its near edge. Straight relaxed wrist, forearm on the table. He looks at Rook, asking a favor. Rook looks down at the card and has not touched it.
+2. rook-number.png: Rook alone at the LEFT, looking right toward Orrel, who is out of frame. He holds the card between the thumb and fingers of his LEFT hand just above the table and has made up his mind. Steady, quiet, a trace of warmth. His right forearm with the wristband rests on the table.
+3. orrel-reaches.png: Orrel alone at the RIGHT, looking left at Rook, who is out of frame. He is making a serious request. His hand is inside the breast of his overcoat, drawing out the thin brass card, of which one edge shows. Straight natural wrist. Direct, thoughtful, a little wary of the answer.
+
 === Border delegation, second set ===
 References: ../deleg/all.png fixes the room, light, clothes and places of this scene. ../deleg/rook-listens.png, ../deleg/rook-grins.png and ../deleg/petra-glad.png are the finished close-ups. Keep faces, clothes, props and light exactly the same.
 The arrivals bar at Hearth, night. Rook at the LEFT, Petra at the RIGHT, Kade between them and a step behind.

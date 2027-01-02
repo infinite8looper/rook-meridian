@@ -135,6 +135,8 @@ async function preparePreview(scene){
    // for the room or we will wait for the dry paintings instead.
    await previewRoom('Arrivals bar',()=>{barEntrance.preload();counterTalk.preload();barAisle.preload()},
     ()=>barEntrance.ready()&&counterTalk.ready()&&barAisle.ready(),scene.hearthBar==='booth'?windowBooth.pictures.first:[]);
+   // A line that began before its paintings came stays live. Begin it again.
+   if(hearthBarVisit)hearthBarVisit.act=null;
   }
   if(!scene.motion){
    if(scene.hearthArrival>=21)paint=livePreview('Hearth receiving hall',()=>arrivalTalk.ready(scene.hearthArrival),paint);
