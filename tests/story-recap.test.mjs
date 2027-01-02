@@ -15,7 +15,14 @@ test('every Hollow Choir order has a reason on the pause screen, in the log and 
  // Entries are in order and none of them starts after the last order.
  assert.ok(run(`hollowReasons.every((rows,i)=>rows[0][0]===1&&rows.every((r,j)=>(!j||r[0]>rows[j-1][0])&&r[0]<=ClassicStory[i].steps.length))`));
  run("p.chapter=1;p.mission={source:'story',index:1,step:3,n:0,system:'Colorado'};p.system='New York';p.port=null;pausePage()");
- assert.match(run('ui.innerHTML'),/Why<\/b> Ashby broke through at Verdant Reach\./);
+ assert.match(run('ui.innerHTML'),/Why:<\/b> Ashby broke through at Verdant Reach\./);
+ // On a short screen the buttons come first, so Resume stays in reach.
+ const order=()=>run("ui.innerHTML.indexOf('story-reason')<ui.innerHTML.indexOf('>Resume')");
+ assert.equal(order(),true);
+ run('globalThis.tall=innerHeight;innerHeight=375;pausePage()');
+ assert.match(run('ui.innerHTML'),/Why:<\/b> Ashby broke through/);
+ assert.equal(order(),false);
+ run('innerHeight=tall;pausePage()');
  run('logPage()');
  const log=run('ui.innerHTML');
  assert.match(log,/The story so far<\/span><h2>Ashby<\/h2><p>Ashby broke through/);

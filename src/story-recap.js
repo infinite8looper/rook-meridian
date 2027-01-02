@@ -153,10 +153,12 @@ function storyReason(){
  if(m)return {key:'hollow/'+m.index+'/'+m.step,lines:[hollowReason(m.index,m.step)].filter(Boolean)};
  return p.chapter?{key:'hollow/after/'+p.chapter,lines:[hollowRecaps[p.chapter-1]]}:null;
 }
+// A short screen shows its buttons first and the reason below them.
+function reasonBelow(){return globalThis.innerHeight<=520}
 function reasonNote(){
  if(p?.slot==='register')return '';
  const reason=storyReason();
- return reason?.lines.length?'<p class="story-reason"><b>'+(p.mission||p.recruitment?'Why':'So far')+'</b> '+esc(reason.lines.join(' '))+'</p>':'';
+ return reason?.lines.length?'<p class="story-reason"><b>'+(p.mission||p.recruitment?'Why:':'So far:')+'</b> '+esc(reason.lines.join(' '))+'</p>':'';
 }
 // The log opens with this card. Earlier chapters fold away behind it. The
 // Second Register keeps its own notes, which follow this card in the log.

@@ -135,13 +135,6 @@
   "replaces": "He asked for that before he let the ship go. Give him his own copy of the statement. He’s seen enough freight change hands without a receipt."
  },
  {
-  "speaker": "Kade",
-  "text": "Rook, I’ve sent the remaining three thousand. All three cruisers and the guard ship checked in. That’s every hull on the relief order.",
-  "scene": "The Hollow Choir, chapter 3. Radio over Pale Reach, after the battle",
-  "direction": "Kade, letting out a breath. She is surprised that nobody was lost. Lean on 'All three' and 'every'.",
-  "replaces": "Rook, I’ve sent the remaining three thousand. Both cruisers and the guard ship checked in. That’s every hull on the relief order."
- },
- {
   "speaker": "Elias Rook",
   "text": "What about Ward? The last I heard, he was taking a convoy into Foundry.",
   "scene": "The Hollow Choir, chapter 3. Private radio near Copper Reach",

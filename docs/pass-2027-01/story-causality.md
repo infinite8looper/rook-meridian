@@ -1,0 +1,106 @@
+# Story causality: why each step follows the last
+
+Both campaigns were read in play order, as a first-time player would see them. The question for every order was: does the player know what led here, what the job is for, and what is still unknown?
+
+Line numbers marked "was" refer to commit 90160038, before this pass.
+
+## What was wrong
+
+1. **No screen in the main campaign said why.** Orders, Pause and the Mission log gave the action ("Dock", "Destroy crystal 5") and nothing else. The briefs for chapters 2 to 13 were in the data but never shown.
+2. **Reasons arrived after the work.** In The Second Register, orders named a place before anyone connected it to the last discovery.
+3. **Earning intervals cut the thread.** A player could spend an hour on freight between chapters, and nothing afterward said what Kade was looking for.
+4. **Single lines dropped the link.** They are listed by chapter below.
+
+## What changed
+
+- `src/story-recap.js` (new) holds a reason for every main campaign order and a summary for every finished chapter, in Rook's voice. Each says what nobody knows yet where that matters.
+- The reason appears on Pause, at the Mission desk, on the active assignment and on each story dispatch. The Mission log opens with "The story so far", with earlier chapters folded below it. Between chapters it says what Rook is waiting for.
+- The Second Register has new briefs (13), order texts (40) and log notes. Each log note but the last ends with the next step and its reason.
+- 46 spoken lines were reworded in place. They are in `lines-to-record.json` with directions, and they are silent until recorded.
+- No scene was cut, moved or shortened. No fight or ending changed.
+
+## The Hollow Choir
+
+Each chain reads: because of this, Rook does that, but something gets in the way.
+
+**1. Haven to Foundry.** Haven Seven burns with Rook's ship, so he needs pay and a ship, so he flies Ward's escort. But raiders know the convoy's schedule, so Ward hunts their base. Kestrel's recorder points to it.
+- Kade never said why Ward wanted help. Was: "Ward wants a second pair of eyes." (`src/hearth-recruitment.js:30`). Now raiders keep hitting his convoys.
+- The dead admiral was a passing fact. Was: "Meanwhile a Rheinland admiral died over Manhattan." (`src/classic-campaign.js:49`). Now he came to talk peace, and the Directorate blames Concord.
+- The recorder led nowhere. Was: "While I chase the paperwork, take a freight run." (`src/patrol-sweep.js:39`). Now Kade wants to know who told the raiders which ships to rob.
+
+**2. Ashby.** The depot held Ashby's artifacts, so Kade wants him alive to name who clears his freighters. But men with the Haven passenger list are looking for survivors.
+- Ashby had no link to the depot. Was: "Rook, a man named Ashby is moving artifacts across the border." (`src/ashby-briefing.js:7`).
+- The list was not explained. Was: "It's the boarding list. There's a mark by my name." (`src/ashby-briefing.js:28`).
+- The order to go back to the stairs gave no reason (`src/ashby-briefing.js:223`). It now says a man in a hospital coat is waiting.
+
+**3. Pale Reach.** Ashby gives up a warehouse of stones, so Kade takes them to a laboratory. But Strider's cruisers are ordered away before it is attacked.
+- Milo Rell's death was not tied to Haven. Was: "Milo Rell sent his clearance." (`src/lonner-warning.js:28`).
+- The stones had no purpose. Was: "Willard has the instruments to examine Ashby's cargo." (`src/classic-campaign.js:87`).
+- The chapter ended without a question. Was: "Find me on Hearth once you've had t…" (`src/classic-campaign.js:100`). Kade now goes to find out who sent the cruisers away.
+- The interval text had Kade "tracing Greyfin" before anyone knew it was missing (`src/hearth-departure.js`).
+- Rook said he saw Ward leave the receiving deck (`src/sunward-return.js:12`), which no scene showed. Corrected.
+
+**4. The stone.** Strider's ship turns out to have been written off years ago, and Kez is killed for a stone from Haven. So Rook and Kade run, to find out what it is. But the patrol follows them, and they have to split up.
+- No spoken line changed. The orders gave no reason to visit Van Esch, Mair or Tobin; the reasons for steps 3, 5, 7 and 8 now do.
+
+**5. Senet.** Quill is missing, so they look for the colleague who dug up the stone. But the Directorate has come for her too.
+- Kade said "We went to Quill's lab first" (`src/quill-expedition.js:141`), though she went alone. Corrected.
+
+**6. Quill.** Senet can read only half of the stone, so they need Quill, so Rook has to win his pilot's trust. But the Directorate finds the shop.
+- Kade treated Krell as a protector before anyone called him one. Was: "He read my name from a list." (`src/bellwether.js:74`). Quill now says that Krell told him to run and offered to hide him.
+
+**7. Krell.** The scientists need shelter, so they go to Krell. He is safe, but the stone is only half of the answer.
+- Nobody said what the Folio was for. Was: "The instruction we're missing is on vellum." (`src/krell-refuge.js:189`). Now: "We can read where the stone points. What it's for is written on vellum."
+
+**8. Glass Heron.** Takase took the Folio, so they take his ship. But the case is empty.
+- Was: "We need the Meridian Folio." (`src/shipyard-raid.js:11`). Kade now says what is lost without it.
+- Onda spoke before anyone introduced him (`src/shipyard-raid.js:7`). Kade now does.
+
+**9. Takase.** The berth number leads to Takase's retreat, so Rook goes in with Onda. But something else was living in Takase, and Onda dies.
+- Von Kessel had no stated value. Was: "someone in the Directorate who can tell us what happened to our ships" (`src/arch-sortie.js:148`). Now he designs ships there and has seen what the Choir is building.
+
+**10. Von Kessel.** The Choir is building ships, so Rook brings out the man who drew the yard. But the ships are nearly finished, so they are destroyed first.
+- There was no stake (`src/directorate-extraction.js:16`), no reason to go to Amber Rest (`:54`), and the ships were not identified (`:58`). All three lines now say so.
+
+**11. Ivers.** The Choir gives Concord's orders in the president's name, so they look for the real one. But she may not be herself.
+- Was: "I want you to bring her out alive." (`src/presidential-rescue.js:8`). Orrel now says first that she can stop the war.
+
+**12. The cell.** The Folio needs power, so they steal a Choir cell. But the Choir follows it.
+- Was: "One recovery flight for Senet and Quill." (`src/choir-lair.js:17`). Kade now says what the cell is for.
+
+**13. The gate.** The Folio is a key to the gates the Choir feeds on, so Rook flies it to the lock.
+- No spoken line changed. The reasons for steps 1 to 9 explain the key, the lock and what waking the gates does. The climax is an 86.5 second film without speech, so readers of the transcript cannot see it.
+
+## The Second Register
+
+Quotes are the old briefs in `src/campaign.js`, at the line given.
+
+- **1. A Minute Missing** (was line 28). Because the register calls Vale dead and he has just telephoned, Kade hires Rook to read the beacon; but a minute is gone. The old brief did not say who was hiring, or that a whole convoy was lost with him.
+- **2. Second Shift** (45). Because one ship escaped, its crew can testify; but someone wants them stopped. Was: "the only crew willing to testify". It never said to what, or that 27 ships were missing.
+- **3. Under Seal** (63). Because the salvage rights were sold before the attack, the claim buoy can name the seller. Was: "A claims buoy broke apart". It did not say what such a buoy is.
+- **4. The Bidder** (80). Because the stamp is Yarrow's, Rook goes to her auction. Was: "A Crown League underwriter", with no link to the stamp.
+- **5. Half Fare** (97). Because Yarrow asks about the route, Vale admits that he lied. Was: "Vale wants to show you why", with no "why" to refer to.
+- **6. Carbon Copy** (114). Because nobody is looking for the families, Ena listens for their launch. Was: "an unexpected second use for an acoustic experiment".
+- **7. The Third Vale** (131). Because the launch crossed to New Tokyo, customs has a file; but it has to arrive.
+- **8. The Long Ward** (148). Because the file says quarantine, Rook goes to look. Was: "The quarantine anchorage is empty", which gave away the discovery.
+- **9. Bearer Bond** (165). Because Nell got them out and left word with a courier, Rook races Yarrow for the seal.
+- **10. Proof of Life** (182). Because the seal opens the captains' record, they can call the convoy.
+- **11. Borrowed Water** (199). Because Nell answers and their water plant has failed, Rook recovers the condenser.
+- **12. Dead Reckoning** (216). Because only a ship in port cancels a claim, Yarrow blockades the way home.
+- **13. In Good Order** (234). Because they are still dead on paper, a clerk has to count them in.
+
+COUNTS
+
+## Proposals that need a scene or a fight to change
+
+These were not made, because the brief ruled out moving scenes.
+
+1. Chapters 8 to 10: the meeting is played before the order that announces it, so the order to "meet" somebody comes late. Issuing the order first would fix it.
+2. Chapter 4: show Rook or Kade keeping the stone when they separate. Nobody says who carries it.
+3. Chapter 10: give the Amber Rest fight a distress call before its ten attackers appear.
+4. Chapter 12: several radio lines play after the event they describe (the fourth crossing and the landing).
+5. The Second Register, chapter 10: let the player hear Nell's first reply.
+
+## How to repeat this
+
+`scripts/play/story-transcript.mjs` writes the play-order transcript, and `scripts/play/cold-read.mjs` gives it to a reader one chapter at a time. Both are described in `scripts/play/README.md`.
