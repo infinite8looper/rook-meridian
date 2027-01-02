@@ -909,7 +909,7 @@ function recorderPage(){
 // Derive the evidence from completed chapters. Older pilots keep their
 // notes even after the last fifty flight history entries have rolled off.
 const valeNotes=[
- 'Vale’s convoy was listed lost with all hands, and then he rang Kade for a drink. A whole minute has been cut from the beacon that logged them. The claims office wants that forgotten. I know what it is to argue with a list that says you’re dead. Next: get his crew to the clerk at Pueblo, in Colorado, because they saw who did the shooting.',
+ 'Vale and twenty-seven more ships were listed lost with all hands, and then he rang Kade for a drink. A whole minute has been cut from the beacon that logged them. The claims office wants that forgotten. I know what it is to argue with a list that says you’re dead. Next: get his crew to the clerk at Pueblo, in Colorado, because they saw who did the shooting.',
  'Second Shift is the only ship of twenty-eight that got away. Ada says somebody bought the salvage rights before the first shot, so somebody gets paid if the rest never come home. Whoever sold them put a stamp on the claim buoy. Next: find its pieces in California.',
  'One stamp for twenty-eight ships, sold together six hours before they left port. The seller knew. Her name is Marta Yarrow, and she is auctioning the cargo in New London. Next: see what she’s selling. I don’t know yet where the other twenty-seven ships are.',
  'Lot seven is the infirmary launch Vale’s niece was working on. Yarrow asked what route he filed for it. He said Leeds, but that’s only where it loaded. Next: meet him there and see what the convoy was really carrying.',
