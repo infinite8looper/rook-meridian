@@ -19,6 +19,10 @@ Set `ROOK_CPU_PROFILE=1` for a separate diagnostic flight. Chrome writes
 in the Performance panel. Measure frame rates on a second run with sampling
 off. Keep the pilot, renderer, viewport and route the same.
 
+### Film the people in a live scene
+
+`cast-studio.mjs` keeps one Chrome open with the game loaded. `cast-film.mjs` takes films and stills from it, and `cast-portraits.mjs` takes faces. Each scene is drawn by the game's own render call, and a film has the recorded voices under it. The commands, scene names and joint measurements are in [the cast notes](../../docs/pass-2027-01/motion-cast.md).
+
 ### Check cockpit interference
 
 Run `node scripts/play-driver.mjs --scenario scripts/play/projector-bands.mjs --width 1440 --height 900 --output dist/review/check-bands`. Repeat with 390 × 844 in a separate output directory. The scenario takes the live windshield ink in both seats, adds stripes to expose any gaps, and compares all 128 scan addresses against the unculled effect at that viewport size. Use normal motion settings so interference is enabled.

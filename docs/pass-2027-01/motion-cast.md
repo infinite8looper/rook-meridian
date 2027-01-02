@@ -46,6 +46,39 @@ head angle, limb overlap, hand speed and planted-foot slide, each with its line 
   together at the armhole. The same pose reaches WebGL through `castPose` in `src/renderer.js`.
 - Mouth tracks still come from the recordings in the same form. Nothing changes for new takes.
 
+## Measured
+
+Eight samples a second through every line, base 90160038 against this branch. A reading is listed when a
+wrist bends past 72 degrees or 33 sideways, or an elbow past 148.
+
+|Scene|Before|Now|
+|-|-|-|
+|`entrance`|Patron's wrist 100, 60 sideways|None|
+|`booth`|Kade's wrist 94, 52 sideways|Rook's hidden wrist 49 sideways, behind his cup|
+|`stairsPad`|Lonner's wrist 84, 68 sideways|None|
+|`stairsWitness`|Rook's wrist 100, elbow 170|None|
+|`apronOfficer`|Kez's wrist 75 sideways, officer's wrist 74|None|
+|`copper`|Kade's wrist 91|Rook's hidden wrist 49 sideways|
+|`captain`|Kade's wrist 90, 67 sideways, elbow 150|Rook's hidden wrist 49 sideways, Kade's 37|
+|`delegation`|Kade's wrists 95 and 86|None|
+|`golden`|Senet's wrist 125, Kade's elbow 164 when the blast hits|None|
+|`pool`|Kade's wrist 56 sideways for a moment|The same. The hand looks natural at that frame|
+|`pub`|Rook's wrist 80, elbow 154 in line 10|The same. That arm is out of frame|
+|`lastBooth`|Rook's and Orrel's wrists 49 sideways|The same, both behind a cup or a sleeve|
+
+The game ran at 59.6 to 59.9 frames a second through the arrival, the bar and the equipment bay, clicked
+and keyed as a player would, on an M2 Max with the machine under heavy load.
+
+Eight scenes were also drawn on the Canvas fallback and looked right as stills.
+
+## Still open
+
+- Motion was judged from consecutive frames and the readings above, with no outside viewer on the new films.
+- Cream slivers show inside Marr's collar, and a tone seam at Kade's right wrist when she is seated.
+- A thin dark slit remains under the near patron's arm in the bar, seen from behind.
+- At the pub table Kade's hand floats slightly above the newspaper.
+- The scenes that a player sees only as paintings have no live people, and were left alone.
+
 ## Tests changed on purpose
 
 `tests/motor-cast.test.mjs`: the expression row now carries the knit of the brow (`2+knit` in its ninth
