@@ -9,12 +9,12 @@ const barDelegation=(()=>{
  const loose=k=>({thumb:[.05,.08,.08],index:[.10*k,.16*k,.10*k],middle:[.14*k,.20*k,.12*k],ring:[.18*k,.24*k,.14*k],little:[.20*k,.26*k,.16*k]});
  Object.assign(shapes,{rookGreets:{left:loose(.5),right:loose(.55)},petra:{left:loose(1),right:loose(.55)},kadeOpen:{left:loose(.45),right:loose(.45)}});
  const blocking={delegation:{
-  rook:{belt:[-.52,.955,-1.66],face:[1,.50],turn:.62,chest:[-.02,.01],feet:[[-.56,ankle,-1.52],[-.46,ankle,-1.80]],phase:.11,
+  rook:{belt:[-.52,.955,-1.66],face:[1,.50],turn:.84,chest:[-.02,.01],feet:[[-.56,ankle,-1.52],[-.46,ankle,-1.80]],phase:.11,
    right:hand([-.60,.90,-1.36],[.10,-1,.06],[.10,0,-1],[-.72,1.14,-1.44]),
    left:hand([-.36,.90,-1.86],[.10,-1,.04],[-.20,0,1],[-.48,1.14,-1.92])},
-  kade:{belt:[-.005,.925,-1.92],face:[.16,1],turn:.60,chest:[-.02,-.01],feet:[[-.13,ankle,-1.90],[.12,ankle,-1.96]],phase:.26,
+  kade:{belt:[-.005,.925,-1.92],face:[.16,1],turn:.86,chest:[-.02,-.01],feet:[[-.13,ankle,-1.90],[.12,ankle,-1.96]],phase:.26,
    right:down(-.27,-1.88,-1),left:down(.27,-1.88,1)},
-  petra:{belt:[.56,.925,-1.68],face:[-1,.42],turn:.62,chest:[-.01,-.01],feet:[[.56,ankle,-1.84],[.54,ankle,-1.54]],phase:.58,
+  petra:{belt:[.56,.925,-1.68],face:[-1,.42],turn:.84,chest:[-.01,-.01],feet:[[.56,ankle,-1.84],[.54,ankle,-1.54]],phase:.58,
    right:hand([.44,.885,-1.90],[-.08,-1,.03],[.12,0,1],[.55,1.12,-1.93]),
    left:hand([.62,.885,-1.40],[-.06,-1,.05],[-.10,0,-1],[.72,1.12,-1.46])}}};
  const eyes={rook:[-.43,1.69,-1.60],kade:[.01,1.63,-1.83],petra:[.46,1.62,-1.63]};

@@ -474,7 +474,8 @@ function motorPoolParty(record,view){
    palmPitch:s=>s>0?-.24*(1-release):0,
    supportMark:[93.751,1.004,3.487],
    grips:s=>s<0?[93.831,1.004,3.852]:[tag[0]-.04,1.019+.004*(1-release)+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
- else cast.push({role:'clerk',pos:officer,yaw:2.02,phase:.47,look:V.add(rook,[0,1.5,0]),jaw:0});
+ else cast.push({role:'clerk',pos:officer,yaw:2.38,phase:.47,look:V.add(rook,[0,1.47,0]),...articulation('Equipment clerk'),
+   nod:-.05*arrivalEase(view.age,.25,.6)*(1-arrivalEase(view.age,.7,1.3))-.04*arrivalEase(view.age,2.5,2.9)*(1-arrivalEase(view.age,3,3.6)),brow:.3*arrivalEase(view.age,1.6,2.1)*(1-arrivalEase(view.age,3.4,4.2)),smile:.25*arrivalEase(view.age,2.6,3.2)});
  let camera;
  // Watch from the opposite side of the bench near seated eye height.
  if(cameraMode==='pair')camera=lookAt([95.09,1.344,3.186],[93.71,1.239,3.153],.603);

@@ -265,6 +265,13 @@ const slateDeck=(()=>{
   const camera=lookAt(V.add(eye,[.009*Math.sin(t*.71),.006*Math.sin(t*.53+1),0]),at,fov);
   camera.closeupDetail=true;return camera;
  }
+ // Turn from one mark to another about the watcher's own eyes. A straight line
+ // between two marks can pass through the head and spin it round in a frame.
+ function turnTo(from,a,b,t){
+  const u=V.sub(a,from),v=V.sub(b,from),yaw=Math.atan2(u[0],u[2]),by=Math.atan2(Math.sin(Math.atan2(v[0],v[2])-yaw),Math.cos(Math.atan2(v[0],v[2])-yaw));
+  const d=Math.hypot(u[0],u[2])*(1-t)+Math.hypot(v[0],v[2])*t,at=yaw+by*t;
+  return [from[0]+d*Math.sin(at),a[1]+(b[1]-a[1])*t,from[2]+d*Math.cos(at)];
+ }
  function reach(at,wrist,fingers,palm,weight=1){return goldenReach(at.pos,at.yaw,wrist,fingers,palm,weight)}
  // Both palms cradle the open case until the custody form is signed.
  function casePose(held,clock){
@@ -283,20 +290,20 @@ const slateDeck=(()=>{
   for(const part of ['wrist','fingers','palm'])right[part]=V.mix(rest[part],open[part],ask);
   const glance=smoothStep(clamp(Math.sin(clock*.37)*3-1.7,0,1));
   people.push({...rook,role:'rook',phase:.83,body:sway(2.3),hands:side=>side>0?right:null,
-   look:following?V.mix(pod,eyes.kade,speaker==='rook'?.35:glance):V.mix(eyes.kade,frame.deckKey==='guard'||frame.deckKey==='witness'?far:[5.2,1.5,5],speaker==='rook'?.12*glance:.35*glance)});
+   look:following?turnTo(eyes.rook,pod,eyes.kade,speaker==='rook'?.35:glance):V.mix(eyes.kade,frame.deckKey==='guard'||frame.deckKey==='witness'?far:[5.2,1.5,5],speaker==='rook'?.12*glance:.35*glance)});
   const settle=goldenHold('case',held?1:0,held?1:0,3.4),say=goldenHold('say',+(speaker==='kade'&&!held&&['ward','interview'].includes(frame.deckKey)&&t>.4&&t<4.6),0,3.6);
-  const hold=side=>reach(kade,[side*.165,1.030,.215],[-side*.36,.05,1],[-side*.42,.88,.05]);
+  const hold=side=>reach(kade,[side*.128,1.030,.245],[-side*.36,.05,1],[-side*.42,.88,.05]);
   const bench=reach(kade,[-.33,1.015,.30],[-.25,-.18,1],[0,-1,-.1]),talk=reach(kade,[.24,1.13,.34],[-.12,.14,1],[-.35,.88,.1]),low=reach(kade,[.235,1.0,.06],[-.55,-.45,.62],[-1,.1,-.2]);
   people.push({...kade,role:'kade',phase:.58,body:sway(1.1),hands:side=>{
    const from=side<0?bench:low,out={weight:1};
    for(const part of ['wrist','fingers','palm'])out[part]=V.mix(side<0?from[part]:V.mix(from[part],talk[part],say),hold(side)[part],settle);
    return out;
-  },look:following?V.mix(pod,eyes.rook,speaker==='kade'?.15:.45*glance):frame.deckKey==='posting'?V.mix(far,eyes.rook,smoothStep(clamp((t-2.4)/1.2,0,1))):
+  },look:following?turnTo(eyes.kade,pod,eyes.rook,speaker==='kade'?.15:.45*glance):frame.deckKey==='posting'?V.mix(far,eyes.rook,smoothStep(clamp((t-2.4)/1.2,0,1))):
    V.mix(eyes.rook,held?casePose(true,clock).pos:[1,1.4,9],speaker==='kade'?.16*glance:.42*glance)});
   const walking={along:state.on,distance:state.leg?21:13,strides:state.leg?30:18};
   if(state.z<31){
-   const medic=[0,0,state.z-2.09],grip=side=>({wrist:[side*.313,1.158,state.z-1.752],fingers:[side*.04,-.34,.94],palm:[0,-.94,-.34],weight:1});
-   people.push({role:'medic',pos:medic,yaw:0,phase:.44,...walking,body:[0,-.13,0],hands:grip,look:[0,1.45,state.z+(deckAge>3?1:.2)]});
+   const medic=[0,0,state.z-2.16],grip=side=>({wrist:[side*.313,1.158,state.z-1.752],fingers:[side*.04,-.34,.94],palm:[0,-.94,-.34],weight:1});
+   people.push({role:'medic',pos:medic,yaw:0,phase:.44,...walking,body:[0,-.20,0],hands:grip,look:[0,1.45,state.z+(deckAge>3?1:.2)]});
    people.push({role:'guard',pos:[1.52,0,state.z+.98],yaw:0,phase:.12,...walking,body:[.10*Math.sin(clock*.5),-.03,0],
     look:!state.leg&&state.z>-1.4&&state.z<1.4?V.mix([1.5,1.6,state.z+9],[1.9,1.45,state.z+3],.7):[1.5+3*Math.sin(clock*.33),1.55,state.z+9]});
   }

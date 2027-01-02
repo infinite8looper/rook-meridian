@@ -123,32 +123,33 @@ const arrivalHall=(()=>{
  // sides. Loose folds run across it from the belt.
  const strap=.44;
  // His measured height above the mattress in centimetres, every 5 cm from
- // the ribs to the toes and from the far side to the near one.
- const under=[[6,20,26,28,31,34,34,34,33,33,32,22,6],
-  [6,20,26,28,31,34,34,34,33,33,32,22,6],
-  [6,20,26,28,31,34,34,34,33,33,32,22,6],
-  [6,20,26,28,31,34,34,34,33,33,32,22,6],
-  [6,20,26,28,30,31,34,33,34,33,32,22,6],
-  [6,20,27,29,30,32,33,34,34,34,33,22,6],
-  [6,20,27,29,30,32,33,34,34,34,33,22,6],
-  [6,20,28,29,31,32,33,34,34,34,33,22,6],
-  [0,23,28,29,31,33,34,34,34,34,34,25,0],
-  [0,24,29,29,31,33,34,36,37,36,34,24,0],
-  [0,24,29,30,32,34,36,37,38,37,36,29,0],
-  [0,24,30,31,32,35,35,38,38,38,37,29,0],
-  [0,24,30,31,33,35,36,38,38,38,36,28,0],
-  [0,0,25,30,31,33,35,37,38,37,36,27,0],
-  [0,0,24,26,26,26,31,34,37,36,34,24,0],
-  [0,0,22,24,26,25,24,31,34,34,29,22,0],
-  [0,0,22,22,24,23,21,24,31,29,25,20,0],
-  [0,0,20,22,22,21,19,22,24,25,22,18,0],
-  [0,0,19,20,21,20,18,20,22,22,21,15,0],
-  [0,8,17,19,20,17,17,18,20,21,18,13,0],
-  [0,9,21,22,20,16,18,15,18,21,23,22,0],
-  [0,21,26,26,24,20,19,18,21,23,23,23,22],
-  [0,26,26,26,26,24,19,19,22,23,23,23,22],
-  [0,23,26,26,24,21,19,16,19,22,23,22,19],
-  [0,0,23,23,21,9,16,4,14,19,20,19,0]];
+ // the ribs to the toes and from the far side to the near one, bridged the
+ // way slack cloth bridges the gap between two legs.
+ const under=[[3,11,14,16,19,20,21,21,21,20,14,10,3],
+  [3,11,14,16,19,20,21,21,21,20,14,10,3],
+  [3,11,14,16,19,20,21,21,21,20,14,10,3],
+  [3,11,14,16,19,20,21,21,21,20,14,10,3],
+  [3,11,14,16,19,20,21,21,21,20,14,10,3],
+  [6,14,14,17,19,20,21,19,17,15,12,9,3],
+  [8,16,15,18,19,20,21,21,23,18,16,10,3],
+  [6,14,15,18,18,20,21,21,23,22,15,11,3],
+  [3,11,16,19,19,19,21,22,23,22,16,11,3],
+  [3,11,16,19,20,20,22,23,20,18,15,11,3],
+  [3,11,15,19,20,21,22,23,23,24,20,11,3],
+  [3,10,15,19,19,21,22,26,27,26,21,11,3],
+  [3,11,17,20,21,21,23,26,28,26,21,11,3],
+  [3,9,12,17,18,18,21,26,27,26,21,11,3],
+  [3,8,11,16,18,17,18,23,26,25,18,11,3],
+  [3,7,10,16,16,14,15,18,21,21,17,11,3],
+  [3,7,10,15,15,13,13,16,18,18,15,11,3],
+  [3,7,9,14,15,13,12,14,17,17,13,10,3],
+  [3,7,10,15,15,14,12,14,17,17,13,10,3],
+  [3,8,11,15,16,14,12,13,17,16,13,10,3],
+  [3,10,14,16,17,15,13,13,16,16,16,16,3],
+  [3,11,24,26,23,18,15,16,20,26,26,24,3],
+  [3,11,31,31,28,17,14,15,20,26,26,24,3],
+  [3,10,15,16,15,12,11,11,12,14,20,17,3],
+  [3,8,9,9,9,8,7,7,8,8,9,9,3]];
  // A cubic spline through that relief hangs like heavy cloth.
  function relief(x,z){
   const u=(x+.2)/.05,v=(z+.3)/.05,i=Math.floor(u),j=Math.floor(v),w=t=>[(1-t)**3/6,(3*t**3-6*t*t+4)/6,(-3*t**3+3*t*t+3*t+1)/6,t**3/6],a=w(u-i),b=w(v-j);
@@ -156,7 +157,7 @@ const arrivalHall=(()=>{
   return y*.01;
  }
  function lay(x,z){
-  const fold=.0045*Math.sin(19*x+9*z+2.1*Math.sin(5*x))+.0035*Math.sin(37*x-17*z+1.7*Math.sin(9*z))+.0025*Math.sin(13*z+31*x);
+  const fold=.0065*Math.sin(15*x+13*z+2.6*Math.sin(5*x))+.0045*Math.sin(23*x-29*z+1.9*Math.sin(9*z))+.0020*Math.sin(17*z+31*x);
   const near=Math.exp(-(((x-strap)/.05)**2));
   return bed+relief(x,z)+.017-.008*near+fold*(1-.7*near);
  }
@@ -169,9 +170,10 @@ const arrivalHall=(()=>{
  let wool=null;
  function blanket(){
   if(wool)return wool;
-  const m=blank(woolArt),nx=150,nt=72,x0=-.215,x1=1.03,T=2,rows=[],rust=[.33,.165,.095];
+  const m=blank(woolArt),nx=150,nt=72,x0=.085,x1=1.015,T=2,rows=[],rust=[.33,.165,.095];
   for(let j=0;j<=nt;j++)rows.push(Array.from({length:nx+1},(_,i)=>{
    const t=-T+2*T*j/nt,x=x0+(x1-x0)*i/nx+.010*Math.sin(9*t)*(i===0?1:0),e=.004,p=drape(x,t);
+   p[1]+=.020*Math.exp(-(((i-5)/4)**2));
    const n=V.unit(V.cross(V.sub(drape(x,t+e),drape(x,t-e)),V.sub(drape(x+e,t),drape(x-e,t))));return {p,n:n,t,x};
   }));
   for(let j=0;j<nt;j++)for(let i=0;i<nx;i++)for(const [a,b] of [[j,i],[j+1,i+1],[j,i+1],[j,i],[j+1,i],[j+1,i+1]]){
@@ -194,7 +196,6 @@ const arrivalHall=(()=>{
   pipe(m,[[strap-.026,y-.004,.10],[strap+.026,y-.004,.10]],.003,brass,8);return m;
  }
  // Brass thumb reader on a short pedestal, high enough to clear a caption.
- // Its glass brightens while it reads.
  const reader=[-.090,counterTop+.12,0.133];
  function box(m,lo,hi,tone,slope=0){
   const c=(x,y,z)=>[x?hi[0]-(y?slope:0):lo[0]+(y?slope:0),y?hi[1]:lo[1],z?hi[2]-(y?slope:0):lo[2]+(y?slope:0)];
@@ -210,9 +211,20 @@ const arrivalHall=(()=>{
   for(const s of [-1,1])for(const q of [-1,1])pipe(m,[[x+s*.057,y+.045,z+q*.041],[x+s*.057,y+.048,z+q*.041]],.0035,worn,8);
   return m;
  }
- function glass(level){
-  const m=blank(null,{});delete m.surfaceAtlas;const [x,y,z]=reader,tone=[.62,.34,.10].map(v=>v*level),h=y+.0475;
-  for(const q of [[-.041,-.031],[.041,.031],[.041,-.031],[-.041,-.031],[-.041,.031],[.041,.031]])push(m,[x+q[0],h,z+q[1]],[0,1,0],tone,[-1,-1]);
+ // The admission form lies over the glass. It rises on the brass rim and
+ // droops past the edges. The light comes through where the thumb presses.
+ function form(level){
+  const m=blank(null,{});delete m.surfaceAtlas;const [x,y,z]=reader,nx=20,nz=24,w=.116,d=.126;
+  const at=(i,k)=>{
+   const u=(i/nx-.5)*w,v=(k/nz-.47)*d,over=Math.max(Math.abs(u)-.040,Math.abs(v)-.030,0),past=Math.max(Math.abs(u)-.050,Math.abs(v)-.042,0);
+   return [x+u,y+.0484+.0045*clamp(over/.005,0,1)-9*past*past-.10*past,z+v];
+  };
+  for(let i=0;i<nx;i++)for(let k=0;k<nz;k++){
+   const u=((i+.5)/nx-.5)*w,v=((k+.5)/nz-.47)*d,lit=Math.exp(-((u/.030)**2+(v/.023)**2)*1.1)*Math.max(0,level-.25);
+   const print=(k===2||k===3)&&i>2&&i<11||k>17&&k%2===0&&i>1&&i<(k===22?10:18),frame=(i===4||i===15)&&k>=5&&k<=15||(k===5||k===15)&&i>=4&&i<=15;
+   const ink=print?.42:frame?.58:1,tone=[.60*ink+.9*lit,.50*ink+.34*lit,.35*ink+.02*lit];
+   const q=[at(i,k),at(i+1,k),at(i+1,k+1),at(i,k+1)];for(const n of [0,2,1,0,3,2])push(m,q[n],[0,1,0],tone,[-1,-1]);
+  }
   return m;
  }
  const meshes=new Map(),keep=(key,make)=>{if(!meshes.has(key))meshes.set(key,make());return meshes.get(key)};
@@ -224,7 +236,7 @@ const arrivalHall=(()=>{
   put('floor '+key,()=>ground.mesh,30);
   if(name==='desk'){
    put('counter',()=>keep('counter',counter),30);put('reader',()=>keep('reader',readerBox),17);
-   const glow=Math.round(level*8)/8;put('reader glass '+glow,()=>glass(.55+.9*glow),30);
+   const glow=Math.round(level*8)/8;put('admission form '+glow,()=>keep('form '+glow,()=>form(glow)),30);
   }
   if(trolley){
    const at=cart[name];

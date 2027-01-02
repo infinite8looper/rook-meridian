@@ -139,7 +139,6 @@ const pubTable=(()=>{
    look:V.mix(cue.target,at(-.06,.8,2.64),cue.down),brow:brow+cue.lift,smile:smile+cue.smile,jaw:0,closed:role==='kade'?(view.company?.14:.34):.06};
   if(mouth){
    a.speech=mouth;a.jaw=mouth.jaw;
-   if(role==='kade')a.jaw=Math.min(.92,a.jaw*1.67+.075+.049*Math.min(1,(mouth.press||0)/.7));
   }
   a.pad=arms[1].wrist;
   return a;

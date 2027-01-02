@@ -82,7 +82,7 @@ const copperTalk=(()=>{
     head:V.add(play.head,[.011*Math.sin(t*.83+phase*23),.008*breath+play.nod+(mouth?.020*mouth.jaw:0),.010*Math.sin(t*.47+phase*31)+play.smile*.02])},
    look:play.look,brow:play.brow,smile:play.smile*(talking?.7:1),jaw:0};
   if(role==='kade')arms[0].lift=play.hand;
-  if(mouth){a.speech=mouth;a.jaw=role==='kade'?Math.min(.92,mouth.jaw*1.67+.075+.049*Math.min(1,(mouth.press||0)/.7)):mouth.jaw}
+  if(mouth){a.speech=mouth;a.jaw=mouth.jaw}
   arms[1].contactPad=a.fitted?.bones[1].w;a.pad=arms[1].wrist;
   return a;
  }
@@ -112,6 +112,7 @@ const copperTalk=(()=>{
   step(view,dt);
   const stage=party(view,!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),r=renderer;
   copperCanteen.render(stage.camera,view.clock,{bulletin:view.line===wire||view.after,tableSpots:[[-14.06,20.50,.10,.16,.6],[-14.20,20.72,.09,.16,.6],[-14.34,19.70,.13,.12,.6],[-14.22,19.90,.10,.14,.5]],dress(){
+   boothPainting.mug(top-.780);
    for(const a of stage.cast){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}
    for(const who of company.slice(0,r.gl?3:2)){const a=diner(who,view.clock);if(a.fitted){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}}
   }});

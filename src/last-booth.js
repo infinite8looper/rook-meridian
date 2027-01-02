@@ -224,7 +224,7 @@ const lastBooth=(()=>{
   r.mesh('Last booth port tower',tower,[318.9,-14,-29.5],1,V.basis(),17);
   // The software glass is thicker, so one pane of it is enough.
   r.mesh('Last booth night glass'+(r.gl?'':' thin'),()=>night(r.gl?[.09,.05]:[.05]),[0,0,0],1,V.basis(),25);
-  put(stage.shot==='card'?'dark seats':'room',()=>shell(stage.shot==='card'));put('table',top);put('lamp',lamp);
+  put(stage.shot==='card'?'dark seats':'room',()=>shell(stage.shot==='card'));put('table',top);put('lamp',lamp);if(stage.shot!=='card')boothPainting.mug();
   if(stage.card)r.mesh('Last booth number'+(stage.shot==='card'?' close':''),()=>brass(stage.shot==='card'),stage.card.pos,1,stage.card.axes,30);
   if(stage.card?.axes===flat)r.mesh('Last booth number shadow',shade,V.add(place,[0,-.0045,0]),1,flat,30);
   for(const a of stage.cast){a.eye=stage.camera.eye;motorCast.draw(a,view.clock,r)}
