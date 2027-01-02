@@ -15,6 +15,10 @@ Method, licenses and limits are in [VOICE-PRODUCTION.md](../VOICE-PRODUCTION.md)
 - Second story round: Kade "Keep the stone", Nell's reply over the relay, and Kade "An Iron Directorate warship" (the old take said "A Iron"). Best of eight or nine takes each, checked the same way and not listened to yet.
 - Nell, Kojo Vale's niece, is a new voice made with the VoiceDesign model: `docs/voice-auditions/infirmary-launch`. She is not Nell Armitage, the freighter pilot in her sixties, or Nell Fenn or Nell Ives. Of five tries, this one is among the two furthest from every other voice in the cast (closest: Iona, 0.71) and says "Kojo" correctly.
 
+- Opening through chapter 3, first part: 26 lines. 24 won both blind votes against the old take (`agy`, two separate calls in opposite orders). 2 level lines (Nami Kade, Elias Rook) were installed because their old takes came from the older reference voice. Of the 46 lines judged, the new take was ahead on 29, level on 10 and behind on 7. The listener got 5 of 6 hidden control pairs right in each call. Lines still without two votes keep the old take.
+- Five more lines won but are held back: they belong to close-up scenes (the arrivals bar, the stairs, the motor pool) where nods, looks and hands are timed to the old reading. The new takes are shorter, so the gestures have to be timed again first. The lines are "Under the bed", "Sorry I’m late", "What do you need first, Rook?", "Somebody from Haven was out on the apron" and "That your ship under the crane?".
+- Every installed line is listed in `voice-installs.json` with the commit that holds its old clip (`restore_from`).
+
 ## Found on the way
 
 - 97 of Kade's takes and 55 of Rook's were made from an older reference voice than the rest. Retakes use the main one.

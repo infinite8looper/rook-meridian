@@ -441,5 +441,369 @@
   "margin": 0.83,
   "restore_from": "cdb73c300938478598ce41191154684134b4416e",
   "replaced_sha256": "89e6a04a81158a22baf7537424625c110bbef70fad367678f1af8412378c77b6"
+ },
+ {
+  "clip": "8ffedf71b043e42d1651.mp3",
+  "speaker": "Elias Rook",
+  "text": "When they take Ashby through that door, who tells his family where he is?",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 3.83,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "f37cff60162ec0dfe522f692c652171f4c1047809fc9a7e9800bd65ab2b2d81b"
+ },
+ {
+  "clip": "c0b7aa657f07d844ba8c.mp3",
+  "speaker": "Cinder 19",
+  "text": "There’s a blue lamp on the belly, just forward of the fire. I’ve got a prisoner at the switch. He’s flashing it for you.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 3.3,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "11f344934876d395b628aa1b8150dd505b2905445012e7fda22ec234f74472a5"
+ },
+ {
+  "clip": "6bb64c9f649ddd9ce928.mp3",
+  "speaker": "Silas Lonner",
+  "text": "Hands on the side of the ship, Rook. I need you to listen a minute.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 2.09,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "f0051d32e4a1519bd75ddbc8a11c4123d5f2f7458801109fc20bb38433324540"
+ },
+ {
+  "clip": "082a815b3f9c1ef34967.mp3",
+  "speaker": "Alder",
+  "text": "The freight deck is venting. Rook, clear my tail or we’ll lose the bridge.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 1.36,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "6191899bde4767cec73e958e07a6213ac4d901f34f5db8c55cd6b49b2dcc128d"
+ },
+ {
+  "clip": "5f71c8b483e9ab25b462.mp3",
+  "speaker": "Nami Kade",
+  "text": "Beckford runs on a weak locator. It ought to be buried in the noise here.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 2.73,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "688e64588bdd806cbf5d87baf4ab42156f018c87afc51bfe3c715efa0624c3d3"
+ },
+ {
+  "clip": "75dd4d14515c76d67147.mp3",
+  "speaker": "Ellis Ward",
+  "text": "Two batteries flank the depot. Kiln wing needs a clear approach.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 0.75,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "692aaa5ce417a132cb8f34b9b71c3302cac419642b7032c9cef554476069a9cf"
+ },
+ {
+  "clip": "deef7d40f3bd2716d5fd.mp3",
+  "speaker": "Ellis Ward",
+  "text": "I have the escort on my scanner. Twenty excavation pieces in the hold. Come in behind me while I challenge him.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 0.39,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "6d2fc21810efa400894d28f78388bc4fb52d60eba87169682eadc4c2723f98c2"
+ },
+ {
+  "clip": "89c3e0a4de83ae133171.mp3",
+  "speaker": "Silas Lonner",
+  "text": "Look at the Freeport rescue list, Rook. Now try to find the people on it.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 0.23,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "9289bbb5ddd8eb4217110a50a79311d18c26d72c490532dac4bf1eee982ee7ff"
+ },
+ {
+  "clip": "fec5b411ca2a1cc455fb.mp3",
+  "speaker": "Lane control",
+  "text": "Look behind you. Three of our fighters, all yours.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 3.69,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "8aac0ff5612d1d7f73e0f89d8a51e7408eb3917fdc3565e7b8a1aa942499d8fc"
+ },
+ {
+  "clip": "dde6430d25db3330138f.mp3",
+  "speaker": "Kiln Lead",
+  "text": "We are out of time, Ward. The batteries can still see us. Cover our run.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 5.33,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "7048cae1e137691697963dfd997cfa6ecf3210aec19ee6f8403702ef17bea704"
+ },
+ {
+  "clip": "061971c5b77777e0d766.mp3",
+  "speaker": "Nami Kade",
+  "text": "Alder is on your scanner. Head for the white light on the lead transport.",
+  "group": "opening",
+  "result": "tie",
+  "votes": [
+   1,
+   -1
+  ],
+  "margin": null,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "bb9196062a7ac4a059a4ac790b3834621da8e269320ee5c732b719530fe8806d"
+ },
+ {
+  "clip": "bd6879b7cc39d4fea763.mp3",
+  "speaker": "Ellis Ward",
+  "text": "Second flight coming in behind us. Rook, cover the Alder until she reaches the ring.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 3.19,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "1552fd7755324d4d479ef709dd513123a2bd97a40f36f68f7cf2bc08b1f54525"
+ },
+ {
+  "clip": "e684a3a98f9ef3176bf0.mp3",
+  "speaker": "Alder",
+  "text": "Give the reading to her sister. She’d like something in Iona’s hand. That signature at the bottom is hers.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 3.48,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "9091177ddfda6be61f34774c98a7a555f7c44111be06b3dada1824114eeb6322"
+ },
+ {
+  "clip": "cb36863f5b03ea3ac0dd.mp3",
+  "speaker": "Elias Rook",
+  "text": "The tag’s steady. I have his bearing across the rocks. I’m engaging cruise.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 2.66,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "4fc921f83b90bfd8c1991a9b4d7c7f53ef59be8fac046ffd0f8d2ffd63806133"
+ },
+ {
+  "clip": "9f589327b572f48d85d3.mp3",
+  "speaker": "Ellis Ward",
+  "text": "The pirates wanted that prison ship badly. A fighter can’t carry that many prisoners. They must have a place to put them close by.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 0.85,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "f1165d21c0314475ad000c967f552af6b55db635e4ece61a79f39423b6580e00"
+ },
+ {
+  "clip": "5c580061aa83b6f36b81.mp3",
+  "speaker": "Soren Ashby",
+  "text": "Cargo crew, cut the umbilical. Don’t wait for your pay. If I stop here neither of us gets home.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 4.37,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "b91c6a6a40338e29c91a7d86f560e8bfd947cd79174200744f1a82f6c5a5e649"
+ },
+ {
+  "clip": "d503cc9e610147722bdf.mp3",
+  "speaker": "Ellis Ward",
+  "text": "Give me your ship and I’ll put your offer on the record. The cargo crews are already under protection.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 3.42,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "49482c6121613c254789edb10311140901393d575d2093acea4d639a4a5d7c3a"
+ },
+ {
+  "clip": "38e6782df94cafee9cc2.mp3",
+  "speaker": "Elias Rook",
+  "text": "She was still docked. Just get us to Hearth.",
+  "group": "opening",
+  "result": "tie",
+  "votes": [
+   1,
+   -1
+  ],
+  "margin": 2.64,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "ca074bf18439bf91f6d0fd98cc7625cec137e64b4931d62ca72c87294fb7436d"
+ },
+ {
+  "clip": "6d5a1d54730514006b54.mp3",
+  "speaker": "Ellis Ward",
+  "text": "There you are. Pull up on my left. See the two green brackets ahead of the planet? That’s our lane to Juniper.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 0.29,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "9a97b55c4dbe339de09df4ae04cbe190e66cad39eadc058667ceee5ca58c1c44"
+ },
+ {
+  "clip": "ecb9504e0416a0999f61.mp3",
+  "speaker": "Ellis Ward",
+  "text": "Kestrel’s fix checks out. Clear those batteries so Kiln can make the run.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 0.89,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "a6bb13cb18a90bfbaa3d11c6d688907935bb3ecf1b6e987c426d35f7a60f2b87"
+ },
+ {
+  "clip": "942ea9f0b2104e0ff708.mp3",
+  "speaker": "Cinder 19",
+  "text": "Patrol, can you hear me? Our stern doors are buckling. I have the watch and thirty prisoners breathing through the same mask line.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 5.53,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "5c915a402e389652b9b9932c98e76c2b30e3c1da00f5e9691838dd7c7c0903c6"
+ },
+ {
+  "clip": "48e260f0d5de056766ef.mp3",
+  "speaker": "Alder",
+  "text": "Cargo is intact. Ward, our agreement ends at the landing pad.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 1.54,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "2ebff068d423cf9c117ec899af8b5c9fa2d8c0810573170652fdc06e57d0fb8d"
+ },
+ {
+  "clip": "256d48daa9ce4b043e4e.mp3",
+  "speaker": "Nami Kade",
+  "text": "Ward brought him in with all his teeth. That's rarer than you'd think.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 0.57,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "480ac838cd48f139958faade8126f394623ae900d18f0fab345bbd69e9403603"
+ },
+ {
+  "clip": "00c93347ae9586cb1ea3.mp3",
+  "speaker": "Ellis Ward",
+  "text": "I owe you a drink. When I told you to lead the sweep, you went quiet. Then you heard that girl tapping on her transmitter. I never heard a thing.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 1.74,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "73321aa86227cf9ee6e2407aeeaac53fa948431f79f197bdabbb2c283279e802"
+ },
+ {
+  "clip": "1dd4b5991ac3f1c63728.mp3",
+  "speaker": "Lane control",
+  "text": "We were looking straight down the lane, waiting for the freighters. They came up from under the works. Our first patrol never even got turned around.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 2.58,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "8819d2c509ced05ce8158aaf12195c7ae6da9ce344cc73e3ddacda5c6704c92a"
+ },
+ {
+  "clip": "9206c3f7d8fae77d4398.mp3",
+  "speaker": "Nami Kade",
+  "text": "Second buoy. That skeletal thing on the right used to be a supply depot. The beacon on its roof went dark years ago.",
+  "group": "opening",
+  "result": "win",
+  "votes": [
+   1,
+   1
+  ],
+  "margin": 0.54,
+  "restore_from": "467ea1f7063439c40ce50612c7822cc986f40403",
+  "replaced_sha256": "c2250336b8a51f07f8b64dea862418fea970f33a8d80294678a3790c40deb434"
  }
 ]
