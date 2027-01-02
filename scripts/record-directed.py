@@ -180,6 +180,17 @@ def film_slots():
     return slots
 
 
+def from_old_reference(name, speaker, takes):
+    """Rook and Kade were first recorded from other reference clips than most of their lines."""
+    if speaker not in OLD_VOICES or name not in takes:
+        return False
+    counts = {}
+    for take in takes.values():
+        if take['speaker'] == speaker:
+            counts[take.get('reference_sha256')] = counts.get(take.get('reference_sha256'), 0)+1
+    return takes[name].get('reference_sha256') != max(counts, key=counts.get)
+
+
 def select(args):
     direction = load_json(ROOT/'assets/voice-direction.json', {'lines': {}})['lines']
     catalog = {clip_name(r['key']): r for r in load_json(ROOT/'assets/voice-catalog.json')}
@@ -201,7 +212,8 @@ def select(args):
                 wanted.append(name)
     rows = []
     names = wanted or direction
-    made_by_hand = {n for n, t in load_json(ROOT/'assets/voice-takes.json').items() if any(k in t for k in HAND_MADE)}
+    takes = load_json(ROOT/'assets/voice-takes.json')
+    made_by_hand = {n for n, t in takes.items() if any(k in t for k in HAND_MADE)}
     for name in names:
         if name in made_by_hand and not args.lines:
             continue
@@ -209,6 +221,8 @@ def select(args):
         if not entry or not record or args.group and entry.get('group') not in args.group:
             continue
         if args.speaker and args.speaker not in (record['speaker'], record['profile']['id']):
+            continue
+        if args.measured and abs(energy(entry)) < .2 and not from_old_reference(name, record['profile']['id'], takes):
             continue
         rows.append({'name': name, 'text': record['text'], 'speaker': record['profile']['id'], **entry})
     return rows[:args.limit] if args.limit else rows
@@ -638,6 +652,7 @@ def main():
     parser.add_argument('--cfg', type=float, default=2.0)
     parser.add_argument('--match', type=float, default=.62, help='lowest speaker similarity to the reference')
     parser.add_argument('--rounds', type=int, default=2, help='rounds of new takes before the installed one is kept')
+    parser.add_argument('--measured', action='store_true', help='leave out lines whose direction asks for neither more nor less energy')
     parser.add_argument('--pairs', type=int, default=40, help='pairs in one call to the listener')
     parser.add_argument('--calls', type=int, default=2, help='most calls to make to the listener')
     parser.add_argument('--controls', type=Path, help='known pairs: [{speaker,text,play,better,worse}]')
