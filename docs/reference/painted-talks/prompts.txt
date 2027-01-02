@@ -1,0 +1,147 @@
+Prompts for the painted talking close-ups, given to Codex imagegen.
+"../ref/" held existing game paintings and stills of the live scenes.
+
+BEFORE EVERY SET
+Use your built-in image generation tool to paint a set of 16:9 film stills for a game. Save each as a 1672x941 PNG in the current directory with the name given. Work one at a time. Attach the named references to every request. Look at every result at full size and repaint it until the checks at the end pass.
+
+The .jpg references are frames of the live 3D scene these pictures cut between. They fix who sits where, eye lines, room, props and light. The people in them are crude 3D models: never copy their faces or plastic look. The .png references are finished paintings. They fix faces, hair, clothes and the realistic, filmic style. Match them exactly.
+
+ELIAS ROOK: about 30, tousled dark-blond hair, gray-blue eyes, light stubble, a short healing scratch on HIS RIGHT cheek, the cheek nearer the LEFT of the picture when he faces us. Worn brown leather jacket, sleeves pushed up, open khaki shirt. A white paper hospital wristband with only a small barcode on HIS RIGHT wrist, the arm at the left of the picture.
+NAMI KADE: early 30s, East Asian features, short tousled nearly black hair, brown eyes. Navy flight jacket, two dark webbing straps with metal buckles, scuffed off-white shoulder armor with faded navy blocks.
+
+Framing unless stated: medium close-up (head, shoulders and forearms on the table), head fully in frame with a little space above the hair, eyes on the other people, never at the camera.
+
+AFTER EVERY SET
+Checks for every picture: exactly the right people in the right places; five fingers on each hand, natural wrists; scratch and wristband on the correct side; no words or letters anywhere unless stated; the same faces as the painted references; the same room, light and clothes throughout; nobody's head cut off; no expression used twice. When done, list each file with anything still imperfect.
+
+=== Captains' table ===
+Use your built-in image generation tool to paint a set of ten 16:9 film stills for a game. Save each as a 1672x941 PNG in the current directory with the name given. Work one at a time. Attach the named references to every request. Look at every result at full size and repaint it until the checks at the end pass.
+
+References are in ../ref/
+- cap-wide.jpg, cap-rook.jpg, cap-kade.jpg, cap-strider.jpg: frames of the live 3D scene these pictures cut between. They fix WHO SITS WHERE, the eye lines, the clothes, the room, the props and the light. The people in them are crude 3D models: never copy their faces or their plastic look.
+- strider-rook.png, strider-captain.png, strider-kade.png, booth-2.png, booth-6.png, booth-5.png: paintings of the same three people. They fix the FACES, hair, skin and the painting style: realistic, filmic, rich detail.
+
+The room, as in the cap-*.jpg frames: the canteen of a desert refinery at dusk. Behind Rook and Kade: dark steel window frames, a violet and pink dusk sky, brown mountains, lit refinery towers and a few glass domes, a low concrete wall, round gray cafeteria tables with a few workers in gray coveralls, out of focus, and narrow yellow and black hazard stripes on the steel posts. Behind Strider: a dark gray scuffed steel wall with a gray counter and two metal flasks, no window. Cool gray room, one warm overhead lamp on the faces. The table is a plain dark gray steel top. On it: a cream enamel mug of black coffee in front of Rook and a large folded cream contour map with a pencil.
+
+The people:
+- ELIAS ROOK, on the LEFT of the table, looking to the RIGHT of frame. About 30, tousled dark-blond hair, gray-blue eyes, light stubble. A short healing scratch on HIS RIGHT cheek, the cheek nearer the LEFT of the picture. Worn brown leather jacket with the sleeves pushed up, open-collared khaki shirt. A white paper hospital wristband on HIS RIGHT wrist, on the arm at the left of the picture, with only a small barcode. That hand holds the mug handle.
+- NAMI KADE, in the MIDDLE. Early 30s, East Asian features, short tousled nearly black hair, brown eyes. Navy flight jacket, two dark webbing straps with metal buckles, scuffed off-white shoulder armor with faded navy blocks, no words. She wears NO BADGE, no star and no insignia in this scene: she has given it up.
+- CAPTAIN STRIDER, on the RIGHT, looking to the LEFT of frame. Black man of about 60, close-cropped gray hair, clean shaven. Dark navy wool double-breasted greatcoat with brass buttons, high dark collar, a plain dark shoulder board with one thin gold edge and one small gold pip.
+
+Pictures, each a medium close-up (head, shoulders and the forearms on the table), head fully in frame with a little space above the hair, eyes on the other people and never at the camera:
+1. kade-hosts.png: Kade introduces two friends. A warm, slightly proud small smile, looking right toward Strider, one open hand lifted a little off the table.
+2. strider-wry.png: Strider tells an old joke against himself. Dry amusement, creases at the eyes, looking left at Kade. Hands folded on the table.
+3. strider-shoes.png: Strider remembers shoes nobody came back for. Quiet sorrow, eyes lowered to the table, mouth closed, hands loosely together.
+4. rook-remembers.png: Rook remembers a kindness. Soft, far-away eyes lowered past the mug, face open and gentle, no frown.
+5. kade-angry.png: Kade reports something her own office will not answer for. Controlled anger, jaw set, level brows, looking right at Strider, one forearm flat on the table, the hand closed.
+6. strider-offers.png: Strider makes a serious offer. Direct, steady and kind, leaning in a little, looking left at Rook, one palm turned up on the table.
+7. rook-firm.png: Rook turns the offer down politely. Calm and certain, level brows, chin up, the trace of a smile on one side, looking right at Strider.
+8. rook-hopes.png: Rook asks about one particular pair of shoes. Leaning forward, eyes bright and intent, brows slightly raised, lips just parted, looking right.
+9. rook-relieved.png: Rook has heard that a friend got home. A real, tired, warm smile that reaches his eyes, looking down at the mug.
+10. rook-wary.png: Rook will keep a piece of paper to himself. Guarded and a little sad, lips closed, a sideways look to the right. His free hand lies flat on a folded sheet of plain paper on the table.
+
+Checks for every picture: exactly the right people in the right places; five fingers on each hand, natural wrists; the scratch on the cheek nearer the left of the picture; the wristband on the arm at the left; no badge on Kade; no words or letters anywhere except faint unreadable marks; same faces as the painted references; the same room, light and clothes in all ten; nobody's head cut off. Rook must not wear the same expression twice. When done, list each file with anything still imperfect.
+
+=== Captains' table, second set ===
+References in ../ref/: cap-wide.jpg, cap-strider.jpg, strider-introduction.png (style and placing). References in ../cap/: kade-hosts.png, strider-wry.png, rook-firm.png, rook-remembers.png. Those four are finished pictures of this same table. Match their room, light, table, map, pencil, mug, clothes and faces.
+CAPTAIN STRIDER: as in strider-wry.png. Kade wears NO badge, star or insignia here.
+Wide shots of all three at the one gray steel table, seen from the front: Rook at the LEFT with the cream mug in his right hand, Kade in the MIDDLE, Strider at the RIGHT end of the table turned toward the others. The map lies in front of them. Behind Rook and Kade the dusk refinery window; behind Strider the dark steel wall, gray counter and two flasks. Everyone from the waist up.
+1. three-grave.png: a hard subject. Rook is talking, serious and steady, looking right at Strider. Kade listens with her eyes lowered. Strider listens gravely, looking at Rook.
+2. three-warm.png: good news after a long day. Rook is talking with a small tired smile. Strider smiles back at him. Kade looks at Rook, amused.
+
+=== Captains' table, the insignia ===
+References: ../cap/strider-offers.png and ../cap/strider-wry.png (finished pictures of the same man at the same table; match face, coat, wall, counter, flasks, light and table exactly), ../ref/pin-wide.jpg (the live frame this replaces: pose and place only).
+CAPTAIN STRIDER: as in those two paintings.
+1. strider-pin.png: Strider offers Rook a commission. He sits at the right, leaning in, and holds out a small brass officer's pin, a round boss between two swept wings, about four centimeters across, on the flat of his open right hand, over the table toward the left of the picture. His left forearm rests on the table. He looks left at Rook, serious and kind, waiting. Nobody else is in the picture.
+
+=== Booth, customs key and reunion ===
+Use your built-in image generation tool to paint a set of 16:9 film stills for a game. Save each as a 1672x941 PNG in the current directory with the name given. Work one at a time. Attach the named references to every request. Look at every result at full size and repaint it until the checks at the end pass.
+
+References are in ../ref/
+- booth-1.png to booth-7.png: finished paintings of the same bar booth. They fix the faces, hair, clothes, style, warm lamp light and background. Match them exactly.
+- case-pair.jpg, case-kade.jpg, case-open.jpg, reunion-wide.jpg, reunion-kade.jpg, reunion-ward.jpg: frames of the live 3D scene these pictures cut between. They fix who sits where, eye lines and props. The people in them are crude 3D models: never copy their faces or plastic look.
+- hearth-customs-key.png, hearth-commendation.png: older paintings. The first shows Ward's face. The second shows the medal.
+
+The people:
+- ELIAS ROOK, on the LEFT, looks to the right. As in booth-2, 4 and 6: brown leather jacket, khaki shirt, a dented steel mug in his right hand, a white paper hospital wristband with a small barcode on his right wrist (the arm at the left of the picture), a short scratch on his right cheek (nearer the left of the picture).
+- NAMI KADE, in the MIDDLE. As in booth-3, 5 and 7: navy jacket, webbing straps, off-white shoulder armor.
+- ELLIS WARD, on the RIGHT, looks to the left. White man of about 45, short dark brown hair graying a little at the sides, stubble, strong nose. Dark blue flight jacket, two metal-and-webbing shoulder straps, a black wristwatch. Behind him: the dark wood window post, the night window with the lit viaduct and the water.
+
+GROUP A, four edits. Take the finished painting and change ONLY the badge on Kade's chest. Everything else stays pixel for pixel the same. The new badge is a shield with a thin gold edge, navy above and below, and a cream band across the middle. HEARTH in small cream capitals in the upper navy part, PATROL in navy capitals on the cream band, one small white star at the bottom. Same place and about the same size as the old badge.
+1. pair.png from booth-1.png
+2. kade-guarded.png from booth-3.png
+3. kade-knows.png from booth-5.png
+4. kade-recalls.png from booth-7.png
+
+GROUP B, the same booth, later. Kade wears the same HEARTH PATROL shield.
+5. kade-teases.png: Kade tells a funny story about a friend in the ward. An easy grin, eyes on Rook at the left.
+6. rook-amused.png: Rook asks a teasing question. One eyebrow up, a crooked half smile, looking right.
+7. kade-briefs.png: Kade leans in over the table and lowers her voice about a dangerous man. Serious, intent, looking left at Rook, forearms on the table.
+8. rook-bargains.png: Rook asks what he gets in return. Alert, hopeful, leaning in, head a little tilted, looking right, his free hand open on the table.
+9. kade-warns.png: Kade asks him for restraint. Earnest and steady, brows level, looking straight at Rook at the left, one hand raised a little from the table with the palm down.
+
+GROUP C, the same booth months later, a reunion. Kade has NO shield. She wears one small silver star medal on a short dark ribbon on her left chest (the right side of the picture), as in hearth-commendation.png.
+10. rook-wry.png: Rook remembers good advice. A dry, warm smile with closed lips, looking right.
+11. kade-fond.png: Kade teases Rook fondly. A bright open smile, looking left at him.
+12. ward-counts.png: Ward in medium close-up on the right, telling of names missing from a list. Tired and grave, eyes lowered, hands together on the table.
+13. kade-moved.png: Kade says she is glad they are both here. Moved, eyes a little wet, a small smile, looking down toward the medal.
+14. rook-alert.png: Rook has noticed something at the far end of the bar. Head turned to the right, eyes narrowed past the camera's right side, curious and not afraid.
+
+Frame B and C like booth-2 to booth-7: medium close-up, head fully in frame with a little space above the hair.
+Checks for every picture: five fingers on each hand, natural wrists; scratch and wristband on the correct side; the badge or medal correct for its group and the lettering spelled HEARTH PATROL with no extra letters; the green sign, if visible, reads WARD with a white cross; no other words; the same faces as booth-1 to booth-7; nobody looks at the camera. When done, list each file with anything still imperfect.
+
+=== Booth, second set ===
+References in ../ref/: reunion-wide.jpg (placing), booth-1.png (style and room). References in ../booth/: rook-wry.png, kade-fond.png, ward-counts.png. Those three are finished pictures of this same evening. Match their room, light, clothes and faces.
+ELLIS WARD: as in ward-counts.png. Kade wears one small silver star medal on a short dark ribbon on her left chest (the right side of the picture) and no shield.
+Wide shots of all three in the bar booth, as placed in reunion-wide.jpg: Rook at the LEFT with the dented steel mug in his right hand, Kade in the MIDDLE, Ward at the RIGHT end of the table in profile turned to them. From the waist up, table in front. If the green sign in the window shows, it reads WARD with a white cross.
+1. three-together.png: old friends at ease. Rook listens with a small smile, Kade smiles at Ward, Ward half smiles.
+2. three-bar.png: somebody at the bar has called to them. All three have turned their eyes the same way, out past the LEFT side of the picture. Rook looks pleased to hear a familiar voice, Kade amused, Ward curious.
+
+=== Copper Reach canteen ===
+References in ../ref/: copper-pair.jpg, copper-kade.jpg, copper-rook.jpg (placing, room, props). References in ../cap/: kade-hosts.png, rook-firm.png. They show the same canteen and people on a later evening: match the faces, clothes and room, but here it is DAY. Behind them: hard desert daylight, a pale blue sky, red-brown mountains, unlit refinery towers, as in the .jpg frames. Cool daylight from the window, one warm overhead lamp.
+Table: dark gray steel, cream enamel mug of coffee in Rook's right hand, the folded contour map with a pencil, a small black field recorder with one orange button, a dark gray equipment case at the right edge. Kade wears NO badge, star or insignia here.
+1. pair.png: Rook at the left, Kade beside him at the right, both waist up. She is telling him something bad in a low voice, he listens, turned to her.
+2. kade-bitter.png: Kade admits that people in her own building are guilty. Dry, bitter, a tight mouth, eyes to the left on Rook.
+3. kade-urgent.png: Kade wants every detail before it can be changed. Intent, leaning in, eyes to the left on Rook, one finger on the table.
+4. kade-steady.png: Kade gives her word. Calm, warm, level, the smallest smile, eyes to the left on Rook.
+5. rook-sharp.png: Rook asks who had the authority. Eyes narrowed, head a little forward, looking right at Kade.
+6. rook-disbelief.png: Rook hears that a man he just spoke to is reported dead. Stunned, lips parted, staring past Kade to the right at a screen we do not see.
+7. rook-shields.png: Rook asks her to leave a friend's name out. Quiet, protective, leaning in, looking right, his free hand flat on the table.
+8. rook-resolved.png: Rook takes the job. Jaw set, clear eyes, looking right at Kade.
+
+=== University pub ===
+References in ../ref/: university-table.png and voss-docket.png are the finished paintings of this pub. They fix all three faces, the clothes, the light and the room: tall gridded windows over a sunny university square, ivy, bookshelves, brass lamps, a navy banner with a gold globe, other drinkers out of focus. pub-voss.jpg shows the placing. booth-2.png and booth-5.png: more of Rook's and Kade's faces.
+Kade wears NO badge, star or insignia here. The worn place on her shoulder shows where a patch was.
+VOSS: as in voss-docket.png. White man of about 60, lean, close-cropped gray hair receding at the temples, short gray stubble and a thin mustache, thin wire glasses, olive field jacket with pens in the pocket, a wristwatch.
+PART ONE, before Voss comes. Round wooden table, cream enamel mug, folded newspaper, as in university-table.png. Rook sits at the left, Kade at the right.
+1. kade-dry.png: Kade makes a dry joke about her own missing badge. One corner of the mouth up, tired eyes, looking left at Rook.
+2. rook-gentle.png: Rook asks how she really is. Soft, careful, looking right at Kade.
+3. kade-tired.png: Kade tells of a burned laboratory and a mother looking for a bicycle. Worn out, eyes lowered to the table, mouth closed.
+4. kade-plans.png: Kade tells him the cover story. Leaning in, conspiratorial, a glint in the eye, looking left at Rook.
+PART TWO, with Voss. Long wooden table, torn blue paper docket on the table with only unreadable marks, pewter mugs, as in voss-docket.png. Rook left, Kade middle, Voss right.
+5. voss-dry.png: Voss, in close-up on the right, tells a fond old story. Dry half smile, looking left.
+6. voss-loyal.png: Voss speaks of the woman who stood up for him. Earnest, moved, eyes straight at Rook at the left.
+7. voss-uneasy.png: Voss remembers the visitor before the fire. Worried, glancing down and aside, one hand on the blue docket.
+8. kade-polite.png: Kade plays the grants officer. A pleasant professional face with watchful eyes, looking right at Voss.
+9. kade-alarmed.png: Kade has just realized someone got there first. Still, eyes a little wide, lips parted, looking right at Voss.
+10. rook-curious.png: Rook asks an honest question. Head tilted, brows a little up, looking right at Voss.
+
+=== Border delegation ===
+References in ../ref/: hearth-border-envoy.png is the finished painting of this meeting. It fixes the faces, clothes, room and light. deleg-two.jpg and deleg-wide.jpg show the live placing. hearth-commendation.png shows the medal. booth-5.png and booth-2.png: more of Kade's and Rook's faces. They all stand in the arrivals bar at night.
+PETRA ILAN: as in hearth-border-envoy.png. About 60, brown skin, short curly gray hair, small earrings, gray wrap blouse, long charcoal coat, one small red and gold pin on the lapel.
+In this set everybody stands. Close shots run from the middle of the chest up.
+1. all.png: EDIT hearth-border-envoy.png. Change ONLY this: give Kade one small silver star medal on a short dark ribbon on her left chest (the right side of the picture), and a white paper hospital wristband on Rook's visible right wrist if that wrist shows. Everything else stays the same.
+2. petra-remembers.png: Petra at the right of the picture, close shot, looking left. She remembers the night when one ship was on the departures board. Thoughtful, a little sad, lips just parted.
+3. petra-glad.png: the same close shot of Petra. She is glad the board is full tonight and glad to meet him. Warm open smile, bright eyes, looking left.
+4. rook-listens.png: Rook at the left of the picture, close shot, looking right at Petra. Respectful, attentive, a small smile.
+5. rook-grins.png: the same close shot of Rook. He orders a round for everybody. A full easy grin, the first careless one in the story, head turned a little to call across the room to the right.
+
+=== Last booth ===
+References in ../ref/: hearth-last-booth.png is the finished painting of this meeting. It fixes both faces, clothes, room and light. last-live.jpg shows the live placing and props. In ../booth/: rook-wry.png, more of Rook's face.
+The last booth of the bar, late, heavy rain. Dark brown leather bench, round dark table, one brass lamp with a dome shade between the two men, rain on the curved window, harbor lights, a caged wall lamp at the right. Dim and warm. A small red matchbook lies on the table. Rook has a dented steel mug in his right hand.
+ORREL: as in hearth-last-booth.png. Black man of about 65, close-cropped gray hair, clean shaven, plain black turtleneck and a plain dark wool overcoat with no insignia. He sits at the RIGHT and looks left.
+1. orrel-easy.png: Orrel jokes about wearing a coat with nothing on the shoulders. Relaxed, a slow private smile.
+2. orrel-grave.png: Orrel speaks of the freed prisoners waking at home. Sober, tired, eyes lowered to the lamp.
+3. orrel-respect.png: Orrel accepts Rook's terms. Head a little bowed toward him, eyes up, real respect, a faint smile.
+4. rook-terms.png: Rook, at the LEFT, looking right, sets his condition. Steady and serious, leaning in, his free hand flat on the table.
+5. rook-tired.png: Rook, at the LEFT, asks for one evening without orders. Worn out and gentle, half a smile, eyes on the lamp.

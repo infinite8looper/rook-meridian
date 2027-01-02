@@ -295,7 +295,7 @@ async function boothVisitSound(){
  const draw=renderReunion,keys=['coat','recovery','terms','keep','replyKeep'];
  try{
   renderReunion=()=>{};
-  await previewRoom('Last booth sound',lastBooth.preload,lastBooth.ready);
+  await previewRoom('Last booth sound',lastBooth.preload,lastBooth.ready,lastBooth.pictures);
   const takes=keys.map(key=>{const [speaker,line]=sphereTalk[key];return VoiceBank.clips[VoiceBank.key(line,speaker)]});
   return await recordGameSound(43*30,i=>{if(!i)showEvacuationRoom();boothVisitInput(i,30);tickSoundtrack(1/30)},()=>{
    AudioDeck.setVoice(true);p=newPilot('classic');

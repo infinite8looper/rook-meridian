@@ -395,7 +395,7 @@ const windowBooth=(()=>{
    },
    // On a short screen a card covers the left half, so a close-up moves right.
    render({file,at,drift:[from,to]},view){
-    if(view.card&&from[0]<1&&renderer.canvas?.clientHeight<=500)from=to=[.72,0,0];
+    if(view.card===true&&from[0]<1&&renderer.canvas?.clientHeight<=500)from=to=[.72,0,0];
     const age=view.lineAge,still=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const [surfaceZoom,surfacePan,surfaceTilt]=mix(from,to,still?0:smoothStep(clamp((age-at)/9,0,1)));
     return renderer.storyFrame(file,{surfaceZoom,surfacePan,surfaceTilt});

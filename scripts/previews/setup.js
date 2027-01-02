@@ -49,9 +49,10 @@ function beginCopperfieldPreview(departure=false,portName='Stuttgart'){
   if(s.surfaceAge!==0)throw Error('Copperfield surface approach did not start');
 }
 // Live rooms hold a painting until their people arrive. Capture the room.
-async function previewRoom(name,preload,ready){
+// `pictures` lists close-ups that are painted, which a room can play without.
+async function previewRoom(name,preload,ready,pictures=[]){
  preload();
- for(const start=performance.now();!ready();){
+ for(const start=performance.now();!(ready()&&pictures.every(file=>Art.image(file)));){
   if(performance.now()-start>60000)throw Error(name+' did not finish loading');
   await new Promise(resolve=>setTimeout(resolve,50));
  }
@@ -61,9 +62,11 @@ async function previewRoom(name,preload,ready){
 function livePreview(name,ready,draw){
  return ()=>{
   if(!ready())throw Error(name+' is not ready to draw');
-  const each=motorCast.draw;let people=0;
+  const each=motorCast.draw,frame=renderer.storyFrame;let people=0;
   motorCast.draw=(...args)=>{people++;return each(...args)};
-  try{draw()}finally{motorCast.draw=each}
+  // A painted close-up drifts. A bare plate standing in for the room does not.
+  renderer.storyFrame=function(file,move){if(move)people++;return frame.call(this,file,move)};
+  try{draw()}finally{motorCast.draw=each;renderer.storyFrame=frame}
   if(!people)throw Error(name+' drew nobody');
  };
 }
@@ -124,14 +127,14 @@ async function preparePreview(scene){
    if(!hearthSeated.ready()||!motorCast.has('fitter'))throw Error('Motor pool cast failed to load');
   }
   if(scene.hearthArrival!=null)await previewRoom('Hearth receiving hall',arrivalTalk.preload,()=>arrivalTalk.ready(30));
-  if(scene.caseRoom==='bar')await previewRoom('Hearth window booth',windowBooth.preload,windowBooth.ready);
+  if(scene.caseRoom==='bar')await previewRoom('Hearth window booth',()=>windowBooth.preload(true,'case'),windowBooth.ready,windowBooth.pictures.case);
   if(scene.caseRoom==='pad')await previewRoom('Hearth service stairs',()=>stairsTalk.preload('pad'),()=>stairsTalk.ready('pad'));
   paint=documentationPreview(scene,pointShip);
   if(scene.hearthBar){
    // The pilot's visit selects the rainy artwork. Start it before waiting
    // for the room or we will wait for the dry paintings instead.
    await previewRoom('Arrivals bar',()=>{barEntrance.preload();counterTalk.preload();barAisle.preload()},
-    ()=>barEntrance.ready()&&counterTalk.ready()&&barAisle.ready());
+    ()=>barEntrance.ready()&&counterTalk.ready()&&barAisle.ready(),scene.hearthBar==='booth'?windowBooth.pictures.first:[]);
   }
   if(!scene.motion){
    if(scene.hearthArrival>=21)paint=livePreview('Hearth receiving hall',()=>arrivalTalk.ready(scene.hearthArrival),paint);
@@ -525,7 +528,7 @@ async function preparePreview(scene){
    captainAction(captainSequence()[p.mission.captainLine]==='offer'?'freedom':'next');
   }
   if(captainSequence()[p.mission.captainLine]!==cue)throw Error('Missing captain dialogue '+cue);
-  await previewRoom('Copper Reach canteen',captainTalk.preload,captainTalk.ready);paint=canteenPreview({haven:3,chart:1}[cue]??2.4);
+  await previewRoom('Copper Reach canteen',captainTalk.preload,captainTalk.ready,captainTalk.pictures);paint=canteenPreview({haven:3,chart:1}[cue]??2.4);
  }else if(scene.kind==='paleGuardDeck'){
   mission(2,'kind','cruiserRun');Object.assign(p,{port:'California Minor',copperSurvey:1,borderSurvey:1});
   p.mission.willardRevision=6;spawnLocal();finishLaunch();
@@ -638,7 +641,7 @@ async function preparePreview(scene){
      warningAction('accept');for(let i=0;i<12&&!p.lonnerBulletin;i++)warningAction('next');
      if(!p.lonnerBulletin)throw Error('Missing canteen bulletin');
     }
-    await previewRoom('Copper Reach canteen',copperTalk.preload,copperTalk.ready);
+    await previewRoom('Copper Reach canteen',copperTalk.preload,copperTalk.ready,copperTalk.pictures);
    }
    paint=apron?()=>{}:canteenPreview(3);
   }
@@ -830,8 +833,8 @@ async function preparePreview(scene){
   if(index<0)throw Error('Unknown dialogue '+location+' '+cue);
   const booth=field==='evac'&&location==='home';
   const pub=field==='quill'&&location==='pub';
-  if(pub)await previewRoom('University table',pubTable.preload,()=>pubTable.ready({company:index>=lines(location).indexOf('late')}));
-  if(booth)await previewRoom('Hearth window booth',()=>{windowBooth.preload();lastBooth.preload();barDelegation.preload()},()=>windowBooth.ready()&&lastBooth.ready()&&barDelegation.ready());
+  if(pub)await previewRoom('University table',pubTable.preload,()=>pubTable.ready({company:index>=lines(location).indexOf('late')}),pubTable.pictures);
+  if(booth)await previewRoom('Hearth window booth',()=>{windowBooth.preload(true,'reunion');lastBooth.preload();barDelegation.preload()},()=>windowBooth.ready()&&lastBooth.ready()&&barDelegation.ready(),[...windowBooth.pictures.reunion,...lastBooth.pictures,...barDelegation.pictures]);
   p.mission[field+'Line']=keyed?cue:index;show();
   const live=pub?pubStage:booth&&reunionStage;
   if(!live&&!backdrop.style.backgroundImage||!ui.querySelector('.hearth-dialogue p'))throw Error('Dialogue failed to open: '+location);
