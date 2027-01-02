@@ -18,6 +18,7 @@ REEL=haven node scripts/play-driver.mjs --scenario scripts/play/motion-reel.mjs 
 | `traffic` | A busy berth, then a ride beside three ships |
 | `cargo` | A crate drawn aboard, then a glancing hit on a rock |
 | `shop` | `SHOP=lantern`, `beckford` or `tobin` close-ups |
+| `depot` | The Foundry depot from the torpedo launch through the breakup |
 | a port key | Docking, berth and launch. `PORTS='key:System:Port;…'` adds ports |
 
 `REEL_FPS` sets the rate. `--canvas` records the fallback renderer. `scripts/play/motion-spikes.mjs` reads the telemetry and lists jumps in speed, heading or roll.
@@ -36,7 +37,7 @@ Ranked by how many players see each one.
 | 6 | Launch | The ship stopped for one frame when the pilot got control | The last frame flies its remainder | Fixed |
 | 7 | Foundry depot breakup | Torpedoes hit, fires went out, the depot sat untouched for several seconds, then split into two clean halves | Each burst leaves a growing fire and smoke. Loose plating tumbles out of the break | Fixed |
 | 8 | Seat press at Lantern | An untextured yellow box behind the press (the ore lift, without its ropes). The bent runner looked like the edge of the bench | The lift is left out of the close-up. The runner has painted hems and bolt slots, so its bow and its straightening can be seen | Fixed |
-| 9 | Stone stage at Beckford | The stage snapped 45 degrees in a fifth of a second. The lamp switched in one frame | The stage starts, turns and settles in about a second. The lamp fades | Fixed |
+| 9 | Stone stage at Beckford | The stage snapped 45 degrees in a fifth of a second. The lamp switched in one frame | The stage starts, turns and settles in about 0.6 seconds. The lamp fades | Fixed |
 
 ## Chase view behind structure
 
@@ -69,7 +70,9 @@ Hulls below 75% are cut up in the background. A hull lost to one hit is cut over
 
 ## Tests
 
-`tests/motion-flight.test.mjs` is new. It covers the chase distance, banking, hull pieces and drive power. `tests/haven-opening.test.mjs` now sweeps the curved paths with real attitudes, because the old test assumed straight lines, and has two new tests for acceleration and for torpedo contact.
+`tests/motion-flight.test.mjs` is new. It covers the chase distance, the chase view behind a rock, banking, hull pieces and drive power. `tests/haven-opening.test.mjs` now sweeps the curved paths with real attitudes, because the old test assumed straight lines, and has two new tests for acceleration and for torpedo contact.
+
+The opening film, a ship loss, the depot and the Beckford stage were also recorded in the Canvas fallback. The depot ran at a median of 75 ms of script per frame there, and 21 ms in WebGL. Lanes, ports and the other close-ups were recorded in WebGL only.
 
 ## Not checked
 
