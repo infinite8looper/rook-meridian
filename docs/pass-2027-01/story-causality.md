@@ -235,6 +235,26 @@ The Second Register doesn't need these captions. Each flight in chapters 1 to 8 
 
 The driver has one gap: at the end of 12.4 it waits in front of the landing ring although the cockpit says "Enter: Request landing". Pressing Enter landed the ship. The driver was not changed.
 
+## Round 4: the slow fight and the endless raiders
+
+**The fight over Juniper Beacon (12.4) at 7 to 10 frames a second.** The game was slow, and the busy machine made it worse. The December 30 release (90160038) is as slow as this branch was: both took about 26 ms of CPU per simulation step without a browser. In a mission the game runs 120 steps per second of game time, so one late frame makes the next one run up to 12 steps, and it stays behind.
+
+- Ships and shots skip field rocks that are out of reach, using an index. The 750 pieces of glass at Juniper Beacon were not in it, nor were the stones at Silver Spire, so each ship and shot checked all of them. Both are in it now (`src/traffic-contact.js`).
+- The check for the "Rook / Why" captions looks for a hostile ship first and works out the current task only if there is none.
+- Without a browser a step takes about half as long (25 ms before, 11 to 13 ms after). After 60 seconds of the fight the complete state is the same, byte for byte. In Chrome the CPU time per frame went from 42.5 ms (release) to 26.1 ms, of which the simulation took 28.0 and 9.1 ms.
+- In free flight, a large rock field also limits the game to three steps per frame. That rule now covers these two fields too.
+
+`scripts/play/compare-fight.mjs` repeats the comparison for any two checkouts.
+
+Contact checks against 3,014 stations, planets, gates, lanes and large hulls in every system found no planet as slow as the one at the colony. A ship resting against a very detailed hull (a mining station, a wreck, some lane rings) costs 2 to 21 ms a step, the same order as in the release. That was left alone.
+
+**Raiders at the start of Register 7.** The driver's aim was good: it hit steadily, and it beat six raiders in a row. Two things kept it there.
+
+- Its pilot still had the first ship and the first gun, with 46,810 credits unspent, so each raider took about 110 seconds to drive off. Nothing was changed there.
+- The clock for the next raider ran on during the fight, so the next one was due as soon as the last had fled. The clock now waits while a raider is within 6 km (`src/pirate-demands.js`, `src/simulation.js`). Raiders are as strong as before, and the wait between them is the same length.
+
+With a pilot who needs 110 seconds for each raider, the release sends seven in ten minutes and leaves 4 seconds free of them, in all three save slots. Now it is three, with 190 seconds free. From the save where the driver was stuck for 12 minutes, it now beats one raider and flies on to the mission.
+
 ## Question for Jeremy
 
 **Whom did Otto von Kessel bring out before chapter 12?** In 12.4 Kade sees a path in the snow and asks how many people he brought through. He answers that he has a book of their names. In 13.5 Rook tells him, "Otto, you have people waiting in Amber Rest. You got them home once." Nothing shows that rescue or says when it happened, or whether both scenes mean the same people. Readers asked about it five times. Nothing was changed. Should the story say who they were (the lift crew from the Amber Rest print shop, for instance), or stay quiet about it?
