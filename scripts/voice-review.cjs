@@ -8,7 +8,7 @@ const groups=new Map();let modern=0,preview=0,missing=0;
 for(const record of catalog){
  const filename=crypto.createHash('sha256').update(record.key).digest('hex').slice(0,20)+'.mp3';
  if(!fs.existsSync('assets/voices/'+filename)){missing++;continue}
- const production=['qwen3-tts','breeze-tts-2'].includes(takes[filename]?.engine);
+ const production=['qwen3-tts','breeze-tts-2','voxcpm2'].includes(takes[filename]?.engine);
  if(!production){preview++;continue}modern++;
  const id=record.profile.id;if(!groups.has(id))groups.set(id,[]);groups.get(id).push({record,filename});
 }

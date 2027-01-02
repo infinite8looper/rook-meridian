@@ -124,6 +124,17 @@ def wrong_words(text, heard, allowed=()):
     return bad
 
 
+def on_gpu(work, tries=8):
+    """macOS stops a long GPU job when the screen needs the GPU. Wait a moment and do it again."""
+    for attempt in range(tries):
+        try:
+            return work()
+        except RuntimeError as error:
+            if 'METAL' not in str(error) or attempt == tries-1:
+                raise
+            time.sleep(3+attempt*5)
+
+
 class Cast:
     """Each character's reference voice, and the line read in it."""
     def __init__(self):
@@ -314,11 +325,13 @@ def record(args):
             tries += 1
             seed = (int(row['name'][:8], 16)+tries*7919) % 2**32
             brief = tries % 2 == 0
-            mx.random.seed(seed)
-            np.random.seed(seed)
             text = (row.get('spoken') or row['text']).replace('’', "'")
-            results = list(model.generate(text=text, ref_audio=str(path), instruct=prompt(row, brief),
-                                          inference_timesteps=args.steps, cfg_value=args.cfg))
+
+            def perform():
+                mx.random.seed(seed)
+                return list(model.generate(text=text, ref_audio=str(path), instruct=prompt(row, brief),
+                                           inference_timesteps=args.steps, cfg_value=args.cfg))
+            results = on_gpu(perform)
             samples = np.concatenate([np.asarray(r.audio).reshape(-1) for r in results]).astype(np.float32)
             raw = folder/'raw.wav'
             sf.write(raw, samples, results[0].sample_rate)
@@ -379,9 +392,12 @@ class Judge:
         from mlx_vlm.generate import stream_generate
         from mlx_vlm.prompt_utils import apply_chat_template
         text = apply_chat_template(self.processor, self.model.config, question, num_audios=len(clips))
-        for step in stream_generate(self.model, self.processor, text, audio=[str(c) for c in clips], max_tokens=1, temperature=0):
-            log = np.asarray(mx.array(step.logprobs).astype(mx.float32)).ravel()
-            break
+
+        def answer():
+            for step in stream_generate(self.model, self.processor, text, audio=[str(c) for c in clips], max_tokens=1,
+                                        temperature=0, prefill_step_size=128):
+                return np.asarray(mx.array(step.logprobs).astype(mx.float32)).ravel()
+        log = on_gpu(answer)
         ids = [self.tokens.encode(o, add_special_tokens=False)[-1] for o in options]
         share = np.exp(log[ids]-log[ids].max())
         return share/share.sum()
